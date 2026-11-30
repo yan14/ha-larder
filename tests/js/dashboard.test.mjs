@@ -4822,16 +4822,24 @@ test("6.11 (Block 60): groups in the stock view, unit price, contents per piece,
   assert.equal(group.querySelector(".name").textContent, "📦 Milch");
   assert.equal(group.querySelector(".sub").textContent, "Gruppe · 2 Produkte");
   // 6.12 (#271): sorted in by name, members right below it
-  assert.deepEqual($$(el, ".stocklist > .stockitem").map((i) => i.dataset.group || i.dataset.key), ["milch", "fettarme milch", "vollmilch", "nudeln"]);
-  assert.ok($(el, '.stockitem.member[data-key="vollmilch"]'));
+  assert.deepEqual($$(el, ".stocklist .stockitem").map((i) => i.dataset.group || i.dataset.key), ["milch", "fettarme milch", "vollmilch", "nudeln"]);
+  assert.ok($(el, '.stockgroupbox[data-group="milch"] .stockitem.member[data-key="vollmilch"]'));
+  // 6.14.1: list or columns; the group stays one box with its members
+  $(el, '[data-role="stock-layout"]').click();
+  await flush();
+  assert.ok($(el, ".stocklist.columns .stockgroupbox .groupmembers"));
+  assert.equal($(el, '[data-role="stock-layout"]').textContent, "☰ Liste");
+  $(el, '[data-role="stock-layout"]').click();
+  await flush();
+  assert.equal($(el, ".stocklist.columns"), null);
   // 6.12 (#270): search – a member hit shows its group; the brand-free product disappears
   const search = $(el, '[data-role="stock-search"]');
   search.value = "voll";
   search.dispatchEvent(new dom.window.Event("input"));
-  assert.deepEqual($$(el, ".stocklist > .stockitem").map((i) => i.dataset.group || i.dataset.key), ["milch", "vollmilch"]);
+  assert.deepEqual($$(el, ".stocklist .stockitem").map((i) => i.dataset.group || i.dataset.key), ["milch", "vollmilch"]);
   search.value = "milch";
   search.dispatchEvent(new dom.window.Event("input"));
-  assert.deepEqual($$(el, ".stocklist > .stockitem").map((i) => i.dataset.group || i.dataset.key), ["milch", "fettarme milch", "vollmilch"]);
+  assert.deepEqual($$(el, ".stocklist .stockitem").map((i) => i.dataset.group || i.dataset.key), ["milch", "fettarme milch", "vollmilch"]);
   search.value = "xyz";
   search.dispatchEvent(new dom.window.Event("input"));
   assert.match($(el, ".stocklist").textContent, /Nichts gefunden/);

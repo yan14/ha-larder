@@ -34,7 +34,7 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
-> **6.14:** **Meal plan complete** – a shopping list for the whole week, scaled portions, a “What's for dinner today?” push with Cooked/Tomorrow, meals per day, notes and products in the plan, cost per serving and per week.
+> **6.14:** **Meal plan complete** – a shopping list for the whole week, scaled portions, a “What's for dinner today?” push with Cooked/Tomorrow, meals per day, notes and products in the plan, cost per serving and per week. **6.14.1:** stock view on wide screens: names left and bold, optionally in columns.
 >
 > **6.13:** **Put away fast, each to its place** – after scanning a place per product (group first, else product or shelf-life table: butter → fridge), visible feedback for every scan, the receipt recognises your products, ✕ in the compartment field, household items are “used up” instead of “eaten” and better household categories.
 >

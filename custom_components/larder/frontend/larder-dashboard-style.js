@@ -228,6 +228,20 @@ export const STYLE = `
   .stocksearch { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 9px 12px; margin: 0 0 10px;
     border: 1px solid var(--divider-color); border-radius: 10px; background: var(--card-background-color, #fff); color: var(--primary-text-color); }
   .stockitem.member { margin-left: 18px; border-left: 3px solid var(--primary-color); }
+  /* 6.14.1: names left and bold (also on wide screens); list or columns; a group stays one box */
+  .stockitem .stockhead button.name { flex: 1 1 auto; text-align: left; font-size: 16px; font-weight: 600; padding: 0; }
+  .stockitem .stockhead span.name { font-weight: 600; }
+  .stocksearchbar { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
+  .stocksearchbar .stocksearch { margin: 0; flex: 1 1 auto; min-width: 0; }
+  .stocksearchbar .stocklayout { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    background: var(--card-background-color, #fff); color: var(--primary-text-color); border: 1px solid var(--divider-color); }
+  .stockgroupbox { display: flex; flex-direction: column; gap: 8px; }
+  .groupmembers { display: flex; flex-direction: column; gap: 8px; }
+  .stocklist.columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
+  .stocklist.columns .stockgroupbox { grid-column: 1 / -1; padding: 8px; border-radius: 14px; border: 2px solid var(--primary-color);
+    background: color-mix(in srgb, var(--primary-color) 6%, transparent); }
+  .stocklist.columns .groupmembers { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
+  .stocklist.columns .stockitem.member { margin-left: 0; }
   .dialog > .dialogclose { position: sticky; top: -8px; align-self: flex-end; z-index: 2; margin: -10px -8px -42px 0; width: 32px; height: 32px;
     border-radius: 50%; border: 0; padding: 0; font: inherit; font-size: 16px; line-height: 32px; cursor: pointer; flex: 0 0 auto;
     background: var(--secondary-background-color, rgba(127, 127, 127, .15)); color: var(--secondary-text-color); }

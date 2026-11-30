@@ -3,6 +3,10 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.14.1
+
+- **Stock view on wide screens**: product names are left-aligned and bold like the groups (they were small and centred). **▦ Columns / ☰ List** next to the search shows the stock in columns on wide screens (remembered on the device); a group stays one framed box over the whole width with its products in columns inside, so it is still recognised.
+
 ## 6.14.0
 
 Block 51: meal plan complete.

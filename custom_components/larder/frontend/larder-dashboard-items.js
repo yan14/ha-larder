@@ -208,6 +208,8 @@ const TEXT = {
     groupsTitle: "📦 Gruppen",
     groupMembers: (n) => `Gruppe · ${n} ${n === 1 ? "Produkt" : "Produkte"}`,
     stockSearch: "🔍 Im Bestand suchen …",
+    stockAsList: "Liste",
+    stockAsColumns: "Spalten",
     stockNoHit: "Nichts gefunden.",
     groupOf: (g) => `📦 ${g}`,
     sizeLabel: "⚖️ Inhalt je Stück",
@@ -428,6 +430,8 @@ const TEXT = {
     groupsTitle: "📦 Groups",
     groupMembers: (n) => `Group · ${n} ${n === 1 ? "product" : "products"}`,
     stockSearch: "🔍 Search the stock …",
+    stockAsList: "List",
+    stockAsColumns: "Columns",
     stockNoHit: "Nothing found.",
     groupOf: (g) => `📦 ${g}`,
     sizeLabel: "⚖️ Contents per piece",
@@ -648,6 +652,8 @@ const TEXT = {
     groupsTitle: "📦 Groupes",
     groupMembers: (n) => `Groupe · ${n} produit${n === 1 ? "" : "s"}`,
     stockSearch: "🔍 Chercher dans le stock …",
+    stockAsList: "Liste",
+    stockAsColumns: "Colonnes",
     stockNoHit: "Rien trouvé.",
     sizeLabel: "⚖️ Contenu par pièce",
     sizeHint: "Ce que contient un paquet compté (500 g, 1 l). Vide = lu sur la taille du paquet.",
@@ -866,6 +872,8 @@ const TEXT = {
     groupsTitle: "📦 Groepen",
     groupMembers: (n) => `Groep · ${n} product${n === 1 ? "" : "en"}`,
     stockSearch: "🔍 Zoeken in de voorraad …",
+    stockAsList: "Lijst",
+    stockAsColumns: "Kolommen",
     stockNoHit: "Niets gevonden.",
     sizeLabel: "⚖️ Inhoud per stuk",
     sizeHint: "Wat één getelde verpakking bevat (500 g, 1 l). Leeg = van de verpakkingsgrootte gelezen.",
@@ -2130,18 +2138,23 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       entries.push({ name: g.name, g, members: shown, total: all.length });
     }
     entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
-    const list = el("div", "stocklist");
+    // 6.14.1: on wide screens optionally in columns; a group keeps its members together in a box of its own
+    const list = el("div", `stocklist${this._opts.stockColumns ? " columns" : ""}`);
     for (const e of entries) {
       if (e.p) {
         list.append(this._stockItem(e.p, onChanged));
         continue;
       }
-      list.append(this._groupRow(e.g, e.total));
+      const box = el("div", "stockgroupbox");
+      box.dataset.group = e.g.key;
+      const members = el("div", "groupmembers");
       for (const p of e.members) {
         const item = this._stockItem({ ...p, group: null }, onChanged); // the group is right above it
         item.classList.add("member");
-        list.append(item);
+        members.append(item);
       }
+      box.append(this._groupRow(e.g, e.total), members);
+      list.append(box);
     }
     if (!entries.length && q) list.append(el("p", "note", t.stockNoHit));
     return list;
@@ -2353,7 +2366,17 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         list.replaceWith(next);
         list = next;
       });
-      frag.append(search);
+      // 6.14.1: list or columns (useful on wide screens; remembered on this device)
+      const layout = button("stocklayout", this._opts.stockColumns ? `☰ ${t.stockAsList}` : `▦ ${t.stockAsColumns}`, () => {
+        this._opts.stockColumns = !this._opts.stockColumns;
+        this._saveOptions();
+        this._sig = "";
+        this._update();
+      });
+      layout.dataset.role = "stock-layout";
+      const bar = el("div", "stocksearchbar");
+      bar.append(search, layout);
+      frag.append(bar);
     }
     frag.append(list);
     this._main.replaceChildren(frag);
