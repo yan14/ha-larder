@@ -155,7 +155,7 @@ Seit 6.11 in der **Produktansicht** (Produktname in der Bestands-Ansicht antippe
 - **🔍 Suche im Bestand** (seit 6.12): filtert nach Name, Marke und Gruppe; ein Treffer in einer Gruppe zeigt die Gruppe mit an. Daneben schaltet **▦ Spalten / ☰ Liste** (seit 6.14.1) auf großen Bildschirmen auf mehrere Spalten um; eine Gruppe bleibt dabei ein umrandeter Block über die ganze Breite.
 - **⚖️ Inhalt je Stück**: was eine gezählte Packung enthält (500 g, 1 l, 6 Stück). Leer liest Larder es aus der Packungsgröße (Open Food Facts, z. B. *500 g* oder *6 x 0,33 l*). Damit zeigt die Bestands-Ansicht **≈ 1 kg** gesamt, der Preis den **Grundpreis** (*1,99 € · 3,98 €/kg*), *Preise je Laden* ebenso (*Aldi 1,79 = 3,58 €/kg*), und das Rezeptbuch warnt **⚠ nur 300 g da (500 g gebraucht)**, wenn eine Zutatenzeile mit g/kg/ml/l beginnt und zu wenig da ist.
 - **➖ Menge pro Klick**: so viel nimmt **−1** (z. B. 2 Scheiben Toast, bei Dosen in Gramm auch *−100 g*). Der Knopf zeigt dann **−2** bzw. **−100 g**. *Gekocht* und *Ersetzt* nehmen weiterhin eins.
-- **Stück je Packung** gibt es seit 6.11 auch für Lebensmittel-Packungen (eine Kiste = 6 Flaschen): Mindestbestand und Einkaufsliste rechnen dann in Packungen (*Wasser (2 Packungen)*), Einräumen legt eine ganze Packung an.
+- **Stück je Packung** gibt es seit 6.11 auch für Lebensmittel-Packungen (eine Kiste = 6 Flaschen): Larder zählt dann Stück (−1 und Mindestbestand in Stück), die Einkaufsliste rechnet in Packungen (*Wasser (2 Packungen)*), Einräumen legt eine ganze Packung an. Beispiele: [Packungen mit mehreren Stück](gut-zu-wissen.md#packungen-mit-mehreren-stück).
 
 ### Rückrufwarnungen
 

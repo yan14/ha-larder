@@ -155,7 +155,7 @@ Since 6.11 in the **product view** (tap a product name in the stock view):
 - **🔍 Search in the stock** (since 6.12): filters by name, brand and group; a hit inside a group shows the group too. Next to it **▦ Columns / ☰ List** (since 6.14.1) switches to several columns on wide screens; a group stays one framed block over the whole width.
 - **⚖️ Contents per piece**: what one counted pack holds (500 g, 1 l, 6 pieces). Empty, Larder reads it from the package size (Open Food Facts, e.g. *500 g* or *6 x 0.33 l*). With it the stock view shows **≈ 1 kg** in total, the price shows the **unit price** (*1.99 · 3.98 €/kg*), *Prices per store* too (*Aldi 1.79 = 3.58 €/kg*), and the recipe book warns **⚠ only 300 g there (500 g needed)** when an ingredient line starts with g/kg/ml/l and there is too little.
 - **➖ Amount per tap**: this much is taken by **−1** (e.g. 2 slices of toast; for containers in grams also *−100 g*). The button then shows **−2** or **−100 g**. *Cooked* and *Replaced* still take one.
-- **Pieces per pack** exists for food packs too since 6.11 (a crate = 6 bottles): minimum stock and the shopping list count in packs (*Water (2 packs)*), putting away adds a whole pack.
+- **Pieces per pack** exists for food packs too since 6.11 (a crate = 6 bottles): Larder then counts pieces (−1 and the minimum stock in pieces), the shopping list counts packs (*Water (2 packs)*), putting away adds a whole pack. Examples: [Packs with several pieces](good-to-know.md#packs-with-several-pieces).
 
 ### Recall warnings
 

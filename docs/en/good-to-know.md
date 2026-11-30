@@ -4,7 +4,7 @@
 
 Short answers to the questions that come up most, and the rules Larder follows everywhere. The details are on the linked pages.
 
-[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Your data](#your-data)
+[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Your data](#your-data)
 
 ## Where is what?
 
@@ -97,6 +97,23 @@ Everything on the **🛒 Shopping** page ([shopping mode](kitchen.md#shopping-mo
 | **Replacement interval** | household items due for replacement (water filter) | card of a household item |
 
 Every list item Larder writes remembers the product, brand, package and place, so ticking it off puts it [into stock](#putting-things-into-stock-the-same-rules-everywhere). Details: [Shopping list](kitchen.md#shopping-list).
+
+## Packs with several pieces
+
+Kinder bars (5 pieces), toilet paper (8 rolls), water (6 bottles): you buy the pack and use up single pieces. That is what **pieces per pack** is for. Larder then counts **pieces**, the shopping list counts **packs**.
+
+| Example | Set up | Result |
+|---|---|---|
+| **Toilet paper** (household item) | When adding, enter *2 × 8 rolls* (packs × pieces per pack, name of a piece) | Stock *16 rolls · 2 packs* |
+| **Kinder bars** (food pack, since 6.11) | Card of the pack → **Nutrition** → **Pieces per pack** 5; enter the **count** in pieces (2 packs = 10) | Stock *10 · 2 packs* |
+
+- **−1 takes one piece** (one bar, one roll) – on the card, when scanning the barcode and in the stocktake, which counts pieces too. For more per tap set **➖ Amount per tap** in the product view.
+- **The minimum stock is in pieces.** *At least one pack of Kinder bars* means **minimum 5**, *at least two packs of toilet paper* **16**.
+- **Whole packs go on the shopping list**, rounded up: with 3 bars left and a minimum of 5 it says *Kinder bars (1 pack)*.
+- **Putting away** by barcode (📥) adds a whole pack, so 5 bars or 8 rolls.
+- **Price** is the price of a pack; unit price and value are worked out per piece.
+
+Details: [Household items](containers.md#household-items) · [Groups, contents and unit price](containers.md#groups-contents-and-unit-price).
 
 ## Throwing away less
 

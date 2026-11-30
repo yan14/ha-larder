@@ -4,7 +4,7 @@
 
 Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder überall arbeitet. Die Details stehen auf den verlinkten Seiten.
 
-[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Deine Daten](#deine-daten)
+[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Deine Daten](#deine-daten)
 
 ## Wo ist was?
 
@@ -97,6 +97,23 @@ Alles auf der Seite **🛒 Einkaufen** ([Einkaufsmodus](kitchen.md#einkaufsmodus
 | **Wechselintervall** | Haushaltsartikel, die gewechselt werden müssen (Wasserfilter) | Karte eines Haushaltsartikels |
 
 Jeder Listeneintrag von Larder merkt sich Produkt, Marke, Packung und Ort, damit Abhaken es [in den Vorrat](#einlagern-überall-dieselben-regeln) legt. Details: [Einkaufsliste](kitchen.md#einkaufsliste).
+
+## Packungen mit mehreren Stück
+
+Kinderriegel (5 Stück), Klopapier (8 Rollen), Wasser (6 Flaschen): gekauft wird die Packung, verbraucht das einzelne Stück. Dafür gibt es **Stück je Packung**. Larder zählt dann **Stück**, die Einkaufsliste rechnet in **Packungen**.
+
+| Beispiel | Einrichten | Ergebnis |
+|---|---|---|
+| **Klopapier** (Haushaltsartikel) | Beim Anlegen *2 × 8 Rollen* eintragen (Packungen × Stück je Packung, Name des Stücks) | Bestand *16 Rollen · 2 Packungen* |
+| **Kinderriegel** (Lebensmittel-Packung, seit 6.11) | Karte der Packung → **Nährwerte** → **Stück je Packung** 5; die **Anzahl** in Stück eintragen (2 Packungen = 10) | Bestand *10 · 2 Packungen* |
+
+- **−1 nimmt ein Stück** (einen Riegel, eine Rolle) – auf der Karte, beim Strichcode-Scan und in der Inventur, die ebenfalls Stück zählt. Soll ein Klick mehr nehmen, stellst du **➖ Menge pro Klick** in der Produktansicht ein.
+- **Der Mindestbestand gilt in Stück.** *Mindestens eine Packung Kinderriegel* heißt also **Mindestbestand 5**, *mindestens zwei Packungen Klopapier* **16**.
+- **Auf die Einkaufsliste kommen ganze Packungen**, aufgerundet: Bei 3 Riegeln und Minimum 5 steht dort *Kinderriegel (1 Packung)*.
+- **Einräumen** per Strichcode (📥) legt eine ganze Packung dazu, also 5 Riegel bzw. 8 Rollen.
+- **Preis** ist der Preis einer Packung; Grundpreis und Wert rechnen pro Stück weiter.
+
+Details: [Haushaltsartikel](containers.md#haushaltsartikel) · [Gruppen, Inhalt und Grundpreis](containers.md#gruppen-inhalt-und-grundpreis).
 
 ## Weniger wegwerfen
 
