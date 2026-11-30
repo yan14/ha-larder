@@ -3058,12 +3058,14 @@ export class LarderDashboard extends HTMLElement {
       const body = el("div", "body");
       // 6.14 (#186/#260): portions for n persons and the cost, for recipes of the book
       let shown = ingredients;
+      let parts = null; // 6.15 (#258/#259): lines with "only check" and the recipe they come from
       if (suggestion === null && recipe.id) {
         const persons = (this._recipePersons || {})[recipe.id] || null;
         const info = this._recipeInfo && this._recipeInfo.get(`${recipe.id}:${persons || ""}`);
         if (!info) this.loadRecipeInfo(recipe.id, persons);
         else {
           shown = info.lines || ingredients;
+          parts = info.parts || null;
           if (info.servings) {
             const row = el("div", "persons");
             row.dataset.role = "recipe-persons";
@@ -3084,6 +3086,13 @@ export class LarderDashboard extends HTMLElement {
             if (info.for !== info.servings) row.append(el("span", "sub", t.personsBase(info.servings)));
             body.append(row);
           }
+          if (info.nutrition) {
+            // 6.15 (#261): per serving, from the nutrition of the products in stock
+            const n = info.nutrition;
+            const line = el("div", "sub nutrition", t.recipeNutrition(n));
+            line.dataset.role = "recipe-nutrition";
+            body.append(line);
+          }
           if (info.cost && info.cost.total !== null && info.cost.total !== undefined) {
             const comma = /^(de|fr|nl)/.test(this._lang());
             const cost = el("div", "sub cost", t.recipeCost(money(info.cost.per_serving ?? info.cost.total, comma), money(info.cost.total, comma), info.cost.unpriced, !!info.cost.per_serving));
@@ -3097,10 +3106,21 @@ export class LarderDashboard extends HTMLElement {
         const ul = el("ul");
         // 6.0 (#165): ✓ for what is in stock (a word of a container's or pack's content in the ingredient)
         const have = this._stockWords();
-        for (const item of shown) {
+        let from = null;
+        for (const part of parts || shown.map((line) => ({ line }))) {
+          const item = part.line;
+          if ((part.from || null) !== from) {
+            from = part.from || null;
+            if (from) {
+              const head = el("li", "fromrecipe", `📖 ${from}`);
+              head.dataset.role = "recipe-from";
+              ul.append(head);
+            }
+          }
           const words = String(item).toLowerCase().split(/[^a-zäöüßéèàç]+/);
           const there = suggestion === null && words.some((w) => w.length >= 4 && have.has(w));
-          const li = el("li", there ? "have" : "", there ? `✓ ${item}` : item);
+          const text = `${there ? "✓ " : ""}${item}${part.check_only ? ` · ${t.checkOnlyMark}` : ""}`;
+          const li = el("li", `${there ? "have" : ""}${part.from ? " inrecipe" : ""}`.trim(), text);
           ul.append(li);
         }
         body.append(ul);
@@ -3448,9 +3468,31 @@ export class LarderDashboard extends HTMLElement {
     const list = el("div", "cooklist");
     for (const ing of data.ingredients || []) {
       const row = el("div", "cookrow");
-      row.append(el("span", "line", ing.line));
+      row.append(el("span", "line", `${ing.from ? "📖 " : ""}${ing.line}`));
+      // 6.15 (#258): an ingredient only to check – administrators switch it per recipe
+      if (!ing.staple && !ing.from && isAdmin(hass)) {
+        const wrap = el("label", "check checkonly");
+        const box = el("input");
+        box.type = "checkbox";
+        box.checked = !!ing.check_only;
+        box.dataset.role = "cook-check-only";
+        box.addEventListener("change", async () => {
+          try {
+            await hass.callWS({ type: `${DOMAIN}/recipe_check_only`, recipe_id: recipe.id, line: ing.line, check_only: box.checked });
+          } catch {
+            box.checked = !box.checked;
+            return;
+          }
+          this._recipeInfo = null;
+          this.openCookDialog(recipe);
+        });
+        wrap.append(box, el("span", "", t.checkOnly));
+        row.append(wrap);
+      }
       if (ing.staple) {
         row.append(el("span", "sub", t.cookStaple));
+      } else if (ing.check_only) {
+        row.append(el("span", "sub", ing.matches.length ? t.checkOnlyThere : t.checkOnlyMissing));
       } else if (ing.matches.length) {
         const select = el("select");
         select.dataset.f = "cook-pick";

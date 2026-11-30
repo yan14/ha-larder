@@ -184,3 +184,21 @@ def base_name(line: str) -> str:
     text = re.sub(r"^(?:kg|g|mg|ml|cl|dl|l|el|tl|stk\.?|stück|prise|prisen|bund|dose|dosen|glas|becher|pck\.?|päckchen|packung|tbsp|tsp|cups?|x|×)\.?\s+", "", text, flags=re.IGNORECASE)
     text = re.sub(r"\s*\(.*?\)\s*", " ", text)
     return " ".join(text.split(",")[0].split())
+
+
+# ----- 6.15 (#261): nutrition text of Open Food Facts → numbers per 100 g -----
+
+_NUTRIENT_RES = {
+    "fat": re.compile(r"(?:^|,\s*)(?:Fett|Fat|Matières grasses|Vet)\s+(\d+(?:[.,]\d+)?)\s*g", re.IGNORECASE),
+    "carbs": re.compile(r"(?:^|,\s*)(?:Kohlenhydrate|Carbohydrates|Glucides|Koolhydraten)\s+(\d+(?:[.,]\d+)?)\s*g", re.IGNORECASE),
+    "protein": re.compile(r"(?:^|,\s*)(?:Eiweiß|Eiweiss|Protein|Protéines|Eiwitten)\s+(\d+(?:[.,]\d+)?)\s*g", re.IGNORECASE),
+}
+
+
+def parse_nutrients(text: Any) -> dict[str, float]:
+    """"Fett 3 g, …, Kohlenhydrate 50 g, …, Eiweiß 10 g (pro 100 g)" → {"fat": 3, "carbs": 50, "protein": 10}."""
+    out: dict[str, float] = {}
+    for key, pattern in _NUTRIENT_RES.items():
+        if match := pattern.search(str(text or "")):
+            out[key] = _num(match.group(1))
+    return out

@@ -49,6 +49,12 @@ Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter
 
 **Portionen und Kosten** (seit 6.14): Hat ein Rezept **Portionen** (beim Bearbeiten eintragen; Foto- und Link-Rezepte bringen sie mit), zeigt es **👥 − 4 Personen ＋**. Die Zutaten werden umgerechnet (500 g Hack für 4 → 250 g für 2), *Gekocht* prüft die umgerechneten Mengen (*⚠ nur 500 g da (1000 g gebraucht)*) und nimmt entsprechend viele Packungen (1000 g bei 500-g-Packungen = 2). Dazu steht **💶 ca. 1,40 € pro Portion · 5,60 € gesamt** aus den Preisen im Vorrat: anteilig, wenn Menge und [Inhalt je Stück](containers.md#gruppen-inhalt-und-grundpreis) bekannt sind, sonst stückweise oder eine Packung; *n ohne Preis* zählt, was keinen Preis hat.
 
+**Seit 6.15:**
+
+- **Rezept im Rezept:** Nennt eine Zutatenzeile ein anderes Rezept aus dem Buch (*Pizzateig*, *2 Pizzateig*), gelten dessen Zutaten – für Vorratsprüfung, Fehlliste, *Gekocht*, Kosten und die Einkaufsliste der Woche, umgerechnet mit Anzahl und Portionen. Im Rezept stehen sie unter **📖 Pizzateig**.
+- **🔍 Nur prüfen:** Im *Gekocht*-Dialog markieren Administratoren eine Zutat als *nur prüfen* (Öl, Gewürze): Sie zählt für *Passt zum Vorrat* und die Fehlliste, wird aber nicht ausgebucht. Die Markierung bleibt beim Bearbeiten des Rezepts.
+- **🍎 Nährwerte pro Portion:** Haben die Zutaten im Vorrat Nährwerte (Open Food Facts), zeigt das Rezept Energie, Eiweiß, Fett und Kohlenhydrate pro Portion – gerechnet aus Menge (g/ml) oder Stückzahl × Inhalt je Stück; *(unvollständig)*, wenn Zutaten ohne Nährwerte oder Menge dabei sind.
+
 **Rezept aus einem Link** (🔗, Administratoren, seit 6.0): Füge die Adresse einer Rezeptseite ein. Die meisten Rezeptseiten enthalten das Rezept maschinenlesbar (schema.org *Recipe*); Larder liest daraus Titel, Portionen, Zeit, Zutaten und Schritte – ganz ohne KI – und öffnet es zum Prüfen, der Link zur Quelle bleibt erhalten. Zutaten, die du im Bestand hast, bekommen ein ✓. Seiten ohne diese Daten werden nicht erraten; dann 📷 mit einem Screenshot nutzen.
 
 ## Tägliche Zusammenfassung

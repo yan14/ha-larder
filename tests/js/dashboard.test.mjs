@@ -4992,3 +4992,59 @@ test("6.14 (Block 51): portions and cost in a recipe, meals, notes, week cost, w
   assert.equal(added.meal, "Mittag");
   assert.equal(added.recipe_id, undefined);
 });
+
+test("6.15 (Block 61): recipe in a recipe, only-check ingredients, nutrition per serving", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES, { recipes: [{ id: "r1", title: "Pizza", servings: 2, ingredients: ["Pizzateig", "200 g Käse"], steps: [], source: "manual", created: "1" }] });
+  const base = hass.callWS;
+  const sent = [];
+  let checkOnly = false;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/recipe_info`) return {
+      servings: 2, for: 2, factor: 1, lines: ["500 g Mehl", "200 g Käse"],
+      parts: [{ line: "500 g Mehl", from: "Pizzateig" }, { line: "200 g Käse", ...(checkOnly ? { check_only: true } : {}) }],
+      cost: { total: null, unpriced: 2 }, nutrition: { kcal: 350, protein: 25, fat: 28, carbs: 1, complete: false, missing: 1 },
+    };
+    if (msg.type === `${D}/cook_check`) return {
+      title: "Pizza", ingredients: [
+        { line: "500 g Mehl", from: "Pizzateig", staple: false, matches: [{ device_id: "d1", content: "Mehl" }], pick: "d1" },
+        { line: "200 g Käse", staple: false, matches: [{ device_id: "d2", content: "Käse" }], pick: checkOnly ? null : "d2", ...(checkOnly ? { check_only: true } : {}) },
+      ],
+    };
+    if (msg.type === `${D}/recipe_check_only`) {
+      sent.push(msg);
+      checkOnly = msg.check_only;
+      return { check_only: ["käse"] };
+    }
+    if (msg.type === `${D}/cook_done`) {
+      sent.push(msg);
+      return { emptied: 0, taken: 1 };
+    }
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  await go(el, "recipes");
+  await flush();
+  $(el, '.recipe[data-id="r1"] h3').click();
+  await flush();
+  await flush();
+  const recipe = $(el, '.recipe[data-id="r1"]');
+  assert.equal(recipe.querySelector('[data-role="recipe-from"]').textContent, "📖 Pizzateig");
+  assert.equal(recipe.querySelector('[data-role="recipe-nutrition"]').textContent, "🍎 pro Portion: 350 kcal · Eiweiß 25 g · Fett 28 g · Kohlenhydrate 1 g (unvollständig)");
+  await el.openCookDialog({ id: "r1", title: "Pizza" });
+  await flush();
+  let form = $(el, "form.dialog");
+  const boxes = [...form.querySelectorAll('[data-role="cook-check-only"]')];
+  assert.equal(boxes.length, 1); // not for lines of the recipe in the recipe
+  boxes[0].checked = true;
+  boxes[0].dispatchEvent(new dom.window.Event("change"));
+  await flush();
+  await flush();
+  assert.deepEqual(sent[0], { type: `${D}/recipe_check_only`, recipe_id: "r1", line: "200 g Käse", check_only: true });
+  form = $(el, "form.dialog");
+  assert.match(form.textContent, /🔍 da – wird nicht ausgebucht/);
+  form.querySelector('[data-role="cook-take"]').click();
+  await flush();
+  assert.deepEqual(sent.find((m) => m.type === `${D}/cook_done`).device_ids, ["d1"]);
+});

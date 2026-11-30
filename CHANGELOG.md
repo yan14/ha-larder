@@ -3,6 +3,14 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.15.0
+
+Block 61: recipes in detail.
+
+- **Only check** (#258): in the *Cooked* dialog administrators mark an ingredient as *only check* (oil, spices); it counts for *Fits the stock* and the missing list, but nothing is taken out. Kept per recipe by ingredient name (survives editing). WebSocket `larder/recipe_check_only`; `check_only` per ingredient in `larder/cook_check`.
+- **Recipe in a recipe** (#259): an ingredient line naming another recipe of the book (*Pizzateig*, *2 Pizzateig*) brings its ingredients – for the stock check, the missing list, *Cooked*, the cost and the week's shopping list, scaled by count and portions; up to three levels, no loops. `parts` (with `from`) in `larder/recipe_info`, `from` per ingredient in `larder/cook_check`.
+- **Nutrition per serving** (#261): energy, protein, fat and carbohydrates per serving from the Open Food Facts data of the products in stock (amount in g/ml or count × contents per piece); *incomplete* when some are missing. `nutrition` in `larder/recipe_info`.
+
 ## 6.14.1
 
 - **Stock view on wide screens**: product names are left-aligned and bold like the groups (they were small and centred). **▦ Columns / ☰ List** next to the search shows the stock in columns on wide screens (remembered on the device); a group stays one framed box over the whole width with its products in columns inside, so it is still recognised.

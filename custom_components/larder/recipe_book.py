@@ -83,6 +83,7 @@ class RecipeBook:
             "source": existing["source"] if existing else source,
             **({"url": url or existing.get("url")} if (url or (existing and existing.get("url"))) else {}),
             "created": existing["created"] if existing else datetime.now(UTC).isoformat(),
+            **({"check_only": existing["check_only"]} if existing and existing.get("check_only") else {}),  # 6.15 (#258)
         }
         self._recipes[recipe["id"]] = recipe
         await self._store.async_save({"recipes": list(self._recipes.values())})
@@ -112,6 +113,7 @@ def async_setup_recipe_book_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_recipes)
     websocket_api.async_register_command(hass, ws_recipe_save)
     websocket_api.async_register_command(hass, ws_recipe_delete)
+    websocket_api.async_register_command(hass, ws_recipe_check_only)
     domain_data[DATA_RECIPE_WS] = True
 
 
@@ -158,6 +160,37 @@ async def ws_recipe_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
         connection.send_error(msg["id"], "too_many", "too many recipes")
     else:
         connection.send_result(msg["id"], {"recipe": recipe})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/recipe_check_only",
+        vol.Required("recipe_id"): str,
+        vol.Required("line"): vol.All(str, vol.Length(min=1, max=200)),
+        vol.Required("check_only"): bool,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_recipe_check_only(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """6.15 (#258): an ingredient only to check (salt, oil, spices): counts for the stock check, Cooked takes nothing."""
+    from .cooking import line_key  # noqa: PLC0415 - avoids an import cycle
+
+    book = await async_get_recipe_book(hass)
+    recipe = book._recipes.get(msg["recipe_id"])  # noqa: SLF001
+    if recipe is None:
+        connection.send_error(msg["id"], "not_found", "recipe not found")
+        return
+    key = line_key(msg["line"])
+    checks = [k for k in recipe.get("check_only") or [] if k != key]
+    if msg["check_only"] and key:
+        checks.append(key)
+    if checks:
+        recipe["check_only"] = checks
+    else:
+        recipe.pop("check_only", None)
+    await book._store.async_save({"recipes": list(book._recipes.values())})  # noqa: SLF001
+    connection.send_result(msg["id"], {"check_only": checks})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/recipe_delete", vol.Required("recipe_id"): str})

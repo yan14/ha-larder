@@ -34,6 +34,8 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 
 ## Was ist neu?
 
+> **6.15:** **Rezepte genauer** – Rezept im Rezept (Pizzateig), Zutaten *nur prüfen* (Öl, Gewürze) und Nährwerte pro Portion.
+>
 > **6.14:** **Wochenplan komplett** – Einkaufsliste für die ganze Woche, Portionen umrechnen, Push „Was gibt's heute?“ mit Gekocht/Morgen, Mahlzeiten pro Tag, Notizen und Produkte im Plan, Kosten pro Portion und pro Woche. **6.14.1:** Bestand auf großen Bildschirmen: Namen links und fett, wahlweise in Spalten.
 >
 > **6.13:** **Schnell einräumen, jedes an seinen Platz** – nach dem Scannen ein eigener Platz pro Produkt (Gruppe zuerst, sonst Produkt oder Haltbarkeitstabelle: Butter → Kühlschrank), sichtbare Rückmeldung bei jedem Scan, Kassenbon erkennt deine Produkte, ✕ im Fach-Feld, Haushaltsartikel „aufgebraucht“ statt „gegessen“ und bessere Haushalts-Kategorien.

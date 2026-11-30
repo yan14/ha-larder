@@ -205,6 +205,10 @@ export const STYLE = `
   .dialog { background: var(--card-background-color, #fff); color: var(--primary-text-color); border-radius: 14px; padding: 18px;
     width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
   /* 6.11.2: ✕ top right, sticky while the dialog scrolls, without taking space */
+  /* 6.15 (Block 61): a recipe in the recipe, only-check ingredients */
+  .recipe li.fromrecipe { list-style: none; margin-left: -16px; font-weight: 500; color: var(--secondary-text-color); }
+  .recipe li.inrecipe { margin-left: 10px; }
+  .cookrow .checkonly { font-size: 12px; color: var(--secondary-text-color); }
   /* 6.14 (Block 51): portions, cost and the plan header */
   .persons { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
   .persons button { font: inherit; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--divider-color); background: none; color: inherit; cursor: pointer; }

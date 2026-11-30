@@ -49,6 +49,12 @@ The **Recipes** page is your own recipe book (stored in Home Assistant, `.storag
 
 **Servings and cost** (since 6.14): when a recipe has **servings** (add them when editing; photo and link recipes bring them along) it shows **👥 − 4 persons ＋**. The ingredients are scaled (500 g mince for 4 → 250 g for 2), *Cooked* checks the scaled amounts (*⚠ only 500 g there (1000 g needed)*) and takes as many packs (1000 g with 500 g packs = 2). Next to it **💶 about €1.40 per serving · €5.60 in total** from the prices in the stock: proportional when amount and [contents per piece](containers.md#groups-contents-and-unit-price) are known, else by the piece or one pack; *n without a price* counts what has no price.
 
+**Since 6.15:**
+
+- **Recipe in a recipe:** when an ingredient line names another recipe of the book (*pizza dough*, *2 pizza dough*), its ingredients count – for the stock check, the missing list, *Cooked*, the cost and the week's shopping list, scaled by the count and the portions. The recipe shows them under **📖 pizza dough**.
+- **🔍 Only check:** in the *Cooked* dialog administrators mark an ingredient as *only check* (oil, spices): it counts for *Fits the stock* and the missing list but is not taken out. The mark stays when the recipe is edited.
+- **🍎 Nutrition per serving:** when the ingredients in stock have nutrition data (Open Food Facts), the recipe shows energy, protein, fat and carbohydrates per serving – from the amount (g/ml) or the count × contents per piece; *(incomplete)* when ingredients without nutrition data or amount are part of it.
+
 **Recipe from a link** (🔗, administrators, since 6.0): paste the address of a recipe page. Most recipe sites embed the recipe in a machine-readable form (schema.org *Recipe*); Larder reads title, servings, time, ingredients and steps from it – no AI needed – and opens it to check, with the source link kept. Ingredients you have in stock get a ✓. Pages without that data are not guessed; use 📷 with a screenshot instead.
 
 ## Daily summary
