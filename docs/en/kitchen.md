@@ -47,6 +47,8 @@ The **Recipes** page is your own recipe book (stored in Home Assistant, `.storag
 - Afterwards **🥡 Store the leftovers?** offers the empty containers; one tap opens the fill dialog with the dish as contents and the date estimated.
 - Sort **Fits the stock** puts the recipes first whose ingredients are there – without AI – with *✓ 3/4 there · 1 expiring soon · missing: cream*.
 
+**Servings and cost** (since 6.14): when a recipe has **servings** (add them when editing; photo and link recipes bring them along) it shows **👥 − 4 persons ＋**. The ingredients are scaled (500 g mince for 4 → 250 g for 2), *Cooked* checks the scaled amounts (*⚠ only 500 g there (1000 g needed)*) and takes as many packs (1000 g with 500 g packs = 2). Next to it **💶 about €1.40 per serving · €5.60 in total** from the prices in the stock: proportional when amount and [contents per piece](containers.md#groups-contents-and-unit-price) are known, else by the piece or one pack; *n without a price* counts what has no price.
+
 **Recipe from a link** (🔗, administrators, since 6.0): paste the address of a recipe page. Most recipe sites embed the recipe in a machine-readable form (schema.org *Recipe*); Larder reads title, servings, time, ingredients and steps from it – no AI needed – and opens it to check, with the source link kept. Ingredients you have in stock get a ✓. Pages without that data are not guessed; use 📷 with a screenshot instead.
 
 ## Daily summary
@@ -144,6 +146,18 @@ Plan a dish for a day: **📅 Plan** on a recipe idea or a recipe from the book 
 - With a **calendar for the meal plan** in the [settings](reference.md#settings), every plan also becomes an all-day event "🍽 Spaghetti Bolognese"; removing the plan removes the event.
 - **✓ Cooked** on a plan takes one portion from each of its containers (if they have more than one) or empties them as eaten, and removes the plan from the list.
 - **Missing ingredients:** the dialog also takes the ingredients of the recipe. Those that are in none of your containers are shown on the plan; **🛒 n missing → shopping list** puts them on the [shopping list](#shopping-list) (items already open there are not added twice).
+
+**Since 6.14:**
+
+- **Meals:** every entry belongs to a meal (breakfast, lunch, dinner – set the list in the [settings](reference.md#settings) under *Meals in the meal plan*; older entries are *dinner*). The meal plan is sorted by them.
+- **📝 Entries without a recipe:** **＋ Entry** takes a note (*leftovers*, *eating out*) or products from the stock (*frozen pizza*); *Cooked* takes the products out like ingredients.
+- **For how many persons:** when planning a recipe with servings; ingredients, cost and the shopping list use it.
+- **Cost:** *about €5.60* on every dish, on top **This week about €38 · 2 without a price** (the next 7 days).
+- **🛒 Shopping list for the week:** collects the missing ingredients of all dishes of the next 7 days, leaves out what is in stock, merges the same ingredient (*cream (300 ml)*, *eggs (3×)*) and puts them on the list – nothing twice. Only the same ingredient is merged, similar ones stay apart.
+- **→ Tomorrow** moves a dish by a day (with its calendar entry).
+- **🍽 What's for dinner today?** The blueprint sends a push in the afternoon (default 16:00) with today's dishes, what is missing and what still has to thaw, with **✓ Cooked** and **→ Tomorrow** for dinner. Behind it is the action `larder.get_meal_today`.
+
+  [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmeal_today.yaml)
 
 **Thaw reminder.** If a container needed for a planned dish stands in the **freezer** (by the area's name or label), Larder reminds you in time to move it to the fridge, by default the day before (setting **Thawing: days ahead**, 0–3):
 

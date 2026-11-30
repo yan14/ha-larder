@@ -28,6 +28,7 @@ Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** (bei ei
 | Marke und Packung mit auf die Einkaufsliste | an | „Haferflocken (Kölln, 500 g)“ statt „Haferflocken“, siehe [Einkaufsliste](kitchen.md#einkaufsliste) |
 | Allergene im Haushalt | keine | Warnung an Dosen und keine solchen Dosen in Rezeptideen, siehe [Allergene im Haushalt](containers.md#allergene-im-haushalt) |
 | Kalender für den Wochenplan | keiner | Geplante Gerichte als ganztägige Termine, siehe [Wochenplan](kitchen.md#wochenplan) |
+| Mahlzeiten im Wochenplan | Frühstück, Mittag, Abend | Mahlzeiten eines Tages, mit Komma getrennt (seit 6.14), siehe [Wochenplan](kitchen.md#wochenplan) |
 | Auftauen: Tage vorher | 1 | Auftau-Erinnerung für Dosen im Gefrierschrank, siehe [Wochenplan](kitchen.md#wochenplan) |
 | Vorrat: Tage bis zum nächsten Einkauf | 7 Tage | Für wie viele Tage Verbrauch der vorgeschlagene Mindestbestand reicht und ab wann ein Produkt *bald leer* ist, siehe [Vorrat](containers.md#bestand) |
 | Bald leer: gleich auf die Einkaufsliste | aus | Produkte, die bald leer sind, kommen sofort auf die Einkaufsliste, siehe [Vorrat](containers.md#bestand) |

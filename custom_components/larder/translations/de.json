@@ -276,7 +276,8 @@
               "plan_source": "Wochenplan-Vorschlag: Quelle",
               "plan_days": "Wochenplan-Vorschlag: Tage",
               "thaw_days": "Auftauen: Tage vorher",
-              "freezer_first_weeks": "Tiefkühl vorziehen: Wochen vor Ende der besten Qualität"
+              "freezer_first_weeks": "Tiefkühl vorziehen: Wochen vor Ende der besten Qualität",
+              "meals": "Mahlzeiten im Wochenplan"
             },
             "data_description": {
               "recipe_days": "Rezeptideen „aus Resten“ berücksichtigen Dosen, die in so vielen Tagen ablaufen (0 = nur heute). Im Dashboard lässt sich der Zeitraum für einen einzelnen Aufruf ändern oder ganz abschalten.",
@@ -284,7 +285,8 @@
               "plan_source": "Woher die Gerichte für „Woche vorschlagen“ im Wochenplan kommen. Die KI braucht eine eingerichtete KI-Aufgabe.",
               "plan_days": "Für so viele Tage ab heute schlägt Larder Gerichte vor (Tage, für die schon etwas geplant ist, werden übersprungen).",
               "thaw_days": "Wie viele Tage vor dem geplanten Tag die Zusammenfassung an Dosen aus dem Gefrierschrank erinnert (0 = am Tag selbst).",
-              "freezer_first_weeks": "Eingefrorenes, dessen beste Qualität in so vielen Wochen endet, kommt in Wochenvorschlag und Rezeptideen nach vorne – nach dem, was im Kühlschrank bald abläuft. 0 = aus."
+              "freezer_first_weeks": "Eingefrorenes, dessen beste Qualität in so vielen Wochen endet, kommt in Wochenvorschlag und Rezeptideen nach vorne – nach dem, was im Kühlschrank bald abläuft. 0 = aus.",
+              "meals": "Mahlzeiten eines Tages, mit Komma getrennt (z. B. Frühstück, Mittag, Abend). Leer = Frühstück, Mittag, Abend."
             }
           },
           "notifications": {
@@ -483,6 +485,10 @@
     "get_delivery": {
       "name": "Lieferung abrufen",
       "description": "Ob die Lieferung der nächsten Online-Bestellung (Tag im Dashboard eingetragen) heute ist, mit Titel, Text und Link zum Einräumen. Ein vergangener Tag wird vergessen."
+    },
+    "get_meal_today": {
+      "name": "Heutige Gerichte abrufen",
+      "description": "Liefert die für heute geplanten Gerichte mit fehlenden Zutaten und was noch auftauen muss, mit fertigem Text und den Knöpfen Gekocht und Morgen für eine Push-Nachricht."
     }
   },
   "selector": {

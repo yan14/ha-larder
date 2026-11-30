@@ -32,7 +32,7 @@ from homeassistant.util import dt as dt_util
 
 from . import shelf_life
 from .area_storage import area_kind
-from .const import DATA_STOCK, DOMAIN, larder_id, pick
+from .const import DATA_STOCK, DOMAIN, PANEL_URL_PATH, larder_id, pick
 from .devices import device_of
 from .estimate import storage_context
 from .singleton import async_singleton
@@ -45,6 +45,22 @@ STORAGE_KEY = f"{DOMAIN}.plan"
 STORAGE_VERSION = 1
 KEEP_DAYS = 30  # keep past plans this long
 THAW_ACTION = "LARDER_THAWED"
+COOKED_ACTION = "LARDER_PLAN_COOKED_"  # 6.14 (#187): + plan id
+TOMORROW_ACTION = "LARDER_PLAN_TOMORROW_"  # 6.14 (#187): + plan id
+WEEK_DAYS = 7
+DEFAULT_MEALS = {
+    "de": ["Frühstück", "Mittag", "Abend"],
+    "en": ["Breakfast", "Lunch", "Dinner"],
+    "fr": ["Petit-déjeuner", "Déjeuner", "Dîner"],
+    "nl": ["Ontbijt", "Lunch", "Diner"],
+}
+
+
+def meals_of(hass: HomeAssistant) -> list[str]:
+    """6.14 (#251): the meals of a day – from the setting, else breakfast, lunch, dinner in the system language."""
+    estimator = hass.data.get(DOMAIN, {}).get("estimator")
+    own = [m.strip() for m in str(getattr(estimator, "meals", "") or "").split(",") if m.strip()]
+    return own or pick(DEFAULT_MEALS, hass.config.language or "en")
 MARKER = "larder-plan:"
 
 
@@ -104,17 +120,24 @@ class MealPlan:
             self._unsub = None
 
     async def _notification_action(self, event: Event) -> None:
-        if event.data.get("action") == THAW_ACTION:
+        action = str(event.data.get("action") or "")
+        if action == THAW_ACTION:
             await self.async_mark_thawed([item["cc"] for item in self.thaw_items()])
+        elif action.startswith(COOKED_ACTION):
+            await self.async_cooked(action[len(COOKED_ACTION):])
+        elif action.startswith(TOMORROW_ACTION):
+            await self.async_move(action[len(TOMORROW_ACTION):], 1)
 
     # ----- Plans -----
 
     def list(self, since: date | None = None) -> list[dict[str, Any]]:
         """Open plans from today on (cooked ones no longer)."""
         since_iso = (since or dt_util.now().date()).isoformat()
+        meals = meals_of(self.hass)
+        order = {m.casefold(): i for i, m in enumerate(meals)}
         return sorted(
             (p for p in self.plans if p["date"] >= since_iso and not p.get("cooked")),
-            key=lambda p: (p["date"], p["title"].casefold()),
+            key=lambda p: (p["date"], order.get(str(p.get("meal") or meals[-1]).casefold(), len(meals)), p["title"].casefold()),
         )
 
     def _public(self, plan: dict[str, Any]) -> dict[str, Any]:
@@ -132,13 +155,24 @@ class MealPlan:
                     "thawed": cc in plan.get("thawed", []),
                 }
             )
+        meals = meals_of(self.hass)
+        kind = "dish" if plan.get("recipe_id") or plan.get("ingredients") else "products" if plan.get("ccs") else "note"
         return {k: v for k, v in plan.items() if k not in ("ccs", "thawed")} | {
             "containers": containers,
             "missing": self.missing_ingredients(plan),
+            "meal": plan.get("meal") or meals[-1],  # 6.14 (#251): older entries are dinner
+            "kind": kind,  # 6.14 (#252): a dish, products from the stock or just a note
         }
 
     async def async_add(
-        self, day: date, title: str, ccs: list[str], recipe_id: str | None = None, ingredients: list[str] | None = None
+        self,
+        day: date,
+        title: str,
+        ccs: list[str],
+        recipe_id: str | None = None,
+        ingredients: list[str] | None = None,
+        meal: str | None = None,
+        servings: int | None = None,
     ) -> dict[str, Any]:
         plan = {
             "id": uuid.uuid4().hex[:12],
@@ -148,6 +182,10 @@ class MealPlan:
             "thawed": [],
             "created": dt_util.now().isoformat(timespec="seconds"),
         }
+        if meal and meal.strip():
+            plan["meal"] = meal.strip()[:40]
+        if servings:
+            plan["servings"] = int(servings)
         if recipe_id:
             plan["recipe_id"] = recipe_id
         if ingredients:
@@ -168,6 +206,135 @@ class MealPlan:
 
     def get(self, plan_id: str) -> dict[str, Any] | None:
         return next((p for p in self.plans if p["id"] == plan_id), None)
+
+    async def async_move(self, plan_id: str, days: int) -> dict[str, Any] | None:
+        """6.14 (#187): move a plan by some days ("Tomorrow" in the push), with its calendar entry."""
+        plan = self.get(plan_id)
+        if plan is None:
+            return None
+        await self._async_calendar_delete(plan)
+        plan["date"] = (date.fromisoformat(plan["date"]) + timedelta(days=days)).isoformat()
+        self._save()
+        await self._async_calendar_add(plan)
+        return plan
+
+    async def async_plan_lines(self, plan: dict[str, Any]) -> list[str]:
+        """Ingredient lines of a planned dish, scaled to its servings (recipe of the book or the plan's own)."""
+        from .cooking import async_recipe_info  # noqa: PLC0415 - avoids an import cycle
+        from .recipe_book import async_get_recipe_book  # noqa: PLC0415
+
+        if plan.get("recipe_id"):
+            recipe = next((r for r in (await async_get_recipe_book(self.hass)).as_list() if r.get("id") == plan["recipe_id"]), None)
+            if recipe is not None:
+                return (await async_recipe_info(self.hass, recipe, plan.get("servings")))["lines"]
+        return list(plan.get("ingredients") or [])
+
+    async def async_cost(self, plan: dict[str, Any], items: list[dict[str, Any]]) -> dict[str, Any] | None:
+        """6.14 (#253): roughly what a plan costs – the dish from its ingredients, products by their price per piece."""
+        from .cooking import recipe_cost  # noqa: PLC0415 - avoids an import cycle
+        from .stock import pack_entries, product_key, stock_overview  # noqa: PLC0415
+
+        lines = await self.async_plan_lines(plan)
+        if lines:
+            return recipe_cost(self.hass, lines, items)
+        if not plan.get("ccs"):
+            return None  # a note costs nothing
+        stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
+        prices = {p["key"]: p for p in stock_overview(self.hass, stock.minimums, stock)} if stock is not None else {}
+        packs = {p["cc"]: p for p in pack_entries(self.hass)}
+        total, priced, unpriced = 0.0, 0, 0
+        for cc in plan["ccs"]:
+            pack = packs.get(cc)
+            product = prices.get(product_key(pack["content"])) if pack else None
+            price = ((product or {}).get("price") or {}).get("price")
+            if not price:
+                unpriced += 1
+                continue
+            total += price / max(1, int(product.get("pack_size") or 1))
+            priced += 1
+        return {"total": round(total, 2) if priced else None, "unpriced": unpriced}
+
+    async def async_overview(self) -> dict[str, Any]:
+        """The plans with their cost, the meals and what the next 7 days cost (#251/#253)."""
+        from .cooking import stock_items  # noqa: PLC0415 - avoids an import cycle
+
+        items = stock_items(self.hass)
+        today = dt_util.now().date()
+        until = (today + timedelta(days=WEEK_DAYS)).isoformat()
+        plans, total, unpriced, counted = [], 0.0, 0, 0
+        for plan in self.list(today):
+            public = self._public(plan)
+            cost = await self.async_cost(plan, items)
+            if cost is not None:
+                public["cost"] = cost
+                if plan["date"] < until:
+                    if cost["total"] is not None:
+                        total += cost["total"]
+                        counted += 1
+                    unpriced += cost["unpriced"] + (1 if cost["total"] is None and not cost["unpriced"] else 0)
+            plans.append(public)
+        return {
+            "plans": plans,
+            "thaw": self.thaw_items(),
+            "meals": meals_of(self.hass),
+            "week_cost": {"total": round(total, 2) if counted else None, "unpriced": unpriced},
+        }
+
+    async def async_week_shopping(self, days: int = WEEK_DAYS) -> dict[str, Any]:
+        """6.14 (#185): what the planned dishes of the next days still need – merged, without what is in stock.
+
+        A line that the stock covers is left out; one with too little puts the rest on the list. The same
+        ingredient of several dishes becomes one item ("Sahne" with 400 ml or 2×). Products are never merged:
+        only the same ingredient name counts.
+        """
+        from .cooking import match_ingredients, stock_items  # noqa: PLC0415 - avoids an import cycle
+        from .product_units import amount_text, base_name, line_amount, line_count  # noqa: PLC0415
+        from .shopping import any_list  # noqa: PLC0415
+        from .stock import product_key  # noqa: PLC0415
+
+        if not any_list(self.hass):
+            raise HomeAssistantError("no shopping list")
+        today = dt_util.now().date()
+        until = (today + timedelta(days=days)).isoformat()
+        items = stock_items(self.hass)
+        wanted: dict[str, dict[str, Any]] = {}
+        for plan in self.list(today):
+            if plan["date"] >= until:
+                continue
+            for row in match_ingredients(await self.async_plan_lines(plan), items):
+                if row["staple"] or (row["matches"] and not row.get("short")):
+                    continue
+                name = base_name(row["line"])
+                key = product_key(name)
+                if not key:
+                    continue
+                entry = wanted.setdefault(key, {"name": name, "amounts": {}, "count": 0.0, "times": 0})
+                entry["times"] += 1
+                if row.get("short"):
+                    rest = row["short"]["need"] - row["short"]["have"]
+                    entry["amounts"][row["short"]["unit"]] = entry["amounts"].get(row["short"]["unit"], 0) + rest
+                elif need := line_amount(row["line"]):
+                    entry["amounts"][need[1]] = entry["amounts"].get(need[1], 0) + need[0]
+                elif count := line_count(row["line"]):
+                    entry["count"] += count
+        added, already = [], []
+        for entry in wanted.values():
+            parts = [amount_text(round(v, 1), u) for u, v in entry["amounts"].items()]
+            if entry["count"]:
+                parts.append(f"{entry['count']:g}×")
+            elif not parts and entry["times"] > 1:
+                parts.append(f"{entry['times']}×")
+            amount = " + ".join(parts)
+            if await _async_add_with_amount(self.hass, entry["name"], amount):
+                added.append(f"{entry['name']} ({amount})" if amount else entry["name"])
+            else:
+                already.append(entry["name"])
+        return {"added": added, "already": already}
+
+    def today(self) -> list[dict[str, Any]]:
+        """6.14 (#187): today's planned dishes (not cooked yet), in the order of the meals."""
+        today = dt_util.now().date().isoformat()
+        return [p for p in self.list() if p["date"] == today]
 
     async def async_cooked(self, plan_id: str) -> dict[str, int] | None:
         """Dish cooked: empty the used containers (eaten) or take one portion if there are several."""
@@ -359,6 +526,28 @@ _THAW_TEXT = {
 }
 
 
+async def _async_add_with_amount(hass: HomeAssistant, name: str, amount: str) -> bool:
+    """An item onto its shopping list with the amount as description (or in brackets) – not twice."""
+    from .shopping import async_add_to_shopping_list, shopping_list_for  # noqa: PLC0415
+    from .shopping_mode import TODO_SET_DESCRIPTION, _base_name, _open_items  # noqa: PLC0415
+
+    todo = shopping_list_for(hass, name, "container")
+    if not todo:
+        return False
+    state = hass.states.get(todo)
+    features = int((state.attributes.get("supported_features") if state else 0) or 0)
+    if amount and features & TODO_SET_DESCRIPTION:
+        try:
+            open_items = await _open_items(hass, todo)
+        except HomeAssistantError:
+            return False
+        if any(_base_name(str(i.get("summary") or "")).casefold() == name.casefold() for i in open_items):
+            return False
+        await hass.services.async_call("todo", "add_item", {"entity_id": todo, "item": name, "description": amount}, blocking=True)
+        return True
+    return await async_add_to_shopping_list(hass, todo, f"{name} ({amount})" if amount else name)
+
+
 def thaw_texts(items: list[dict[str, Any]], language: str) -> tuple[str, str, str]:
     """(Text for the push notification, speech text, title of the button) for the thaw reminder."""
     text = pick(_THAW_TEXT, language)
@@ -383,9 +572,7 @@ async def async_get_plan(hass: HomeAssistant) -> MealPlan:
 @websocket_api.async_response
 async def ws_plan_list(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     plan = await async_get_plan(hass)
-    connection.send_result(
-        msg["id"], {"plans": [plan._public(p) for p in plan.list()], "thaw": plan.thaw_items()}  # noqa: SLF001
-    )
+    connection.send_result(msg["id"], await plan.async_overview())
 
 
 @websocket_api.websocket_command(
@@ -396,6 +583,8 @@ async def ws_plan_list(hass: HomeAssistant, connection: websocket_api.ActiveConn
         vol.Optional("device_ids", default=[]): [str],
         vol.Optional("recipe_id"): str,
         vol.Optional("ingredients", default=[]): [str],
+        vol.Optional("meal"): vol.Any(None, vol.All(str, vol.Length(max=40))),
+        vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
     }
 )
 @websocket_api.async_response
@@ -407,7 +596,7 @@ async def ws_plan_add(hass: HomeAssistant, connection: websocket_api.ActiveConne
         return
     ccs = [cc for d in msg["device_ids"] if (cc := _cc_of_device(hass, d))]
     plan = await async_get_plan(hass)
-    added = await plan.async_add(day, msg["title"], ccs, msg.get("recipe_id"), msg["ingredients"])
+    added = await plan.async_add(day, msg["title"], ccs, msg.get("recipe_id"), msg["ingredients"], msg.get("meal"), msg.get("servings"))
     connection.send_result(msg["id"], {"plan": plan._public(added)})  # noqa: SLF001
 
 
@@ -455,11 +644,90 @@ async def ws_plan_shopping(hass: HomeAssistant, connection: websocket_api.Active
     connection.send_result(msg["id"], result)
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_week_shopping"})
+@websocket_api.async_response
+async def ws_plan_week_shopping(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """6.14 (#185): the missing ingredients of the next 7 days onto the shopping list."""
+    plan = await async_get_plan(hass)
+    try:
+        result = await plan.async_week_shopping()
+    except HomeAssistantError:
+        connection.send_error(msg["id"], "no_shopping_list", "no shopping list chosen")
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/plan_move", vol.Required("plan_id"): str, vol.Optional("days", default=1): vol.All(int, vol.Range(min=-14, max=14))}
+)
+@websocket_api.async_response
+async def ws_plan_move(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    plan = await async_get_plan(hass)
+    moved = await plan.async_move(msg["plan_id"], msg["days"])
+    if moved is None:
+        connection.send_error(msg["id"], "not_found", "plan not found")
+        return
+    connection.send_result(msg["id"], {"date": moved["date"]})
+
+
 def async_setup_plan_websocket(hass: HomeAssistant) -> None:
     domain_data = hass.data.setdefault(DOMAIN, {})
     if domain_data.get(DATA_WS):
         return
-    for command in (ws_plan_list, ws_plan_add, ws_plan_delete, ws_thawed, ws_plan_cooked, ws_plan_shopping):
+    for command in (ws_plan_list, ws_plan_add, ws_plan_delete, ws_thawed, ws_plan_cooked, ws_plan_shopping, ws_plan_week_shopping, ws_plan_move):
         websocket_api.async_register_command(hass, command)
     domain_data[DATA_WS] = True
 
+
+
+# ----- 6.14 (#187): what's for dinner today? -----
+
+SERVICE_GET_MEAL_TODAY = "get_meal_today"
+_TODAY_TEXT = {
+    "de": {"title": "🍽 Was gibt's heute?", "missing": "fehlt", "thaw": "noch auftauen", "cooked": "Gekocht", "tomorrow": "Morgen"},
+    "en": {"title": "🍽 What's for dinner today?", "missing": "missing", "thaw": "still to thaw", "cooked": "Cooked", "tomorrow": "Tomorrow"},
+    "fr": {"title": "🍽 Qu'est-ce qu'on mange aujourd'hui ?", "missing": "manque", "thaw": "à décongeler", "cooked": "Cuisiné", "tomorrow": "Demain"},
+    "nl": {"title": "🍽 Wat eten we vandaag?", "missing": "ontbreekt", "thaw": "nog ontdooien", "cooked": "Gekookt", "tomorrow": "Morgen"},
+}
+
+
+async def async_meal_today(hass: HomeAssistant) -> dict[str, Any]:
+    """Today's planned dishes with what is missing and what still has to thaw; buttons for the main dish."""
+    plan = await async_get_plan(hass)
+    text = pick(_TODAY_TEXT, hass.config.language or "en")
+    thaw = {item["cc"]: item for item in plan.thaw_items()}
+    rows, lines = [], []
+    for entry in plan.today():
+        public = plan._public(entry)  # noqa: SLF001
+        frozen = [thaw[cc]["content"] for cc in entry.get("ccs", []) if cc in thaw and thaw[cc]["days_until"] == 0]
+        line = f"{public['meal']}: {entry['title']}"
+        if public["missing"]:
+            line += f" – {text['missing']}: {', '.join(public['missing'][:5])}"
+        if frozen:
+            line += f" – 🧊 {text['thaw']}: {', '.join(frozen)}"
+        lines.append(line)
+        rows.append({"id": entry["id"], "title": entry["title"], "meal": public["meal"], "missing": public["missing"], "thaw": frozen})
+    main = rows[-1] if rows else None  # the last meal of the day (dinner) gets the buttons
+    return {
+        "count": len(rows),
+        "title": text["title"],
+        "message": "\n".join(lines),
+        "plans": rows,
+        "actions": [
+            {"action": f"{COOKED_ACTION}{main['id']}", "title": f"✓ {text['cooked']}"},
+            {"action": f"{TOMORROW_ACTION}{main['id']}", "title": f"→ {text['tomorrow']}"},
+        ] if main else [],
+        "url": f"/{PANEL_URL_PATH}?view=recipes",
+    }
+
+
+def async_setup_meal_today_service(hass: HomeAssistant) -> None:
+    from homeassistant.core import ServiceCall, SupportsResponse  # noqa: PLC0415
+
+    if hass.services.has_service(DOMAIN, SERVICE_GET_MEAL_TODAY):
+        return
+
+    async def handle(_call: ServiceCall) -> dict[str, Any]:
+        return await async_meal_today(hass)
+
+    hass.services.async_register(DOMAIN, SERVICE_GET_MEAL_TODAY, handle, schema=vol.Schema({}), supports_response=SupportsResponse.ONLY)

@@ -28,6 +28,7 @@ Settings → Devices & services → **Larder** → **Configure** (on any contain
 | Brand and package on the shopping list | on | "Oats (Kölln, 500 g)" instead of "Oats", see [Shopping list](kitchen.md#shopping-list) |
 | Allergens in the household | none | Warning on containers and no such containers in recipe ideas, see [Allergens in the household](containers.md#allergens-in-the-household) |
 | Calendar for the meal plan | none | Planned dishes as all-day events, see [Meal plan](kitchen.md#meal-plan) |
+| Meals in the meal plan | Breakfast, Lunch, Dinner | Meals of a day, separated by commas (since 6.14), see [Meal plan](kitchen.md#meal-plan) |
 | Thawing: days ahead | 1 | Thaw reminder for frozen containers of a planned dish, see [Meal plan](kitchen.md#meal-plan) |
 | Stock: days until the next shopping trip | 7 days | How many days of use the suggested minimum stock covers and when a product is *running low*, see [Stock](containers.md#stock) |
 | Running low: add to the shopping list right away | off | Products running low go onto the shopping list at once, see [Stock](containers.md#stock) |

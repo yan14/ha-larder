@@ -13,6 +13,7 @@ Products are never merged: an ingredient line matches a content only if all word
 from __future__ import annotations
 
 import logging
+import math
 import re
 from typing import Any
 
@@ -27,8 +28,8 @@ from .const import DATA_STOCK, DOMAIN, PACK_KINDS
 from .devices import device_of, entry_of
 from .entity import kind_of
 from .expiry import collect_expiring
-from .product_units import container_amount, line_amount
-from .recipe_book import async_get_recipe_book
+from .product_units import base_name, container_amount, line_amount, line_count, scale_line, servings_line
+from .recipe_book import async_get_recipe_book, servings_of
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -62,6 +63,9 @@ def stock_items(hass: HomeAssistant) -> list[dict[str, Any]]:
         # 6.11 (#255): how much is there (containers in g/ml, packs by their size per piece)
         if (pack := packs.get(item["cc"])) is not None:
             size = stock.size_of(item["content"], pack.get("package")) if stock is not None else None
+            item["count"] = pack["count"]
+            if size:
+                item["size"] = {"amount": size["amount"], "unit": size["unit"]}
             if size and size["unit"] in ("g", "ml"):
                 item["amount"] = (pack["count"] * size["amount"], size["unit"])
         elif amount := container_amount(item.get("quantity"), item.get("unit")):
@@ -76,6 +80,8 @@ def match_ingredients(ingredients: list[str], items: list[dict[str, Any]]) -> li
     used: set[str] = set()
     out = []
     for line in ingredients:
+        if servings_line(line):
+            continue  # "Portionen: 4" is no ingredient
         staple = _staple(line)
         matches = [] if staple else [i for i in items if uses_content(line, i["content"])]
         if not staple and not matches:
@@ -84,11 +90,13 @@ def match_ingredients(ingredients: list[str], items: list[dict[str, Any]]) -> li
         pick = next((m for m in matches if m["cc"] not in used), None)
         if pick is not None:
             used.add(pick["cc"])
+        take = _take_for(line, pick) if pick is not None else 1
         row = {
             "line": line,
             "staple": staple,
             "matches": [_public(m) for m in matches[:6]],
             "pick": pick["device_id"] if pick else None,
+            **({"take": take} if take > 1 else {}),  # 6.14 (#186): packs to take for this (scaled) amount
         }
         # 6.11 (#255): "500 g Mehl" with only 300 g there – only when every match has a known amount
         if matches and (need := line_amount(line)) and all(m.get("amount") and m["amount"][1] == need[1] for m in matches):
@@ -97,6 +105,19 @@ def match_ingredients(ingredients: list[str], items: list[dict[str, Any]]) -> li
                 row["short"] = {"need": need[0], "have": have, "unit": need[1]}
         out.append(row)
     return out
+
+
+def _take_for(line: str, item: dict[str, Any]) -> int:
+    """How many packs "Cooked" takes for this line (scaled amount ÷ size per piece), at least one."""
+    size = item.get("size")
+    if item.get("count") is None or not size:
+        return 1
+    need = line_amount(line)
+    if need and size["unit"] == need[1] and size["amount"]:
+        return max(1, min(int(item["count"]), math.ceil(need[0] / size["amount"] - 1e-9)))
+    if (count := line_count(line)) and size["unit"] == "pcs" and size["amount"]:
+        return max(1, min(int(item["count"]), math.ceil(count / size["amount"] - 1e-9)))
+    return 1
 
 
 def _public(item: dict[str, Any]) -> dict[str, Any]:
@@ -137,8 +158,11 @@ def rank_recipes(recipes: list[dict[str, Any]], items: list[dict[str, Any]], soo
     return [r for r in ranked if r["have"]]
 
 
-async def async_use_up(hass: HomeAssistant, ccs: list[str]) -> dict[str, int]:
-    """Cooked: a pack less (consumption), one portion of a container with several, else empty it as eaten."""
+async def async_use_up(hass: HomeAssistant, ccs: list[str], amounts: dict[str, int] | None = None) -> dict[str, int]:
+    """Cooked: a pack less (consumption), one portion of a container with several, else empty it as eaten.
+
+    6.14 (#186): `amounts` – packs to take per entry for a scaled recipe (else one).
+    """
     from .history import async_get_history  # noqa: PLC0415
     from .stock import async_take_one  # noqa: PLC0415
 
@@ -157,7 +181,7 @@ async def async_use_up(hass: HomeAssistant, ccs: list[str]) -> dict[str, int]:
         entry = entry_of(hass, cc)
         if entry is not None and kind_of(entry) in PACK_KINDS:
             try:
-                result = await async_take_one(hass, cc, "eaten", 1)
+                result = await async_take_one(hass, cc, "eaten", max(1, int((amounts or {}).get(cc) or 1)))
             except HomeAssistantError:
                 _LOGGER.debug("Taking from %s not possible", cc, exc_info=True)
                 continue
@@ -188,6 +212,71 @@ async def async_use_up(hass: HomeAssistant, ccs: list[str]) -> dict[str, int]:
     return {"emptied": emptied, "taken": taken}
 
 
+def recipe_cost(hass: HomeAssistant, lines: list[str], items: list[dict[str, Any]]) -> dict[str, Any]:
+    """6.14 (#260): roughly what these ingredient lines cost, from the prices in the stock.
+
+    Proportional when amount and size are known (200 g of a 500 g pack), by the piece for counts, else one pack.
+    Lines without a known price count as `unpriced`; salt, pepper and the like are left out.
+    """
+    from .stock import product_key, stock_overview  # noqa: PLC0415 - avoids an import cycle
+
+    stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
+    if stock is None:
+        return {"total": None, "unpriced": 0}
+    products = {p["key"]: p for p in stock_overview(hass, stock.minimums, stock)}
+    total = 0.0
+    priced = unpriced = 0
+    for row in match_ingredients(lines, items):
+        if row["staple"]:
+            continue
+        line = row["line"]
+        product = products.get(product_key(row["matches"][0]["content"])) if row["matches"] else None
+        if product is None:
+            product = products.get(product_key(base_name(line)))
+        price = ((product or {}).get("price") or {}).get("price")
+        if price is None:
+            remembered = stock.prices.get(product_key(base_name(line)))
+            price = remembered.get("price") if remembered else None
+        if not price:
+            unpriced += 1
+            continue
+        size = (product or {}).get("size")
+        pack = max(1, int((product or {}).get("pack_size") or 1))
+        need = line_amount(line)
+        count = line_count(line)
+        if need and size and size["unit"] == need[1] and size["amount"]:
+            cost = price * need[0] / (size["amount"] * pack)
+        elif count and size and size["unit"] == "pcs" and size["amount"]:
+            cost = price * count / (size["amount"] * pack)
+        elif count and pack > 1:
+            cost = price * count / pack
+        else:
+            cost = price
+        total += cost
+        priced += 1
+    return {"total": round(total, 2) if priced else None, "unpriced": unpriced}
+
+
+async def async_recipe_info(hass: HomeAssistant, recipe: dict[str, Any], servings: int | None = None) -> dict[str, Any]:
+    """6.14 (#186/#260): the recipe for `servings` persons – scaled lines, stock check and cost."""
+    base = servings_of(recipe)
+    want = servings or base
+    factor = (want / base) if base and want else 1.0
+    comma = (hass.config.language or "en")[:2] in ("de", "fr", "nl")
+    lines = [scale_line(line, factor, comma) for line in recipe.get("ingredients") or [] if not servings_line(line)]
+    items = stock_items(hass)
+    cost = recipe_cost(hass, lines, items)
+    per = round(cost["total"] / want, 2) if cost["total"] is not None and want else None
+    return {
+        "servings": base,
+        "for": want,
+        "factor": round(factor, 3),
+        "lines": lines,
+        "ingredients": match_ingredients(lines, items),
+        "cost": {**cost, "per_serving": per},
+    }
+
+
 def _ccs_of(hass: HomeAssistant, device_ids: list[str]) -> list[str]:
     from homeassistant.helpers import device_registry as dr  # noqa: PLC0415
 
@@ -205,16 +294,39 @@ def _ccs_of(hass: HomeAssistant, device_ids: list[str]) -> list[str]:
 # ---------- WebSocket ----------
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/cook_check", vol.Required("recipe_id"): str})
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/cook_check",
+        vol.Required("recipe_id"): str,
+        vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
+    }
+)
 @websocket_api.async_response
 async def ws_cook_check(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     recipe = next((r for r in (await async_get_recipe_book(hass)).as_list() if r.get("id") == msg["recipe_id"]), None)
     if recipe is None:
         connection.send_error(msg["id"], "not_found", "recipe not found")
         return
-    connection.send_result(
-        msg["id"], {"title": recipe["title"], "ingredients": match_ingredients(list(recipe.get("ingredients") or []), stock_items(hass))}
-    )
+    info = await async_recipe_info(hass, recipe, msg.get("servings"))
+    connection.send_result(msg["id"], {"title": recipe["title"], **info})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/recipe_info",
+        vol.Required("recipe_id"): str,
+        vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
+    }
+)
+@websocket_api.async_response
+async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """6.14 (#186/#260): scaled ingredient lines and the cost per serving of a recipe of the recipe book."""
+    recipe = next((r for r in (await async_get_recipe_book(hass)).as_list() if r.get("id") == msg["recipe_id"]), None)
+    if recipe is None:
+        connection.send_error(msg["id"], "not_found", "recipe not found")
+        return
+    info = await async_recipe_info(hass, recipe, msg.get("servings"))
+    connection.send_result(msg["id"], {k: info[k] for k in ("servings", "for", "factor", "lines", "cost")})
 
 
 @websocket_api.websocket_command(
@@ -222,11 +334,14 @@ async def ws_cook_check(hass: HomeAssistant, connection: websocket_api.ActiveCon
         vol.Required("type"): f"{DOMAIN}/cook_done",
         vol.Required("device_ids"): vol.All([str], vol.Length(max=40)),
         vol.Optional("recipe_id"): str,
+        # 6.14 (#186): packs to take per device for a scaled recipe
+        vol.Optional("amounts", default=dict): {str: vol.All(vol.Coerce(int), vol.Range(min=1, max=99))},
     }
 )
 @websocket_api.async_response
 async def ws_cook_done(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    result = await async_use_up(hass, _ccs_of(hass, msg["device_ids"]))
+    amounts = {cc: n for device_id, n in msg["amounts"].items() if (ccs := _ccs_of(hass, [device_id])) for cc in ccs}
+    result = await async_use_up(hass, _ccs_of(hass, msg["device_ids"]), amounts)
     connection.send_result(msg["id"], result)
 
 
@@ -244,5 +359,5 @@ def async_setup_cooking_websocket(hass: HomeAssistant) -> None:
     if domain_data.get("cooking_ws"):
         return
     domain_data["cooking_ws"] = True
-    for command in (ws_cook_check, ws_cook_done, ws_cook_ranking):
+    for command in (ws_cook_check, ws_cook_done, ws_cook_ranking, ws_recipe_info):
         websocket_api.async_register_command(hass, command)

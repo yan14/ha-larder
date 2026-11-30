@@ -47,6 +47,8 @@ Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter
 - Danach bietet **🥡 Reste einlagern?** die leeren Dosen an; ein Tipp öffnet den Füll-Dialog mit dem Gericht als Inhalt und geschätztem MHD.
 - Die Sortierung **Passt zum Vorrat** stellt die Rezepte nach vorne, deren Zutaten da sind – ganz ohne KI – mit *✓ 3/4 da · 1 läuft bald ab · fehlt: Sahne*.
 
+**Portionen und Kosten** (seit 6.14): Hat ein Rezept **Portionen** (beim Bearbeiten eintragen; Foto- und Link-Rezepte bringen sie mit), zeigt es **👥 − 4 Personen ＋**. Die Zutaten werden umgerechnet (500 g Hack für 4 → 250 g für 2), *Gekocht* prüft die umgerechneten Mengen (*⚠ nur 500 g da (1000 g gebraucht)*) und nimmt entsprechend viele Packungen (1000 g bei 500-g-Packungen = 2). Dazu steht **💶 ca. 1,40 € pro Portion · 5,60 € gesamt** aus den Preisen im Vorrat: anteilig, wenn Menge und [Inhalt je Stück](containers.md#gruppen-inhalt-und-grundpreis) bekannt sind, sonst stückweise oder eine Packung; *n ohne Preis* zählt, was keinen Preis hat.
+
 **Rezept aus einem Link** (🔗, Administratoren, seit 6.0): Füge die Adresse einer Rezeptseite ein. Die meisten Rezeptseiten enthalten das Rezept maschinenlesbar (schema.org *Recipe*); Larder liest daraus Titel, Portionen, Zeit, Zutaten und Schritte – ganz ohne KI – und öffnet es zum Prüfen, der Link zur Quelle bleibt erhalten. Zutaten, die du im Bestand hast, bekommen ein ✓. Seiten ohne diese Daten werden nicht erraten; dann 📷 mit einem Screenshot nutzen.
 
 ## Tägliche Zusammenfassung
@@ -144,6 +146,18 @@ Ein Gericht für einen Tag einplanen: **📅 Einplanen** an einer Rezeptidee ode
 - Mit einem **Kalender für den Wochenplan** in den [Einstellungen](reference.md#einstellungen) wird jeder Plan zusätzlich ein ganztägiger Termin „🍽 Spaghetti Bolognese“; wird der Plan gelöscht, verschwindet auch der Termin.
 - **✓ Gekocht** an einem Plan nimmt aus jeder seiner Dosen eine Portion (wenn sie mehr als eine hat) oder leert sie als gegessen und nimmt den Plan aus der Liste.
 - **Fehlende Zutaten:** Der Dialog übernimmt auch die Zutaten des Rezepts. Was in keiner deiner Dosen steckt, steht am Plan; **🛒 n fehlen → Einkaufsliste** setzt es auf die [Einkaufsliste](#einkaufsliste) (was dort schon offen ist, kommt nicht doppelt).
+
+**Seit 6.14:**
+
+- **Mahlzeiten:** Jeder Eintrag gehört zu einer Mahlzeit (Frühstück, Mittag, Abend – die Liste stellst du in den [Einstellungen](reference.md#einstellungen) unter *Mahlzeiten im Wochenplan* ein; ältere Einträge sind *Abend*). Der Wochenplan sortiert danach.
+- **📝 Einträge ohne Rezept:** **＋ Eintrag** nimmt eine Notiz (*Reste*, *auswärts essen*) oder Produkte aus dem Vorrat (*Tiefkühlpizza*) auf; *Gekocht* nimmt die Produkte heraus wie Zutaten.
+- **Für wie viele Personen:** beim Einplanen eines Rezepts mit Portionen; Zutaten, Kosten und Einkaufsliste rechnen damit.
+- **Kosten:** an jedem Gericht *ca. 5,60 €*, oben **Diese Woche ca. 38 € · 2 ohne Preis** (die nächsten 7 Tage).
+- **🛒 Einkaufsliste für die Woche:** sammelt die fehlenden Zutaten aller Gerichte der nächsten 7 Tage, lässt weg, was im Vorrat ist, fasst gleiche zusammen (*Sahne (300 ml)*, *Eier (3×)*) und setzt sie auf die Liste – nichts doppelt. Zusammengefasst wird nur dieselbe Zutat, ähnliche bleiben getrennt.
+- **→ Morgen** verschiebt ein Gericht um einen Tag (mit Kalendertermin).
+- **🍽 Was gibt's heute?** Der Blueprint schickt am Nachmittag (Standard 16:00) eine Push-Nachricht mit den heutigen Gerichten, was fehlt und was noch auftauen muss, mit **✓ Gekocht** und **→ Morgen** für das Abendessen. Dahinter steckt die Aktion `larder.get_meal_today`.
+
+  [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmeal_today.yaml)
 
 **Auftau-Erinnerung.** Steht eine Dose, die ein geplantes Gericht braucht, im **Gefrierschrank** (nach Name oder Label des Bereichs), erinnert Larder rechtzeitig daran, sie in den Kühlschrank zu stellen, standardmäßig am Vortag (Einstellung **Auftauen: Tage vorher**, 0–3):
 

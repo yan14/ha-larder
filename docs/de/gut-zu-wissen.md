@@ -150,6 +150,7 @@ Der Umschalter oben auf der Seite **Vorrat** zeigt jeweils eine Seite. Bereiche 
 | [Angebrochenes](kitchen.md#angebrochenes) | einmal pro Woche alles Angebrochene, das bald abläuft, mit „seit … offen“ |
 | [Liefertag](kitchen.md#online-bestellung) | am Liefertag deiner Online-Bestellung, mit **Einräumen** |
 | [Retten-Liste der Woche](kitchen.md#retten-liste-der-woche) | einmal pro Woche, was diese Woche weg muss und nicht eingeplant ist, mit **In den Wochenplan** |
+| [Was gibt's heute?](kitchen.md#wochenplan) | am Nachmittag das heute geplante Gericht, was fehlt oder noch auftauen muss, mit **Gekocht** und **Morgen** (seit 6.14) |
 | [Monatsbericht](kitchen.md#monatsbericht) | den Vormonat im Vergleich zum Monat davor |
 | [Ablaufende Medikamente](kitchen.md#ablaufende-medikamente) | Medikamente, Haushaltsartikel mit Datum und Gutscheine an gewählten Wochentagen |
 | [Bald leer und Rückrufe](kitchen.md#bald-leer-und-rückrufe) | bald leer, Rückrufwarnungen, Wechsel fällig |

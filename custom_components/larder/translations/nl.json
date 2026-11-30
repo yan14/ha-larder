@@ -276,7 +276,8 @@
               "plan_source": "Weekvoorstel: bron",
               "plan_days": "Weekvoorstel: dagen",
               "thaw_days": "Ontdooien: dagen vooraf",
-              "freezer_first_weeks": "Diepvries eerst: weken vóór het einde van de beste kwaliteit"
+              "freezer_first_weeks": "Diepvries eerst: weken vóór het einde van de beste kwaliteit",
+              "meals": "Maaltijden in het weekplan"
             },
             "data_description": {
               "recipe_days": "Receptideeën „met restjes” gebruiken dozen die binnen zoveel dagen verlopen (0 = alleen vandaag). In het dashboard kun je de periode per aanvraag wijzigen of uitzetten.",
@@ -284,7 +285,8 @@
               "plan_source": "Waar de gerechten voor „Week voorstellen” in het weekmenu vandaan komen. De AI heeft een ingestelde AI-taak nodig.",
               "plan_days": "Larder stelt gerechten voor zoveel dagen vanaf vandaag voor (dagen die al een plan hebben, worden overgeslagen).",
               "thaw_days": "Hoeveel dagen voor de geplande dag de samenvatting aan dozen in de vriezer herinnert (0 = op de dag zelf).",
-              "freezer_first_weeks": "Ingevroren voedsel waarvan de beste kwaliteit binnen zoveel weken eindigt, komt eerst in het weekvoorstel en de receptideeën – na wat binnenkort in de koelkast verloopt. 0 = uit."
+              "freezer_first_weeks": "Ingevroren voedsel waarvan de beste kwaliteit binnen zoveel weken eindigt, komt eerst in het weekvoorstel en de receptideeën – na wat binnenkort in de koelkast verloopt. 0 = uit.",
+              "meals": "Maaltijden van een dag, gescheiden door komma's (bijv. Ontbijt, Lunch, Diner). Leeg = Ontbijt, Lunch, Diner."
             }
           },
           "notifications": {
@@ -483,6 +485,10 @@
     "get_delivery": {
       "name": "Levering ophalen",
       "description": "Of de levering van de volgende online bestelling (dag ingevuld in het dashboard) vandaag is, met titel, tekst en link om op te bergen. Een voorbije dag wordt vergeten."
+    },
+    "get_meal_today": {
+      "name": "Maaltijden van vandaag ophalen",
+      "description": "Geeft de geplande gerechten van vandaag met ontbrekende ingrediënten en wat nog moet ontdooien, met een kant-en-klare tekst en de knoppen Gekookt en Morgen voor een pushbericht."
     }
   },
   "selector": {

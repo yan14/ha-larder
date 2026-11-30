@@ -1074,7 +1074,7 @@ test("weekly plan: schedule a recipe, start page shows the plan and thawing", as
   form.querySelector("button.submit").click();
   await flush();
   await flush();
-  assert.deepEqual(sent[0], { type: `${D}/plan_add`, date: iso(1), title: "Lachs-Pasta", device_ids: ["d1"], ingredients: ["Lachs", "Nudeln"], recipe_id: "r1" });
+  assert.deepEqual(sent[0], { type: `${D}/plan_add`, date: iso(1), title: "Lachs-Pasta", device_ids: ["d1"], ingredients: ["Lachs", "Nudeln"], recipe_id: "r1", meal: "Abend" });
 
   plans = {
     plans: [{ id: "p1", date: iso(1), title: "Lachs-Pasta", missing: ["Nudeln"], containers: [{ device_id: "d1", name: "Dose 1", content: "Lachs", frozen: true, thawed: false }] }],
@@ -4908,4 +4908,79 @@ test("6.12 (#269): group suggestions in data care – into the group or no", asy
   await flush();
   assert.equal(hass.wsCalls.filter((m) => m.type === `${D}/group_suggestion`)[1].accept, true);
   assert.equal(rows().length, 0);
+});
+
+test("6.14 (Block 51): portions and cost in a recipe, meals, notes, week cost, week shopping, tomorrow", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES, { recipes: [{ id: "r1", title: "Burger", servings: 4, ingredients: ["500 g Hackfleisch", "2 Eier"], steps: [], source: "manual", created: "1" }] });
+  const base = hass.callWS;
+  const sent = [];
+  const today = new Date();
+  const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/recipe_info`) {
+      sent.push(msg);
+      const n = msg.servings || 4;
+      return { servings: 4, for: n, factor: n / 4, lines: [`${125 * n} g Hackfleisch`, `${n / 2} Eier`], cost: { total: 1.4 * n, unpriced: 0, per_serving: 1.4 } };
+    }
+    if (msg.type === `${D}/plan_list`) return {
+      plans: [
+        { id: "p1", date: iso, title: "Reste", meal: "Mittag", kind: "note", missing: [], containers: [] },
+        { id: "p2", date: iso, title: "Burger", meal: "Abend", kind: "dish", missing: [], containers: [], cost: { total: 5.6, unpriced: 1 } },
+      ],
+      thaw: [], meals: ["Frühstück", "Mittag", "Abend"], week_cost: { total: 5.6, unpriced: 1 },
+    };
+    if (msg.type === `${D}/plan_week_shopping`) {
+      sent.push(msg);
+      return { added: ["Sahne (300 ml)"], already: [] };
+    }
+    if ([`${D}/plan_move`, `${D}/plan_add`].includes(msg.type)) {
+      sent.push(msg);
+      return { date: iso, plan: {} };
+    }
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  await go(el, "recipes");
+  await flush();
+  $(el, '.recipe[data-id="r1"] h3').click();
+  await flush();
+  await flush();
+  const recipe = () => $(el, '.recipe[data-id="r1"]');
+  assert.match(recipe().querySelector('[data-role="recipe-persons"]').textContent, /4 Personen/);
+  assert.equal(recipe().querySelector('[data-role="recipe-cost"]').textContent, "💶 ca. 1,40 € pro Portion · 5,60 € gesamt");
+  recipe().querySelector('[data-role="persons-minus"]').click();
+  await flush();
+  await flush();
+  assert.deepEqual(sent.at(-1), { type: `${D}/recipe_info`, recipe_id: "r1", servings: 3 });
+  assert.deepEqual([...recipe().querySelectorAll("li")].map((li) => li.textContent.replace("✓ ", "")), ["375 g Hackfleisch", "1.5 Eier"]);
+  assert.match(recipe().querySelector('[data-role="recipe-persons"]').textContent, /3 Personen.*\(Rezept für 4\)/);
+  // the week tab: meals, a note, the cost and one shopping list for the week
+  $(el, '[data-role="recipe-tabs"] [data-tab="week"]').click();
+  await flush();
+  const box = $(el, "section.planned");
+  assert.deepEqual([...box.querySelectorAll("li .day")].map((d) => d.textContent.split(" · ")[1]), ["Mittag", "Abend"]);
+  assert.equal(box.querySelector('li[data-plan="p1"] .title').textContent, "📝 Reste");
+  assert.equal(box.querySelector('li[data-plan="p2"] [data-role="plan-cost"]').textContent, "ca. 5,60 € · 1 ohne Preis");
+  assert.equal(box.querySelector('[data-role="plan-week-cost"]').textContent, "Diese Woche ca. 5,60 € · 1 ohne Preis");
+  box.querySelector('[data-role="plan-week-shopping"]').click();
+  await flush();
+  assert.equal(sent.at(-1).type, `${D}/plan_week_shopping`);
+  assert.match($(el, ".notice").textContent, /Sahne \(300 ml\)/);
+  box.querySelector('li[data-plan="p2"] [data-role="plan-tomorrow"]').click();
+  await flush();
+  assert.deepEqual(sent.at(-1), { type: `${D}/plan_move`, plan_id: "p2", days: 1 });
+  // a note entry with its meal
+  $(el, '[data-role="plan-entry"]').click();
+  const form = $(el, "form.dialog");
+  assert.equal(form.querySelector("h2").textContent, "📝 Eintrag im Wochenplan");
+  form.querySelector('[data-f="title"]').value = "Auswärts essen";
+  form.querySelector('[data-f="meal"]').value = "Mittag";
+  form.querySelector("button.submit").click();
+  await flush();
+  const added = sent.find((m) => m.type === `${D}/plan_add`);
+  assert.equal(added.title, "Auswärts essen");
+  assert.equal(added.meal, "Mittag");
+  assert.equal(added.recipe_id, undefined);
 });

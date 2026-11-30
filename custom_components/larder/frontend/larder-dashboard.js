@@ -643,7 +643,7 @@ export class LarderDashboard extends HTMLElement {
 
   setView(view, filter = null) {
     if (!ALL_VIEWS.includes(view)) return;
-    if (view !== this._view && window.scrollTo) window.scrollTo(0, 0); // a new page starts at the top
+    if (view !== this._view && document.scrollingElement) document.scrollingElement.scrollTop = 0; // a new page starts at the top
     if (view === "estimates" && !isAdmin(this._hass)) return;
     if (view !== "areas") this._areaEdit = false;
     if (view !== "containers") {
@@ -3056,12 +3056,48 @@ export class LarderDashboard extends HTMLElement {
     }
     if (expanded) {
       const body = el("div", "body");
-      if (ingredients.length) {
+      // 6.14 (#186/#260): portions for n persons and the cost, for recipes of the book
+      let shown = ingredients;
+      if (suggestion === null && recipe.id) {
+        const persons = (this._recipePersons || {})[recipe.id] || null;
+        const info = this._recipeInfo && this._recipeInfo.get(`${recipe.id}:${persons || ""}`);
+        if (!info) this.loadRecipeInfo(recipe.id, persons);
+        else {
+          shown = info.lines || ingredients;
+          if (info.servings) {
+            const row = el("div", "persons");
+            row.dataset.role = "recipe-persons";
+            const set = (n) => {
+              this._recipePersons = { ...(this._recipePersons || {}), [recipe.id]: Math.max(1, Math.min(100, n)) };
+              this._sig = "";
+              this._update();
+            };
+            const minus = el("button", "", "−");
+            minus.type = "button";
+            minus.dataset.role = "persons-minus";
+            minus.addEventListener("click", () => set(info.for - 1));
+            const plus = el("button", "", "＋");
+            plus.type = "button";
+            plus.dataset.role = "persons-plus";
+            plus.addEventListener("click", () => set(info.for + 1));
+            row.append(el("span", "", "👥"), minus, el("span", "count", t.persons(info.for)), plus);
+            if (info.for !== info.servings) row.append(el("span", "sub", t.personsBase(info.servings)));
+            body.append(row);
+          }
+          if (info.cost && info.cost.total !== null && info.cost.total !== undefined) {
+            const comma = /^(de|fr|nl)/.test(this._lang());
+            const cost = el("div", "sub cost", t.recipeCost(money(info.cost.per_serving ?? info.cost.total, comma), money(info.cost.total, comma), info.cost.unpriced, !!info.cost.per_serving));
+            cost.dataset.role = "recipe-cost";
+            body.append(cost);
+          }
+        }
+      }
+      if (shown.length) {
         body.append(el("h4", "", t.ingredients));
         const ul = el("ul");
         // 6.0 (#165): ✓ for what is in stock (a word of a container's or pack's content in the ingredient)
         const have = this._stockWords();
-        for (const item of ingredients) {
+        for (const item of shown) {
           const words = String(item).toLowerCase().split(/[^a-zäöüßéèàç]+/);
           const there = suggestion === null && words.some((w) => w.length >= 4 && have.has(w));
           const li = el("li", there ? "have" : "", there ? `✓ ${item}` : item);
@@ -3150,6 +3186,14 @@ export class LarderDashboard extends HTMLElement {
     else frag.append(el("p", "note", t.weekNone));
     const week = el("div", "bar week");
     week.append(this._weekButton());
+    if (!((this._plans && this._plans.plans) || []).length) {
+      // 6.14 (#252): a note or products without a recipe, also before anything is planned
+      const entry = el("button", "", `＋ ${t.planEntry}`);
+      entry.type = "button";
+      entry.dataset.role = "plan-entry";
+      entry.addEventListener("click", () => this.openPlanDialog(null));
+      week.append(entry);
+    }
     frag.append(week);
     this._main.replaceChildren(frag);
   }
@@ -3368,13 +3412,33 @@ export class LarderDashboard extends HTMLElement {
     this._update();
   }
 
+  /** 6.14 (#186/#260): scaled lines and cost of a recipe for n persons (cached until the stock changes). */
+  async loadRecipeInfo(recipeId, persons = null) {
+    const key = `${recipeId}:${persons || ""}`;
+    this._recipeInfo = this._recipeInfo || new Map();
+    this._recipeInfoBusy = this._recipeInfoBusy || new Set();
+    if (this._recipeInfoBusy.has(key) || !this._hass || !this._hass.callWS) return;
+    this._recipeInfoBusy.add(key);
+    try {
+      const res = await this._hass.callWS({ type: `${DOMAIN}/recipe_info`, recipe_id: recipeId, ...(persons ? { servings: persons } : {}) });
+      this._recipeInfo.set(key, res);
+    } catch {
+      this._recipeInfo.set(key, { lines: null, servings: null, for: null, cost: null, failed: true });
+    } finally {
+      this._recipeInfoBusy.delete(key);
+    }
+    this._sig = "";
+    this._update();
+  }
+
   /** 6.4 (#136): cooked from the recipe book – check what is taken from the stock, then take it. */
   async openCookDialog(recipe) {
     const hass = this._hass;
     const t = texts(hass);
     let data;
+    const persons = (this._recipePersons || {})[recipe.id] || null;
     try {
-      data = await hass.callWS({ type: `${DOMAIN}/cook_check`, recipe_id: recipe.id });
+      data = await hass.callWS({ type: `${DOMAIN}/cook_check`, recipe_id: recipe.id, ...(persons ? { servings: persons } : {}) });
     } catch {
       this.showNotice(t.cookFailed);
       return;
@@ -3400,6 +3464,8 @@ export class LarderDashboard extends HTMLElement {
           select.append(o);
         }
         select.value = ing.pick || "";
+        select._take = ing.take || 1; // 6.14 (#186): packs for the scaled amount
+        select._pick = ing.pick || "";
         selects.push(select);
         row.append(select);
         if (ing.short) {
@@ -3424,7 +3490,9 @@ export class LarderDashboard extends HTMLElement {
       take.disabled = true;
       let res = { emptied: 0, taken: 0 };
       try {
-        if (ids.length) res = await hass.callWS({ type: `${DOMAIN}/cook_done`, device_ids: ids, recipe_id: recipe.id });
+        const amounts = {};
+        for (const sel of selects) if (sel.value && sel.value === sel._pick && sel._take > 1) amounts[sel.value] = sel._take;
+        if (ids.length) res = await hass.callWS({ type: `${DOMAIN}/cook_done`, device_ids: ids, recipe_id: recipe.id, ...(Object.keys(amounts).length ? { amounts } : {}) });
       } catch {
         status.textContent = t.cookFailed;
         take.disabled = false;
@@ -3432,6 +3500,7 @@ export class LarderDashboard extends HTMLElement {
       }
       if (ids.length) this.showNotice(t.cookDone(res));
       this._cookRanking = null;
+      this._recipeInfo = null;
       this.openLeftovers(recipe.title);
     });
     const cancel = el("button", "cancel", t.close || "✕");
@@ -3547,6 +3616,14 @@ export class LarderDashboard extends HTMLElement {
     minutes.inputMode = "numeric";
     minutes.dataset.f = "minutes";
     minutes.value = recipe && recipe.minutes ? String(recipe.minutes) : "";
+    // 6.14 (#186): servings – the base for scaling portions
+    const servings = el("input");
+    servings.type = "number";
+    servings.min = "1";
+    servings.max = "100";
+    servings.inputMode = "numeric";
+    servings.dataset.f = "servings";
+    servings.value = recipe && recipe.servings ? String(recipe.servings) : "";
     const ingredients = el("textarea");
     ingredients.dataset.f = "ingredients";
     ingredients.value = recipe ? (recipe.ingredients || []).join("\n") : "";
@@ -3567,6 +3644,7 @@ export class LarderDashboard extends HTMLElement {
       ...(recipe && recipe.source === "link" && recipe.url && !recipe.id ? [el("p", "hint", t.linkFrom(recipe.url))] : []),
       field(t.recipeTitle, title),
       field(t.recipeMinutes, minutes),
+      field(t.recipeServings, servings),
       field(t.recipeIngredients, ingredients),
       field(t.recipeSteps, steps),
       error,
@@ -3583,7 +3661,7 @@ export class LarderDashboard extends HTMLElement {
     if (!hass || !hass.callWS) return;
     try {
       const res = await hass.callWS({ type: `${DOMAIN}/plan_list` });
-      this._plans = { plans: (res && res.plans) || [], thaw: (res && res.thaw) || [] };
+      this._plans = { plans: (res && res.plans) || [], thaw: (res && res.thaw) || [], meals: (res && res.meals) || [], weekCost: (res && res.week_cost) || null };
     } catch {
       this._plans = null;
     }
@@ -3620,17 +3698,57 @@ export class LarderDashboard extends HTMLElement {
       limit.setDate(limit.getDate() + 7);
       plans = plans.filter((p) => new Date(`${p.date}T00:00:00`) <= limit);
     }
-    if (!plans.length) return null;
+    if (!plans.length) return null; // 6.14: the week tab shows its own hint; "＋ Entry" sits with the week suggestion
     const box = el("section", "stat planned");
     box.append(el("h3", "", t.planned));
-    const list = el("ul", "plans");
     const lang = this._lang();
+    const comma = /^(de|fr|nl)/.test(lang);
+    if (withDelete) {
+      // 6.14 (#185/#252/#253): what the week costs, one shopping list for the week, a note or product entry
+      const head = el("div", "planhead");
+      const week = this._plans && this._plans.weekCost;
+      if (week && week.total !== null && week.total !== undefined) {
+        const cost = el("span", "sub", t.planWeekCost(money(week.total, comma), week.unpriced));
+        cost.dataset.role = "plan-week-cost";
+        head.append(cost);
+      }
+      if (plans.length) {
+        const shopWeek = el("button", "act", `🛒 ${t.planWeekShopping}`);
+        shopWeek.type = "button";
+        shopWeek.dataset.role = "plan-week-shopping";
+        shopWeek.addEventListener("click", async () => {
+          shopWeek.disabled = true;
+          try {
+            const res = await this._hass.callWS({ type: `${DOMAIN}/plan_week_shopping` });
+            this.showNotice(res.added.length ? t.planWeekShoppingDone(res.added) : t.planWeekShoppingNone);
+          } catch (err) {
+            this.showNotice(err && err.code === "no_shopping_list" ? t.planNoList : t.planFailed);
+          }
+          shopWeek.disabled = false;
+        });
+        head.append(shopWeek);
+      }
+      const note = el("button", "act", `＋ ${t.planEntry}`);
+      note.type = "button";
+      note.dataset.role = "plan-entry";
+      note.addEventListener("click", () => this.openPlanDialog(null));
+      head.append(note);
+      box.append(head);
+    }
+    const list = el("ul", "plans");
     for (const plan of plans) {
       const li = el("li");
       li.dataset.plan = plan.id;
       const used = plan.containers.map((c) => `${c.content || c.name}${c.frozen && !c.thawed ? " 🧊" : ""}`).join(", ");
-      li.append(el("span", "day", t.planDay(plan.date, lang)), el("span", "title", plan.title));
+      const meals = (this._plans && this._plans.meals) || [];
+      const icon = plan.kind === "note" ? "📝 " : plan.kind === "products" ? "📦 " : "";
+      li.append(el("span", "day", `${t.planDay(plan.date, lang)}${meals.length > 1 && plan.meal ? ` · ${plan.meal}` : ""}`), el("span", "title", `${icon}${plan.title}`));
       if (used) li.append(el("span", "used", used));
+      if (plan.cost && plan.cost.total !== null && plan.cost.total !== undefined) {
+        const cost = el("span", "used", t.planCost(money(plan.cost.total, comma), plan.cost.unpriced));
+        cost.dataset.role = "plan-cost";
+        li.append(cost);
+      }
       const actions = el("span", "planactions");
       const cooked = el("button", "act", `✓ ${t.planCooked}`);
       cooked.type = "button";
@@ -3646,6 +3764,19 @@ export class LarderDashboard extends HTMLElement {
         this.loadPlans();
       });
       actions.append(cooked);
+      // 6.14 (#187): move it to tomorrow
+      const later = el("button", "act", `→ ${t.planTomorrow}`);
+      later.type = "button";
+      later.dataset.role = "plan-tomorrow";
+      later.addEventListener("click", async () => {
+        try {
+          await this._hass.callWS({ type: `${DOMAIN}/plan_move`, plan_id: plan.id, days: 1 });
+        } catch {
+          this.showNotice(t.planFailed);
+        }
+        this.loadPlans();
+      });
+      actions.append(later);
       if (plan.missing && plan.missing.length) {
         const shop = el("button", "act", `🛒 ${t.planShopping(plan.missing.length)}`);
         shop.type = "button";
@@ -3687,6 +3818,7 @@ export class LarderDashboard extends HTMLElement {
   /** Dialog: plan a dish for a day, with the containers needed for it. */
   openPlanDialog(recipe, suggestion = false) {
     const t = texts(this._hass);
+    // 6.14 (#252): without a recipe – a note (leftovers, eating out) or products from the stock
     const form = this._form;
     this._editing = null;
     const field = (label, control) => {
@@ -3731,8 +3863,41 @@ export class LarderDashboard extends HTMLElement {
     const submit = el("button", "submit", `📅 ${t.plan}`);
     submit.type = "submit";
     buttons.append(cancel, submit);
-    const containersLabel = el("div", "hint", t.planContainers);
-    form.replaceChildren(el("h2", "", t.planTitle), field(t.planDish, title), field(t.planDate, day), containersLabel, boxes, error, buttons);
+    const containersLabel = el("div", "hint", recipe ? t.planContainers : t.planProducts);
+    // 6.14 (#251): the meal of the day
+    const meals = (this._plans && this._plans.meals && this._plans.meals.length ? this._plans.meals : t.defaultMeals) || [];
+    const meal = el("select");
+    meal.dataset.f = "meal";
+    for (const m of meals) {
+      const o = el("option", "", m);
+      o.value = m;
+      meal.append(o);
+    }
+    meal.value = meals[meals.length - 1] || "";
+    // 6.14 (#186): for how many persons (recipes of the book with servings)
+    let persons = null;
+    if (recipe && recipe.id && !suggestion) {
+      persons = el("input");
+      persons.type = "number";
+      persons.min = "1";
+      persons.max = "100";
+      persons.inputMode = "numeric";
+      persons.dataset.f = "servings";
+      persons.value = String((this._recipePersons || {})[recipe.id] || recipe.servings || "");
+      persons.placeholder = "–";
+    }
+    if (!recipe) title.placeholder = t.planNoteHint;
+    form.replaceChildren(
+      el("h2", "", recipe ? t.planTitle : t.planEntryTitle),
+      field(recipe ? t.planDish : t.planEntryName, title),
+      field(t.planDate, day),
+      ...(meals.length > 1 ? [field(t.planMeal, meal)] : []),
+      ...(persons ? [field(t.planPersons, persons)] : []),
+      containersLabel,
+      boxes,
+      error,
+      buttons,
+    );
     this._submit = async () => {
       const name = title.value.trim();
       if (!name) {
@@ -3748,6 +3913,8 @@ export class LarderDashboard extends HTMLElement {
           device_ids: deviceIds,
           ingredients: (recipe && (suggestion ? [...(recipe.uses || []), ...(recipe.extra_ingredients || [])] : recipe.ingredients)) || [],
           ...(recipe && recipe.id && !suggestion ? { recipe_id: recipe.id } : {}),
+          ...(meals.length > 1 && meal.value ? { meal: meal.value } : {}),
+          ...(persons && parseInt(persons.value, 10) > 0 ? { servings: parseInt(persons.value, 10) } : {}),
         });
       } catch {
         error.textContent = t.planSaveFailed;
@@ -4272,6 +4439,8 @@ export class LarderDashboard extends HTMLElement {
     const minutes = parseInt(value("minutes"), 10);
     const payload = { title, ingredients: lines(value("ingredients")), steps: lines(value("steps")) };
     if (minutes > 0) payload.minutes = Math.min(minutes, 1440);
+    const servings = parseInt(value("servings"), 10);
+    if (servings > 0) payload.servings = Math.min(servings, 100);
     if (this._editing && this._editing.id) payload.recipe_id = this._editing.id;
     else if (this._editing && this._editing.source === "photo") payload.source = "photo";
     else if (this._editing && this._editing.source === "link") {

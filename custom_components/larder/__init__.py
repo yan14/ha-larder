@@ -37,7 +37,7 @@ from .order import async_setup_order
 from .panel import async_setup_panel, async_teardown_panel
 from .place_suggest import async_setup_place_suggest_websocket
 from .places import async_get_places, async_setup_place_websocket
-from .plan import async_get_plan, async_setup_plan_websocket
+from .plan import async_get_plan, async_setup_meal_today_service, async_setup_plan_websocket
 from .product import async_setup_product_websocket
 from .product_history import async_setup_product_history_websocket
 from .put_away_review import async_setup_put_away_websocket
@@ -109,6 +109,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_cooking_websocket(hass)
     async_setup_freezing_websocket(hass)
     async_setup_rescue_service(hass)
+    async_setup_meal_today_service(hass)  # 6.14 (#187)
     async_setup_order(hass)
     async_setup_recipe_link_websocket(hass)
     async_setup_voucher_websocket(hass)

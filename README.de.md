@@ -19,7 +19,7 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 - 🧻 **[Haushaltsartikel](docs/de/containers.md#haushaltsartikel)**, 💊 **[Medikamente](docs/de/containers.md#medikamente-apotheke)** und 🎟️ **[Gutscheine](docs/de/containers.md#gutscheine)**: in Stück und Packungen gezählt, mit eigenen Bereichen, längeren Vorwarnungen, Wechselintervallen und Erinnerungen
 - ✏️ **[Schnelles Befüllen](docs/de/containers.md#dosen-befüllen)**: Inhalt, Menge, MHD und Vakuum in wenigen Taps, auch für mehrere Dosen auf einmal oder als [Vorkochen](docs/de/containers.md#vorkochen)
 - 🧮 **[MHD-Schätzung](docs/de/best-before.md#mhd-schätzung)**: eingebaute Haltbarkeitstabelle, optional mit KI, die [aus deinen Korrekturen lernt](docs/de/best-before.md#gemerkte-schätzungen-verwalten)
-- 🍳 **[Rezepte](docs/de/kitchen.md#rezepte)** aus dem, was bald abläuft, ein Rezeptbuch sortiert nach *Passt zum Vorrat*, Rezepte vom Foto, *Gekocht* nimmt die Zutaten aus dem Vorrat und legt Reste in eine Dose, ein [Wochenplan](docs/de/kitchen.md#wochenplan) mit Auftau-Erinnerung und ein [Wochenvorschlag](docs/de/kitchen.md#wochenvorschlag)
+- 🍳 **[Rezepte](docs/de/kitchen.md#rezepte)** aus dem, was bald abläuft, ein Rezeptbuch sortiert nach *Passt zum Vorrat*, Rezepte vom Foto, *Gekocht* nimmt die Zutaten aus dem Vorrat und legt Reste in eine Dose, ein [Wochenplan](docs/de/kitchen.md#wochenplan) mit Mahlzeiten, Kosten, Einkaufsliste für die Woche, Auftau-Erinnerung und Push „Was gibt's heute?“, Portionen umrechnen und ein [Wochenvorschlag](docs/de/kitchen.md#wochenvorschlag)
 - 🛒 **[Einkaufen](docs/de/gut-zu-wissen.md#einkaufsliste-kurz-erklärt)**: mehrere Listen, ein [Einkaufsmodus](docs/de/kitchen.md#einkaufsmodus) mit [Abteilungen wie in deinem Laden](docs/de/kitchen.md#abteilungen-im-laden) (auch eigene), in dem Abhaken einlagert und Streichen nur entfernt; Schnell dazu, Menge und Notiz, laufende Summe, Liste aus dem Chat einfügen, [Bestellung vorbereiten](docs/de/kitchen.md#online-bestellung), [wiederkehrende Einkäufe](docs/de/kitchen.md#wiederkehrende-einkäufe) und ein [Notvorrat-Check](docs/de/kitchen.md#notvorrat)
 - ♻️ **[Weniger wegwerfen](docs/de/gut-zu-wissen.md#weniger-wegwerfen)**: 🧊 Einfrieren statt wegwerfen, *Retten diese Woche*, Tiefkühl zuerst; die Haltbarkeit richtet sich nach der Lagerart des Bereichs
 - 🔔 **[Benachrichtigungen](docs/de/gut-zu-wissen.md#benachrichtigungen-welcher-blueprint-wofür)**: tägliche Zusammenfassung mit Knöpfen (verbraucht, weggeworfen, MHD +2 Tage, auf die Liste) an mehrere Handys und Lautsprecher, Wochenrückblick, Monatsbericht, Erinnerungen für Medikamente und Rückrufe
@@ -34,6 +34,8 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 
 ## Was ist neu?
 
+> **6.14:** **Wochenplan komplett** – Einkaufsliste für die ganze Woche, Portionen umrechnen, Push „Was gibt's heute?“ mit Gekocht/Morgen, Mahlzeiten pro Tag, Notizen und Produkte im Plan, Kosten pro Portion und pro Woche.
+>
 > **6.13:** **Schnell einräumen, jedes an seinen Platz** – nach dem Scannen ein eigener Platz pro Produkt (Gruppe zuerst, sonst Produkt oder Haltbarkeitstabelle: Butter → Kühlschrank), sichtbare Rückmeldung bei jedem Scan, Kassenbon erkennt deine Produkte, ✕ im Fach-Feld, Haushaltsartikel „aufgebraucht“ statt „gegessen“ und bessere Haushalts-Kategorien.
 >
 > **6.12:** **Gruppen im Bestand** – Suche im Bestand, Gruppen alphabetisch einsortiert mit ihren Produkten darunter und Gruppen-Vorschläge in der Datenpflege (nur per Bestätigung).

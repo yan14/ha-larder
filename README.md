@@ -19,7 +19,7 @@ Home Assistant integration for reusable food storage containers: note what is in
 - 🧻 **[Household items](docs/en/containers.md#household-items)**, 💊 **[medicines](docs/en/containers.md#medicines-pharmacy)** and 🎟️ **[vouchers](docs/en/containers.md#vouchers)**: counted in pieces and packs, with their own areas, longer warnings, replacement intervals and reminders
 - ✏️ **[Quick filling](docs/en/containers.md#filling-containers)**: contents, quantity, best-before date and vacuum in a few taps, also for several containers at once or as [batch cooking](docs/en/containers.md#batch-cooking)
 - 🧮 **[Best-before estimate](docs/en/best-before.md#best-before-estimate)**: built-in shelf-life table, optionally with AI, that [learns from your corrections](docs/en/best-before.md#managing-remembered-estimates)
-- 🍳 **[Recipes](docs/en/kitchen.md#recipes)** from what expires soon, a recipe book sorted by *Fits the stock*, recipes from a photo, *Cooked* takes the ingredients from the stock and puts leftovers into a container, a [meal plan](docs/en/kitchen.md#meal-plan) with thaw reminder and a [week suggestion](docs/en/kitchen.md#week-suggestion)
+- 🍳 **[Recipes](docs/en/kitchen.md#recipes)** from what expires soon, a recipe book sorted by *Fits the stock*, recipes from a photo, *Cooked* takes the ingredients from the stock and puts leftovers into a container, a [meal plan](docs/en/kitchen.md#meal-plan) with meals, cost, a shopping list for the week, thaw reminder and a “What's for dinner today?” push, scaled portions and a [week suggestion](docs/en/kitchen.md#week-suggestion)
 - 🛒 **[Shopping](docs/en/good-to-know.md#shopping-list-in-short)**: several lists, a [shopping mode](docs/en/kitchen.md#shopping-mode) with [sections like in your store](docs/en/kitchen.md#store-sections) (own ones too) where ticking off puts things into stock and striking off just removes; quick add, amount and note, a running total, pasting a list from a chat, [prepare the order](docs/en/kitchen.md#online-order), [recurring purchases](docs/en/kitchen.md#recurring-purchases) and an [emergency supply check](docs/en/kitchen.md#emergency-supply)
 - ♻️ **[Throwing away less](docs/en/good-to-know.md#throwing-away-less)**: 🧊 freeze instead of throwing away, *Rescue this week*, freezer first; the shelf life follows the storage kind of the area
 - 🔔 **[Notifications](docs/en/good-to-know.md#notifications-which-blueprint-for-what)**: a daily summary with buttons (used up, thrown away, best-before +2 days, on the list) to several phones and speakers, a weekly review, a monthly report, reminders for medicines and recalls
@@ -34,6 +34,8 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
+> **6.14:** **Meal plan complete** – a shopping list for the whole week, scaled portions, a “What's for dinner today?” push with Cooked/Tomorrow, meals per day, notes and products in the plan, cost per serving and per week.
+>
 > **6.13:** **Put away fast, each to its place** – after scanning a place per product (group first, else product or shelf-life table: butter → fridge), visible feedback for every scan, the receipt recognises your products, ✕ in the compartment field, household items are “used up” instead of “eaten” and better household categories.
 >
 > **6.12:** **Groups in the stock** – search in the stock view, groups sorted in alphabetically with their products below, and group suggestions in data care (only when confirmed).

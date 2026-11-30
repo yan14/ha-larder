@@ -124,3 +124,63 @@ def group_suggestions(names: list[str], group_of: Any, existing: list[str], dism
         display = group or next((w for n in members for w in _words(n) if w.casefold() == base), words[-1].capitalize())
         out[base] = {"key": base, "group": display, "members": sorted(members, key=str.casefold), "exists": bool(group)}
     return sorted(out.values(), key=lambda s: (-len(s["members"]), s["group"].casefold()))[:MAX_SUGGESTIONS]
+
+
+# ----- 6.14 (Block 51): portions, amounts in recipe lines -----
+
+_FRACTIONS = {"½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3}
+_LEAD = re.compile(r"^\s*(\d+\s+\d+/\d+|\d+\s*[½¼¾⅓⅔]|\d+[.,]\d+|\d+/\d+|\d+|[½¼¾⅓⅔])(?=\s|[a-zA-Zäöü]|$)")
+_SERVINGS = re.compile(r"^\s*(portionen|portion|personen|servings|serves|portions|porties|personnes|personen)\s*[:=]?\s*(\d{1,3})\b", re.IGNORECASE)
+_COUNT_UNIT = re.compile(r"^\s*(?:\d+[.,]?\d*|[½¼¾⅓⅔])\s*(?:x|×|stk\.?|stück|st\.?)?\s+([^\d\s].*)$", re.IGNORECASE)
+
+
+def _lead_value(text: str) -> float:
+    if (mixed := re.match(r"(\d+)\s+(\d+)/(\d+)$", text.strip())) and int(mixed.group(3)):
+        return int(mixed.group(1)) + int(mixed.group(2)) / int(mixed.group(3))
+    text = text.replace(" ", "")
+    if text[-1] in _FRACTIONS and len(text) > 1:
+        return float(text[:-1]) + _FRACTIONS[text[-1]]
+    if text in _FRACTIONS:
+        return _FRACTIONS[text]
+    if "/" in text:
+        a, b = text.split("/", 1)
+        return float(a) / float(b) if float(b) else 0
+    return float(text.replace(",", "."))
+
+
+def _fmt(value: float, comma: bool) -> str:
+    rounded = round(value, 2 if value < 1 else 1 if value < 10 else 0)
+    text = f"{rounded:g}"
+    return text.replace(".", ",") if comma else text
+
+
+def scale_line(line: str, factor: float, comma: bool = True) -> str:
+    """#186: the leading amount of an ingredient line times `factor` ("500 g Hack" × 0.5 → "250 g Hack")."""
+    if factor == 1 or not (match := _LEAD.match(line or "")):
+        return line
+    value = _lead_value(match.group(1)) * factor
+    return f"{_fmt(value, comma)}{line[match.end(1):]}"
+
+
+def servings_line(line: str) -> int | None:
+    """A line like "Portionen: 4" (recipe photos keep the servings as the first ingredient line)."""
+    match = _SERVINGS.match(line or "")
+    return int(match.group(2)) if match and 0 < int(match.group(2)) <= 100 else None
+
+
+def line_count(line: str) -> float | None:
+    """A leading count without a unit ("2 Eier", "3 Stück Zwiebeln") – None with a unit like g or ml."""
+    if line_amount(line) is not None or not (match := _LEAD.match(line or "")):
+        return None
+    if not _COUNT_UNIT.match(line):
+        return None
+    return _lead_value(match.group(1))
+
+
+def base_name(line: str) -> str:
+    """The ingredient without its amount and unit ("400 g passierte Tomaten" → "passierte Tomaten")."""
+    text = (line or "").strip()
+    text = re.sub(r"^\s*(?:\d+\s+\d+/\d+|\d+\s*[½¼¾⅓⅔]|\d+[.,]\d+|\d+/\d+|\d+|[½¼¾⅓⅔])\s*", "", text)
+    text = re.sub(r"^(?:kg|g|mg|ml|cl|dl|l|el|tl|stk\.?|stück|prise|prisen|bund|dose|dosen|glas|becher|pck\.?|päckchen|packung|tbsp|tsp|cups?|x|×)\.?\s+", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s*\(.*?\)\s*", " ", text)
+    return " ".join(text.split(",")[0].split())

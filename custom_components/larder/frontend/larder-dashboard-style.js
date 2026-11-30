@@ -205,6 +205,12 @@ export const STYLE = `
   .dialog { background: var(--card-background-color, #fff); color: var(--primary-text-color); border-radius: 14px; padding: 18px;
     width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
   /* 6.11.2: ✕ top right, sticky while the dialog scrolls, without taking space */
+  /* 6.14 (Block 51): portions, cost and the plan header */
+  .persons { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+  .persons button { font: inherit; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--divider-color); background: none; color: inherit; cursor: pointer; }
+  .persons .count { font-weight: 500; }
+  .planhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+  .planhead .sub { flex: 1 1 100%; }
   /* 6.13 (#274): every scan flashes in the dialog */
   [data-role="putaway-status"] { font-size: 15px; font-weight: 500; color: var(--primary-text-color); }
   [data-role="putaway-status"].flash { animation: larder-flash 1.2s ease-out; }

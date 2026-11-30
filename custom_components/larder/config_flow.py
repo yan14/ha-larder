@@ -42,6 +42,7 @@ from .const import (
     CONF_KIND,
     CONF_LONG_SOON_DAYS,
     CONF_MEAL_CALENDAR,
+    CONF_MEALS,
     CONF_NFC_NOTIFY,
     CONF_OPENED_DAYS,
     CONF_PLAN_DAYS,
@@ -273,7 +274,7 @@ class LarderConfigFlow(ConfigFlow, domain=DOMAIN):
 OPTION_SECTIONS: dict[str, tuple[str, ...]] = {
     "shelf_life": (CONF_ESTIMATE_MODE, CONF_OPENED_DAYS, CONF_THAWED_DAYS, CONF_SOON_DAYS, CONF_LONG_SOON_DAYS, CONF_VACUUM_DEFAULT),
     "shopping": (CONF_TODO_ENTITY, CONF_TODO_HOUSEHOLD, CONF_TODO_PHARMACY, CONF_SHOPPING_DETAILS, CONF_STOCK_LEAD_DAYS, CONF_REORDER_SHOPPING),
-    "meal_plan": (CONF_RECIPE_DAYS, CONF_MEAL_CALENDAR, CONF_PLAN_SOURCE, CONF_PLAN_DAYS, CONF_THAW_DAYS, CONF_FREEZER_FIRST_WEEKS),
+    "meal_plan": (CONF_RECIPE_DAYS, CONF_MEAL_CALENDAR, CONF_PLAN_SOURCE, CONF_PLAN_DAYS, CONF_THAW_DAYS, CONF_FREEZER_FIRST_WEEKS, CONF_MEALS),
     "notifications": (
         CONF_CALENDAR_ENTITY, CONF_NFC_NOTIFY, CONF_REPAIR_HINTS, CONF_TEMPERATURE_WARNING,
         CONF_RECALL_CHECK, CONF_RECALL_STATE, CONF_WATCH_ALLERGENS,
@@ -404,6 +405,7 @@ class LarderOptionsFlow(OptionsFlow):
                         vol.Optional(CONF_FREEZER_FIRST_WEEKS, default=DEFAULT_FREEZER_FIRST_WEEKS): NumberSelector(
                             NumberSelectorConfig(min=0, max=26, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="wk")
                         ),
+                        vol.Optional(CONF_MEALS, default=""): TextSelector(),
                         }
                     ),
                     {"collapsed": True},

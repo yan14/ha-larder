@@ -276,7 +276,8 @@
               "plan_source": "Week plan suggestion: source",
               "plan_days": "Week plan suggestion: days",
               "thaw_days": "Thawing: days ahead",
-              "freezer_first_weeks": "Freezer first: weeks before the end of best quality"
+              "freezer_first_weeks": "Freezer first: weeks before the end of best quality",
+              "meals": "Meals in the meal plan"
             },
             "data_description": {
               "recipe_days": "Recipe ideas \"from leftovers\" use containers that expire within this many days (0 = today only). In the dashboard you can change the period for a single request or turn it off.",
@@ -284,7 +285,8 @@
               "plan_source": "Where the dishes for “Suggest week” in the meal plan come from. The AI needs an AI task set up.",
               "plan_days": "Larder suggests dishes for this many days from today (days that already have a plan are skipped).",
               "thaw_days": "How many days before the planned day the summary reminds you of containers in the freezer (0 = on the day itself).",
-              "freezer_first_weeks": "Frozen food whose best quality ends within this many weeks comes first in the week suggestion and the recipe ideas – after what expires soon in the fridge. 0 = off."
+              "freezer_first_weeks": "Frozen food whose best quality ends within this many weeks comes first in the week suggestion and the recipe ideas – after what expires soon in the fridge. 0 = off.",
+              "meals": "Meals of a day, separated by commas (e.g. Breakfast, Lunch, Dinner). Empty = Breakfast, Lunch, Dinner."
             }
           },
           "notifications": {
@@ -483,6 +485,10 @@
     "get_delivery": {
       "name": "Get delivery",
       "description": "Whether the delivery of the next online order (day set in the dashboard) is today, with title, text and the link to put away. A day in the past is forgotten."
+    },
+    "get_meal_today": {
+      "name": "Get today's meals",
+      "description": "Returns today's planned dishes with missing ingredients and what still has to thaw, with a ready text and the buttons Cooked and Tomorrow for a push."
     }
   },
   "selector": {

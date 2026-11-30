@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.14.0
+
+Block 51: meal plan complete.
+
+- **Shopping list for the week** (#185): **🛒 Shopping list for the week** collects the missing ingredients of all dishes of the next 7 days (scaled to their persons), leaves out what the stock covers (too little → the rest), merges the same ingredient (*Sahne (300 ml)*, *Eier (3×)*) and puts them on the list – nothing twice, similar ingredients stay apart. WebSocket `larder/plan_week_shopping`.
+- **Scale portions** (#186): recipes get **servings** (also read from a "Portionen: 4" line of photo recipes); the recipe shows **👥 − n persons ＋** with the scaled ingredients; *Cooked* checks the scaled amounts and takes as many packs (`take` per ingredient, `amounts` in `larder/cook_done`). WebSocket `larder/recipe_info`; `servings` in `larder/recipe_save`, `larder/cook_check` and `larder/plan_add`.
+- **What's for dinner today?** (#187): new blueprint *meal_today* – a push in the afternoon with today's dishes, what is missing and what still has to thaw, with **✓ Cooked** and **→ Tomorrow**. Action `larder.get_meal_today`; **→ Tomorrow** also in the meal plan (WebSocket `larder/plan_move`).
+- **Meals per day** (#251): breakfast, lunch, dinner (setting *Meals in the meal plan*); the plan is sorted by them, older entries are dinner. `meal` in `larder/plan_add`, `meals` in `larder/plan_list`.
+- **Notes and products** (#252): **＋ Entry** plans a note (*leftovers*, *eating out*) or products from the stock (*frozen pizza*) without a recipe; *Cooked* takes the products out. `kind` (`dish`, `products`, `note`) per plan.
+- **Cost per week** (#253) and **per serving** (#260): from the prices in the stock – proportional with amount and contents per piece, by the piece, else one pack; *n without a price*. `cost` per plan and `week_cost` in `larder/plan_list`, `cost` in `larder/recipe_info`.
+
 ## 6.13.0
 
 Block 64: put away fast, each to its place.

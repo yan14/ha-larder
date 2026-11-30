@@ -91,6 +91,9 @@
     },
     "get_statistics": {
       "service": "mdi:chart-bar"
+    },
+    "get_meal_today": {
+      "service": "mdi:silverware-fork-knife"
     }
   }
 }

@@ -28,6 +28,15 @@ MAX_RECIPES = 500
 _LINES = vol.All([vol.All(str, vol.Length(max=300))], vol.Length(max=100))
 
 
+def servings_of(recipe: dict[str, Any]) -> int | None:
+    """6.14 (#186): the servings of a recipe – its own field, else a line like "Portionen: 4" (recipe photos)."""
+    from .product_units import servings_line  # noqa: PLC0415
+
+    if recipe.get("servings"):
+        return int(recipe["servings"])
+    return next((n for line in recipe.get("ingredients") or [] if (n := servings_line(line))), None)
+
+
 def _clean(lines: list[str]) -> list[str]:
     return [line.strip() for line in lines if line.strip()]
 
@@ -56,6 +65,7 @@ class RecipeBook:
         source: str = "manual",
         recipe_id: str | None = None,
         url: str | None = None,
+        servings: int | None = None,
     ) -> dict[str, Any]:
         """Create a recipe or (with `recipe_id`) replace it."""
         existing = self._recipes.get(recipe_id) if recipe_id else None
@@ -69,6 +79,7 @@ class RecipeBook:
             "ingredients": _clean(ingredients),
             "steps": _clean(steps),
             "minutes": minutes,
+            **({"servings": int(servings)} if servings else {}),  # 6.14 (#186): for scaling portions
             "source": existing["source"] if existing else source,
             **({"url": url or existing.get("url")} if (url or (existing and existing.get("url"))) else {}),
             "created": existing["created"] if existing else datetime.now(UTC).isoformat(),
@@ -118,6 +129,7 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         vol.Optional("ingredients", default=list): _LINES,
         vol.Optional("steps", default=list): _LINES,
         vol.Optional("minutes"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=1440))),
+        vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
         vol.Optional("source", default="manual"): vol.In(["manual", "ai", "photo", "link"]),
         vol.Optional("url"): vol.Any(None, vol.All(str, vol.Length(max=500), vol.Match(r"^https?://"))),
     }
@@ -138,6 +150,7 @@ async def ws_recipe_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
             source=msg["source"],
             recipe_id=msg.get("recipe_id"),
             url=msg.get("url"),
+            servings=msg.get("servings"),
         )
     except KeyError:
         connection.send_error(msg["id"], "not_found", "recipe not found")

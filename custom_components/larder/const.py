@@ -72,6 +72,7 @@ CONF_SUPPLY_DAYS = "supply_days"  # days the emergency supply should last (BBK: 
 CONF_LONG_SOON_DAYS = "long_soon_days"  # "expires soon" for medicines and household items with a date
 DEFAULT_LONG_SOON_DAYS = 60
 CONF_MEAL_CALENDAR = "meal_calendar"  # calendar for the week plan (optional)
+CONF_MEALS = "meals"  # 6.14 (#251): meals of a day in the meal plan (comma-separated; empty = by language)
 CONF_THAW_DAYS = "thaw_days"  # thaw reminder this many days before the planned day
 DEFAULT_THAW_DAYS = 1
 CONF_TEMPERATURE_WARNING = "temperature_warning"  # warning if a storage place with a sensor is too warm

@@ -150,6 +150,7 @@ The switch at the top of the **Larder** page shows one side at a time. Areas bel
 | [Opened items](kitchen.md#opened-items) | once a week everything opened that runs out soon, with how long it has been open |
 | [Delivery day](kitchen.md#online-order) | on the delivery day of your online order, with **Put away** |
 | [Rescue list of the week](kitchen.md#rescue-list-of-the-week) | once a week what has to go this week and is not planned, with **Into the meal plan** |
+| [What's for dinner today?](kitchen.md#meal-plan) | in the afternoon today's planned dish, what is missing or still has to thaw, with **Cooked** and **Tomorrow** (since 6.14) |
 | [Monthly report](kitchen.md#monthly-report) | the previous month compared with the month before |
 | [Medicines expiring](kitchen.md#medicines-expiring) | medicines, dated household items and vouchers on chosen weekdays |
 | [Running low and recalls](kitchen.md#running-low-and-recalls) | running low, recall warnings, replacement due |
