@@ -34,7 +34,7 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
-> **6.15:** **Recipes in detail** – a recipe in a recipe (pizza dough), *only check* ingredients (oil, spices) and nutrition per serving.
+> **6.15:** **Recipes in detail** – a recipe in a recipe (pizza dough), *only check* ingredients (oil, spices) and nutrition per serving. **6.15.1:** instructions for planned dishes and diets (vegan, gluten-free, halal …) for recipes and the AI.
 >
 > **6.14:** **Meal plan complete** – a shopping list for the whole week, scaled portions, a “What's for dinner today?” push with Cooked/Tomorrow, meals per day, notes and products in the plan, cost per serving and per week. **6.14.1:** stock view on wide screens: names left and bold, optionally in columns.
 >

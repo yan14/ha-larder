@@ -34,7 +34,7 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 
 ## Was ist neu?
 
-> **6.15:** **Rezepte genauer** – Rezept im Rezept (Pizzateig), Zutaten *nur prüfen* (Öl, Gewürze) und Nährwerte pro Portion.
+> **6.15:** **Rezepte genauer** – Rezept im Rezept (Pizzateig), Zutaten *nur prüfen* (Öl, Gewürze) und Nährwerte pro Portion. **6.15.1:** Anleitung zu geplanten Gerichten und Ernährung (vegan, glutenfrei, halal …) für Rezepte und KI.
 >
 > **6.14:** **Wochenplan komplett** – Einkaufsliste für die ganze Woche, Portionen umrechnen, Push „Was gibt's heute?“ mit Gekocht/Morgen, Mahlzeiten pro Tag, Notizen und Produkte im Plan, Kosten pro Portion und pro Woche. **6.14.1:** Bestand auf großen Bildschirmen: Namen links und fett, wahlweise in Spalten.
 >

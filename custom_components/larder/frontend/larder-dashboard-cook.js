@@ -578,6 +578,7 @@ export function installCook(Dashboard, { el, isAdmin, DOMAIN }) {
               device_ids: day.uses.map((u) => u.device_id).filter(Boolean),
               ...(day.recipe_id ? { recipe_id: day.recipe_id } : {}),
               ingredients: day.ingredients || [],
+              ...(day.steps && day.steps.length ? { steps: day.steps } : {}), // 6.15.1 (#290): how the AI dish is made
             });
           } catch {
             /* continue with the other days */

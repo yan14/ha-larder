@@ -205,6 +205,12 @@ export const STYLE = `
   .dialog { background: var(--card-background-color, #fff); color: var(--primary-text-color); border-radius: 14px; padding: 18px;
     width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
   /* 6.11.2: ✕ top right, sticky while the dialog scrolls, without taking space */
+  /* 6.15.1: diet filter, a planned dish opens its recipe */
+  .dietfilter { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+  .dietfilter .chip { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 14px; cursor: pointer;
+    border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  .dietfilter .chip.active { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+  .plans button.title.link { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--primary-color); text-align: left; }
   /* 6.15 (Block 61): a recipe in the recipe, only-check ingredients */
   .recipe li.fromrecipe { list-style: none; margin-left: -16px; font-weight: 500; color: var(--secondary-text-color); }
   .recipe li.inrecipe { margin-left: 10px; }

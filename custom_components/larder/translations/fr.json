@@ -277,7 +277,8 @@
               "plan_days": "Proposition de semaine : jours",
               "thaw_days": "Décongélation : jours à l'avance",
               "freezer_first_weeks": "Congélateur d'abord : semaines avant la fin de la meilleure qualité",
-              "meals": "Repas du planning"
+              "meals": "Repas du planning",
+              "diets": "Régimes du foyer"
             },
             "data_description": {
               "recipe_days": "Les idées de recettes « avec les restes » utilisent les boîtes qui périment dans ce nombre de jours (0 = aujourd'hui seulement). Dans le tableau de bord, vous pouvez changer la période pour une demande ou la désactiver.",
@@ -286,7 +287,8 @@
               "plan_days": "Larder propose des plats pour ce nombre de jours à partir d'aujourd'hui (les jours déjà planifiés sont sautés).",
               "thaw_days": "Combien de jours avant le jour prévu le résumé rappelle les boîtes au congélateur (0 = le jour même).",
               "freezer_first_weeks": "Les produits congelés dont la meilleure qualité se termine dans ce nombre de semaines passent en premier dans la proposition de semaine et les idées de recettes – après ce qui périme bientôt au réfrigérateur. 0 = désactivé.",
-              "meals": "Repas d'une journée, séparés par des virgules (p. ex. Petit-déjeuner, Déjeuner, Dîner). Vide = Petit-déjeuner, Déjeuner, Dîner."
+              "meals": "Repas d'une journée, séparés par des virgules (p. ex. Petit-déjeuner, Déjeuner, Dîner). Vide = Petit-déjeuner, Déjeuner, Dîner.",
+              "diets": "Les idées de recettes IA et la proposition de semaine les respectent ; les recettes du livre ne sont proposées que si elles portent ces étiquettes (végétalien compte aussi comme végétarien et sans lactose)."
             }
           },
           "notifications": {
@@ -524,6 +526,16 @@
         "ai": "IA seulement",
         "book_ai": "Livre de recettes, sinon IA",
         "both": "Livre de recettes et IA ensemble"
+      }
+    },
+    "diets": {
+      "options": {
+        "vegan": "Végétalien",
+        "vegetarian": "Végétarien",
+        "gluten_free": "Sans gluten",
+        "lactose_free": "Sans lactose",
+        "kosher": "Casher",
+        "halal": "Halal"
       }
     }
   },

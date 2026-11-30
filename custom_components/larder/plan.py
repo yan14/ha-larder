@@ -173,6 +173,7 @@ class MealPlan:
         ingredients: list[str] | None = None,
         meal: str | None = None,
         servings: int | None = None,
+        steps: list[str] | None = None,
     ) -> dict[str, Any]:
         plan = {
             "id": uuid.uuid4().hex[:12],
@@ -186,6 +187,8 @@ class MealPlan:
             plan["meal"] = meal.strip()[:40]
         if servings:
             plan["servings"] = int(servings)
+        if steps:  # 6.15.1 (#290): how an AI dish is made
+            plan["steps"] = [str(s).strip()[:300] for s in steps if str(s).strip()][:40]
         if recipe_id:
             plan["recipe_id"] = recipe_id
         if ingredients:
@@ -585,6 +588,7 @@ async def ws_plan_list(hass: HomeAssistant, connection: websocket_api.ActiveConn
         vol.Optional("ingredients", default=[]): [str],
         vol.Optional("meal"): vol.Any(None, vol.All(str, vol.Length(max=40))),
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
+        vol.Optional("steps", default=[]): [str],
     }
 )
 @websocket_api.async_response
@@ -596,7 +600,7 @@ async def ws_plan_add(hass: HomeAssistant, connection: websocket_api.ActiveConne
         return
     ccs = [cc for d in msg["device_ids"] if (cc := _cc_of_device(hass, d))]
     plan = await async_get_plan(hass)
-    added = await plan.async_add(day, msg["title"], ccs, msg.get("recipe_id"), msg["ingredients"], msg.get("meal"), msg.get("servings"))
+    added = await plan.async_add(day, msg["title"], ccs, msg.get("recipe_id"), msg["ingredients"], msg.get("meal"), msg.get("servings"), msg["steps"])
     connection.send_result(msg["id"], {"plan": plan._public(added)})  # noqa: SLF001
 
 

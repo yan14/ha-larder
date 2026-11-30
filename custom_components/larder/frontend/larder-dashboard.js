@@ -88,6 +88,11 @@ export function placeFromCode(code) {
 }
 
 const TEXT_CACHE = {};
+// 6.15.1 (#291): diets of recipes
+const DIET_KEYS = ["vegan", "vegetarian", "gluten_free", "lactose_free", "kosher", "halal"];
+const DIET_ICONS = { vegan: "🌱", vegetarian: "🥕", gluten_free: "🌾", lactose_free: "🥛", kosher: "✡️", halal: "☪️" };
+const dietsOf = (recipe) => (recipe && Array.isArray(recipe.diets) ? recipe.diets : []);
+
 export function texts(hass) {
   const lang = String((hass && hass.language) || "en").toLowerCase().split("-")[0];
   if (lang === "en" || lang === "de" || !TEXTS[lang]) return TEXTS[lang] || TEXTS.en;
@@ -2996,6 +3001,7 @@ export class LarderDashboard extends HTMLElement {
         steps: recipe.steps || [],
         minutes: recipe.minutes || undefined,
         source: "ai",
+        ...(dietsOf(recipe).length ? { diets: recipe.diets } : {}),
       });
     } catch {
       this._savedSuggestions.delete(index);
@@ -3046,6 +3052,12 @@ export class LarderDashboard extends HTMLElement {
         tag.append(a);
       }
       node.append(tag);
+    }
+    if (dietsOf(recipe).length) {
+      // 6.15.1 (#291): diet tags of the recipe (AI ideas bring them along)
+      const tags = el("div", "tag diets", recipe.diets.map((d) => `${DIET_ICONS[d] || ""} ${t.diets[d] || d}`).join(" · "));
+      tags.dataset.role = "recipe-diets";
+      node.append(tags);
     }
     if (suggestion === null) {
       h.addEventListener("click", () => {
@@ -3352,6 +3364,25 @@ export class LarderDashboard extends HTMLElement {
       list.sort((a, b) => (rank.has(a.id) ? order.indexOf(a.id) : 1e6) - (rank.has(b.id) ? order.indexOf(b.id) : 1e6));
       if (this._cookRanking && !rank.size && list.length) frag.append(el("p", "note", t.fitNone));
     }
+    // 6.15.1 (#291): filter by diet (only the diets some recipe carries)
+    const tagged = DIET_KEYS.filter((d) => list.some((r) => dietsOf(r).includes(d)));
+    if (tagged.length) {
+      const chips = el("div", "dietfilter");
+      chips.dataset.role = "diet-filter";
+      for (const key of ["", ...tagged]) {
+        const chip = el("button", `chip${(this._recipeDiet || "") === key ? " active" : ""}`, key ? `${DIET_ICONS[key]} ${t.diets[key]}` : t.dietAll);
+        chip.type = "button";
+        chip.dataset.diet = key;
+        chip.addEventListener("click", () => {
+          this._recipeDiet = key || null;
+          this._sig = "";
+          this._update();
+        });
+        chips.append(chip);
+      }
+      frag.append(chips);
+    }
+    if (this._recipeDiet) list = list.filter((r) => dietsOf(r).includes(this._recipeDiet));
     if (!list.length) frag.append(el("p", "note", t.recipesEmpty));
     for (const recipe of list) frag.append(this._recipeNode(recipe, t));
     this._main.replaceChildren(frag);
@@ -3666,6 +3697,19 @@ export class LarderDashboard extends HTMLElement {
     servings.inputMode = "numeric";
     servings.dataset.f = "servings";
     servings.value = recipe && recipe.servings ? String(recipe.servings) : "";
+    // 6.15.1 (#291): diets of the recipe
+    const dietBox = el("div", "checks diets");
+    dietBox.dataset.role = "recipe-diet-checks";
+    for (const key of DIET_KEYS) {
+      const wrap = el("label", "check");
+      const box = el("input");
+      box.type = "checkbox";
+      box.value = key;
+      box.checked = dietsOf(recipe).includes(key);
+      wrap.append(box, el("span", "", `${DIET_ICONS[key]} ${t.diets[key]}`));
+      dietBox.append(wrap);
+    }
+    this._dietBox = dietBox;
     const ingredients = el("textarea");
     ingredients.dataset.f = "ingredients";
     ingredients.value = recipe ? (recipe.ingredients || []).join("\n") : "";
@@ -3687,6 +3731,7 @@ export class LarderDashboard extends HTMLElement {
       field(t.recipeTitle, title),
       field(t.recipeMinutes, minutes),
       field(t.recipeServings, servings),
+      field(t.recipeDiets, dietBox),
       field(t.recipeIngredients, ingredients),
       field(t.recipeSteps, steps),
       error,
@@ -3784,7 +3829,14 @@ export class LarderDashboard extends HTMLElement {
       const used = plan.containers.map((c) => `${c.content || c.name}${c.frozen && !c.thawed ? " 🧊" : ""}`).join(", ");
       const meals = (this._plans && this._plans.meals) || [];
       const icon = plan.kind === "note" ? "📝 " : plan.kind === "products" ? "📦 " : "";
-      li.append(el("span", "day", `${t.planDay(plan.date, lang)}${meals.length > 1 && plan.meal ? ` · ${plan.meal}` : ""}`), el("span", "title", `${icon}${plan.title}`));
+      // 6.15.1 (#290): tapping a dish opens its recipe (ingredients and steps)
+      const titleEl = plan.kind === "note" ? el("span", "title", `${icon}${plan.title}`) : el("button", "title link", `${icon}${plan.title}`);
+      if (plan.kind !== "note") {
+        titleEl.type = "button";
+        titleEl.dataset.role = "plan-open";
+        titleEl.addEventListener("click", () => this.openPlannedRecipe(plan));
+      }
+      li.append(el("span", "day", `${t.planDay(plan.date, lang)}${meals.length > 1 && plan.meal ? ` · ${plan.meal}` : ""}`), titleEl);
       if (used) li.append(el("span", "used", used));
       if (plan.cost && plan.cost.total !== null && plan.cost.total !== undefined) {
         const cost = el("span", "used", t.planCost(money(plan.cost.total, comma), plan.cost.unpriced));
@@ -3855,6 +3907,61 @@ export class LarderDashboard extends HTMLElement {
     }
     box.append(list);
     return box;
+  }
+
+  /** 6.15.1 (#290): the recipe of a planned dish – the book's recipe, else the ingredients and steps kept with the plan. */
+  openPlannedRecipe(plan) {
+    const t = texts(this._hass);
+    const book = plan.recipe_id && (this._recipes || []).find((r) => r.id === plan.recipe_id);
+    if (book) {
+      this._recipeTab = "recipes";
+      this._openRecipe = book.id;
+      this.setView("recipes");
+      this._sig = "";
+      this._update();
+      return;
+    }
+    const parts = [el("h2", "", plan.title)];
+    const ingredients = plan.ingredients || [];
+    if (ingredients.length) {
+      parts.push(el("h4", "", t.ingredients));
+      const ul = el("ul");
+      for (const line of ingredients) ul.append(el("li", "", line));
+      parts.push(ul);
+    }
+    const steps = plan.steps || [];
+    if (steps.length) {
+      parts.push(el("h4", "", t.steps));
+      const ol = el("ol");
+      for (const step of steps) ol.append(el("li", "", step));
+      parts.push(ol);
+    } else parts.push(el("p", "hint", t.planNoSteps));
+    const status = el("p", "hint");
+    const buttons = el("div", "buttons");
+    const close = el("button", "cancel", t.close);
+    close.type = "button";
+    close.addEventListener("click", () => this._closeDialog());
+    buttons.append(close);
+    if (isAdmin(this._hass) && steps.length) {
+      const save = el("button", "submit", `📖 ${t.planToBook}`);
+      save.type = "button";
+      save.dataset.role = "plan-to-book";
+      save.addEventListener("click", async () => {
+        save.disabled = true;
+        try {
+          await this._saveRecipe({ title: plan.title, ingredients, steps, source: "ai" });
+          status.textContent = t.planSavedToBook;
+        } catch {
+          save.disabled = false;
+          status.textContent = t.planFailed;
+        }
+      });
+      buttons.append(save);
+    }
+    parts.push(status, buttons);
+    this._form.replaceChildren(...parts);
+    this._submit = null;
+    this._overlay.hidden = false;
   }
 
   /** Dialog: plan a dish for a day, with the containers needed for it. */
@@ -3957,6 +4064,7 @@ export class LarderDashboard extends HTMLElement {
           ...(recipe && recipe.id && !suggestion ? { recipe_id: recipe.id } : {}),
           ...(meals.length > 1 && meal.value ? { meal: meal.value } : {}),
           ...(persons && parseInt(persons.value, 10) > 0 ? { servings: parseInt(persons.value, 10) } : {}),
+          ...(recipe && suggestion && (recipe.steps || []).length ? { steps: recipe.steps } : {}), // 6.15.1 (#290)
         });
       } catch {
         error.textContent = t.planSaveFailed;
@@ -4483,6 +4591,10 @@ export class LarderDashboard extends HTMLElement {
     if (minutes > 0) payload.minutes = Math.min(minutes, 1440);
     const servings = parseInt(value("servings"), 10);
     if (servings > 0) payload.servings = Math.min(servings, 100);
+    if (this._dietBox) {
+      const diets = [...this._dietBox.querySelectorAll("input:checked")].map((b) => b.value);
+      if (diets.length || dietsOf(this._editing).length) payload.diets = diets; // empty clears them
+    }
     if (this._editing && this._editing.id) payload.recipe_id = this._editing.id;
     else if (this._editing && this._editing.source === "photo") payload.source = "photo";
     else if (this._editing && this._editing.source === "link") {

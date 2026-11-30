@@ -277,7 +277,8 @@
               "plan_days": "Weekvoorstel: dagen",
               "thaw_days": "Ontdooien: dagen vooraf",
               "freezer_first_weeks": "Diepvries eerst: weken vóór het einde van de beste kwaliteit",
-              "meals": "Maaltijden in het weekplan"
+              "meals": "Maaltijden in het weekplan",
+              "diets": "Eetwijze in het huishouden"
             },
             "data_description": {
               "recipe_days": "Receptideeën „met restjes” gebruiken dozen die binnen zoveel dagen verlopen (0 = alleen vandaag). In het dashboard kun je de periode per aanvraag wijzigen of uitzetten.",
@@ -286,7 +287,8 @@
               "plan_days": "Larder stelt gerechten voor zoveel dagen vanaf vandaag voor (dagen die al een plan hebben, worden overgeslagen).",
               "thaw_days": "Hoeveel dagen voor de geplande dag de samenvatting aan dozen in de vriezer herinnert (0 = op de dag zelf).",
               "freezer_first_weeks": "Ingevroren voedsel waarvan de beste kwaliteit binnen zoveel weken eindigt, komt eerst in het weekvoorstel en de receptideeën – na wat binnenkort in de koelkast verloopt. 0 = uit.",
-              "meals": "Maaltijden van een dag, gescheiden door komma's (bijv. Ontbijt, Lunch, Diner). Leeg = Ontbijt, Lunch, Diner."
+              "meals": "Maaltijden van een dag, gescheiden door komma's (bijv. Ontbijt, Lunch, Diner). Leeg = Ontbijt, Lunch, Diner.",
+              "diets": "AI-receptideeën en het weekvoorstel houden zich eraan; recepten uit het boek worden alleen voorgesteld als ze zo gemarkeerd zijn (veganistisch telt ook als vegetarisch en lactosevrij)."
             }
           },
           "notifications": {
@@ -524,6 +526,16 @@
         "ai": "Alleen AI",
         "book_ai": "Receptenboek, anders AI",
         "both": "Receptenboek en AI samen"
+      }
+    },
+    "diets": {
+      "options": {
+        "vegan": "Veganistisch",
+        "vegetarian": "Vegetarisch",
+        "gluten_free": "Glutenvrij",
+        "lactose_free": "Lactosevrij",
+        "kosher": "Koosjer",
+        "halal": "Halal"
       }
     }
   },

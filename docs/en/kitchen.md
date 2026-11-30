@@ -55,6 +55,8 @@ The **Recipes** page is your own recipe book (stored in Home Assistant, `.storag
 - **🔍 Only check:** in the *Cooked* dialog administrators mark an ingredient as *only check* (oil, spices): it counts for *Fits the stock* and the missing list but is not taken out. The mark stays when the recipe is edited.
 - **🍎 Nutrition per serving:** when the ingredients in stock have nutrition data (Open Food Facts), the recipe shows energy, protein, fat and carbohydrates per serving – from the amount (g/ml) or the count × contents per piece; *(incomplete)* when ingredients without nutrition data or amount are part of it.
 
+**Diets** (since 6.15.1): when editing, recipes get ticks for **🌱 vegan, 🥕 vegetarian, 🌾 gluten-free, 🥛 lactose-free, ✡️ kosher, ☪️ halal**; chips above the recipe book filter by them (vegan also counts as vegetarian and lactose-free). With **Diets in the household** in the [settings](reference.md#settings) the AI's recipe ideas and week suggestion keep to them; recipes of the book are then only suggested when they are tagged accordingly.
+
 **Recipe from a link** (🔗, administrators, since 6.0): paste the address of a recipe page. Most recipe sites embed the recipe in a machine-readable form (schema.org *Recipe*); Larder reads title, servings, time, ingredients and steps from it – no AI needed – and opens it to check, with the source link kept. Ingredients you have in stock get a ✓. Pages without that data are not guessed; use 📷 with a screenshot instead.
 
 ## Daily summary
@@ -164,6 +166,8 @@ Plan a dish for a day: **📅 Plan** on a recipe idea or a recipe from the book 
 - **🍽 What's for dinner today?** The blueprint sends a push in the afternoon (default 16:00) with today's dishes, what is missing and what still has to thaw, with **✓ Cooked** and **→ Tomorrow** for dinner. Behind it is the action `larder.get_meal_today`.
 
   [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmeal_today.yaml)
+
+**Instructions for planned dishes** (since 6.15.1): tapping the name of a planned dish opens its recipe – from the book directly, else the ingredients and steps as the AI suggested them (also from the week suggestion). Administrators keep it with **📖 To the recipe book**.
 
 **Thaw reminder.** If a container needed for a planned dish stands in the **freezer** (by the area's name or label), Larder reminds you in time to move it to the fridge, by default the day before (setting **Thawing: days ahead**, 0–3):
 

@@ -33,6 +33,7 @@ from .area_storage import own_hint
 from .const import (
     CONF_AI_TASK_ENTITY,
     CONF_CALENDAR_ENTITY,
+    CONF_DIETS,
     CONF_ESTIMATE_MODE,
     CONF_FREEZER_FIRST_WEEKS,
     CONF_LONG_SOON_DAYS,
@@ -68,6 +69,7 @@ from .const import (
     DEFAULT_RECIPE_DAYS,
     DEFAULT_THAW_DAYS,
     DEFAULT_THAWED_DAYS,
+    DIETS,
     DOMAIN,
     ESTIMATE_AI,
     ESTIMATE_MODES,
@@ -316,6 +318,7 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_TEMPERATURE_WARNING: ("temperature_warning", True, _flag),
     CONF_MEAL_CALENDAR: ("meal_calendar", None, _entity),
     CONF_THAW_DAYS: ("thaw_days", DEFAULT_THAW_DAYS, _number(0, 3)),
+    CONF_DIETS: ("diets", [], lambda value, default: [k for k in DIETS if isinstance(value, (list, tuple)) and k in value]),
     CONF_MEALS: ("meals", "", lambda value, default: ", ".join(p.strip() for p in str(value or "").split(",") if p.strip())[:200] or default),
     CONF_VACUUM_DEFAULT: ("vacuum_default", True, _flag),
     CONF_WATCH_ALLERGENS: ("watch_allergens", [], _allergen_keys),

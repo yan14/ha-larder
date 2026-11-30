@@ -3,6 +3,11 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.15.1
+
+- **Instructions for planned dishes** (#290): dishes from the AI week suggestion and recipe ideas keep their steps in the plan (`steps` in `larder/plan_add`). Tapping a planned dish opens its recipe – a book recipe in the recipe book, else ingredients and steps; administrators save it with **📖 Into the recipe book**.
+- **Diets** (#291): recipes can be tagged vegan, vegetarian, gluten-free, lactose-free, kosher, halal (`diets` in `larder/recipe_save`), with filter chips in the recipe book. New setting **Diets in the household** (section *Recipes & meal plan*): the AI's recipe ideas and week suggestion keep to it, book recipes are only suggested when tagged (vegan counts as vegetarian and lactose-free).
+
 ## 6.15.0
 
 Block 61: recipes in detail.

@@ -55,6 +55,8 @@ Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter
 - **🔍 Nur prüfen:** Im *Gekocht*-Dialog markieren Administratoren eine Zutat als *nur prüfen* (Öl, Gewürze): Sie zählt für *Passt zum Vorrat* und die Fehlliste, wird aber nicht ausgebucht. Die Markierung bleibt beim Bearbeiten des Rezepts.
 - **🍎 Nährwerte pro Portion:** Haben die Zutaten im Vorrat Nährwerte (Open Food Facts), zeigt das Rezept Energie, Eiweiß, Fett und Kohlenhydrate pro Portion – gerechnet aus Menge (g/ml) oder Stückzahl × Inhalt je Stück; *(unvollständig)*, wenn Zutaten ohne Nährwerte oder Menge dabei sind.
 
+**Ernährung** (seit 6.15.1): Rezepte bekommen beim Bearbeiten Häkchen für **🌱 vegan, 🥕 vegetarisch, 🌾 glutenfrei, 🥛 laktosefrei, ✡️ koscher, ☪️ halal**; über dem Rezeptbuch filtern Chips danach (vegan zählt auch als vegetarisch und laktosefrei). Mit **Ernährung im Haushalt** in den [Einstellungen](reference.md#einstellungen) halten sich Rezeptideen und Wochenvorschlag der KI daran; Rezepte aus dem Buch werden dann nur vorgeschlagen, wenn sie passend markiert sind.
+
 **Rezept aus einem Link** (🔗, Administratoren, seit 6.0): Füge die Adresse einer Rezeptseite ein. Die meisten Rezeptseiten enthalten das Rezept maschinenlesbar (schema.org *Recipe*); Larder liest daraus Titel, Portionen, Zeit, Zutaten und Schritte – ganz ohne KI – und öffnet es zum Prüfen, der Link zur Quelle bleibt erhalten. Zutaten, die du im Bestand hast, bekommen ein ✓. Seiten ohne diese Daten werden nicht erraten; dann 📷 mit einem Screenshot nutzen.
 
 ## Tägliche Zusammenfassung
@@ -164,6 +166,8 @@ Ein Gericht für einen Tag einplanen: **📅 Einplanen** an einer Rezeptidee ode
 - **🍽 Was gibt's heute?** Der Blueprint schickt am Nachmittag (Standard 16:00) eine Push-Nachricht mit den heutigen Gerichten, was fehlt und was noch auftauen muss, mit **✓ Gekocht** und **→ Morgen** für das Abendessen. Dahinter steckt die Aktion `larder.get_meal_today`.
 
   [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmeal_today.yaml)
+
+**Anleitung zu geplanten Gerichten** (seit 6.15.1): Ein Tipp auf den Namen eines geplanten Gerichts öffnet das Rezept – aus dem Buch direkt, sonst Zutaten und Schritte, wie sie die KI vorgeschlagen hat (auch aus dem Wochenvorschlag). Administratoren übernehmen es mit **📖 Ins Rezeptbuch**.
 
 **Auftau-Erinnerung.** Steht eine Dose, die ein geplantes Gericht braucht, im **Gefrierschrank** (nach Name oder Label des Bereichs), erinnert Larder rechtzeitig daran, sie in den Kühlschrank zu stellen, standardmäßig am Vortag (Einstellung **Auftauen: Tage vorher**, 0–3):
 

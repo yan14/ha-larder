@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
 
-from .const import DOMAIN, MAX_RECIPE_DAYS, SERVICE_SUGGEST_RECIPES, larder_ids
+from .const import DIETS, DOMAIN, MAX_RECIPE_DAYS, SERVICE_SUGGEST_RECIPES, larder_ids
 from .estimate import EstimateError, async_get_estimator
 from .expiry import _TEXT, collect_expiring, quantity_text
 from .product import allergen_name
@@ -41,6 +41,11 @@ STRUCTURE: dict[str, Any] = {
                     "uses": {"required": True, "selector": {"text": {"multiple": True}}},
                     "extra_ingredients": {"required": False, "selector": {"text": {"multiple": True}}},
                     "steps": {"required": True, "selector": {"text": {"multiple": True}}},
+                    "diets": {
+                        "description": "which of these apply to the recipe: vegan, vegetarian, gluten_free, lactose_free, kosher, halal",
+                        "required": False,
+                        "selector": {"text": {"multiple": True}},
+                    },
                 },
             }
         },
@@ -83,6 +88,7 @@ def build_instructions(
     all_containers: bool = False,
     chosen: bool = False,
     avoid: list[str] | None = None,
+    diets: list[str] | None = None,
 ) -> str:
     lines = [
         "You suggest simple home-cooking ideas that use up food before it spoils.",
@@ -115,6 +121,15 @@ def build_instructions(
             if avoid
             else []
         ),
+        *(
+            [
+                f"Every recipe must strictly be: {', '.join(d.replace('_', '-') for d in diets)}. Leave out listed items that do "
+                "not fit and add no extra ingredient that breaks it."
+            ]
+            if diets
+            else []
+        ),
+        "For `diets` list which of vegan, vegetarian, gluten_free, lactose_free, kosher, halal the recipe meets.",
         "For `uses` name only items from the list above, as written in the list.",
         f"Write all texts in the language with code '{language}'. Keep steps short.",
     ]
@@ -173,6 +188,7 @@ def parse_recipes(data: Any, limit: int) -> list[dict[str, Any]]:
                 "uses": _as_list(entry.get("uses")),
                 "extra_ingredients": _as_list(entry.get("extra_ingredients")),
                 "steps": _as_list(entry.get("steps")),
+                **({"diets": diets} if (diets := [d for d in DIETS if d in {str(x).strip().lower().replace("-", "_") for x in _as_list(entry.get("diets"))}]) else {}),
             }
         )
     if not recipes:
@@ -257,6 +273,7 @@ async def async_suggest_recipes(
             all_containers=all_containers,
             chosen=chosen is not None,
             avoid=[allergen_name(key, "en") for key in estimator.watch_allergens],
+            diets=list(getattr(estimator, "diets", []) or []),
         ),
         "structure": STRUCTURE,
     }

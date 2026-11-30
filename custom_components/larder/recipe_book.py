@@ -16,7 +16,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
-from .const import DOMAIN
+from .const import DIETS, DOMAIN
 from .singleton import async_singleton
 
 STORAGE_VERSION = 1
@@ -26,6 +26,14 @@ DATA_RECIPE_WS = "recipe_ws_registered"
 MAX_RECIPES = 500
 
 _LINES = vol.All([vol.All(str, vol.Length(max=300))], vol.Length(max=100))
+
+
+def fits_diets(tags: list[str] | None, required: list[str] | None) -> bool:
+    """6.15.1 (#291): a recipe fits the household's diets (vegan also counts as vegetarian and lactose-free)."""
+    have = set(tags or [])
+    if "vegan" in have:
+        have |= {"vegetarian", "lactose_free"}
+    return all(diet in have for diet in required or [])
 
 
 def servings_of(recipe: dict[str, Any]) -> int | None:
@@ -66,6 +74,7 @@ class RecipeBook:
         recipe_id: str | None = None,
         url: str | None = None,
         servings: int | None = None,
+        diets: list[str] | None = None,
     ) -> dict[str, Any]:
         """Create a recipe or (with `recipe_id`) replace it."""
         existing = self._recipes.get(recipe_id) if recipe_id else None
@@ -80,6 +89,7 @@ class RecipeBook:
             "steps": _clean(steps),
             "minutes": minutes,
             **({"servings": int(servings)} if servings else {}),  # 6.14 (#186): for scaling portions
+            **({"diets": [d for d in DIETS if d in diets]} if diets else {}),  # 6.15.1 (#291)
             "source": existing["source"] if existing else source,
             **({"url": url or existing.get("url")} if (url or (existing and existing.get("url"))) else {}),
             "created": existing["created"] if existing else datetime.now(UTC).isoformat(),
@@ -132,6 +142,7 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         vol.Optional("steps", default=list): _LINES,
         vol.Optional("minutes"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=1440))),
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
+        vol.Optional("diets"): [vol.In(DIETS)],
         vol.Optional("source", default="manual"): vol.In(["manual", "ai", "photo", "link"]),
         vol.Optional("url"): vol.Any(None, vol.All(str, vol.Length(max=500), vol.Match(r"^https?://"))),
     }
@@ -153,6 +164,7 @@ async def ws_recipe_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
             recipe_id=msg.get("recipe_id"),
             url=msg.get("url"),
             servings=msg.get("servings"),
+            diets=msg.get("diets"),
         )
     except KeyError:
         connection.send_error(msg["id"], "not_found", "recipe not found")

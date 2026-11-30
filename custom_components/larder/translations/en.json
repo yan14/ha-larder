@@ -277,7 +277,8 @@
               "plan_days": "Week plan suggestion: days",
               "thaw_days": "Thawing: days ahead",
               "freezer_first_weeks": "Freezer first: weeks before the end of best quality",
-              "meals": "Meals in the meal plan"
+              "meals": "Meals in the meal plan",
+              "diets": "Diets in the household"
             },
             "data_description": {
               "recipe_days": "Recipe ideas \"from leftovers\" use containers that expire within this many days (0 = today only). In the dashboard you can change the period for a single request or turn it off.",
@@ -286,7 +287,8 @@
               "plan_days": "Larder suggests dishes for this many days from today (days that already have a plan are skipped).",
               "thaw_days": "How many days before the planned day the summary reminds you of containers in the freezer (0 = on the day itself).",
               "freezer_first_weeks": "Frozen food whose best quality ends within this many weeks comes first in the week suggestion and the recipe ideas – after what expires soon in the fridge. 0 = off.",
-              "meals": "Meals of a day, separated by commas (e.g. Breakfast, Lunch, Dinner). Empty = Breakfast, Lunch, Dinner."
+              "meals": "Meals of a day, separated by commas (e.g. Breakfast, Lunch, Dinner). Empty = Breakfast, Lunch, Dinner.",
+              "diets": "AI recipe ideas and the week suggestion keep to them; recipes of the book are suggested only when they carry these tags (vegan also counts as vegetarian and lactose-free)."
             }
           },
           "notifications": {
@@ -524,6 +526,16 @@
         "ai": "AI only",
         "book_ai": "Recipe book, otherwise AI",
         "both": "Recipe book and AI together"
+      }
+    },
+    "diets": {
+      "options": {
+        "vegan": "Vegan",
+        "vegetarian": "Vegetarian",
+        "gluten_free": "Gluten-free",
+        "lactose_free": "Lactose-free",
+        "kosher": "Kosher",
+        "halal": "Halal"
       }
     }
   },

@@ -28,7 +28,7 @@ from .devices import device_of
 from .estimate import EstimateError, async_get_estimator
 from .expiry import collect_expiring
 from .plan import async_get_plan
-from .recipe_book import async_get_recipe_book
+from .recipe_book import async_get_recipe_book, fits_diets
 from .recipes import _allergen_warning, async_suggest_recipes, freezer_window
 
 _LOGGER = logging.getLogger(__name__)
@@ -149,7 +149,10 @@ async def async_suggest_week(hass: HomeAssistant, days: int | None = None, sourc
 
     candidates: list[dict[str, Any]] = []
     if source in ("book", "book_ai", "both"):
-        candidates += _book_candidates((await async_get_recipe_book(hass)).as_list(), items)
+        # 6.15.1 (#291): only recipes that fit the household's diets
+        diets = list(getattr(estimator, "diets", []) or [])
+        book = [r for r in (await async_get_recipe_book(hass)).as_list() if fits_diets(r.get("diets"), diets)]
+        candidates += _book_candidates(book, items)
 
     async def ai(for_items: list[dict[str, Any]], how_many: int) -> list[dict[str, Any]]:
         dr.async_get(hass)
