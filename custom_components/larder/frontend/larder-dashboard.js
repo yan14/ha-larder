@@ -50,7 +50,10 @@ export const CATEGORY_ICONS = {
   hh_cleaning: "🧽",
   hh_care: "🧴",
   hh_batteries: "🔋",
-  hh_other: "🧰",
+  hh_dental: "🪥",
+  hh_tissues: "🤧",
+  hh_tools: "🧰",
+  hh_other: "🏷️",
   voucher: "🎟️",
   md_pain: "🌡️",
   md_cold: "🤧",
@@ -1434,7 +1437,9 @@ export class LarderDashboard extends HTMLElement {
     cancel.addEventListener("click", () => this._closeDialog());
     buttons.append(cancel);
     choose("thrown", t.thrown, "empty-thrown");
-    choose("eaten", t.eaten, "empty-eaten", true);
+    // 6.13 (#282): only household items and medicines chosen → used up, not eaten
+    const usedUpOnly = rows.every((r) => ["household", "medicine"].includes(r.kind));
+    choose("eaten", usedUpOnly ? t.usedUp : t.eaten, "empty-eaten", true);
     const list = el("ul", "missing");
     for (const r of rows) list.append(el("li", "", `${r.content} (${r.name})`));
     const error = el("div", "error");
@@ -2618,10 +2623,11 @@ export class LarderDashboard extends HTMLElement {
     const pack = ["pack", "household", "medicine"].includes(row.kind);
     // expired: thrown away is the likelier answer
     const outcome = row.days !== null && row.days < 0 && !row.frozen ? "thrown" : "eaten";
-    const label = outcome === "thrown" ? t.tileThrown : t.tileEaten;
-    act(`tile-${outcome}`, `${outcome === "thrown" ? "🗑" : "😋"} ${label}`, label, async () => {
+    const usedUp = ["household", "medicine"].includes(row.kind); // 6.13 (#282)
+    const label = outcome === "thrown" ? t.tileThrown : usedUp ? t.tileUsedUp : t.tileEaten;
+    act(`tile-${outcome}`, `${outcome === "thrown" ? "🗑" : usedUp ? "✅" : "😋"} ${label}`, label, async () => {
       await this._hass.callWS(pack ? { type: `${DOMAIN}/pack_take`, device_id: row.id, outcome } : { type: `${DOMAIN}/empty`, device_id: row.id, outcome });
-      this.showNotice((outcome === "thrown" ? t.tileThrownDone : t.tileEatenDone)(row.content));
+      this.showNotice((outcome === "thrown" ? t.tileThrownDone : usedUp ? t.tileUsedUpDone : t.tileEatenDone)(row.content));
     });
     if (this._freezable && this._freezable.has(row.id)) {
       act("tile-freeze", `🧊 ${t.tileFreeze}`, t.tileFreeze, async () => {

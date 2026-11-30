@@ -1874,11 +1874,11 @@ test("move/split a pack and receipt in the pack dialog", async () => {
   await flush();
   await flush();
   assert.equal(hass.fetched.url, `/api/${D}/receipt_photo`);
-  const rows = [...form.querySelectorAll(".itemrow")].map((r) => [r.querySelector('[data-i="content"]').value, r.querySelector('[data-i="quantity"]').value]);
-  assert.deepEqual(rows, [["Gehackte Tomaten", "3"], ["Milch", "1"], ["Spülmittel", "1"]]);
-  assert.match(form.querySelector('[data-role="item-status"]').textContent, /3 Produkt/);
-  // 5.0: household goods are marked and sent as such (new ones become household items)
-  assert.deepEqual([...form.querySelectorAll(".itemrow")].map((r) => r.classList.contains("household")), [false, false, true]);
+  // 6.13 (#280): every line with its own place (household goods as household items)
+  await flush();
+  const rows = [...form.querySelectorAll('[data-role="placed-row"]')].map((r) => [r.querySelector('[data-f="placed-name"]').value, r.querySelector('[data-f="placed-count"]').value, r.querySelector('[data-f="placed-kind"]').value]);
+  assert.deepEqual(rows, [["Gehackte Tomaten", "3", "pack"], ["Milch", "1", "pack"], ["Spülmittel", "1", "household"]]);
+  assert.ok(form.querySelector('[data-f="placed-store"]'));
 });
 
 // ---------- Block 12: stock in everyday use ----------
@@ -2033,7 +2033,7 @@ test("suggest a compartment: chips per area from existing and recently used comp
   $(el, '[data-role="add"]').click();
   $(el, '[data-role="add-pack"]').click();
   const form = $(el, "form.dialog");
-  const chips = () => [...form.querySelectorAll('[data-role="compartment-chips"] .compchip')].map((c) => c.textContent);
+  const chips = () => [...form.querySelectorAll('[data-role="compartment-chips"] .compchip:not(.clear)')].map((c) => c.textContent);
   const area = form.querySelector('[data-f="area"]');
   area.value = "cellar";
   area.dispatchEvent(new dom.window.Event("change"));
@@ -2047,8 +2047,24 @@ test("suggest a compartment: chips per area from existing and recently used comp
   input.value = "unten";
   input.dispatchEvent(new dom.window.Event("input"));
   assert.deepEqual(chips(), ["Regal unten"]);
-  form.querySelector('[data-role="compartment-chips"] .compchip').click();
+  form.querySelector('[data-role="compartment-chips"] .compchip:not(.clear)').click();
   assert.equal(input.value, "Regal unten");
+  // 6.13 (#278): another area without this compartment empties it; back to one that has it keeps it
+  area.value = "kitchen";
+  area.dispatchEvent(new dom.window.Event("change"));
+  assert.equal(input.value, "");
+  area.value = "cellar";
+  area.dispatchEvent(new dom.window.Event("change"));
+  input.value = "Regal unten";
+  input.dispatchEvent(new dom.window.Event("input"));
+  // 6.13 (#279): ✕ empties the field and shows all compartments again
+  const clear = form.querySelector('[data-role="compartment-clear"]');
+  assert.ok(clear);
+  clear.click();
+  assert.equal(input.value, "");
+  assert.deepEqual(chips(), ["Regal oben", "Regal unten", "Kiste"]);
+  assert.equal(form.querySelector('[data-role="compartment-clear"]'), null);
+  input.value = "Regal unten";
   form.querySelector('[data-i="content"]').value = "Bohnen";
   form.querySelector("button.submit").click();
   await flush();
@@ -2254,11 +2270,11 @@ test("stock: lasts, suggested minimum stock, price and value; price in the pack 
   file.dispatchEvent(new dom.window.Event("change"));
   await flush();
   await flush();
-  assert.equal(form.querySelector('[data-i="price"]').value, "1,99");
-  form.querySelector("button.submit").click();
+  await flush();
+  // 6.13 (#280): the list with a place per line; it goes through receipt_add (known products to their place)
+  form.querySelector('[data-role="placed-all"]').click();
   await flush();
   await flush();
-  // 4.11.1: rows from the receipt go through receipt_add (known products to their usual place)
   const fromReceipt = hass.wsCalls.find((m) => m.type === `${D}/receipt_add`);
   assert.deepEqual(fromReceipt.items[0].product, { price: 1.99, price_source: "receipt" });
   assert.equal(fromReceipt.items[0].receipt, undefined);
@@ -2993,6 +3009,17 @@ test("Put away (4.3): scan one product after another, unknown ones are added at 
       hass.wsCalls.push(msg);
       return answers[msg.code];
     }
+    if (msg.type === `${D}/put_away_plan`) {
+      hass.wsCalls.push(msg);
+      return { items: [
+        { name: "Senf", kind: "pack", area_id: "cellar", compartment: "Regal", reason: "table", storage: "pantry" },
+        { name: "Zahnpasta", kind: "household", area_id: null, compartment: "" },
+      ] };
+    }
+    if (msg.type === `${D}/create_items`) {
+      hass.wsCalls.push(msg);
+      return { items: msg.items.map((i, n) => ({ device_id: `new${n}${msg.kind}`, cc: "X", name: i.content })) };
+    }
     return base(msg);
   };
   // the app's barcode scanner stays open: every result is put away and confirmed in the scanner
@@ -3013,7 +3040,7 @@ test("Put away (4.3): scan one product after another, unknown ones are added at 
     await flush();
   }
   assert.equal(hass.wsCalls.filter((m) => m.type === `${D}/put_away`).length, 6);
-  assert.deepEqual(sent.filter((m) => m.type === "bar_code/notify").map((m) => m.payload.message).slice(0, 2), ["Ketchup → Keller · Regal", "Ketchup → Keller · Regal"]);
+  assert.deepEqual(sent.filter((m) => m.type === "bar_code/notify").map((m) => m.payload.message).slice(0, 2), ["✓ Ketchup → Keller · Regal · 1 gescannt", "✓ Ketchup → Keller · Regal (2×) · 2 gescannt"]);
   assert.deepEqual([...form.querySelectorAll(".putrow:not(.unknown) .name")].map((n) => n.textContent), ["Klopapier +1", "Ketchup +2"]);
   // 5.0: price and date inline for every row (household items: price only)
   assert.equal(form.querySelector('.putrow[data-id="p1"] [data-role="putaway-details"]').textContent, "Preis/MHD");
@@ -3024,18 +3051,35 @@ test("Put away (4.3): scan one product after another, unknown ones are added at 
   form.querySelector('.putrow[data-id="p1"] [data-role="putaway-plus"]').click();
   await flush();
   assert.deepEqual(hass.wsCalls.filter((m) => m.type === `${D}/put_away`).at(-1), { type: `${D}/put_away`, content: "Ketchup" });
-  assert.deepEqual([...form.querySelectorAll(".putrow.unknown")].map((n) => n.textContent), ["Senf", "Zahnpasta"]);
+  // 6.13 (#274): Senf scanned twice counts as two; every scan is confirmed with a counter
+  assert.deepEqual([...form.querySelectorAll(".putrow.unknown")].map((n) => n.textContent), ["Senf 2×", "Zahnpasta"]);
+  assert.deepEqual(sent.filter((m) => m.type === "bar_code/notify").map((m) => m.payload.message).slice(3), ["✓ Neu: Senf – Ort am Ende · 4 gescannt", "✓ Neu: Zahnpasta – Ort am Ende · 5 gescannt", "✓ Neu: Senf – 2× gescannt · 6 gescannt"]);
   // typing a code works too (browser without a camera)
   form.querySelector('[data-f="putaway-code"]').value = "4000000000002";
   form.querySelector('[data-role="putaway-add"]').click();
   await flush();
   await flush();
   assert.match(form.querySelector('.putrow[data-id="h1"] .name').textContent, /\+2/);
-  // the unknown food product: one dialog for packs, prefilled with name, brand and barcode
+  // 6.13 (#272): new products – each with its own kind and place, suggested by Larder
   handler({ command: "bar_code/aborted" });
   form.querySelector('[data-role="putaway-new"]').click();
-  assert.match(form.querySelector("h2").textContent, /Packungen anlegen/);
-  assert.equal(form.querySelector('[data-i="content"]').value, "Senf");
+  await flush();
+  await flush();
+  assert.equal(form.querySelector("h2").textContent, "📍 Wohin damit?");
+  const plan = hass.wsCalls.find((m) => m.type === `${D}/put_away_plan`);
+  assert.deepEqual(plan.items, [{ name: "Senf", kind: null, product_type: "food" }, { name: "Zahnpasta", kind: null, product_type: "beauty" }]);
+  const rows = [...form.querySelectorAll('[data-role="placed-row"]')];
+  assert.deepEqual(rows.map((r) => r.querySelector('[data-f="placed-name"]').value), ["Senf", "Zahnpasta"]);
+  assert.deepEqual(rows.map((r) => r.querySelector('[data-f="placed-kind"]').value), ["pack", "household"]);
+  assert.equal(rows[0].querySelector('[data-f="placed-area"]').value, "cellar");
+  assert.equal(rows[0].querySelector('[data-f="placed-compartment"]').value, "Regal");
+  assert.equal(rows[0].querySelector('[data-role="placed-why"]').textContent, "📍 laut Tabelle: Vorratsschrank");
+  form.querySelector('[data-role="placed-all"]').click();
+  await flush();
+  await flush();
+  const made = hass.wsCalls.filter((m) => m.type === `${D}/create_items`);
+  assert.deepEqual(made.map((m) => [m.kind, m.area_id, m.compartment, m.items.map((i) => i.content)]), [["pack", "cellar", "Regal", ["Senf"]], ["household", null, undefined, ["Zahnpasta"]]]);
+  assert.deepEqual(made[0].items[0].product, { brand: "Develey", ean: "5000000000002" });
 });
 
 test("Pharmacy (4.4): third tab, own section on the start page with the longer warning, add medicines", async () => {
@@ -3344,7 +3388,9 @@ test("Shopping mode (4.10): by store section, tick off into stock, unknown at th
   const add = $(el, '[data-role="shop-add-unknown"]');
   assert.equal(add.textContent, "＋ 1 neuen Artikel anlegen");
   add.click();
-  assert.equal($(el, "form.dialog").querySelector('[data-i="content"]').value, "Bananen");
+  await flush();
+  await flush();
+  assert.equal($(el, "form.dialog").querySelector('[data-f="placed-name"]').value, "Bananen"); // 6.13 (#272)
   $(el, "form.dialog button.cancel").click();
   // recurring: Friday
   $(el, '[data-role="shop-more"]').click(); // 6.9 (#224): under ⋯
@@ -3416,7 +3462,9 @@ test("Shopping mode (4.11): scan ticks off, price and date, scanned extras, rece
   assert.match($(el, '[data-uid="u2"]').textContent, /1,99 € · MHD 30\.06\.2027/);
   // unknown: the pack dialog with name and barcode
   $(el, '[data-role="shop-add-unknown"]').click();
-  const row = $(el, "form.dialog").querySelector('[data-i="content"]');
+  await flush();
+  await flush();
+  const row = $(el, "form.dialog").querySelector('[data-f="placed-name"]');
   assert.equal(row.value, "Hafermilch");
 });
 
@@ -4404,9 +4452,10 @@ test("Block 53 (#193, #206): one way to put the shopping away; the receipt reade
   await flush();
   assert.equal(form.querySelector("h2").textContent, "🧾 Vom Kassenbon / der Rechnung");
   assert.deepEqual(posted, [["/api/larder/receipt_photo", "rewe.pdf"]]);
-  const rows = [...form.querySelectorAll('[data-i="content"]')].map((i) => i.value);
+  await flush();
+  const rows = [...form.querySelectorAll('[data-f="placed-name"]')].map((i) => i.value);
   assert.deepEqual(rows, ["Milch"]);
-  assert.equal(form.querySelector('[data-f="receipt-store"]').value, "REWE");
+  assert.equal(form.querySelector('[data-f="placed-store"]').value, "REWE");
   // More and the shopping page open the same choice
   el._closeDialog();
   await go(el, "more");

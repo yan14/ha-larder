@@ -38,7 +38,7 @@ def test_categories_and_packs_needed() -> None:
     assert household_category("Klopapier 3-lagig") == "hh_paper"
     assert household_category("Vollwaschmittel") == "hh_laundry"
     assert household_category("Spülmittel") == "hh_cleaning"
-    assert household_category("Zahnpasta") == "hh_care"
+    assert household_category("Zahnpasta") == "hh_dental"  # 6.13 (#283): own category
     assert household_category("AA Batterien") == "hh_batteries"
     assert household_category("Kerzen") == "hh_other"
     assert household_category("") is None

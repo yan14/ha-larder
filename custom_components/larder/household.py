@@ -25,7 +25,7 @@ from homeassistant.helpers import area_registry as ar, device_registry as dr, la
 
 from . import shelf_life
 from .const import CONF_KIND, DOMAIN, KIND_BAG, KIND_PACK, PACK_KINDS, larder_id
-from .devices import entry_of
+from .devices import entry_of, larder_devices
 from .entity import kind_of
 
 SCOPE_FOOD = "food"
@@ -54,14 +54,30 @@ _HOUSEHOLD_AREA = re.compile(
     re.IGNORECASE,
 )
 
-# category → keywords (German and English); the first match wins
+# category → keywords and brands (German and English); the first match wins. 6.13 (#283): words match only at the
+# start of a word (no hits inside other words), more brands, dental care, tissues and tools & office supplies.
 _CATEGORIES: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("hh_paper", ("klopapier", "toilettenpapier", "küchenrolle", "küchenpapier", "taschent", "serviette", "toilet paper", "kitchen roll", "paper towel", "tissue", "napkin")),
-    ("hh_laundry", ("waschmittel", "weichspüler", "waschpulver", "fleckenentferner", "detergent", "softener", "washing powder", "stain remover")),
-    ("hh_cleaning", ("reiniger", "spülmittel", "spültab", "spülmaschine", "geschirrspül", "klarspüler", "schwamm", "müllbeutel", "putz", "entkalker", "cleaner", "dish", "sponge", "bin bag", "descaler")),
-    ("hh_care", ("seife", "shampoo", "duschgel", "zahnpasta", "zahnbürste", "deo", "creme", "rasier", "windel", "watte", "soap", "shower gel", "toothpaste", "toothbrush", "cream", "razor", "nappy", "diaper", "cotton")),
+    ("hh_dental", ("zahnpasta", "zahncreme", "zahnbürste", "zahnbuerste", "zahnseide", "interdental", "mundspülung", "mundspuelung", "mundwasser", "listerine", "odol", "meridol", "elmex", "blend-a-med", "oral-b", "sensodyne", "toothpaste", "toothbrush", "floss", "mouthwash")),
+    ("hh_tissues", ("taschent", "kosmetiktücher", "tempo", "kleenex", "tissue")),
+    ("hh_paper", ("klopapier", "toilettenpapier", "feuchttücher", "feuchtes toilettenpapier", "hakle", "zewa", "küchenrolle", "küchenpapier", "serviette", "toilet paper", "kitchen roll", "paper towel", "napkin", "wet wipes")),
+    ("hh_laundry", ("waschmittel", "weichspüler", "waschpulver", "fleckenentferner", "persil", "ariel", "lenor", "perwoll", "vanish", "detergent", "softener", "washing powder", "stain remover")),
+    ("hh_cleaning", ("reiniger", "spülmittel", "spültab", "spülmaschine", "geschirrspül", "klarspüler", "schwamm", "müllbeutel", "putz", "entkalker", "fairy", "pril", "somat", "finish", "frosch", "domestos", "cillit", "wc-ente", "meister proper", "cleaner", "dish", "sponge", "bin bag", "descaler")),
+    ("hh_care", ("seife", "shampoo", "duschgel", "deo", "creme", "lotion", "rasier", "windel", "watte", "nagellack", "lippenstift", "lipgloss", "mascara", "make-up", "rexona", "axe", "nivea", "dove", "balea", "old spice", "soap", "shower gel", "cream", "razor", "nappy", "diaper", "cotton")),
     ("hh_batteries", ("batterie", "akku", "knopfzelle", "glühbirne", "leuchtmittel", "battery", "batteries", "light bulb")),
+    ("hh_tools", ("klebeband", "paketband", "tesa", "kabelbinder", "schraube", "dübel", "nagel", "nägel", "kleber", "sekundenkleber", "briefumschl", "kuvert", "stift", "kuli", "kugelschreiber", "druckerpapier", "druckerpatrone", "toner", "tinte", "tape", "cable tie", "screw", "glue", "envelope", "pen", "printer")),
 )
+_L = "a-z0-9äöüß"
+
+
+def _pattern(word: str) -> re.Pattern[str]:
+    """At the start of a word; words of 4+ letters also as the end of a compound (Paket|klebeband, Feuchtigkeits|creme)."""
+    start = rf"(?<![{_L}]){re.escape(word)}"
+    if len(word) < 4 or " " in word:
+        return re.compile(start)
+    return re.compile(rf"{start}|(?<=[{_L}]{{3}}){re.escape(word)}(?:e|en|n|s|er)?(?![{_L}])")
+
+
+_CATEGORY_RES = tuple((cat, tuple(_pattern(w) for w in words)) for cat, words in _CATEGORIES)
 HOUSEHOLD_OTHER = "hh_other"
 
 
@@ -69,7 +85,13 @@ def household_category(content: str | None) -> str | None:
     text = " ".join((content or "").casefold().split())
     if not text:
         return None
-    return next((cat for cat, words in _CATEGORIES if any(w in text for w in words)), HOUSEHOLD_OTHER)
+    return next((cat for cat, patterns in _CATEGORY_RES if any(p.search(text) for p in patterns)), HOUSEHOLD_OTHER)
+
+
+def looks_household(content: str | None) -> bool:
+    """6.13 (#283): a name that is clearly a household item (deodorant, mouthwash) and no food of the shelf-life table."""
+    category = household_category(content)
+    return category not in (None, HOUSEHOLD_OTHER) and shelf_life.find_entry(content or "") is None
 
 
 # medicines (4.4): category → keywords; the first match wins
@@ -163,12 +185,7 @@ def async_set_area_scope(hass: HomeAssistant, area_id: str, scope: str) -> None:
 
 
 def _areas_in_use(hass: HomeAssistant) -> set[str]:
-    devices = dr.async_get(hass)
-    return {
-        device.area_id
-        for device in devices.devices.values()
-        if device.area_id and larder_id(device)
-    }
+    return {device.area_id for device in larder_devices(hass) if device.area_id and larder_id(device)}
 
 
 def plan_area_scopes(hass: HomeAssistant) -> list[dict[str, Any]]:

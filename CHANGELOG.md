@@ -3,6 +3,20 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.13.0
+
+Block 64: put away fast, each to its place.
+
+- **A place per product after scanning** (#272): **📍 Put away the new ones** lists every new product with its own name, count, kind, area and compartment (all changeable); **📥 Put away all** adds them (one call per kind and place, nothing merged), then the list for price and date. Also for unknown items of the shopping mode. WebSocket `larder/put_away_plan`.
+- **Place suggestion** (#273): group first (where most of the group is – beats the product itself), then the product, the last time, then the **shelf-life table** (storage kind → the area of that kind, its most used compartment for that category). Opened packs do not count for the majority (weighted by packs). Known products scanned or ticked off go there too. `reason` `group`/`table` with `group`/`storage` in `larder/place_suggest`.
+- **Visible feedback for every scan** (#274): *✓ Butter → Kühlschrank · 7 scanned*, *✓ New: … – place at the end*, scanned twice counts as two; the text flashes in the dialog as well (tablets without vibration).
+- **Area and compartment belong together** (#278): when the area changes (card, move, dialogs) the compartment stays only if it is used in the new area; suggestions only show compartments of that area.
+- **✕ in the compartment field** (#279): empties it in one tap, then all compartments show again.
+- **Receipt** (#280): the AI gets your product names and maps a till abbreviation only when it is clearly the same product (*Heinz Toma.Ket* → *Heinz Ketchup*); lines with different prices stay apart; every line shows what was read and recognised and gets its own place; known products join theirs, moved ones are created where you put them. `line` per item; `larder/receipt_add` takes `kind`, `area_id`, `compartment`, `moved` per row.
+- **Deprecation fixed** (#281): no more `device_registry.devices` used as a mapping (ends with Home Assistant 2027.9).
+- **Used up instead of eaten** (#282): household items and medicines say **✅ Aufgebraucht / Used up** on the card, the tiles, the stocktake and when emptying several.
+- **Household categories** (#283): more words and brands (word start or end of a compound), new categories 🪥 dental care, 🤧 tissues, 🧰 tools & office supplies; *other* gets 🏷️. New products that are clearly household items are suggested as such; packs that look like household items show up in data care with **Convert to a household item** (never merged; a twin of the same name is mentioned).
+
 ## 6.12.0
 
 Block 63: groups in the stock.

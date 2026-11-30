@@ -34,6 +34,7 @@ STRUCTURE: dict[str, Any] = {
                 "multiple": True,
                 "fields": {
                     "name": {"required": True, "selector": {"text": {}}},
+                    "line": {"description": "the item text exactly as printed on the receipt", "required": False, "selector": {"text": {}}},
                     "household": {
                         "description": "true for household goods that are not food (cleaning products, toilet paper, cosmetics)",
                         "required": False,
@@ -52,7 +53,20 @@ STRUCTURE: dict[str, Any] = {
 }
 
 
-def build_instructions(language: str) -> str:
+MAX_KNOWN = 300
+
+
+def build_instructions(language: str, known: list[str] | None = None) -> str:
+    known_lines = []
+    if known:
+        # 6.13 (#280): the household's own product names – a till abbreviation is mapped to one only when certain
+        known_lines = [
+            "These products are already in the household's stock (one per line):",
+            *[f"- {name}" for name in known[:MAX_KNOWN]],
+            "If a receipt line is clearly the SAME product as one of them (same kind of product and brand; the till",
+            "abbreviates, e.g. 'Heinz Toma.Ket' = 'Heinz Ketchup'), use exactly that name. Never map to a similar but",
+            "different product (low-fat vs whole milk, Zero vs normal, another brand or size): then give a new name.",
+        ]
     return "\n".join(
         [
             "The photo or PDF shows a shopping receipt from a supermarket or shop, or an invoice, delivery note or",
@@ -64,7 +78,10 @@ def build_instructions(language: str) -> str:
             "and items marked as missing, not delivered or replaced by something else (take the replacement instead).",
             "name: a short, readable product name as a person would write it on a shelf label, without abbreviations",
             "of the till (e.g. 'Chopped tomatoes' instead of 'TOM.GEH.400G'); keep the brand only if it is clear.",
-            "count: how many packs were bought (quantity on the line, default 1). Merge identical lines.",
+            "count: how many packs were bought (quantity on the line, default 1). Merge identical lines only; lines with",
+            "different prices are different products.",
+            "line: the item text as printed on the receipt.",
+            *known_lines,
             "price: the price of one pack (line total divided by the count); leave it out if it is not readable.",
             "store: the name of the shop from the top of the receipt or invoice, short and without address or legal form",
             "(e.g. 'Rewe', 'Aldi Süd'; 'REWE Markt GmbH' → 'Rewe').",
@@ -92,13 +109,15 @@ def parse_items(answer: Any) -> list[dict[str, Any]]:
             price = round(float(raw.get("price")), 2) if raw.get("price") not in (None, "") else None
         except (TypeError, ValueError):
             price = None
-        key = name.casefold()
+        line = " ".join(str(raw.get("line") or "").split())[:120]
+        key = (name.casefold(), price)
         if key in items:
             items[key]["count"] = min(items[key]["count"] + count, 99)
         else:
             items[key] = {
                 "name": name,
                 "count": count,
+                **({"line": line} if line and line.casefold() != name.casefold() else {}),
                 **({"price": price} if price and 0 < price < 1000 else {}),
                 **({"household": True} if raw.get("household") is True else {}),
             }
@@ -114,8 +133,12 @@ def parse_store(answer: Any) -> str | None:
 
 
 async def async_items_from_receipt(hass: HomeAssistant, mime: str, content: bytes) -> tuple[list[dict[str, Any]], str | None]:
+    from .stock import async_get_stock, stock_overview  # noqa: PLC0415 - avoids an import cycle
+
+    stock = await async_get_stock(hass)
+    known = [p["name"] for p in stock_overview(hass, stock.minimums, stock)]
     answer = await async_ask_photo(
-        hass, mime, content, "Larder: packs from a receipt", build_instructions(hass.config.language), STRUCTURE
+        hass, mime, content, "Larder: packs from a receipt", build_instructions(hass.config.language, known), STRUCTURE
     )
     return parse_items(answer), parse_store(answer)
 

@@ -107,6 +107,7 @@ export const STYLE = `
   .allergen-warning[hidden] { display: none; }
   .compchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; grid-column: 1 / -1; }
   .compchips[hidden] { display: none; }
+  .compchip.clear { font-weight: 600; color: var(--secondary-text-color); } /* 6.13 (#279) */
   .compchip { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 14px; cursor: pointer;
     border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); }
   .olderhint { font-size: 13px; color: var(--warning-color, #f57c00); font-weight: 500; }

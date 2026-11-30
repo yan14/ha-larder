@@ -624,23 +624,29 @@ async def async_receipt_add(
     hass: HomeAssistant, items: list[dict[str, Any]], area_id: str | None, compartment: str | None, store: str | None = None
 ) -> dict[str, Any]:
     """Rows read from a receipt (4.11.1): known products go to their usual place and join a pack there (like the
-    shopping mode), with price and date; only unknown ones are created at the place chosen in the dialog."""
-    from .const import KIND_HOUSEHOLD, KIND_PACK  # noqa: PLC0415
+    shopping mode), with price and date; only unknown ones are created at the place chosen in the dialog.
+
+    6.13 (#280): every row may bring its own place (`area_id`, `compartment`) and `kind`; a known product with a
+    place of its own (`moved`) is created there instead of joining its usual place.
+    """
+    from .const import KIND_HOUSEHOLD, KIND_MEDICINE, KIND_PACK  # noqa: PLC0415
     from .disposable import async_create_items  # noqa: PLC0415
 
     packs = pack_entries(hass)
     added: list[dict[str, Any]] = []
-    unknown: list[dict[str, Any]] = []
-    unknown_household: list[dict[str, Any]] = []
+    new_rows: dict[tuple[str, str | None, str], list[dict[str, Any]]] = {}
+    own = ("household", "kind", "area_id", "compartment", "moved")
     for item in items:
         key = product_key(item["content"])
-        found = [p for p in packs if product_key(p["content"]) == key and p["kind"] in (KIND_PACK, KIND_HOUSEHOLD)]
-        if not found:
+        found = [p for p in packs if product_key(p["content"]) == key and p["kind"] in (KIND_PACK, KIND_HOUSEHOLD, KIND_MEDICINE)]
+        if not found or item.get("moved"):
             # 5.0 (#121): household goods from the receipt become household items, the rest food packs
-            new = {k: v for k, v in item.items() if k != "household"}
+            new = {k: v for k, v in item.items() if k not in own}
             if store and (new.get("product") or {}).get("price"):
                 new["product"] = {**new["product"], "store": store}  # 5.9 (#141): the price belongs to this store
-            (unknown_household if item.get("household") else unknown).append(new)
+            kind = item.get("kind") if item.get("kind") in (KIND_PACK, KIND_HOUSEHOLD, KIND_MEDICINE) else (KIND_HOUSEHOLD if item.get("household") else KIND_PACK)
+            place = (kind, item["area_id"] if "area_id" in item else area_id, item["compartment"] if "compartment" in item else (compartment or ""))
+            new_rows.setdefault(place, []).append(new)
             continue
         count = max(1, int(item.get("quantity") or 1))
         result = await async_add_known(hass, _known_product(found, ""), count)
@@ -653,12 +659,13 @@ async def async_receipt_add(
             result["device_id"] = details["device_id"]
         added.append(result)
         packs = pack_entries(hass)
-    created = await async_create_items(hass, KIND_PACK, unknown, area_id, compartment) if unknown else []
-    if unknown_household:
-        created += await async_create_items(hass, KIND_HOUSEHOLD, unknown_household, area_id, compartment)
+    created: list[dict[str, Any]] = []
     stock = await async_get_stock(hass)
-    for made, item in zip(created, [*unknown, *unknown_household], strict=False):
-        stock.log_put_away(made["device_id"], item["content"], KIND_HOUSEHOLD if item in unknown_household else KIND_PACK, int(item.get("quantity") or 1))
+    for (kind, place_area, place_compartment), rows in new_rows.items():
+        made_rows = await async_create_items(hass, kind, rows, place_area, place_compartment or None)
+        created += made_rows
+        for made, item in zip(made_rows, rows, strict=False):
+            stock.log_put_away(made["device_id"], item["content"], kind, int(item.get("quantity") or 1))
     ticked = await async_tick_off(hass, [item["content"] for item in items])
     return {"added": added, "created": created, "ticked": ticked}
 
@@ -713,8 +720,17 @@ async def ws_receipt_add(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
     try:
         # 5.0 (#121): "household" (from the receipt) decides the kind of an unknown product
+        own = ("household", "kind", "area_id", "compartment", "moved")
         items = [
-            {**_ITEM({k: v for k, v in item.items() if k != "household"}), **({"household": True} if item.get("household") is True else {})}
+            {
+                **_ITEM({k: v for k, v in item.items() if k not in own}),
+                **({"household": True} if item.get("household") is True else {}),
+                # 6.13 (#280): a place and kind of its own per row
+                **({"kind": str(item["kind"])} if item.get("kind") else {}),
+                **({"area_id": item["area_id"] or None} if "area_id" in item else {}),
+                **({"compartment": str(item["compartment"] or "")[:60]} if "compartment" in item else {}),
+                **({"moved": True} if item.get("moved") is True else {}),
+            }
             for item in msg["items"]
         ]
         result = await async_receipt_add(hass, items, msg.get("area_id"), msg.get("compartment"), msg.get("store"))

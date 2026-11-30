@@ -81,10 +81,36 @@ export function attachCompartmentChips(input, getList, onPick = null) {
     box.dataset.role = "compartment-chips";
     input.after(box);
   }
-  const refresh = () => {
+  const refresh = (ev) => {
+    // 6.13 (#278): called for a changed area – a compartment that is not used there is not carried over
+    if (ev && ev.type === "change" && ev.target !== input && input.value.trim()) {
+      const known = getList().map((v) => v.toLowerCase());
+      if (!known.includes(input.value.trim().toLowerCase())) input.value = "";
+    }
     const typed = input.value.trim().toLowerCase();
     const list = getList().filter((v) => v.toLowerCase() !== typed && (!typed || v.toLowerCase().includes(typed)));
+    // 6.13 (#279): ✕ empties the field in one tap (then all compartments show again); nothing is saved
+    // until a new one is typed or tapped
+    const clear = [];
+    if (input.value) {
+      const x = document.createElement("button");
+      x.type = "button";
+      x.className = "compchip clear";
+      x.dataset.role = "compartment-clear";
+      x.textContent = "✕";
+      const label = String(document.documentElement.lang || navigator.language || "").toLowerCase().startsWith("de") ? "Fach leeren" : "Clear";
+      x.title = label;
+      x.setAttribute("aria-label", label);
+      x.addEventListener("click", () => {
+        input.value = "";
+        refresh();
+        input.dispatchEvent(new Event("input"));
+        if (input.focus) input.focus();
+      });
+      clear.push(x);
+    }
     box.replaceChildren(
+      ...clear,
       ...list.slice(0, MAX_COMPARTMENT_CHIPS).map((value) => {
         const chip = document.createElement("button");
         chip.type = "button";
@@ -162,8 +188,8 @@ export function attachPlaceSuggestion(hass, { area, compartment, getContent, dev
     compartment.value = s.compartment || "";
     state.suggested = compartment.value;
     if (compartment._refreshChips) compartment._refreshChips();
-    hint.textContent = { same: t.placeSame, before: t.placeBefore, free: t.placeFree }[s.reason] || "";
-    hint.hidden = !hint.textContent || !s.compartment;
+    hint.textContent = s.reason === "group" ? t.placeGroup(s.group) : s.reason === "table" ? t.placeTable(s.storage) : { same: t.placeSame, before: t.placeBefore, free: t.placeFree }[s.reason] || "";
+    hint.hidden = !hint.textContent || (!s.compartment && s.reason !== "table" && s.reason !== "group");
   };
   return run;
 }
@@ -600,6 +626,16 @@ class DoseCard {
           device_id: this.deviceId,
           area_id: ev.target.value || null,
         });
+        // 6.13 (#278): the compartment goes along only if it is used in the new area as well
+        const comp = this.q('[data-f="compartment"]');
+        const value = comp ? comp.value.trim() : "";
+        if (value && this.ids.compartment) {
+          const known = knownCompartments(hass, this._panel._devices, ev.target.value || "").map((v) => v.toLowerCase());
+          if (!known.includes(value.toLowerCase())) {
+            comp.value = "";
+            this._call("text", "set_value", { entity_id: this.ids.compartment, value: "" });
+          }
+        }
       } catch (err) {
         this._panel.showError(strings(hass).areaChangeFailed);
       }
@@ -1048,7 +1084,9 @@ class DoseCard {
     this.q('[data-l="quantity"]').textContent = t.quantity;
     this.q("button.empty").textContent = t.emptyContainer;
     this.q(".otext").textContent = t.outcomeEnd;
-    this.q("button.eaten").textContent = t.eaten;
+    // 6.13 (#282): household items and medicines are used up, not eaten
+    const usedUpKind = ["household", "medicine"].includes(attrs.kind);
+    this.q("button.eaten").textContent = usedUpKind ? `✅ ${t.usedUp}` : t.eaten;
     this.q("button.thrown").textContent = t.thrown;
     this.q("button.ocancel").textContent = t.cancel;
     this.q("details.history summary").textContent = t.history;
@@ -2112,8 +2150,8 @@ class LarderPanel extends HTMLElement {
       const refresh = attachCompartmentChips(f("compartment"), () => knownCompartments(hass, this._devices, f("area").value), () => {});
       // 6.2 (#160): where the same is, where it was last time, else the emptiest compartment
       const suggest = attachPlaceSuggestion(hass, { area: f("area"), compartment: f("compartment"), getContent: () => f("content").value, deviceId: flexible[0].deviceId });
-      f("area").onchange = () => {
-        refresh();
+      f("area").onchange = (ev) => {
+        refresh(ev);
         suggest();
       };
       this._suggestPlace = suggest;

@@ -940,7 +940,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
         }
         const gone = button("", t.gone, () => {
           actions.replaceChildren(
-            ...[["eaten", t.eaten], ["thrown", t.thrown]].map(([outcome, label]) => {
+            ...[["eaten", ["household", "medicine"].includes(row.kind) ? t.placeUsed : t.eaten], ["thrown", t.thrown]].map(([outcome, label]) => {
               const b = button("", label, async () => {
                 try {
                   await hass.callWS({ type: `${DOMAIN}/empty`, device_id: row.id, outcome });

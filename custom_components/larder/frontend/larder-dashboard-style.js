@@ -205,6 +205,19 @@ export const STYLE = `
   .dialog { background: var(--card-background-color, #fff); color: var(--primary-text-color); border-radius: 14px; padding: 18px;
     width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
   /* 6.11.2: ✕ top right, sticky while the dialog scrolls, without taking space */
+  /* 6.13 (#274): every scan flashes in the dialog */
+  [data-role="putaway-status"] { font-size: 15px; font-weight: 500; color: var(--primary-text-color); }
+  [data-role="putaway-status"].flash { animation: larder-flash 1.2s ease-out; }
+  @keyframes larder-flash { 0% { background: var(--primary-color); color: var(--text-primary-color, #fff); } 100% { background: transparent; } }
+  /* 6.13 (#272): a place per new product */
+  .placedlist { display: flex; flex-direction: column; gap: 10px; }
+  .placedrow { border: 1px solid var(--divider-color); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .placedhead, .placedplace { display: flex; gap: 6px; flex-wrap: wrap; }
+  .placedhead input[data-f="placed-name"] { flex: 1 1 140px; min-width: 0; }
+  .placedhead input[data-f="placed-count"] { width: 56px; flex: 0 0 auto; }
+  .placedhead select { flex: 0 1 140px; min-width: 0; }
+  .placedplace select, .placedplace input { flex: 1 1 0; min-width: 0; }
+  .placedrow .compchips { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
   /* 6.12 (#270/#271): search in the stock view; members indented below their group */
   .stocksearch { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 9px 12px; margin: 0 0 10px;
     border: 1px solid var(--divider-color); border-radius: 10px; background: var(--card-background-color, #fff); color: var(--primary-text-color); }
@@ -293,6 +306,7 @@ export const STYLE = `
   .boughtrow button[data-role="bought-dismiss"], .boughtrow button[data-role="again-dismiss"] { border: 0; color: var(--secondary-text-color); padding: 6px 8px; }
   .dialog .compchips { display: flex; flex-wrap: wrap; gap: 6px; }
   .dialog .compchips[hidden] { display: none; }
+  .compchip.clear { font-weight: 600; color: var(--secondary-text-color); } /* 6.13 (#279) */
   .dialog .compchip { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 14px; cursor: pointer;
     border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); }
   .boughtrow .name .sub { display: block; font-size: 12px; color: var(--secondary-text-color); }

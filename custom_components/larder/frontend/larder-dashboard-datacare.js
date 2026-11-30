@@ -17,14 +17,18 @@ function pickLang(table, hass) {
   return byLang[lang] || (byLang[lang] = { ...table.en, ...table[lang] });
 }
 
-const GROUPS = ["opened_no_date", "no_date", "no_price", "no_place", "no_min", "no_table", "history"];
+const GROUPS = ["looks_household", "opened_no_date", "no_date", "no_price", "no_place", "no_min", "no_table", "history"];
 
 const TEXT = {
   de: {
     introProducts: "Pro Produkt steht, was noch fehlt. Antippen und alles in einem Schritt nachtragen – Leeres bleibt einfach offen.",
-    missing: { opened_no_date: "Datum seit dem Öffnen", no_date: "MHD", no_price: "Preis", no_place: "Bereich/Fach", no_min: "Mindestbestand", no_table: "Art für die Haltbarkeit" },
+    missing: { opened_no_date: "Datum seit dem Öffnen", no_date: "MHD", no_price: "Preis", no_place: "Bereich/Fach", no_min: "Mindestbestand", no_table: "Art für die Haltbarkeit", looks_household: "Haushaltsartikel?" },
     missingLine: (list) => `fehlt: ${list}`,
     fillIntro: "Nur ausfüllen, was du weißt – Leeres bleibt offen.",
+    convertHousehold: "🧻 In Haushaltsartikel umwandeln",
+    convertHouseholdHint: "Als Lebensmittel-Packung angelegt, aber es sieht nach einem Haushaltsartikel aus. Umwandeln behält Ort, Anzahl und Preis.",
+    convertTwin: "Den Namen gibt es schon als Haushaltsartikel – beide bleiben getrennt bestehen.",
+    convertDone: (name) => `${name}: umgewandelt.`,
     fieldPrice: "Preis pro Packung (€)",
     fieldDate: "MHD",
     fieldOpened: "Geöffnet – haltbar bis",
@@ -53,6 +57,7 @@ const TEXT = {
       no_place: "Ohne Bereich oder Fach",
       no_min: "Oft verbraucht, aber ohne Mindestbestand",
       no_table: "Unbekannt in der Haltbarkeitstabelle – antippen und Art wählen",
+      looks_household: "Als Packung angelegt, sieht aber nach Haushaltsartikel aus",
       history: "Vorschläge aus eurem Verlauf (eure Haltbarkeit)",
     },
     tableTitle: "Art für die Haltbarkeit",
@@ -74,9 +79,13 @@ const TEXT = {
   },
   en: {
     introProducts: "Each product shows what is still missing. Tap it and fill in everything in one step – anything left empty simply stays open.",
-    missing: { opened_no_date: "date since opening", no_date: "best-before", no_price: "price", no_place: "area/compartment", no_min: "minimum stock", no_table: "kind for the shelf life" },
+    missing: { opened_no_date: "date since opening", no_date: "best-before", no_price: "price", no_place: "area/compartment", no_min: "minimum stock", no_table: "kind for the shelf life", looks_household: "household item?" },
     missingLine: (list) => `missing: ${list}`,
     fillIntro: "Only fill in what you know – empty fields stay open.",
+    convertHousehold: "🧻 Convert to a household item",
+    convertHouseholdHint: "Added as a food pack, but it looks like a household item. Converting keeps place, count and price.",
+    convertTwin: "The name exists as a household item already – both stay separate.",
+    convertDone: (name) => `${name}: converted.`,
     fieldPrice: "Price per pack (€)",
     fieldDate: "Best before",
     fieldOpened: "Opened – keeps until",
@@ -105,6 +114,7 @@ const TEXT = {
       no_place: "Without an area or compartment",
       no_min: "Used often, but without a minimum stock",
       no_table: "Unknown to the shelf-life table – tap to choose the kind",
+      looks_household: "Added as a pack, but looks like a household item",
       history: "Suggestions from your history (your shelf life)",
     },
     tableTitle: "Kind for the shelf life",
@@ -126,9 +136,13 @@ const TEXT = {
   },
   fr: {
     introProducts: "Pour chaque produit, ce qui manque encore. Touchez-le et complétez tout en une fois – ce qui reste vide reste simplement ouvert.",
-    missing: { opened_no_date: "date depuis l'ouverture", no_date: "date de péremption", no_price: "prix", no_place: "pièce/compartiment", no_min: "stock minimum", no_table: "type pour la conservation" },
+    missing: { opened_no_date: "date depuis l'ouverture", no_date: "date de péremption", no_price: "prix", no_place: "pièce/compartiment", no_min: "stock minimum", no_table: "type pour la conservation", looks_household: "article ménager ?" },
     missingLine: (list) => `manque : ${list}`,
     fillIntro: "Remplis seulement ce que tu sais – le reste reste ouvert.",
+    convertHousehold: "🧻 Convertir en article ménager",
+    convertHouseholdHint: "Ajouté comme paquet alimentaire, mais cela ressemble à un article ménager. La conversion garde lieu, nombre et prix.",
+    convertTwin: "Ce nom existe déjà comme article ménager – les deux restent séparés.",
+    convertDone: (name) => `${name}: converti.`,
     fieldPrice: "Prix par paquet (€)",
     fieldDate: "Date de péremption",
     fieldOpened: "Ouvert – se conserve jusqu'au",
@@ -157,6 +171,7 @@ const TEXT = {
       no_place: "Sans pièce ni compartiment",
       no_min: "Souvent utilisé, mais sans stock minimum",
       no_table: "Inconnu du tableau de conservation – touchez pour choisir le type",
+      looks_household: "Ajouté comme paquet, mais ressemble à un article ménager",
       history: "Suggestions de votre historique (votre conservation)",
     },
     tableTitle: "Type pour la conservation",
@@ -177,9 +192,13 @@ const TEXT = {
   },
   nl: {
     introProducts: "Per product staat wat nog ontbreekt. Tik erop en vul alles in één keer aan – wat leeg blijft, blijft gewoon open.",
-    missing: { opened_no_date: "datum sinds openen", no_date: "houdbaarheid", no_price: "prijs", no_place: "ruimte/vak", no_min: "minimumvoorraad", no_table: "soort voor de houdbaarheid" },
+    missing: { opened_no_date: "datum sinds openen", no_date: "houdbaarheid", no_price: "prijs", no_place: "ruimte/vak", no_min: "minimumvoorraad", no_table: "soort voor de houdbaarheid", looks_household: "huishoudartikel?" },
     missingLine: (list) => `ontbreekt: ${list}`,
     fillIntro: "Vul alleen in wat je weet – lege velden blijven open.",
+    convertHousehold: "🧻 Omzetten naar huishoudartikel",
+    convertHouseholdHint: "Als voedselverpakking toegevoegd, maar het lijkt een huishoudartikel. Omzetten behoudt plaats, aantal en prijs.",
+    convertTwin: "Deze naam bestaat al als huishoudartikel – beide blijven apart.",
+    convertDone: (name) => `${name}: omgezet.`,
     fieldPrice: "Prijs per verpakking (€)",
     fieldDate: "Houdbaar tot",
     fieldOpened: "Geopend – houdbaar tot",
@@ -208,6 +227,7 @@ const TEXT = {
       no_place: "Zonder ruimte of vak",
       no_min: "Vaak gebruikt, maar zonder minimumvoorraad",
       no_table: "Onbekend in de houdbaarheidstabel – tik om de soort te kiezen",
+      looks_household: "Als verpakking toegevoegd, maar lijkt een huishoudartikel",
       history: "Voorstellen uit jullie geschiedenis (jullie houdbaarheid)",
     },
     tableTitle: "Soort voor de houdbaarheid",
@@ -449,6 +469,22 @@ export function installDataCare(Dashboard, { el, DOMAIN, listAreas }) {
     let area = null;
     let compartment = null;
     let minimum = null;
+    if (has("looks_household")) {
+      // 6.13 (#283): a food pack that is clearly a household item – converted in one tap (never merged)
+      const convert = button("primary", t.convertHousehold, async () => {
+        convert.disabled = true;
+        try {
+          for (const id of ids("looks_household")) await hass.callWS({ type: `${DOMAIN}/convert_kind`, device_id: id, kind: "household" });
+          if (this.showNotice) this.showNotice(t.convertDone(p.content));
+          this._dataGaps = null;
+          await this.openDataCare();
+        } catch {
+          convert.disabled = false;
+        }
+      });
+      convert.dataset.role = "gap-convert-household";
+      parts.push(el("p", "hint", t.convertHouseholdHint), ...(p.twin ? [el("p", "hint", t.convertTwin)] : []), convert);
+    }
     if (has("no_price")) {
       price = input("text", "gap-price");
       price.inputMode = "decimal";

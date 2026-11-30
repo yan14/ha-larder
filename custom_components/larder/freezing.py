@@ -26,7 +26,7 @@ from homeassistant.util import dt as dt_util
 from . import shelf_life
 from .area_storage import area_kind
 from .const import DATA_STOCK, DOMAIN, PACK_KINDS, larder_id
-from .devices import device_of, entry_of
+from .devices import device_of, entry_of, larder_devices
 from .entity import kind_of
 from .estimate import storage_context
 
@@ -43,8 +43,8 @@ def freezer_area(hass: HomeAssistant) -> str | None:
     if len(found) <= 1:
         return found[0] if found else None
     counts = dict.fromkeys(found, 0)
-    for device in dr.async_get(hass).devices.values():
-        if device.area_id in counts and any(i[0] == DOMAIN for i in device.identifiers):
+    for device in larder_devices(hass):
+        if device.area_id in counts:
             counts[device.area_id] += 1
     return max(found, key=lambda a: counts[a])
 

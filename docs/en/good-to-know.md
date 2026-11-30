@@ -47,7 +47,7 @@ Since 6.1, **Done** after putting away and **Add** after a receipt open **📝 J
 
 **Without a barcode** (fruit, bread from the bakery) type the name into **No barcode: name** while scanning. **✍️ By hand** first asks what it is: vacuum-packed meat from the butcher becomes a **bag** and gets its **NFC tag** right away; a food pack added before becomes a bag on its card under **More → Convert to … → Bag**. An **invoice** as PDF (e.g. from an online supermarket) is read by *Receipt or invoice* just like a photo of a receipt.
 
-Only **unknown** products open a dialog (see below). Details: [Stock](containers.md#stock), [shopping mode](kitchen.md#shopping-mode).
+Only **unknown** products open a dialog (see below). Since 6.13 **every product gets its own place** there – suggested from the group, the product or the shelf-life table (butter → fridge); opened packs do not count ([put away each to its place](containers.md#put-away-each-product-to-its-place)). Details: [Stock](containers.md#stock), [shopping mode](kitchen.md#shopping-mode).
 
 ## Taking things out
 

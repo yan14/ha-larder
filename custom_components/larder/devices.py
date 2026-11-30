@@ -44,6 +44,15 @@ def entry_of(hass: HomeAssistant, cc: str | None) -> ConfigEntry | None:
     return _index(hass).get(cc)
 
 
+def larder_devices(hass: HomeAssistant) -> list[dr.DeviceEntry]:
+    """6.13 (#281): every device of Larder, via the registry helper (not `device_registry.devices` as a mapping)."""
+    registry = dr.async_get(hass)
+    out: list[dr.DeviceEntry] = []
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        out.extend(dr.async_entries_for_config_entry(registry, entry.entry_id))
+    return out
+
+
 def device_of(hass: HomeAssistant, cc: str | None, entry: ConfigEntry | None = None) -> dr.DeviceEntry | None:
     """The device of the entry with this ID, or None (pass the entry when it is at hand)."""
     if not cc:

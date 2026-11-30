@@ -47,7 +47,7 @@ Seit 6.1 öffnen **Fertig** nach dem Einräumen und **Anlegen** nach einem Kasse
 
 **Ohne Strichcode** (Obst, Brot vom Bäcker) trägst du beim Scannen den Namen ins Feld **Ohne Strichcode: Name** ein. **✍️ Von Hand** fragt zuerst, was es ist: Einvakuumiertes vom Metzger wird ein **Beutel** und bekommt gleich seinen **NFC-Tag**; eine schon angelegte Lebensmittel-Packung wird auf ihrer Karte unter **Mehr → Umwandeln in … → Beutel** zum Beutel. Eine **Rechnung** als PDF (z. B. von REWE online) liest *Kassenbon oder Rechnung* genauso wie ein Foto vom Kassenbon.
 
-Nur **unbekannte** Produkte öffnen einen Dialog (siehe unten). Details: [Bestand](containers.md#bestand), [Einkaufsmodus](kitchen.md#einkaufsmodus).
+Nur **unbekannte** Produkte öffnen einen Dialog (siehe unten). Seit 6.13 bekommt dort **jedes Produkt seinen eigenen Platz** – vorgeschlagen aus Gruppe, Produkt oder Haltbarkeitstabelle (Butter → Kühlschrank), angebrochene Packungen zählen nicht mit ([Einräumen pro Produkt](containers.md#einräumen-pro-produkt-an-seinen-platz)). Details: [Bestand](containers.md#bestand), [Einkaufsmodus](kitchen.md#einkaufsmodus).
 
 ## Entnehmen
 

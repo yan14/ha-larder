@@ -57,6 +57,19 @@ const TEXT = {
     area: "Bereich",
     compartment: "Fach (optional)",
     compartmentHint: "z. B. Schublade 2",
+    placedOpen: (n) => (n === 1 ? "📍 Neues einräumen" : `📍 ${n} neue einräumen`),
+    placedTitle: "📍 Wohin damit?",
+    placedHint: "Jedes Produkt bekommt seinen eigenen Platz – vorgeschlagen aus Gruppe, Produkt oder Tabelle. Alles änderbar, nichts wird zusammengelegt.",
+    placedName: "Name",
+    placedCount: "Anzahl",
+    placedKnown: "✓ bekannt",
+    placedNew: "neu",
+    placedWhy: { same: "📍 wo es schon liegt", before: "📍 wo es zuletzt lag", free: "📍 Fach mit dem meisten Platz" },
+    placedWhyGroup: (g) => `📍 wie deine ${g}`,
+    placedWhyTable: (k) => `📍 laut Tabelle: ${k}`,
+    storageKinds: { fridge: "Kühlschrank", zero: "0-Grad-Fach", freezer: "Gefrierschrank", pantry: "Vorratsschrank" },
+    placedAll: (n) => (n === 1 ? "📥 Einräumen" : `📥 Alle ${n} einräumen`),
+    placedDone: (n) => (n === 1 ? "1 Produkt eingeräumt." : `${n} Produkte eingeräumt.`),
     noArea: "Kein Bereich",
     content: "Inhalt",
     count: "Anzahl Beutel",
@@ -160,7 +173,9 @@ const TEXT = {
     putAwayAddHousehold: (n) => (n === 1 ? "Als Haushaltsartikel anlegen" : `${n} als Haushaltsartikel anlegen`),
     putAwayEmpty: "Noch nichts gescannt.",
     putAwayDoneOne: (name, place) => `${name} → ${place}`,
-    putAwayUnknownOne: (name) => `${name}: unbekannt, am Ende anlegen`,
+    putAwayUnknownOne: (name) => `Neu: ${name} – Ort am Ende`,
+    putAwayUnknownAgain: (name, n) => `Neu: ${name} – ${n}× gescannt`,
+    putAwayCounter: (n) => `${n} gescannt`,
     codeUsed: "Verbraucht",
     codeUsedPiece: "−1 Stück",
     codeThrown: "Entsorgen",
@@ -262,6 +277,19 @@ const TEXT = {
     area: "Area",
     compartment: "Compartment (optional)",
     compartmentHint: "e.g. drawer 2",
+    placedOpen: (n) => (n === 1 ? "📍 Put away the new one" : `📍 Put away ${n} new ones`),
+    placedTitle: "📍 Where does it go?",
+    placedHint: "Every product gets its own place – suggested from its group, the product or the table. Everything can be changed, nothing is merged.",
+    placedName: "Name",
+    placedCount: "Count",
+    placedKnown: "✓ known",
+    placedNew: "new",
+    placedWhy: { same: "📍 where it already is", before: "📍 where it was last time", free: "📍 compartment with the most room" },
+    placedWhyGroup: (g) => `📍 like your ${g}`,
+    placedWhyTable: (k) => `📍 from the table: ${k}`,
+    storageKinds: { fridge: "fridge", zero: "0 °C compartment", freezer: "freezer", pantry: "pantry" },
+    placedAll: (n) => (n === 1 ? "📥 Put away" : `📥 Put away all ${n}`),
+    placedDone: (n) => (n === 1 ? "1 product put away." : `${n} products put away.`),
     noArea: "No area",
     content: "Contents",
     count: "Number of bags",
@@ -365,7 +393,9 @@ const TEXT = {
     putAwayAddHousehold: (n) => (n === 1 ? "Add as a household item" : `Add ${n} as household items`),
     putAwayEmpty: "Nothing scanned yet.",
     putAwayDoneOne: (name, place) => `${name} → ${place}`,
-    putAwayUnknownOne: (name) => `${name}: unknown, add it at the end`,
+    putAwayUnknownOne: (name) => `New: ${name} – place at the end`,
+    putAwayUnknownAgain: (name, n) => `New: ${name} – scanned ${n}×`,
+    putAwayCounter: (n) => `${n} scanned`,
     codeUsed: "Used up",
     codeUsedPiece: "−1 piece",
     codeThrown: "Thrown away",
@@ -467,6 +497,19 @@ const TEXT = {
     area: "Pièce",
     compartment: "Compartiment (facultatif)",
     compartmentHint: "par ex. tiroir 2",
+    placedOpen: (n) => (n === 1 ? "📍 Ranger le nouveau" : `📍 Ranger ${n} nouveaux`),
+    placedTitle: "📍 Où le ranger ?",
+    placedHint: "Chaque produit a sa propre place – suggérée par son groupe, le produit ou le tableau. Tout est modifiable, rien n'est fusionné.",
+    placedName: "Nom",
+    placedCount: "Nombre",
+    placedKnown: "✓ connu",
+    placedNew: "nouveau",
+    placedWhy: { same: "📍 là où il est déjà", before: "📍 là où il était la dernière fois", free: "📍 compartiment le plus libre" },
+    placedWhyGroup: (g) => `📍 comme tes ${g}`,
+    placedWhyTable: (k) => `📍 selon le tableau : ${k}`,
+    storageKinds: { fridge: "réfrigérateur", zero: "compartiment 0 °C", freezer: "congélateur", pantry: "placard" },
+    placedAll: (n) => (n === 1 ? "📥 Ranger" : `📥 Ranger les ${n}`),
+    placedDone: (n) => (n === 1 ? "1 produit rangé." : `${n} produits rangés.`),
     noArea: "Sans pièce",
     content: "Contenu",
     count: "Nombre de sachets",
@@ -570,7 +613,9 @@ const TEXT = {
     putAwayAddHousehold: (n) => (n === 1 ? "Ajouter comme article d'entretien" : `Ajouter ${n} comme articles d'entretien`),
     putAwayEmpty: "Rien scanné pour l'instant.",
     putAwayDoneOne: (name, place) => `${name} → ${place}`,
-    putAwayUnknownOne: (name) => `${name} : inconnu, à ajouter à la fin`,
+    putAwayUnknownOne: (name) => `Nouveau : ${name} – place à la fin`,
+    putAwayUnknownAgain: (name, n) => `Nouveau : ${name} – scanné ${n}×`,
+    putAwayCounter: (n) => `${n} scannés`,
     codeUsed: "Consommé",
     codeUsedPiece: "−1 pièce",
     codeThrown: "Jeté",
@@ -670,6 +715,19 @@ const TEXT = {
     area: "Ruimte",
     compartment: "Vak (optioneel)",
     compartmentHint: "bijv. lade 2",
+    placedOpen: (n) => (n === 1 ? "📍 Nieuwe opbergen" : `📍 ${n} nieuwe opbergen`),
+    placedTitle: "📍 Waar moet het heen?",
+    placedHint: "Elk product krijgt een eigen plek – voorgesteld vanuit de groep, het product of de tabel. Alles is aan te passen, niets wordt samengevoegd.",
+    placedName: "Naam",
+    placedCount: "Aantal",
+    placedKnown: "✓ bekend",
+    placedNew: "nieuw",
+    placedWhy: { same: "📍 waar het al ligt", before: "📍 waar het de vorige keer lag", free: "📍 vak met de meeste ruimte" },
+    placedWhyGroup: (g) => `📍 zoals je ${g}`,
+    placedWhyTable: (k) => `📍 volgens de tabel: ${k}`,
+    storageKinds: { fridge: "koelkast", zero: "0 °C-vak", freezer: "vriezer", pantry: "voorraadkast" },
+    placedAll: (n) => (n === 1 ? "📥 Opbergen" : `📥 Alle ${n} opbergen`),
+    placedDone: (n) => (n === 1 ? "1 product opgeborgen." : `${n} producten opgeborgen.`),
     noArea: "Geen ruimte",
     content: "Inhoud",
     count: "Aantal zakjes",
@@ -773,7 +831,9 @@ const TEXT = {
     putAwayAddHousehold: (n) => (n === 1 ? "Als huishoudartikel toevoegen" : `${n} als huishoudartikelen toevoegen`),
     putAwayEmpty: "Nog niets gescand.",
     putAwayDoneOne: (name, place) => `${name} → ${place}`,
-    putAwayUnknownOne: (name) => `${name}: onbekend, voeg het aan het eind toe`,
+    putAwayUnknownOne: (name) => `Nieuw: ${name} – plek aan het eind`,
+    putAwayUnknownAgain: (name, n) => `Nieuw: ${name} – ${n}× gescand`,
+    putAwayCounter: (n) => `${n} gescand`,
     codeUsed: "Op",
     codeUsedPiece: "−1 stuk",
     codeThrown: "Weggegooid",
@@ -1165,35 +1225,224 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
    * Unknown products, collected while putting away, shopping or scanning (5.0, #121): one button for food packs
    * and one for household items, by the product type from the product databases (beauty, product → household).
    */
+  /**
+   * New products after scanning or from a receipt: one button that opens the list with a place per product
+   * (6.13, #272). `foodLabel` keeps the wording of the shopping mode.
+   */
   proto._unknownButtons = function _unknownButtons(unknown, role, onOpen = null, foodLabel = null) {
     const t = itemTexts(this._hass);
-    const isHousehold = (u) => u.kind === "household" || (u.product_type && u.product_type !== "food");
-    const food = unknown.filter((u) => !isHousehold(u));
-    const household = unknown.filter(isHousehold);
-    const rows = (items) =>
-      items.map((u) => ({
-        content: u.name || u.content || "",
-        quantity: 1,
-        product: { ...(u.product || {}), ...(u.code && String(u.code).length >= 8 ? { ean: u.code } : {}) },
-      }));
-    const out = [];
-    if (food.length) {
-      const add = button("primary", (foodLabel || t.putAwayAddPacks)(food.length), () => {
-        if (onOpen) onOpen();
-        this.openItemsDialog("pack", { rows: rows(food) });
-      });
-      add.dataset.role = role;
-      out.push(add);
+    const add = button("primary", (foodLabel || t.placedOpen)(unknown.length), () => {
+      if (onOpen) onOpen();
+      this.openPlacedCreate(unknown);
+    });
+    add.dataset.role = role;
+    return [add];
+  };
+
+  /**
+   * 6.13 (#272/#273/#283): new products, each with its own kind and place. Larder suggests the place from the
+   * group, the product, the last time or the shelf-life table, and household items as household items; every
+   * line can be changed. One tap puts everything away (one call per kind and place), then the list to finish
+   * price and date. `items`: [{name|content, code?, count?, product?, product_type?, kind?, price?}].
+   */
+  proto.openPlacedCreate = async function openPlacedCreate(items, { title = null, extraIds = [], store = null, receipt = false } = {}) {
+    const hass = this._hass;
+    const t = itemTexts(hass);
+    const form = this._form;
+    const source = items.map((u) => ({
+      name: String(u.name || u.content || u.code || "").trim(),
+      count: Math.max(1, parseInt(u.count, 10) || 1),
+      product: { ...(u.product || {}), ...(u.code && String(u.code).length >= 8 ? { ean: String(u.code) } : {}), ...(u.price ? { price: u.price, price_source: "receipt" } : {}) },
+      price: u.price || null,
+      line: u.line || null,
+      product_type: u.product_type || null,
+      kind: u.kind || (u.household ? "household" : null),
+    })).filter((u) => u.name);
+    let plan = [];
+    try {
+      plan = (await hass.callWS({ type: `${DOMAIN}/put_away_plan`, items: source.map((u) => ({ name: u.name, kind: u.kind, product_type: u.product_type })) })).items || [];
+    } catch {
+      plan = [];
     }
-    if (household.length) {
-      const add = button("primary", t.putAwayAddHousehold(household.length), () => {
-        if (onOpen) onOpen();
-        this.openItemsDialog("household", { rows: rows(household) });
+    const list = el("div", "placedlist");
+    const lines = [];
+    source.forEach((u, i) => {
+      const p = plan[i] || {};
+      const row = el("div", "placedrow");
+      row.dataset.role = "placed-row";
+      const name = el("input");
+      name.type = "text";
+      name.maxLength = 120;
+      name.value = p.known && p.name ? p.name : u.name; // 6.13 (#280): the name of the product in stock
+      name.dataset.f = "placed-name";
+      name.setAttribute("aria-label", t.placedName);
+      const count = el("input");
+      count.type = "number";
+      count.min = "1";
+      count.max = "99";
+      count.inputMode = "numeric";
+      count.value = String(u.count);
+      count.dataset.f = "placed-count";
+      count.setAttribute("aria-label", t.placedCount);
+      const kind = el("select");
+      kind.dataset.f = "placed-kind";
+      for (const [value, label] of [["pack", t.kindPack], ["household", t.kindHousehold], ["medicine", t.kindMedicine]]) {
+        const o = el("option", "", label);
+        o.value = value;
+        kind.append(o);
+      }
+      kind.value = p.kind || u.kind || "pack";
+      const area = el("select");
+      area.dataset.f = "placed-area";
+      const fillAreas = () => {
+        const current = area.value || p.area_id || "";
+        area.replaceChildren();
+        for (const a of [{ id: "", name: t.noArea }, ...listAreas(hass, this._classic.larderLabel, current, scopeOfKind(kind.value))]) {
+          const o = el("option", "", a.name);
+          o.value = a.id;
+          area.append(o);
+        }
+        area.value = [...area.options].some((o) => o.value === current) ? current : "";
+      };
+      fillAreas();
+      const compartment = el("input");
+      compartment.type = "text";
+      compartment.maxLength = 60;
+      compartment.placeholder = t.compartmentHint;
+      compartment.value = p.compartment || "";
+      compartment.dataset.f = "placed-compartment";
+      const head = el("div", "placedhead");
+      head.append(name, count, kind);
+      const place = el("div", "placedplace");
+      place.append(area, compartment);
+      row.append(head, place);
+      const refresh = attachCompartmentChips(compartment, () => knownCompartments(hass, this._classic._devices, area.value), () => {});
+      area.addEventListener("change", refresh);
+      kind.addEventListener("change", () => {
+        fillAreas();
+        refresh();
       });
-      add.dataset.role = `${role}-household`;
-      out.push(add);
+      if (u.line || p.known) {
+        // 6.13 (#280): what the receipt said and what Larder recognised
+        const seen = el("div", "hint", [u.line ? `🧾 ${u.line} → ${name.value}` : null, p.known ? t.placedKnown : t.placedNew].filter(Boolean).join(" · "));
+        seen.dataset.role = "placed-seen";
+        row.append(seen);
+      } else if (receipt) {
+        const seen = el("div", "hint", t.placedNew);
+        seen.dataset.role = "placed-seen";
+        row.append(seen);
+      }
+      const why = p.reason === "group" ? t.placedWhyGroup(p.group) : p.reason === "table" ? t.placedWhyTable(t.storageKinds[p.storage] || p.storage) : t.placedWhy[p.reason] || "";
+      if (why) {
+        const hint = el("div", "hint placehint", why);
+        hint.dataset.role = "placed-why";
+        row.append(hint);
+      }
+      list.append(row);
+      lines.push({ u, p, name, count, kind, area, compartment });
+    });
+    const status = el("p", "hint");
+    status.setAttribute("role", "status");
+    const submit = button("submit", t.placedAll(lines.length), null, "submit");
+    submit.dataset.role = "placed-all";
+    // receipt: the store its prices belong to (editable)
+    let storeInput = null;
+    if (receipt) {
+      storeInput = el("input");
+      storeInput.type = "text";
+      storeInput.maxLength = 60;
+      storeInput.value = store || "";
+      storeInput.placeholder = t.receiptStore;
+      storeInput.dataset.f = "placed-store";
     }
-    return out;
+    form.replaceChildren(
+      el("h2", "", title || t.placedTitle),
+      el("p", "hint", t.placedHint),
+      ...(storeInput ? [field(t.receiptStore, storeInput)] : []),
+      list,
+      status,
+      buttonsRow(button("cancel", t.cancel, () => this._closeDialog()), submit),
+    );
+    this._submit = async () => {
+      if (receipt) {
+        // 6.13 (#280): one call – known products join their place (and the list is ticked off), new ones and
+        // moved ones are created at the place of their line; the price goes to the store of the receipt
+        const shopName = storeInput.value.trim() || null;
+        const rows = [];
+        for (const l of lines) {
+          const content = l.name.value.trim();
+          if (!content) continue;
+          const row = { content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, kind: l.kind.value };
+          const atSuggested = l.area.value === (l.p.area_id || "") && l.compartment.value.trim() === (l.p.compartment || "");
+          if (!(l.p.known && content === l.p.name && atSuggested)) {
+            Object.assign(row, { area_id: l.area.value || null, compartment: l.compartment.value.trim() });
+            if (l.p.known) row.moved = true;
+          }
+          rows.push(row);
+        }
+        if (!rows.length) return;
+        submit.disabled = true;
+        let res;
+        try {
+          res = await hass.callWS({ type: `${DOMAIN}/receipt_add`, items: rows, ...(shopName ? { store: shopName } : {}) });
+        } catch (err) {
+          status.textContent = (err && err.message) || t.failed;
+          submit.disabled = false;
+          return;
+        }
+        for (const l of lines) rememberCompartment(l.area.value || "", l.compartment.value.trim());
+        const ids = [...(res.added || []), ...(res.created || [])].map((r) => r.device_id).filter(Boolean);
+        if (this.showNotice) this.showNotice(t.placedDone(rows.length));
+        if (this.loadBought) this.loadBought();
+        if (ids.length && this.openPutAwayList) this.openPutAwayList(ids);
+        else this._closeDialog();
+        return;
+      }
+      // one call per kind and place; nothing is merged – every line stays its own product
+      const groups = new Map();
+      const shop = storeInput ? storeInput.value.trim() || null : null;
+      const known = [];
+      for (const l of lines) {
+        const content = l.name.value.trim();
+        if (!content) continue;
+        // a product of the stock left at its suggested place joins it there (and ticks the list off)
+        if (l.p.known && content === l.p.name && l.area.value === (l.p.area_id || "") && l.compartment.value.trim() === (l.p.compartment || "")) {
+          known.push({ content, packs: Math.max(1, parseInt(l.count.value, 10) || 1), price: l.u.price });
+          continue;
+        }
+        if (shop && l.u.price) l.u.product = { ...l.u.product, store: shop };
+        const key = JSON.stringify([l.kind.value, l.area.value, l.compartment.value.trim()]);
+        if (!groups.has(key)) groups.set(key, { kind: l.kind.value, area_id: l.area.value || null, compartment: l.compartment.value.trim(), items: [] });
+        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product });
+      }
+      if (!groups.size && !known.length) return;
+      submit.disabled = true;
+      const created = [...extraIds];
+      try {
+        for (const k of known) {
+          const res = await hass.callWS({ type: `${DOMAIN}/put_away`, content: k.content, packs: Math.min(50, k.packs) });
+          if (res && res.device_id) created.push(res.device_id);
+          if (k.price) await hass.callWS({ type: `${DOMAIN}/price_set`, content: k.content, price: k.price, ...(shop ? { store: shop } : {}) });
+        }
+        for (const g of groups.values()) {
+          const msg = { type: `${DOMAIN}/create_items`, kind: g.kind, items: g.items, area_id: g.area_id };
+          if (g.compartment) msg.compartment = g.compartment;
+          const res = await hass.callWS(msg);
+          rememberCompartment(g.area_id || "", g.compartment);
+          for (const made of res.items || []) if (made.device_id) created.push(made.device_id);
+        }
+      } catch (err) {
+        status.textContent = (err && err.message) || t.failed;
+        submit.disabled = false;
+        return;
+      }
+      if (this.showNotice) this.showNotice(t.placedDone(lines.length));
+      this.loadBought && this.loadBought();
+      if (this._view === "stock") this.loadStock();
+      if (created.length && this.openPutAwayList) this.openPutAwayList(created);
+      else this._closeDialog();
+    };
+    this._overlay.hidden = false;
   };
 
   proto.putAwayTitle = function putAwayTitle() {
@@ -1207,7 +1456,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
   proto.openPutAway = function openPutAway() {
     const hass = this._hass;
     const t = itemTexts(hass);
-    const state = { done: [], unknown: [], scanning: false };
+    const state = { done: [], unknown: [], scanning: false, scanned: 0 };
     this._putAway = state;
     const form = this._form;
     const list = el("div", "putaway");
@@ -1252,8 +1501,16 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       }
       if (state.unknown.length) {
         parts.push(el("h3", "", t.putAwayUnknown(state.unknown.length)));
-        for (const u of state.unknown) parts.push(el("div", "putrow unknown", u.name || u.code));
-        parts.push(...this._unknownButtons(state.unknown, "putaway-new"));
+        for (const u of state.unknown) parts.push(el("div", "putrow unknown", `${u.name || u.code}${u.count > 1 ? ` ${u.count}×` : ""}`));
+        // 6.13 (#272): a place per product; then one list for price and date of everything put away
+        const placed = button("primary", t.placedOpen(state.unknown.length), () => {
+          const unknown = state.unknown;
+          state.unknown = [];
+          if (state.done.length) this.loadBought();
+          this.openPlacedCreate(unknown, { extraIds: state.done.map((r) => r.device_id) });
+        });
+        placed.dataset.role = "putaway-new";
+        parts.push(placed);
       }
       if (!parts.length) parts.push(el("p", "hint", t.putAwayEmpty));
       list.replaceChildren(...parts);
@@ -1271,20 +1528,30 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       }
       if (!res) return "";
       let message;
+      state.scanned += 1;
       if (res.status === "added") {
         const known = state.done.find((r) => r.device_id === res.device_id);
         // several packs of it: price and date then apply to all of them (added)
         if (known) Object.assign(known, res, { times: known.times + 1, added: known.times + 1, new_entry: known.new_entry || res.new_entry, details: "" });
         else state.done.unshift({ ...res, times: 1 });
-        message = t.putAwayDoneOne(res.content, placeOf(res));
+        const times = known ? known.times : 1;
+        message = `✓ ${t.putAwayDoneOne(res.content, placeOf(res))}${times > 1 ? ` (${times}×)` : ""}`;
       } else {
         const digits = res.code || value;
         const label = res.name || content || digits;
         const same = (u) => (digits ? u.code === digits : !u.code && (u.name || "").toLowerCase() === label.toLowerCase());
-        if (!state.unknown.some(same)) state.unknown.push({ ...res, code: digits, name: label });
-        message = t.putAwayUnknownOne(label);
+        const before = state.unknown.find(same);
+        // 6.13 (#274): scanned twice = two of it (the count goes into the list at the end)
+        if (before) before.count = (before.count || 1) + 1;
+        else state.unknown.push({ ...res, code: digits, name: label, count: 1 });
+        message = `✓ ${before ? t.putAwayUnknownAgain(label, before.count) : t.putAwayUnknownOne(label)}`;
       }
+      // 6.13 (#274): visible on every device (tablets do not vibrate) – in the scanner and in the dialog
+      message = `${message} · ${t.putAwayCounter(state.scanned)}`;
       status.textContent = message;
+      status.classList.remove("flash");
+      void status.offsetWidth; // restart the animation
+      status.classList.add("flash");
       render();
       if (this._view === "stock") this.loadStock();
       return message;
@@ -2426,6 +2693,11 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           const res = await hass.fetchWithAuth(`/api/${DOMAIN}/receipt_photo`, { method: "POST", body });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !Array.isArray(data.items) || !data.items.length) throw new Error(data.message || t.receiptFailed);
+          // 6.13 (#280): every line gets its own place; known products join theirs
+          if (this.openPlacedCreate) {
+            this.openPlacedCreate(data.items, { title: t.receiptTitle, store: data.store || null, receipt: true });
+            return;
+          }
           for (const item of data.items) {
             const free = [...rows.children].find((r) => !r.querySelector('[data-i="content"]').value.trim());
             const row = free || addRow();

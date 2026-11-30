@@ -74,6 +74,8 @@ const TEXT = {
 const ICONS = {
   fish: "🐟", raw_meat: "🥩", deli: "🥓", plant: "🌱", condiment: "🧂", dairy: "🧀", egg: "🥚", produce: "🥦", bread: "🍞",
   dish: "🍲", dry: "🌾", sweet: "🍫", coffee: "☕", mixed: "🍱", other: "📦",
+  // 6.13 (#283): household categories
+  hh_paper: "🧻", hh_laundry: "🧺", hh_cleaning: "🧽", hh_care: "🧴", hh_batteries: "🔋", hh_dental: "🪥", hh_tissues: "🤧", hh_tools: "🧰", hh_other: "🏷️",
 };
 
 function texts(hass) {

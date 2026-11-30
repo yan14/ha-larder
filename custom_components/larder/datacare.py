@@ -24,7 +24,12 @@ MIN_TAKES = 2  # used at least this often (in the remembered takes) → a minimu
 
 def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
     """Gaps per kind: {"no_price": [...], "no_date": [...], "opened_no_date": [...], "no_place": [...], "no_min": [...]}."""
-    gaps: dict[str, list[dict[str, Any]]] = {k: [] for k in ("no_price", "no_date", "opened_no_date", "no_place", "no_min", "no_table")}
+    from .household import looks_household  # noqa: PLC0415 - avoids an import cycle
+
+    gaps: dict[str, list[dict[str, Any]]] = {
+        k: [] for k in ("no_price", "no_date", "opened_no_date", "no_place", "no_min", "no_table", "looks_household")
+    }
+    household_keys = {product_key(i["content"]) for i in pack_entries(hass) if i["kind"] == KIND_HOUSEHOLD}
     seen_price: set[str] = set()
     takes: dict[str, int] = {}
     for take in stock.takes:
@@ -35,6 +40,10 @@ def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
         row = {"device_id": item["device_id"], "content": item["content"], "kind": item["kind"],
                "place": " · ".join(p for p in (item["area"], item["compartment"]) if p),
                "area_id": item["area_id"], "compartment": item["compartment"]}
+        # 6.13 (#283): added as a food pack, but clearly a household item (deodorant, mouthwash …)
+        if item["kind"] == KIND_PACK and looks_household(item["content"]):
+            gaps["looks_household"].append({**row, **({"twin": True} if key in household_keys else {})})
+            continue  # no best-before or shelf-life gaps for it
         if not item["price"] and key not in stock.prices and key not in seen_price and item["kind"] != KIND_MEDICINE:
             seen_price.add(key)
             gaps["no_price"].append(row)
@@ -56,7 +65,8 @@ def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
     # 6.3 (#174): food the shelf-life table does not recognise – one tap picks the row
     from .table_rows import unknown_products  # noqa: PLC0415 - avoids an import cycle
 
-    gaps["no_table"] = unknown_products(hass, stock)
+    looks = {product_key(r["content"]) for r in gaps["looks_household"]}
+    gaps["no_table"] = [r for r in unknown_products(hass, stock) if product_key(r["content"]) not in looks]
     for rows in gaps.values():
         rows.sort(key=lambda r: r["content"].casefold())
     return gaps
@@ -79,13 +89,15 @@ def by_product(gaps: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
             )
             if gap not in product["missing"]:
                 product["missing"].append(gap)
+            if row.get("twin"):
+                product["twin"] = True  # 6.13 (#283): the same name exists as a household item too
             if row.get("device_id"):
                 product["ids"].setdefault(gap, [])
                 if row["device_id"] not in product["ids"][gap]:
                     product["ids"][gap].append(row["device_id"])
             if not product["device_id"] and row.get("device_id"):
                 product["device_id"] = row["device_id"]
-    order = {gap: i for i, gap in enumerate(("opened_no_date", "no_date", "no_price", "no_place", "no_min", "no_table"))}
+    order = {gap: i for i, gap in enumerate(("looks_household", "opened_no_date", "no_date", "no_price", "no_place", "no_min", "no_table"))}
     for product in products.values():
         product["missing"].sort(key=lambda g: order.get(g, 99))
     return sorted(products.values(), key=lambda p: (-len(p["missing"]), p["content"].casefold()))

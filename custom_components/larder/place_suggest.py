@@ -1,10 +1,15 @@
 """Where should it go? Compartment suggestion when filling, freezing or putting away (6.2, #160).
 
-Order:
-1. where exactly this product already is (the place with most of it),
-2. else where it was last time (recently added, then the history of emptied entries),
-3. only then – in the chosen area – the compartment with the least in it (Larder knows no sizes, so "most room"
+Order (6.13, #273):
+1. the product's **group** first: where most products of its group are (beats the product itself),
+2. where exactly this product already is (the place with most of it),
+3. else where it was last time (recently added, then the history of emptied entries),
+4. else from the shelf-life table: its storage kind (butter → fridge, flour → pantry, frozen food → freezer) in the
+   area of that kind, with the compartment used most there for that category,
+5. only then – in the chosen area – the compartment with the least in it (Larder knows no sizes, so "most room"
    means the fewest entries).
+
+Opened packs do not count for the majority: an opened jar in the fridge says nothing about where a closed one goes.
 
 Products are never merged: only the same product (case and spaces do not matter) counts.
 """
@@ -12,6 +17,7 @@ Products are never merged: only the same product (case and spaces do not matter)
 from __future__ import annotations
 
 from collections import Counter
+import re
 from typing import Any
 
 import voluptuous as vol
@@ -21,6 +27,8 @@ from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, entity_registry as er
 
+from . import shelf_life
+from .area_storage import area_kind
 from .const import CONF_CC, DOMAIN
 from .devices import device_of
 from .history import async_get_history
@@ -28,10 +36,13 @@ from .places import norm_compartment
 from .stock import async_get_stock, product_key
 
 
-def filled_places(hass: HomeAssistant, exclude_cc: str | None = None) -> list[tuple[str, str | None, str]]:
-    """(content, area ID, compartment) of every filled entry."""
+def filled_places(hass: HomeAssistant, exclude_cc: str | None = None) -> list[tuple[str, str | None, str, bool, int]]:
+    """(content, area ID, compartment, opened, count) of every filled entry (count: packs of a pack, else 1)."""
+    from .stock import pack_entries  # noqa: PLC0415 - avoids an import cycle
+
+    counts = {p["cc"]: p["count"] for p in pack_entries(hass)}
     registry = er.async_get(hass)
-    out: list[tuple[str, str | None, str]] = []
+    out: list[tuple[str, str | None, str, bool, int]] = []
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get(CONF_CC)
         if not cc or cc == exclude_cc:
@@ -44,8 +55,42 @@ def filled_places(hass: HomeAssistant, exclude_cc: str | None = None) -> list[tu
         comp_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_compartment")
         comp = hass.states.get(comp_id) if comp_id else None
         compartment = norm_compartment(comp.state if comp is not None and comp.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE) else "")
-        out.append((content.state.strip(), device.area_id if device else None, compartment))
+        out.append((content.state.strip(), device.area_id if device else None, compartment, bool(content.attributes.get("opened")), counts.get(cc, 1)))
     return out
+
+
+_FROZEN = re.compile(r"(?<![a-zäöü])(tk|tiefkühl|tiefgekühlt|gefroren|frozen|surgelé)", re.IGNORECASE)
+
+
+def table_storage(content: str) -> tuple[str, str | None] | None:
+    """(storage kind, table category) a closed product of this name belongs to, from the shelf-life table."""
+    entry = shelf_life.find_entry(content)
+    if _FROZEN.search(content or ""):
+        return shelf_life.FREEZER, entry.cat if entry else None
+    if entry is None:
+        return None
+    pantry = entry.days.get(shelf_life.PANTRY)
+    return (shelf_life.FRIDGE if pantry is None or pantry < 7 else shelf_life.PANTRY), entry.cat
+
+
+def _majority(places: list[tuple[str | None, str, int]]) -> tuple[str | None, str] | None:
+    """The (area, compartment) holding the most (weighted by the number of packs)."""
+    counts: Counter[tuple[str | None, str]] = Counter()
+    for area, compartment, n in places:
+        counts[(area, compartment)] += n
+    return counts.most_common(1)[0][0] if counts else None
+
+
+def _area_of_kind(hass: HomeAssistant, kind: str, places: list[tuple[str, str | None, str, bool, int]]) -> str | None:
+    """The area of this storage kind (a 0 °C compartment also takes fridge food); with several the fullest."""
+    areas = ar.async_get(hass).async_list_areas()
+    wanted = (kind, shelf_life.ZERO) if kind == shelf_life.FRIDGE else (kind,)
+    for want in wanted:
+        found = [a.id for a in areas if area_kind(hass, a) == want]
+        if found:
+            counts = Counter(a for _, a, _, _, _ in places if a in found)
+            return max(found, key=lambda a: counts.get(a, 0))
+    return None
 
 
 async def async_suggest_place(
@@ -54,16 +99,21 @@ async def async_suggest_place(
     """{"area_id", "compartment", "reason": "same" | "before" | "free"} or None."""
     key = product_key(content)
     places = filled_places(hass, exclude_cc)
+    allowed = [p for p in places if p[1] and (area_id is None or p[1] == area_id)]
     if key:
-        # 1. where the same product is now
-        same = Counter(
-            (a, c) for text, a, c in places if product_key(text) == key and a and (area_id is None or a == area_id)
-        )
-        if same:
-            (a, c), _ = same.most_common(1)[0]
-            return {"area_id": a, "compartment": c, "reason": "same"}
-        # 2. where it was last time: recently added, then emptied entries
         stock = await async_get_stock(hass)
+        # 1. the group first (closed packs only)
+        if group := stock.group_of(content):
+            gkey = product_key(group)
+            best = _majority([(a, c, n) for t, a, c, o, n in allowed if not o and product_key(stock.group_of(t)) == gkey])
+            if best:
+                return {"area_id": best[0], "compartment": best[1], "reason": "group", "group": group}
+        # 2. where the same product is now (closed packs; opened ones only if there is nothing else)
+        same = [p for p in allowed if product_key(p[0]) == key]
+        best = _majority([(a, c, n) for _, a, c, o, n in same if not o]) or _majority([(a, c, n) for _, a, c, _, n in same])
+        if best:
+            return {"area_id": best[0], "compartment": best[1], "reason": "same"}
+        # 3. where it was last time: recently added, then emptied entries
         for recent in stock.recent:
             if product_key(recent.get("content")) == key and recent.get("area_id") and area_id in (None, recent["area_id"]):
                 return {"area_id": recent["area_id"], "compartment": norm_compartment(recent.get("compartment")), "reason": "before"}
@@ -75,13 +125,27 @@ async def async_suggest_place(
             found = by_name.get(str(record.get("area") or "").casefold())
             if found and area_id in (None, found):
                 return {"area_id": found, "compartment": norm_compartment(record.get("compartment")), "reason": "before"}
-    # 3. in the chosen area: the compartment with the least in it
+        # 4. from the shelf-life table: storage kind → area of that kind, compartment used most for that category
+        if (table := table_storage(content)) is not None:
+            kind, category = table
+            target = area_id or _area_of_kind(hass, kind, places)
+            if target and (area_id is None or _area_kind_id(hass, target) in (kind, shelf_life.ZERO if kind == shelf_life.FRIDGE else kind)):
+                in_area = [(t, c) for t, a, c, _, _ in places if a == target and c]
+                same_cat = Counter(c for t, c in in_area if category and (e := shelf_life.find_entry(t)) is not None and e.cat == category)
+                compartment = (same_cat or Counter(c for _, c in in_area)).most_common(1)
+                return {"area_id": target, "compartment": compartment[0][0] if compartment else "", "reason": "table", "storage": kind}
+    # 5. in the chosen area: the compartment with the least in it
     if area_id:
-        counts = Counter(c for _, a, c in places if a == area_id and c)
+        counts = Counter(c for _, a, c, _, _ in places if a == area_id and c)
         if counts:
             fewest = min(counts.items(), key=lambda kv: (kv[1], kv[0].casefold()))[0]
             return {"area_id": area_id, "compartment": fewest, "reason": "free"}
     return None
+
+
+def _area_kind_id(hass: HomeAssistant, area_id: str) -> str | None:
+    area = ar.async_get(hass).async_get_area(area_id)
+    return area_kind(hass, area) if area else None
 
 
 @websocket_api.websocket_command(
@@ -106,9 +170,73 @@ async def ws_place_suggest(hass: HomeAssistant, connection: websocket_api.Active
     connection.send_result(msg["id"], {"suggestion": suggestion})
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/put_away_plan",
+        vol.Required("items"): vol.All(
+            [
+                {
+                    vol.Required("name"): vol.All(str, vol.Length(min=1, max=120)),
+                    vol.Optional("kind"): vol.Any(None, str),
+                    vol.Optional("product_type"): vol.Any(None, str),
+                }
+            ],
+            vol.Length(max=60),
+        ),
+    }
+)
+@websocket_api.async_response
+async def ws_put_away_plan(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """6.13 (#272/#283): for new products after scanning – kind and place per product.
+
+    Household item when the scan said so, when it comes from Open Beauty/Products Facts, or when the name is
+    clearly one (deodorant, mouthwash); else a food pack. The place: group, product, last time, table (see above).
+    """
+    from .household import looks_household  # noqa: PLC0415 - avoids an import cycle
+    from .stock import stock_overview  # noqa: PLC0415 - avoids an import cycle
+
+    areas = ar.async_get(hass)
+    stock = await async_get_stock(hass)
+    known = {product_key(p["name"]): p for p in stock_overview(hass, stock.minimums, stock)}
+    out = []
+    for item in msg["items"]:
+        name = " ".join(item["name"].split())
+        if (have := known.get(product_key(name))) is not None:
+            # 6.13 (#280): a product of the stock – goes where it belongs (group first), keeps its kind
+            suggestion = await async_suggest_place(hass, name) or {}
+            area = areas.async_get_area(suggestion["area_id"]) if suggestion.get("area_id") else None
+            out.append(
+                {
+                    "name": have["name"],
+                    "known": True,
+                    "kind": have.get("kind") if have.get("kind") in ("pack", "household", "medicine") else "pack",
+                    "area_id": suggestion.get("area_id"),
+                    "area": area.name if area else None,
+                    "compartment": suggestion.get("compartment") or "",
+                    **{k: suggestion[k] for k in ("reason", "group", "storage") if suggestion.get(k)},
+                }
+            )
+            continue
+        household = item.get("kind") == "household" or (item.get("product_type") or "food") not in ("food", "") or looks_household(name)
+        suggestion = await async_suggest_place(hass, name) or {}
+        area = areas.async_get_area(suggestion["area_id"]) if suggestion.get("area_id") else None
+        out.append(
+            {
+                "name": name,
+                "kind": "household" if household else "pack",
+                "area_id": suggestion.get("area_id"),
+                "area": area.name if area else None,
+                "compartment": suggestion.get("compartment") or "",
+                **{k: suggestion[k] for k in ("reason", "group", "storage") if suggestion.get(k)},
+            }
+        )
+    connection.send_result(msg["id"], {"items": out})
+
+
 def async_setup_place_suggest_websocket(hass: HomeAssistant) -> None:
     domain_data = hass.data.setdefault(DOMAIN, {})
     if domain_data.get("place_suggest_ws"):
         return
     domain_data["place_suggest_ws"] = True
     websocket_api.async_register_command(hass, ws_place_suggest)
+    websocket_api.async_register_command(hass, ws_put_away_plan)
