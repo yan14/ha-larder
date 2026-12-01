@@ -204,6 +204,9 @@ export const STYLE = `
     color: var(--primary-color); border: 1px solid var(--primary-color); }
   .recipe .actions button.danger { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); }
   .error { color: var(--error-color, #db4437); font-size: 14px; margin: 8px 0; }
+  .errorbox { border: 1px solid var(--error-color, #db4437); border-radius: 10px; padding: 4px 10px; margin: 8px 0; }
+  .errorbox .error { margin: 4px 0; font-weight: 600; }
+  .errordetail { font-size: 12px; color: var(--secondary-text-color); margin: 0 0 4px; overflow-wrap: anywhere; }
   .overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); padding: 16px; }
   .dialog { background: var(--card-background-color, #fff); color: var(--primary-text-color); border-radius: 14px; padding: 18px;
     width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }

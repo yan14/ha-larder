@@ -58,6 +58,7 @@ const TEXT = {
     weekBusy: "Larder sucht Gerichte …",
     weekNone: "Kein Vorschlag: Für die Dosen, die bald ablaufen, passt kein Rezept (oder es läuft nichts ab).",
     weekError: (e) => `KI: ${e}`,
+    weekAiFailed: "Die KI konnte keine Gerichte vorschlagen – angezeigt wird nur, was aus dem Rezeptbuch passt.",
     weekUses: (list) => `Verbraucht: ${list}`,
     weekSource: { book: "📖 Rezeptbuch", ai: "🤖 KI" },
     weekRemove: "Entfernen",
@@ -107,6 +108,7 @@ const TEXT = {
     weekBusy: "Larder is looking for dishes …",
     weekNone: "No suggestion: no recipe fits the containers that expire soon (or nothing expires).",
     weekError: (e) => `AI: ${e}`,
+    weekAiFailed: "The AI could not suggest dishes – only what fits from the recipe book is shown.",
     weekUses: (list) => `Uses: ${list}`,
     weekSource: { book: "📖 Recipe book", ai: "🤖 AI" },
     weekRemove: "Remove",
@@ -156,6 +158,7 @@ const TEXT = {
     weekBusy: "Larder cherche des plats …",
     weekNone: "Pas de suggestion : aucune recette ne convient aux boîtes bientôt périmées (ou rien ne périme).",
     weekError: (e) => `IA : ${e}`,
+    weekAiFailed: "L'IA n'a pas pu proposer de plats – seul ce qui convient du livre de recettes est affiché.",
     weekUses: (list) => `Utilise : ${list}`,
     weekSource: { book: "📖 Livre de recettes", ai: "🤖 IA" },
     weekRemove: "Retirer",
@@ -205,6 +208,7 @@ const TEXT = {
     weekBusy: "Larder zoekt gerechten …",
     weekNone: "Geen voorstel: geen recept past bij de dozen die binnenkort verlopen (of er verloopt niets).",
     weekError: (e) => `AI: ${e}`,
+    weekAiFailed: "De AI kon geen gerechten voorstellen – alleen wat uit het receptenboek past wordt getoond.",
     weekUses: (list) => `Gebruikt: ${list}`,
     weekSource: { book: "📖 Receptenboek", ai: "🤖 AI" },
     weekRemove: "Verwijderen",
@@ -566,7 +570,7 @@ export function installCook(Dashboard, { el, isAdmin, DOMAIN }) {
       const parts = [el("h2", "", t.weekTitle)];
       if (days.length) parts.push(list);
       else parts.push(el("p", "hint", t.weekNone));
-      if (res.error) parts.push(el("p", "hint", t.weekError(res.error)));
+      if (res.error) parts.push(this.errorBox ? this.errorBox(t.weekAiFailed, res.error, "week-error") : el("p", "error", t.weekError(res.error))); // 6.16.2
       const accept = button("submit", t.weekAccept, async () => {
         accept.disabled = true;
         for (const day of days) {

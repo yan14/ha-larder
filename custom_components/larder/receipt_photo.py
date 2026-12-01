@@ -32,20 +32,13 @@ STRUCTURE: dict[str, Any] = {
         "selector": {
             "object": {
                 "multiple": True,
+                # 6.16.2: fields inside an object selector take no description (the instructions explain them)
                 "fields": {
                     "name": {"required": True, "selector": {"text": {}}},
-                    "line": {"description": "the item text exactly as printed on the receipt", "required": False, "selector": {"text": {}}},
-                    "household": {
-                        "description": "true for household goods that are not food (cleaning products, toilet paper, cosmetics)",
-                        "required": False,
-                        "selector": {"boolean": {}},
-                    },
+                    "line": {"required": False, "selector": {"text": {}}},
+                    "household": {"required": False, "selector": {"boolean": {}}},
                     "count": {"required": False, "selector": {"number": {"min": 1, "max": 99, "mode": "box"}}},
-                    "price": {
-                        "description": "price of ONE pack in the receipt's currency, as printed (after discounts on that line)",
-                        "required": False,
-                        "selector": {"number": {"min": 0, "max": 1000, "step": 0.01, "mode": "box"}},
-                    },
+                    "price": {"required": False, "selector": {"number": {"min": 0, "max": 1000, "step": 0.01, "mode": "box"}}},
                 },
             }
         },

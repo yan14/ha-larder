@@ -34,7 +34,7 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 
 ## Was ist neu?
 
-> **6.16:** **Journal und schlanke Oberfläche** – alle Buchungen der letzten 30 Tage mit Person und Rückgängig, ungenutzte Funktionen (Apotheke, Gutscheine, Preise, Wochenplan …) ausblenden, Stück je Packung schon beim Anlegen. **6.16.1:** Rezepte von mehr Seiten per Link, ohne Rezeptdaten liest die KI die Seite.
+> **6.16:** **Journal und schlanke Oberfläche** – alle Buchungen der letzten 30 Tage mit Person und Rückgängig, ungenutzte Funktionen (Apotheke, Gutscheine, Preise, Wochenplan …) ausblenden, Stück je Packung schon beim Anlegen. **6.16.1:** Rezepte von mehr Seiten per Link, ohne Rezeptdaten liest die KI die Seite. **6.16.2:** Fehler bei KI-Rezeptideen und Kassenbon behoben, KI-Fehler deutlich im Dashboard.
 >
 > **6.15:** **Rezepte genauer** – Rezept im Rezept (Pizzateig), Zutaten *nur prüfen* (Öl, Gewürze) und Nährwerte pro Portion. **6.15.1:** Anleitung zu geplanten Gerichten und Ernährung (vegan, glutenfrei, halal …) für Rezepte und KI.
 >

@@ -41,11 +41,8 @@ STRUCTURE: dict[str, Any] = {
                     "uses": {"required": True, "selector": {"text": {"multiple": True}}},
                     "extra_ingredients": {"required": False, "selector": {"text": {"multiple": True}}},
                     "steps": {"required": True, "selector": {"text": {"multiple": True}}},
-                    "diets": {
-                        "description": "which of these apply to the recipe: vegan, vegetarian, gluten_free, lactose_free, kosher, halal",
-                        "required": False,
-                        "selector": {"text": {"multiple": True}},
-                    },
+                    # 6.16.2: fields inside an object selector take no description (the instructions explain it)
+                    "diets": {"required": False, "selector": {"text": {"multiple": True}}},
                 },
             }
         },

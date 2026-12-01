@@ -671,7 +671,10 @@ test("recipes: AI errors and no matches, users without rights see no buttons", a
   await go(el, "recipes");
   $(el, '[data-role="generate"]').click();
   await flush();
-  assert.equal($(el, "main .error").textContent, "Kein Guthaben");
+  // 6.16.2: what failed in words, the technical detail below, and a notice
+  assert.equal($(el, "main .error").textContent, "Die Rezeptideen konnten nicht erstellt werden.");
+  assert.equal($(el, '[data-role="recipes-error"] .errordetail').textContent, "Details: Kein Guthaben");
+  assert.match($(el, ".notice").textContent, /Die Rezeptideen konnten nicht erstellt werden/);
 
   document.body.innerHTML = "";
   const none = makeHass(DOSES);
@@ -5167,4 +5170,36 @@ test("6.16: the pack dialog takes pieces per pack", async () => {
   await flush();
   const created = hass.wsCalls.find((m) => m.type === `${D}/create_items`);
   assert.deepEqual(created.items, [{ content: "Kinderriegel", quantity: 2, unit: "pieces", pack_size: 5 }]);
+});
+
+test("6.16.2: recipe ideas started from the week tab show on the recipe tab, errors with details", async () => {
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === "call_service" && msg.service === "suggest_recipes") throw new Error("The AI recipe suggestion failed: not a valid option");
+    if (msg.type === `${D}/plan_list`) return { plans: [], thaw: [], meals: [] };
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  await go(el, "recipes");
+  $(el, '[data-role="recipe-tabs"] [data-tab="week"]').click();
+  await flush();
+  await el.generateRecipes();
+  await flush();
+  assert.equal($(el, '[data-role="recipe-tabs"] .active').dataset.tab, "recipes");
+  assert.match($(el, '[data-role="recipes-error"] .errordetail').textContent, /not a valid option/);
+});
+
+test("6.16.2: week suggestion – an AI failure is an error with details", async () => {
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  hass.callWS = async (msg) => (msg.type === `${D}/plan_suggest` ? { days: [], others: [], error: "Kein Guthaben", expiring: 2 } : base(msg));
+  const el = mount(hass);
+  await flush();
+  await el.openWeekSuggest();
+  await flush();
+  const box = $(el, '[data-role="week-error"]');
+  assert.match(box.querySelector(".error").textContent, /KI konnte keine Gerichte vorschlagen/);
+  assert.equal(box.querySelector(".errordetail").textContent, "Details: Kein Guthaben");
 });

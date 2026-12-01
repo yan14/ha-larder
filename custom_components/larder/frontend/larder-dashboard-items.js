@@ -234,6 +234,7 @@ const TEXT = {
     receiptDone: (n) => `${n} Produkt(e) vom Kassenbon übernommen. Bitte prüfen und das MHD ergänzen.`,
     receiptTitle: "🧾 Vom Kassenbon / der Rechnung",
     receiptFailed: "Kein Kassenbon und keine Rechnung erkannt.",
+    receiptError: "Der Kassenbon konnte nicht gelesen werden – die KI-Aufgabe hat einen Fehler gemeldet.",
     moveTitle: "Verschieben / aufteilen",
     moveCount: (n) => `Wie viele? (von ${n})`,
     moveTo: "Nach",
@@ -456,6 +457,7 @@ const TEXT = {
     receiptDone: (n) => `${n} product(s) taken from the receipt. Please check them and add the best-before dates.`,
     receiptTitle: "🧾 From the receipt / invoice",
     receiptFailed: "No receipt or invoice was recognised.",
+    receiptError: "The receipt could not be read – the AI task reported an error.",
     moveTitle: "Move / split",
     moveCount: (n) => `How many? (of ${n})`,
     moveTo: "To",
@@ -676,6 +678,7 @@ const TEXT = {
     receiptDone: (n) => `${n} produit(s) repris du ticket. Vérifiez-les et ajoutez les dates de péremption.`,
     receiptTitle: "🧾 D'après le ticket / la facture",
     receiptFailed: "Aucun ticket ni facture reconnu.",
+    receiptError: "Le ticket n'a pas pu être lu – la tâche IA a signalé une erreur.",
     moveTitle: "Déplacer / partager",
     moveCount: (n) => `Combien ? (sur ${n})`,
     moveTo: "Vers",
@@ -896,6 +899,7 @@ const TEXT = {
     receiptDone: (n) => `${n} product(en) van de kassabon overgenomen. Controleer ze en vul de houdbaarheidsdata aan.`,
     receiptTitle: "🧾 Van de kassabon / factuur",
     receiptFailed: "Geen kassabon of factuur herkend.",
+    receiptError: "De kassabon kon niet worden gelezen – de AI-taak meldde een fout.",
     moveTitle: "Verplaatsen / splitsen",
     moveCount: (n) => `Hoeveel? (van ${n})`,
     moveTo: "Naar",
@@ -2763,7 +2767,13 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           body.append("file", photo, photo.name || "receipt.jpg");
           const res = await hass.fetchWithAuth(`/api/${DOMAIN}/receipt_photo`, { method: "POST", body });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || !Array.isArray(data.items) || !data.items.length) throw new Error(data.message || t.receiptFailed);
+          if (!res.ok || !Array.isArray(data.items) || !data.items.length) {
+            // 6.16.2: "nothing found" in words; a real failure with its detail as an error
+            if (data.error === "receipt_photo_none" || (res.ok && Array.isArray(data.items))) throw new Error(data.message || t.receiptFailed);
+            const failure = new Error(t.receiptError);
+            failure.detail = data.message || `HTTP ${res.status}`;
+            throw failure;
+          }
           // 6.13 (#280): every line gets its own place; known products join theirs
           if (this.openPlacedCreate) {
             this.openPlacedCreate(data.items, { title: t.receiptTitle, store: data.store || null, receipt: true });
@@ -2790,6 +2800,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           receiptStore.hidden = false;
         } catch (err) {
           status.textContent = (err && err.message) || t.receiptFailed;
+          if (err && err.detail) status.replaceChildren(this.errorBox ? this.errorBox(t.receiptError, err.detail, "receipt-error") : t.receiptError);
         } finally {
           receipt.disabled = false;
         }

@@ -3,6 +3,11 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.16.2
+
+- **Fix: AI recipe ideas and the receipt reader failed** with *not a valid option at 'structure.….fields.….description'*: Home Assistant does not accept a description on the fields inside an object of an AI task's structure. The fields of the recipe ideas (`diets`, since 6.15.1) and of the receipt lines (`line`, `household`, `price`) no longer carry one – the instructions already explain them. A test now checks every structure Larder gives the AI against Home Assistant's rules.
+- **AI errors in the dashboard**: recipe ideas, recipe from a photo, the week suggestion and the receipt show a framed error – what failed in words, the technical detail small below it (for a bug report); recipe ideas also as a notice. Recipe ideas started while the *Week* tab was open now switch to the recipe tab, where the result or the error shows (before, an error there went unseen).
+
 ## 6.16.1
 
 - **Recipes from more links** (#293): JSON-LD with line breaks inside strings, comments around it or the type as a URL, the recipe at any depth of the data, and schema.org microdata are read now; the request looks like a browser's. A page without any recipe data goes to the AI when an AI task is set up – it transcribes the visible page text and the recipe opens for checking (`ai: true`). Pages that block automatic visitors (HTTP 403/429/503, Cloudflare and similar protection pages) report `blocked` with a hint to use a screenshot.

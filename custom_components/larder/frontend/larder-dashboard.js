@@ -2919,6 +2919,16 @@ export class LarderDashboard extends HTMLElement {
     }
   }
 
+  /** 6.16.2: an error the user sees – what failed in words, the technical detail small below (for a bug report). */
+  errorBox(message, detail = "", role = "error") {
+    const box = el("div", "errorbox");
+    box.dataset.role = role;
+    box.setAttribute("role", "alert");
+    box.append(el("p", "error", message));
+    if (detail && detail !== message) box.append(el("p", "errordetail", `${texts(this._hass).errorDetail}: ${detail}`));
+    return box;
+  }
+
   /** 6.16 (#263): is this feature in use? (medicines, vouchers, household, prices, meal_plan, recipes) */
   feature(name) {
     return !this._features || this._features[name] !== false;
@@ -2945,6 +2955,8 @@ export class LarderDashboard extends HTMLElement {
     if (!hass || !hass.callWS || this._suggestions === "busy") return;
     const period = this._opts.recipePeriod;
     this._chosenFor = containers && containers.length ? [...containers] : null;
+    // 6.16.2: the ideas show on the recipe tab – also when the week tab was open (else an error went unseen)
+    if (this.feature("recipes")) this._recipeTab = "recipes";
     this._suggestions = "busy";
     this._savedSuggestions = new Set();
     this._update();
@@ -2966,7 +2978,9 @@ export class LarderDashboard extends HTMLElement {
         this._suggestions = { none: true, days: used };
       }
     } catch (err) {
-      this._suggestions = { error: (err && err.message) || true };
+      // 6.16.2: a clear message in the page and as a notice, the technical detail small below it
+      this._suggestions = { error: true, detail: (err && err.message) || "" };
+      if (this.showNotice) this.showNotice(`⚠ ${texts(hass).recipesFailed}`);
     }
     this._update();
   }
@@ -2993,12 +3007,16 @@ export class LarderDashboard extends HTMLElement {
       } catch {
         body = {};
       }
-      if (!res.ok || !body.recipe) throw new Error(body.message || t.photoFailed);
+      if (!res.ok || !body.recipe) {
+        const failure = new Error(body.message || t.photoFailed);
+        failure.technical = !body.error || body.error === "recipe_photo_failed"; // 6.16.2: else the message says it in words
+        throw failure;
+      }
       this._photo = null;
       this._update();
       this.openRecipeDialog({ ...body.recipe, source: "photo" });
     } catch (err) {
-      this._photo = { error: (err && err.message) || t.photoFailed };
+      this._photo = err && err.technical === false ? { error: err.message } : { error: true, detail: (err && err.message) || "" };
       this._update();
     }
   }
@@ -3370,13 +3388,13 @@ export class LarderDashboard extends HTMLElement {
 
     if (this._photo === "busy") frag.append(el("p", "note", t.photoBusy));
     else if (this._photo && this._photo.error) {
-      frag.append(el("p", "error", typeof this._photo.error === "string" ? this._photo.error : t.photoFailed));
+      frag.append(this.errorBox(this._photo.detail ? t.photoFailed : typeof this._photo.error === "string" ? this._photo.error : t.photoFailed, this._photo.detail, "photo-error"));
     }
     const s = this._suggestions;
     if (s === "busy") {
       frag.append(el("p", "note", t.recipesBusy));
     } else if (s && s.error) {
-      frag.append(el("p", "error", typeof s.error === "string" ? s.error : t.recipesFailed));
+      frag.append(this.errorBox(typeof s.error === "string" ? s.error : t.recipesFailed, s.detail, "recipes-error"));
     } else if (s && s.none) {
       frag.append(el("p", "note", s.days === "chosen" ? t.recipesNoneChosen : s.days === null ? t.recipesNoneAll : t.recipesNone(s.days)));
     } else if (Array.isArray(s) && s.length) {
