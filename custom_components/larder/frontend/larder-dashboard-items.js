@@ -954,6 +954,15 @@ export function itemTexts(hass) {
   return pickLang(TEXT, hass);
 }
 
+/** 6.16 (#292): pieces per pack of a product – its own setting, else a clear "5 x 21 g" on the package (2–99). */
+export function piecesOfPackage(product) {
+  const own = parseInt((product || {}).pack_size, 10);
+  if (own > 1) return own;
+  const m = /^\s*(\d{1,2})\s*[x×]\s*\d/i.exec(String((product || {}).package || ""));
+  const n = m ? parseInt(m[1], 10) : 0;
+  return n > 1 ? n : 0;
+}
+
 /** Convert the rows of the dialog into the entries for `larder/create_items` (one bag per "count"). */
 export function buildItems(kind, rows, vacuum = true) {
   const items = [];
@@ -972,6 +981,11 @@ export function buildItems(kind, rows, vacuum = true) {
       if (size > 1) product.pack_size = size;
       if (piece) product.piece = piece;
       if (Object.keys(product).length) item.product = product;
+    } else if (kind === "pack" && parseInt(row.packSize, 10) > 1) {
+      // 6.16 (#292): packs × pieces per pack (the server counts pieces and remembers the size)
+      item.quantity = Math.max(1, quantity || 1);
+      item.unit = "pieces";
+      item.pack_size = Math.min(999, parseInt(row.packSize, 10));
     } else if (quantity > 0) {
       item.quantity = quantity;
       if (UNITS.includes(row.unit)) item.unit = row.unit;
@@ -1292,9 +1306,23 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       count.value = String(u.count);
       count.dataset.f = "placed-count";
       count.setAttribute("aria-label", t.placedCount);
+      // 6.16 (#292): pieces per pack for new products (known ones keep theirs)
+      const size = el("input");
+      size.type = "number";
+      size.min = "1";
+      size.max = "999";
+      size.inputMode = "numeric";
+      size.placeholder = t.packSize;
+      size.title = t.packSize;
+      size.dataset.f = "placed-size";
+      size.setAttribute("aria-label", t.packSize);
+      const guessed = piecesOfPackage(u.product);
+      if (guessed > 1) size.value = String(guessed);
+      size.hidden = !!p.known;
       const kind = el("select");
       kind.dataset.f = "placed-kind";
-      for (const [value, label] of [["pack", t.kindPack], ["household", t.kindHousehold], ["medicine", t.kindMedicine]]) {
+      const kinds = [["pack", t.kindPack, null], ["household", t.kindHousehold, "household"], ["medicine", t.kindMedicine, "medicines"]];
+      for (const [value, label] of kinds.filter(([v, , f]) => !f || !this.feature || this.feature(f) || v === (p.kind || u.kind))) {
         const o = el("option", "", label);
         o.value = value;
         kind.append(o);
@@ -1320,7 +1348,9 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       compartment.value = p.compartment || "";
       compartment.dataset.f = "placed-compartment";
       const head = el("div", "placedhead");
-      head.append(name, count, kind);
+      const times = el("label", "times", "×");
+      times.prepend(count);
+      head.append(name, times, size, kind);
       const place = el("div", "placedplace");
       place.append(area, compartment);
       row.append(head, place);
@@ -1347,8 +1377,12 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         row.append(hint);
       }
       list.append(row);
-      lines.push({ u, p, name, count, kind, area, compartment });
+      lines.push({ u, p, name, count, size, kind, area, compartment });
     });
+    const packSizeOf = (l) => {
+      const n = parseInt(l.size.value, 10);
+      return !l.size.hidden && n > 1 ? { pack_size: Math.min(999, n) } : {};
+    };
     const status = el("p", "hint");
     status.setAttribute("role", "status");
     const submit = button("submit", t.placedAll(lines.length), null, "submit");
@@ -1380,7 +1414,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         for (const l of lines) {
           const content = l.name.value.trim();
           if (!content) continue;
-          const row = { content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, kind: l.kind.value };
+          const row = { content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, kind: l.kind.value, ...packSizeOf(l) };
           const atSuggested = l.area.value === (l.p.area_id || "") && l.compartment.value.trim() === (l.p.compartment || "");
           if (!(l.p.known && content === l.p.name && atSuggested)) {
             Object.assign(row, { area_id: l.area.value || null, compartment: l.compartment.value.trim() });
@@ -1421,7 +1455,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         if (shop && l.u.price) l.u.product = { ...l.u.product, store: shop };
         const key = JSON.stringify([l.kind.value, l.area.value, l.compartment.value.trim()]);
         if (!groups.has(key)) groups.set(key, { kind: l.kind.value, area_id: l.area.value || null, compartment: l.compartment.value.trim(), items: [] });
-        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product });
+        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, ...packSizeOf(l) });
       }
       if (!groups.size && !known.length) return;
       submit.disabled = true;
@@ -2511,10 +2545,12 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     choices.append(
       choice("add-bag", "🛍", t.kindBag, t.kindBagHint, () => this.openItemsDialog("bag")),
       choice("add-pack", "📦", t.kindPack, t.kindPackHint, () => this.openItemsDialog("pack")),
-      choice("add-household", "🧻", t.kindHousehold, t.kindHouseholdHint, () => this.openItemsDialog("household")),
-      choice("add-medicine", "💊", t.kindMedicine, t.kindMedicineHint, () => this.openItemsDialog("medicine")),
-      choice("add-voucher", "🎟️", t.kindVoucher, t.kindVoucherHint, () => this.openVoucherDialog()),
     );
+    // 6.16 (#263): only what is in use
+    const on = (name) => !this.feature || this.feature(name);
+    if (on("household")) choices.append(choice("add-household", "🧻", t.kindHousehold, t.kindHouseholdHint, () => this.openItemsDialog("household")));
+    if (on("medicines")) choices.append(choice("add-medicine", "💊", t.kindMedicine, t.kindMedicineHint, () => this.openItemsDialog("medicine")));
+    if (on("vouchers")) choices.append(choice("add-voucher", "🎟️", t.kindVoucher, t.kindVoucherHint, () => this.openVoucherDialog()));
     // 5.1 (#125): recently used products, one tap adds one pack at its usual place
     const recent = el("div", "recent");
     recent.dataset.role = "recent";
@@ -2628,6 +2664,18 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         const times = el("label", "times", "×");
         times.prepend(quantity);
         second.append(times, size, piece);
+      } else if (kind === "pack") {
+        // 6.16 (#292): pieces per pack also when adding food packs (Kinder bars 2 × 5)
+        const size = input("packSize", "number", t.packSize);
+        size.min = "1";
+        size.max = "999";
+        size.inputMode = "numeric";
+        size.title = t.packSize;
+        const known = piecesOfPackage(values.product);
+        if (known > 1) size.value = String(known);
+        const times = el("label", "times", "×");
+        times.prepend(quantity);
+        second.append(times, size, unit);
       } else {
         second.append(quantity, unit);
       }

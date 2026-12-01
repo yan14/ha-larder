@@ -111,6 +111,12 @@ Seit 6.0 hat jede Karte einen **visuellen Editor**: in der Kartenauswahl oder mi
 
 Für Automationen gibt es außerdem [Übersichts-Sensoren](reference.md#übersichts-sensoren) (abgelaufen, läuft bald ab, Bestandswert, offene Einkaufseinträge, Notvorrat).
 
+### Journal
+
+**Mehr → 📒 Journal** (seit 6.16) zeigt jede Buchung der letzten 30 Tage, die neueste zuerst: eingeräumt, entnommen, gegessen bzw. verbraucht, weggeworfen, gekocht, umgeräumt, angebrochen und umgefüllt – mit Menge, Ort (*Keller · Regal → Küche*), Person und Uhrzeit. Filter nach **Person**, **Bereich** und **Art**. Erfasst wird alles, egal ob über das Dashboard, die Karte, die Geräteseite, eine Automation oder eine Aktion; ohne Person steht *Automatik* da.
+
+**↩ Rückgängig** (Administratoren) stellt die Einträge einer Buchung wieder her, wie sie vorher waren – eine geleerte Packung kommt zurück, eine umgeräumte an ihren alten Platz. Das geht nur, solange sich am Eintrag seitdem nichts geändert hat (sonst zuerst die spätere Buchung rückgängig machen). Verbrauch und Verlauf der Buchung werden mit zurückgenommen; im Journal bleibt sie durchgestrichen stehen.
+
 ### Datenpflege
 
 Einmal im Monat, solange etwas fehlt, zeigt die Startseite **🧹 Datenpflege** (✕ blendet es bis zum nächsten Monat aus; **Mehr → 🧹 Datenpflege** zeigt es jederzeit): angebrochene Packungen ohne Datum, Packungen ohne MHD, Produkte ohne Preis, Einträge ohne Bereich oder Fach und oft verbrauchte Produkte ohne Mindestbestand. Seit 6.3 auch Lebensmittel, die die [Haltbarkeitstabelle](best-before.md#welche-zeile-zählt) nicht erkennt (antippen und die Art wählen, z. B. *Saft / Smoothie*), und die **Vorschläge aus eurem Verlauf** (*vor dem Datum weggeworfen* / *lange danach noch gegessen*, in den Schätzungen übernehmen). Seit 6.7 steht jedes Produkt nur noch **einmal** da, mit allem, was fehlt (*fehlt: MHD · Preis · Bereich/Fach*); Antippen öffnet **einen Dialog** mit genau diesen Feldern (Preis, MHD, Bereich und Fach, Mindestbestand, Art für die Haltbarkeit) und **Karte öffnen**. Leeres bleibt einfach offen. Mit vollständigen Daten werden Statistik, *reicht noch …*, Einkaufsvorschläge und der Bestandswert genauer. Angebrochene Packungen zeigen auf der Kachel **🫙 offen seit 12.11.**, damit klar ist, warum das Datum kürzer ist als aufgedruckt.

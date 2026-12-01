@@ -25,7 +25,7 @@ from .const import (
     pick,
 )
 from .entity import kind_of
-from .estimate import storage_context
+from .estimate import feature_on, storage_context
 
 DATA_SERVICE_REGISTERED = "get_expiring_registered"
 
@@ -413,6 +413,9 @@ def _opened_info(content_state: Any) -> dict[str, Any]:
     return {"opened": str(opened)[:10], "opened_days": max(0, since)}
 
 
+_FEATURE_OF = {"medicine": "medicines", "voucher": "vouchers", "household": "household"}
+
+
 def collect_expiring(
     hass: HomeAssistant,
     days: int | None = SOON_DAYS,
@@ -440,6 +443,8 @@ def collect_expiring(
         voucher = kind_of(entry) == KIND_VOUCHER
         if voucher and not vouchers:
             continue
+        if not feature_on(hass, _FEATURE_OF.get(kind_of(entry), "")):
+            continue  # 6.16 (#263): switched off – no reminders either
         date_id = registry.async_get_entity_id("date", DOMAIN, f"{cc}_best_before")
         state = hass.states.get(date_id) if date_id else None
         best: date | None = None

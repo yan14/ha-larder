@@ -27,6 +27,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, cache_key, parse_key
 from .history import async_get_history
+from .journal import journal_user
 from .singleton import async_singleton
 
 MIN_RECORDS = 2  # so oft muss es passiert sein
@@ -124,6 +125,7 @@ async def async_get_learning(hass: HomeAssistant) -> Learning:
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/estimate_suggestions"})
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_suggestions(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     connection.send_result(msg["id"], {"suggestions": await (await async_get_learning(hass)).async_suggestions()})
 
@@ -137,6 +139,7 @@ async def ws_suggestions(hass: HomeAssistant, connection: websocket_api.ActiveCo
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_suggestion(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     learning = await async_get_learning(hass)
     current = next((s for s in await learning.async_suggestions() if s["key"] == msg["key"]), None)

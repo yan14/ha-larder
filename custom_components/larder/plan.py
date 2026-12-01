@@ -35,6 +35,7 @@ from .area_storage import area_kind
 from .const import DATA_STOCK, DOMAIN, PANEL_URL_PATH, larder_id, pick
 from .devices import device_of
 from .estimate import storage_context
+from .journal import journal_user
 from .singleton import async_singleton
 
 _LOGGER = logging.getLogger(__name__)
@@ -442,6 +443,8 @@ class MealPlan:
         """Containers in the freezer that have to be thawed for a day planned soon."""
         today = today or dt_util.now().date()
         estimator = self.hass.data.get(DOMAIN, {}).get("estimator")
+        if not getattr(estimator, "feature_meal_plan", True):
+            return []  # 6.16 (#263): meal plan switched off
         lead = int(getattr(estimator, "thaw_days", 1))
         dr.async_get(self.hass)
         items: list[dict[str, Any]] = []
@@ -573,6 +576,7 @@ async def async_get_plan(hass: HomeAssistant) -> MealPlan:
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_list"})
 @websocket_api.async_response
+@journal_user
 async def ws_plan_list(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     plan = await async_get_plan(hass)
     connection.send_result(msg["id"], await plan.async_overview())
@@ -592,6 +596,7 @@ async def ws_plan_list(hass: HomeAssistant, connection: websocket_api.ActiveConn
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_plan_add(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         day = date.fromisoformat(msg["date"])
@@ -606,6 +611,7 @@ async def ws_plan_add(hass: HomeAssistant, connection: websocket_api.ActiveConne
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_delete", vol.Required("plan_id"): str})
 @websocket_api.async_response
+@journal_user
 async def ws_plan_delete(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     plan = await async_get_plan(hass)
     if not await plan.async_delete(msg["plan_id"]):
@@ -616,6 +622,7 @@ async def ws_plan_delete(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/thawed", vol.Required("device_ids"): [str]})
 @websocket_api.async_response
+@journal_user
 async def ws_thawed(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     ccs = [cc for d in msg["device_ids"] if (cc := _cc_of_device(hass, d))]
     plan = await async_get_plan(hass)
@@ -624,6 +631,7 @@ async def ws_thawed(hass: HomeAssistant, connection: websocket_api.ActiveConnect
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_cooked", vol.Required("plan_id"): str})
 @websocket_api.async_response
+@journal_user
 async def ws_plan_cooked(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     plan = await async_get_plan(hass)
     result = await plan.async_cooked(msg["plan_id"])
@@ -635,6 +643,7 @@ async def ws_plan_cooked(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_shopping", vol.Required("plan_id"): str})
 @websocket_api.async_response
+@journal_user
 async def ws_plan_shopping(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     plan = await async_get_plan(hass)
     try:
@@ -650,6 +659,7 @@ async def ws_plan_shopping(hass: HomeAssistant, connection: websocket_api.Active
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_week_shopping"})
 @websocket_api.async_response
+@journal_user
 async def ws_plan_week_shopping(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.14 (#185): the missing ingredients of the next 7 days onto the shopping list."""
     plan = await async_get_plan(hass)
@@ -665,6 +675,7 @@ async def ws_plan_week_shopping(hass: HomeAssistant, connection: websocket_api.A
     {vol.Required("type"): f"{DOMAIN}/plan_move", vol.Required("plan_id"): str, vol.Optional("days", default=1): vol.All(int, vol.Range(min=-14, max=14))}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_plan_move(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     plan = await async_get_plan(hass)
     moved = await plan.async_move(msg["plan_id"], msg["days"])
@@ -701,7 +712,8 @@ async def async_meal_today(hass: HomeAssistant) -> dict[str, Any]:
     text = pick(_TODAY_TEXT, hass.config.language or "en")
     thaw = {item["cc"]: item for item in plan.thaw_items()}
     rows, lines = [], []
-    for entry in plan.today():
+    estimator = hass.data.get(DOMAIN, {}).get("estimator")
+    for entry in plan.today() if getattr(estimator, "feature_meal_plan", True) else []:  # 6.16 (#263)
         public = plan._public(entry)  # noqa: SLF001
         frozen = [thaw[cc]["content"] for cc in entry.get("ccs", []) if cc in thaw and thaw[cc]["days_until"] == 0]
         line = f"{public['meal']}: {entry['title']}"

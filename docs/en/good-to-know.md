@@ -4,7 +4,7 @@
 
 Short answers to the questions that come up most, and the rules Larder follows everywhere. The details are on the linked pages.
 
-[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Your data](#your-data)
+[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Hiding features](#hiding-features) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Your data](#your-data)
 
 ## Where is what?
 
@@ -105,7 +105,7 @@ Kinder bars (5 pieces), toilet paper (8 rolls), water (6 bottles): you buy the p
 | Example | Set up | Result |
 |---|---|---|
 | **Toilet paper** (household item) | When adding, enter *2 × 8 rolls* (packs × pieces per pack, name of a piece) | Stock *16 rolls · 2 packs* |
-| **Kinder bars** (food pack, since 6.11) | Card of the pack → **Nutrition** → **Pieces per pack** 5; enter the **count** in pieces (2 packs = 10) | Stock *10 · 2 packs* |
+| **Kinder bars** (food pack, since 6.11) | Since 6.16 *2 × 5* when adding (packs × **pieces per pack**); also when putting away new products and from the receipt. Later: card → **Nutrition** → **Pieces per pack** | Stock *10 · 2 packs* |
 
 - **−1 takes one piece** (one bar, one roll) – on the card, when scanning the barcode and in the stocktake, which counts pieces too. For more per tap set **➖ Amount per tap** in the product view.
 - **The minimum stock is in pieces.** *At least one pack of Kinder bars* means **minimum 5**, *at least two packs of toilet paper* **16**.
@@ -140,6 +140,10 @@ Details: [Household items](containers.md#household-items) · [Groups, contents a
 - **Tags with a name in Settings → Tags** belong to something else and are never touched.
 - Details: [Scanning](scanning.md).
 
+## Hiding features
+
+No medicine cabinet, no prices? Under **Settings → Larder → Configure → Features** (since 6.16) you switch **medicine cabinet, vouchers, household items, prices, meal plan** and **recipes** off one by one. They then disappear from the dashboard – the tabs above the storage, the sections of the start page, the kinds when adding, price fields, cost and values, the recipe page (when recipes and meal plan are both off) – and from the reminders (best-before reminder, thawing, *What's for dinner today?*). **Nothing is deleted:** switch it on and everything is back.
+
 ## Who may do what
 
 | | Everyone in the household | Administrators only |
@@ -151,6 +155,7 @@ Details: [Household items](containers.md#household-items) · [Groups, contents a
 | Link compartments with tags, print labels | ✓ | |
 | Selection and serial scan, moving, remembered estimates, export and import, settings | | ✓ |
 | Storage kind of areas, own store sections, choosing the shopping list in the first steps | | ✓ |
+| Read the journal / undo a booking | ✓ | ✓ (undo) |
 | AI features (recipe ideas, receipt, date and voucher from a photo) | | ✓ (with *AI Task*) |
 | Voucher codes | | ✓ |
 

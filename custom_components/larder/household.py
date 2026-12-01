@@ -27,6 +27,7 @@ from . import shelf_life
 from .const import CONF_KIND, DOMAIN, KIND_BAG, KIND_PACK, PACK_KINDS, larder_id
 from .devices import entry_of, larder_devices
 from .entity import kind_of
+from .journal import journal_user
 
 SCOPE_FOOD = "food"
 SCOPE_HOUSEHOLD = "household"
@@ -275,6 +276,7 @@ def ws_area_scopes_auto(hass: HomeAssistant, connection: websocket_api.ActiveCon
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_convert_kind(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Turn a pack into a household item or a medicine (or back); the entry is reloaded with the other kind.
 

@@ -221,6 +221,12 @@
     },
     "voucher_photo_none": {
       "message": "No voucher was recognised in the photo."
+    },
+    "journal_not_found": {
+      "message": "This booking no longer exists."
+    },
+    "journal_changed": {
+      "message": "The entry has changed since this booking – it can only be undone while it is unchanged."
     }
   },
   "options": {
@@ -332,6 +338,23 @@
             },
             "data_description": {
               "ai_task_entity": "Only needed if you have set up more than one AI service and an AI option is chosen."
+            }
+          },
+          "features": {
+            "name": "Features",
+            "description": "What you do not use disappears from the dashboard (tabs, tiles, More, notices). The data stays and is back as soon as you switch it on.",
+            "data": {
+              "feature_medicines": "Medicine cabinet",
+              "feature_vouchers": "Vouchers",
+              "feature_household": "Household items",
+              "feature_prices": "Prices",
+              "feature_meal_plan": "Meal plan",
+              "feature_recipes": "Recipes"
+            },
+            "data_description": {
+              "feature_prices": "Prices, values and cost in the stock, recipes and meal plan.",
+              "feature_meal_plan": "Meal plan, week suggestion and thaw reminder.",
+              "feature_recipes": "Recipe book and recipe ideas."
             }
           }
         }

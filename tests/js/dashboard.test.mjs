@@ -1511,7 +1511,7 @@ test("More (5.0, was ⋮): sections, remembered estimates (administrators only) 
   await go(el, "more");
   assert.equal($(el, "h1").textContent, "Mehr");
   assert.deepEqual($$(el, "section.more h3").map((h) => h.textContent), ["Alltag", "Überblick", "Einrichtung"]);
-  assert.deepEqual($$(el, 'section.more[data-section="overview"] button').map((b) => b.dataset.role), ["menu-stock", "menu-stats", "menu-rescue", "menu-supply", "menu-datacare"]);
+  assert.deepEqual($$(el, 'section.more[data-section="overview"] button').map((b) => b.dataset.role), ["menu-stock", "menu-stats", "menu-journal", "menu-rescue", "menu-supply", "menu-datacare"]);
   assert.equal($(el, '[data-role="menu-estimates"] span').textContent, "🧠 Haltbarkeiten (gelernt)"); // 6.7 (#201)
   $(el, '[data-role="menu-estimates"]').click();
   await flush();
@@ -4114,6 +4114,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-search.js", "searchTexts"],
     ["larder-dashboard-datacare.js", "dataCareTexts"],
     ["larder-dashboard-putaway.js", "putAwayTexts"],
+    ["larder-dashboard-journal.js", "journalTexts"],
   ];
   const shape = (o) => JSON.stringify(Object.keys(o).sort());
   for (const [file, fn] of tables) {
@@ -5047,4 +5048,123 @@ test("6.15 (Block 61): recipe in a recipe, only-check ingredients, nutrition per
   form.querySelector('[data-role="cook-take"]').click();
   await flush();
   assert.deepEqual(sent.find((m) => m.type === `${D}/cook_done`).device_ids, ["d1"]);
+});
+
+// ---------- Block 62 (6.16): journal, features, pieces per pack ----------
+
+const { journalLine, journalWhen, journalTexts } = await import("../../custom_components/larder/frontend/larder-dashboard-journal.js");
+const { piecesOfPackage } = await import("../../custom_components/larder/frontend/larder-dashboard-items.js");
+
+test("6.16: journal line and time", () => {
+  const t = journalTexts({ language: "de" });
+  const now = new Date(2026, 11, 1, 18, 0);
+  assert.equal(journalWhen(new Date(2026, 11, 1, 14, 32).toISOString(), t, "de", now), "heute 14:32");
+  assert.equal(journalWhen(new Date(2026, 10, 30, 9, 5).toISOString(), t, "de", now), "gestern 09:05");
+  const moved = journalLine({ kind: "moved", content: "Ketchup", n: 2, from: { area: "Keller", compartment: "Regal" }, to: { area: "Küche", compartment: "" }, user: "Yan", ts: new Date(2026, 11, 1, 14, 32).toISOString() }, t, "de");
+  assert.equal(moved.icon, "↔️");
+  assert.equal(moved.title, "Ketchup 2");
+  assert.match(moved.sub, /^Umgeräumt · Keller · Regal → Küche · Yan · /);
+  const used = journalLine({ kind: "eaten", item_kind: "household", content: "Klopapier", n: 1, from: { area: null, compartment: "" }, user: null, ts: "x" }, t, "de");
+  assert.equal(used.title, "Klopapier −1");
+  assert.equal(used.sub, "Verbraucht · ohne Bereich · Automatik");
+});
+
+test("6.16: journal dialog – filters and undo for administrators", async () => {
+  const hass = makeHass(DOSES);
+  let records = [
+    { id: "j2", ts: new Date().toISOString(), kind: "thrown", content: "Senf", item_kind: "pack", n: 1, from: { area_id: "kitchen", area: "Küche", compartment: "" }, to: null, user_id: "u1", user: "Yan", can_undo: true },
+    { id: "j1", ts: new Date().toISOString(), kind: "added", content: "Ketchup", item_kind: "pack", n: 3, from: null, to: { area_id: "cellar", area: "Keller", compartment: "" }, user_id: "u2", user: "Anna", can_undo: false, undone: "x" },
+  ];
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/journal`) {
+      hass.wsCalls.push(msg);
+      return { records: msg.kind ? records.filter((r) => r.kind === msg.kind) : records, users: [{ id: "u2", name: "Anna" }, { id: "u1", name: "Yan" }], areas: [{ id: "cellar", name: "Keller" }], days: 30 };
+    }
+    if (msg.type === `${D}/journal_undo`) {
+      hass.wsCalls.push(msg);
+      records = records.map((r) => (r.id === msg.record_id ? { ...r, undone: "y", can_undo: false } : r));
+      return { record: {} };
+    }
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  await go(el, "more");
+  $(el, '[data-role="menu-journal"]').click();
+  await flush();
+  await flush();
+  const form = $(el, "form.dialog");
+  assert.equal(form.querySelector("h2").textContent, "📒 Journal");
+  assert.deepEqual([...form.querySelectorAll('[data-f="journal-user"] option')].map((o) => o.textContent), ["Alle Personen", "Anna", "Yan"]);
+  const rows = [...form.querySelectorAll('[data-role="journal-row"]')];
+  assert.deepEqual(rows.map((r) => r.querySelector(".name").textContent), ["Senf −1", "Ketchup +3"]);
+  assert.ok(rows[1].classList.contains("undone"));
+  assert.equal(rows[1].querySelector('[data-role="journal-undo"]'), null);
+  rows[0].querySelector('[data-role="journal-undo"]').click();
+  await flush();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/journal_undo`), { type: `${D}/journal_undo`, record_id: "j2" });
+  assert.equal(form.querySelector('[data-role="journal-undo"]'), null);
+  const kind = form.querySelector('[data-f="journal-kind"]');
+  kind.value = "thrown";
+  kind.dispatchEvent(new dom.window.Event("change"));
+  await flush();
+  await flush();
+  assert.equal(hass.wsCalls.filter((m) => m.type === `${D}/journal`).at(-1).kind, "thrown");
+  assert.equal(form.querySelectorAll('[data-role="journal-row"]').length, 1);
+
+  // users without admin rights only read
+  const user = makeHass(DOSES, { admin: false });
+  user.callWS = hass.callWS;
+  const other = mount(user);
+  await flush();
+  await other.openJournal();
+  assert.equal($(other, '[data-role="journal-undo"]'), null);
+});
+
+test("6.16: switched-off features disappear from the dashboard", async () => {
+  const hass = makeHass([...DOSES, { id: "h1", name: "Artikel 1", area: "kitchen", content: "Klopapier", days: null }]);
+  const base = hass.callWS;
+  hass.callWS = async (msg) => (msg.type === `${D}/settings` ? { recipe_days: 3, features: { medicines: false, vouchers: false, prices: false, recipes: false, meal_plan: false } } : base(msg));
+  const el = mount(hass);
+  await flush();
+  await flush();
+  assert.ok(el.hasAttribute("no-prices"));
+  assert.deepEqual($$(el, "nav button").map((b) => b.dataset.view), ["start", "containers", "shopping", "more"]);
+  await go(el, "containers");
+  assert.deepEqual($$(el, ".scope button").map((b) => b.dataset.scope), ["food", "household"]);
+  el.openAddMenu();
+  const roles = [...$(el, "form.dialog").querySelectorAll(".choice")].map((b) => b.dataset.role);
+  assert.ok(roles.includes("add-household"));
+  assert.ok(!roles.includes("add-medicine") && !roles.includes("add-voucher"));
+  // switched on again: everything is back
+  el.applyFeatures({});
+  assert.ok(!el.hasAttribute("no-prices"));
+  assert.ok($$(el, "nav button").some((b) => b.dataset.view === "recipes"));
+});
+
+test("6.16: pieces per pack when adding food packs", () => {
+  assert.equal(piecesOfPackage({ package: "5 x 21 g" }), 5);
+  assert.equal(piecesOfPackage({ package: "6 × 0,33 l" }), 6);
+  assert.equal(piecesOfPackage({ package: "500 g" }), 0);
+  assert.equal(piecesOfPackage({ pack_size: 8, package: "5 x 21 g" }), 8);
+  assert.deepEqual(buildItems("pack", [{ content: "Kinderriegel", quantity: "2", packSize: "5", unit: "pieces" }]), [{ content: "Kinderriegel", quantity: 2, unit: "pieces", pack_size: 5 }]);
+  assert.deepEqual(buildItems("pack", [{ content: "Nudeln", quantity: "3", packSize: "", unit: "pieces" }]), [{ content: "Nudeln", quantity: 3, unit: "pieces" }]);
+});
+
+test("6.16: the pack dialog takes pieces per pack", async () => {
+  const hass = makeHass(DOSES);
+  const el = mount(hass);
+  await flush();
+  el.openItemsDialog("pack");
+  const form = $(el, "form.dialog");
+  form.querySelector('[data-i="content"]').value = "Kinderriegel";
+  form.querySelector('[data-i="quantity"]').value = "2";
+  form.querySelector('[data-i="packSize"]').value = "5";
+  form.querySelector("button.submit").click();
+  await flush();
+  await flush();
+  const created = hass.wsCalls.find((m) => m.type === `${D}/create_items`);
+  assert.deepEqual(created.items, [{ content: "Kinderriegel", quantity: 2, unit: "pieces", pack_size: 5 }]);
 });

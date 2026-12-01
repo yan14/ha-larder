@@ -45,6 +45,7 @@ from .consumption import async_open_prices, forecast, price_of, suggested_minimu
 from .devices import device_of, entry_of
 from .entity import kind_of
 from .estimate import async_get_estimator, storage_context
+from .journal import journal_user
 from .product_units import SIZE_UNITS, group_suggestions, parse_size, unit_price
 from .sections import OWN_PREFIX, SECTIONS, is_section, section_key, section_of, section_order
 from .shopping import any_list, async_add_to_shopping_list, shopping_list_for
@@ -502,6 +503,26 @@ class Stock:
         self._save()
         async_dispatcher_send(self.hass, SIGNAL_STOCK_CHANGED)
         self.hass.async_create_task(async_check_running_low(self.hass, content), f"{DOMAIN}_running_low")
+
+    def unlog_take(self, content: str, n: int, day: str) -> None:
+        """6.16 (#262): an undone booking was no consumption – drop its takes of that day (newest first)."""
+        key = product_key(content)
+        left = int(n)
+        for i in range(len(self.takes) - 1, -1, -1):
+            take = self.takes[i]
+            if left <= 0:
+                break
+            if take.get("key") != key or take.get("day") != day:
+                continue
+            got = int(take.get("n") or 1)
+            if got <= left:
+                self.takes.pop(i)
+                left -= got
+            else:
+                take["n"] = got - left
+                left = 0
+        self._save()
+        async_dispatcher_send(self.hass, SIGNAL_STOCK_CHANGED)
 
     def _household_info(self, key: str) -> dict[str, Any] | None:
         """{"hh": True, "size", "price"?} if the product is a household item, else None."""
@@ -1276,6 +1297,14 @@ async def _async_relocate(hass: HomeAssistant, cc: str, area_id: str | None, com
 
 
 async def async_open_pack(hass: HomeAssistant, cc: str, area_id: str | None = None, compartment: str | None = None) -> dict[str, Any]:
+    """6.16 (#262): one booking in the journal; see `_async_open_pack`."""
+    from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+
+    with journal_scope("opened"):
+        return await _async_open_pack(hass, cc, area_id, compartment)
+
+
+async def _async_open_pack(hass: HomeAssistant, cc: str, area_id: str | None = None, compartment: str | None = None) -> dict[str, Any]:
     """Open a pack: split one off if there are several, mark as opened, date for opened goods.
 
     With `area_id` the opened pack goes there (e.g. ketchup into the fridge). The date is estimated for the
@@ -1337,6 +1366,16 @@ async def async_open_pack(hass: HomeAssistant, cc: str, area_id: str | None = No
 
 
 async def async_move_packs(
+    hass: HomeAssistant, cc: str, count: int, area_id: str | None, compartment: str
+) -> dict[str, Any]:
+    """6.16 (#262): one booking in the journal; see `_async_move_packs`."""
+    from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+
+    with journal_scope("moved"):
+        return await _async_move_packs(hass, cc, count, area_id, compartment)
+
+
+async def _async_move_packs(
     hass: HomeAssistant, cc: str, count: int, area_id: str | None, compartment: str
 ) -> dict[str, Any]:
     """Bring `count` packs of an entry to another place (area and compartment)."""
@@ -1545,6 +1584,14 @@ def _known_product(found: list[dict[str, Any]], code: str) -> dict[str, Any]:
 
 
 async def async_take_one(hass: HomeAssistant, cc: str, outcome: str, amount: int | None = None) -> dict[str, Any]:
+    """6.16 (#262): one booking in the journal; see `_async_take_one`."""
+    from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+
+    with journal_scope(outcome):
+        return await _async_take_one(hass, cc, outcome, amount)
+
+
+async def _async_take_one(hass: HomeAssistant, cc: str, outcome: str, amount: int | None = None) -> dict[str, Any]:
     """Take one pack (or one piece of a household item): used up ("eaten") or thrown away ("thrown").
 
     6.11 (#257): without `amount` the product's amount per tap (else one).
@@ -1676,6 +1723,7 @@ def _cc_of(hass: HomeAssistant, device_id: str) -> str | None:
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/stock"})
 @websocket_api.async_response
+@journal_user
 async def ws_stock(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     estimator = await async_get_estimator(hass)
@@ -1706,6 +1754,7 @@ async def ws_stock(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_stock_min(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     try:
@@ -1724,6 +1773,7 @@ async def ws_stock_min(hass: HomeAssistant, connection: websocket_api.ActiveConn
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_auto_reorder(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Switch "buy again by consumption" for a product on or off (5.2)."""
     stock = await async_get_stock(hass)
@@ -1741,6 +1791,7 @@ async def ws_auto_reorder(hass: HomeAssistant, connection: websocket_api.ActiveC
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_opened_after(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Set or clear "use within … after opening" of one product (5.7, #154); 0/None clears it."""
     stock = await async_get_stock(hass)
@@ -1756,6 +1807,7 @@ async def ws_opened_after(hass: HomeAssistant, connection: websocket_api.ActiveC
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_storage_days(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Own storage time of one product per place kind (5.8, #158); 0/None clears a place."""
     stock = await async_get_stock(hass)
@@ -1780,6 +1832,7 @@ def stores_overview(stock: Stock) -> list[dict[str, Any]]:
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/stores"})
 @websocket_api.async_response
+@journal_user
 async def ws_stores(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     connection.send_result(msg["id"], {"stores": stores_overview(await async_get_stock(hass))})
 
@@ -1793,6 +1846,7 @@ async def ws_stores(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_store_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Add a store, give it its own order of sections (None = the general order) or delete it (5.9, #140)."""
     stock = await async_get_stock(hass)
@@ -1820,6 +1874,7 @@ async def ws_store_save(hass: HomeAssistant, connection: websocket_api.ActiveCon
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_stock_code(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     connection.send_result(msg["id"], await async_find_by_code(hass, msg["code"], msg.get("content")))
 
@@ -1832,6 +1887,7 @@ async def ws_stock_code(hass: HomeAssistant, connection: websocket_api.ActiveCon
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_stock_code_link(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Assign a barcode to a product in the stock (packs without EAN, e.g. created under another name)."""
     from .product import _content_entity  # noqa: PLC0415 - avoids an import cycle
@@ -1855,6 +1911,7 @@ async def ws_stock_code_link(hass: HomeAssistant, connection: websocket_api.Acti
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/bought"})
 @websocket_api.async_response
+@journal_user
 async def ws_bought(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     await stock.async_poll()
@@ -1865,6 +1922,7 @@ async def ws_bought(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     {vol.Required("type"): f"{DOMAIN}/bought_dismiss", vol.Required("item_id"): str}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_bought_dismiss(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     stock.dismiss(msg["item_id"])
@@ -1880,6 +1938,7 @@ async def ws_bought_dismiss(hass: HomeAssistant, connection: websocket_api.Activ
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_pack_open(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     cc = _cc_of(hass, msg["device_id"])
     try:
@@ -1896,6 +1955,7 @@ async def ws_pack_open(hass: HomeAssistant, connection: websocket_api.ActiveConn
     {vol.Required("type"): f"{DOMAIN}/stock_shop", vol.Required("content"): vol.All(str, vol.Length(min=1, max=255))}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_stock_shop(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Put a product of the stock (with brand and package) on the shopping list, e.g. from the stock card."""
     try:
@@ -1914,6 +1974,7 @@ async def ws_stock_shop(hass: HomeAssistant, connection: websocket_api.ActiveCon
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_product_list(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Own shopping list for a product (from its card); without `list` back to the default list."""
     stock = await async_get_stock(hass)
@@ -1930,6 +1991,7 @@ async def ws_product_list(hass: HomeAssistant, connection: websocket_api.ActiveC
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_pack_take(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """One pack used up or thrown away (barcode dialog, compartment view)."""
     cc = _cc_of(hass, msg["device_id"])
@@ -1953,6 +2015,7 @@ async def ws_pack_take(hass: HomeAssistant, connection: websocket_api.ActiveConn
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_put_away(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Put away after shopping: one scanned product (for everyone in the household, like adding packs)."""
     try:
@@ -1973,6 +2036,7 @@ async def ws_put_away(hass: HomeAssistant, connection: websocket_api.ActiveConne
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_replace_interval(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Replacement interval of a product in weeks (0 = none)."""
     stock = await async_get_stock(hass)
@@ -1988,6 +2052,7 @@ async def ws_replace_interval(hass: HomeAssistant, connection: websocket_api.Act
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_replaced(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Replaced: one piece is taken (from this entry, else the oldest of the product) and the interval starts again."""
     stock = await async_get_stock(hass)
@@ -2015,6 +2080,7 @@ async def ws_replaced(hass: HomeAssistant, connection: websocket_api.ActiveConne
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_product_section(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Store section of a product (from its card); without `section` back to the suggestion."""
     stock = await async_get_stock(hass)
@@ -2024,6 +2090,7 @@ async def ws_product_section(hass: HomeAssistant, connection: websocket_api.Acti
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/sections"})
 @websocket_api.async_response
+@journal_user
 async def ws_sections(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Order of the store sections (settings) and the own sections with their names (6.9)."""
     stock = await async_get_stock(hass)
@@ -2040,6 +2107,7 @@ async def ws_sections(hass: HomeAssistant, connection: websocket_api.ActiveConne
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_section_own(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.9 (#238): add, rename or delete an own store section (administrators)."""
     stock = await async_get_stock(hass)
@@ -2063,6 +2131,7 @@ async def ws_section_own(hass: HomeAssistant, connection: websocket_api.ActiveCo
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_section_order(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Change the order of the store sections (administrators)."""
     estimator = await async_get_estimator(hass)
@@ -2072,6 +2141,7 @@ async def ws_section_order(hass: HomeAssistant, connection: websocket_api.Active
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/replace_due"})
 @websocket_api.async_response
+@journal_user
 async def ws_replace_due(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     connection.send_result(msg["id"], {"items": stock.replace_due()})
@@ -2079,6 +2149,7 @@ async def ws_replace_due(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/running_low"})
 @websocket_api.async_response
+@journal_user
 async def ws_running_low(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     await async_get_estimator(hass)
@@ -2093,6 +2164,7 @@ async def ws_running_low(hass: HomeAssistant, connection: websocket_api.ActiveCo
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_running_low_action(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """"Running low": put on the shopping list or hide (both hide it for a week)."""
     stock = await async_get_stock(hass)
@@ -2109,6 +2181,7 @@ async def ws_running_low_action(hass: HomeAssistant, connection: websocket_api.A
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/cook_again"})
 @websocket_api.async_response
+@journal_user
 async def ws_cook_again(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     await async_get_estimator(hass)
     connection.send_result(msg["id"], {"items": await async_cook_again(hass), "shopping_list": any_list(hass)})
@@ -2122,6 +2195,7 @@ async def ws_cook_again(hass: HomeAssistant, connection: websocket_api.ActiveCon
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_cook_again_action(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -2149,6 +2223,7 @@ async def ws_cook_again_action(
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_pack_move(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     cc = _cc_of(hass, msg["device_id"])
     try:
@@ -2179,6 +2254,7 @@ def _stock_result(hass: HomeAssistant, stock: Stock) -> dict[str, Any]:
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_product_group(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#254: put a product into a group by hand (without `group` out of it). Products stay separate."""
     stock = await async_get_stock(hass)
@@ -2195,6 +2271,7 @@ async def ws_product_group(hass: HomeAssistant, connection: websocket_api.Active
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_group_min(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#254: own minimum stock of a group (*at least 2 milk, any*)."""
     stock = await async_get_stock(hass)
@@ -2212,6 +2289,7 @@ async def ws_group_min(hass: HomeAssistant, connection: websocket_api.ActiveConn
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_product_size(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#255: own size of one piece (500 g, 1000 ml, 6 pcs); without `amount` read from the package size."""
     stock = await async_get_stock(hass)
@@ -2227,6 +2305,7 @@ async def ws_product_size(hass: HomeAssistant, connection: websocket_api.ActiveC
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_take_step(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#257: how much −1 takes for a product; without `step` one portion or piece."""
     stock = await async_get_stock(hass)
@@ -2245,6 +2324,7 @@ async def ws_take_step(hass: HomeAssistant, connection: websocket_api.ActiveConn
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_group_suggestion(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#269: a group suggestion confirmed (members into the group) or declined (never suggested again)."""
     stock = await async_get_stock(hass)

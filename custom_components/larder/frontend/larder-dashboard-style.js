@@ -17,6 +17,9 @@ export const STYLE = `
   main > * { flex: 0 0 auto; }
   main > .selbar { margin-top: auto; }
   /* Cards view: the bar on top (main), below it the embedded view scrolls */
+  :host([no-prices]) .priceinfo, :host([no-prices]) .stockitem .sub.price, :host([no-prices]) .storeprices, :host([no-prices]) .pricehistory,
+  :host([no-prices]) [data-role="stock-value"], :host([no-prices]) input.price, :host([no-prices]) [data-f="pa-price"],
+  :host([no-prices]) .priceedit { display: none !important; }
   :host([classic-view]) main { flex: 0 0 auto; padding-bottom: 0; }
   larder-panel-embedded { flex: 1 0 auto; }
   /* 5.0: More – sections of actions (instead of the ⋮ menu) */
@@ -231,6 +234,8 @@ export const STYLE = `
   .placedhead, .placedplace { display: flex; gap: 6px; flex-wrap: wrap; }
   .placedhead input[data-f="placed-name"] { flex: 1 1 140px; min-width: 0; }
   .placedhead input[data-f="placed-count"] { width: 56px; flex: 0 0 auto; }
+  .placedhead input[data-f="placed-size"] { width: 64px; flex: 0 0 auto; }
+  .placedhead label.times { display: inline-flex; align-items: center; gap: 4px; }
   .placedhead select { flex: 0 1 140px; min-width: 0; }
   .placedplace select, .placedplace input { flex: 1 1 0; min-width: 0; }
   .placedrow .compchips { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
@@ -275,6 +280,15 @@ export const STYLE = `
   .dialog .putcode button { font: inherit; padding: 6px 14px; border-radius: 8px; cursor: pointer; background: none; color: var(--primary-color); border: 1px solid var(--primary-color); }
   .dialog .putaway { display: flex; flex-direction: column; gap: 6px; max-height: 45vh; overflow: auto; }
   .dialog .putaway h3 { margin: 6px 0 0; font-size: 14px; font-weight: 500; }
+  .journalfilters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .journalfilters select { flex: 1 1 120px; min-width: 0; }
+  .journal { display: flex; flex-direction: column; gap: 6px; }
+  .journalrow { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--divider-color); border-radius: 10px; }
+  .journalrow .text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+  .journalrow .name { font-weight: 600; }
+  .journalrow .sub { font-size: 0.85em; color: var(--secondary-text-color); }
+  .journalrow.undone { opacity: 0.55; }
+  .journalrow.undone .name { text-decoration: line-through; }
   .dialog .putrow { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--divider-color); border-radius: 10px; }
   .dialog .putrow .text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .dialog .putrow .sub { font-size: 12px; color: var(--secondary-text-color); }

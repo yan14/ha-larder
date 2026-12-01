@@ -192,7 +192,7 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
         t.perYear(s.per_year || 0),
         s.avg_days !== null && s.avg_days !== undefined ? t.avgDays(s.avg_days) : null,
         answered ? t.thrown(s.thrown || 0, answered) : null,
-        s.thrown_value ? t.thrownValue(money(s.thrown_value, de)) : null,
+        s.thrown_value && (!this.feature || this.feature("prices")) ? t.thrownValue(money(s.thrown_value, de)) : null,
       ].filter(Boolean);
       const box = el("div", "historyfacts");
       box.dataset.role = "history-facts";
@@ -207,6 +207,7 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
     if (res.price_history && res.price_history.length > 1) {
       const line = el("p", "sub", `${t.prices}: ${res.price_history.map((p) => `${money(p.price, de)}${p.store ? ` (${p.store})` : ""}`).join(" → ")}`);
       line.dataset.role = "history-prices";
+      line.classList.add("priceinfo");
       parts.push(line);
     }
     if (res.records && res.records.length) {

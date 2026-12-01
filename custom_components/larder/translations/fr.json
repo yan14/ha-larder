@@ -221,6 +221,12 @@
     },
     "voucher_photo_none": {
       "message": "Aucun bon n'a été reconnu sur la photo."
+    },
+    "journal_not_found": {
+      "message": "Cette opération n'existe plus."
+    },
+    "journal_changed": {
+      "message": "L'entrée a changé depuis cette opération – l'annulation n'est possible que tant qu'elle est inchangée."
     }
   },
   "options": {
@@ -332,6 +338,23 @@
             },
             "data_description": {
               "ai_task_entity": "Nécessaire seulement si plusieurs services d'IA sont configurés et qu'une option IA est choisie."
+            }
+          },
+          "features": {
+            "name": "Fonctions",
+            "description": "Ce que vous n'utilisez pas disparaît du tableau de bord (onglets, tuiles, Plus, rappels). Les données restent et reviennent dès que tu l'actives.",
+            "data": {
+              "feature_medicines": "Pharmacie (médicaments)",
+              "feature_vouchers": "Bons d'achat",
+              "feature_household": "Articles ménagers",
+              "feature_prices": "Prix",
+              "feature_meal_plan": "Menu de la semaine",
+              "feature_recipes": "Recettes"
+            },
+            "data_description": {
+              "feature_prices": "Prix, valeurs et coûts dans le stock, les recettes et le menu.",
+              "feature_meal_plan": "Menu, suggestion de la semaine et rappel de décongélation.",
+              "feature_recipes": "Livre de recettes et idées de recettes."
             }
           }
         }

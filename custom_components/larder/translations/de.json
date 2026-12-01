@@ -221,6 +221,12 @@
     },
     "voucher_photo_none": {
       "message": "Auf dem Foto wurde kein Gutschein erkannt."
+    },
+    "journal_not_found": {
+      "message": "Diese Buchung gibt es nicht mehr."
+    },
+    "journal_changed": {
+      "message": "Seit dieser Buchung hat sich am Eintrag etwas geändert – rückgängig geht nur, solange er unverändert ist."
     }
   },
   "options": {
@@ -332,6 +338,23 @@
             },
             "data_description": {
               "ai_task_entity": "Nur nötig, wenn du mehrere KI-Dienste eingerichtet hast und eine KI-Stufe gewählt ist."
+            }
+          },
+          "features": {
+            "name": "Funktionen",
+            "description": "Was ihr nicht nutzt, verschwindet aus dem Dashboard (Reiter, Kacheln, Mehr, Hinweise). Die Daten bleiben und sind wieder da, sobald du es einschaltest.",
+            "data": {
+              "feature_medicines": "Hausapotheke (Medikamente)",
+              "feature_vouchers": "Gutscheine",
+              "feature_household": "Haushaltsartikel",
+              "feature_prices": "Preise",
+              "feature_meal_plan": "Wochenplan",
+              "feature_recipes": "Rezepte"
+            },
+            "data_description": {
+              "feature_prices": "Preise, Werte und Kosten in Bestand, Rezepten und Wochenplan.",
+              "feature_meal_plan": "Wochenplan, Wochenvorschlag und Auftau-Erinnerung.",
+              "feature_recipes": "Rezeptbuch und Rezeptideen."
             }
           }
         }

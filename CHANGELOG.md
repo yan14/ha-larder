@@ -3,6 +3,14 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.16.0
+
+Block 62: journal and lean interface.
+
+- **Journal** (#262): **More → 📒 Journal** lists every booking of the last 30 days – put away, taken out, eaten/used up, thrown away, cooked, moved, opened, transferred – with amount, place, person and time, filtered by person, area and kind. Larder watches its own entities (contents, count, compartment, area), so every way in is caught: dashboard, card, device page, automations, actions. Administrators **undo** a single booking as long as nothing changed the entry since; consumption and history records of the booking are taken back. WebSocket `larder/journal`, `larder/journal_undo`.
+- **Hide unused features** (#263): new settings section **Features** – medicine cabinet, vouchers, household items, prices, meal plan, recipes. What is off disappears from the dashboard (scope tabs, start page sections, adding, price fields and cost, recipe page/tabs, plan buttons) and from the reminders (best-before reminder, thawing, `larder.get_meal_today`); the data stays. `features` in `larder/settings`.
+- **Pieces per pack when adding** (#292): the pack dialog, the list of new products after scanning and the receipt take *packs × pieces per pack* (Kinder bars 2 × 5 = 10 pieces); prefilled from the product or a clear package size (*5 x 21 g*). `pack_size` per item in `larder/create_items` and `larder/receipt_add`.
+
 ## 6.15.1
 
 - **Instructions for planned dishes** (#290): dishes from the AI week suggestion and recipe ideas keep their steps in the plan (`steps` in `larder/plan_add`). Tapping a planned dish opens its recipe – a book recipe in the recipe book, else ingredients and steps; administrators save it with **📖 Into the recipe book**.

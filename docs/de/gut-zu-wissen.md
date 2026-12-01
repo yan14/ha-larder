@@ -4,7 +4,7 @@
 
 Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder überall arbeitet. Die Details stehen auf den verlinkten Seiten.
 
-[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Deine Daten](#deine-daten)
+[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Funktionen ausblenden](#funktionen-ausblenden) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Deine Daten](#deine-daten)
 
 ## Wo ist was?
 
@@ -105,7 +105,7 @@ Kinderriegel (5 Stück), Klopapier (8 Rollen), Wasser (6 Flaschen): gekauft wird
 | Beispiel | Einrichten | Ergebnis |
 |---|---|---|
 | **Klopapier** (Haushaltsartikel) | Beim Anlegen *2 × 8 Rollen* eintragen (Packungen × Stück je Packung, Name des Stücks) | Bestand *16 Rollen · 2 Packungen* |
-| **Kinderriegel** (Lebensmittel-Packung, seit 6.11) | Karte der Packung → **Nährwerte** → **Stück je Packung** 5; die **Anzahl** in Stück eintragen (2 Packungen = 10) | Bestand *10 · 2 Packungen* |
+| **Kinderriegel** (Lebensmittel-Packung, seit 6.11) | Seit 6.16 beim Anlegen *2 × 5* (Packungen × **Stück je Packung**); auch beim Einräumen neuer Produkte und vom Kassenbon. Nachträglich: Karte → **Nährwerte** → **Stück je Packung** | Bestand *10 · 2 Packungen* |
 
 - **−1 nimmt ein Stück** (einen Riegel, eine Rolle) – auf der Karte, beim Strichcode-Scan und in der Inventur, die ebenfalls Stück zählt. Soll ein Klick mehr nehmen, stellst du **➖ Menge pro Klick** in der Produktansicht ein.
 - **Der Mindestbestand gilt in Stück.** *Mindestens eine Packung Kinderriegel* heißt also **Mindestbestand 5**, *mindestens zwei Packungen Klopapier* **16**.
@@ -140,6 +140,10 @@ Details: [Haushaltsartikel](containers.md#haushaltsartikel) · [Gruppen, Inhalt 
 - **Tags mit einem Namen unter Einstellungen → Tags** gehören zu etwas anderem und werden nie angefasst.
 - Details: [Scannen](scanning.md).
 
+## Funktionen ausblenden
+
+Ihr braucht keine Hausapotheke oder keine Preise? Unter **Einstellungen → Larder → Konfigurieren → Funktionen** (seit 6.16) schaltest du **Hausapotheke, Gutscheine, Haushaltsartikel, Preise, Wochenplan** und **Rezepte** einzeln aus. Dann verschwinden sie aus dem Dashboard – die Reiter oben im Vorrat, die Abschnitte der Startseite, die Arten beim Anlegen, Preisfelder, Kosten und Werte, die Rezeptseite (wenn Rezepte und Wochenplan aus sind) – und aus den Erinnerungen (MHD-Erinnerung, Auftauen, *Was gibt's heute?*). **Nichts wird gelöscht:** Einschalten, und alles ist wieder da.
+
 ## Wer darf was?
 
 | | Alle im Haushalt | Nur Administratoren |
@@ -151,6 +155,7 @@ Details: [Haushaltsartikel](containers.md#haushaltsartikel) · [Gruppen, Inhalt 
 | Fächer mit Tags verknüpfen, Etiketten drucken | ✓ | |
 | Auswahl und Serien-Scan, Umräumen, gemerkte Schätzungen, Export und Import, Einstellungen | | ✓ |
 | Lagerart der Bereiche, eigene Abteilungen, Einkaufsliste in den ersten Schritten wählen | | ✓ |
+| Journal lesen / eine Buchung rückgängig machen | ✓ | ✓ (rückgängig) |
 | KI-Funktionen (Rezeptideen, Kassenbon, MHD und Gutschein vom Foto) | | ✓ (mit *AI Task*) |
 | Gutschein-Codes | | ✓ |
 

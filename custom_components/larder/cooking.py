@@ -28,6 +28,7 @@ from .const import DATA_STOCK, DOMAIN, PACK_KINDS
 from .devices import device_of, entry_of
 from .entity import kind_of
 from .expiry import collect_expiring
+from .journal import journal_user
 from .product_units import (
     base_name,
     container_amount,
@@ -212,6 +213,14 @@ def rank_recipes(recipes: list[dict[str, Any]], items: list[dict[str, Any]], soo
 
 
 async def async_use_up(hass: HomeAssistant, ccs: list[str], amounts: dict[str, int] | None = None) -> dict[str, int]:
+    """6.16 (#262): one booking in the journal; see `_async_use_up`."""
+    from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+
+    with journal_scope("cooked"):
+        return await _async_use_up(hass, ccs, amounts)
+
+
+async def _async_use_up(hass: HomeAssistant, ccs: list[str], amounts: dict[str, int] | None = None) -> dict[str, int]:
     """Cooked: a pack less (consumption), one portion of a container with several, else empty it as eaten.
 
     6.14 (#186): `amounts` – packs to take per entry for a scaled recipe (else one).
@@ -393,6 +402,7 @@ def _ccs_of(hass: HomeAssistant, device_ids: list[str]) -> list[str]:
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_cook_check(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     recipe = next((r for r in (await async_get_recipe_book(hass)).as_list() if r.get("id") == msg["recipe_id"]), None)
     if recipe is None:
@@ -411,6 +421,7 @@ async def ws_cook_check(hass: HomeAssistant, connection: websocket_api.ActiveCon
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.14 (#186/#260): scaled ingredient lines and the cost per serving of a recipe of the recipe book."""
     recipe = next((r for r in (await async_get_recipe_book(hass)).as_list() if r.get("id") == msg["recipe_id"]), None)
@@ -431,6 +442,7 @@ async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveCo
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_cook_done(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     amounts = {cc: n for device_id, n in msg["amounts"].items() if (ccs := _ccs_of(hass, [device_id])) for cc in ccs}
     result = await async_use_up(hass, _ccs_of(hass, msg["device_ids"]), amounts)
@@ -439,6 +451,7 @@ async def ws_cook_done(hass: HomeAssistant, connection: websocket_api.ActiveConn
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/cook_ranking"})
 @websocket_api.async_response
+@journal_user
 async def ws_cook_ranking(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     from .expiry import soon_days  # noqa: PLC0415
 

@@ -74,6 +74,9 @@ DEFAULT_LONG_SOON_DAYS = 60
 CONF_MEAL_CALENDAR = "meal_calendar"  # calendar for the week plan (optional)
 DIETS = ("vegan", "vegetarian", "gluten_free", "lactose_free", "kosher", "halal")  # 6.15.1 (#291)
 CONF_DIETS = "diets"  # diets in the household (recipe ideas and the week suggestion keep to them)
+# 6.16 (#263): features that can be switched off (the dashboard hides them; the data stays)
+FEATURES = ("medicines", "vouchers", "household", "prices", "meal_plan", "recipes")
+CONF_FEATURES = tuple(f"feature_{name}" for name in FEATURES)
 CONF_MEALS = "meals"  # 6.14 (#251): meals of a day in the meal plan (comma-separated; empty = by language)
 CONF_THAW_DAYS = "thaw_days"  # thaw reminder this many days before the planned day
 DEFAULT_THAW_DAYS = 1

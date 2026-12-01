@@ -22,6 +22,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .const import DOMAIN, larder_id
 from .devices import entry_of
 from .household import household_category
+from .journal import journal_user
 from .shelf_life import category_for, entry_from_off
 
 _LOGGER = logging.getLogger(__name__)
@@ -209,6 +210,7 @@ async def async_lookup(hass: HomeAssistant, code: str) -> dict[str, Any]:
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/product", vol.Required("code"): str})
 @websocket_api.async_response
+@journal_user
 async def ws_product(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     connection.send_result(msg["id"], await async_lookup(hass, msg["code"]))
 
@@ -235,6 +237,7 @@ def _content_entity(hass: HomeAssistant, device_id: str):
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_product_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Set product data and nutrition of a container (filling after the scan) or change single fields (card)."""
     entity = _content_entity(hass, msg["device_id"])

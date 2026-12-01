@@ -37,6 +37,7 @@ from .const import CONF_CC, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, SIGNAL_STOCK_
 from .devices import device_of
 from .entity import kind_of
 from .estimate import async_get_estimator
+from .journal import journal_user
 from .singleton import async_singleton
 
 _LOGGER = logging.getLogger(__name__)
@@ -342,6 +343,7 @@ async def async_get_recalls(hass: HomeAssistant) -> Recalls:
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/recalls"})
 @websocket_api.async_response
+@journal_user
 async def ws_recalls(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     from .stock import async_get_stock  # noqa: PLC0415
 
@@ -352,6 +354,7 @@ async def ws_recalls(hass: HomeAssistant, connection: websocket_api.ActiveConnec
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/recall_read", vol.Required("recall_id"): str})
 @websocket_api.async_response
+@journal_user
 async def ws_recall_read(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     from .stock import async_get_stock  # noqa: PLC0415
 

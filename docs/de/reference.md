@@ -6,7 +6,7 @@
 
 ## Einstellungen
 
-Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** (bei einer beliebigen Dose; die Einstellungen gelten für alle Dosen). Seit 6.7 ist das Formular in Abschnitte geteilt – **Haltbarkeit (MHD)**, **Einkaufen**, **Rezepte & Wochenplan**, **Hinweise & Benachrichtigungen**, **Notvorrat** und **Erweitert** (die KI-Aufgabe); die letzten vier sind zugeklappt:
+Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** (bei einer beliebigen Dose; die Einstellungen gelten für alle Dosen). Seit 6.7 ist das Formular in Abschnitte geteilt – **Haltbarkeit (MHD)**, **Einkaufen**, **Rezepte & Wochenplan**, **Hinweise & Benachrichtigungen**, **Notvorrat**, **Funktionen** (seit 6.16) und **Erweitert** (die KI-Aufgabe); die letzten fünf sind zugeklappt:
 
 | Einstellung | Standard | Wirkung |
 |---|---|---|
@@ -41,6 +41,7 @@ Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** (bei ei
 | Notvorrat-Check | an | **Mehr → 🛟 Notvorrat**, siehe [Notvorrat](kitchen.md#notvorrat) |
 | Personen im Haushalt (Notvorrat) | 2 | Für so viele Personen rechnet der Notvorrat |
 | Tage Notvorrat | 10 | Das BBK empfiehlt 10 Tage |
+| Funktionen: Hausapotheke, Gutscheine, Haushaltsartikel, Preise, Wochenplan, Rezepte | alle an | Seit 6.16: Was aus ist, verschwindet aus dem Dashboard (Reiter, Kacheln, Anlegen, Mehr) und aus den Erinnerungen; die Daten bleiben und sind beim Einschalten wieder da, siehe [Funktionen ausblenden](gut-zu-wissen.md#funktionen-ausblenden) |
 
 Die Reihenfolge der [Abteilungen](kitchen.md#abteilungen-im-laden) stellst du im Dashboard unter **Mehr → 🏪 Abteilungen** ein.
 

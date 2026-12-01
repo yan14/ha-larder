@@ -23,6 +23,7 @@ from . import shelf_life
 from .const import CONF_CC, DOMAIN, KIND_BAG, KIND_CONTAINER, KIND_PACK
 from .devices import device_of
 from .entity import kind_of
+from .journal import journal_user
 from .stock import Stock, async_get_stock, product_key
 
 FOOD_KINDS = (KIND_CONTAINER, KIND_BAG, KIND_PACK)
@@ -81,6 +82,7 @@ def _refresh(hass: HomeAssistant, content: str) -> None:
     {vol.Required("type"): f"{DOMAIN}/table_rows", vol.Optional("content"): str, vol.Optional("language"): str}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_table_rows(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     result: dict[str, Any] = {"rows": table_choices(msg.get("language") or hass.config.language)}
@@ -100,6 +102,7 @@ async def ws_table_rows(hass: HomeAssistant, connection: websocket_api.ActiveCon
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_table_row_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     entry_id = msg.get("entry") or None
     if entry_id and shelf_life.entry_by_id(entry_id) is None:

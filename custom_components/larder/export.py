@@ -28,6 +28,7 @@ from .entity import kind_of
 from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, cache_key, storage_context
 from .expiry import days_left, soon_days, status_for
 from .history import async_get_history
+from .journal import journal_user
 
 EXPORT_URL = f"/api/{DOMAIN}/export/{{kind}}"
 DATA_EXPORT = "export_registered"
@@ -273,6 +274,7 @@ class ExportView(HomeAssistantView):
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_import(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:

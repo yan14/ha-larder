@@ -20,6 +20,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import CONF_CC, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, NON_FOOD_KINDS
 from .entity import kind_of
+from .journal import journal_user
 
 # per person and 10 days (BBK example supply): group → (amount, unit)
 FOOD_GROUPS: dict[str, tuple[float, str]] = {
@@ -204,6 +205,7 @@ def supply_report(hass: HomeAssistant, persons: int, days: int, language: str = 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/supply"})
 @websocket_api.async_response
+@journal_user
 async def ws_supply(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Emergency supply check for the household size of the settings."""
     from .estimate import async_get_estimator  # noqa: PLC0415
@@ -215,6 +217,7 @@ async def ws_supply(hass: HomeAssistant, connection: websocket_api.ActiveConnect
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/supply_shop", vol.Required("key"): vol.In([*FOOD_GROUPS, *ITEMS])})
 @websocket_api.async_response
+@journal_user
 async def ws_supply_shop(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Put a missing group or item onto the right shopping list (food, household or pharmacy)."""
     from .shopping import async_add_to_shopping_list, default_list  # noqa: PLC0415

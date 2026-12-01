@@ -44,6 +44,7 @@ from .const import (
 from .devices import device_of
 from .entity import kind_of
 from .estimate import async_get_estimator
+from .journal import journal_user
 from .nfc import async_get_nfc
 from .singleton import async_singleton
 
@@ -199,6 +200,11 @@ async def async_create_items(
             raise HomeAssistantError("could not create the entry")
         ents = entry.runtime_data.resettable
         await ents["content"].async_set_value(str(item["content"]).strip())
+        size = int(item.get("pack_size") or 1) if kind in PACK_KINDS else 1
+        if size > 1:
+            # 6.16 (#292): packs × pieces per pack; Larder counts pieces, the shopping list packs
+            item = {**item, "quantity": max(1, int(item.get("quantity") or 1)) * size, "unit": "pieces",
+                    "product": {**(item.get("product") or {}), "pack_size": size}}
         if item.get("product"):
             await ents["content"].async_set_product(dict(item["product"]))
         if "filled_at" in ents:
@@ -229,11 +235,20 @@ async def async_create_items(
 
         stock = await async_get_stock(hass)
         for item in reversed(items):  # the first one ends up first
-            stock.remember_recent(str(item["content"]), kind, item.get("product"), area_id, compartment)
+            product = {**(item.get("product") or {}), **({"pack_size": int(item["pack_size"])} if int(item.get("pack_size") or 1) > 1 else {})}
+            stock.remember_recent(str(item["content"]), kind, product or None, area_id, compartment)
     return created
 
 
 async def async_transfer(hass: HomeAssistant, pack_cc: str, target_cc: str) -> dict[str, Any]:
+    """6.16 (#262): one booking in the journal; see `_async_transfer`."""
+    from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+
+    with journal_scope("transfer"):
+        return await _async_transfer(hass, pack_cc, target_cc)
+
+
+async def _async_transfer(hass: HomeAssistant, pack_cc: str, target_cc: str) -> dict[str, Any]:
     """Open a pack and transfer it into an empty container (content, product data; date estimated anew)."""
     entries = {e.data.get(CONF_CC): e for e in hass.config_entries.async_loaded_entries(DOMAIN)}
     pack, target = entries.get(pack_cc), entries.get(target_cc)
@@ -279,6 +294,8 @@ _ITEM = vol.Schema(
         vol.Optional("best_before"): vol.Coerce(date.fromisoformat),
         vol.Optional("vacuum"): bool,
         vol.Optional("product"): dict,
+        # 6.16 (#292): `quantity` counts packs of this many pieces (Kinder bars 5, a crate 6 bottles)
+        vol.Optional("pack_size"): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),
     }
 )
 
@@ -300,6 +317,7 @@ def _cc_of(hass: HomeAssistant, device_id: str) -> str | None:
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_create_items(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -330,6 +348,7 @@ async def ws_create_items(
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_transfer(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:

@@ -35,6 +35,7 @@ from .const import (
     CONF_CALENDAR_ENTITY,
     CONF_DIETS,
     CONF_ESTIMATE_MODE,
+    CONF_FEATURES,
     CONF_FREEZER_FIRST_WEEKS,
     CONF_LONG_SOON_DAYS,
     CONF_MEAL_CALENDAR,
@@ -76,6 +77,7 @@ from .const import (
     ESTIMATE_OFF,
     ESTIMATE_TABLE,
     ESTIMATE_TABLE_AI,
+    FEATURES,
     MAX_RECIPE_DAYS,
     MAX_SOON_DAYS,
     PLAN_SOURCES,
@@ -335,6 +337,8 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_SUPPLY_CHECK: ("supply_check", True, _flag),
     CONF_SUPPLY_PERSONS: ("supply_persons", 2, _number(1, 20)),
     CONF_SUPPLY_DAYS: ("supply_days", 10, _number(3, 30)),
+    # 6.16 (#263): features in use (all on by default)
+    **{key: (key, True, _flag) for key in CONF_FEATURES},
 }
 
 # Upper limit for pure AI estimates per storage place (days); table and own values are not affected.
@@ -765,3 +769,13 @@ async def async_get_estimator(hass: HomeAssistant) -> Estimator:
 
 def estimate_best_before(filled: date, days: int) -> date:
     return filled + timedelta(days=days)
+
+
+def feature_on(hass: HomeAssistant, name: str) -> bool:
+    """6.16 (#263): is this feature in use? (On as long as the settings are not loaded.)"""
+    estimator = hass.data.get(DOMAIN, {}).get("estimator")
+    return bool(getattr(estimator, f"feature_{name}", True))
+
+
+def features(hass: HomeAssistant) -> dict[str, bool]:
+    return {name: feature_on(hass, name) for name in FEATURES}

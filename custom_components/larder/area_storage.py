@@ -18,6 +18,7 @@ from homeassistant.helpers import area_registry as ar, label_registry as lr
 
 from . import shelf_life
 from .const import DATA_STOCK, DOMAIN
+from .journal import journal_user
 
 KINDS = (shelf_life.FRIDGE, shelf_life.ZERO, shelf_life.FREEZER, shelf_life.PANTRY)
 # the chosen kind as a storage hint the table understands
@@ -83,6 +84,7 @@ def area_overview(hass: HomeAssistant) -> list[dict[str, Any]]:
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/area_storage"})
 @websocket_api.async_response
+@journal_user
 async def ws_area_storage(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     from .stock import async_get_stock  # noqa: PLC0415
 
@@ -99,6 +101,7 @@ async def ws_area_storage(hass: HomeAssistant, connection: websocket_api.ActiveC
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_area_storage_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     from .stock import async_get_stock  # noqa: PLC0415
 

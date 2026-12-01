@@ -17,6 +17,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
 from .const import DIETS, DOMAIN
+from .journal import journal_user
 from .singleton import async_singleton
 
 STORAGE_VERSION = 1
@@ -129,6 +130,7 @@ def async_setup_recipe_book_websocket(hass: HomeAssistant) -> None:
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/recipes"})
 @websocket_api.async_response
+@journal_user
 async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     connection.send_result(msg["id"], {"recipes": (await async_get_recipe_book(hass)).as_list()})
 
@@ -149,6 +151,7 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_recipe_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     if not msg["title"].strip():
         connection.send_error(msg["id"], "invalid_format", "title is empty")
@@ -184,6 +187,7 @@ async def ws_recipe_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_recipe_check_only(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.15 (#258): an ingredient only to check (salt, oil, spices): counts for the stock check, Cooked takes nothing."""
     from .cooking import line_key  # noqa: PLC0415 - avoids an import cycle
@@ -208,6 +212,7 @@ async def ws_recipe_check_only(hass: HomeAssistant, connection: websocket_api.Ac
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/recipe_delete", vol.Required("recipe_id"): str})
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_recipe_delete(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     if await (await async_get_recipe_book(hass)).async_delete(msg["recipe_id"]):
         connection.send_result(msg["id"], {"deleted": True})

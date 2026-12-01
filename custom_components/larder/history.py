@@ -7,7 +7,7 @@ the answer through `larder/empty`; without an answer `outcome` stays empty.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 import uuid
 
@@ -21,6 +21,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, larder_id
+from .journal import journal_user
 from .singleton import async_singleton
 
 DATA_HISTORY = "history"
@@ -67,6 +68,20 @@ class History:
                 self._save()
                 return True
         return False
+
+    def remove_since(self, ccs: set[str], since: datetime) -> int:
+        """6.16 (#262): records of these entries emptied since `since` go (an undone booking)."""
+        keep = []
+        for record in self.records:
+            when = dt_util.parse_datetime(str(record.get("emptied") or ""))
+            if record.get("cc") in ccs and when is not None and when >= since:
+                continue
+            keep.append(record)
+        removed = len(self.records) - len(keep)
+        if removed:
+            self.records = keep
+            self._save()
+        return removed
 
     def list(self, cc: str | None = None, limit: int | None = None) -> list[dict[str, Any]]:
         """Newest first; optionally only one container."""
@@ -144,6 +159,7 @@ def _cc_of_device(hass: HomeAssistant, device_id: str) -> str | None:
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Empty a container and record whether the content was eaten or thrown away."""
     cc = _cc_of_device(hass, msg["device_id"])
@@ -154,9 +170,12 @@ async def ws_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
     history = await async_get_history(hass)
     history.set_pending(cc, msg.get("outcome"))
     try:
-        await hass.services.async_call(
-            "button", "press", {"entity_id": button}, blocking=True, context=connection.context(msg)
-        )
+        from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+
+        with journal_scope(msg.get("outcome")):  # 6.16 (#262): eaten or thrown away in the journal
+            await hass.services.async_call(
+                "button", "press", {"entity_id": button}, blocking=True, context=connection.context(msg)
+            )
     except HomeAssistantError as err:
         history.pop_pending(cc)
         connection.send_error(msg["id"], "empty_failed", str(err))
@@ -173,6 +192,7 @@ async def ws_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_history(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     history = await async_get_history(hass)
     cc = _cc_of_device(hass, msg["device_id"]) if msg.get("device_id") else None
@@ -191,6 +211,7 @@ async def ws_history(hass: HomeAssistant, connection: websocket_api.ActiveConnec
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_history_outcome(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:

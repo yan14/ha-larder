@@ -25,6 +25,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_CC, DOMAIN, KIND_VOUCHER, larder_id
 from .entity import kind_of
+from .journal import journal_user
 from .singleton import async_singleton
 
 STORAGE_KEY = f"{DOMAIN}.vouchers"
@@ -123,6 +124,7 @@ def voucher_stats(hass: HomeAssistant, records: list[dict[str, Any]], today: dat
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/voucher_code", vol.Required("device_id"): str})
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_voucher_code(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Code of a voucher (administrators only)."""
     entry, cc = _voucher_entry(hass, msg["device_id"])
@@ -142,6 +144,7 @@ async def ws_voucher_code(hass: HomeAssistant, connection: websocket_api.ActiveC
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_voucher_update(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Change the remaining value, the date or (administrators) the code of a voucher."""
     entry, cc = _voucher_entry(hass, msg["device_id"])
@@ -175,6 +178,7 @@ async def ws_voucher_update(hass: HomeAssistant, connection: websocket_api.Activ
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_voucher_redeem(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Redeem a voucher (all or `amount`) or mark it expired; at 0 € it is removed."""
     entry, cc = _voucher_entry(hass, msg["device_id"])
@@ -199,6 +203,7 @@ async def ws_voucher_redeem(hass: HomeAssistant, connection: websocket_api.Activ
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/voucher_stats"})
 @websocket_api.async_response
+@journal_user
 async def ws_voucher_stats(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     from .history import async_get_history  # noqa: PLC0415
 

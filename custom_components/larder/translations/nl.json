@@ -221,6 +221,12 @@
     },
     "voucher_photo_none": {
       "message": "Er is geen bon herkend op de foto."
+    },
+    "journal_not_found": {
+      "message": "Deze boeking bestaat niet meer."
+    },
+    "journal_changed": {
+      "message": "De invoer is sinds deze boeking veranderd – ongedaan maken kan alleen zolang hij ongewijzigd is."
     }
   },
   "options": {
@@ -332,6 +338,23 @@
             },
             "data_description": {
               "ai_task_entity": "Alleen nodig als er meer dan één AI-dienst is ingesteld en een AI-optie is gekozen."
+            }
+          },
+          "features": {
+            "name": "Functies",
+            "description": "Wat jullie niet gebruiken verdwijnt uit het dashboard (tabbladen, tegels, Meer, meldingen). De gegevens blijven en zijn terug zodra je het inschakelt.",
+            "data": {
+              "feature_medicines": "Medicijnkast",
+              "feature_vouchers": "Tegoedbonnen",
+              "feature_household": "Huishoudartikelen",
+              "feature_prices": "Prijzen",
+              "feature_meal_plan": "Weekmenu",
+              "feature_recipes": "Recepten"
+            },
+            "data_description": {
+              "feature_prices": "Prijzen, waarden en kosten in de voorraad, recepten en het weekmenu.",
+              "feature_meal_plan": "Weekmenu, weekvoorstel en ontdooi-herinnering.",
+              "feature_recipes": "Receptenboek en receptideeën."
             }
           }
         }

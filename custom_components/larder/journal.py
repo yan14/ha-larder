@@ -1,0 +1,519 @@
+"""6.16 (#262): journal of all bookings – put away, eaten, thrown away, moved, opened – of the last 30 days.
+
+Larder does not log in every place that changes the stock. It watches its own entities instead (contents,
+count, compartment and the area of the device), the way Home Assistant reports them, and compares what an
+entry looked like before and after a change. That catches every way in: the dashboard, the card, the
+device page, automations and services.
+
+* Changes that belong together (one WebSocket command: a receipt, a move that splits a pack) are collected
+  in a *scope* and become one entry per product. Without a scope the changes of one entry within a few
+  seconds are one booking.
+* The person comes from the scope (the WebSocket connection) or from the context of the state change.
+* What the stock alone cannot tell (eaten or thrown away, cooked) the operation names in its scope.
+* **Undo** (administrators) restores the entries of one booking as they were before – as long as nothing
+  has changed them since. Consumption and history records of the booking are taken back as well.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from datetime import date, datetime, timedelta
+import functools
+import logging
+from typing import Any
+import uuid
+
+import voluptuous as vol
+
+from homeassistant.components import websocket_api
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, EVENT_STATE_CHANGED, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.core import CoreState, Event, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
+from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+
+from .const import CONF_CC, DISPOSABLE_KINDS, DOMAIN, larder_id
+from .devices import device_of
+from .entity import kind_of
+from .singleton import async_singleton
+
+_LOGGER = logging.getLogger(__name__)
+
+DATA_JOURNAL = "journal"
+DATA_WS = "journal_ws_registered"
+STORAGE_KEY = f"{DOMAIN}.journal"
+STORAGE_VERSION = 1
+KEEP_DAYS = 30
+MAX_RECORDS = 3000
+SETTLE = 2.0  # seconds: changes of one entry within this time are one booking
+WATCHED = ("content", "portions", "compartment")
+KINDS = ("added", "taken", "eaten", "thrown", "cooked", "moved", "opened", "transfer")
+TAKING = ("eaten", "thrown", "cooked")
+PRODUCT_KEYS = (
+    "brand", "package", "ean", "kcal_100g", "kcal_portion", "nutrients", "nutri_score", "allergens", "source",
+    "opened", "price", "value", "value_initial", "price_source", "store", "pack_size", "piece", "pao", "table",
+)
+
+_SCOPE: ContextVar[dict[str, Any] | None] = ContextVar("larder_journal_scope", default=None)
+
+
+@contextmanager
+def journal_scope(kind: str | None = None, user_id: str | None = None) -> Iterator[dict[str, Any]]:
+    """Changes made inside belong to one booking (per product); `kind` names what happened."""
+    outer = _SCOPE.get() or {}
+    scope = {
+        "group": outer.get("group") or uuid.uuid4().hex[:12],
+        "kind": kind or outer.get("kind"),
+        "user_id": user_id or outer.get("user_id"),
+    }
+    token = _SCOPE.set(scope)
+    try:
+        yield scope
+    finally:
+        _SCOPE.reset(token)
+
+
+def journal_user(
+    func: Callable[[HomeAssistant, websocket_api.ActiveConnection, dict[str, Any]], Awaitable[None]],
+) -> Callable[[HomeAssistant, websocket_api.ActiveConnection, dict[str, Any]], Awaitable[None]]:
+    """Decorator for WebSocket handlers: what the command changes is one booking by this person."""
+
+    @functools.wraps(func)
+    async def wrapper(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+        with journal_scope(user_id=connection.user.id if connection.user else None):
+            await func(hass, connection, msg)
+
+    return wrapper
+
+
+def _count(snap: dict[str, Any] | None) -> int:
+    """Packs or pieces in an entry (0 when empty or gone; an entry without a count is one)."""
+    if not snap or not snap.get("content"):
+        return 0
+    if snap.get("unit") not in (None, "pieces", "portions"):
+        return 1
+    return max(1, int(snap.get("count") or 0))
+
+
+def _place(snap: dict[str, Any] | None) -> tuple[str | None, str]:
+    return ((snap or {}).get("area_id") or None, (snap or {}).get("compartment") or "")
+
+
+class Journal:
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
+        self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
+        self.records: list[dict[str, Any]] = []
+        self._known: dict[str, dict[str, Any] | None] = {}  # cc → last snapshot
+        self._pending: dict[str, dict[str, Any]] = {}  # group → {"ccs": {cc: before}, "kind", "user_id", "cancel"}
+        self._watching = False
+        self._seq = 0
+
+    def _next_seq(self) -> int:
+        self._seq += 1
+        return self._seq
+
+    async def async_load(self) -> None:
+        data = await self._store.async_load() or {}
+        self.records = [r for r in data.get("records", []) if isinstance(r, dict)]
+        self._seq = max((int(r.get("seq") or 0) for r in self.records), default=0)
+        self._prune()
+
+    def _save(self) -> None:
+        self._store.async_delay_save(lambda: {"records": self.records}, 2)
+
+    def _prune(self) -> None:
+        cutoff = (dt_util.now() - timedelta(days=KEEP_DAYS)).isoformat()
+        self.records = [r for r in self.records if str(r.get("ts", "")) >= cutoff][-MAX_RECORDS:]
+
+    # ----- watching -----
+
+    @callback
+    def async_start(self) -> None:
+        if self._watching:
+            return
+        self._watching = True
+        hass = self.hass
+        hass.bus.async_listen(EVENT_STATE_CHANGED, self._state_changed)
+        hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._device_updated)
+        if hass.state is CoreState.running:
+            self._snapshot_all()
+        else:
+            hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, lambda _event: self._snapshot_all())
+
+    @callback
+    def _snapshot_all(self) -> None:
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            if cc := entry.data.get(CONF_CC):
+                # an entry still loading is known, but how it looked is not: its first states book nothing
+                self._known[cc] = self.snapshot(cc)
+
+    def snapshot(self, cc: str) -> dict[str, Any] | None:
+        """How an entry looks right now; None if it is gone (or not loaded: `{"loading": True}`)."""
+        hass = self.hass
+        entry = next((e for e in hass.config_entries.async_entries(DOMAIN) if e.data.get(CONF_CC) == cc), None)
+        if entry is None:
+            return None
+        registry = er.async_get(hass)
+
+        def state(platform: str, key: str):
+            entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{cc}_{key}")
+            return hass.states.get(entity_id) if entity_id else None
+
+        content = state("text", "content")
+        if content is None or content.state in (STATE_UNAVAILABLE,):
+            return {"loading": True}
+
+        def value(platform: str, key: str) -> str | None:
+            st = state(platform, key)
+            return None if st is None or st.state in (STATE_UNKNOWN, STATE_UNAVAILABLE) else st.state
+
+        try:
+            count = int(float(value("number", "portions") or 0))
+        except ValueError:
+            count = 0
+        device = device_of(hass, cc, entry)
+        text = "" if content.state == STATE_UNKNOWN else content.state.strip()
+        return {
+            "cc": cc,
+            "kind": kind_of(entry),
+            "name": (device.name_by_user or device.name) if device else entry.title,
+            "content": text,
+            "count": count,
+            "unit": value("select", "unit"),
+            "area_id": device.area_id if device else None,
+            "compartment": (value("text", "compartment") or "").strip(),
+            "best_before": value("date", "best_before"),
+            "filled_at": value("datetime", "filled_at"),
+            "product": {k: content.attributes[k] for k in PRODUCT_KEYS if content.attributes.get(k) not in (None, "")},
+        }
+
+    def _cc_of_entity(self, entity_id: str) -> str | None:
+        entity = er.async_get(self.hass).async_get(entity_id)
+        if entity is None or entity.platform != DOMAIN or not entity.unique_id:
+            return None
+        for key in WATCHED:
+            if entity.unique_id.endswith(f"_{key}"):
+                return entity.unique_id[: -len(key) - 1]
+        return None
+
+    @callback
+    def _state_changed(self, event: Event) -> None:
+        entity_id = event.data.get("entity_id", "")
+        if not entity_id.startswith(("text.", "number.")):
+            return
+        if (cc := self._cc_of_entity(entity_id)) is None:
+            return
+        old, new = event.data.get("old_state"), event.data.get("new_state")
+        if old is not None and new is not None and old.state == new.state and old.attributes.get("opened") == new.attributes.get("opened"):
+            return
+        self._touch(cc, event.context.user_id)
+
+    @callback
+    def _device_updated(self, event: Event) -> None:
+        if event.data.get("action") != "update" or "area_id" not in (event.data.get("changes") or {}):
+            return
+        device = dr.async_get(self.hass).async_get(event.data["device_id"])
+        if device is not None and (cc := larder_id(device)):
+            self._touch(cc, event.context.user_id if event.context else None)
+
+    @callback
+    def _touch(self, cc: str, user_id: str | None) -> None:
+        scope = _SCOPE.get()
+        group = scope["group"] if scope else f"cc:{cc}"
+        pending = self._pending.setdefault(group, {"ccs": {}, "after": {}, "kind": None, "user_id": None, "cancel": None, "ts": dt_util.now().isoformat(timespec="seconds"), "seq": self._next_seq()})
+        if cc not in pending["ccs"]:
+            pending["ccs"][cc] = self._known.get(cc)
+        # how it looks now is how it looked before the next change (also for another booking of the same entry)
+        now = self.snapshot(cc)
+        if not (now or {}).get("loading") or cc not in self._known:
+            self._known[cc] = now
+        pending["after"][cc] = now
+        if scope and scope.get("kind"):
+            pending["kind"] = scope["kind"]
+        pending["user_id"] = pending["user_id"] or (scope or {}).get("user_id") or user_id
+        if pending["cancel"]:
+            pending["cancel"]()
+        pending["cancel"] = async_call_later(self.hass, SETTLE, self._flush_later(group))
+
+    def _flush_later(self, group: str):
+        @callback
+        def run(_now: datetime) -> None:
+            self.hass.async_create_task(self.async_flush(group), f"{DOMAIN}_journal_flush")
+
+        return run
+
+    async def async_flush(self, group: str | None = None) -> None:
+        """Turn the collected changes into bookings (all of them without `group`)."""
+        for key in [group] if group else list(self._pending):
+            pending = self._pending.pop(key, None)
+            if pending is None:
+                continue
+            if pending["cancel"]:
+                pending["cancel"]()
+            await self._async_book(pending)
+
+    async def _async_book(self, pending: dict[str, Any]) -> None:
+        parts: list[dict[str, Any]] = []
+        for cc, before in pending["ccs"].items():
+            after = pending["after"].get(cc)
+            if (after or {}).get("loading"):
+                after = self.snapshot(cc)  # removed meanwhile (None) or reloading
+                if after is None:
+                    self._known[cc] = None
+            if (after or {}).get("loading"):
+                continue  # reloading: nothing happened to the stock
+            if before == after or (before or {}).get("loading"):
+                continue
+            parts.append({"cc": cc, "before": before, "after": after})
+        if not parts or pending["kind"] == "undo":
+            return
+        by_product: dict[str, list[dict[str, Any]]] = {}
+        for part in parts:
+            snap = part["after"] if (part["after"] or {}).get("content") else part["before"]
+            content = (snap or {}).get("content") or ""
+            if content:
+                by_product.setdefault(content.casefold(), []).append(part)
+        user_id = pending["user_id"]
+        user = await self.hass.auth.async_get_user(user_id) if user_id else None
+        for group in by_product.values():
+            if (record := self._record(group, pending["kind"])) is None:
+                continue
+            record.update({"ts": pending["ts"], "seq": pending["seq"], "user_id": user_id, "user": user.name if user else None})
+            self.records.append(record)
+        self.records.sort(key=lambda r: (str(r.get("ts", "")), int(r.get("seq") or 0)))  # in the order they began
+        self._prune()
+        self._save()
+
+    def _record(self, parts: list[dict[str, Any]], hint: str | None) -> dict[str, Any] | None:
+        delta = sum(_count(p["after"]) - _count(p["before"]) for p in parts)
+        moved = [p for p in parts if _count(p["before"]) and _count(p["after"]) and _place(p["before"]) != _place(p["after"])]
+        opened = any(
+            (p["after"] or {}).get("product", {}).get("opened") and not ((p["before"] or {}).get("product") or {}).get("opened")
+            for p in parts if (p["after"] or {}).get("content")
+        )
+        losing = [p for p in parts if _count(p["after"]) < _count(p["before"])]
+        gaining = [p for p in parts if _count(p["after"]) > _count(p["before"])]
+        kind = hint if hint in KINDS else None
+        if kind in TAKING and delta >= 0:
+            kind = None
+        if kind is None:
+            if delta > 0:
+                kind = "added"
+            elif delta < 0:
+                kind = "taken"
+            elif opened:
+                kind = "opened"
+            elif moved or (losing and gaining):
+                kind = "moved"
+            else:
+                return None
+        if kind == "moved":
+            n = sum(_count(p["after"]) for p in moved) + sum(_count(p["after"]) - _count(p["before"]) for p in gaining)
+            source = (moved[0]["before"] if moved else losing[0]["before"] if losing else None)
+            target = (moved[0]["after"] if moved else gaining[0]["after"] if gaining else None)
+        elif kind in ("opened", "transfer"):
+            n = 1
+            source = parts[0]["before"]
+            target = next((p["after"] for p in parts if (p["after"] or {}).get("product", {}).get("opened")), None) or (gaining[0]["after"] if gaining else parts[0]["after"])
+        else:
+            n = abs(delta)
+            source = losing[0]["before"] if losing else None
+            target = gaining[0]["after"] if gaining else None
+        main = next((s for s in (target, source) if s), parts[0]["after"] or parts[0]["before"])
+        return {
+            "id": uuid.uuid4().hex[:12],
+            "ts": dt_util.now().isoformat(timespec="seconds"),
+            "kind": kind,
+            "content": main["content"],
+            "item_kind": main.get("kind"),
+            "n": n,
+            "from": self._place_of(source) if kind in ("taken", "eaten", "thrown", "cooked", "moved", "opened", "transfer") else None,
+            "to": self._place_of(target) if kind in ("added", "moved", "opened", "transfer") else None,
+            "parts": parts,
+        }
+
+    def _place_of(self, snap: dict[str, Any] | None) -> dict[str, Any] | None:
+        if not snap:
+            return None
+        area = ar.async_get(self.hass).async_get_area(snap["area_id"]) if snap.get("area_id") else None
+        return {"area_id": snap.get("area_id"), "area": area.name if area else None, "compartment": snap.get("compartment") or "", "name": snap.get("name")}
+
+    # ----- reading and undo -----
+
+    async def async_list(self, user_id: str | None = None, area_id: str | None = None, kind: str | None = None) -> list[dict[str, Any]]:
+        await self.async_flush()
+        self._prune()
+        out = []
+        for record in reversed(self.records):
+            if user_id and record.get("user_id") != user_id:
+                continue
+            if kind and record.get("kind") != kind:
+                continue
+            if area_id and area_id not in {(record.get(k) or {}).get("area_id") for k in ("from", "to")}:
+                continue
+            out.append({k: v for k, v in record.items() if k != "parts"} | {"can_undo": self._undoable(record)})
+        return out
+
+    def _undoable(self, record: dict[str, Any]) -> bool:
+        if record.get("undone"):
+            return False
+        for part in record.get("parts") or []:
+            now = self._known.get(part["cc"]) if part["cc"] in self._known else self.snapshot(part["cc"])
+            if not _same(now, part["after"]):
+                return False
+        return True
+
+    async def async_undo(self, record_id: str) -> dict[str, Any]:
+        await self.async_flush()
+        record = next((r for r in self.records if r.get("id") == record_id), None)
+        if record is None:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="journal_not_found")
+        for part in record["parts"]:
+            self._known[part["cc"]] = self.snapshot(part["cc"])
+        if not self._undoable(record):
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="journal_changed")
+        with journal_scope(kind="undo"):
+            for part in record["parts"]:
+                await self._async_restore(part["cc"], part["before"], part["after"])
+            await self._async_take_back(record)
+            await self.async_flush(_SCOPE.get()["group"])
+        record["undone"] = dt_util.now().isoformat(timespec="seconds")
+        self._save()
+        return {k: v for k, v in record.items() if k != "parts"}
+
+    async def _async_take_back(self, record: dict[str, Any]) -> None:
+        """Consumption and history records that came with the booking go too."""
+        from .history import async_get_history  # noqa: PLC0415 - avoids an import cycle
+        from .stock import async_get_stock  # noqa: PLC0415
+
+        if record["kind"] in ("taken", "eaten", "thrown", "cooked"):
+            (await async_get_stock(self.hass)).unlog_take(record["content"], record["n"], record["ts"][:10])
+        if record["kind"] in ("taken", "eaten", "thrown", "cooked"):
+            since = (dt_util.parse_datetime(record["ts"]) or dt_util.now()) - timedelta(seconds=SETTLE + 3)
+            (await async_get_history(self.hass)).remove_since({p["cc"] for p in record["parts"]}, since)
+
+    async def _async_restore(self, cc: str, before: dict[str, Any] | None, after: dict[str, Any] | None) -> None:
+        from .disposable import async_create_items, async_dispose  # noqa: PLC0415 - avoids an import cycle
+        from .stock import DATA_QUIET, _async_relocate  # noqa: PLC0415
+
+        hass = self.hass
+        entry = next((e for e in hass.config_entries.async_loaded_entries(DOMAIN) if e.data.get(CONF_CC) == cc), None)
+        if before is None:
+            # created by the booking: a bag or pack goes again
+            if entry is not None and kind_of(entry) in DISPOSABLE_KINDS:
+                await async_dispose(hass, entry.entry_id, remember=False)
+            return
+        if entry is None:
+            # a bag or pack the booking removed: it comes back (with a new code)
+            item: dict[str, Any] = {"content": before["content"], "name": before["name"], "product": dict(before.get("product") or {})}
+            if before.get("count"):
+                item["quantity"] = before["count"]
+                if before.get("unit"):
+                    item["unit"] = before["unit"]
+            if before.get("best_before"):
+                item["best_before"] = date.fromisoformat(before["best_before"])
+            await async_create_items(hass, before["kind"], [item], before.get("area_id"), before.get("compartment") or None)
+            return
+        ents = entry.runtime_data.resettable
+        quiet: set[str] = hass.data.setdefault(DOMAIN, {}).setdefault(DATA_QUIET, set())
+        if not before.get("content"):
+            # a container the booking filled: empty again, without a history record
+            for entity in ents.values():
+                await entity.async_reset()
+        else:
+            if (after or {}).get("content") != before["content"]:
+                await ents["content"].async_set_value(before["content"])
+            if (after or {}).get("product") != before.get("product"):
+                await ents["content"].async_set_product(dict(before.get("product") or {}))
+            if before.get("filled_at") and "filled_at" in ents and (after or {}).get("filled_at") != before["filled_at"]:
+                if parsed := dt_util.parse_datetime(before["filled_at"]):
+                    await ents["filled_at"].async_set_value(parsed)
+            if before.get("best_before") and (after or {}).get("best_before") != before["best_before"]:
+                await ents["best_before"].async_set_value(date.fromisoformat(before["best_before"]))
+            if (after or {}).get("count") != before.get("count"):
+                quiet.add(cc)  # taking back is not consumption
+                try:
+                    await ents["portions"].async_set_native_value(float(before.get("count") or 0))
+                finally:
+                    quiet.discard(cc)
+            if before.get("unit") and (after or {}).get("unit") != before["unit"]:
+                await ents["unit"].async_select_option(before["unit"])
+        if _place(after) != _place(before):
+            await _async_relocate(hass, cc, before.get("area_id"), before.get("compartment") or "")
+
+
+def _same(now: dict[str, Any] | None, then: dict[str, Any] | None) -> bool:
+    if now is None or then is None:
+        return now is None and then is None
+    if now.get("loading"):
+        return False
+    keys = ("content", "count", "area_id", "compartment")
+    return all(now.get(k) == then.get(k) for k in keys) and (now.get("product") or {}).get("opened") == (then.get("product") or {}).get("opened")
+
+
+async def async_get_journal(hass: HomeAssistant) -> Journal:
+    async def create() -> Journal:
+        journal = Journal(hass)
+        await journal.async_load()
+        journal.async_start()
+        return journal
+
+    return await async_singleton(hass, DATA_JOURNAL, create)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/journal",
+        vol.Optional("user_id"): vol.Any(None, str),
+        vol.Optional("area_id"): vol.Any(None, str),
+        vol.Optional("kind"): vol.Any(None, vol.In(KINDS)),
+    }
+)
+@websocket_api.async_response
+async def ws_journal(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The bookings of the last 30 days, newest first (for all users: everyday use)."""
+    journal = await async_get_journal(hass)
+    records = await journal.async_list(msg.get("user_id"), msg.get("area_id"), msg.get("kind"))
+    everything = await journal.async_list()
+    users = {r["user_id"]: r.get("user") or "" for r in everything if r.get("user_id")}
+    areas: dict[str, str] = {}
+    for r in everything:
+        for key in ("from", "to"):
+            if (place := r.get(key)) and place.get("area_id"):
+                areas[place["area_id"]] = place.get("area") or place["area_id"]
+    connection.send_result(
+        msg["id"],
+        {
+            "records": records,
+            "users": [{"id": k, "name": v} for k, v in sorted(users.items(), key=lambda kv: kv[1].casefold())],
+            "areas": [{"id": k, "name": v} for k, v in sorted(areas.items(), key=lambda kv: kv[1].casefold())],
+            "days": KEEP_DAYS,
+        },
+    )
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/journal_undo", vol.Required("record_id"): str})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_journal_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    journal = await async_get_journal(hass)
+    try:
+        record = await journal.async_undo(msg["record_id"])
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "undo_failed", str(err))
+        return
+    connection.send_result(msg["id"], {"record": record})
+
+
+@callback
+def async_setup_journal_websocket(hass: HomeAssistant) -> None:
+    if hass.data.setdefault(DOMAIN, {}).get(DATA_WS):
+        return
+    hass.data[DOMAIN][DATA_WS] = True
+    websocket_api.async_register_command(hass, ws_journal)
+    websocket_api.async_register_command(hass, ws_journal_undo)

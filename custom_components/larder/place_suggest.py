@@ -32,6 +32,7 @@ from .area_storage import area_kind
 from .const import CONF_CC, DOMAIN
 from .devices import device_of
 from .history import async_get_history
+from .journal import journal_user
 from .places import norm_compartment
 from .stock import async_get_stock, product_key
 
@@ -157,6 +158,7 @@ def _area_kind_id(hass: HomeAssistant, area_id: str) -> str | None:
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_place_suggest(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     exclude = None
     if msg.get("device_id"):
@@ -186,6 +188,7 @@ async def ws_place_suggest(hass: HomeAssistant, connection: websocket_api.Active
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_put_away_plan(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.13 (#272/#283): for new products after scanning – kind and place per product.
 

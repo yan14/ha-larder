@@ -16,6 +16,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, KIND_PACK
+from .journal import journal_user
 from .stock import async_get_stock, pack_entries, product_key, stock_overview
 
 MAX_LISTED = 20
@@ -108,6 +109,7 @@ MAX_PRODUCTS = 40
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/data_gaps"})
 @websocket_api.async_response
+@journal_user
 async def ws_data_gaps(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     gaps = data_gaps(hass, await async_get_stock(hass))
     counts = {k: len(v) for k, v in gaps.items()}

@@ -111,6 +111,12 @@ Since 6.0 every card has a **visual editor**: in the card picker or with *Edit* 
 
 For automations there are also [overview sensors](reference.md#overview-sensors) (expired, expiring soon, stock value, open shopping items, emergency supply).
 
+### Journal
+
+**More → 📒 Journal** (since 6.16) shows every booking of the last 30 days, newest first: put away, taken out, eaten or used up, thrown away, cooked, moved, opened and transferred – with the amount, the place (*Cellar · Shelf → Kitchen*), the person and the time. Filter by **person**, **area** and **kind**. Everything is caught, whether through the dashboard, the card, the device page, an automation or an action; without a person it says *Automation*.
+
+**↩ Undo** (administrators) restores the entries of one booking as they were before – an emptied pack comes back, a moved one goes back to its old place. This works only as long as nothing has changed the entry since (undo the later booking first). Consumption and history of the booking are taken back too; the booking stays in the journal, struck through.
+
 ### Data care
 
 Once a month, while something is missing, the start page shows **🧹 Data care** (✕ hides it until next month; **More → 🧹 Data care** shows it any time): opened packs without a date, packs without a best-before date, products without a price, entries without an area or compartment, and products used often but without a minimum stock. Since 6.3 also food the [shelf-life table](best-before.md#which-row-counts) does not recognise (tap it and choose the kind, e.g. *Juice / smoothie*) and the **suggestions from your history** (*thrown away before the date* / *eaten long after it*, accept them in Estimates). Since 6.7 each product is listed **once**, with everything that is missing (*missing: best-before · price · area/compartment*); tapping it opens **one dialog** with exactly those fields (price, best-before, area and compartment, minimum stock, kind for the shelf life) and **Open the card**. Anything left empty simply stays open. With complete data, statistics, *lasts about …*, shopping suggestions and the stock value get more accurate. Opened packs show **🫙 opened 12 Nov** on their tile, so it is clear why the date is shorter than printed.

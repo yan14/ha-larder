@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .history import async_get_history
+from .journal import journal_user
 from .stock import async_add_known, async_get_stock, pack_entries, product_key
 
 RECORDS_SHOWN = 50
@@ -111,6 +112,7 @@ async def async_recent_add(hass: HomeAssistant, content: str, packs: int = 1) ->
     {vol.Required("type"): f"{DOMAIN}/product_history", vol.Required("content"): vol.All(str, vol.Length(min=1, max=255))}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_product_history(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     history = await async_get_history(hass)
     stock = await async_get_stock(hass)
@@ -136,6 +138,7 @@ async def ws_product_history(hass: HomeAssistant, connection: websocket_api.Acti
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/recent_products"})
 @websocket_api.async_response
+@journal_user
 async def ws_recent_products(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     connection.send_result(msg["id"], {"items": recent_products(hass, stock)})
@@ -149,6 +152,7 @@ async def ws_recent_products(hass: HomeAssistant, connection: websocket_api.Acti
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_recent_add(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         result = await async_recent_add(hass, msg["content"], msg["packs"])

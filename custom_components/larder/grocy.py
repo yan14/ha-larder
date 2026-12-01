@@ -31,6 +31,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN, KIND_PACK
+from .journal import journal_user
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -188,6 +189,7 @@ _CONNECT = {
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/grocy_preview", **_CONNECT})
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_grocy_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         preview = build_preview(hass, await async_fetch(hass, msg["url"], msg["api_key"]))
@@ -206,6 +208,7 @@ async def ws_grocy_preview(hass: HomeAssistant, connection: websocket_api.Active
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_grocy_import(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         preview = build_preview(hass, await async_fetch(hass, msg["url"], msg["api_key"]))

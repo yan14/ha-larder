@@ -6,7 +6,7 @@
 
 ## Settings
 
-Settings → Devices & services → **Larder** → **Configure** (on any container; the settings apply to all containers). Since 6.7 the form has sections – **Shelf life**, **Shopping**, **Recipes & meal plan**, **Hints & notifications**, **Emergency supply** and **Advanced** (the AI task); the last four start folded:
+Settings → Devices & services → **Larder** → **Configure** (on any container; the settings apply to all containers). Since 6.7 the form has sections – **Shelf life**, **Shopping**, **Recipes & meal plan**, **Hints & notifications**, **Emergency supply**, **Features** (since 6.16) and **Advanced** (the AI task); the last five start folded:
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -41,6 +41,7 @@ Settings → Devices & services → **Larder** → **Configure** (on any contain
 | Emergency supply check | on | **More → 🛟 Emergency supply**, see [Emergency supply](kitchen.md#emergency-supply) |
 | Persons in the household (emergency supply) | 2 | Persons the emergency supply is calculated for |
 | Days of emergency supply | 10 | The BBK recommends 10 days |
+| Features: medicine cabinet, vouchers, household items, prices, meal plan, recipes | all on | Since 6.16: what is off disappears from the dashboard (tabs, tiles, adding, More) and from the reminders; the data stays and is back when switched on, see [Hiding features](good-to-know.md#hiding-features) |
 
 The order of the [store sections](kitchen.md#store-sections) is set in the dashboard under **More → 🏪 Store sections**.
 

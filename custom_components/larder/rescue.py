@@ -18,6 +18,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from .const import DOMAIN, PANEL_URL_PATH, pick
 from .estimate import async_get_estimator
 from .expiry import collect_expiring
+from .journal import journal_user
 from .plan import async_get_plan
 from .recipes import freezer_window
 
@@ -119,6 +120,7 @@ async def async_rescue_list(hass: HomeAssistant) -> dict[str, Any]:
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/rescue_list"})
 @websocket_api.async_response
+@journal_user
 async def ws_rescue_list(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     connection.send_result(msg["id"], await async_rescue_list(hass))
 

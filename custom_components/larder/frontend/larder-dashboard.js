@@ -21,6 +21,7 @@ const { sectionNames, setOwnSections } = await import(`./larder-dashboard-supply
 const { installSearch, searchTexts } = await import(`./larder-dashboard-search.js${VERSION_QUERY}`);
 const { installHistory } = await import(`./larder-dashboard-history.js${VERSION_QUERY}`);
 const { installPutAway, putAwayTexts } = await import(`./larder-dashboard-putaway.js${VERSION_QUERY}`);
+const { installJournal, journalTexts } = await import(`./larder-dashboard-journal.js${VERSION_QUERY}`);
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -304,6 +305,7 @@ export class LarderDashboard extends HTMLElement {
     this._photo = null; // null, "busy" or { error }
     this._selecting = false; // selection mode in the storage view
     this._recipeTab = "recipes"; // 5.5: Recipes · Week
+    this._features = {}; // 6.16 (#263): features switched off in the settings (false); missing = on
     this._selected = new Set(); // device IDs
     this._scan = null; // running series scan
     this._chosenFor = null; // device IDs the current suggestions come from
@@ -893,7 +895,8 @@ export class LarderDashboard extends HTMLElement {
     // areas and categories belong to Larder, the pages reached through More to More
     const current = GROUP_VIEWS.includes(this._view) ? "containers" : VIEWS.includes(this._view) ? this._view : "more";
     const open = this._shopCount();
-    const buttons = VIEWS.map((view) => {
+    // 6.16 (#263): without recipes and meal plan there is no recipe page
+    const buttons = VIEWS.filter((view) => view !== "recipes" || this.feature("recipes") || this.feature("meal_plan")).map((view) => {
       const btn = el("button");
       btn.type = "button";
       btn.dataset.view = view;
@@ -967,6 +970,7 @@ export class LarderDashboard extends HTMLElement {
       ["overview", [
         ["menu-stock", `🗃️ ${this.stockTitle()}`, true, () => this.setView("stock")],
         ["menu-stats", `📊 ${t.menuStats}`, true, () => this.setView("stats")],
+        ["menu-journal", journalTexts(hass).menu, true, () => this.openJournal()], // 6.16 (#262)
         ["menu-freezer", t.menuFreezer, this._rows().some((r) => r.frozen && r.content), () => this.openFreezer()],
         ["menu-rescue", t.rescueMenu, true, () => this.openRescue()],
         ["menu-supply", st.menu, this._supplyCheck !== false, () => this.setView("supply")],
@@ -1761,9 +1765,9 @@ export class LarderDashboard extends HTMLElement {
   _scopeSwitch(t = texts(this._hass)) {
     const box = el("div", "scope");
     box.setAttribute("role", "tablist");
-    const scopes = [["food", "🍎"], ["household", "🧻"], ["pharmacy", "💊"]];
+    const scopes = [["food", "🍎"], ["household", "🧻"], ["pharmacy", "💊"]].filter(([scope]) => this.scopesInUse().includes(scope)); // 6.16 (#263)
     // vouchers (4.8): only once there is one (not in the stock view and the statistics: no stock)
-    if (!["stock", "stats"].includes(this._view) && (this._opts.scope === "voucher" || this._rows().some((r) => r.kind === "voucher"))) scopes.push(["voucher", "🎟️"]);
+    if (this.feature("vouchers") && !["stock", "stats"].includes(this._view) && (this._opts.scope === "voucher" || this._rows().some((r) => r.kind === "voucher"))) scopes.push(["voucher", "🎟️"]);
     if (scopes.length > 3) box.classList.add("compact");
     for (const [scope, icon] of scopes) {
       // four sides do not fit on a phone: the others show their symbol only
@@ -2501,7 +2505,7 @@ export class LarderDashboard extends HTMLElement {
     const soon = sortRows(rows.filter((r) => scopeOf(r) === "food" && isSoon(r)), "date", this._lang());
     const isHh = (item) => scopeOf(item) !== "food";
     // household and pharmacy: expiring soon (with their longer warning), running low, bought
-    const others = ["household", "pharmacy", "voucher"].map((scope) => ({
+    const others = ["household", "pharmacy", "voucher"].filter((scope) => this.scopesInUse().includes(scope)).map((scope) => ({
       scope,
       soon: sortRows(rows.filter((r) => scopeOf(r) === scope && isSoon(r)), "date", this._lang()),
       low: scope === "voucher" ? null : this._lowBox((item) => scopeOf(item) === scope),
@@ -2525,10 +2529,10 @@ export class LarderDashboard extends HTMLElement {
     if (recall) frag.insertBefore(recall, frag.childNodes[1] || null);
     // 6.8 (#209): the two most urgent boxes stay open, everything else folds into one line with counters
     const boxes = [
-      ["thaw", this._thawBox(t)],
+      ["thaw", this.feature("meal_plan") ? this._thawBox(t) : null],
       ["low", this._lowBox((item) => !isHh(item))],
       ["bought", this._boughtBox((item) => !isHh(item))],
-      ["planned", this._plannedBox(t, false)],
+      ["planned", this.feature("meal_plan") ? this._plannedBox(t, false) : null],
       ["opened", this._openedBox(t, rows.filter((r) => !isHh(r)))],
       ["again", this._againBox()],
     ].filter(([, node]) => node);
@@ -2837,7 +2841,7 @@ export class LarderDashboard extends HTMLElement {
     const de = this._lang().startsWith("de");
     const name = String(r.label).split(" ")[0];
     const text = r.thrown
-      ? t.monthThrown(name, r.thrown, r.thrown_value ? money(r.thrown_value, de) : null)
+      ? t.monthThrown(name, r.thrown, r.thrown_value && this.feature("prices") ? money(r.thrown_value, de) : null)
       : t.monthNoWaste(name, r.eaten);
     const tile = el("button", `monthtile${r.thrown ? " warn" : ""}`, `📊 ${text}`);
     tile.type = "button";
@@ -2903,6 +2907,7 @@ export class LarderDashboard extends HTMLElement {
         this._sig = "";
         this._update();
       }
+      this.applyFeatures((res && res.features) || {});
       const days = Number(res && res.recipe_days);
       if (Number.isInteger(days) && days >= 0 && days !== this._recipeDays) {
         this._recipeDays = days;
@@ -2912,6 +2917,27 @@ export class LarderDashboard extends HTMLElement {
     } catch {
       /* older version of the integration: the default stays */
     }
+  }
+
+  /** 6.16 (#263): is this feature in use? (medicines, vouchers, household, prices, meal_plan, recipes) */
+  feature(name) {
+    return !this._features || this._features[name] !== false;
+  }
+
+  /** Scopes of the storage that are in use (food always). */
+  scopesInUse() {
+    return ["food", ...[["household", "household"], ["pharmacy", "medicines"], ["voucher", "vouchers"]].filter(([, f]) => this.feature(f)).map(([s]) => s)];
+  }
+
+  applyFeatures(features) {
+    const next = { ...features };
+    if (JSON.stringify(next) === JSON.stringify(this._features)) return;
+    this._features = next;
+    this.toggleAttribute("no-prices", !this.feature("prices"));
+    if (!this.scopesInUse().includes(this._opts.scope)) this.setScope("food");
+    if (this._view === "recipes" && !this.feature("recipes") && !this.feature("meal_plan")) this.setView("start");
+    this._sig = "";
+    this._update();
   }
 
   async generateRecipes(containers = null) {
@@ -3107,7 +3133,7 @@ export class LarderDashboard extends HTMLElement {
           }
           if (info.cost && info.cost.total !== null && info.cost.total !== undefined) {
             const comma = /^(de|fr|nl)/.test(this._lang());
-            const cost = el("div", "sub cost", t.recipeCost(money(info.cost.per_serving ?? info.cost.total, comma), money(info.cost.total, comma), info.cost.unpriced, !!info.cost.per_serving));
+            const cost = el("div", "sub cost priceinfo", t.recipeCost(money(info.cost.per_serving ?? info.cost.total, comma), money(info.cost.total, comma), info.cost.unpriced, !!info.cost.per_serving));
             cost.dataset.role = "recipe-cost";
             body.append(cost);
           }
@@ -3150,6 +3176,7 @@ export class LarderDashboard extends HTMLElement {
       const plan = el("button", "", `📅 ${t.plan}`);
       plan.type = "button";
       plan.dataset.role = "plan";
+      plan.hidden = !this.feature("meal_plan"); // 6.16 (#263)
       plan.addEventListener("click", () => this.openPlanDialog(recipe, suggestion !== null));
       actions.append(plan);
       if (suggestion === null && recipe.id) {
@@ -3193,7 +3220,9 @@ export class LarderDashboard extends HTMLElement {
     const bar = el("div", "groupbar");
     bar.setAttribute("role", "tablist");
     bar.dataset.role = "recipe-tabs";
-    for (const [tab, label] of [["recipes", `📖 ${t.views.recipes}`], ["week", `📅 ${t.weekTab}`]]) {
+    const tabs = [["recipes", `📖 ${t.views.recipes}`, "recipes"], ["week", `📅 ${t.weekTab}`, "meal_plan"]].filter(([, , f]) => this.feature(f)); // 6.16 (#263)
+    if (tabs.length < 2) return document.createDocumentFragment();
+    for (const [tab, label] of tabs) {
       const btn = el("button", tab === this._recipeTab ? "active" : "", label);
       btn.type = "button";
       btn.dataset.tab = tab;
@@ -3231,6 +3260,9 @@ export class LarderDashboard extends HTMLElement {
   }
 
   _renderRecipes(t) {
+    // 6.16 (#263): only the part that is in use
+    if (!this.feature("recipes")) this._recipeTab = "week";
+    else if (!this.feature("meal_plan")) this._recipeTab = "recipes";
     if (this._recipeTab === "week") {
       this._renderWeek(t);
       return;
@@ -3289,7 +3321,7 @@ export class LarderDashboard extends HTMLElement {
       bar.append(add);
     }
     frag.append(bar);
-    const planned = this._plannedBox(t, false);
+    const planned = this.feature("meal_plan") ? this._plannedBox(t, false) : null;
     if (planned) {
       // the next days stay visible here, everything else is under Week
       planned.dataset.role = "planned-next";
@@ -3795,7 +3827,7 @@ export class LarderDashboard extends HTMLElement {
       const head = el("div", "planhead");
       const week = this._plans && this._plans.weekCost;
       if (week && week.total !== null && week.total !== undefined) {
-        const cost = el("span", "sub", t.planWeekCost(money(week.total, comma), week.unpriced));
+        const cost = el("span", "sub priceinfo", t.planWeekCost(money(week.total, comma), week.unpriced));
         cost.dataset.role = "plan-week-cost";
         head.append(cost);
       }
@@ -3839,7 +3871,7 @@ export class LarderDashboard extends HTMLElement {
       li.append(el("span", "day", `${t.planDay(plan.date, lang)}${meals.length > 1 && plan.meal ? ` · ${plan.meal}` : ""}`), titleEl);
       if (used) li.append(el("span", "used", used));
       if (plan.cost && plan.cost.total !== null && plan.cost.total !== undefined) {
-        const cost = el("span", "used", t.planCost(money(plan.cost.total, comma), plan.cost.unpriced));
+        const cost = el("span", "used priceinfo", t.planCost(money(plan.cost.total, comma), plan.cost.unpriced));
         cost.dataset.role = "plan-cost";
         li.append(cost);
       }
@@ -4622,6 +4654,7 @@ installDataCare(LarderDashboard, { el, DOMAIN, listAreas });
 installSearch(LarderDashboard, { el });
 installHistory(LarderDashboard, { el, DOMAIN, money });
 installPutAway(LarderDashboard, { el, DOMAIN, listAreas });
+installJournal(LarderDashboard, { el, DOMAIN, isAdmin });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS });

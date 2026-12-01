@@ -16,7 +16,8 @@ from .const import CONF_CC, CONF_VACUUM_DEFAULT, DOMAIN, EVENT_DOSE_SCANNED, KIN
 from .devices import device_of
 from .disposable import DATA_RETIRED, retired_text
 from .entity import kind_of
-from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator
+from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, features
+from .journal import journal_user
 from .nfc import async_get_nfc
 from .qr import parse_qr
 from .sections import section_order
@@ -59,6 +60,7 @@ def _error(connection: websocket_api.ActiveConnection, msg_id: int, err: HomeAss
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/estimates"})
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_list(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -78,6 +80,7 @@ async def ws_list(
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_set(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -102,6 +105,7 @@ async def ws_set(
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_add(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -121,6 +125,7 @@ async def ws_add(
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_delete(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -135,6 +140,7 @@ async def ws_delete(
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/nfc_tags"})
 @websocket_api.async_response
+@journal_user
 async def ws_nfc_tags(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -157,6 +163,7 @@ async def ws_nfc_tags(
     )
 )
 @websocket_api.async_response
+@journal_user
 async def ws_nfc_link(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -191,6 +198,7 @@ async def ws_nfc_link(
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_nfc_unlink(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -206,6 +214,7 @@ async def ws_nfc_unlink(
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/contents"})
 @websocket_api.async_response
+@journal_user
 async def ws_contents(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -215,6 +224,7 @@ async def ws_contents(
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/settings"})
 @websocket_api.async_response
+@journal_user
 async def ws_settings(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -233,6 +243,8 @@ async def ws_settings(
             "vacuum_asked": (await async_get_stock(hass)).vacuum_asked,
             # 6.9 (#238): names of the own store sections
             "own_sections": dict((await async_get_stock(hass)).own_sections),
+            # 6.16 (#263): features in use (what is off disappears from the dashboard)
+            "features": features(hass),
         },
     )
 
@@ -240,6 +252,7 @@ async def ws_settings(
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/vacuum_answer", vol.Required("has_sealer"): bool})
 @websocket_api.async_response
+@journal_user
 async def ws_vacuum_answer(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -296,6 +309,7 @@ def ws_resolve_code(
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tag_ignore", vol.Required("tag_id"): vol.All(str, vol.Length(min=1, max=200))})
 @websocket_api.async_response
+@journal_user
 async def ws_tag_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """An unknown tag belongs to something else: never ask about it again (5.3)."""
     nfc = await async_get_nfc(hass)
@@ -305,6 +319,7 @@ async def ws_tag_ignore(hass: HomeAssistant, connection: websocket_api.ActiveCon
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tag_scans"})
 @websocket_api.async_response
+@journal_user
 async def ws_tag_scans(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -324,6 +339,7 @@ async def ws_tag_scans(
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/scan_session"})
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_scan_session(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
@@ -344,6 +360,7 @@ async def ws_scan_session(
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/report_scan", vol.Required("cc"): str})
 @websocket_api.async_response
+@journal_user
 async def ws_report_scan(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:

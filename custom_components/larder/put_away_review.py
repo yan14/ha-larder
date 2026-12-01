@@ -26,6 +26,7 @@ from . import shelf_life
 from .const import DOMAIN, KIND_HOUSEHOLD, KIND_PACK
 from .devices import entry_of
 from .estimate import storage_context
+from .journal import journal_user
 from .stock import Stock, async_get_stock, async_move_packs, pack_entries, product_key
 
 RECENT_DAYS = 7
@@ -177,6 +178,7 @@ async def async_set_product_price(hass: HomeAssistant, content: str, price: floa
     {vol.Required("type"): f"{DOMAIN}/put_away_recent", vol.Optional("days", default=RECENT_DAYS): vol.All(int, vol.Range(min=0, max=30))}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_put_away_recent(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     connection.send_result(msg["id"], {"rows": recent_put_away(hass, stock, msg["days"])})
@@ -199,6 +201,7 @@ _ROW = vol.Schema(
     {vol.Required("type"): f"{DOMAIN}/put_away_save", vol.Required("rows"): vol.All([_ROW], vol.Length(max=200))}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_put_away_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         result = await async_put_away_save(hass, msg["rows"])
@@ -217,6 +220,7 @@ async def ws_put_away_save(hass: HomeAssistant, connection: websocket_api.Active
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_price_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         changed = await async_set_product_price(hass, msg["content"], msg.get("price") or None, msg.get("store"))

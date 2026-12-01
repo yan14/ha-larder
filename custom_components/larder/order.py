@@ -24,6 +24,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, KIND_MEDICINE, PANEL_URL_PATH, pick
 from .estimate import async_get_estimator
+from .journal import journal_user
 from .stock import async_get_stock, async_shop_product, stock_overview
 
 SERVICE_GET_DELIVERY = "get_delivery"
@@ -114,6 +115,7 @@ async def async_get_delivery(hass: HomeAssistant) -> dict[str, Any]:
     {vol.Required("type"): f"{DOMAIN}/order_prepare", vol.Optional("date"): vol.Any(None, vol.Date())}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_order_prepare(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     day = msg.get("date")
     connection.send_result(msg["id"], await async_prepare(hass, date.fromisoformat(day) if day else None))
@@ -123,6 +125,7 @@ async def ws_order_prepare(hass: HomeAssistant, connection: websocket_api.Active
     {vol.Required("type"): f"{DOMAIN}/delivery_set", vol.Optional("date"): vol.Any(None, vol.Date())}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_delivery_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     day = msg.get("date")
@@ -135,6 +138,7 @@ async def ws_delivery_set(hass: HomeAssistant, connection: websocket_api.ActiveC
     {vol.Required("type"): f"{DOMAIN}/order_to_list", vol.Required("names"): vol.All([str], vol.Length(max=100))}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_order_to_list(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     from homeassistant.exceptions import HomeAssistantError  # noqa: PLC0415
 

@@ -38,6 +38,7 @@ from .const import (
     CONF_CC,
     CONF_DIETS,
     CONF_ESTIMATE_MODE,
+    CONF_FEATURES,
     CONF_FREEZER_FIRST_WEEKS,
     CONF_INITIAL,
     CONF_KIND,
@@ -282,6 +283,7 @@ OPTION_SECTIONS: dict[str, tuple[str, ...]] = {
         CONF_RECALL_CHECK, CONF_RECALL_STATE, CONF_WATCH_ALLERGENS,
     ),
     "supply": (CONF_SUPPLY_CHECK, CONF_SUPPLY_PERSONS, CONF_SUPPLY_DAYS),
+    "features": CONF_FEATURES,  # 6.16 (#263)
     "advanced": (CONF_AI_TASK_ENTITY,),
 }
 
@@ -452,6 +454,11 @@ class LarderOptionsFlow(OptionsFlow):
                         ),
                         }
                     ),
+                    {"collapsed": True},
+                ),
+                # 6.16 (#263): what is switched off disappears from the dashboard; the data stays
+                vol.Required("features"): section(
+                    vol.Schema({vol.Optional(key, default=True): BooleanSelector() for key in CONF_FEATURES}),
                     {"collapsed": True},
                 ),
                 vol.Required("advanced"): section(

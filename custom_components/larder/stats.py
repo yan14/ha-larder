@@ -20,6 +20,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN, lang_code, pick
 from .expiry import collect_expiring, soon_days
 from .history import async_get_history
+from .journal import journal_user
 from .shelf_life import split_items
 
 SERVICE_GET_STATISTICS = "get_statistics"
@@ -534,12 +535,14 @@ async def async_statistics(hass: HomeAssistant, days: int | None = None) -> dict
     {vol.Required("type"): f"{DOMAIN}/statistics", vol.Optional("days"): vol.Any(None, vol.All(int, vol.Range(min=1, max=3650)))}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_statistics(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     connection.send_result(msg["id"], await async_statistics(hass, msg.get("days")))
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/household_statistics"})
 @websocket_api.async_response
+@journal_user
 async def ws_household_statistics(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:

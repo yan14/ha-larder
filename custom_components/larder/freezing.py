@@ -29,6 +29,7 @@ from .const import DATA_STOCK, DOMAIN, PACK_KINDS, larder_id
 from .devices import device_of, entry_of, larder_devices
 from .entity import kind_of
 from .estimate import storage_context
+from .journal import journal_user
 
 FREEZE_DAYS = 2
 
@@ -125,6 +126,7 @@ async def async_freeze(hass: HomeAssistant, cc: str) -> dict[str, Any]:
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/freeze", vol.Required("device_id"): str})
 @websocket_api.async_response
+@journal_user
 async def ws_freeze(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     device = dr.async_get(hass).async_get(msg["device_id"])
     cc = larder_id(device) if device else None
@@ -138,6 +140,7 @@ async def ws_freeze(hass: HomeAssistant, connection: websocket_api.ActiveConnect
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/freezable"})
 @websocket_api.async_response
+@journal_user
 async def ws_freezable(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.8 (#210): which entries can go into the freezer now – for 🧊 on the start page tiles."""
     from .expiry import collect_expiring  # noqa: PLC0415 - avoids an import cycle

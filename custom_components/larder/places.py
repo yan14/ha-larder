@@ -22,6 +22,7 @@ from homeassistant.helpers.storage import Store
 
 from .const import APP_URL_PREFIX, CONF_CC, DOMAIN, PANEL_URL_PATH
 from .devices import device_of
+from .journal import journal_user
 from .singleton import async_singleton
 
 if TYPE_CHECKING:
@@ -177,12 +178,14 @@ _PLACE = {
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/place_tags"})
 @websocket_api.async_response
+@journal_user
 async def ws_place_tags(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     connection.send_result(msg["id"], {"links": (await async_get_places(hass)).links()})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/place_link", vol.Required("tag_id"): str, **_PLACE})
 @websocket_api.async_response
+@journal_user
 async def ws_place_link(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Link a compartment with a tag (anyone in the household, as with bags)."""
     from .nfc import async_get_nfc  # noqa: PLC0415 - avoids an import cycle
@@ -198,6 +201,7 @@ async def ws_place_link(hass: HomeAssistant, connection: websocket_api.ActiveCon
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/place_unlink", **_PLACE})
 @websocket_api.async_response
+@journal_user
 async def ws_place_unlink(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     places = await async_get_places(hass)
     await places.async_unlink(msg["area_id"] or None, msg["compartment"])
@@ -206,6 +210,7 @@ async def ws_place_unlink(hass: HomeAssistant, connection: websocket_api.ActiveC
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/report_place_scan", **_PLACE})
 @websocket_api.async_response
+@journal_user
 async def ws_report_place_scan(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """A compartment's QR label was scanned (the dashboard reports it): event as with NFC."""
     places = await async_get_places(hass)

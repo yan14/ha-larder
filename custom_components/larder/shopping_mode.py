@@ -25,6 +25,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, KIND_PACK, PACK_KINDS
+from .journal import journal_user
 from .sections import merge_order, section_of, section_order
 from .shopping import async_add_to_shopping_list, default_list, shopping_list_for
 from .stock import _known_product, async_add_known, async_find_by_code, async_get_stock, pack_entries, product_key
@@ -403,6 +404,7 @@ def recurring_list(stock) -> list[dict[str, Any]]:
     {vol.Required("type"): f"{DOMAIN}/shopping_mode", vol.Optional("store"): vol.Any(None, vol.All(str, vol.Length(max=60)))}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_mode(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         result = await async_shopping_view(hass, msg.get("store"))
@@ -423,6 +425,7 @@ async def ws_shopping_mode(hass: HomeAssistant, connection: websocket_api.Active
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_check(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         result = await async_shopping_check(hass, msg["list"], msg["uid"], msg["summary"], msg.get("packs"))
@@ -440,6 +443,7 @@ async def ws_shopping_check(hass: HomeAssistant, connection: websocket_api.Activ
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_add(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.7 (#200): put something onto the list right on the Shopping page (its own list, else the default)."""
     await async_get_stock(hass)
@@ -457,6 +461,7 @@ async def ws_shopping_add(hass: HomeAssistant, connection: websocket_api.ActiveC
     {vol.Required("type"): f"{DOMAIN}/shopping_list_set", vol.Required("entity_id"): vol.All(str, vol.Match(r"^todo\."))}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_list_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.8 (#213): choose the shopping list right in the first steps (same setting as in Configure)."""
     from homeassistant.helpers.dispatcher import async_dispatcher_send  # noqa: PLC0415
@@ -483,6 +488,7 @@ async def ws_shopping_list_set(hass: HomeAssistant, connection: websocket_api.Ac
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_note(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.10 (#244): amount and note of a list item, in its description (Home Assistant's todo.update_item).
 
@@ -508,6 +514,7 @@ async def ws_shopping_note(hass: HomeAssistant, connection: websocket_api.Active
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/shopping_suggest"})
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_suggest(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.10 (#243): chips to tap (bought often, struck off or put away lately) and names for typing."""
     stock = await async_get_stock(hass)
@@ -521,6 +528,7 @@ async def ws_shopping_suggest(hass: HomeAssistant, connection: websocket_api.Act
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_add_many(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.10 (#246): several lines pasted at once – each onto its list, nothing twice."""
     await async_get_stock(hass)
@@ -548,6 +556,7 @@ async def ws_shopping_add_many(hass: HomeAssistant, connection: websocket_api.Ac
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.9.3 (#242): strike an item off – not bought, nothing goes into stock (Home Assistant's todo.remove_item)."""
     stock = await async_get_stock(hass)
@@ -575,6 +584,7 @@ async def ws_shopping_remove(hass: HomeAssistant, connection: websocket_api.Acti
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         result = await async_shopping_undo(hass, msg["list"], msg["uid"], msg.get("device_id"), msg["added"])
@@ -588,6 +598,7 @@ async def ws_shopping_undo(hass: HomeAssistant, connection: websocket_api.Active
     {vol.Required("type"): f"{DOMAIN}/shopping_scan", vol.Required("code"): vol.All(str, vol.Length(min=1, max=64))}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_scan(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         result = await async_shopping_scan(hass, msg["code"])
@@ -608,6 +619,7 @@ async def ws_shopping_scan(hass: HomeAssistant, connection: websocket_api.Active
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_details(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     best = msg.get("best_before")
     if isinstance(best, str):
@@ -715,6 +727,7 @@ async def async_tick_off(hass: HomeAssistant, contents: list[str]) -> list[str]:
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_receipt_add(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     from .disposable import _ITEM  # noqa: PLC0415
 
@@ -742,6 +755,7 @@ async def ws_receipt_add(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/shopping_lists"})
 @websocket_api.async_response
+@journal_user
 async def ws_shopping_lists(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The shopping lists Larder uses (5.0: badge with the open items on "Shopping" in the bar)."""
     stock = await async_get_stock(hass)
@@ -750,6 +764,7 @@ async def ws_shopping_lists(hass: HomeAssistant, connection: websocket_api.Activ
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/bought_add", vol.Required("item_id"): str})
 @websocket_api.async_response
+@journal_user
 async def ws_bought_add(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         result = await async_bought_add(hass, msg["item_id"])
@@ -762,6 +777,7 @@ async def ws_bought_add(hass: HomeAssistant, connection: websocket_api.ActiveCon
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/recurring"})
 @websocket_api.async_response
+@journal_user
 async def ws_recurring(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     connection.send_result(msg["id"], {"items": recurring_list(await async_get_stock(hass))})
 
@@ -776,6 +792,7 @@ async def ws_recurring(hass: HomeAssistant, connection: websocket_api.ActiveConn
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_recurring_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Add or change a recurring purchase (weekdays or every n days)."""
     stock = await async_get_stock(hass)
@@ -806,6 +823,7 @@ async def ws_recurring_set(hass: HomeAssistant, connection: websocket_api.Active
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/recurring_delete", vol.Required("key"): str})
 @websocket_api.async_response
+@journal_user
 async def ws_recurring_delete(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     if stock.recurring.pop(msg["key"], None) is not None:

@@ -21,6 +21,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN
+from .journal import journal_user
 
 MAX_BYTES = 3_000_000
 TIMEOUT = 20
@@ -127,6 +128,7 @@ async def async_recipe_from_url(hass: HomeAssistant, url: str) -> dict[str, Any]
 )
 @websocket_api.require_admin
 @websocket_api.async_response
+@journal_user
 async def ws_recipe_from_url(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
         recipe = await async_recipe_from_url(hass, msg["url"])

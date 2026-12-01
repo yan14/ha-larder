@@ -26,6 +26,7 @@ from homeassistant.helpers.storage import Store
 
 from .const import CONF_CC, DOMAIN, KIND_CONTAINER, SIGNAL_STOCK_CHANGED, larder_id
 from .entity import kind_of
+from .journal import journal_user
 from .singleton import async_singleton
 
 STORAGE_KEY = f"{DOMAIN}.sizes"
@@ -175,6 +176,7 @@ def _result(sizes: Sizes) -> dict[str, Any]:
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/sizes"})
 @websocket_api.async_response
+@journal_user
 async def ws_sizes(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     connection.send_result(msg["id"], _result(await async_get_sizes(hass)))
 
@@ -191,6 +193,7 @@ _SIZE = vol.All(str, vol.Length(max=MAX_SIZE))
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_size_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Set the fixed size or "variable size" of a container."""
     cc = _cc_of(hass, msg["device_id"])
@@ -206,6 +209,7 @@ async def ws_size_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     {vol.Required("type"): f"{DOMAIN}/size_fill", vol.Required("device_id"): str, vol.Optional("size", default=""): _SIZE}
 )
 @websocket_api.async_response
+@journal_user
 async def ws_size_fill(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Size of the current filling of a variable container (from the fill dialog)."""
     cc = _cc_of(hass, msg["device_id"])
@@ -224,6 +228,7 @@ async def ws_size_fill(hass: HomeAssistant, connection: websocket_api.ActiveConn
     }
 )
 @websocket_api.async_response
+@journal_user
 async def ws_loose_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Loose boxes (for lids with a variable size): count per size."""
     sizes = await async_get_sizes(hass)
