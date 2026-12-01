@@ -3,6 +3,10 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.16.1
+
+- **Recipes from more links** (#293): JSON-LD with line breaks inside strings, comments around it or the type as a URL, the recipe at any depth of the data, and schema.org microdata are read now; the request looks like a browser's. A page without any recipe data goes to the AI when an AI task is set up – it transcribes the visible page text and the recipe opens for checking (`ai: true`). Pages that block automatic visitors (HTTP 403/429/503, Cloudflare and similar protection pages) report `blocked` with a hint to use a screenshot.
+
 ## 6.16.0
 
 Block 62: journal and lean interface.

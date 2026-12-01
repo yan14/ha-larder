@@ -3687,8 +3687,10 @@ export class LarderDashboard extends HTMLElement {
       try {
         const res = await hass.callWS({ type: `${DOMAIN}/recipe_from_url`, url: value });
         this.openRecipeDialog(res.recipe);
+        if (res.recipe && res.recipe.ai && this.showNotice) this.showNotice(t.linkAiRead); // 6.16.1 (#293)
       } catch (err) {
-        status.textContent = err && err.code === "no_recipe" ? t.linkNone : t.linkFailed;
+        const code = err && err.code;
+        status.textContent = code === "no_recipe" ? t.linkNone : code === "blocked" ? t.linkBlocked : t.linkFailed;
         submit.disabled = false;
       }
     };
