@@ -3,6 +3,12 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.17.1
+
+- **Statistics**: the period of the year review is called *📅 Year review* (next to *1 year*, *Year* was ambiguous); the year to pick sits in its own bar; the explanations under *Rescued* and the trends are small grey notes.
+- **Meal plan**: ✕ sits at the end of a dish's first line instead of on a line of its own; *Shopping list for the week* and *＋ Entry* look like the other buttons.
+- **Docs**: new screenshots (start page, storage, cards, stock, shopping, recipes, More, statistics) and new ones for the journal, the meal plan and the year review; the READMEs list the journal, hiding features, diets, recipes from a link or PDF, printing the meal plan and the year review.
+
 ## 6.17.0
 
 Block 67: balance and goals.

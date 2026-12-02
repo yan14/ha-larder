@@ -108,7 +108,9 @@ A second blueprint sends a **monthly report** for the previous month on the day 
 
 ### Year review
 
-Since 6.17 a blueprint sends the **year review** for the year before on **1 January**: eaten, **rescued** (eaten, cooked or frozen in the last days before the date) and thrown away – count and value –, what was eaten and thrown away most and the share thrown away compared with the year before. As a push and optionally read out loud. The same review is in the [statistics](dashboard.md#statistics) under the period **📅 Year** and comes from the action `larder.get_year_review` (`year` optional; without: in January the year before, otherwise the current year). Since 6.17 the monthly report and the weekly review also mention what was rescued and how the month compares with the **🎯 goal** (setting *Goal: thrown away below … %*).
+<p align="center"><img src="../images/dashboard-year-en.png" width="250" alt="Year review"></p>
+
+Since 6.17 a blueprint sends the **year review** for the year before on **1 January**: eaten, **rescued** (eaten, cooked or frozen in the last days before the date) and thrown away – count and value –, what was eaten and thrown away most and the share thrown away compared with the year before. As a push and optionally read out loud. The same review is in the [statistics](dashboard.md#statistics) under the period **📅 Year review** and comes from the action `larder.get_year_review` (`year` optional; without: in January the year before, otherwise the current year). Since 6.17 the monthly report and the weekly review also mention what was rescued and how the month compares with the **🎯 goal** (setting *Goal: thrown away below … %*).
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fyear_review.yaml)
 
@@ -153,6 +155,8 @@ A third blueprint sends a push when a product will soon [run low](containers.md#
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fstock_alerts.yaml)
 
 ## Meal plan
+
+<p align="center"><img src="../images/dashboard-plan-en.png" width="250" alt="Meal plan"></p>
 
 Plan a dish for a day: **📅 Plan** on a recipe idea or a recipe from the book (also for non-administrators). The dialog takes the dish, the day (preset: tomorrow) and the **containers** it needs; the containers whose contents appear in the recipe are already ticked.
 

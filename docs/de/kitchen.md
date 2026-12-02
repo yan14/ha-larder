@@ -108,7 +108,9 @@ Ein zweiter Blueprint schickt am gewählten Tag einen **Monatsbericht** für den
 
 ### Jahresrückblick
 
-Seit 6.17 schickt ein Blueprint am **1. Januar** den **Jahresrückblick** für das Vorjahr: gegessen, **gerettet** (in den letzten Tagen vor dem Datum gegessen, gekocht oder eingefroren) und weggeworfen – mit Anzahl und Wert –, was am meisten gegessen und weggeworfen wurde und der Anteil Weggeworfenes im Vergleich zum Vorjahr. Als Push und optional als Sprachausgabe. Derselbe Rückblick steht in der [Statistik](dashboard.md#statistik) unter dem Zeitraum **📅 Jahr** und kommt von der Aktion `larder.get_year_review` (`year` optional; ohne: im Januar das Vorjahr, sonst das laufende Jahr). Monatsbericht und Wochenrückblick nennen seit 6.17 auch, was gerettet wurde und wie der Monat zum **🎯 Ziel** steht (Einstellung *Ziel: weggeworfen unter … %*).
+<p align="center"><img src="../images/dashboard-year-de.png" width="250" alt="Jahresrückblick"></p>
+
+Seit 6.17 schickt ein Blueprint am **1. Januar** den **Jahresrückblick** für das Vorjahr: gegessen, **gerettet** (in den letzten Tagen vor dem Datum gegessen, gekocht oder eingefroren) und weggeworfen – mit Anzahl und Wert –, was am meisten gegessen und weggeworfen wurde und der Anteil Weggeworfenes im Vergleich zum Vorjahr. Als Push und optional als Sprachausgabe. Derselbe Rückblick steht in der [Statistik](dashboard.md#statistik) unter dem Zeitraum **📅 Jahresrückblick** und kommt von der Aktion `larder.get_year_review` (`year` optional; ohne: im Januar das Vorjahr, sonst das laufende Jahr). Monatsbericht und Wochenrückblick nennen seit 6.17 auch, was gerettet wurde und wie der Monat zum **🎯 Ziel** steht (Einstellung *Ziel: weggeworfen unter … %*).
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fyear_review.yaml)
 
@@ -153,6 +155,8 @@ Ein dritter Blueprint schickt einen Push, wenn ein Produkt [bald leer](container
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fstock_alerts.yaml)
 
 ## Wochenplan
+
+<p align="center"><img src="../images/dashboard-plan-de.png" width="250" alt="Wochenplan"></p>
 
 Ein Gericht für einen Tag einplanen: **📅 Einplanen** an einer Rezeptidee oder einem Rezept aus dem Buch (auch für Nicht-Administratoren). Der Dialog fragt das Gericht, den Tag (vorbelegt: morgen) und die **Dosen**, die dafür gebraucht werden; Dosen, deren Inhalt im Rezept vorkommt, sind schon angehakt.
 

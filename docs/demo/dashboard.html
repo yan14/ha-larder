@@ -3,7 +3,7 @@
   Demo-Seite für das Larder-Dashboard mit erfundenen Daten (für Screenshots und zum Ausprobieren).
   Aufruf: python -m http.server im Repo-Hauptverzeichnis, dann
   /docs/demo/dashboard.html?lang=en|de&width=390&view=start|containers|areas|categories|recipes|estimates
-  &mode=grid|list|cards  &sort=date|area|name|category  &suggest=1  &detail=1  &select=1
+  &mode=grid|list|cards  &sort=date|area|name|category  &suggest=1  &detail=1  &select=1  &tab=week  &year=1  &dialog=journal
 -->
 <html>
 <head>
@@ -171,15 +171,17 @@ const hass = {
       const iso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
       return de ? {
         plans: [
-          { id: "p1", date: iso(1), title: "Spaghetti Bolognese", containers: [{ device_id: "demo03", name: "Dose 4", content: "Bolognese-Sauce", frozen: true, thawed: false }] },
-          { id: "p2", date: iso(3), title: "Gulasch mit Knödeln", containers: [{ device_id: "demo04", name: "Dose 5", content: "Gulasch", frozen: true, thawed: false }] },
+          { id: "p0", date: iso(0), title: "Linseneintopf", meal: "Mittag", servings: 2, containers: [] },
+          { id: "p1", date: iso(1), title: "Spaghetti Bolognese", meal: "Abend", servings: 4, containers: [{ device_id: "demo03", name: "Dose 4", content: "Bolognese-Sauce", frozen: true, thawed: false }] },
+          { id: "p2", date: iso(3), title: "Gulasch mit Knödeln", meal: "Abend", servings: 4, containers: [{ device_id: "demo04", name: "Dose 5", content: "Gulasch", frozen: true, thawed: false }] },
         ],
-        thaw: [{ cc: "X", device_id: "demo03", name: "Dose 4", content: "Bolognese-Sauce", plan: "Spaghetti Bolognese", date: iso(1), days_until: 1 }] } : {
+        thaw: [{ cc: "X", device_id: "demo03", name: "Dose 4", content: "Bolognese-Sauce", plan: "Spaghetti Bolognese", date: iso(1), days_until: 1 }], meals: ["Mittag", "Abend"] } : {
         plans: [
-          { id: "p1", date: iso(1), title: "Spaghetti bolognese", containers: [{ device_id: "demo03", name: "Box 4", content: "Bolognese sauce", frozen: true, thawed: false }] },
-          { id: "p2", date: iso(3), title: "Goulash with dumplings", containers: [{ device_id: "demo04", name: "Box 5", content: "Goulash", frozen: true, thawed: false }] },
+          { id: "p0", date: iso(0), title: "Lentil stew", meal: "Lunch", servings: 2, containers: [] },
+          { id: "p1", date: iso(1), title: "Spaghetti bolognese", meal: "Dinner", servings: 4, containers: [{ device_id: "demo03", name: "Box 4", content: "Bolognese sauce", frozen: true, thawed: false }] },
+          { id: "p2", date: iso(3), title: "Goulash with dumplings", meal: "Dinner", servings: 4, containers: [{ device_id: "demo04", name: "Box 5", content: "Goulash", frozen: true, thawed: false }] },
         ],
-        thaw: [{ cc: "X", device_id: "demo03", name: "Box 4", content: "Bolognese sauce", plan: "Spaghetti bolognese", date: iso(1), days_until: 1 }] };
+        thaw: [{ cc: "X", device_id: "demo03", name: "Box 4", content: "Bolognese sauce", plan: "Spaghetti bolognese", date: iso(1), days_until: 1 }], meals: ["Lunch", "Dinner"] };
     }
     if (msg.type === "larder/statistics") return de ? {
       days: 90, emptied: 23, eaten: 19, thrown: 4, unknown: 0, waste_percent: 17, avg_days_stored: 9.4,
@@ -187,13 +189,35 @@ const hass = {
       top_eaten: [{ content: "Bolognese-Sauce", count: 5 }, { content: "Gulasch", count: 3 }, { content: "Lachs", count: 3 }],
       thrown_by_area: [{ area: "Küche", count: 3 }, { area: "Keller", count: 1 }],
       months: [["2026-06", 2, 1], ["2026-07", 4, 0], ["2026-08", 3, 1], ["2026-09", 5, 1], ["2026-10", 6, 1], ["2026-11", 3, 0]].map(([month, eaten, thrown]) => ({ month, eaten, thrown })),
-      containers: { total: 10, filled: 9, empty: 1, expired: 1, soon: 3, undated: 0 } } : {
+      containers: { total: 10, filled: 9, empty: 1, expired: 1, soon: 3, undated: 0 },
+      rescued: 7, rescued_value: 18.4, rescued_priced: 5, goal: { goal: 15, month: "2026-12", percent: 9, eaten: 10, thrown: 1, reached: true },
+      trends: [{ category: "bread", thrown: 3, before: 1, trend: "up", share: 20, tip: "Kleiner kaufen oder die Hälfte einfrieren und scheibenweise auftauen." }, { category: "dairy", thrown: 2, before: 4, trend: "down", share: 8, tip: "Kleinere Packungen; Angebrochenes nach vorne stellen." }] } : {
       days: 90, emptied: 23, eaten: 19, thrown: 4, unknown: 0, waste_percent: 17, avg_days_stored: 9.4,
       top_thrown: [{ content: "Cheese", count: 2 }, { content: "Boiled eggs", count: 1 }, { content: "Soup", count: 1 }],
       top_eaten: [{ content: "Bolognese sauce", count: 5 }, { content: "Goulash", count: 3 }, { content: "Salmon", count: 3 }],
       thrown_by_area: [{ area: "Kitchen", count: 3 }, { area: "Basement", count: 1 }],
       months: [["2026-06", 2, 1], ["2026-07", 4, 0], ["2026-08", 3, 1], ["2026-09", 5, 1], ["2026-10", 6, 1], ["2026-11", 3, 0]].map(([month, eaten, thrown]) => ({ month, eaten, thrown })),
-      containers: { total: 10, filled: 9, empty: 1, expired: 1, soon: 3, undated: 0 } };
+      containers: { total: 10, filled: 9, empty: 1, expired: 1, soon: 3, undated: 0 },
+      rescued: 7, rescued_value: 18.4, rescued_priced: 5, goal: { goal: 15, month: "2026-12", percent: 9, eaten: 10, thrown: 1, reached: true },
+      trends: [{ category: "bread", thrown: 3, before: 1, trend: "up", share: 20, tip: "Buy smaller or freeze half and thaw it slice by slice." }, { category: "dairy", thrown: 2, before: 4, trend: "down", share: 8, tip: "Smaller packs; move opened ones to the front." }] };
+    if (msg.type === "larder/year_review") return de
+      ? { year: msg.year || 2026, eaten: 184, rescued: 41, rescued_value: 96.3, thrown: 17, thrown_value: 38.9, waste_percent: 8, top_eaten: [{ content: "Bolognese-Sauce", count: 22 }, { content: "Gulasch", count: 14 }, { content: "Lachs", count: 11 }], top_thrown: [{ content: "Brot", count: 5 }, { content: "Käse", count: 4 }], previous: { year: 2025, eaten: 150, thrown: 24, waste_percent: 14 }, empty: false }
+      : { year: msg.year || 2026, eaten: 184, rescued: 41, rescued_value: 96.3, thrown: 17, thrown_value: 38.9, waste_percent: 8, top_eaten: [{ content: "Bolognese sauce", count: 22 }, { content: "Goulash", count: 14 }, { content: "Salmon", count: 11 }], top_thrown: [{ content: "Bread", count: 5 }, { content: "Cheese", count: 4 }], previous: { year: 2025, eaten: 150, thrown: 24, waste_percent: 14 }, empty: false };
+    if (msg.type === "larder/journal") {
+      const ago = (m) => new Date(Date.now() - m * 60000).toISOString();
+      const r = de ? [
+        { id: "j4", ts: ago(12), kind: "eaten", content: "Joghurt", item_kind: "pack", n: 1, from: { area_id: "kitchen", area: "Küche", compartment: "Kühlschrank" }, user_id: "u1", user: "Yan", can_undo: true },
+        { id: "j3", ts: ago(95), kind: "moved", content: "Ketchup", item_kind: "pack", n: 1, from: { area_id: "cellar", area: "Keller", compartment: "Regal" }, to: { area_id: "pantry", area: "Vorratskammer", compartment: "Schrank" }, user_id: "u2", user: "Anna", can_undo: true },
+        { id: "j2", ts: ago(180), kind: "added", content: "Tomaten gehackt", item_kind: "pack", n: 6, to: { area_id: "cellar", area: "Keller", compartment: "Regal oben" }, user_id: "u1", user: "Yan", can_undo: false },
+        { id: "j1", ts: ago(1500), kind: "thrown", content: "Käse", item_kind: "pack", n: 1, from: { area_id: "kitchen", area: "Küche", compartment: "" }, user_id: null, user: null, can_undo: false },
+      ] : [
+        { id: "j4", ts: ago(12), kind: "eaten", content: "Yoghurt", item_kind: "pack", n: 1, from: { area_id: "kitchen", area: "Kitchen", compartment: "Fridge" }, user_id: "u1", user: "Yan", can_undo: true },
+        { id: "j3", ts: ago(95), kind: "moved", content: "Ketchup", item_kind: "pack", n: 1, from: { area_id: "cellar", area: "Basement", compartment: "Shelf" }, to: { area_id: "pantry", area: "Pantry", compartment: "Cupboard" }, user_id: "u2", user: "Anna", can_undo: true },
+        { id: "j2", ts: ago(180), kind: "added", content: "Chopped tomatoes", item_kind: "pack", n: 6, to: { area_id: "cellar", area: "Basement", compartment: "Top shelf" }, user_id: "u1", user: "Yan", can_undo: false },
+        { id: "j1", ts: ago(1500), kind: "thrown", content: "Cheese", item_kind: "pack", n: 1, from: { area_id: "kitchen", area: "Kitchen", compartment: "" }, user_id: null, user: null, can_undo: false },
+      ];
+      return { records: r.filter((x) => !msg.kind || x.kind === msg.kind), users: [{ id: "u2", name: "Anna" }, { id: "u1", name: "Yan" }], areas: [], days: 30 };
+    }
     if (msg.type === "larder/area_scopes") return { scopes, plan: {} };
     if (msg.type === "larder/area_storage" || msg.type === "larder/area_storage_set") {
       const recognised = { kitchen: null, cellar: "pantry", pantry: "pantry", freezer: "freezer" };
@@ -291,8 +315,8 @@ const hass = {
     if (msg.type === "larder/section_own") return { key: "own_new", order: [], own: {} };
     if (msg.type === "larder/cook_again") return { shopping_list: true, items: q.get("view") === "start" ? [{ key: "b", content: de ? "Bolognese-Sauce" : "Bolognese sauce", count: 4, last: day(-12) }] : [] };
     if (msg.type === "call_service" && msg.service === "get_monthly_report") return { response: de
-      ? { label: "Oktober 2026", empty: false, summary: "📦 14 befüllt, 12 geleert\n✅ 10 gegessen, 🗑 2 weggeworfen\nWeggeworfen: 17 % (Vormonat 25 %)\nAm häufigsten weggeworfen: Käse (2×)" }
-      : { label: "October 2026", empty: false, summary: "📦 14 filled, 12 emptied\n✅ 10 eaten, 🗑 2 thrown away\nThrown away: 17 % (previous month 25 %)\nThrown away most: Cheese (2×)" } };
+      ? { label: "Dezember 2026", waste_percent: 9, goal: 15, goal_reached: true, empty: false, summary: "📦 14 befüllt, 12 geleert\n✅ 10 gegessen, 🗑 2 weggeworfen\nWeggeworfen: 17 % (Vormonat 25 %)\nAm häufigsten weggeworfen: Käse (2×)" }
+      : { label: "December 2026", waste_percent: 9, goal: 15, goal_reached: true, empty: false, summary: "📦 14 filled, 12 emptied\n✅ 10 eaten, 🗑 2 thrown away\nThrown away: 17 % (previous month 25 %)\nThrown away most: Cheese (2×)" } };
     if (msg.type === "larder/estimate_suggestions") return { suggestions: [de
       ? { key: "b", content: "Gekochte Eier", area: "Kühlschrank", vacuum: false, days: 7, suggested: 5, direction: "shorter", count: 2 }
       : { key: "b", content: "Boiled eggs", area: "Fridge", vacuum: false, days: 7, suggested: 5, direction: "shorter", count: 2 }] };
@@ -420,6 +444,9 @@ if (q.get("dialog") === "batch") {
   f.querySelector('[data-role="batch-suggest"]').click();
 }
 if (q.get("dialog") === "week") await el.openWeekSuggest();
+if (q.get("tab") === "week") { el._recipeTab = "week"; el._sig = ""; el._update(); await new Promise((r) => setTimeout(r, 100)); }
+if (q.get("dialog") === "journal") await el.openJournal();
+if (q.get("year") === "1") { el._statsDays = "year"; await el.loadYear(); }
 if (q.get("dialog") === "sections") await el.openSectionsDialog();
 if (q.get("dialog") === "voucher") {
   el.openVoucher(el._rows().find((r) => r.kind === "voucher" && r.days < 60));

@@ -19,9 +19,9 @@ function pickLang(table, hass) {
 
 const TEXT = {
   de: {
-    period: "Jahr",
+    period: "Jahresrückblick",
     rescued: "gerettet",
-    rescuedValue: (v) => `🛟 ca. ${v} gerettet – rechtzeitig gegessen oder eingefroren`,
+    rescuedValue: (v) => `ca. ${v} gerettet – rechtzeitig gegessen oder eingefroren`,
     rescuedHint: "Gerettet: in den letzten Tagen vor dem Datum gegessen, gekocht oder eingefroren.",
     goalTitle: "🎯 Ziel",
     goalLine: (month, p, g, reached) => `🎯 ${month}: ${p} % weggeworfen – ${reached ? "Ziel erreicht" : `Ziel: unter ${g} %`}`,
@@ -48,9 +48,9 @@ const TEXT = {
     close: "Schließen",
   },
   en: {
-    period: "Year",
+    period: "Year review",
     rescued: "rescued",
-    rescuedValue: (v) => `🛟 about ${v} rescued – eaten or frozen in time`,
+    rescuedValue: (v) => `about ${v} rescued – eaten or frozen in time`,
     rescuedHint: "Rescued: eaten, cooked or frozen in the last days before the date.",
     goalTitle: "🎯 Goal",
     goalLine: (month, p, g, reached) => `🎯 ${month}: ${p} % thrown away – ${reached ? "goal reached" : `goal: below ${g} %`}`,
@@ -77,9 +77,9 @@ const TEXT = {
     close: "Close",
   },
   fr: {
-    period: "Année",
+    period: "Bilan de l'année",
     rescued: "sauvés",
-    rescuedValue: (v) => `🛟 environ ${v} sauvés – mangés ou congelés à temps`,
+    rescuedValue: (v) => `environ ${v} sauvés – mangés ou congelés à temps`,
     rescuedHint: "Sauvé : mangé, cuisiné ou congelé dans les derniers jours avant la date.",
     goalTitle: "🎯 Objectif",
     goalLine: (month, p, g, reached) => `🎯 ${month} : ${p} % jetés – ${reached ? "objectif atteint" : `objectif : moins de ${g} %`}`,
@@ -106,9 +106,9 @@ const TEXT = {
     close: "Fermer",
   },
   nl: {
-    period: "Jaar",
+    period: "Jaaroverzicht",
     rescued: "gered",
-    rescuedValue: (v) => `🛟 ongeveer ${v} gered – op tijd gegeten of ingevroren`,
+    rescuedValue: (v) => `ongeveer ${v} gered – op tijd gegeten of ingevroren`,
     rescuedHint: "Gered: in de laatste dagen voor de datum gegeten, gekookt of ingevroren.",
     goalTitle: "🎯 Doel",
     goalLine: (month, p, g, reached) => `🎯 ${month}: ${p} % weggegooid – ${reached ? "doel gehaald" : `doel: onder ${g} %`}`,
@@ -159,7 +159,7 @@ export function installBalance(Dashboard, { el, DOMAIN, money }) {
     if (st.rescued) {
       const lines = [el("p", "lead", `🛟 ${st.rescued} ${bt.rescued}`)];
       if (prices && st.rescued_value) lines.push(el("p", "note priceinfo", bt.rescuedValue(money(st.rescued_value, comma(this._hass)))));
-      lines.push(el("p", "hint", bt.rescuedHint));
+      lines.push(el("p", "note", bt.rescuedHint));
       out.push(section("", "rescued", ...lines));
     }
     const goal = st.goal;
@@ -182,7 +182,7 @@ export function installBalance(Dashboard, { el, DOMAIN, money }) {
         );
         list.append(li);
       }
-      out.push(section(bt.trendsTitle, "trends", list, el("p", "hint", bt.trendsHint)));
+      out.push(section(bt.trendsTitle, "trends", list, el("p", "note", bt.trendsHint)));
     }
     return out;
   };
@@ -268,7 +268,9 @@ export function installBalance(Dashboard, { el, DOMAIN, money }) {
       bt.yearPick,
     );
     pick.dataset.role = "year-pick";
-    frag.append(pick);
+    const bar = el("div", "bar");
+    bar.append(pick);
+    frag.append(bar);
     if (r.empty) {
       frag.append(el("p", "note", bt.yearNone));
       return;

@@ -3993,7 +3993,8 @@ export class LarderDashboard extends HTMLElement {
           }
           this.loadPlans();
         });
-        li.append(del);
+        // 6.17: ✕ at the end of the first line (next to the dish), not on a line of its own
+        li.insertBefore(del, li.querySelector(".used") || actions);
       }
       list.append(li);
     }

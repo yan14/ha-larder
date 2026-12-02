@@ -113,6 +113,8 @@ Für Automationen gibt es außerdem [Übersichts-Sensoren](reference.md#übersic
 
 ### Journal
 
+<p align="center"><img src="../images/dashboard-journal-de.png" width="250" alt="Journal"></p>
+
 **Mehr → 📒 Journal** (seit 6.16) zeigt jede Buchung der letzten 30 Tage, die neueste zuerst: eingeräumt, entnommen, gegessen bzw. verbraucht, weggeworfen, gekocht, umgeräumt, angebrochen und umgefüllt – mit Menge, Ort (*Keller · Regal → Küche*), Person und Uhrzeit. Filter nach **Person**, **Bereich** und **Art**. Erfasst wird alles, egal ob über das Dashboard, die Karte, die Geräteseite, eine Automation oder eine Aktion; ohne Person steht *Automatik* da.
 
 **↩ Rückgängig** (Administratoren) stellt die Einträge einer Buchung wieder her, wie sie vorher waren – eine geleerte Packung kommt zurück, eine umgeräumte an ihren alten Platz. Das geht nur, solange sich am Eintrag seitdem nichts geändert hat (sonst zuerst die spätere Buchung rückgängig machen). Verbrauch und Verlauf der Buchung werden mit zurückgenommen; im Journal bleibt sie durchgestrichen stehen.
@@ -147,7 +149,7 @@ Ganz oben steht der **Bericht des Vormonats** (siehe [Monatsbericht](kitchen.md#
 - **🛟 Gerettet** (seit 6.17): was in den letzten Tagen vor dem Datum (Einstellung *läuft bald ab*) gegessen, gekocht oder mit **🧊 Einfrieren** eingefroren wurde – mit Wert, wo der Preis bekannt ist.
 - **🎯 Ziel** (seit 6.17): mit *Ziel: weggeworfen unter … %* (**Einstellungen → Geräte & Dienste → Larder → Konfigurieren → Hinweise & Benachrichtigungen**, siehe [Einstellungen](reference.md#einstellungen)) der laufende Monat dagegen – sobald diesen Monat etwas gegessen oder weggeworfen wurde (*33 % weggeworfen – Ziel: unter 5 %*); dieselbe Zeile steht auf der Startseite, Monatsbericht und Wochenrückblick erwähnen es.
 - **📈 Trends pro Kategorie** (seit 6.17): pro Kategorie der Haltbarkeitstabelle (Brot, Obst & Gemüse, Milchprodukte …), was in den letzten 3 Monaten weggeworfen wurde, verglichen mit den 3 davor (↑ mehr, ↓ weniger), mit einem Tipp (*Brot: kleiner kaufen oder die Hälfte einfrieren*).
-- **📅 Jahr** (seit 6.17) als Zeitraum zeigt den **Jahresrückblick**: gegessen, gerettet und weggeworfen (Anzahl und €), die meisten Produkte, der Anteil Weggeworfenes und das Vorjahr; das Jahr ist wählbar. Siehe [Jahresrückblick](kitchen.md#jahresrückblick).
+- **📅 Jahresrückblick** (seit 6.17) als Zeitraum: gegessen, gerettet und weggeworfen (Anzahl und €), die meisten Produkte, der Anteil Weggeworfenes und das Vorjahr; das Jahr ist wählbar. Siehe [Jahresrückblick](kitchen.md#jahresrückblick).
 
 Die Zahlen kommen aus dem [Verlauf](#export-und-import), sie wachsen also, wenn du Dosen mit **Gegessen** oder **Weggeworfen** leerst. Ohne Angabe geleerte Dosen zählen als weggeworfen, wenn sie abgelaufen waren.
 

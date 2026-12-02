@@ -113,6 +113,8 @@ For automations there are also [overview sensors](reference.md#overview-sensors)
 
 ### Journal
 
+<p align="center"><img src="../images/dashboard-journal-en.png" width="250" alt="Journal"></p>
+
 **More → 📒 Journal** (since 6.16) shows every booking of the last 30 days, newest first: put away, taken out, eaten or used up, thrown away, cooked, moved, opened and transferred – with the amount, the place (*Cellar · Shelf → Kitchen*), the person and the time. Filter by **person**, **area** and **kind**. Everything is caught, whether through the dashboard, the card, the device page, an automation or an action; without a person it says *Automation*.
 
 **↩ Undo** (administrators) restores the entries of one booking as they were before – an emptied pack comes back, a moved one goes back to its old place. This works only as long as nothing has changed the entry since (undo the later booking first). Consumption and history of the booking are taken back too; the booking stays in the journal, struck through.
@@ -147,7 +149,7 @@ At the top: the **report of the previous month** (see [Monthly report](kitchen.m
 - **🛟 Rescued** (since 6.17): what was eaten, cooked or frozen with **🧊 Freeze** in the last days before its date (setting *expires soon*) – with its value where the price is known.
 - **🎯 Goal** (since 6.17): with *Goal: thrown away below … %* (**Settings → Devices & services → Larder → Configure → Hints & notifications**, see [Settings](reference.md#settings)), the current month against it – as soon as something was eaten or thrown away this month (*33 % thrown away – goal: below 5 %*); the same line is on the start page, the monthly report and the weekly review mention it.
 - **📈 Trends per category** (since 6.17): per category of the shelf-life table (bread, fruit & veg, dairy …) what was thrown away in the last 3 months compared with the 3 before (↑ more, ↓ less), with a tip (*bread: buy smaller or freeze half*).
-- **📅 Year** (since 6.17) as the period shows the **year review**: eaten, rescued and thrown away (count and €), the top products, the share thrown away and the year before; the year can be chosen. See [Year review](kitchen.md#year-review).
+- **📅 Year review** (since 6.17) as the period: eaten, rescued and thrown away (count and €), the top products, the share thrown away and the year before; the year can be chosen. See [Year review](kitchen.md#year-review).
 
 The numbers come from the [history](#export-and-import), so they grow as you empty containers with **Eaten** or **Thrown away**. Containers emptied without an answer count as thrown away if they had expired.
 
