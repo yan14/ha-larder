@@ -306,7 +306,8 @@
               "temperature_warning": "Temperaturwarnung",
               "recall_check": "Rückrufwarnungen (lebensmittelwarnung.de)",
               "recall_state": "Rückrufwarnungen: nur für dieses Bundesland",
-              "watch_allergens": "Allergene im Haushalt (optional)"
+              "watch_allergens": "Allergene im Haushalt (optional)",
+              "waste_goal": "Ziel: weggeworfen unter … %"
             },
             "data_description": {
               "calendar_entity": "Schreibt das MHD jeder Dose als Ganztags-Termin in diesen Kalender (anlegen, verschieben, löschen). Der Kalender muss Termine anlegen und löschen können, z. B. Google oder „Lokaler Kalender“ (nicht CalDAV, das nicht löschen kann). Leer lassen = aus.",
@@ -315,7 +316,8 @@
               "temperature_warning": "Warnt (Reparaturhinweis und Ereignis larder_temperature_warning), wenn ein Lagerort mit Temperatursensor zu lange zu warm ist: Gefrierschrank über −12 °C für 30 Minuten, Kühlschrank über 8 °C bzw. 0-°C-Fach über 6 °C für 60 Minuten.",
               "recall_check": "Gleicht alle 6 Stunden die öffentlichen Rückrufe von lebensmittelwarnung.de mit Marke und Inhalt deiner Dosen, Beutel und Packungen ab. Treffer stehen auf der Startseite und der Karte; Ereignis larder_recall für Benachrichtigungen. Abgerufen wird nur der öffentliche Feed, es werden keine Daten gesendet.",
               "recall_state": "Leer = Warnungen für alle Bundesländer.",
-              "watch_allergens": "Dosen, deren Allergene oder Inhalt dazu passen, bekommen ein ⚠ auf Karte und Kachel; Rezeptideen lassen sie weg und meiden diese Zutaten. Nur ein Hinweis, keine Garantie."
+              "watch_allergens": "Dosen, deren Allergene oder Inhalt dazu passen, bekommen ein ⚠ auf Karte und Kachel; Rezeptideen lassen sie weg und meiden diese Zutaten. Nur ein Hinweis, keine Garantie.",
+              "waste_goal": "Monatsziel für den Anteil weggeworfener Lebensmittel (0 = kein Ziel). Startseite, Monatsbericht und Wochenrückblick zeigen, wie der Monat dazu steht."
             }
           },
           "supply": {
@@ -514,6 +516,16 @@
     "get_meal_today": {
       "name": "Heutige Gerichte abrufen",
       "description": "Liefert die für heute geplanten Gerichte mit fehlenden Zutaten und was noch auftauen muss, mit fertigem Text und den Knöpfen Gekocht und Morgen für eine Push-Nachricht."
+    },
+    "get_year_review": {
+      "name": "Jahresrückblick abrufen",
+      "description": "Gibt den Jahresrückblick zurück: gegessen, gerettet und weggeworfen (Anzahl und Wert), die meisten Produkte, der Anteil Weggeworfenes und das Vorjahr, mit fertigem Text und Sprachausgabe.",
+      "fields": {
+        "year": {
+          "name": "Jahr",
+          "description": "Leer: im Januar das Vorjahr, sonst das laufende Jahr."
+        }
+      }
     }
   },
   "selector": {

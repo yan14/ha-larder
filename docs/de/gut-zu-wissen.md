@@ -174,6 +174,7 @@ Der Umschalter oben auf der Seite **Vorrat** zeigt jeweils eine Seite. Bereiche 
 | [Retten-Liste der Woche](kitchen.md#retten-liste-der-woche) | einmal pro Woche, was diese Woche weg muss und nicht eingeplant ist, mit **In den Wochenplan** |
 | [Was gibt's heute?](kitchen.md#wochenplan) | am Nachmittag das heute geplante Gericht, was fehlt oder noch auftauen muss, mit **Gekocht** und **Morgen** (seit 6.14) |
 | [Monatsbericht](kitchen.md#monatsbericht) | den Vormonat im Vergleich zum Monat davor |
+| [Jahresrückblick](kitchen.md#jahresrückblick) | am 1. Januar das Vorjahr: gegessen, gerettet, weggeworfen |
 | [Ablaufende Medikamente](kitchen.md#ablaufende-medikamente) | Medikamente, Haushaltsartikel mit Datum und Gutscheine an gewählten Wochentagen |
 | [Bald leer und Rückrufe](kitchen.md#bald-leer-und-rückrufe) | bald leer, Rückrufwarnungen, Wechsel fällig |
 | [Am Kühlschrank und an den Fächern](kitchen.md#am-kühlschrank-und-an-den-fächern) | eine Ansage, wenn die Kühlschranktür aufgeht und heute etwas abläuft; was in einem gescannten Fach liegt |

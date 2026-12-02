@@ -72,6 +72,7 @@ from .const import (
     CONF_TODO_HOUSEHOLD,
     CONF_TODO_PHARMACY,
     CONF_VACUUM_DEFAULT,
+    CONF_WASTE_GOAL,
     CONF_WATCH_ALLERGENS,
     DEFAULT_FREEZER_FIRST_WEEKS,
     DEFAULT_LONG_SOON_DAYS,
@@ -280,7 +281,7 @@ OPTION_SECTIONS: dict[str, tuple[str, ...]] = {
     "meal_plan": (CONF_RECIPE_DAYS, CONF_MEAL_CALENDAR, CONF_PLAN_SOURCE, CONF_PLAN_DAYS, CONF_THAW_DAYS, CONF_FREEZER_FIRST_WEEKS, CONF_MEALS, CONF_DIETS),
     "notifications": (
         CONF_CALENDAR_ENTITY, CONF_NFC_NOTIFY, CONF_REPAIR_HINTS, CONF_TEMPERATURE_WARNING,
-        CONF_RECALL_CHECK, CONF_RECALL_STATE, CONF_WATCH_ALLERGENS,
+        CONF_RECALL_CHECK, CONF_RECALL_STATE, CONF_WATCH_ALLERGENS, CONF_WASTE_GOAL,
     ),
     "supply": (CONF_SUPPLY_CHECK, CONF_SUPPLY_PERSONS, CONF_SUPPLY_DAYS),
     "features": CONF_FEATURES,  # 6.16 (#263)
@@ -437,6 +438,10 @@ class LarderOptionsFlow(OptionsFlow):
                                 multiple=True,
                                 mode=SelectSelectorMode.DROPDOWN,
                             )
+                        ),
+                        # 6.17 (#287): goal for the share thrown away (0 = none)
+                        vol.Optional(CONF_WASTE_GOAL, default=0): NumberSelector(
+                            NumberSelectorConfig(min=0, max=50, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="%")
                         ),
                         }
                     ),

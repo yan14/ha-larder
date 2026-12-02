@@ -22,7 +22,7 @@ Home Assistant integration for reusable food storage containers: note what is in
 - 🍳 **[Recipes](docs/en/kitchen.md#recipes)** from what expires soon, a recipe book sorted by *Fits the stock*, recipes from a photo, *Cooked* takes the ingredients from the stock and puts leftovers into a container, a [meal plan](docs/en/kitchen.md#meal-plan) with meals, cost, a shopping list for the week, thaw reminder and a “What's for dinner today?” push, scaled portions and a [week suggestion](docs/en/kitchen.md#week-suggestion)
 - 🛒 **[Shopping](docs/en/good-to-know.md#shopping-list-in-short)**: several lists, a [shopping mode](docs/en/kitchen.md#shopping-mode) with [sections like in your store](docs/en/kitchen.md#store-sections) (own ones too) where ticking off puts things into stock and striking off just removes; quick add, amount and note, a running total, pasting a list from a chat, [prepare the order](docs/en/kitchen.md#online-order), [recurring purchases](docs/en/kitchen.md#recurring-purchases) and an [emergency supply check](docs/en/kitchen.md#emergency-supply)
 - ♻️ **[Throwing away less](docs/en/good-to-know.md#throwing-away-less)**: 🧊 freeze instead of throwing away, *Rescue this week*, freezer first; the shelf life follows the storage kind of the area
-- 🔔 **[Notifications](docs/en/good-to-know.md#notifications-which-blueprint-for-what)**: a daily summary with buttons (used up, thrown away, best-before +2 days, on the list) to several phones and speakers, a weekly review, a monthly report, reminders for medicines and recalls
+- 🔔 **[Notifications](docs/en/good-to-know.md#notifications-which-blueprint-for-what)**: a daily summary with buttons (used up, thrown away, best-before +2 days, on the list) to several phones and speakers, a weekly review, a monthly report, a year review, reminders for medicines and recalls
 - 📊 **[Statistics](docs/en/dashboard.md#statistics)** of what was eaten and thrown away (with its value), [data care](docs/en/dashboard.md#data-care), [overview sensors](docs/en/reference.md#overview-sensors) and [cards](docs/en/dashboard.md#card-for-your-dashboards) for your own dashboards, [calendar entries](docs/en/kitchen.md#best-before-dates-in-your-calendar), [import from Grocy](docs/en/dashboard.md#import-from-grocy)
 - 🌍 Available in English, German, [French and Dutch](docs/en/good-to-know.md#languages) (French and Dutch are translations without a native speaker – corrections welcome)
 
@@ -34,6 +34,8 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
+> **6.17:** **Balance and goals** – rescued food in euros, a goal for the share thrown away, trends per category, the year review (also as a push on 1 January), print the meal plan, recipes from a photo or PDF.
+>
 > **6.16:** **Journal and lean interface** – every booking of the last 30 days with person and undo, hide unused features (pharmacy, vouchers, prices, meal plan …), pieces per pack right when adding. **6.16.1:** recipes from more sites by link; without recipe data the AI reads the page. **6.16.2:** AI recipe ideas and the receipt reader work again; AI errors show clearly in the dashboard.
 >
 > **6.15:** **Recipes in detail** – a recipe in a recipe (pizza dough), *only check* ingredients (oil, spices) and nutrition per serving. **6.15.1:** instructions for planned dishes and diets (vegan, gluten-free, halal …) for recipes and the AI.

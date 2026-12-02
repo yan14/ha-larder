@@ -1,0 +1,87 @@
+blueprint:
+  name: Larder – year review
+  description: >
+    Once a year on 1 January, for the year before: eaten, rescued just in time and thrown away (count and
+    value), what was eaten and thrown away most, and the share thrown away compared with the year before.
+    As a push notification and optionally read out loud. Nothing is sent for a year without activity.
+    Jahresrückblick: am 1. Januar für das Vorjahr, als Push und optional als Sprachausgabe.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/year_review.yaml
+  input:
+    notify_action:
+      name: Push notification
+      description: >
+        Notify action(s) for the push message, for example notify.mobile_app_your_iphone or a
+        notify group. Several are separated by commas. Leave empty for voice only.
+      default: ""
+      selector:
+        text:
+    voice_action:
+      name: Voice output (optional)
+      description: >
+        Notify action(s) that read the report out loud, for example notify.alexa_media_kitchen.
+        Several are separated by commas.
+      default: ""
+      selector:
+        text:
+    voice_data:
+      name: Voice options
+      description: Extra data for the voice action, e.g. type announce for Alexa Media Player.
+      default: {}
+      selector:
+        object:
+    send_time:
+      name: Time
+      default: "09:00:00"
+      selector:
+        time:
+    short:
+      name: Short version
+      description: The three figures in one line. Kurzfassung in einer Zeile.
+      default: false
+      selector:
+        boolean:
+
+mode: single
+max_exceeded: silent
+
+variables:
+  short: !input short
+  notify_action: !input notify_action
+  voice_action: !input voice_action
+  voice_data: !input voice_data
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+  voice_targets: "{{ (voice_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+
+triggers:
+  - trigger: time
+    at: !input send_time
+
+conditions:
+  - condition: template
+    value_template: "{{ now().month == 1 and now().day == 1 }}"
+
+actions:
+  - action: larder.get_year_review
+    response_variable: report
+  - condition: template
+    value_template: "{{ not report.empty }}"
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: "{{ report.title }}"
+            message: "{{ report.summary_short | default(report.summary) if short else report.summary }}"
+            data:
+              url: /larder?view=stats
+              clickAction: /larder?view=stats
+          continue_on_error: true
+  - repeat:
+      for_each: "{{ voice_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            message: "{{ report.speech }}"
+            data: "{{ voice_data }}"
+          continue_on_error: true

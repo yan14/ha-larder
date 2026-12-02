@@ -33,6 +33,7 @@ Settings → Devices & services → **Larder** → **Configure** (on any contain
 | Thawing: days ahead | 1 | Thaw reminder for frozen containers of a planned dish, see [Meal plan](kitchen.md#meal-plan) |
 | Stock: days until the next shopping trip | 7 days | How many days of use the suggested minimum stock covers and when a product is *running low*, see [Stock](containers.md#stock) |
 | Running low: add to the shopping list right away | off | Products running low go onto the shopping list at once, see [Stock](containers.md#stock) |
+| Goal: thrown away below … % | 0 (none) | Monthly goal for the share thrown away (since 6.17): start page, statistics, monthly report and weekly review show how it stands, see [Statistics](dashboard.md#statistics) |
 | Recall warnings (lebensmittelwarnung.de) | on | Compare public recalls with the stock, see [Recall warnings](containers.md#recall-warnings) |
 | Recall warnings: only for this German state | all | Only warnings that concern this state |
 | Week plan suggestion: source | Recipe book, otherwise AI | Where the dishes of the [week suggestion](kitchen.md#week-suggestion) come from |
@@ -123,6 +124,7 @@ Example: a red light at the fridge while `sensor.larder_expired` is above 0.
 | `larder.get_expiring_medicines` | The same for medicines, household items with a date and vouchers, see [Medicines expiring](kitchen.md#medicines-expiring) |
 | `larder.suggest_recipes` | [Recipe ideas](kitchen.md#recipe-ideas) from what expires soon, from all or from selected containers |
 | `larder.get_statistics` | Eaten / thrown away, most frequent contents, storage time and current stock, see [Statistics](dashboard.md#statistics) |
+| `larder.get_year_review` | Year review (eaten, rescued, thrown away with value, top products, year before) with text and speech, see [Year review](kitchen.md#year-review) |
 | `larder.get_monthly_report` | Report of a month (filled, emptied, eaten, thrown away, compared with the month before) with text and speech, see [Monthly report](kitchen.md#monthly-report) |
 | `larder.get_weekly_review` | The last 7 days and what expires in the next 7, with text and speech, see [Weekly review](kitchen.md#weekly-review) |
 | `larder.rebuild_calendar` | Clean up the [calendar](kitchen.md#best-before-dates-in-your-calendar) |

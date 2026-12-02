@@ -174,6 +174,7 @@ The switch at the top of the **Larder** page shows one side at a time. Areas bel
 | [Rescue list of the week](kitchen.md#rescue-list-of-the-week) | once a week what has to go this week and is not planned, with **Into the meal plan** |
 | [What's for dinner today?](kitchen.md#meal-plan) | in the afternoon today's planned dish, what is missing or still has to thaw, with **Cooked** and **Tomorrow** (since 6.14) |
 | [Monthly report](kitchen.md#monthly-report) | the previous month compared with the month before |
+| [Year review](kitchen.md#year-review) | on 1 January the year before: eaten, rescued, thrown away |
 | [Medicines expiring](kitchen.md#medicines-expiring) | medicines, dated household items and vouchers on chosen weekdays |
 | [Running low and recalls](kitchen.md#running-low-and-recalls) | running low, recall warnings, replacement due |
 | [At the fridge and the compartments](kitchen.md#at-the-fridge-and-the-compartments) | an announcement when the fridge door opens and something expires today; what is in a scanned compartment |

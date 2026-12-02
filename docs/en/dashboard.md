@@ -144,6 +144,10 @@ At the top: the **report of the previous month** (see [Monthly report](kitchen.m
 - **Thrown away most often**, **eaten most often** (with [several contents](containers.md#several-contents-in-one-container) each item counts) and **thrown away by area**.
 - **🗑 What you throw away most** (since 6.5): the top 5 products with how often, their value and one tip each – *lower the minimum stock* (if it has one), *freeze half of it right away* (if it keeps in the freezer), else *buy a smaller pack*.
 - **Last months** as bars: eaten (green) and thrown away (red).
+- **🛟 Rescued** (since 6.17): what was eaten, cooked or frozen with **🧊 Freeze** in the last days before its date (setting *expires soon*) – with its value where the price is known.
+- **🎯 Goal** (since 6.17): with *Goal: thrown away below … %* in the [settings](reference.md#settings), the current month against it (*33 % thrown away – goal: below 5 %*); the same line is on the start page, the monthly report and the weekly review mention it.
+- **📈 Trends per category** (since 6.17): per category of the shelf-life table (bread, fruit & veg, dairy …) what was thrown away in the last 3 months compared with the 3 before (↑ more, ↓ less), with a tip (*bread: buy smaller or freeze half*).
+- **📅 Year** (since 6.17) as the period shows the **year review**: eaten, rescued and thrown away (count and €), the top products, the share thrown away and the year before; the year can be chosen. See [Year review](kitchen.md#year-review).
 
 The numbers come from the [history](#export-and-import), so they grow as you empty containers with **Eaten** or **Thrown away**. Containers emptied without an answer count as thrown away if they had expired.
 

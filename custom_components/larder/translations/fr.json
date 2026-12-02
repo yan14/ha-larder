@@ -306,7 +306,8 @@
               "temperature_warning": "Alerte de température",
               "recall_check": "Rappels de produits (lebensmittelwarnung.de)",
               "recall_state": "Rappels : seulement pour ce Land allemand",
-              "watch_allergens": "Allergènes dans le foyer (facultatif)"
+              "watch_allergens": "Allergènes dans le foyer (facultatif)",
+              "waste_goal": "Objectif : jeté en dessous de … %"
             },
             "data_description": {
               "calendar_entity": "Écrit la date de chaque boîte dans ce calendrier comme événement d'une journée (créer, déplacer, supprimer). Le calendrier doit permettre de créer et de supprimer des événements, par ex. Google ou « Local Calendar » (pas CalDAV, qui ne peut pas supprimer). Vide = désactivé.",
@@ -315,7 +316,8 @@
               "temperature_warning": "Avertit (indication de réparation et événement larder_temperature_warning) quand un lieu de stockage avec capteur de température reste trop chaud : congélateur au-dessus de −12 °C pendant 30 minutes, réfrigérateur au-dessus de 8 °C ou tiroir 0 °C au-dessus de 6 °C pendant 60 minutes.",
               "recall_check": "Toutes les 6 heures, compare les rappels publics du portail allemand lebensmittelwarnung.de avec la marque et le contenu de vos boîtes, sachets et paquets. Les correspondances apparaissent sur la page d'accueil et la carte ; événement larder_recall pour les notifications. Seul le flux public est récupéré, rien n'est envoyé.",
               "recall_state": "Vide = alertes pour tous les Länder allemands.",
-              "watch_allergens": "Les boîtes dont les allergènes ou le contenu correspondent reçoivent un ⚠ sur la carte et la tuile ; les idées de recettes les laissent de côté et évitent ces ingrédients. Simple indication, sans garantie."
+              "watch_allergens": "Les boîtes dont les allergènes ou le contenu correspondent reçoivent un ⚠ sur la carte et la tuile ; les idées de recettes les laissent de côté et évitent ces ingrédients. Simple indication, sans garantie.",
+              "waste_goal": "Objectif pour la part d'aliments jetés par mois (0 = aucun). La page d'accueil, le bilan mensuel et hebdomadaire montrent où en est le mois."
             }
           },
           "supply": {
@@ -514,6 +516,16 @@
     "get_meal_today": {
       "name": "Obtenir les repas du jour",
       "description": "Renvoie les plats prévus aujourd'hui avec les ingrédients manquants et ce qui doit encore décongeler, avec un texte prêt et les boutons Cuisiné et Demain pour une notification."
+    },
+    "get_year_review": {
+      "name": "Obtenir le bilan de l'année",
+      "description": "Renvoie le bilan d'une année : mangé, sauvé et jeté (nombre et valeur), les produits principaux, la part jetée et l'année précédente, avec un texte et une annonce prêts.",
+      "fields": {
+        "year": {
+          "name": "Année",
+          "description": "Vide : en janvier l'année précédente, sinon l'année en cours."
+        }
+      }
     }
   },
   "selector": {

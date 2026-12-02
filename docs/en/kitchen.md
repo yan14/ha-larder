@@ -39,7 +39,7 @@ Only the contents, quantity with unit, remaining days and storage place (area na
 
 The **Recipes** page is your own recipe book (stored in Home Assistant, `.storage/larder.recipes`). Everyone can read it; administrators add (**＋**), edit and delete recipes. Sort by newest or by name; tap a recipe to see ingredients and steps.
 
-**Recipe from a photo or file** (📷, administrators): take a photo of a recipe from a cookbook or a card, pick up to four photos (for example two pages) or a PDF. The AI reads the recipe, translates it into your language if needed and opens it for you to **check**; nothing is saved until you tap *Save*. The selected AI task must support attachments (for example Anthropic, OpenAI, Google). Photos are shrunk before uploading, are kept in Home Assistant's media folder (`media/larder/recipe_photos`) only while they are read and are deleted afterwards. Only the photo or file is sent, to the AI service you chose.
+**Recipe from a photo or file** (📷 *Photo / PDF*, administrators; since 6.17 with the choice **📷 Photo** or **📄 PDF**): take a photo of a recipe from a cookbook or a card, pick up to four photos (for example two pages) or a PDF. The AI reads the recipe, translates it into your language if needed and opens it for you to **check**; nothing is saved until you tap *Save*. The selected AI task must support attachments (for example Anthropic, OpenAI, Google). Photos are shrunk before uploading, are kept in Home Assistant's media folder (`media/larder/recipe_photos`) only while they are read and are deleted afterwards. Only the photo or file is sent, to the AI service you chose.
 
 **Cooking with the stock** (since 6.4):
 
@@ -106,6 +106,12 @@ A second blueprint sends a **monthly report** for the previous month on the day 
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmonthly_report.yaml)
 
+### Year review
+
+Since 6.17 a blueprint sends the **year review** for the year before on **1 January**: eaten, **rescued** (eaten, cooked or frozen in the last days before the date) and thrown away – count and value –, what was eaten and thrown away most and the share thrown away compared with the year before. As a push and optionally read out loud. The same review is in the [statistics](dashboard.md#statistics) under the period **📅 Year** and comes from the action `larder.get_year_review` (`year` optional; without: in January the year before, otherwise the current year). Since 6.17 the monthly report and the weekly review also mention what was rescued and how the month compares with the **🎯 goal** (setting *Goal: thrown away below … %*).
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fyear_review.yaml)
+
 ### Weekly review
 
 Since 5.2 a blueprint sends a **weekly review** on the day and time you choose (Sunday 18:00 by default): eaten and thrown away in the last 7 days, about how much the thrown-away food was worth, what expires in the next 7 days and, optionally, a recipe idea for it (AI Task). As a push and optionally read out loud. The service `larder.get_weekly_review` returns the same (`eaten`, `thrown`, `thrown_value`, `thrown_items`, `expiring`, `title`, `summary`, `speech`).
@@ -168,6 +174,8 @@ Plan a dish for a day: **📅 Plan** on a recipe idea or a recipe from the book 
   [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmeal_today.yaml)
 
 **Instructions for planned dishes** (since 6.15.1): tapping the name of a planned dish opens its recipe – from the book directly, else the ingredients and steps as the AI suggested them (also from the week suggestion). Administrators keep it with **📖 To the recipe book**.
+
+**🖨 Print** (since 6.17) on the *Week* tab opens the meal plan as a table to print (A4 landscape, readable in black and white): one column per day of the next 7 days, the meals as rows, per dish the persons and what still has to thaw; optionally the shopping list of the week below. The page opens in the browser – print it or save it as a PDF there.
 
 **Thaw reminder.** If a container needed for a planned dish stands in the **freezer** (by the area's name or label), Larder reminds you in time to move it to the fridge, by default the day before (setting **Thawing: days ahead**, 0–3):
 

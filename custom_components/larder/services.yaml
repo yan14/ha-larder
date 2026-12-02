@@ -154,3 +154,14 @@ get_monthly_report:
       example: "2026-10"
       selector:
         text:
+
+get_year_review:
+  fields:
+    year:
+      required: false
+      example: 2026
+      selector:
+        number:
+          min: 2000
+          max: 2100
+          mode: box

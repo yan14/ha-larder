@@ -13,6 +13,7 @@ from homeassistant.helpers import area_registry as ar, device_registry as dr
 
 from . import shelf_life
 from .area_storage import async_setup_area_storage_websocket
+from .balance import async_setup_balance
 from .calendar_sync import async_get_calendar_sync, async_setup_calendar_service
 from .const import CONF_AREA, CONF_CC, CONF_INITIAL, CONF_SOURCE, DOMAIN, MAIN_UNIQUE_ID, PLATFORMS, SOURCE_MAIN
 from .content_photo import async_setup_content_photo
@@ -39,6 +40,7 @@ from .panel import async_setup_panel, async_teardown_panel
 from .place_suggest import async_setup_place_suggest_websocket
 from .places import async_get_places, async_setup_place_websocket
 from .plan import async_get_plan, async_setup_meal_today_service, async_setup_plan_websocket
+from .plan_print import async_setup_week_print
 from .product import async_setup_product_websocket
 from .product_history import async_setup_product_history_websocket
 from .put_away_review import async_setup_put_away_websocket
@@ -89,6 +91,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_journal_websocket(hass)
     await async_get_journal(hass)  # 6.16 (#262): watches the bookings from now on
     async_setup_statistics(hass)
+    async_setup_balance(hass)  # 6.17 (Block 67)
+    async_setup_week_print(hass)  # 6.17 (#295)
     async_setup_plan_websocket(hass)
     async_setup_product_websocket(hass)
     async_setup_disposable_websocket(hass)

@@ -8,7 +8,7 @@ the table for the freezer, counted from today. The row chosen for the product (b
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 import voluptuous as vol
@@ -73,6 +73,31 @@ def freezable(hass: HomeAssistant, item: dict[str, Any]) -> bool:
     return entry is not None and entry.days.get(shelf_life.FREEZER) is not None and freezer_area(hass) is not None
 
 
+async def _async_log_rescue(hass: HomeAssistant, cc: str, entry, content: str, state) -> None:
+    """6.17 (#288): frozen within its "expires soon" days counts as rescued (with the value of the packs)."""
+    from .expiry import days_left, soon_days  # noqa: PLC0415
+    from .history import async_get_history  # noqa: PLC0415
+    from .stock import pack_entries  # noqa: PLC0415
+
+    registry = er.async_get(hass)
+    date_id = registry.async_get_entity_id("date", DOMAIN, f"{cc}_best_before")
+    best_state = hass.states.get(date_id) if date_id else None
+    try:
+        left = days_left(date.fromisoformat(best_state.state)) if best_state else None
+    except ValueError:
+        left = None
+    if left is None or left < 0 or left > soon_days(hass):
+        return
+    pack = next((p for p in pack_entries(hass) if p["cc"] == cc), None)
+    product: dict[str, Any] = {}
+    if pack is not None and pack.get("price"):
+        product["price"] = pack["price"]
+    (await async_get_history(hass)).add_rescue(
+        {"cc": cc, "content": content, "how": "frozen", "kind": kind_of(entry), "best_before": best_state.state,
+         "quantity": pack["count"] if pack else None, "unit": "pieces" if pack else None, **({"product": product} if product else {})}
+    )
+
+
 async def async_freeze(hass: HomeAssistant, cc: str) -> dict[str, Any]:
     """Move the entry to the freezer and give it the freezer date of the table (from today)."""
     from .stock import async_move_packs, pack_entries  # noqa: PLC0415 - avoids an import cycle
@@ -89,6 +114,7 @@ async def async_freeze(hass: HomeAssistant, cc: str) -> dict[str, Any]:
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
     area = ar.async_get(hass).async_get_area(area_id)
     entry_row = _row(hass, cc, content)
+    await _async_log_rescue(hass, cc, entry, content, state)
     target_cc = cc
     if kind_of(entry) in PACK_KINDS:
         pack = next((p for p in pack_entries(hass) if p["cc"] == cc), None)

@@ -22,7 +22,7 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 - 🍳 **[Rezepte](docs/de/kitchen.md#rezepte)** aus dem, was bald abläuft, ein Rezeptbuch sortiert nach *Passt zum Vorrat*, Rezepte vom Foto, *Gekocht* nimmt die Zutaten aus dem Vorrat und legt Reste in eine Dose, ein [Wochenplan](docs/de/kitchen.md#wochenplan) mit Mahlzeiten, Kosten, Einkaufsliste für die Woche, Auftau-Erinnerung und Push „Was gibt's heute?“, Portionen umrechnen und ein [Wochenvorschlag](docs/de/kitchen.md#wochenvorschlag)
 - 🛒 **[Einkaufen](docs/de/gut-zu-wissen.md#einkaufsliste-kurz-erklärt)**: mehrere Listen, ein [Einkaufsmodus](docs/de/kitchen.md#einkaufsmodus) mit [Abteilungen wie in deinem Laden](docs/de/kitchen.md#abteilungen-im-laden) (auch eigene), in dem Abhaken einlagert und Streichen nur entfernt; Schnell dazu, Menge und Notiz, laufende Summe, Liste aus dem Chat einfügen, [Bestellung vorbereiten](docs/de/kitchen.md#online-bestellung), [wiederkehrende Einkäufe](docs/de/kitchen.md#wiederkehrende-einkäufe) und ein [Notvorrat-Check](docs/de/kitchen.md#notvorrat)
 - ♻️ **[Weniger wegwerfen](docs/de/gut-zu-wissen.md#weniger-wegwerfen)**: 🧊 Einfrieren statt wegwerfen, *Retten diese Woche*, Tiefkühl zuerst; die Haltbarkeit richtet sich nach der Lagerart des Bereichs
-- 🔔 **[Benachrichtigungen](docs/de/gut-zu-wissen.md#benachrichtigungen-welcher-blueprint-wofür)**: tägliche Zusammenfassung mit Knöpfen (verbraucht, weggeworfen, MHD +2 Tage, auf die Liste) an mehrere Handys und Lautsprecher, Wochenrückblick, Monatsbericht, Erinnerungen für Medikamente und Rückrufe
+- 🔔 **[Benachrichtigungen](docs/de/gut-zu-wissen.md#benachrichtigungen-welcher-blueprint-wofür)**: tägliche Zusammenfassung mit Knöpfen (verbraucht, weggeworfen, MHD +2 Tage, auf die Liste) an mehrere Handys und Lautsprecher, Wochenrückblick, Monatsbericht, Jahresrückblick, Erinnerungen für Medikamente und Rückrufe
 - 📊 **[Statistik](docs/de/dashboard.md#statistik)** über Gegessenes und Weggeworfenes (mit Wert), [Datenpflege](docs/de/dashboard.md#datenpflege), [Übersichts-Sensoren](docs/de/reference.md#übersichts-sensoren) und [Karten](docs/de/dashboard.md#karte-für-deine-dashboards) für eigene Dashboards, [Kalendereinträge](docs/de/kitchen.md#mhd-im-kalender), [Import aus Grocy](docs/de/dashboard.md#aus-grocy-übernehmen)
 - 🌍 In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.md#sprachen) verfügbar (Französisch und Niederländisch sind Übersetzungen ohne Muttersprachler – Korrekturen willkommen)
 
@@ -34,6 +34,8 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 
 ## Was ist neu?
 
+> **6.17:** **Bilanz und Ziele** – Gerettetes in Euro, ein Ziel für den Wegwerf-Anteil, Trends pro Kategorie, der Jahresrückblick (auch als Push am 1. Januar), Wochenplan drucken, Rezepte aus Foto oder PDF.
+>
 > **6.16:** **Journal und schlanke Oberfläche** – alle Buchungen der letzten 30 Tage mit Person und Rückgängig, ungenutzte Funktionen (Apotheke, Gutscheine, Preise, Wochenplan …) ausblenden, Stück je Packung schon beim Anlegen. **6.16.1:** Rezepte von mehr Seiten per Link, ohne Rezeptdaten liest die KI die Seite. **6.16.2:** Fehler bei KI-Rezeptideen und Kassenbon behoben, KI-Fehler deutlich im Dashboard.
 >
 > **6.15:** **Rezepte genauer** – Rezept im Rezept (Pizzateig), Zutaten *nur prüfen* (Öl, Gewürze) und Nährwerte pro Portion. **6.15.1:** Anleitung zu geplanten Gerichten und Ernährung (vegan, glutenfrei, halal …) für Rezepte und KI.

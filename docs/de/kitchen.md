@@ -39,7 +39,7 @@ An den gewählten KI-Dienst gehen nur Inhalt, Menge mit Einheit, Resttage und La
 
 Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter `.storage/larder.recipes`). Alle dürfen es lesen, Administratoren legen Rezepte an (**＋**), ändern und löschen sie. Sortierung nach neueste oder Name; Antippen zeigt Zutaten und Schritte.
 
-**Rezept aus Foto oder Datei** (📷, Administratoren): Fotografiere ein Rezept aus einem Kochbuch oder von einer Karte, wähle bis zu vier Fotos (z. B. zwei Seiten) oder ein PDF. Die KI liest das Rezept, übersetzt es bei Bedarf in deine Sprache und öffnet es zum **Prüfen**; gespeichert wird erst, wenn du auf *Speichern* tippst. Dafür muss die gewählte KI-Aufgabe Anhänge unterstützen (z. B. Anthropic, OpenAI, Google). Fotos werden vor dem Hochladen verkleinert, liegen nur während des Lesens kurz im Medienordner von Home Assistant (`media/larder/recipe_photos`) und werden danach gelöscht. Gesendet wird nur das Foto bzw. die Datei, an den KI-Dienst, den du gewählt hast.
+**Rezept aus Foto oder Datei** (📷 *Foto / PDF*, Administratoren; seit 6.17 mit der Wahl **📷 Foto** oder **📄 PDF**): Fotografiere ein Rezept aus einem Kochbuch oder von einer Karte, wähle bis zu vier Fotos (z. B. zwei Seiten) oder ein PDF. Die KI liest das Rezept, übersetzt es bei Bedarf in deine Sprache und öffnet es zum **Prüfen**; gespeichert wird erst, wenn du auf *Speichern* tippst. Dafür muss die gewählte KI-Aufgabe Anhänge unterstützen (z. B. Anthropic, OpenAI, Google). Fotos werden vor dem Hochladen verkleinert, liegen nur während des Lesens kurz im Medienordner von Home Assistant (`media/larder/recipe_photos`) und werden danach gelöscht. Gesendet wird nur das Foto bzw. die Datei, an den KI-Dienst, den du gewählt hast.
 
 **Kochen mit dem Vorrat** (seit 6.4):
 
@@ -106,6 +106,12 @@ Ein zweiter Blueprint schickt am gewählten Tag einen **Monatsbericht** für den
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmonthly_report.yaml)
 
+### Jahresrückblick
+
+Seit 6.17 schickt ein Blueprint am **1. Januar** den **Jahresrückblick** für das Vorjahr: gegessen, **gerettet** (in den letzten Tagen vor dem Datum gegessen, gekocht oder eingefroren) und weggeworfen – mit Anzahl und Wert –, was am meisten gegessen und weggeworfen wurde und der Anteil Weggeworfenes im Vergleich zum Vorjahr. Als Push und optional als Sprachausgabe. Derselbe Rückblick steht in der [Statistik](dashboard.md#statistik) unter dem Zeitraum **📅 Jahr** und kommt von der Aktion `larder.get_year_review` (`year` optional; ohne: im Januar das Vorjahr, sonst das laufende Jahr). Monatsbericht und Wochenrückblick nennen seit 6.17 auch, was gerettet wurde und wie der Monat zum **🎯 Ziel** steht (Einstellung *Ziel: weggeworfen unter … %*).
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fyear_review.yaml)
+
 ### Wochenrückblick
 
 Seit 5.2 schickt ein Blueprint einen **Wochenrückblick** am gewählten Tag zur gewählten Zeit (Standard Sonntag 18:00): gegessen und weggeworfen in den letzten 7 Tagen, ungefähr wie viel das Weggeworfene wert war, was in den nächsten 7 Tagen abläuft und optional eine Rezeptidee dazu (AI Task). Als Push und optional als Sprachausgabe. Der Dienst `larder.get_weekly_review` liefert dasselbe (`eaten`, `thrown`, `thrown_value`, `thrown_items`, `expiring`, `title`, `summary`, `speech`).
@@ -168,6 +174,8 @@ Ein Gericht für einen Tag einplanen: **📅 Einplanen** an einer Rezeptidee ode
   [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmeal_today.yaml)
 
 **Anleitung zu geplanten Gerichten** (seit 6.15.1): Ein Tipp auf den Namen eines geplanten Gerichts öffnet das Rezept – aus dem Buch direkt, sonst Zutaten und Schritte, wie sie die KI vorgeschlagen hat (auch aus dem Wochenvorschlag). Administratoren übernehmen es mit **📖 Ins Rezeptbuch**.
+
+**🖨 Drucken** (seit 6.17) im Reiter *Woche* öffnet den Wochenplan als Tabelle zum Ausdrucken (A4 quer, auch schwarz-weiß gut lesbar): je Tag der nächsten 7 Tage eine Spalte, die Mahlzeiten als Zeilen, je Gericht die Personen und was noch auftauen muss; auf Wunsch darunter die Einkaufsliste der Woche. Die Seite öffnet sich im Browser – dort drucken oder als PDF sichern.
 
 **Auftau-Erinnerung.** Steht eine Dose, die ein geplantes Gericht braucht, im **Gefrierschrank** (nach Name oder Label des Bereichs), erinnert Larder rechtzeitig daran, sie in den Kühlschrank zu stellen, standardmäßig am Vortag (Einstellung **Auftauen: Tage vorher**, 0–3):
 

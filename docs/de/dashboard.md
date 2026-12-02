@@ -144,6 +144,10 @@ Ganz oben steht der **Bericht des Vormonats** (siehe [Monatsbericht](kitchen.md#
 - **Am häufigsten weggeworfen**, **am häufigsten gegessen** (bei [mehreren Inhalten](containers.md#mehrere-inhalte-in-einer-dose) zählt jeder einzeln) und **weggeworfen nach Bereich**.
 - **🗑 Was ihr am meisten wegwerft** (seit 6.5): die Top 5 mit Anzahl, Wert und je einem Tipp – *Mindestbestand senken* (wenn es einen gibt), *die Hälfte gleich einfrieren* (wenn es sich einfrieren lässt), sonst *kleinere Packung kaufen*.
 - **Letzte Monate** als Balken: gegessen (grün) und weggeworfen (rot).
+- **🛟 Gerettet** (seit 6.17): was in den letzten Tagen vor dem Datum (Einstellung *läuft bald ab*) gegessen, gekocht oder mit **🧊 Einfrieren** eingefroren wurde – mit Wert, wo der Preis bekannt ist.
+- **🎯 Ziel** (seit 6.17): mit *Ziel: weggeworfen unter … %* in den [Einstellungen](reference.md#einstellungen) der laufende Monat dagegen (*33 % weggeworfen – Ziel: unter 5 %*); dieselbe Zeile steht auf der Startseite, Monatsbericht und Wochenrückblick erwähnen es.
+- **📈 Trends pro Kategorie** (seit 6.17): pro Kategorie der Haltbarkeitstabelle (Brot, Obst & Gemüse, Milchprodukte …), was in den letzten 3 Monaten weggeworfen wurde, verglichen mit den 3 davor (↑ mehr, ↓ weniger), mit einem Tipp (*Brot: kleiner kaufen oder die Hälfte einfrieren*).
+- **📅 Jahr** (seit 6.17) als Zeitraum zeigt den **Jahresrückblick**: gegessen, gerettet und weggeworfen (Anzahl und €), die meisten Produkte, der Anteil Weggeworfenes und das Vorjahr; das Jahr ist wählbar. Siehe [Jahresrückblick](kitchen.md#jahresrückblick).
 
 Die Zahlen kommen aus dem [Verlauf](#export-und-import), sie wachsen also, wenn du Dosen mit **Gegessen** oder **Weggeworfen** leerst. Ohne Angabe geleerte Dosen zählen als weggeworfen, wenn sie abgelaufen waren.
 

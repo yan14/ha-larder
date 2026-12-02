@@ -37,14 +37,16 @@ class History:
         self.hass = hass
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.records: list[dict[str, Any]] = []
+        self.rescues: list[dict[str, Any]] = []  # 6.17 (#288): frozen just in time (not emptied, so no record)
         self._pending: dict[str, str | None] = {}
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
         self.records = [r for r in data.get("records", []) if isinstance(r, dict)]
+        self.rescues = [r for r in data.get("rescues", []) if isinstance(r, dict)]
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"records": self.records}, 1)
+        self._store.async_delay_save(lambda: {"records": self.records, "rescues": self.rescues}, 1)
 
     def set_pending(self, cc: str, outcome: str | None) -> None:
         """Remember the answer from the dashboard for the emptying that follows right away."""
@@ -60,6 +62,12 @@ class History:
             self.records = self.records[-MAX_RECORDS:]
         self._save()
         return record
+
+    def add_rescue(self, rescue: dict[str, Any]) -> None:
+        """6.17 (#288): something saved before its date without being emptied (frozen with 🧊 Freeze)."""
+        self.rescues.append({"emptied": dt_util.now().isoformat(timespec="seconds"), **rescue})
+        self.rescues = self.rescues[-MAX_RECORDS:]
+        self._save()
 
     def set_outcome(self, record_id: str, outcome: str | None) -> bool:
         for record in self.records:

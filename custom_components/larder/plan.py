@@ -284,20 +284,17 @@ class MealPlan:
             "week_cost": {"total": round(total, 2) if counted else None, "unpriced": unpriced},
         }
 
-    async def async_week_shopping(self, days: int = WEEK_DAYS) -> dict[str, Any]:
+    async def async_week_needs(self, days: int = WEEK_DAYS) -> list[tuple[str, str]]:
         """6.14 (#185): what the planned dishes of the next days still need – merged, without what is in stock.
 
         A line that the stock covers is left out; one with too little puts the rest on the list. The same
         ingredient of several dishes becomes one item ("Sahne" with 400 ml or 2×). Products are never merged:
-        only the same ingredient name counts.
+        only the same ingredient name counts. Returns (name, amount) pairs (6.17: also for the print view).
         """
         from .cooking import match_ingredients, stock_items  # noqa: PLC0415 - avoids an import cycle
         from .product_units import amount_text, base_name, line_amount, line_count  # noqa: PLC0415
-        from .shopping import any_list  # noqa: PLC0415
         from .stock import product_key  # noqa: PLC0415
 
-        if not any_list(self.hass):
-            raise HomeAssistantError("no shopping list")
         today = dt_util.now().date()
         until = (today + timedelta(days=days)).isoformat()
         items = stock_items(self.hass)
@@ -321,18 +318,28 @@ class MealPlan:
                     entry["amounts"][need[1]] = entry["amounts"].get(need[1], 0) + need[0]
                 elif count := line_count(row["line"]):
                     entry["count"] += count
-        added, already = [], []
+        out: list[tuple[str, str]] = []
         for entry in wanted.values():
             parts = [amount_text(round(v, 1), u) for u, v in entry["amounts"].items()]
             if entry["count"]:
                 parts.append(f"{entry['count']:g}×")
             elif not parts and entry["times"] > 1:
                 parts.append(f"{entry['times']}×")
-            amount = " + ".join(parts)
-            if await _async_add_with_amount(self.hass, entry["name"], amount):
-                added.append(f"{entry['name']} ({amount})" if amount else entry["name"])
+            out.append((entry["name"], " + ".join(parts)))
+        return out
+
+    async def async_week_shopping(self, days: int = WEEK_DAYS) -> dict[str, Any]:
+        """Put what the planned dishes of the next days still need on the shopping list (nothing twice)."""
+        from .shopping import any_list  # noqa: PLC0415
+
+        if not any_list(self.hass):
+            raise HomeAssistantError("no shopping list")
+        added, already = [], []
+        for name, amount in await self.async_week_needs(days):
+            if await _async_add_with_amount(self.hass, name, amount):
+                added.append(f"{name} ({amount})" if amount else name)
             else:
-                already.append(entry["name"])
+                already.append(name)
         return {"added": added, "already": already}
 
     def today(self) -> list[dict[str, Any]]:

@@ -204,6 +204,13 @@ export const STYLE = `
     color: var(--primary-color); border: 1px solid var(--primary-color); }
   .recipe .actions button.danger { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); }
   .error { color: var(--error-color, #db4437); font-size: 14px; margin: 8px 0; }
+  .goalline { margin: 6px 0; font-size: 14px; }
+  .goalline.ok { color: var(--success-color, #43a047); }
+  .goalline.miss { color: var(--warning-color, #ffa600); }
+  .rank.trends .count { margin-left: 6px; font-size: 0.85em; }
+  .rank.trends .sub { display: block; font-size: 0.85em; color: var(--secondary-text-color); }
+  .rank.trends .trend-up { color: var(--error-color, #db4437); }
+  .rank.trends .trend-down { color: var(--success-color, #43a047); }
   .errorbox { border: 1px solid var(--error-color, #db4437); border-radius: 10px; padding: 4px 10px; margin: 8px 0; }
   .errorbox .error { margin: 4px 0; font-weight: 600; }
   .errordetail { font-size: 12px; color: var(--secondary-text-color); margin: 0 0 4px; overflow-wrap: anywhere; }

@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.17.0
+
+Block 67: balance and goals.
+
+- **Rescued in euros** (#288): what was eaten (rescue list, *Cooked*, *Eaten*) or frozen with 🧊 Freeze within its *expires soon* days before the date counts as rescued, with its value where the price is known. Statistics (`rescued`, `rescued_value`), monthly report and year review show it. Freezing just in time is kept in the history (`rescues`).
+- **A goal for the share thrown away** (#287): setting *Goal: thrown away below … %* (section *Hints & notifications*, 0 = none). The start page shows the month against it, the statistics a box *🎯 Goal*, the monthly report whether it was reached (`goal`, `goal_reached`) and the weekly review the month so far (`goal`).
+- **Trends per category** (#289): per category of the shelf-life table, thrown away in the last 3 months against the 3 before (↑/↓), the share thrown away and a tip; `trends` in `larder/statistics`.
+- **Year review** (#286): period **📅 Year** in the statistics – eaten, rescued, thrown away (count and value), top products, the share thrown away and the year before. Action `larder.get_year_review` (`year` optional), WebSocket `larder/year_review`, blueprint *year review* for a push on 1 January.
+- **Recipe from a photo or PDF** (#294): the button reads *📷 Photo / PDF* and offers both ways, like the receipt.
+- **Print the meal plan** (#295): **🖨 Print** on the *Week* tab opens a plain page (A4 landscape) with the next 7 days as columns and the meals as rows, persons and what to thaw per dish, optionally the shopping list of the week; print it or save it as a PDF in the browser. Signed link to `/api/larder/week_plan.html`.
+
 ## 6.16.2
 
 - **Fix: AI recipe ideas and the receipt reader failed** with *not a valid option at 'structure.….fields.….description'*: Home Assistant does not accept a description on the fields inside an object of an AI task's structure. The fields of the recipe ideas (`diets`, since 6.15.1) and of the receipt lines (`line`, `household`, `price`) no longer carry one – the instructions already explain them. A test now checks every structure Larder gives the AI against Home Assistant's rules.

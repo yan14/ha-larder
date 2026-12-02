@@ -22,6 +22,7 @@ const { installSearch, searchTexts } = await import(`./larder-dashboard-search.j
 const { installHistory } = await import(`./larder-dashboard-history.js${VERSION_QUERY}`);
 const { installPutAway, putAwayTexts } = await import(`./larder-dashboard-putaway.js${VERSION_QUERY}`);
 const { installJournal, journalTexts } = await import(`./larder-dashboard-journal.js${VERSION_QUERY}`);
+const { installBalance, balanceTexts } = await import(`./larder-dashboard-balance.js${VERSION_QUERY}`);
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -810,7 +811,7 @@ export class LarderDashboard extends HTMLElement {
       this._dataGaps,
       this._recalls,
       this._view === "stats" ? this._report : null,
-      this._view === "stats" ? [this._stats, this._statsDays, this._hhStats] : null,
+      this._view === "stats" ? [this._stats, this._statsDays, this._hhStats, this._year] : null,
       this._view === "stock" ? this._stock : null,
       this._view === "supply" ? this._supply : null,
       this._view === "shopping" ? this.shoppingSig() : null,
@@ -2525,6 +2526,8 @@ export class LarderDashboard extends HTMLElement {
     } else {
       frag.append(el("p", "lead", t.soonNone(rows.length ? rows[0].soon : SOON_DAYS)));
     }
+    const goal = this.goalLine(); // 6.17 (#287): the month against the goal
+    if (goal) frag.append(goal);
     const recall = this._recallBox();
     if (recall) frag.insertBefore(recall, frag.childNodes[1] || null);
     // 6.8 (#209): the two most urgent boxes stay open, everything else folds into one line with counters
@@ -3021,6 +3024,37 @@ export class LarderDashboard extends HTMLElement {
     }
   }
 
+  /** 6.17 (#294): a recipe from photos or from a PDF – two ways, like the receipt. */
+  openRecipeFileChoice() {
+    const t = texts(this._hass);
+    const choice = (role, icon, name, hint, accept) => {
+      const b = el("button", "choice");
+      b.type = "button";
+      b.dataset.role = role;
+      b.append(el("span", "ico", icon), el("span", "name", name), el("span", "sub", hint));
+      b.addEventListener("click", () => {
+        this._closeDialog();
+        this._photoInput.accept = accept;
+        this._photoInput.multiple = accept.startsWith("image");
+        this._photoInput.click();
+      });
+      return b;
+    };
+    const choices = el("div", "choices");
+    choices.append(
+      choice("recipe-photo", "📷", t.photoChoicePhoto, t.photoChoicePhotoHint, "image/*"),
+      choice("recipe-pdf", "📄", t.photoChoicePdf, t.photoChoicePdfHint, "application/pdf"),
+    );
+    const cancel = el("button", "cancel", t.cancel);
+    cancel.type = "button";
+    cancel.addEventListener("click", () => this._closeDialog());
+    const buttons = el("div", "buttons");
+    buttons.append(cancel);
+    this._form.replaceChildren(el("h2", "", `📷 ${t.photoRead}`), el("p", "hint", t.photoChoiceIntro), choices, buttons);
+    this._submit = null;
+    this._overlay.hidden = false;
+  }
+
   async _saveRecipe(payload) {
     const res = await this._hass.callWS({ type: `${DOMAIN}/recipe_save`, ...payload });
     const recipe = res && res.recipe;
@@ -3265,6 +3299,12 @@ export class LarderDashboard extends HTMLElement {
     else frag.append(el("p", "note", t.weekNone));
     const week = el("div", "bar week");
     week.append(this._weekButton());
+    // 6.17 (#295): the plan on paper
+    const print = el("button", "", `🖨 ${balanceTexts(this._hass).printShort}`);
+    print.type = "button";
+    print.dataset.role = "plan-print";
+    print.addEventListener("click", () => this.openWeekPrint());
+    week.append(print);
     if (!((this._plans && this._plans.plans) || []).length) {
       // 6.14 (#252): a note or products without a recipe, also before anything is planned
       const entry = el("button", "", `＋ ${t.planEntry}`);
@@ -3319,7 +3359,7 @@ export class LarderDashboard extends HTMLElement {
       photo.setAttribute("aria-label", t.photoRead);
       photo.title = t.photoRead;
       photo.disabled = this._photo === "busy";
-      photo.addEventListener("click", () => this._photoInput.click());
+      photo.addEventListener("click", () => this.openRecipeFileChoice()); // 6.17 (#294): photo or PDF
       bar.append(photo);
     }
     if (isAdmin(this._hass)) {
@@ -4149,6 +4189,10 @@ export class LarderDashboard extends HTMLElement {
     if (this._opts.scope === "household") this.loadHouseholdStats();
     const days = this._statsDays === undefined ? 90 : this._statsDays;
     this._statsDays = days;
+    if (days === "year") {
+      this.loadYear(); // 6.17 (#286)
+      return;
+    }
     try {
       this._stats = await hass.callWS({ type: `${DOMAIN}/statistics`, ...(days ? { days } : {}) });
     } catch {
@@ -4172,10 +4216,10 @@ export class LarderDashboard extends HTMLElement {
     const bar = el("div", "bar");
     bar.append(
       this._select(
-        Object.entries(t.statsPeriods).map(([k, v]) => [k, v]),
+        [...Object.entries(t.statsPeriods).map(([k, v]) => [k, v]), ["year", `📅 ${balanceTexts(this._hass).period}`]],
         String(this._statsDays || "all"),
         (value) => {
-          this._statsDays = value === "all" ? null : Number(value);
+          this._statsDays = value === "all" ? null : value === "year" ? "year" : Number(value);
           this.loadStats();
         },
         t.statsPeriod,
@@ -4183,6 +4227,12 @@ export class LarderDashboard extends HTMLElement {
       el("span", "grow"),
     );
     frag.append(bar);
+    if (this._statsDays === "year") {
+      // 6.17 (#286): the year review instead of a period
+      this.renderYear(frag, t);
+      this._main.replaceChildren(frag);
+      return;
+    }
     const report = this._reportBox();
     if (report) frag.append(report);
     const st = this._stats;
@@ -4239,6 +4289,8 @@ export class LarderDashboard extends HTMLElement {
         ...summary,
       ),
     );
+    // 6.17 (#288, #287, #289): rescued, the goal of the month, trends per category
+    frag.append(...this.balanceBoxes(st, t));
     const ranking = (title, items, key, role) => {
       if (!items || !items.length) return null;
       const list = el("ol", "rank");
@@ -4675,6 +4727,7 @@ installSearch(LarderDashboard, { el });
 installHistory(LarderDashboard, { el, DOMAIN, money });
 installPutAway(LarderDashboard, { el, DOMAIN, listAreas });
 installJournal(LarderDashboard, { el, DOMAIN, isAdmin });
+installBalance(LarderDashboard, { el, DOMAIN, money });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS });

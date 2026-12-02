@@ -63,6 +63,7 @@ from .const import (
     CONF_TODO_HOUSEHOLD,
     CONF_TODO_PHARMACY,
     CONF_VACUUM_DEFAULT,
+    CONF_WASTE_GOAL,
     CONF_WATCH_ALLERGENS,
     DEFAULT_FREEZER_FIRST_WEEKS,
     DEFAULT_LONG_SOON_DAYS,
@@ -337,6 +338,7 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_SUPPLY_CHECK: ("supply_check", True, _flag),
     CONF_SUPPLY_PERSONS: ("supply_persons", 2, _number(1, 20)),
     CONF_SUPPLY_DAYS: ("supply_days", 10, _number(3, 30)),
+    CONF_WASTE_GOAL: ("waste_goal", 0, _number(0, 50)),  # 6.17 (#287)
     # 6.16 (#263): features in use (all on by default)
     **{key: (key, True, _flag) for key in CONF_FEATURES},
 }

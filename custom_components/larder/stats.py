@@ -93,9 +93,14 @@ def waste_top(hass: HomeAssistant, wasted: list[dict[str, Any]]) -> list[dict[st
     return out
 
 
-def build_statistics(hass: HomeAssistant, records: list[dict[str, Any]], days: int | None = None) -> dict[str, Any]:
+def build_statistics(
+    hass: HomeAssistant, records: list[dict[str, Any]], days: int | None = None, rescues: list[dict[str, Any]] | None = None
+) -> dict[str, Any]:
+    from .balance import category_trends, goal_progress, rescued, waste_goal  # noqa: PLC0415
+
     today = dt_util.now().date()
     since = today - timedelta(days=days) if days else None
+    all_records = records
     records = [r for r in records if r.get("kind") not in ("household", "medicine")]  # food only
     chosen = [r for r in records if (d := _emptied_day(r)) is not None and (since is None or d > since)]
 
@@ -136,6 +141,9 @@ def build_statistics(hass: HomeAssistant, records: list[dict[str, Any]], days: i
             }
         )
 
+    # 6.17 (#288, #289, #287): rescued in the period, trends per category, the goal of the month
+    saved = rescued(all_records, rescues or [], soon_days(hass), (since + timedelta(days=1)) if since else date(2000, 1, 1), today)
+    saved_value, saved_priced = record_value(saved)
     current = collect_expiring(hass, days=None, include_expired=True, include_undated=True)
     filled = [i for i in current if i["content"]]
     soon = soon_days(hass)
@@ -155,6 +163,11 @@ def build_statistics(hass: HomeAssistant, records: list[dict[str, Any]], days: i
         "top_eaten": top(eaten),
         "thrown_by_area": [{"area": a, "count": n} for a, n in by_area.most_common() if a],
         "months": months,
+        "rescued": len(saved),
+        "rescued_value": saved_value,
+        "rescued_priced": saved_priced,
+        "trends": category_trends(all_records, today, hass.config.language or "en"),
+        "goal": goal_progress(all_records, rescues or [], soon_days(hass), today, waste_goal(hass)),
         "containers": {
             "total": total,
             "filled": len(filled),
@@ -264,10 +277,49 @@ _MONTH_TEXT: dict[str, dict[str, Any]] = {
 }
 
 
+_GOAL_TEXT: dict[str, dict[str, Any]] = {
+    "de": {
+        "rescued": lambda n, v: f"🛟 {n} gerettet" + (f" (ca. {v})" if v else ""),
+        "reached": lambda g: f"🎯 Ziel erreicht: unter {g} % weggeworfen",
+        "missed": lambda g: f"🎯 Ziel verfehlt: mehr als {g} % weggeworfen",
+        "month_reached": lambda p, g: f"🎯 Diesen Monat {p} % weggeworfen – Ziel (unter {g} %) erreicht",
+        "month_missed": lambda p, g: f"🎯 Diesen Monat {p} % weggeworfen – Ziel: unter {g} %",
+    },
+    "en": {
+        "rescued": lambda n, v: f"🛟 {n} rescued" + (f" (about {v})" if v else ""),
+        "reached": lambda g: f"🎯 Goal reached: below {g} % thrown away",
+        "missed": lambda g: f"🎯 Goal missed: more than {g} % thrown away",
+        "month_reached": lambda p, g: f"🎯 This month {p} % thrown away – goal (below {g} %) reached",
+        "month_missed": lambda p, g: f"🎯 This month {p} % thrown away – goal: below {g} %",
+    },
+    "fr": {
+        "rescued": lambda n, v: f"🛟 {n} sauvés" + (f" (environ {v})" if v else ""),
+        "reached": lambda g: f"🎯 Objectif atteint : moins de {g} % jetés",
+        "missed": lambda g: f"🎯 Objectif manqué : plus de {g} % jetés",
+        "month_reached": lambda p, g: f"🎯 Ce mois-ci {p} % jetés – objectif (moins de {g} %) atteint",
+        "month_missed": lambda p, g: f"🎯 Ce mois-ci {p} % jetés – objectif : moins de {g} %",
+    },
+    "nl": {
+        "rescued": lambda n, v: f"🛟 {n} gered" + (f" (ongeveer {v})" if v else ""),
+        "reached": lambda g: f"🎯 Doel gehaald: minder dan {g} % weggegooid",
+        "missed": lambda g: f"🎯 Doel niet gehaald: meer dan {g} % weggegooid",
+        "month_reached": lambda p, g: f"🎯 Deze maand {p} % weggegooid – doel (onder {g} %) gehaald",
+        "month_missed": lambda p, g: f"🎯 Deze maand {p} % weggegooid – doel: onder {g} %",
+    },
+}
+
+
 def build_monthly_report(
-    records: list[dict[str, Any]], fills_now: list[str], month: str, language: str
+    records: list[dict[str, Any]], fills_now: list[str], month: str, language: str,
+    rescues: list[dict[str, Any]] | None = None, soon: int = 3, goal: int = 0,
 ) -> dict[str, Any]:
-    """Report for a month (YYYY-MM): filled, emptied, eaten, thrown away, comparison with the previous month."""
+    """Report for a month (YYYY-MM): filled, emptied, eaten, thrown away, comparison with the previous month.
+
+    6.17: rescued (#288) and the goal for the share thrown away (#287).
+    """
+    from .balance import rescued  # noqa: PLC0415
+
+    all_records = records
     records = [r for r in records if r.get("kind") not in ("household", "medicine")]  # food only
     lang = lang_code(language)
 
@@ -300,6 +352,7 @@ def build_monthly_report(
     thrown_value, _priced = record_value([r for r in items if _was_wasted(r)])
     year, mon = (int(x) for x in month.split("-"))
     label = f"{_MONTHS[lang][mon - 1]} {year}"
+
     text = pick(_MONTH_TEXT, language)
     lines = [text["filled"](filled, len(items)), text["eaten"](eaten, thrown)]
     trend = None
@@ -311,6 +364,15 @@ def build_monthly_report(
         lines.append(line)
     if thrown_value:
         lines.append(text["value"](_money(thrown_value, lang)))
+    first = date(year, mon, 1)
+    last = (first.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+    saved = rescued(all_records, rescues or [], soon, first, last)
+    saved_value, _ = record_value(saved)
+    if saved:
+        lines.append(_GOAL_TEXT[lang]["rescued"](len(saved), _money(saved_value, lang) if saved_value else None))
+    reached = None if waste is None or goal <= 0 else waste < goal
+    if reached is not None:
+        lines.append(_GOAL_TEXT[lang]["reached" if reached else "missed"](goal))
     if top:
         lines.append(text["top"](", ".join(f"{t['content']} ({t['count']}×)" for t in top)))
     speech = text["speech"](label, filled, len(items), eaten, thrown)
@@ -333,9 +395,13 @@ def build_monthly_report(
         "trend": trend,
         "top_thrown": top,
         "thrown_value": thrown_value,
+        "rescued": len(saved),
+        "rescued_value": saved_value,
+        "goal": goal or None,
+        "goal_reached": reached,
         "summary": "\n".join(lines),
         # 5.8 (#157): one line – eaten, thrown away and its value
-        "summary_short": " · ".join([lines[1], *[line for line in lines if line.startswith("💶")]]),
+        "summary_short": " · ".join([lines[1], *[line for line in lines if line.startswith(("💶", "🎯"))]]),
         "speech": speech,
         "empty": not filled and not items,
     }
@@ -480,7 +546,7 @@ _WEEK_TEXT: dict[str, dict[str, Any]] = {
 
 
 def build_weekly_review(
-    records: list[dict[str, Any]], expiring: list[dict[str, Any]], today: date, language: str
+    records: list[dict[str, Any]], expiring: list[dict[str, Any]], today: date, language: str, goal: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     """The last 7 days (eaten, thrown away and its value) and what expires in the next 7 days, with text and speech."""
     since = today - timedelta(days=WEEK)
@@ -496,6 +562,8 @@ def build_weekly_review(
     if names:
         lines.append(text["thrown"] + ", ".join(names[:5]))
     lines.append((text["soon"] + ", ".join(soon_names[:6])) if soon_names else text["none"])
+    if goal and goal.get("percent") is not None:  # 6.17 (#287): the month so far against the goal
+        lines.insert(-1, _GOAL_TEXT[lang_code(language)]["month_reached" if goal["reached"] else "month_missed"](goal["percent"], goal["goal"]))
     speech = text["speech"](len(eaten), len(thrown))
     speech += text["speech_soon"](", ".join(soon_names[:3])) if soon_names else text["speech_none"]
     return {
@@ -505,6 +573,7 @@ def build_weekly_review(
         "thrown_items": names,
         "expiring": upcoming,
         "expiring_count": len(upcoming),
+        "goal": goal,
         "title": text["title"],
         "summary": "\n".join(lines),
         # 5.8 (#157): two short lines – the figures and what expires next week
@@ -514,21 +583,27 @@ def build_weekly_review(
 
 
 async def async_weekly_review(hass: HomeAssistant) -> dict[str, Any]:
+    from .balance import async_goal  # noqa: PLC0415
+
     history = await async_get_history(hass)
     expiring = collect_expiring(hass, WEEK, include_expired=False)
-    return build_weekly_review(history.records, expiring, dt_util.now().date(), hass.config.language or "en")
+    return build_weekly_review(history.records, expiring, dt_util.now().date(), hass.config.language or "en", await async_goal(hass))
 
 
 async def async_monthly_report(hass: HomeAssistant, month: str | None = None) -> dict[str, Any]:
     if not month:
         month = _previous_month(dt_util.now().date().strftime("%Y-%m"))
+    from .balance import waste_goal  # noqa: PLC0415
+
     history = await async_get_history(hass)
-    return build_monthly_report(history.records, _current_fills(hass), month, hass.config.language or "en")
+    return build_monthly_report(
+        history.records, _current_fills(hass), month, hass.config.language or "en", history.rescues, soon_days(hass), waste_goal(hass)
+    )
 
 
 async def async_statistics(hass: HomeAssistant, days: int | None = None) -> dict[str, Any]:
     history = await async_get_history(hass)
-    return build_statistics(hass, history.records, days)
+    return build_statistics(hass, history.records, days, history.rescues)
 
 
 @websocket_api.websocket_command(

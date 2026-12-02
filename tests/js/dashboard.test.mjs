@@ -4118,6 +4118,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-datacare.js", "dataCareTexts"],
     ["larder-dashboard-putaway.js", "putAwayTexts"],
     ["larder-dashboard-journal.js", "journalTexts"],
+    ["larder-dashboard-balance.js", "balanceTexts"],
   ];
   const shape = (o) => JSON.stringify(Object.keys(o).sort());
   for (const [file, fn] of tables) {
@@ -5202,4 +5203,109 @@ test("6.16.2: week suggestion – an AI failure is an error with details", async
   const box = $(el, '[data-role="week-error"]');
   assert.match(box.querySelector(".error").textContent, /KI konnte keine Gerichte vorschlagen/);
   assert.equal(box.querySelector(".errordetail").textContent, "Details: Kein Guthaben");
+});
+
+// ---------- Block 67 (6.17): balance and goals ----------
+
+test("6.17: statistics – rescued, goal, trends and the year review", async () => {
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  const STATS = {
+    emptied: 3, eaten: 2, thrown: 1, unknown: 0, waste_percent: 33, avg_days_stored: null, top_thrown: [], top_eaten: [], thrown_by_area: [],
+    months: [{ month: "2026-11", eaten: 2, thrown: 1 }], containers: { total: 5, filled: 4, empty: 1, expired: 0, soon: 0, undated: 0 },
+    rescued: 2, rescued_value: 4.89, rescued_priced: 2,
+    goal: { goal: 5, month: "2026-11", percent: 33, eaten: 2, thrown: 1, reached: false },
+    trends: [{ category: "bread", thrown: 4, before: 1, trend: "up", share: 50, tip: "Kleiner kaufen" }],
+  };
+  const YEAR = { year: 2026, eaten: 40, rescued: 6, rescued_value: 12.5, thrown: 4, thrown_value: 7, waste_percent: 9, top_eaten: [{ content: "Lachs", count: 5 }], top_thrown: [{ content: "Brot", count: 3 }], previous: { year: 2025, eaten: 30, thrown: 6, waste_percent: 17 }, empty: false };
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/statistics`) return STATS;
+    if (msg.type === `${D}/year_review`) {
+      hass.wsCalls.push(msg);
+      return { ...YEAR, year: msg.year || 2026 };
+    }
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  await el.setView("stats");
+  await flush();
+  await flush();
+  assert.match($(el, '[data-role="rescued"]').textContent, /🛟 2 gerettet.*4,89 €/);
+  assert.match($(el, '[data-role="goal"]').textContent, /33 % weggeworfen – Ziel: unter 5 %/);
+  const trend = $(el, '[data-role="trends"] li');
+  assert.equal(trend.querySelector(".name").textContent, "Brot & Gebäck");
+  assert.match(trend.textContent, /↑ mehr.*4× weggeworfen \(vorher 1×\) · 50 %.*Kleiner kaufen/);
+  // period "Year": the year review
+  const period = $(el, "main .bar select");
+  period.value = "year";
+  period.dispatchEvent(new Event("change"));
+  await flush();
+  await flush();
+  const year = $(el, '[data-role="year"]');
+  assert.equal(year.querySelector("h3").textContent, "📅 Jahresrückblick 2026");
+  assert.match(year.textContent, /40gegessen.*6gerettet.*4weggeworfen/);
+  assert.match(year.textContent, /Weggeworfen: 9 % \(Vorjahr 17 %\)/);
+  assert.equal($(el, '[data-role="year-top-eaten"] li .name').textContent, "Lachs");
+  const pick = $(el, '[data-role="year-pick"]');
+  pick.value = String(new Date().getFullYear() - 1);
+  pick.dispatchEvent(new Event("change"));
+  await flush();
+  assert.equal(hass.wsCalls.filter((m) => m.type === `${D}/year_review`).at(-1).year, new Date().getFullYear() - 1);
+});
+
+test("6.17: the start page shows the month against the goal", async () => {
+  const hass = makeHass(DOSES);
+  hass.month = { label: "Dezember 2026", empty: false, eaten: 3, thrown: 0, waste_percent: 0, goal: 5, goal_reached: true };
+  const el = mount(hass);
+  await flush();
+  await flush();
+  assert.equal($(el, '[data-role="goal-line"]').textContent, "🎯 Dezember: 0 % weggeworfen – Ziel erreicht");
+});
+
+test("6.17: recipe from photo or PDF – two ways", async () => {
+  const hass = makeHass(DOSES);
+  hass.fetchWithAuth = async () => ({ ok: false, json: async () => ({}) });
+  const el = mount(hass);
+  await flush();
+  await go(el, "recipes");
+  $(el, '[data-role="photo"]').click();
+  const form = $(el, "form.dialog");
+  assert.deepEqual([...form.querySelectorAll(".choice")].map((b) => b.dataset.role), ["recipe-photo", "recipe-pdf"]);
+  let clicked = null;
+  el._photoInput.click = () => (clicked = el._photoInput.accept);
+  form.querySelector('[data-role="recipe-pdf"]').click();
+  assert.equal(clicked, "application/pdf");
+  assert.equal(el._photoInput.multiple, false);
+  $(el, '[data-role="photo"]').click();
+  $(el, "form.dialog").querySelector('[data-role="recipe-photo"]').click();
+  assert.equal(clicked, "image/*");
+  assert.equal(el._photoInput.multiple, true);
+});
+
+test("6.17: print the meal plan – a signed link, with or without the shopping list", async () => {
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === "auth/sign_path") {
+      hass.wsCalls.push(msg);
+      return { path: `${msg.path}&authSig=x` };
+    }
+    if (msg.type === `${D}/plan_list`) return { plans: [], thaw: [], meals: [] };
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  await go(el, "recipes");
+  $(el, '[data-role="recipe-tabs"] [data-tab="week"]').click();
+  await flush();
+  $(el, '[data-role="plan-print"]').click();
+  await flush();
+  const form = $(el, "form.dialog");
+  assert.equal(form.querySelector('[data-role="print-open"]').getAttribute("href"), "/api/larder/week_plan.html?days=7&authSig=x");
+  const box = form.querySelector('[data-f="print-shopping"]');
+  box.checked = true;
+  box.dispatchEvent(new Event("change"));
+  await flush();
+  assert.equal(form.querySelector('[data-role="print-open"]').getAttribute("href"), "/api/larder/week_plan.html?days=7&shopping=1&authSig=x");
 });

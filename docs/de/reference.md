@@ -33,6 +33,7 @@ Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** (bei ei
 | Auftauen: Tage vorher | 1 | Auftau-Erinnerung für Dosen im Gefrierschrank, siehe [Wochenplan](kitchen.md#wochenplan) |
 | Vorrat: Tage bis zum nächsten Einkauf | 7 Tage | Für wie viele Tage Verbrauch der vorgeschlagene Mindestbestand reicht und ab wann ein Produkt *bald leer* ist, siehe [Vorrat](containers.md#bestand) |
 | Bald leer: gleich auf die Einkaufsliste | aus | Produkte, die bald leer sind, kommen sofort auf die Einkaufsliste, siehe [Vorrat](containers.md#bestand) |
+| Ziel: weggeworfen unter … % | 0 (kein Ziel) | Monatsziel für den Anteil Weggeworfenes (seit 6.17): Startseite, Statistik, Monatsbericht und Wochenrückblick zeigen den Stand, siehe [Statistik](dashboard.md#statistik) |
 | Rückrufwarnungen (lebensmittelwarnung.de) | an | Öffentliche Rückrufe mit dem Vorrat abgleichen, siehe [Rückrufwarnungen](containers.md#rückrufwarnungen) |
 | Rückrufwarnungen: nur für dieses Bundesland | alle | Nur Warnungen, die dieses Bundesland betreffen |
 | Wochenplan-Vorschlag: Quelle | Rezeptbuch, sonst KI | Woher die Gerichte des [Wochenvorschlags](kitchen.md#wochenvorschlag) kommen |
@@ -124,6 +125,7 @@ Beispiel: ein rotes Licht am Kühlschrank, solange `sensor.larder_expired` über
 | `larder.suggest_recipes` | [Rezeptideen](kitchen.md#rezeptideen) aus dem, was bald abläuft, aus allen oder aus gewählten Dosen |
 | `larder.get_statistics` | Gegessen / weggeworfen, häufigste Inhalte, Lagerdauer und aktueller Bestand, siehe [Statistik](dashboard.md#statistik) |
 | `larder.get_weekly_review` | Die letzten 7 Tage und was in den nächsten 7 abläuft, mit Text und Sprachtext, siehe [Wochenrückblick](kitchen.md#wochenrückblick) |
+| `larder.get_year_review` | Jahresrückblick (gegessen, gerettet, weggeworfen mit Wert, Top-Produkte, Vorjahr) mit Text und Sprachtext, siehe [Jahresrückblick](kitchen.md#jahresrückblick) |
 | `larder.get_monthly_report` | Bericht eines Monats (befüllt, geleert, gegessen, weggeworfen, Vergleich zum Vormonat) mit Text und Sprachtext, siehe [Monatsbericht](kitchen.md#monatsbericht) |
 | `larder.rebuild_calendar` | [Kalender](kitchen.md#mhd-im-kalender) aufräumen |
 
