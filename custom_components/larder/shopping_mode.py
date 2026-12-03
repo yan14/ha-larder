@@ -595,7 +595,7 @@ async def ws_shopping_undo(hass: HomeAssistant, connection: websocket_api.Active
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{DOMAIN}/shopping_scan", vol.Required("code"): vol.All(str, vol.Length(min=1, max=64))}
+    {vol.Required("type"): f"{DOMAIN}/shopping_scan", vol.Required("code"): vol.All(str, vol.Length(min=1, max=300))}
 )
 @websocket_api.async_response
 @journal_user

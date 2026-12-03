@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.18.0
+
+Block 68: quick put-away.
+
+- **Nothing scanned gets lost** (#296): *Done* in the put-away scan dropped the new products when *📍 put away the new ones* was not tapped first. Now *Done* always takes them.
+- **One list** (#297): new products go to their suggested place right away; then one list shows everything just put away – for new products name and kind (food, household, medicine), for all best-before date (💡 suggestion from the last purchase, 📷 photo), price, area and compartment. `content` and `kind` per row in `larder/put_away_save`.
+- **Put away first, details later** (#298): *Later* closes the list; the start page reminds you with *📝 7 put away without a best-before date – add it now* (food of the last 7 days without a date).
+- **Best-before suggestion and photo** (#299, #300): the suggestion from the last purchase and 📷 for the printed date are part of the one list right after scanning (before only in the second list).
+- **Scan the date along** (#301): GS1 2D codes (DataMatrix, QR with GS1 Digital Link, element strings with or without brackets) are understood – the GTIN finds the product like its EAN, the best-before (15) or use-by date (17) goes onto the new pack (*✓ Peas → Freezer · 📅 2027-06-30*); for new products it is kept for the list. Also when taking out and in the shopping mode.
+- **Long and multi-page receipts and invoices** (#302): up to 120 lines instead of 30; a PDF or photo sent without a file type (`application/octet-stream`) is recognised by its content; a failure shows its reason.
+
 ## 6.17.1
 
 - **Statistics**: the period of the year review is called *📅 Year review* (next to *1 year*, *Year* was ambiguous); the year to pick sits in its own bar; the explanations under *Rescued* and the trends are small grey notes.

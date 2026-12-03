@@ -43,9 +43,11 @@ Egal wie ein Produkt hereinkommt – **📥 Einkauf einräumen** (Scannen, Kasse
 
 ### Nachtragen: zuletzt eingeräumt
 
-Seit 6.1 öffnen **Fertig** nach dem Einräumen und **Anlegen** nach einem Kassenbon **📝 Eben eingeräumt**: eine Liste mit **Preis**, **MHD**, **Bereich** und **Fach** jeder Zeile, alles änderbar, einmal **Speichern**. Gespeichert wird nur, was sich geändert hat; ein MHD für die neuen Packungen gibt ihnen einen eigenen Eintrag. **Mehr → 📝 Zuletzt eingeräumt** zeigt dieselbe Liste für die letzten 7 Tage (*Nur Unvollständiges* ist voreingestellt), damit du nichts einzeln suchen musst.
+<p align="center"><img src="../images/dashboard-putlist-de.png" width="250" alt="Eben eingeräumt"></p>
 
-**Ohne Strichcode** (Obst, Brot vom Bäcker) trägst du beim Scannen den Namen ins Feld **Ohne Strichcode: Name** ein. **✍️ Von Hand** fragt zuerst, was es ist: Einvakuumiertes vom Metzger wird ein **Beutel** und bekommt gleich seinen **NFC-Tag**; eine schon angelegte Lebensmittel-Packung wird auf ihrer Karte unter **Mehr → Umwandeln in … → Beutel** zum Beutel. Eine **Rechnung** als PDF (z. B. von REWE online) liest *Kassenbon oder Rechnung* genauso wie ein Foto vom Kassenbon.
+Seit 6.1 (seit 6.18 als einzige Liste, mit Name und Art der neuen Produkte und **Später**) öffnen **Fertig** nach dem Einräumen und **Anlegen** nach einem Kassenbon **📝 Eben eingeräumt**: eine Liste mit **Preis**, **MHD**, **Bereich** und **Fach** jeder Zeile, alles änderbar, einmal **Speichern**. Gespeichert wird nur, was sich geändert hat; ein MHD für die neuen Packungen gibt ihnen einen eigenen Eintrag. **Mehr → 📝 Zuletzt eingeräumt** zeigt dieselbe Liste für die letzten 7 Tage (*Nur Unvollständiges* ist voreingestellt), damit du nichts einzeln suchen musst.
+
+**Ohne Strichcode** (Obst, Brot vom Bäcker) trägst du beim Scannen den Namen ins Feld **Ohne Strichcode: Name** ein. **✍️ Von Hand** fragt zuerst, was es ist: Einvakuumiertes vom Metzger wird ein **Beutel** und bekommt gleich seinen **NFC-Tag**; eine schon angelegte Lebensmittel-Packung wird auf ihrer Karte unter **Mehr → Umwandeln in … → Beutel** zum Beutel. Eine **Rechnung** als PDF (z. B. von REWE online) liest *Kassenbon oder Rechnung* genauso wie ein Foto vom Kassenbon – seit 6.18 auch lange, mehrseitige Rechnungen (bis 120 Positionen) und PDFs, die eine App ohne Dateityp schickt.
 
 Nur **unbekannte** Produkte öffnen einen Dialog (siehe unten). Seit 6.13 bekommt dort **jedes Produkt seinen eigenen Platz** – vorgeschlagen aus Gruppe, Produkt oder Haltbarkeitstabelle (Butter → Kühlschrank), angebrochene Packungen zählen nicht mit ([Einräumen pro Produkt](containers.md#einräumen-pro-produkt-an-seinen-platz)). Details: [Bestand](containers.md#bestand), [Einkaufsmodus](kitchen.md#einkaufsmodus).
 

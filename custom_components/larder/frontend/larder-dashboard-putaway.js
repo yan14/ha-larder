@@ -37,6 +37,12 @@ const TEXT = {
     menu: "📝 Zuletzt eingeräumt",
     title: "Zuletzt eingeräumt",
     titleNow: "Eben eingeräumt",
+    newName: "Name",
+    newKind: "Art",
+    kinds: { pack: "Lebensmittel", household: "Haushalt", medicine: "Medikament" },
+    laterHint: "Keine Zeit? „Später“ – die Startseite erinnert an alles ohne MHD.",
+    later: "Später",
+    openReminder: (n) => `📝 ${n} eingeräumt ohne MHD – jetzt ergänzen`,
     intro: "Preis, MHD und Ort für alles auf einmal nachtragen. 💡 = Vorschlag, prüfen und bei Bedarf ändern.",
     finish: "📝 Preis, MHD und Ort nachtragen",
     showAll: "Alle der letzten 7 Tage",
@@ -82,6 +88,12 @@ const TEXT = {
     menu: "📝 Recently put away",
     title: "Recently put away",
     titleNow: "Just put away",
+    newName: "Name",
+    newKind: "Kind",
+    kinds: { pack: "Food", household: "Household", medicine: "Medicine" },
+    laterHint: "No time? \"Later\" – the start page reminds you of everything without a best-before date.",
+    later: "Later",
+    openReminder: (n) => `📝 ${n} put away without a best-before date – add it now`,
     intro: "Add price, best-before date and place for everything at once. 💡 = suggestion, check it and change it if needed.",
     finish: "📝 Add price, date and place",
     showAll: "Everything of the last 7 days",
@@ -127,6 +139,12 @@ const TEXT = {
     menu: "📝 Rangé récemment",
     title: "Rangé récemment",
     titleNow: "Juste rangé",
+    newName: "Nom",
+    newKind: "Type",
+    kinds: { pack: "Aliment", household: "Ménage", medicine: "Médicament" },
+    laterHint: "Pas le temps ? « Plus tard » – la page d'accueil rappelle tout ce qui n'a pas de DLUO.",
+    later: "Plus tard",
+    openReminder: (n) => `📝 ${n} rangés sans DLUO – compléter maintenant`,
     intro: "Ajoutez prix, date et emplacement pour tout en une fois. 💡 = suggestion, à vérifier et modifier si besoin.",
     finish: "📝 Ajouter prix, date et emplacement",
     showAll: "Tout des 7 derniers jours",
@@ -172,6 +190,12 @@ const TEXT = {
     menu: "📝 Onlangs opgeborgen",
     title: "Onlangs opgeborgen",
     titleNow: "Net opgeborgen",
+    newName: "Naam",
+    newKind: "Soort",
+    kinds: { pack: "Voedsel", household: "Huishouden", medicine: "Medicijn" },
+    laterHint: "Geen tijd? \"Later\" – de startpagina herinnert je aan alles zonder houdbaarheidsdatum.",
+    later: "Later",
+    openReminder: (n) => `📝 ${n} opgeborgen zonder houdbaarheidsdatum – nu aanvullen`,
     intro: "Vul prijs, houdbaarheid en plek voor alles tegelijk in. 💡 = voorstel, controleer en wijzig indien nodig.",
     finish: "📝 Prijs, datum en plek invullen",
     showAll: "Alles van de afgelopen 7 dagen",
@@ -228,6 +252,10 @@ export function changedRow(row, values) {
     out.compartment = String(values.compartment || "").trim();
   }
   if (out.price && values.store) out.store = values.store;
+  // 6.18 (#297): new products – renamed or another kind
+  const name = String(values.content || "").trim();
+  if (name && name !== row.content) out.content = name;
+  if (values.kind && values.kind !== row.kind) out.kind = values.kind;
   return Object.keys(out).length > 2 ? out : null;
 }
 
@@ -311,7 +339,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
    * The list. `devices`: only these entries (right after putting away), with a switch to everything of the last
    * 7 days. Opens with only the incomplete ones when there are any.
    */
-  proto.openPutAwayList = async function openPutAwayList(devices = null) {
+  proto.openPutAwayList = async function openPutAwayList(devices = null, { newIds = [] } = {}) {
     const hass = this._hass;
     const t = putAwayTexts(hass);
     let rows = [];
@@ -320,7 +348,9 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
     } catch {
       rows = [];
     }
-    const state = { devices: devices && devices.length ? new Set(devices) : null, onlyOpen: rows.some(incomplete) };
+    // 6.18 (#297): right after putting away everything shows (new products need a look at name and kind)
+    const fresh = new Set(newIds || []);
+    const state = { devices: devices && devices.length ? new Set(devices) : null, onlyOpen: !fresh.size && rows.some(incomplete) };
     const areas = [{ id: "", name: t.noArea }, ...listAreas(hass, this._classic && this._classic.larderLabel)];
     const list = el("div", "putlist");
     const status = el("p", "hint");
@@ -364,12 +394,33 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
       const compartment = input("text", r.compartment || "", t.compartment, "pa-compartment");
       compartment.maxLength = 60;
       fields.append(area, compartment);
-      box.append(head, fields);
+      let name = null;
+      let kind = null;
+      if (fresh.has(r.device_id)) {
+        // 6.18 (#297): a new product – its name (from the product database) and what it is, in the same list
+        const own = el("div", "putfields putnew");
+        name = input("text", r.content, t.newName, "pa-name");
+        name.maxLength = 120;
+        kind = el("select");
+        kind.dataset.f = "pa-kind";
+        kind.setAttribute("aria-label", t.newKind);
+        for (const [value, label, feature] of [["pack", t.kinds.pack, null], ["household", t.kinds.household, "household"], ["medicine", t.kinds.medicine, "medicines"]]) {
+          if (feature && this.feature && !this.feature(feature) && value !== r.kind) continue;
+          const o = el("option", "", label);
+          o.value = value;
+          kind.append(o);
+        }
+        kind.value = r.kind;
+        own.append(name, kind);
+        box.append(head, own, fields);
+      } else {
+        box.append(head, fields);
+      }
       if (!r.best_before && r.suggest) {
         const note = el("span", "sub suggest", r.suggest.source === "history" ? t.suggestHistory(r.suggest.days) : t.suggestTable(r.suggest.days));
         box.append(note);
       }
-      inputs.set(r.device_id, { row: r, price, date, area, compartment });
+      inputs.set(r.device_id, { row: r, price, date, area, compartment, name, kind });
       return box;
     };
 
@@ -415,6 +466,8 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
           area_id: i.area.value,
           compartment: i.compartment.value,
           store,
+          content: i.name ? i.name.value : null,
+          kind: i.kind ? i.kind.value : null,
         });
         if (change) changes.push(change);
       }
@@ -438,13 +491,43 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
       }
     });
     save.dataset.role = "putaway-save";
-    const close = button("cancel", t.close, () => this._closeDialog());
+    // 6.18 (#298): right after putting away "Later" – the start page reminds of what has no date yet
+    const close = button("cancel", state.devices ? t.later : t.close, () => {
+      this._closeDialog();
+      if (this.loadPutAwayOpen) this.loadPutAwayOpen();
+    });
+    close.dataset.role = "putaway-later";
     const buttons = el("div", "buttons");
     buttons.append(close, save);
-    this._form.replaceChildren(title, el("p", "hint", t.intro), filters, list, status, buttons);
+    const intro = el("p", "hint", state.devices ? `${t.intro} ${t.laterHint}` : t.intro);
+    this._form.replaceChildren(title, intro, filters, list, status, buttons);
     this._submit = null;
     render();
     this._overlay.hidden = false;
+  };
+
+  /** 6.18 (#298): what was put away in the last days without a best-before date (food), for the start page. */
+  proto.loadPutAwayOpen = async function loadPutAwayOpen() {
+    const hass = this._hass;
+    if (!hass || !hass.callWS) return;
+    try {
+      const rows = (await hass.callWS({ type: `${DOMAIN}/put_away_recent` })).rows || [];
+      this._putAwayOpen = rows.filter((r) => r.kind !== "household" && !r.best_before).length;
+    } catch {
+      this._putAwayOpen = 0;
+    }
+    this._sig = "";
+    this._update();
+  };
+
+  /** 6.18 (#298): one button on the start page – "7 put away without a best-before date – add it now". */
+  proto.putAwayReminder = function putAwayReminder() {
+    const n = this._putAwayOpen || 0;
+    if (!n) return null;
+    const t = putAwayTexts(this._hass);
+    const b = button("link putreminder", t.openReminder(n), () => this.openPutAwayList(null));
+    b.dataset.role = "putaway-reminder";
+    return b;
   };
 
   /** #170: the price of a product in the product view, for all its packs. */

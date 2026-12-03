@@ -154,7 +154,7 @@ const TEXT = {
     replaced: "Gewechselt",
     replacedDone: (name) => `${name}: gewechselt, ein Stück entnommen.`,
     putAway: "Einräumen",
-    putAwayHint: "Gekaufte Produkte nacheinander scannen: bekannte kommen als Packung an ihren gewohnten Ort, unbekannte legst du am Ende gesammelt an.",
+    putAwayHint: "Gekaufte Produkte nacheinander scannen: bekannte kommen als Packung an ihren gewohnten Ort, neue kommen mit „Fertig“ an einen vorgeschlagenen Platz. Danach eine Liste für MHD und Preis – oder später.",
     putAwayScan: "Scannen",
     putAwayCode: "Strichcode eingeben",
     putAwayAddCode: "Hinzufügen",
@@ -377,7 +377,7 @@ const TEXT = {
     replaced: "Replaced",
     replacedDone: (name) => `${name}: replaced, one piece taken.`,
     putAway: "Put away",
-    putAwayHint: "Scan the bought products one after another: known ones go to their usual place as a pack, unknown ones you add together at the end.",
+    putAwayHint: "Scan the bought products one after another: known ones go to their usual place as a pack, new ones go to a suggested place with \"Done\". Then one list for date and price – or later.",
     putAwayScan: "Scan",
     putAwayCode: "Enter barcode",
     putAwayAddCode: "Add",
@@ -600,7 +600,7 @@ const TEXT = {
     replaced: "Remplacé",
     replacedDone: (name) => `${name} : remplacé, une pièce prélevée.`,
     putAway: "Ranger",
-    putAwayHint: "Scannez les produits achetés l'un après l'autre : les connus vont à leur place habituelle comme paquet, les inconnus s'ajoutent ensemble à la fin.",
+    putAwayHint: "Scannez les produits achetés l'un après l'autre : les connus vont à leur place habituelle comme paquet, les nouveaux vont à une place proposée avec « Terminé ». Ensuite une liste pour la date et le prix – ou plus tard.",
     putAwayScan: "Scanner",
     putAwayCode: "Saisir le code-barres",
     putAwayAddCode: "Ajouter",
@@ -821,7 +821,7 @@ const TEXT = {
     replaced: "Vervangen",
     replacedDone: (name) => `${name}: vervangen, één stuk gepakt.`,
     putAway: "Opbergen",
-    putAwayHint: "Scan de gekochte producten na elkaar: bekende gaan als verpakking naar hun vaste plek, onbekende voeg je aan het eind samen toe.",
+    putAwayHint: "Scan de gekochte producten na elkaar: bekende gaan als verpakking naar hun vaste plek, nieuwe gaan met \"Klaar\" naar een voorgestelde plek. Daarna één lijst voor datum en prijs – of later.",
     putAwayScan: "Scannen",
     putAwayCode: "Barcode invoeren",
     putAwayAddCode: "Toevoegen",
@@ -1271,7 +1271,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
    * line can be changed. One tap puts everything away (one call per kind and place), then the list to finish
    * price and date. `items`: [{name|content, code?, count?, product?, product_type?, kind?, price?}].
    */
-  proto.openPlacedCreate = async function openPlacedCreate(items, { title = null, extraIds = [], store = null, receipt = false } = {}) {
+  proto.openPlacedCreate = async function openPlacedCreate(items, { title = null, extraIds = [], store = null, receipt = false, auto = false } = {}) {
     const hass = this._hass;
     const t = itemTexts(hass);
     const form = this._form;
@@ -1283,6 +1283,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       line: u.line || null,
       product_type: u.product_type || null,
       kind: u.kind || (u.household ? "household" : null),
+      best_before: u.best_before || null, // 6.18 (#301): read from a GS1 2D code
     })).filter((u) => u.name);
     let plan = [];
     try {
@@ -1459,11 +1460,12 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         if (shop && l.u.price) l.u.product = { ...l.u.product, store: shop };
         const key = JSON.stringify([l.kind.value, l.area.value, l.compartment.value.trim()]);
         if (!groups.has(key)) groups.set(key, { kind: l.kind.value, area_id: l.area.value || null, compartment: l.compartment.value.trim(), items: [] });
-        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, ...packSizeOf(l) });
+        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, ...packSizeOf(l), ...(l.u.best_before ? { best_before: l.u.best_before } : {}) });
       }
       if (!groups.size && !known.length) return;
       submit.disabled = true;
       const created = [...extraIds];
+      const newIds = [];
       try {
         for (const k of known) {
           const res = await hass.callWS({ type: `${DOMAIN}/put_away`, content: k.content, packs: Math.min(50, k.packs) });
@@ -1475,7 +1477,11 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           if (g.compartment) msg.compartment = g.compartment;
           const res = await hass.callWS(msg);
           rememberCompartment(g.area_id || "", g.compartment);
-          for (const made of res.items || []) if (made.device_id) created.push(made.device_id);
+          for (const made of res.items || []) {
+            if (!made.device_id) continue;
+            created.push(made.device_id);
+            newIds.push(made.device_id);
+          }
         }
       } catch (err) {
         status.textContent = (err && err.message) || t.failed;
@@ -1485,10 +1491,13 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       if (this.showNotice) this.showNotice(t.placedDone(lines.length));
       this.loadBought && this.loadBought();
       if (this._view === "stock") this.loadStock();
-      if (created.length && this.openPutAwayList) this.openPutAwayList(created);
+      // 6.18 (#297): the one list – new products there with their name and what they are
+      if (created.length && this.openPutAwayList) this.openPutAwayList(created, { newIds });
       else this._closeDialog();
     };
     this._overlay.hidden = false;
+    // 6.18 (#298): after scanning, new products go to their suggested place right away (details in the one list)
+    if (auto) await this._submit();
   };
 
   proto.putAwayTitle = function putAwayTitle() {
@@ -1549,17 +1558,24 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         parts.push(el("h3", "", t.putAwayUnknown(state.unknown.length)));
         for (const u of state.unknown) parts.push(el("div", "putrow unknown", `${u.name || u.code}${u.count > 1 ? ` ${u.count}×` : ""}`));
         // 6.13 (#272): a place per product; then one list for price and date of everything put away
-        const placed = button("primary", t.placedOpen(state.unknown.length), () => {
-          const unknown = state.unknown;
-          state.unknown = [];
-          if (state.done.length) this.loadBought();
-          this.openPlacedCreate(unknown, { extraIds: state.done.map((r) => r.device_id) });
-        });
+        const placed = button("primary", t.placedOpen(state.unknown.length), () => finish());
         placed.dataset.role = "putaway-new";
         parts.push(placed);
       }
       if (!parts.length) parts.push(el("p", "hint", t.putAwayEmpty));
       list.replaceChildren(...parts);
+    };
+
+    // 6.18 (#296, #297): "Done" never drops anything – new products go to their suggested place, then the one
+    // list for name, kind, date, price and place of everything just put away
+    const finish = () => {
+      const unknown = state.unknown;
+      state.unknown = [];
+      if (state.done.length) this.loadBought(); // bought items of these products are taken care of
+      const ids = state.done.map((r) => r.device_id);
+      if (unknown.length) return this.openPlacedCreate(unknown, { extraIds: ids, auto: true });
+      if (ids.length && this.openPutAwayList) return this.openPutAwayList(ids);
+      return this._closeDialog();
     };
 
     const handle = async (raw, content = null) => {
@@ -1581,7 +1597,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         if (known) Object.assign(known, res, { times: known.times + 1, added: known.times + 1, new_entry: known.new_entry || res.new_entry, details: "" });
         else state.done.unshift({ ...res, times: 1 });
         const times = known ? known.times : 1;
-        message = `✓ ${t.putAwayDoneOne(res.content, placeOf(res))}${times > 1 ? ` (${times}×)` : ""}`;
+        message = `✓ ${t.putAwayDoneOne(res.content, placeOf(res))}${times > 1 ? ` (${times}×)` : ""}${res.date_scanned ? ` · 📅 ${res.best_before}` : ""}`;
       } else {
         const digits = res.code || value;
         const label = res.name || content || digits;
@@ -1649,12 +1665,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       scan.dataset.role = "putaway-scan";
       parts.splice(2, 0, scan);
     }
-    const done = button("submit", t.done, () => {
-      if (state.done.length) this.loadBought(); // bought items of these products are taken care of
-      // 6.1 (#167): then one list to fill in price, date and place of everything just put away
-      if (state.done.length && this.openPutAwayList) this.openPutAwayList(state.done.map((r) => r.device_id));
-      else this._closeDialog();
-    });
+    const done = button("submit", t.done, () => finish());
     done.dataset.role = "putaway-done";
     form.replaceChildren(...parts, status, list, buttonsRow(done));
     this._submit = null;
@@ -2771,7 +2782,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
             // 6.16.2: "nothing found" in words; a real failure with its detail as an error
             if (data.error === "receipt_photo_none" || (res.ok && Array.isArray(data.items))) throw new Error(data.message || t.receiptFailed);
             const failure = new Error(t.receiptError);
-            failure.detail = data.message || `HTTP ${res.status}`;
+            failure.detail = data.message || (data.error ? `${data.error}${data.type ? ` (${data.type})` : ""}` : `HTTP ${res.status}`);
             throw failure;
           }
           // 6.13 (#280): every line gets its own place; known products join theirs

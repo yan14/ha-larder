@@ -204,6 +204,8 @@ export const STYLE = `
     color: var(--primary-color); border: 1px solid var(--primary-color); }
   .recipe .actions button.danger { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); }
   .error { color: var(--error-color, #db4437); font-size: 14px; margin: 8px 0; }
+  .putreminder { display: block; margin: 6px 0; text-align: left; font: inherit; font-size: 14px; background: none; cursor: pointer; border: 1px solid var(--divider-color); border-radius: 14px; padding: 4px 12px; color: var(--primary-color); }
+  .putnew input[data-f="pa-name"] { flex: 1 1 160px; }
   .goalline { margin: 6px 0; font-size: 14px; }
   .goalline.ok { color: var(--success-color, #43a047); }
   .goalline.miss { color: var(--warning-color, #ffa600); }

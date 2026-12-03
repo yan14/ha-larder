@@ -3063,26 +3063,20 @@ test("Put away (4.3): scan one product after another, unknown ones are added at 
   await flush();
   await flush();
   assert.match(form.querySelector('.putrow[data-id="h1"] .name').textContent, /\+2/);
-  // 6.13 (#272): new products – each with its own kind and place, suggested by Larder
+  // 6.13 (#272) / 6.18 (#296, #297): new products go to their suggested place right away – "Done" never
+  // drops them – and then the one list shows everything with name and kind for the new ones
   handler({ command: "bar_code/aborted" });
-  form.querySelector('[data-role="putaway-new"]').click();
+  form.querySelector('[data-role="putaway-done"]').click();
   await flush();
   await flush();
-  assert.equal(form.querySelector("h2").textContent, "📍 Wohin damit?");
+  await flush();
   const plan = hass.wsCalls.find((m) => m.type === `${D}/put_away_plan`);
   assert.deepEqual(plan.items, [{ name: "Senf", kind: null, product_type: "food" }, { name: "Zahnpasta", kind: null, product_type: "beauty" }]);
-  const rows = [...form.querySelectorAll('[data-role="placed-row"]')];
-  assert.deepEqual(rows.map((r) => r.querySelector('[data-f="placed-name"]').value), ["Senf", "Zahnpasta"]);
-  assert.deepEqual(rows.map((r) => r.querySelector('[data-f="placed-kind"]').value), ["pack", "household"]);
-  assert.equal(rows[0].querySelector('[data-f="placed-area"]').value, "cellar");
-  assert.equal(rows[0].querySelector('[data-f="placed-compartment"]').value, "Regal");
-  assert.equal(rows[0].querySelector('[data-role="placed-why"]').textContent, "📍 laut Tabelle: Vorratsschrank");
-  form.querySelector('[data-role="placed-all"]').click();
-  await flush();
-  await flush();
   const made = hass.wsCalls.filter((m) => m.type === `${D}/create_items`);
   assert.deepEqual(made.map((m) => [m.kind, m.area_id, m.compartment, m.items.map((i) => i.content)]), [["pack", "cellar", "Regal", ["Senf"]], ["household", null, undefined, ["Zahnpasta"]]]);
   assert.deepEqual(made[0].items[0].product, { brand: "Develey", ean: "5000000000002" });
+  assert.equal(form.querySelector("h2").textContent, "Eben eingeräumt");
+  assert.equal(form.querySelector('[data-role="putaway-later"]').textContent, "Später");
 });
 
 test("Pharmacy (4.4): third tab, own section on the start page with the longer warning, add medicines", async () => {
@@ -5308,4 +5302,64 @@ test("6.17: print the meal plan – a signed link, with or without the shopping 
   box.dispatchEvent(new Event("change"));
   await flush();
   assert.equal(form.querySelector('[data-role="print-open"]').getAttribute("href"), "/api/larder/week_plan.html?days=7&shopping=1&authSig=x");
+});
+
+// ---------- Block 68 (6.18): quick put-away ----------
+
+test("6.18: the one list – new products with name and kind, saved with the other changes", async () => {
+  const hass = makeHass(DOSES);
+  const rows = [
+    { device_id: "n1", content: "Develey Senf mittelscharf 250ml", kind: "pack", day: "2026-12-03", added: 1, count: 1, area_id: "kitchen", area: "Küche", compartment: "", best_before: null, price: null },
+    { device_id: "p1", content: "Milch", kind: "pack", day: "2026-12-03", added: 2, count: 2, area_id: "kitchen", area: "Küche", compartment: "", best_before: null, price: null },
+  ];
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/put_away_recent`) return { rows };
+    if (msg.type === `${D}/put_away_save`) {
+      hass.wsCalls.push(msg);
+      return { saved: msg.rows.length };
+    }
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  await el.openPutAwayList(["n1", "p1"], { newIds: ["n1"] });
+  const form = $(el, "form.dialog");
+  // right after putting away everything shows (not only the incomplete ones)
+  assert.deepEqual([...form.querySelectorAll(".putedit")].map((r) => r.dataset.id), ["n1", "p1"]);
+  const fresh = form.querySelector('.putedit[data-id="n1"]');
+  assert.equal(fresh.querySelector('[data-f="pa-name"]').value, "Develey Senf mittelscharf 250ml");
+  assert.equal(form.querySelector('.putedit[data-id="p1"] [data-f="pa-name"]'), null);
+  fresh.querySelector('[data-f="pa-name"]').value = "Senf mittelscharf";
+  fresh.querySelector('[data-f="pa-kind"]').value = "household";
+  fresh.querySelector('[data-f="pa-date"]').value = "2027-06-30";
+  form.querySelector('[data-role="putaway-save"]').click();
+  await flush();
+  await flush();
+  const saved = hass.wsCalls.find((m) => m.type === `${D}/put_away_save`);
+  assert.deepEqual(saved.rows, [{ device_id: "n1", added: 1, best_before: "2027-06-30", content: "Senf mittelscharf", kind: "household" }]);
+  assert.match(form.querySelector(".hint").textContent, /„Später“/);
+});
+
+test("6.18: start page – reminder of what was put away without a best-before date", async () => {
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/put_away_recent`) {
+      return { rows: [
+        { device_id: "a", content: "Erbsen", kind: "pack", best_before: null, price: 1 },
+        { device_id: "b", content: "Klopapier", kind: "household", best_before: null, price: null },
+        { device_id: "c", content: "Nudeln", kind: "pack", best_before: "2028-01-01", price: null },
+      ] };
+    }
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  await flush();
+  const reminder = $(el, '[data-role="putaway-reminder"]');
+  assert.equal(reminder.textContent, "📝 1 eingeräumt ohne MHD – jetzt ergänzen");
+  reminder.click();
+  await flush();
+  assert.equal($(el, "form.dialog h2").textContent, "Zuletzt eingeräumt");
 });

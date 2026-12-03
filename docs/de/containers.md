@@ -137,7 +137,8 @@ Ein Beutel funktioniert wie eine Dose (scannen, Portion entnehmen, **Geöffnet**
 Seit 6.13 landet beim Einräumen nicht mehr alles an einem Ort:
 
 - **Erst alles scannen.** Jeder Scan zeigt im Scanner und im Dialog kurz, was passiert ist (*✓ Butter → Kühlschrank · 7 gescannt*, *✓ Neu: Senf – Ort am Ende*, zweimal gescannt = 2 Stück) – auch auf Tablets ohne Vibration.
-- **Am Ende: 📍 neue einräumen.** Jedes neue Produkt hat eine eigene Zeile mit Name, Anzahl, **Art** (Packung, Haushaltsartikel, Medikament), **Bereich und Fach**. Alles ist änderbar; **📥 Alle einräumen** legt sie an, danach folgt die Liste für Preis und MHD.
+- **Am Ende: Fertig.** Seit 6.18 kommen neue Produkte gleich an ihren vorgeschlagenen Platz (auch mit *Fertig* geht nichts mehr verloren) – die TK-Ware ist in einer Minute im Gefrierschrank. Danach folgt **eine Liste** für alles Eingeräumte: bei neuen Produkten **Name** und **Art** (Lebensmittel, Haushalt, Medikament), bei allen **MHD** (mit 💡 Vorschlag aus dem letzten Kauf und 📷 zum Abfotografieren), **Preis**, **Bereich** und **Fach**. Keine Zeit? **Später** – die Startseite erinnert mit *📝 7 eingeräumt ohne MHD – jetzt ergänzen*.
+- **MHD mitscannen** (seit 6.18): Trägt eine Packung einen der neuen **2D-Codes nach GS1** (DataMatrix oder QR-Code mit GS1 Digital Link), übernimmt Larder das MHD beim Scannen gleich mit (*✓ Erbsen → Gefrierschrank · 📅 2027-06-30*). Normale Strichcodes (EAN) enthalten kein Datum.
 - **Woher der Vorschlag kommt** (steht unter der Zeile):
   1. **Gruppe zuerst:** wo die meisten Produkte der [Gruppe](#gruppen-inhalt-und-grundpreis) liegen – die Gruppe schlägt das Produkt (1× Preiselbeeren im Kühlschrank, 4× im Vorratsschrank → Vorratsschrank),
   2. wo das Produkt selbst meistens liegt,

@@ -21,7 +21,7 @@ from .estimate import EstimateError
 
 URL = f"/api/{DOMAIN}/receipt_photo"
 DATA_VIEW = "receipt_photo_view"
-MAX_ITEMS = 30
+MAX_ITEMS = 120  # 6.18 (#302): long online invoices (REWE, Picnic …) are read completely
 
 STRUCTURE: dict[str, Any] = {
     "found": {"description": "true if it shows a shopping receipt, an invoice or an order confirmation of goods", "required": True, "selector": {"boolean": {}}},

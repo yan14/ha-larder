@@ -137,7 +137,8 @@ A bag works like a container (scan it, take a portion, **Opened**, **Thawed**, r
 Since 6.13 putting away no longer puts everything in one place:
 
 - **Scan everything first.** Every scan says briefly in the scanner and in the dialog what happened (*✓ Butter → Fridge · 7 scanned*, *✓ New: Mustard – place at the end*, scanned twice = 2 of it) – also on tablets that do not vibrate.
-- **At the end: 📍 put away the new ones.** Every new product has its own line with name, count, **kind** (pack, household item, medicine), **area and compartment**. Everything can be changed; **📥 Put away all** adds them, then the list for price and best-before date follows.
+- **At the end: Done.** Since 6.18 new products go to their suggested place right away (nothing is lost with *Done* any more) – the frozen food is in the freezer within a minute. Then **one list** follows for everything put away: for new products **name** and **kind** (food, household, medicine), for all **best-before date** (with a 💡 suggestion from the last purchase and 📷 to photograph it), **price**, **area** and **compartment**. No time? **Later** – the start page reminds you with *📝 7 put away without a best-before date – add it now*.
+- **Scan the date along** (since 6.18): if a pack carries one of the new **GS1 2D codes** (DataMatrix or a QR code with GS1 Digital Link), Larder takes the best-before date with the scan (*✓ Peas → Freezer · 📅 2027-06-30*). Plain barcodes (EAN) carry no date.
 - **Where the suggestion comes from** (shown below the line):
   1. **Group first:** where most products of the [group](#groups-contents-and-unit-price) are – the group beats the product (1× cranberries in the fridge, 4× in the pantry → pantry),
   2. where the product itself mostly is,

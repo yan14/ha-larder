@@ -1520,9 +1520,11 @@ async def async_find_by_code(hass: HomeAssistant, code: str, content: str | None
 
     5.0 (search, #118): with `content` the packs of that product, without a barcode.
     """
+    from .gs1 import parse_gs1  # noqa: PLC0415
     from .product import async_lookup  # noqa: PLC0415 - avoids an import cycle
 
-    digits = "".join(ch for ch in code if ch.isdigit())
+    # 6.18 (#301): a GS1 2D code carries the GTIN (and the date) – the product is found by its EAN
+    digits = gs1["gtin"] if (gs1 := parse_gs1(code)) else "".join(ch for ch in code if ch.isdigit())
     packs = pack_entries(hass)
     found = [p for p in packs if digits and str(p.get("ean") or "") == digits]
     if content:
@@ -1649,13 +1651,26 @@ async def async_put_away(hass: HomeAssistant, code: str, content: str | None = N
     Unknown: nothing is made, the dashboard collects it (with the name from the product databases).
     """
 
+    from .gs1 import parse_gs1  # noqa: PLC0415
+
+    # 6.18 (#301): a GS1 2D code (DataMatrix, Digital Link) brings the best-before date along
+    gs1 = parse_gs1(code) if code and not content else None
     found = await async_find_by_code(hass, code, content)
     known = found.get("known")
     if not known:
-        return {"status": "unknown", **{k: found.get(k) for k in ("code", "name", "product", "product_type")}}
-    from .shopping_mode import async_tick_off  # noqa: PLC0415 - avoids an import cycle
+        unknown = {"status": "unknown", **{k: found.get(k) for k in ("code", "name", "product", "product_type")}}
+        if gs1:
+            unknown["code"] = gs1["gtin"]
+            if gs1.get("best_before"):
+                unknown["best_before"] = gs1["best_before"]
+        return unknown
+    from .shopping_mode import async_shopping_details, async_tick_off  # noqa: PLC0415 - avoids an import cycle
 
     result = await async_add_known(hass, known, packs)
+    if gs1 and gs1.get("best_before") and known["kind"] != KIND_HOUSEHOLD:
+        details = await async_shopping_details(hass, result["device_id"], result.get("added") or 1, None, date.fromisoformat(gs1["best_before"]))
+        result.update({"device_id": details.get("device_id", result["device_id"]), "best_before": gs1["best_before"], "date_scanned": True})
+        result.pop("suggest", None)
     # 5.0 (#120): like the shopping mode and the receipt, the shopping list item is ticked off
     result["ticked"] = await async_tick_off(hass, [known["content"]])
     return result
@@ -2008,7 +2023,8 @@ async def ws_pack_take(hass: HomeAssistant, connection: websocket_api.ActiveConn
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/put_away",
-        vol.Exclusive("code", "what"): vol.All(str, vol.Length(min=1, max=64)),
+        # 6.18 (#301): long enough for a GS1 Digital Link
+        vol.Exclusive("code", "what"): vol.All(str, vol.Length(min=1, max=300)),
         vol.Exclusive("content", "what"): vol.All(str, vol.Length(min=1, max=255)),
         # 5.1 (#124): several packs of the product at once
         vol.Optional("packs", default=1): vol.All(int, vol.Range(min=1, max=50)),

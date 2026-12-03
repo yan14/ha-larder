@@ -501,6 +501,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadSettings();
       this.loadShopLists();
       this.loadMonth();
+      if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
       this._handleViewParam();
       this._subscribeScans();
     }
@@ -675,6 +676,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadReplaceDue();
       this.loadDataGaps();
       this.loadMonth();
+      if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
     }
     if (view === "stats") this.loadReport();
     const { soon, ...rest } = filter || {};
@@ -822,7 +824,7 @@ export class LarderDashboard extends HTMLElement {
       this._view === "stocktake" ? this.stocktakeSig() : null,
       this._view === "areas" ? this._areaSig() : null,
       this._view === "compartments" ? this._placeLinks : null,
-      this._view === "start" ? this._month : null,
+      this._view === "start" ? [this._month, this._putAwayOpen] : null,
       this._view === "recipes" ? this._recipeTab : null,
     ]);
     if (sig === this._sig) return;
@@ -2528,6 +2530,8 @@ export class LarderDashboard extends HTMLElement {
     }
     const goal = this.goalLine(); // 6.17 (#287): the month against the goal
     if (goal) frag.append(goal);
+    const later = this.putAwayReminder && this.putAwayReminder(); // 6.18 (#298): details left for later
+    if (later) frag.append(later);
     const recall = this._recallBox();
     if (recall) frag.insertBefore(recall, frag.childNodes[1] || null);
     // 6.8 (#209): the two most urgent boxes stay open, everything else folds into one line with counters

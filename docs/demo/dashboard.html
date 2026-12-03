@@ -203,6 +203,19 @@ const hass = {
     if (msg.type === "larder/year_review") return de
       ? { year: msg.year || 2026, eaten: 184, rescued: 41, rescued_value: 96.3, thrown: 17, thrown_value: 38.9, waste_percent: 8, top_eaten: [{ content: "Bolognese-Sauce", count: 22 }, { content: "Gulasch", count: 14 }, { content: "Lachs", count: 11 }], top_thrown: [{ content: "Brot", count: 5 }, { content: "Käse", count: 4 }], previous: { year: 2025, eaten: 150, thrown: 24, waste_percent: 14 }, empty: false }
       : { year: msg.year || 2026, eaten: 184, rescued: 41, rescued_value: 96.3, thrown: 17, thrown_value: 38.9, waste_percent: 8, top_eaten: [{ content: "Bolognese sauce", count: 22 }, { content: "Goulash", count: 14 }, { content: "Salmon", count: 11 }], top_thrown: [{ content: "Bread", count: 5 }, { content: "Cheese", count: 4 }], previous: { year: 2025, eaten: 150, thrown: 24, waste_percent: 14 }, empty: false };
+    if (msg.type === "larder/put_away_recent") {
+      const today = new Date().toISOString().slice(0, 10);
+      const plus = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
+      return { rows: de ? [
+        { device_id: "pn1", content: "Erbsen TK", kind: "pack", day: today, added: 2, count: 4, area_id: "kitchen", area: "Küche", compartment: "Gefrierfach", best_before: null, price: 1.79, suggest: { best_before: plus(420), days: 420, source: "history" } },
+        { device_id: "pn2", content: "Develey Senf mittelscharf", kind: "pack", day: today, added: 1, count: 1, area_id: "pantry", area: "Vorratskammer", compartment: "Regal", best_before: null, price: null },
+        { device_id: "pn3", content: "Zahnpasta", kind: "household", day: today, added: 1, count: 3, area_id: "bath", area: "Bad", compartment: "", best_before: null, price: 1.45 },
+      ] : [
+        { device_id: "pn1", content: "Frozen peas", kind: "pack", day: today, added: 2, count: 4, area_id: "kitchen", area: "Kitchen", compartment: "Freezer drawer", best_before: null, price: 1.79, suggest: { best_before: plus(420), days: 420, source: "history" } },
+        { device_id: "pn2", content: "Develey medium mustard", kind: "pack", day: today, added: 1, count: 1, area_id: "pantry", area: "Pantry", compartment: "Shelf", best_before: null, price: null },
+        { device_id: "pn3", content: "Toothpaste", kind: "household", day: today, added: 1, count: 3, area_id: "bath", area: "Bathroom", compartment: "", best_before: null, price: 1.45 },
+      ] };
+    }
     if (msg.type === "larder/journal") {
       const ago = (m) => new Date(Date.now() - m * 60000).toISOString();
       const r = de ? [
@@ -429,6 +442,7 @@ if (q.get("dialog") === "putaway") {
   for (const c of ["1", "1", "2", "3", "4"]) await put(c);
   document.activeElement && document.activeElement.blur();
 }
+if (q.get("dialog") === "putlist") { await el.openPutAwayList(["pn1", "pn2", "pn3"], { newIds: ["pn2"] }); document.activeElement && document.activeElement.blur(); }
 if (q.get("dialog") === "labels") el.openLabelDialog();
 if (q.get("dialog") === "transfer") el.openTransferDialog("demo12");
 if (q.get("dialog") === "move") el.openMoveDialog("demo12");

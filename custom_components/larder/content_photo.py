@@ -122,12 +122,31 @@ async def read_photo(view: HomeAssistantView, request: web.Request, *, pdf: bool
     if not isinstance(field, web.FileField):
         return view.json({"error": "file_count"}, HTTPStatus.BAD_REQUEST)
     mime = (field.content_type or "").split(";")[0].strip().lower()
-    if mime not in TYPES or (mime == "application/pdf" and not pdf):
-        return view.json({"error": "unsupported_type", "type": mime}, HTTPStatus.BAD_REQUEST)
     content = await hass.async_add_executor_job(field.file.read, MAX_FILE_BYTES + 1)
     if len(content) > MAX_FILE_BYTES:
         return view.json_message("too large", HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+    # 6.18 (#302): some apps send a PDF or photo as "application/octet-stream" (or without a type) – go by its bytes
+    if mime not in TYPES:
+        mime = sniff_type(content) or mime
+    if mime not in TYPES or (mime == "application/pdf" and not pdf):
+        return view.json({"error": "unsupported_type", "type": mime}, HTTPStatus.BAD_REQUEST)
     return mime, content
+
+
+def sniff_type(content: bytes) -> str | None:
+    """The type of a file by its first bytes (PDF, JPEG, PNG, WebP, HEIC); None if unknown."""
+    head = content[:16]
+    if head.startswith(b"%PDF"):
+        return "application/pdf"
+    if head.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if head.startswith(b"\x89PNG"):
+        return "image/png"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "image/webp"
+    if head[4:8] == b"ftyp" and head[8:12] in (b"heic", b"heix", b"mif1", b"heim", b"heis"):
+        return "image/heic"
+    return None
 
 
 class ContentPhotoView(HomeAssistantView):

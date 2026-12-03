@@ -142,6 +142,19 @@ async def async_put_away_save(hass: HomeAssistant, rows: list[dict[str, Any]]) -
                     # a date of its own split the new packs off: they move as a whole; else only what was put away
                     count = moved["count"] if device_id != pack["device_id"] else min(added, moved["count"])
                     await async_move_packs(hass, moved["cc"], count, area_id, compartment)
+        # 6.18 (#297): renamed and the kind changed last (changing the kind reloads the entry)
+        if row.get("content") or row.get("kind"):
+            current = next((p for p in pack_entries(hass) if p["device_id"] == device_id), None)
+            if current is not None:
+                content = " ".join(str(row.get("content") or "").split())
+                if content and content != current["content"]:
+                    entry = entry_of(hass, current["cc"])
+                    if entry is not None:
+                        await entry.runtime_data.resettable["content"].async_set_value(content)
+                if row.get("kind") and row["kind"] != current["kind"]:
+                    from .household import async_convert_kind  # noqa: PLC0415 - avoids an import cycle
+
+                    await async_convert_kind(hass, device_id, row["kind"])
         saved += 1
     return {"saved": saved}
 
@@ -193,6 +206,9 @@ _ROW = vol.Schema(
         vol.Optional("store"): vol.Any(None, str),
         vol.Optional("area_id"): vol.Any(None, str),
         vol.Optional("compartment"): vol.Any(None, str),
+        # 6.18 (#297): new products right after scanning – the name and what it is (pack, household, medicine)
+        vol.Optional("content"): vol.All(str, vol.Length(min=1, max=120)),
+        vol.Optional("kind"): vol.In(("pack", "household", "medicine")),
     }
 )
 

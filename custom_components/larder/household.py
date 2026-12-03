@@ -21,6 +21,7 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import area_registry as ar, device_registry as dr, label_registry as lr
 
 from . import shelf_life
@@ -268,6 +269,26 @@ def ws_area_scopes_auto(hass: HomeAssistant, connection: websocket_api.ActiveCon
     connection.send_result(msg["id"], {"assigned": done, "scopes": {area.id: area_scope(hass, area) for area in areas}, "plan": []})
 
 
+async def async_convert_kind(hass: HomeAssistant, device_id: str, kind: str) -> None:
+    """Turn a pack into a household item or a medicine (or back, or a food pack into a bag); reloads the entry."""
+    device = dr.async_get(hass).async_get(device_id)
+    cc = larder_id(device)
+    entry = entry_of(hass, cc)
+    if entry is None or kind_of(entry) not in PACK_KINDS or (kind == KIND_BAG and kind_of(entry) != KIND_PACK):
+        raise HomeAssistantError("not a pack, household item or medicine")
+    if kind_of(entry) != kind:
+        update: dict[str, Any] = {"data": {**entry.data, CONF_KIND: kind}}
+        if kind == KIND_BAG:
+            from .disposable import next_names  # noqa: PLC0415 - avoids an import cycle
+
+            name = next_names(hass, KIND_BAG, 1)[0]
+            update["title"] = name
+            if device is not None and not device.name_by_user:
+                dr.async_get(hass).async_update_device(device.id, name=name)
+        hass.config_entries.async_update_entry(entry, **update)
+        await hass.config_entries.async_reload(entry.entry_id)
+
+
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/convert_kind",
@@ -283,23 +304,11 @@ async def ws_convert_kind(hass: HomeAssistant, connection: websocket_api.ActiveC
     6.9.1 (#239): a food pack can also become a bag (e.g. vacuum-packed meat from the butcher) – then it can get
     an NFC tag. It is renamed to the next free bag name.
     """
-    device = dr.async_get(hass).async_get(msg["device_id"])
-    cc = larder_id(device)
-    entry = entry_of(hass, cc)
-    if entry is None or kind_of(entry) not in PACK_KINDS or (msg["kind"] == KIND_BAG and kind_of(entry) != KIND_PACK):
-        connection.send_error(msg["id"], "not_found", "not a pack, household item or medicine")
+    try:
+        await async_convert_kind(hass, msg["device_id"], msg["kind"])
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
         return
-    if kind_of(entry) != msg["kind"]:
-        update: dict[str, Any] = {"data": {**entry.data, CONF_KIND: msg["kind"]}}
-        if msg["kind"] == KIND_BAG:
-            from .disposable import next_names  # noqa: PLC0415 - avoids an import cycle
-
-            name = next_names(hass, KIND_BAG, 1)[0]
-            update["title"] = name
-            if device is not None and not device.name_by_user:
-                dr.async_get(hass).async_update_device(device.id, name=name)
-        hass.config_entries.async_update_entry(entry, **update)
-        await hass.config_entries.async_reload(entry.entry_id)
     connection.send_result(msg["id"], {"kind": msg["kind"]})
 
 

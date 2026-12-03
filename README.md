@@ -35,6 +35,8 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
+> **6.18:** **Quick put-away** – nothing scanned gets lost, one list instead of several, put away first and add details later (the start page reminds you), scan the best-before date from the new 2D codes, long multi-page invoices.
+>
 > **6.17:** **Balance and goals** – rescued food in euros, a [goal for the share thrown away](docs/en/dashboard.md#statistics) (Settings → Larder → Configure → Hints & notifications), trends per category, the year review (also as a push on 1 January), print the meal plan, recipes from a photo or PDF. **6.17.1:** new screenshots, polish for statistics and the meal plan.
 >
 > **6.16:** **Journal and lean interface** – every booking of the last 30 days with person and undo, hide unused features (pharmacy, vouchers, prices, meal plan …), pieces per pack right when adding. **6.16.1:** recipes from more sites by link; without recipe data the AI reads the page. **6.16.2:** AI recipe ideas and the receipt reader work again; AI errors show clearly in the dashboard.

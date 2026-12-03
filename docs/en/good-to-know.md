@@ -43,9 +43,11 @@ No matter how a product comes in – **📥 Put the shopping away** (scan, recei
 
 ### Finishing it afterwards: recently put away
 
-Since 6.1, **Done** after putting away and **Add** after a receipt open **📝 Just put away**: one list with **price**, **best-before date**, **area** and **compartment** of every row, all editable, one **Save**. Only what changed is saved; a date entered for the new packs gives them an entry of their own. **More → 📝 Recently put away** shows the same list for the last 7 days (*Only incomplete ones* on by default), so nothing has to be searched one by one.
+<p align="center"><img src="../images/dashboard-putlist-en.png" width="250" alt="Just put away"></p>
 
-**Without a barcode** (fruit, bread from the bakery) type the name into **No barcode: name** while scanning. **✍️ By hand** first asks what it is: vacuum-packed meat from the butcher becomes a **bag** and gets its **NFC tag** right away; a food pack added before becomes a bag on its card under **More → Convert to … → Bag**. An **invoice** as PDF (e.g. from an online supermarket) is read by *Receipt or invoice* just like a photo of a receipt.
+Since 6.1 (since 6.18 as the only list, with name and kind of the new products and **Later**), **Done** after putting away and **Add** after a receipt open **📝 Just put away**: one list with **price**, **best-before date**, **area** and **compartment** of every row, all editable, one **Save**. Only what changed is saved; a date entered for the new packs gives them an entry of their own. **More → 📝 Recently put away** shows the same list for the last 7 days (*Only incomplete ones* on by default), so nothing has to be searched one by one.
+
+**Without a barcode** (fruit, bread from the bakery) type the name into **No barcode: name** while scanning. **✍️ By hand** first asks what it is: vacuum-packed meat from the butcher becomes a **bag** and gets its **NFC tag** right away; a food pack added before becomes a bag on its card under **More → Convert to … → Bag**. An **invoice** as PDF (e.g. from an online supermarket) is read by *Receipt or invoice* just like a photo of a receipt – since 6.18 also long invoices over several pages (up to 120 lines) and PDFs an app sends without a file type.
 
 Only **unknown** products open a dialog (see below). Since 6.13 **every product gets its own place** there – suggested from the group, the product or the shelf-life table (butter → fridge); opened packs do not count ([put away each to its place](containers.md#put-away-each-product-to-its-place)). Details: [Stock](containers.md#stock), [shopping mode](kitchen.md#shopping-mode).
 
