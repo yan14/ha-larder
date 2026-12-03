@@ -4113,6 +4113,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-putaway.js", "putAwayTexts"],
     ["larder-dashboard-journal.js", "journalTexts"],
     ["larder-dashboard-balance.js", "balanceTexts"],
+    ["larder-dashboard-community.js", "communityTexts"],
   ];
   const shape = (o) => JSON.stringify(Object.keys(o).sort());
   for (const [file, fn] of tables) {
@@ -5362,4 +5363,113 @@ test("6.18: start page – reminder of what was put away without a best-before d
   reminder.click();
   await flush();
   assert.equal($(el, "form.dialog h2").textContent, "Zuletzt eingeräumt");
+});
+
+// ---------- Block 65 (6.19): back to the community ----------
+
+test("6.19: product view – send to Open Food Facts only with account, barcode and as administrator", async () => {
+  globalThis.File = dom.window.File;
+  globalThis.FormData = dom.window.FormData;
+  const hass = makeHass(DOSES);
+  const posts = [];
+  const base = hass.callWS;
+  let account = true;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/community_status`) return { account, user: "yan", test: true, shops: {} };
+    if (msg.type === `${D}/product_history`) {
+      return { name: "Senf", records: [], summary: { count: 0 }, product: { key: "senf", name: "Senf mittelscharf", count: 1, places: [], brand: "Develey", package: "250 ml", ean: "4006300000017", kind: "pack" } };
+    }
+    return base(msg);
+  };
+  hass.fetchWithAuth = async (url, init) => {
+    posts.push({ url, fields: Object.fromEntries([...init.body.entries()].filter(([, v]) => typeof v === "string")) });
+    return { ok: true, json: async () => ({ code: "4006300000017", test: true }) };
+  };
+  const el = mount(hass);
+  await flush();
+  await el.openProduct("Senf");
+  const form = $(el, "form.dialog");
+  form.querySelector('[data-role="off-send"]').click();
+  assert.equal(form.querySelector('[data-f="off-code"]').value, "4006300000017");
+  assert.equal(form.querySelector('[data-f="off-brand"]').value, "Develey");
+  assert.match(form.textContent, /Testserver/);
+  form.querySelector('[data-f="off-category"]').value = "Senf";
+  form.querySelector('[data-role="off-submit"]').click();
+  await flush();
+  await flush();
+  assert.equal(posts[0].url, "/api/larder/community/product");
+  assert.deepEqual(posts[0].fields, { code: "4006300000017", name: "Senf mittelscharf", brand: "Develey", quantity: "250 ml", category: "Senf", product_type: "food" });
+  assert.match($(el, ".notice").textContent, /Open Food Facts gesendet/);
+  // without an account (or not admin) no button
+  account = false;
+  el._community = null;
+  await el.openProduct("Senf");
+  assert.equal($(el, '[data-role="off-send"]'), null);
+  account = true;
+  el._community = null;
+  hass.user.is_admin = false;
+  await el.openProduct("Senf");
+  assert.equal($(el, '[data-role="off-send"]'), null);
+});
+
+test("6.19: share prices – receipt photo shown, sent only after the check, shop remembered; never for a PDF", async () => {
+  globalThis.File = dom.window.File;
+  globalThis.FormData = dom.window.FormData;
+  globalThis.URL.createObjectURL = () => "blob:proof";
+  const hass = makeHass(DOSES);
+  const posts = [];
+  const rows = [
+    { device_id: "a", content: "Milch", kind: "pack", ean: "4000000000001", price: 1.19, best_before: null },
+    { device_id: "b", content: "Brötchen", kind: "pack", ean: null, price: 0.5, best_before: null },
+    { device_id: "c", content: "Alt", kind: "pack", ean: "4000000000002", price: 2, best_before: null },
+  ];
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/community_status`) return { account: true, user: "yan", test: true, shops: {} };
+    if (msg.type === `${D}/put_away_recent`) return { rows };
+    if (msg.type === `${D}/shop_search`) return { places: [{ osm_id: 123, osm_type: "NODE", name: "REWE", address: "REWE, Haunstetter Str., Augsburg" }] };
+    if (msg.type === `${D}/shop_location`) {
+      hass.wsCalls.push(msg);
+      return { shops: { rewe: { osm_id: 123, osm_type: "NODE", name: "REWE" } } };
+    }
+    return base(msg);
+  };
+  hass.fetchWithAuth = async (url, init) => {
+    posts.push({ url, fields: Object.fromEntries([...init.body.entries()].filter(([, v]) => typeof v === "string")), file: init.body.get("photo") });
+    return { ok: true, json: async () => ({ sent: 1 }) };
+  };
+  const el = mount(hass);
+  await flush();
+  // a PDF invoice: no button
+  el._receiptProof = { file: new File(["%PDF"], "rechnung.pdf", { type: "application/pdf" }), store: "REWE" };
+  await el.openPutAwayList(["a", "b"]);
+  assert.equal($(el, '[data-role="prices-share"]'), null);
+  el._receiptProof = { file: new File(["jpg"], "bon.jpg", { type: "image/jpeg" }), store: "REWE" };
+  await el.openPutAwayList(["a", "b"]);
+  $(el, '[data-role="prices-share"]').click();
+  const form = $(el, "form.dialog");
+  assert.equal(form.querySelector(".proofimg").getAttribute("src"), "blob:proof");
+  assert.equal(form.querySelectorAll(".pricelist li").length, 1); // only the product of this receipt with a barcode
+  assert.match(form.textContent, /1 ohne Strichcode/);
+  form.querySelector('[data-role="prices-submit"]').click();
+  await flush();
+  assert.equal(posts.length, 0); // photo not checked yet
+  assert.match(form.textContent, /persönliche Daten/);
+  form.querySelector('[data-f="proof-ok"]').checked = true;
+  form.querySelector('[data-role="prices-submit"]').click();
+  await flush();
+  assert.equal(posts.length, 0); // no shop yet
+  form.querySelector('[data-role="shop-find"]').click();
+  await flush();
+  form.querySelector('[data-role="shop-pick"]').click();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/shop_location`), { type: `${D}/shop_location`, store: "REWE", osm_id: 123, osm_type: "NODE", name: "REWE" });
+  form.querySelector('[data-role="prices-submit"]').click();
+  await flush();
+  await flush();
+  assert.equal(posts[0].url, "/api/larder/community/prices");
+  assert.deepEqual(JSON.parse(posts[0].fields.prices), [{ product_code: "4000000000001", price: 1.19 }]);
+  assert.deepEqual(JSON.parse(posts[0].fields.location), { osm_id: 123, osm_type: "NODE", name: "REWE" });
+  assert.equal(posts[0].file.name, "bon.jpg");
+  assert.equal(el._receiptProof, null);
 });

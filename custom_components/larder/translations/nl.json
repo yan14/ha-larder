@@ -358,6 +358,18 @@
               "feature_meal_plan": "Weekmenu, weekvoorstel en ontdooi-herinnering.",
               "feature_recipes": "Receptenboek en receptideeën."
             }
+          },
+          "community": {
+            "name": "Community (Open Food Facts)",
+            "description": "Met jullie eigen Open Food Facts-account stuurt Larder op verzoek onbekende producten en prijzen van kassabonnen naar Open Food Facts en Open Prices – altijd na een voorbeeld en jouw tik. Zolang \"Testserver\" aan staat, gaat alles naar de testservers.",
+            "data": {
+              "off_user": "Gebruikersnaam (niet het e-mailadres)",
+              "off_password": "Wachtwoord",
+              "off_test_server": "Testserver"
+            },
+            "data_description": {
+              "off_test_server": "Aan: alles gaat naar de testservers van Open Food Facts (regelmatig gewist). Uit: naar de echte databases."
+            }
           }
         }
       }

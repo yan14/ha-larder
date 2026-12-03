@@ -4,7 +4,7 @@
 
 Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder überall arbeitet. Die Details stehen auf den verlinkten Seiten.
 
-[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Funktionen ausblenden](#funktionen-ausblenden) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Deine Daten](#deine-daten)
+[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Funktionen ausblenden](#funktionen-ausblenden) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Zurück an die Community](#zurück-an-die-community) · [Deine Daten](#deine-daten)
 
 ## Wo ist was?
 
@@ -189,6 +189,15 @@ Larder richtet sich nach der Sprache deines Home-Assistant-Benutzers: **Deutsch*
 
 Französisch und Niederländisch sind **Übersetzungen ohne Muttersprachler** (mit Hilfe einer KI erstellt und mit den Begriffen von Home Assistant abgeglichen). Manches klingt vielleicht hölzern. Korrekturen sind sehr willkommen – als [Issue](https://github.com/yan14/ha-larder/issues) oder Pull Request auf `translations/fr.json` / `nl.json` und die Texttabellen in `frontend/`.
 
+## Zurück an die Community
+
+Larder lebt von [Open Food Facts](https://world.openfoodfacts.org) und [Open Prices](https://prices.openfoodfacts.org). Seit 6.19 gibst du etwas zurück – nie automatisch, immer mit einem Tipp und nur als Administrator:
+
+- **Einrichten:** Einstellungen → Larder → Konfigurieren → **Community**: Benutzername und Passwort deines (kostenlosen) Open-Food-Facts-Kontos; dasselbe Konto gilt für Open Prices. **Testserver** ist an – alles landet erst auf den Testservern (`world.openfoodfacts.net`, `prices.openfoodfacts.net`). Erst wenn du es dort ausprobiert hast, schaltest du ihn aus.
+- **Produkt senden:** Im Produkt (Bestand → Produkt) steht **🌍 An Open Food Facts senden**, wenn es einen Strichcode hat. Name, Marke, Menge und Kategorie sind vorausgefüllt und änderbar, ein Foto der Vorderseite ist optional. Was in der Datenbank schon steht, wird nur ergänzt. Haushaltsartikel und Medikamente gehen an Open Products Facts.
+- **Preise teilen:** Nach einem **Foto vom Kassenbon** steht in **📝 Eben eingeräumt** **🌍 Preise teilen**. Larder zeigt das Foto groß – prüfe es auf persönliche Daten (Kartennummer, Name, Adresse) und bestätige mit dem Häkchen. Den Laden suchst du einmal auf der Karte (OpenStreetMap); Larder merkt ihn sich für den nächsten Bon. Gesendet werden nur Produkte mit Strichcode und Preis, das Foto als Beleg.
+- **Nie gesendet:** Rechnungen als PDF (z. B. REWE online) – sie enthalten deine Adresse. Larder schwärzt nichts automatisch; was auf dem Foto ist, wird öffentlich (freie Lizenz).
+
 ## Deine Daten
 
-Alles liegt lokal in Home Assistant (`.storage/larder.*` und die Entitäten). Online geht Larder nur für: Strichcodes (Open Food Facts und seine Schwester-Datenbanken), Preisschätzungen ([Open Prices](https://prices.openfoodfacts.org)) und Rückrufwarnungen (lebensmittelwarnung.de). Die **KI** ist optional und läuft über die Integration *AI Task* von Home Assistant mit dem Anbieter, den du gewählt hast: Rezeptideen bekommen Inhalte, Mengen, Resttage und Lagerorte; Fotos (Rezept, Kassenbon, MHD, Gutschein) werden einmal geschickt und gleich wieder gelöscht. **Mehr → 📦 Export und Import** exportiert Bestand und Verlauf als CSV und sichert die gemerkten Schätzungen.
+Alles liegt lokal in Home Assistant (`.storage/larder.*` und die Entitäten). Online geht Larder nur für: Strichcodes (Open Food Facts und seine Schwester-Datenbanken), Preisschätzungen ([Open Prices](https://prices.openfoodfacts.org)) und Rückrufwarnungen (lebensmittelwarnung.de); gesendet wird nur, was du selbst [an die Community](#zurück-an-die-community) gibst. Die **KI** ist optional und läuft über die Integration *AI Task* von Home Assistant mit dem Anbieter, den du gewählt hast: Rezeptideen bekommen Inhalte, Mengen, Resttage und Lagerorte; Fotos (Rezept, Kassenbon, MHD, Gutschein) werden einmal geschickt und gleich wieder gelöscht. **Mehr → 📦 Export und Import** exportiert Bestand und Verlauf als CSV und sichert die gemerkten Schätzungen.

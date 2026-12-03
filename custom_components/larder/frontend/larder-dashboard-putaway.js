@@ -499,6 +499,11 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
     close.dataset.role = "putaway-later";
     const buttons = el("div", "buttons");
     buttons.append(close, save);
+    // 6.19 (#276): right after a receipt photo – share its prices with Open Prices (the user checks the photo first)
+    if (state.devices && this.pricesButton) {
+      const share = await this.pricesButton(rows.filter((r) => state.devices.has(r.device_id)));
+      if (share) buttons.prepend(share);
+    }
     const intro = el("p", "hint", state.devices ? `${t.intro} ${t.laterHint}` : t.intro);
     this._form.replaceChildren(title, intro, filters, list, status, buttons);
     this._submit = null;

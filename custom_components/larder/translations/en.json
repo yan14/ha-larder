@@ -358,6 +358,18 @@
               "feature_meal_plan": "Meal plan, week suggestion and thaw reminder.",
               "feature_recipes": "Recipe book and recipe ideas."
             }
+          },
+          "community": {
+            "name": "Community (Open Food Facts)",
+            "description": "With your own Open Food Facts account Larder sends unknown products and prices from receipts to Open Food Facts and Open Prices on request – always after a preview and your tap. As long as \"Test server\" is on, everything goes to the test servers.",
+            "data": {
+              "off_user": "User name (not the email)",
+              "off_password": "Password",
+              "off_test_server": "Test server"
+            },
+            "data_description": {
+              "off_test_server": "On: everything goes to the test servers of Open Food Facts (cleared regularly). Off: to the real databases."
+            }
           }
         }
       }

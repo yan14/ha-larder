@@ -3,6 +3,14 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.19.0
+
+Block 65: back to the community.
+
+- **Products to Open Food Facts** (#275): the product view shows *🌍 Send to Open Food Facts* for products with a barcode – name, brand, quantity, category (filled in, editable) and an optional photo of the front. Only fills in, never deletes; household items and medicines go to Open Products Facts.
+- **Prices to Open Prices** (#276): after a photo of a receipt, *📝 Just put away* shows *🌍 Share prices*. The photo is shown large with a warning to check it for personal data; it is sent as proof only after the tick. The shop is searched once in OpenStreetMap (Nominatim) and remembered by its name on the receipt. Only products with barcode and price; PDF invoices are never sent.
+- **Settings section *Community***: user name, password, **test server** (on by default – everything goes to `world.openfoodfacts.net` and `prices.openfoodfacts.net`). Only administrators; `POST /api/larder/community/product|prices`, WebSocket `larder/community_status`, `larder/shop_search`, `larder/shop_location`.
+
 ## 6.18.0
 
 Block 68: quick put-away.

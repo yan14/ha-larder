@@ -4,7 +4,7 @@
 
 Short answers to the questions that come up most, and the rules Larder follows everywhere. The details are on the linked pages.
 
-[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Hiding features](#hiding-features) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Your data](#your-data)
+[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Hiding features](#hiding-features) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Back to the community](#back-to-the-community) · [Your data](#your-data)
 
 ## Where is what?
 
@@ -189,6 +189,15 @@ Larder follows the language of your Home Assistant user: **English**, **German**
 
 French and Dutch are **translations without a native speaker** (made with the help of an AI and checked against Home Assistant's own wording). Some phrases may sound stiff. Corrections are very welcome – as an [issue](https://github.com/yan14/ha-larder/issues) or a pull request on `translations/fr.json` / `nl.json` and the text tables in `frontend/`.
 
+## Back to the community
+
+Larder lives on [Open Food Facts](https://world.openfoodfacts.org) and [Open Prices](https://prices.openfoodfacts.org). Since 6.19 you can give something back – never on its own, always with one tap and only as an administrator:
+
+- **Set up:** Settings → Larder → Configure → **Community**: user name and password of your (free) Open Food Facts account; the same account works for Open Prices. **Test server** is on – everything first goes to the test servers (`world.openfoodfacts.net`, `prices.openfoodfacts.net`). Switch it off once you have tried it there.
+- **Send a product:** the product view (Stock → product) shows **🌍 Send to Open Food Facts** when it has a barcode. Name, brand, quantity and category are filled in and can be changed, a photo of the front is optional. What is already in the database is only added to. Household items and medicines go to Open Products Facts.
+- **Share prices:** after a **photo of a receipt**, **📝 Just put away** shows **🌍 Share prices**. Larder shows the photo large – check it for personal data (card number, name, address) and confirm with the tick. Search the shop once on the map (OpenStreetMap); Larder remembers it for the next receipt. Only products with a barcode and a price are sent, the photo as proof.
+- **Never sent:** invoices as PDF (e.g. online shops) – they contain your address. Larder blacks out nothing automatically; what is on the photo becomes public (free licence).
+
 ## Your data
 
-Everything is stored locally in Home Assistant (`.storage/larder.*` and the entities). Larder only goes online for: barcodes (Open Food Facts and its sister databases), price estimates ([Open Prices](https://prices.openfoodfacts.org)) and recall warnings (lebensmittelwarnung.de). The **AI** is optional and goes through Home Assistant's *AI Task* integration with the provider you chose: recipe ideas get contents, quantities, days left and storage places; photos (recipe, receipt, date, voucher) are sent once and deleted right away. **More → 📦 Export and import** exports the inventory and the history as CSV and backs up the remembered estimates.
+Everything is stored locally in Home Assistant (`.storage/larder.*` and the entities). Larder only goes online for: barcodes (Open Food Facts and its sister databases), price estimates ([Open Prices](https://prices.openfoodfacts.org)) and recall warnings (lebensmittelwarnung.de); only what you give [back to the community](#back-to-the-community) yourself is sent. The **AI** is optional and goes through Home Assistant's *AI Task* integration with the provider you chose: recipe ideas get contents, quantities, days left and storage places; photos (recipe, receipt, date, voucher) are sent once and deleted right away. **More → 📦 Export and import** exports the inventory and the history as CSV and backs up the remembered estimates.

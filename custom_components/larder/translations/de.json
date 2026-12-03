@@ -358,6 +358,18 @@
               "feature_meal_plan": "Wochenplan, Wochenvorschlag und Auftau-Erinnerung.",
               "feature_recipes": "Rezeptbuch und Rezeptideen."
             }
+          },
+          "community": {
+            "name": "Community (Open Food Facts)",
+            "description": "Mit eurem eigenen Open-Food-Facts-Konto schickt Larder auf Wunsch unbekannte Produkte und Preise vom Kassenbon an Open Food Facts und Open Prices – immer erst nach einer Vorschau und deinem Tipp. Solange „Testserver“ an ist, landet alles auf den Testservern.",
+            "data": {
+              "off_user": "Benutzername (nicht die E-Mail)",
+              "off_password": "Passwort",
+              "off_test_server": "Testserver"
+            },
+            "data_description": {
+              "off_test_server": "An: alles geht an die Testserver von Open Food Facts (wird regelmäßig gelöscht). Aus: an die echten Datenbanken."
+            }
           }
         }
       }

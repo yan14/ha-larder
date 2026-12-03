@@ -98,6 +98,7 @@ def recent_put_away(hass: HomeAssistant, stock: Stock, days: int = RECENT_DAYS) 
             "compartment": pack["compartment"],
             "best_before": pack["best_before"] if pack["best_before"] not in (None, "", "unknown", "unavailable") else None,
             "price": pack["price"],
+            "ean": pack.get("ean"),  # 6.19 (#276): prices to Open Prices need the barcode
             "store": pack.get("store"),
             "opened": bool(pack["opened"]),
         }

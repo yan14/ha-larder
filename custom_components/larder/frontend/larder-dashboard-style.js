@@ -474,6 +474,13 @@ export const STYLE = `
   .recentchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .recentchips .chip { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 16px; cursor: pointer;
     border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  .proofimg { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; border: 1px solid var(--divider-color); margin: 6px 0; background: #fff; }
+  .note.warn { color: var(--warning-color, #b26a00); }
+  .shopsearch { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+  .shopsearch .field { flex: 1 1 200px; }
+  .shopresults { flex-basis: 100%; display: flex; flex-direction: column; gap: 4px; }
+  .shopresults .choice { display: flex; flex-direction: column; align-items: flex-start; text-align: left; font: inherit; padding: 6px 10px; border: 1px solid var(--divider-color); border-radius: 8px; background: none; cursor: pointer; color: inherit; }
+  .pricelist { margin: 6px 0; padding-left: 18px; font-size: 14px; }
   .historyfacts { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
   .historyfacts .fact { font-size: 13px; padding: 4px 10px; border-radius: 12px; background: var(--secondary-background-color, #f2f2f2); }
   ul.historylist { list-style: none; margin: 8px 0; padding: 0; max-height: 45vh; overflow-y: auto; }

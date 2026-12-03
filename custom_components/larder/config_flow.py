@@ -28,9 +28,12 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
     TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
 )
 
 from .calendar_sync import async_get_calendar_sync
+from .community import CONF_OFF_PASSWORD, CONF_OFF_TEST, CONF_OFF_USER
 from .const import (
     CONF_AI_TASK_ENTITY,
     CONF_AREA,
@@ -285,6 +288,7 @@ OPTION_SECTIONS: dict[str, tuple[str, ...]] = {
     ),
     "supply": (CONF_SUPPLY_CHECK, CONF_SUPPLY_PERSONS, CONF_SUPPLY_DAYS),
     "features": CONF_FEATURES,  # 6.16 (#263)
+    "community": (CONF_OFF_USER, CONF_OFF_PASSWORD, CONF_OFF_TEST),  # 6.19 (Block 65)
     "advanced": (CONF_AI_TASK_ENTITY,),
 }
 
@@ -464,6 +468,17 @@ class LarderOptionsFlow(OptionsFlow):
                 # 6.16 (#263): what is switched off disappears from the dashboard; the data stays
                 vol.Required("features"): section(
                     vol.Schema({vol.Optional(key, default=True): BooleanSelector() for key in CONF_FEATURES}),
+                    {"collapsed": True},
+                ),
+                # 6.19 (#275, #276): the household's own Open Food Facts account; test server until switched off
+                vol.Required("community"): section(
+                    vol.Schema(
+                        {
+                            vol.Optional(CONF_OFF_USER, default=""): TextSelector(),
+                            vol.Optional(CONF_OFF_PASSWORD, default=""): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                            vol.Optional(CONF_OFF_TEST, default=True): BooleanSelector(),
+                        }
+                    ),
                     {"collapsed": True},
                 ),
                 vol.Required("advanced"): section(

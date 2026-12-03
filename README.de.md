@@ -35,6 +35,8 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 
 ## Was ist neu?
 
+> **6.19:** **Zurück an die Community** – Produkte mit Strichcode an Open Food Facts senden und die Preise eines Kassenbons mit Open Prices teilen ([so geht's](docs/de/gut-zu-wissen.md#zurück-an-die-community)); das Bon-Foto siehst du vorher groß und gibst es selbst frei, zuerst alles auf den Testservern.
+>
 > **6.18:** **Schnell einräumen** – nichts Gescanntes geht mehr verloren, eine Liste statt mehrerer, erst einräumen und Details später (die Startseite erinnert), MHD aus den neuen 2D-Codes mitscannen, lange und mehrseitige Rechnungen.
 >
 > **6.17:** **Bilanz und Ziele** – Gerettetes in Euro, ein [Ziel für den Wegwerf-Anteil](docs/de/dashboard.md#statistik) (Einstellungen → Larder → Konfigurieren → Hinweise & Benachrichtigungen), Trends pro Kategorie, der Jahresrückblick (auch als Push am 1. Januar), Wochenplan drucken, Rezepte aus Foto oder PDF. **6.17.1:** neue Screenshots, Feinschliff an Statistik und Wochenplan.

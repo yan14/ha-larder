@@ -15,6 +15,7 @@ from . import shelf_life
 from .area_storage import async_setup_area_storage_websocket
 from .balance import async_setup_balance
 from .calendar_sync import async_get_calendar_sync, async_setup_calendar_service
+from .community import async_setup_community
 from .const import CONF_AREA, CONF_CC, CONF_INITIAL, CONF_SOURCE, DOMAIN, MAIN_UNIQUE_ID, PLATFORMS, SOURCE_MAIN
 from .content_photo import async_setup_content_photo
 from .cooking import async_setup_cooking_websocket
@@ -93,6 +94,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_statistics(hass)
     async_setup_balance(hass)  # 6.17 (Block 67)
     async_setup_week_print(hass)  # 6.17 (#295)
+    async_setup_community(hass)  # 6.19 (Block 65)
     async_setup_plan_websocket(hass)
     async_setup_product_websocket(hass)
     async_setup_disposable_websocket(hass)

@@ -225,6 +225,11 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
       }
       parts.push(list);
     }
+    // 6.19 (#275): help others – the product with its barcode to Open Food Facts
+    if (res.product && this.offButton) {
+      const off = await this.offButton(res.product);
+      if (off) parts.push(off);
+    }
     const close = button("cancel", t.close, () => this._closeDialog());
     const row = el("div", "buttons");
     row.append(close);

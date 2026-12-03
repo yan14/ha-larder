@@ -35,6 +35,8 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
+> **6.19:** **Back to the community** – send products with a barcode to Open Food Facts and share the prices of a receipt with Open Prices ([how](docs/en/good-to-know.md#back-to-the-community)); you see the receipt photo large first and release it yourself, everything goes to the test servers first.
+>
 > **6.18:** **Quick put-away** – nothing scanned gets lost, one list instead of several, put away first and add details later (the start page reminds you), scan the best-before date from the new 2D codes, long multi-page invoices.
 >
 > **6.17:** **Balance and goals** – rescued food in euros, a [goal for the share thrown away](docs/en/dashboard.md#statistics) (Settings → Larder → Configure → Hints & notifications), trends per category, the year review (also as a push on 1 January), print the meal plan, recipes from a photo or PDF. **6.17.1:** new screenshots, polish for statistics and the meal plan.

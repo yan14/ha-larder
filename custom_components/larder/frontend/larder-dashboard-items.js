@@ -2786,6 +2786,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
             throw failure;
           }
           // 6.13 (#280): every line gets its own place; known products join theirs
+          // 6.19 (#276): a photo of the receipt can later be the proof for Open Prices (never a PDF invoice)
+          this._receiptProof = /^image\//.test(photo.type || "") ? { file: photo, store: data.store || "", date: data.date || null } : null;
           if (this.openPlacedCreate) {
             this.openPlacedCreate(data.items, { title: t.receiptTitle, store: data.store || null, receipt: true });
             return;

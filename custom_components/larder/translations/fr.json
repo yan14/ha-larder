@@ -358,6 +358,18 @@
               "feature_meal_plan": "Menu, suggestion de la semaine et rappel de décongélation.",
               "feature_recipes": "Livre de recettes et idées de recettes."
             }
+          },
+          "community": {
+            "name": "Communauté (Open Food Facts)",
+            "description": "Avec votre propre compte Open Food Facts, Larder envoie sur demande les produits inconnus et les prix des tickets à Open Food Facts et Open Prices – toujours après un aperçu et ton accord. Tant que « Serveur de test » est activé, tout va sur les serveurs de test.",
+            "data": {
+              "off_user": "Nom d'utilisateur (pas l'e-mail)",
+              "off_password": "Mot de passe",
+              "off_test_server": "Serveur de test"
+            },
+            "data_description": {
+              "off_test_server": "Activé : tout va sur les serveurs de test d'Open Food Facts (vidés régulièrement). Désactivé : vers les vraies bases."
+            }
           }
         }
       }

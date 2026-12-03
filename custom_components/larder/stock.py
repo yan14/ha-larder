@@ -139,6 +139,7 @@ class Stock:
         self.area_storage: dict[str, str] = {}  # 6.7 (#196): area id → storage kind chosen in the dashboard
         self.vacuum_asked = False  # 6.8 (#217): the household was asked whether it has a vacuum sealer
         self.own_sections: dict[str, str] = {}  # 6.9 (#238): own store sections, key → name
+        self.shop_locations: dict[str, dict[str, Any]] = {}  # 6.19 (#276): shop name → OpenStreetMap place
         self.struck: list[str] = []  # 6.10 (#243): items struck off the shopping list, newest first
         self.groups: dict[str, str] = {}  # 6.11 (#254): product → name of its group (parent product), by hand
         self.group_minimums: dict[str, dict[str, Any]] = {}  # 6.11 (#254): group key → {"name", "min"}
@@ -174,6 +175,9 @@ class Stock:
         }
         self.steps = {str(k): float(v) for k, v in (data.get("steps") or {}).items() if isinstance(v, int | float) and v > 0}
         self.group_dismissed = [str(k) for k in data.get("group_dismissed") or [] if k]
+        self.shop_locations = {
+            str(k): v for k, v in (data.get("shop_locations") or {}).items() if isinstance(v, dict) and v.get("osm_id") and v.get("osm_type")
+        }
         self.sections = {
             str(k): str(v) for k, v in (data.get("sections") or {}).items() if v in SECTIONS or v in self.own_sections
         }
@@ -231,6 +235,7 @@ class Stock:
             "area_storage": self.area_storage,
             "vacuum_asked": self.vacuum_asked,
             "own_sections": self.own_sections,
+            "shop_locations": self.shop_locations,
             "struck": self.struck,
             "groups": self.groups,
             "group_minimums": self.group_minimums,
@@ -503,6 +508,11 @@ class Stock:
         self._save()
         async_dispatcher_send(self.hass, SIGNAL_STOCK_CHANGED)
         self.hass.async_create_task(async_check_running_low(self.hass, content), f"{DOMAIN}_running_low")
+
+    def set_shop_location(self, store: str, place: dict[str, Any]) -> None:
+        """6.19 (#276): the OpenStreetMap place of a shop (by its name, case ignored)."""
+        self.shop_locations[" ".join(store.split()).casefold()] = place
+        self._save()
 
     def unlog_take(self, content: str, n: int, day: str) -> None:
         """6.16 (#262): an undone booking was no consumption – drop its takes of that day (newest first)."""
