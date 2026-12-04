@@ -7,16 +7,26 @@ so the dashboard is there right away; installations from before get it automatic
 from __future__ import annotations
 
 from homeassistant.config_entries import SOURCE_IMPORT
-from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, device_registry as dr
 
 from . import shelf_life
 from .area_storage import async_setup_area_storage_websocket
+from .automation import async_setup_automation_services
 from .balance import async_setup_balance
 from .calendar_sync import async_get_calendar_sync, async_setup_calendar_service
 from .community import async_setup_community
-from .const import CONF_AREA, CONF_CC, CONF_INITIAL, CONF_SOURCE, DOMAIN, MAIN_UNIQUE_ID, PLATFORMS, SOURCE_MAIN
+from .const import (
+    CONF_AREA,
+    CONF_CC,
+    CONF_INITIAL,
+    CONF_SOURCE,
+    DOMAIN,
+    MAIN_PLATFORMS,
+    MAIN_UNIQUE_ID,
+    PLATFORMS,
+    SOURCE_MAIN,
+)
 from .content_photo import async_setup_content_photo
 from .cooking import async_setup_cooking_websocket
 from .datacare import async_setup_datacare_websocket
@@ -97,6 +107,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_week_print(hass)  # 6.17 (#295)
     async_setup_community(hass)  # 6.19 (Block 65)
     async_setup_together(hass)  # 6.20 (Block 59)
+    async_setup_automation_services(hass)  # 6.21 (#304)
     async_setup_plan_websocket(hass)
     async_setup_product_websocket(hass)
     async_setup_disposable_websocket(hass)
@@ -138,7 +149,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     await async_setup_panel(hass)
     if is_main(entry):
         # 5.3 (#131): overview sensors for automations
-        await hass.config_entries.async_forward_entry_setups(entry, [Platform.SENSOR])
+        await hass.config_entries.async_forward_entry_setups(entry, MAIN_PLATFORMS)
         return True
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _async_apply_initial_area(hass, entry)
@@ -183,7 +194,7 @@ def _async_apply_initial_area(hass: HomeAssistant, entry: LarderConfigEntry) -> 
 async def async_unload_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bool:
     """Unload a container; with the last one the webhook and the panel are removed."""
     async_invalidate_entries(hass)
-    unloaded = await hass.config_entries.async_unload_platforms(entry, [Platform.SENSOR] if is_main(entry) else PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, MAIN_PLATFORMS if is_main(entry) else PLATFORMS)
     if unloaded and not any(
         other.entry_id != entry.entry_id
         for other in hass.config_entries.async_loaded_entries(DOMAIN)

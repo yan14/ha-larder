@@ -181,6 +181,8 @@ Ein Gericht für einen Tag einplanen: **📅 Einplanen** an einer Rezeptidee ode
 
 **🖨 Drucken** (seit 6.17) im Reiter *Woche* öffnet den Wochenplan als Tabelle zum Ausdrucken (A4 quer, auch schwarz-weiß gut lesbar): je Tag der nächsten 7 Tage eine Spalte, die Mahlzeiten als Zeilen, je Gericht die Personen und was noch auftauen muss; auf Wunsch darunter die Einkaufsliste der Woche. Die Seite öffnet sich im Browser – dort drucken oder als PDF sichern.
 
+**Als To-do-Liste** (seit 6.21): `todo.larder_meal_plan` zeigt den Plan in der Home-Assistant-App; abhaken = gekocht, siehe [Für Automationen](gut-zu-wissen.md#für-automationen).
+
 **Auftau-Erinnerung.** Steht eine Dose, die ein geplantes Gericht braucht, im **Gefrierschrank** (nach Name oder Label des Bereichs), erinnert Larder rechtzeitig daran, sie in den Kühlschrank zu stellen, standardmäßig am Vortag (Einstellung **Auftauen: Tage vorher**, 0–3):
 
 - auf der Startseite unter **🧊 Zum Auftauen in den Kühlschrank**, mit dem Knopf **✓ Aufgetaut**,

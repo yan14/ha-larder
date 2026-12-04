@@ -4,7 +4,7 @@
 
 Short answers to the questions that come up most, and the rules Larder follows everywhere. The details are on the linked pages.
 
-[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Quick access](#quick-access) · [Hiding features](#hiding-features) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Back to the community](#back-to-the-community) · [Your data](#your-data)
+[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Quick access](#quick-access) · [For automations](#for-automations) · [Hiding features](#hiding-features) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Back to the community](#back-to-the-community) · [Your data](#your-data)
 
 ## Where is what?
 
@@ -160,6 +160,33 @@ Since 6.20 fixed links open Larder right at the step – one tap instead of four
 - A widget that opens the camera **without** Home Assistant does not exist – Larder is not an app of its own. It always opens Home Assistant, but lands right in the scan.
 
 <p align="center"><img src="../images/dashboard-quick-en.png" width="250" alt="Quick access"></p>
+
+## For automations
+
+Since 6.21 Larder books without the dashboard too – from automations, scripts, an NFC tag, a button or a voice assistant. Everything lands in the [journal](dashboard.md#journal) (as *automation*, with the person when one started it) and can be undone there.
+
+| Action | What it does |
+|---|---|
+| `larder.take` | Take out a product (`product`, or `device_id` for a certain entry; `amount`, `outcome`: used up/thrown away) – opened ones first, then the earliest date; a group (*milk*) works too |
+| `larder.add_stock` | Put away by `product` or `code` (barcode, GS1 brings the date), `packs`, optional `best_before`, `area_id`, `compartment`; without a place at the usual one; the shopping list item is ticked off |
+| `larder.cooked` | A recipe was cooked (`recipe`: name or part of it, `servings`): takes the ingredients like **Cooked** in the dashboard; *only check* and staple ingredients stay |
+| `larder.add_missing_to_shopping_list` | Everything below its minimum stock onto its shopping list (`kind`: all, food, household); what is already on it stays |
+
+All return a response (e.g. `left`, `added`, `missing`) to use further in the automation. Example – an NFC tag at the milk shelf:
+
+```yaml
+triggers:
+  - trigger: tag
+    tag_id: take-milk
+actions:
+  - action: larder.take
+    data:
+      product: Milk
+```
+
+**📅 Meal plan as a to-do list:** `todo.larder_meal_plan` shows the planned meals from today on (due: their day). **Ticking off = cooked** – the ingredients are taken out; renaming, moving to another day and deleting work too, a new item is a note (*Lunch: leftovers*). So the plan is in the Home Assistant app, in widgets and with Assist.
+
+**🗓 Own calendar:** `calendar.larder` shows best-before dates, thawing and the meal plan – no setup, live from Larder. It is there as long as no calendar is chosen under *Hints & notifications*; the switch **Larder's own calendar** there turns it on or off for good. A chosen calendar keeps getting its entries as before ([best-before dates in your calendar](kitchen.md#best-before-dates-in-your-calendar)).
 
 ## Hiding features
 

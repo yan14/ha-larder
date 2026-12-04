@@ -35,6 +35,8 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 
 ## Was ist neu?
 
+> **6.21:** **Larder für Automationen** – Aktionen zum Entnehmen, Einlagern, *Gekocht* und „alles unter Mindestbestand auf die Liste“ für Automationen, NFC-Tags und Assist; der **Wochenplan als To-do-Liste** (abhaken = gekocht) und ein **eigener Kalender** `calendar.larder` ([so geht's](docs/de/gut-zu-wissen.md#für-automationen)).
+>
 > **6.20:** **Gemeinsam einkaufen** – 📣 *Ich gehe einkaufen* fragt den Haushalt, ob noch etwas fehlt, **Vorlagen** wie *Grillen* setzen alles mit einem Tipp auf die Liste, und im Laden erinnert eine Push an das Offene ([so geht's](docs/de/kitchen.md#gemeinsam-einkaufen)). Dazu **📲 Schnellzugriff**: Links und NFC-Tags öffnen Einräumen oder den Scan direkt – für Widget, Kachel oder Kurzbefehl ([so geht's](docs/de/gut-zu-wissen.md#schnellzugriff)).
 >
 > **6.19:** **Zurück an die Community** – Produkte mit Strichcode an Open Food Facts senden und die Preise eines Kassenbons mit Open Prices teilen ([so geht's](docs/de/gut-zu-wissen.md#zurück-an-die-community)); das Bon-Foto siehst du vorher groß und gibst es selbst frei, zuerst alles auf den Testservern.
@@ -203,7 +205,7 @@ Nur nötig, wenn Larder in der Suche noch nicht auftaucht (etwa kurz nach der Au
 Diese Integration verwaltet den **physischen, wiederverwendbaren Behälter** (ein Gerät pro Dose mit eigenem QR-Code). Wenn du lieber **Produkte und Bestände** verwalten möchtest, passen vielleicht diese Projekte besser:
 
 - [Fridge Assistant](https://github.com/MaxGramser/fridge_assistant): Inventar für Kühlschrank, Gefrierschrank und Vorrat mit Barcode-Scan, KI-Haltbarkeitsschätzung und gedruckten Etiketten.
-- [Grocy](https://github.com/custom-components/grocy): die Home-Assistant-Integration für den selbst gehosteten Grocy-Server (Bestand, MHD, Einkaufslisten, Aufgaben).
+- [Grocy](https://github.com/iamkarlson/grocy): die Home-Assistant-Integration für den selbst gehosteten Grocy-Server (aktiv gepflegter Fork) (Bestand, MHD, Einkaufslisten, Aufgaben).
 
 ## Entwicklung
 

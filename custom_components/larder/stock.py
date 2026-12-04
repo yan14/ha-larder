@@ -1693,15 +1693,18 @@ async def async_put_away(hass: HomeAssistant, code: str, content: str | None = N
     return result
 
 
-async def async_add_known(hass: HomeAssistant, known: dict[str, Any], packs: int = 1) -> dict[str, Any]:
-    """`packs` packs of a known product more, at its usual place (put away, shopping mode)."""
+async def async_add_known(hass: HomeAssistant, known: dict[str, Any], packs: int = 1, fixed_place: bool = False) -> dict[str, Any]:
+    """`packs` packs of a known product more, at its usual place (put away, shopping mode).
+
+    6.21 (#304): `fixed_place` keeps the area and compartment of `known` (an action that names the place).
+    """
     from .disposable import async_create_items  # noqa: PLC0415 - avoids an import cycle
     from .place_suggest import async_suggest_place  # noqa: PLC0415 - avoids an import cycle
 
     key = product_key(known["content"])
     area_id, compartment = known.get("area_id"), known.get("compartment") or ""
     # 6.13 (#273): the group first, then where most closed packs of it are (an opened jar elsewhere does not count)
-    suggestion = await async_suggest_place(hass, known["content"])
+    suggestion = None if fixed_place else await async_suggest_place(hass, known["content"])
     if suggestion and suggestion.get("reason") in ("group", "same") and suggestion.get("area_id"):
         area_id, compartment = suggestion["area_id"], suggestion.get("compartment") or ""
     packs = max(1, int(packs or 1))

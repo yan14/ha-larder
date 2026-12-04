@@ -227,6 +227,21 @@
     },
     "journal_changed": {
       "message": "The entry has changed since this booking – it can only be undone while it is unchanged."
+    },
+    "not_in_stock": {
+      "message": "“{product}” is not in stock."
+    },
+    "unknown_product": {
+      "message": "Product “{product}” is unknown – give a name."
+    },
+    "recipe_not_found": {
+      "message": "Recipe “{recipe}” not found."
+    },
+    "product_or_entry": {
+      "message": "Give a product or an entry."
+    },
+    "product_or_code": {
+      "message": "Give a product or a barcode."
     }
   },
   "options": {
@@ -307,7 +322,8 @@
               "recall_check": "Recall warnings (lebensmittelwarnung.de)",
               "recall_state": "Recall warnings: only for this German state",
               "watch_allergens": "Allergens in the household (optional)",
-              "waste_goal": "Goal: thrown away below … %"
+              "waste_goal": "Goal: thrown away below … %",
+              "own_calendar": "Larder's own calendar"
             },
             "data_description": {
               "calendar_entity": "Writes each container's best-before date to this calendar as an all-day event (create, move, delete). The calendar must support creating and deleting events, e.g. Google or “Local Calendar” (not CalDAV, which cannot delete). Leave empty = off.",
@@ -317,7 +333,8 @@
               "recall_check": "Every 6 hours, compares the public recalls of the German portal lebensmittelwarnung.de with the brand and contents of your containers, bags and packs. Matches appear on the start page and the card; event larder_recall for notifications. Only the public feed is fetched, nothing is sent.",
               "recall_state": "Empty = warnings for all German states.",
               "watch_allergens": "Containers whose allergens or contents match get a ⚠ on the card and tile; recipe ideas leave them out and avoid these ingredients. Only a hint, no guarantee.",
-              "waste_goal": "Goal for the share of food thrown away per month (0 = none). Start page, monthly report and weekly review show how the month compares."
+              "waste_goal": "Goal for the share of food thrown away per month (0 = none). Start page, monthly report and weekly review show how the month compares.",
+              "own_calendar": "calendar.larder with best-before dates, thawing and the meal plan – no setup. Default: on as long as no calendar is chosen above."
             }
           },
           "supply": {
@@ -548,6 +565,82 @@
           "description": "Name of the store as in Larder (e.g. Tesco). Empty = all open items."
         }
       }
+    },
+    "take": {
+      "name": "Take out",
+      "description": "Takes a product out of the stock – opened ones first, then the earliest best-before date – or from a chosen entry. For automations, NFC tags and voice assistants; in the journal as automation.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Name of the product or its group (e.g. milk)."
+        },
+        "device_id": {
+          "name": "Entry",
+          "description": "A certain bag or pack instead of the product."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "Pieces or packs; empty = the product's amount per tap."
+        },
+        "outcome": {
+          "name": "How",
+          "description": "Used up or thrown away."
+        }
+      }
+    },
+    "add_stock": {
+      "name": "Put into stock",
+      "description": "Puts a product into the stock – by name or barcode, at its usual place or the given one. An open item on the shopping list is ticked off.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Name of the product."
+        },
+        "code": {
+          "name": "Barcode",
+          "description": "EAN or GS1 code (brings the best-before date)."
+        },
+        "packs": {
+          "name": "Packs",
+          "description": "How many packs."
+        },
+        "best_before": {
+          "name": "Best before",
+          "description": "Best-before date (empty = estimate)."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "Where (empty = usual place)."
+        },
+        "compartment": {
+          "name": "Compartment",
+          "description": "Compartment in the area."
+        }
+      }
+    },
+    "cooked": {
+      "name": "Cooked",
+      "description": "A recipe was cooked: its ingredients are taken out like with “Cooked” in the dashboard (only-check and staple ingredients stay).",
+      "fields": {
+        "recipe": {
+          "name": "Recipe",
+          "description": "Name of the recipe (or a part of it)."
+        },
+        "servings": {
+          "name": "Servings",
+          "description": "Empty = as in the recipe."
+        }
+      }
+    },
+    "add_missing_to_shopping_list": {
+      "name": "Missing onto the shopping list",
+      "description": "Puts everything below its minimum stock onto its shopping list; what is already on it stays.",
+      "fields": {
+        "kind": {
+          "name": "What",
+          "description": "Everything, only food or only household."
+        }
+      }
     }
   },
   "selector": {
@@ -593,6 +686,19 @@
         "lactose_free": "Lactose-free",
         "kosher": "Kosher",
         "halal": "Halal"
+      }
+    },
+    "outcome": {
+      "options": {
+        "eaten": "Used up",
+        "thrown": "Thrown away"
+      }
+    },
+    "missing_kind": {
+      "options": {
+        "all": "Everything",
+        "food": "Food",
+        "household": "Household"
       }
     }
   },

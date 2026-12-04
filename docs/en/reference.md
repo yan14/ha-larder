@@ -22,6 +22,7 @@ Settings → Devices & services → **Larder** → **Configure** (on any contain
 | Repair hints | on | Hints under Settings → System → Repairs, see [Repairs](#repairs) |
 | Temperature warning | on | Warning when a freezer or fridge with a temperature sensor stays too warm, see [Repairs](#repairs) |
 | Calendar | none | [Best-before dates in your calendar](kitchen.md#best-before-dates-in-your-calendar) |
+| Larder's own calendar | on while no calendar is chosen | `calendar.larder` with best-before dates, thawing and the meal plan (since 6.21), see [For automations](good-to-know.md#for-automations) |
 | Shopping list (food) | none | Default list for everything Larder puts on a [shopping list](kitchen.md#shopping-list) |
 | Shopping list for household items | none | Default list for [household items](containers.md#household-items); empty = the food list |
 | Shopping list for medicines | none | Default list for [medicines](containers.md#medicines-pharmacy); empty = the food list |
@@ -115,6 +116,8 @@ Since 5.3 the main entry **Larder** has five sensors for your own automations an
 
 Example: a red light at the fridge while `sensor.larder_expired` is above 0.
 
+Since 6.21 also: `todo.larder_meal_plan` (the meal plan as a to-do list, ticking off = cooked) and `calendar.larder` (own calendar), see [For automations](good-to-know.md#for-automations).
+
 ### Services and events
 
 | Service | What it does |
@@ -131,6 +134,9 @@ Example: a red light at the fridge while `sensor.larder_expired` is above 0.
 | `larder.get_monthly_report` | Report of a month (filled, emptied, eaten, thrown away, compared with the month before) with text and speech, see [Monthly report](kitchen.md#monthly-report) |
 | `larder.get_weekly_review` | The last 7 days and what expires in the next 7, with text and speech, see [Weekly review](kitchen.md#weekly-review) |
 | `larder.rebuild_calendar` | Clean up the [calendar](kitchen.md#best-before-dates-in-your-calendar) |
+| `larder.take` / `larder.add_stock` | Take out and put away from automations (since 6.21), see [For automations](good-to-know.md#for-automations) |
+| `larder.cooked` | A recipe was cooked – take out the ingredients (since 6.21) |
+| `larder.add_missing_to_shopping_list` | Everything below its minimum stock onto the shopping list (since 6.21) |
 
 Items of `larder.get_expiring` carry `kind` (`container`, `bag`, `pack`). If the sticker of a bag that was already emptied is scanned, `larder_dose_scanned` fires with `retired: true` and a `message` instead of `cc` and `device_id`.
 

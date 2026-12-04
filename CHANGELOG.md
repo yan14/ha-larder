@@ -3,6 +3,20 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.21.0
+
+Block 69: Larder for automations.
+
+- **Actions** (#304) for automations, scripts, NFC tags, buttons and Assist – all with a response, all in the journal (marked as automation) and undoable:
+  - `larder.take` – take out a product (opened first, then the earliest date; a group works too) or a chosen entry; `amount`, `outcome`
+  - `larder.add_stock` – put away by name or barcode (GS1 brings the date), `packs`, optional `best_before`, `area_id`, `compartment`; ticks off the shopping list item
+  - `larder.cooked` – a recipe was cooked: its ingredients are taken out like *Cooked* in the dashboard (`servings` optional); the response lists what was missing
+  - `larder.add_missing_to_shopping_list` – everything below its minimum stock onto its shopping list (`kind`: all, food, household)
+- **Meal plan as a to-do list** (#305): `todo.larder_meal_plan` – one item per planned meal from today on, due on its day. Ticking off = cooked (ingredients taken out), unticking opens it again; rename, move and delete work, a new item is a note (*Lunch: leftovers*). Plan and list stay in sync.
+- **Larder's own calendar** (#306): `calendar.larder` with best-before dates (food, medicines, household items), thawing and the meal plan, live and without setup. On while no calendar is chosen; new setting *Larder's own calendar* under *Hints & notifications*.
+- The main entry *Larder* now also sets up the calendar and to-do platforms.
+- README: the Grocy link points to the actively maintained fork [iamkarlson/grocy](https://github.com/iamkarlson/grocy).
+
 ## 6.20.1
 
 - **Plurals with an umlaut** are recognised like the singular: *Bratwürste*, *Würstchen*, *Äpfel*, *Nüsse* (before only *Bratwurst*, *Apfel* …).

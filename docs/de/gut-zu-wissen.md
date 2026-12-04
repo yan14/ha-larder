@@ -4,7 +4,7 @@
 
 Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder überall arbeitet. Die Details stehen auf den verlinkten Seiten.
 
-[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Schnellzugriff](#schnellzugriff) · [Funktionen ausblenden](#funktionen-ausblenden) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Zurück an die Community](#zurück-an-die-community) · [Deine Daten](#deine-daten)
+[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Schnellzugriff](#schnellzugriff) · [Für Automationen](#für-automationen) · [Funktionen ausblenden](#funktionen-ausblenden) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Zurück an die Community](#zurück-an-die-community) · [Deine Daten](#deine-daten)
 
 ## Wo ist was?
 
@@ -160,6 +160,33 @@ Seit 6.20 öffnen feste Links Larder direkt im richtigen Schritt – ein Tipp st
 - Ein Widget, das die Kamera **ohne** Home Assistant öffnet, gibt es nicht – Larder ist keine eigene App. Es öffnet immer Home Assistant, landet aber direkt im Scan.
 
 <p align="center"><img src="../images/dashboard-quick-de.png" width="250" alt="Schnellzugriff"></p>
+
+## Für Automationen
+
+Seit 6.21 bucht Larder auch ohne Dashboard – aus Automationen, Skripten, mit einem NFC-Tag, einem Knopf oder per Sprachassistent. Alles landet im [Journal](dashboard.md#journal) (als *Automatik*, mit der Person, wenn eine es ausgelöst hat) und lässt sich dort rückgängig machen.
+
+| Aktion | Was sie tut |
+|---|---|
+| `larder.take` | Ein Produkt entnehmen (`product`, oder `device_id` für einen bestimmten Eintrag; `amount`, `outcome`: verbraucht/weggeworfen) – angebrochene zuerst, dann das früheste MHD; auch eine Gruppe (*Milch*) |
+| `larder.add_stock` | Einlagern über `product` oder `code` (Strichcode, GS1 bringt das MHD mit), `packs`, optional `best_before`, `area_id`, `compartment`; ohne Ort an den üblichen Platz; der Eintrag auf der Einkaufsliste wird abgehakt |
+| `larder.cooked` | Ein Rezept gekocht (`recipe`: Name oder Teil davon, `servings`): nimmt die Zutaten wie **Gekocht** im Dashboard; *nur prüfen* und Grundzutaten bleiben |
+| `larder.add_missing_to_shopping_list` | Alles unter seinem Mindestbestand auf seine Einkaufsliste (`kind`: alles, Lebensmittel, Haushalt); was schon drauf steht, bleibt |
+
+Alle geben eine Antwort zurück (z. B. `left`, `added`, `missing`), die du in der Automation weiterverwenden kannst. Beispiel – NFC-Tag am Milchregal:
+
+```yaml
+triggers:
+  - trigger: tag
+    tag_id: milch-nehmen
+actions:
+  - action: larder.take
+    data:
+      product: Milch
+```
+
+**📅 Wochenplan als To-do-Liste:** `todo.larder_meal_plan` zeigt die geplanten Mahlzeiten ab heute (fällig: ihr Tag). **Abhaken = gekocht** – die Zutaten werden entnommen; Umbenennen, Verschieben auf einen anderen Tag und Löschen gehen auch, ein neuer Eintrag ist eine Notiz (*Mittag: Reste*). Damit steht der Plan in der Home-Assistant-App, in Widgets und bei Assist.
+
+**🗓 Eigener Kalender:** `calendar.larder` zeigt MHD, Auftauen und den Wochenplan – ohne Einrichtung, live aus Larder. Er ist da, solange unter *Hinweise & Benachrichtigungen* kein Kalender gewählt ist; der Schalter **Eigener Larder-Kalender** dort schaltet ihn dauerhaft an oder aus. Ein gewählter Kalender bekommt seine Termine weiter wie bisher ([MHD im Kalender](kitchen.md#mhd-im-kalender)).
 
 ## Funktionen ausblenden
 

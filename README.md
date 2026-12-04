@@ -35,6 +35,8 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
+> **6.21:** **Larder for automations** – actions to take out, put away, *Cooked* and “everything below its minimum onto the list” for automations, NFC tags and Assist; the **meal plan as a to-do list** (ticking off = cooked) and an **own calendar** `calendar.larder` ([how](docs/en/good-to-know.md#for-automations)).
+>
 > **6.20:** **Shopping together** – 📣 *I am going shopping* asks the household whether anything is missing, **templates** like *Barbecue* put everything onto the list with one tap, and at the store a push reminds you of what is open ([how](docs/en/kitchen.md#shopping-together)). Plus **📲 quick access**: links and NFC tags open put away or the scan right away – for a widget, tile or Shortcut ([how](docs/en/good-to-know.md#quick-access)).
 >
 > **6.19:** **Back to the community** – send products with a barcode to Open Food Facts and share the prices of a receipt with Open Prices ([how](docs/en/good-to-know.md#back-to-the-community)); you see the receipt photo large first and release it yourself, everything goes to the test servers first.
@@ -203,7 +205,7 @@ Only needed if Larder does not show up in the search yet (for example right afte
 This integration tracks the **physical, reusable container** (one device per container with its own QR code). If you would rather manage **products and stock**, these projects may fit better:
 
 - [Fridge Assistant](https://github.com/MaxGramser/fridge_assistant): inventory for fridge, freezer and pantry with barcode scanning, AI shelf-life estimates and printed labels.
-- [Grocy](https://github.com/custom-components/grocy): the Home Assistant integration for the self-hosted Grocy server (stock, best-before dates, shopping lists, chores).
+- [Grocy](https://github.com/iamkarlson/grocy): the Home Assistant integration for the self-hosted Grocy server (actively maintained fork) (stock, best-before dates, shopping lists, chores).
 
 ## Development
 

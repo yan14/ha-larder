@@ -62,13 +62,17 @@ _SCOPE: ContextVar[dict[str, Any] | None] = ContextVar("larder_journal_scope", d
 
 
 @contextmanager
-def journal_scope(kind: str | None = None, user_id: str | None = None) -> Iterator[dict[str, Any]]:
-    """Changes made inside belong to one booking (per product); `kind` names what happened."""
+def journal_scope(kind: str | None = None, user_id: str | None = None, via: str | None = None) -> Iterator[dict[str, Any]]:
+    """Changes made inside belong to one booking (per product); `kind` names what happened.
+
+    6.21 (#304): `via="automation"` marks bookings made by a Larder action (automation, script, NFC, Assist).
+    """
     outer = _SCOPE.get() or {}
     scope = {
         "group": outer.get("group") or uuid.uuid4().hex[:12],
         "kind": kind or outer.get("kind"),
         "user_id": user_id or outer.get("user_id"),
+        "via": via or outer.get("via"),
     }
     token = _SCOPE.set(scope)
     try:
@@ -236,6 +240,7 @@ class Journal:
         if scope and scope.get("kind"):
             pending["kind"] = scope["kind"]
         pending["user_id"] = pending["user_id"] or (scope or {}).get("user_id") or user_id
+        pending["via"] = pending.get("via") or (scope or {}).get("via")
         if pending["cancel"]:
             pending["cancel"]()
         pending["cancel"] = async_call_later(self.hass, SETTLE, self._flush_later(group))
@@ -284,6 +289,8 @@ class Journal:
             if (record := self._record(group, pending["kind"])) is None:
                 continue
             record.update({"ts": pending["ts"], "seq": pending["seq"], "user_id": user_id, "user": user.name if user else None})
+            if pending.get("via"):
+                record["via"] = pending["via"]
             self.records.append(record)
         self.records.sort(key=lambda r: (str(r.get("ts", "")), int(r.get("seq") or 0)))  # in the order they began
         self._prune()

@@ -32,6 +32,7 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
+from .calendar import own_calendar_on
 from .calendar_sync import async_get_calendar_sync
 from .community import CONF_OFF_PASSWORD, CONF_OFF_TEST, CONF_OFF_USER
 from .const import (
@@ -50,6 +51,7 @@ from .const import (
     CONF_MEALS,
     CONF_NFC_NOTIFY,
     CONF_OPENED_DAYS,
+    CONF_OWN_CALENDAR,
     CONF_PLAN_DAYS,
     CONF_PLAN_SOURCE,
     CONF_QR_CODE,
@@ -283,7 +285,7 @@ OPTION_SECTIONS: dict[str, tuple[str, ...]] = {
     "shopping": (CONF_TODO_ENTITY, CONF_TODO_HOUSEHOLD, CONF_TODO_PHARMACY, CONF_SHOPPING_DETAILS, CONF_STOCK_LEAD_DAYS, CONF_REORDER_SHOPPING),
     "meal_plan": (CONF_RECIPE_DAYS, CONF_MEAL_CALENDAR, CONF_PLAN_SOURCE, CONF_PLAN_DAYS, CONF_THAW_DAYS, CONF_FREEZER_FIRST_WEEKS, CONF_MEALS, CONF_DIETS),
     "notifications": (
-        CONF_CALENDAR_ENTITY, CONF_NFC_NOTIFY, CONF_REPAIR_HINTS, CONF_TEMPERATURE_WARNING,
+        CONF_CALENDAR_ENTITY, CONF_OWN_CALENDAR, CONF_NFC_NOTIFY, CONF_REPAIR_HINTS, CONF_TEMPERATURE_WARNING,
         CONF_RECALL_CHECK, CONF_RECALL_STATE, CONF_WATCH_ALLERGENS, CONF_WASTE_GOAL,
     ),
     "supply": (CONF_SUPPLY_CHECK, CONF_SUPPLY_PERSONS, CONF_SUPPLY_DAYS),
@@ -428,6 +430,8 @@ class LarderOptionsFlow(OptionsFlow):
                         vol.Optional(CONF_CALENDAR_ENTITY): EntitySelector(
                             EntitySelectorConfig(domain="calendar")
                         ),
+                        # 6.21 (#306): calendar.larder – unset it follows "no calendar chosen"
+                        vol.Optional(CONF_OWN_CALENDAR, default=own_calendar_on(self.hass)): BooleanSelector(),
                         vol.Optional(CONF_NFC_NOTIFY, default=True): BooleanSelector(),
                         vol.Optional(CONF_REPAIR_HINTS, default=True): BooleanSelector(),
                         vol.Optional(CONF_TEMPERATURE_WARNING, default=True): BooleanSelector(),

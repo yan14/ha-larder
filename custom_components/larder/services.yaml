@@ -147,6 +147,92 @@ get_weekly_review:
 get_rescue_list:
 get_meal_today:
 get_delivery:
+take:
+  fields:
+    product:
+      required: false
+      example: Milch
+      selector:
+        text:
+    device_id:
+      required: false
+      selector:
+        device:
+          integration: larder
+    amount:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 999
+          mode: box
+    outcome:
+      required: false
+      default: eaten
+      selector:
+        select:
+          translation_key: outcome
+          options:
+            - eaten
+            - thrown
+add_stock:
+  fields:
+    product:
+      required: false
+      example: Milch
+      selector:
+        text:
+    code:
+      required: false
+      example: "4006300000017"
+      selector:
+        text:
+    packs:
+      required: false
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 50
+          mode: box
+    best_before:
+      required: false
+      selector:
+        date:
+    area_id:
+      required: false
+      selector:
+        area:
+    compartment:
+      required: false
+      selector:
+        text:
+cooked:
+  fields:
+    recipe:
+      required: true
+      example: Bolognese
+      selector:
+        text:
+    servings:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box
+add_missing_to_shopping_list:
+  fields:
+    kind:
+      required: false
+      default: all
+      selector:
+        select:
+          translation_key: missing_kind
+          options:
+            - all
+            - food
+            - household
 get_shopping_list:
   fields:
     store:

@@ -97,6 +97,18 @@
     },
     "get_shopping_list": {
       "service": "mdi:cart-outline"
+    },
+    "take": {
+      "service": "mdi:basket-minus-outline"
+    },
+    "add_stock": {
+      "service": "mdi:basket-plus-outline"
+    },
+    "cooked": {
+      "service": "mdi:pot-steam-outline"
+    },
+    "add_missing_to_shopping_list": {
+      "service": "mdi:cart-arrow-down"
     }
   }
 }

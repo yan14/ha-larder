@@ -22,6 +22,7 @@ Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** (bei ei
 | Reparaturhinweise | an | Hinweise unter Einstellungen → System → Reparaturen, siehe [Reparaturhinweise](#reparaturhinweise) |
 | Temperaturwarnung | an | Warnung, wenn ein Gefrier- oder Kühlschrank mit Temperatursensor zu lange zu warm ist, siehe [Reparaturhinweise](#reparaturhinweise) |
 | Kalender | keiner | [MHD im Kalender](kitchen.md#mhd-im-kalender) |
+| Eigener Larder-Kalender | an, solange kein Kalender gewählt ist | `calendar.larder` mit MHD, Auftauen und Wochenplan (seit 6.21), siehe [Für Automationen](gut-zu-wissen.md#für-automationen) |
 | Einkaufsliste (Lebensmittel) | keine | Standardliste für alles, was Larder auf eine [Einkaufsliste](kitchen.md#einkaufsliste) setzt |
 | Einkaufsliste für Haushaltsartikel | keine | Standardliste für [Haushaltsartikel](containers.md#haushaltsartikel); leer = die Lebensmittel-Liste |
 | Einkaufsliste für Medikamente | keine | Standardliste für [Medikamente](containers.md#medikamente-apotheke); leer = die Lebensmittel-Liste |
@@ -115,6 +116,8 @@ Seit 5.3 hat der Haupteintrag **Larder** fünf Sensoren für eigene Automationen
 
 Beispiel: ein rotes Licht am Kühlschrank, solange `sensor.larder_expired` über 0 ist.
 
+Seit 6.21 außerdem: `todo.larder_meal_plan` (der Wochenplan als To-do-Liste, abhaken = gekocht) und `calendar.larder` (eigener Kalender), siehe [Für Automationen](gut-zu-wissen.md#für-automationen).
+
 ### Dienste und Ereignisse
 
 | Dienst | Wirkung |
@@ -131,6 +134,9 @@ Beispiel: ein rotes Licht am Kühlschrank, solange `sensor.larder_expired` über
 | `larder.get_shopping_list` | Offene Einträge (für einen Laden in seiner Reihenfolge) mit Titel, Text und Link, siehe [Gemeinsam einkaufen](kitchen.md#gemeinsam-einkaufen) (seit 6.20) |
 | `larder.get_monthly_report` | Bericht eines Monats (befüllt, geleert, gegessen, weggeworfen, Vergleich zum Vormonat) mit Text und Sprachtext, siehe [Monatsbericht](kitchen.md#monatsbericht) |
 | `larder.rebuild_calendar` | [Kalender](kitchen.md#mhd-im-kalender) aufräumen |
+| `larder.take` / `larder.add_stock` | Entnehmen und einlagern aus Automationen (seit 6.21), siehe [Für Automationen](gut-zu-wissen.md#für-automationen) |
+| `larder.cooked` | Ein Rezept gekocht – Zutaten entnehmen (seit 6.21) |
+| `larder.add_missing_to_shopping_list` | Alles unter Mindestbestand auf die Einkaufsliste (seit 6.21) |
 
 Die Einträge von `larder.get_expiring` tragen `kind` (`container`, `bag`, `pack`). Wird der Sticker eines schon geleerten Beutels gescannt, kommt `larder_dose_scanned` mit `retired: true` und einer `message` statt `cc` und `device_id`.
 

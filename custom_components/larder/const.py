@@ -17,6 +17,8 @@ PLATFORMS: list[Platform] = [
     Platform.SWITCH,
     Platform.TEXT,
 ]
+# the main entry "Larder": overview sensors (5.3), own calendar and the meal plan as a to-do list (6.21)
+MAIN_PLATFORMS: list[Platform] = [Platform.CALENDAR, Platform.SENSOR, Platform.TODO]
 
 # Units of the quantity (entity "Unit"); the keys are also the options of the select.
 UNIT_PORTIONS = "portions"
@@ -72,6 +74,7 @@ CONF_SUPPLY_DAYS = "supply_days"  # days the emergency supply should last (BBK: 
 CONF_LONG_SOON_DAYS = "long_soon_days"  # "expires soon" for medicines and household items with a date
 DEFAULT_LONG_SOON_DAYS = 60
 CONF_MEAL_CALENDAR = "meal_calendar"  # calendar for the week plan (optional)
+CONF_OWN_CALENDAR = "own_calendar"  # 6.21 (#306): calendar.larder (unset: on while no calendar is chosen)
 DIETS = ("vegan", "vegetarian", "gluten_free", "lactose_free", "kosher", "halal")  # 6.15.1 (#291)
 CONF_DIETS = "diets"  # diets in the household (recipe ideas and the week suggestion keep to them)
 CONF_WASTE_GOAL = "waste_goal"  # 6.17 (#287): goal for the share thrown away in % (0 = none)

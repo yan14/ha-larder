@@ -227,6 +227,21 @@
     },
     "journal_changed": {
       "message": "De invoer is sinds deze boeking veranderd – ongedaan maken kan alleen zolang hij ongewijzigd is."
+    },
+    "not_in_stock": {
+      "message": "„{product}” is niet in voorraad."
+    },
+    "unknown_product": {
+      "message": "Product „{product}” is onbekend – geef een naam."
+    },
+    "recipe_not_found": {
+      "message": "Recept „{recipe}” niet gevonden."
+    },
+    "product_or_entry": {
+      "message": "Geef een product of een item."
+    },
+    "product_or_code": {
+      "message": "Geef een product of een streepjescode."
     }
   },
   "options": {
@@ -307,7 +322,8 @@
               "recall_check": "Terugroepacties (lebensmittelwarnung.de)",
               "recall_state": "Terugroepacties: alleen voor deze Duitse deelstaat",
               "watch_allergens": "Allergenen in het huishouden (optioneel)",
-              "waste_goal": "Doel: weggegooid onder … %"
+              "waste_goal": "Doel: weggegooid onder … %",
+              "own_calendar": "Eigen Larder-agenda"
             },
             "data_description": {
               "calendar_entity": "Schrijft de datum van elke doos als hele-dag-afspraak in deze agenda (maken, verplaatsen, verwijderen). De agenda moet afspraken kunnen maken en verwijderen, bijv. Google of „Local Calendar” (niet CalDAV, dat niet kan verwijderen). Leeg = uit.",
@@ -317,7 +333,8 @@
               "recall_check": "Vergelijkt elke 6 uur de openbare terugroepacties van het Duitse portaal lebensmittelwarnung.de met merk en inhoud van je dozen, zakjes en verpakkingen. Treffers verschijnen op de startpagina en de kaart; gebeurtenis larder_recall voor meldingen. Alleen de openbare feed wordt opgehaald, er wordt niets verstuurd.",
               "recall_state": "Leeg = waarschuwingen voor alle Duitse deelstaten.",
               "watch_allergens": "Dozen waarvan allergenen of inhoud overeenkomen, krijgen een ⚠ op kaart en tegel; receptideeën laten ze weg en vermijden deze ingrediënten. Alleen een aanwijzing, geen garantie.",
-              "waste_goal": "Doel voor het aandeel weggegooid voedsel per maand (0 = geen). Startpagina, maandrapport en weekoverzicht tonen hoe de maand ervoor staat."
+              "waste_goal": "Doel voor het aandeel weggegooid voedsel per maand (0 = geen). Startpagina, maandrapport en weekoverzicht tonen hoe de maand ervoor staat.",
+              "own_calendar": "calendar.larder met datums, ontdooien en weekmenu – zonder instellen. Standaard: aan zolang hierboven geen agenda is gekozen."
             }
           },
           "supply": {
@@ -548,6 +565,82 @@
           "description": "Naam van de winkel zoals in Larder (bijv. Albert Heijn). Leeg = alle open items."
         }
       }
+    },
+    "take": {
+      "name": "Uitnemen",
+      "description": "Neemt een product uit de voorraad – geopende eerst, dan de vroegste datum – of uit een gekozen item. Voor automatiseringen, NFC-tags en spraakassistenten; in het journaal als automatisering.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Naam van het product of zijn groep (bijv. melk)."
+        },
+        "device_id": {
+          "name": "Item",
+          "description": "Een bepaald zakje of pak in plaats van het product."
+        },
+        "amount": {
+          "name": "Hoeveelheid",
+          "description": "Stuks of pakken; leeg = de hoeveelheid per tik van het product."
+        },
+        "outcome": {
+          "name": "Hoe",
+          "description": "Opgebruikt of weggegooid."
+        }
+      }
+    },
+    "add_stock": {
+      "name": "Opbergen",
+      "description": "Zet een product in de voorraad – op naam of streepjescode, op zijn gewone plek of de opgegeven. Een open item op de boodschappenlijst wordt afgevinkt.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Naam van het product."
+        },
+        "code": {
+          "name": "Streepjescode",
+          "description": "EAN of GS1-code (brengt de datum mee)."
+        },
+        "packs": {
+          "name": "Pakken",
+          "description": "Hoeveel pakken."
+        },
+        "best_before": {
+          "name": "THT",
+          "description": "Datum (leeg = schatting)."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "Waar (leeg = gewone plek)."
+        },
+        "compartment": {
+          "name": "Vak",
+          "description": "Vak in de ruimte."
+        }
+      }
+    },
+    "cooked": {
+      "name": "Gekookt",
+      "description": "Een recept is gekookt: de ingrediënten worden uitgenomen zoals met „Gekookt” in het dashboard.",
+      "fields": {
+        "recipe": {
+          "name": "Recept",
+          "description": "Naam van het recept (of een deel)."
+        },
+        "servings": {
+          "name": "Porties",
+          "description": "Leeg = zoals in het recept."
+        }
+      }
+    },
+    "add_missing_to_shopping_list": {
+      "name": "Ontbrekende op de lijst",
+      "description": "Zet alles onder zijn minimumvoorraad op zijn boodschappenlijst; wat er al op staat, blijft.",
+      "fields": {
+        "kind": {
+          "name": "Wat",
+          "description": "Alles, alleen voeding of alleen huishouden."
+        }
+      }
     }
   },
   "selector": {
@@ -593,6 +686,19 @@
         "lactose_free": "Lactosevrij",
         "kosher": "Koosjer",
         "halal": "Halal"
+      }
+    },
+    "outcome": {
+      "options": {
+        "eaten": "Opgebruikt",
+        "thrown": "Weggegooid"
+      }
+    },
+    "missing_kind": {
+      "options": {
+        "all": "Alles",
+        "food": "Voeding",
+        "household": "Huishouden"
       }
     }
   },

@@ -42,6 +42,7 @@ from .const import (
     CONF_MEALS,
     CONF_NFC_NOTIFY,
     CONF_OPENED_DAYS,
+    CONF_OWN_CALENDAR,
     CONF_PLAN_DAYS,
     CONF_PLAN_SOURCE,
     CONF_RECALL_CHECK,
@@ -320,6 +321,7 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_REPAIR_HINTS: ("repair_hints", True, _flag),
     CONF_TEMPERATURE_WARNING: ("temperature_warning", True, _flag),
     CONF_MEAL_CALENDAR: ("meal_calendar", None, _entity),
+    CONF_OWN_CALENDAR: ("own_calendar", None, lambda value, default: default if value is None else bool(value)),  # 6.21 (#306)
     CONF_THAW_DAYS: ("thaw_days", DEFAULT_THAW_DAYS, _number(0, 3)),
     CONF_DIETS: ("diets", [], lambda value, default: [k for k in DIETS if isinstance(value, (list, tuple)) and k in value]),
     CONF_MEALS: ("meals", "", lambda value, default: ", ".join(p.strip() for p in str(value or "").split(",") if p.strip())[:200] or default),

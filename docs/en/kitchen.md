@@ -181,6 +181,8 @@ Plan a dish for a day: **📅 Plan** on a recipe idea or a recipe from the book 
 
 **🖨 Print** (since 6.17) on the *Week* tab opens the meal plan as a table to print (A4 landscape, readable in black and white): one column per day of the next 7 days, the meals as rows, per dish the persons and what still has to thaw; optionally the shopping list of the week below. The page opens in the browser – print it or save it as a PDF there.
 
+**As a to-do list** (since 6.21): `todo.larder_meal_plan` shows the plan in the Home Assistant app; ticking off = cooked, see [For automations](good-to-know.md#for-automations).
+
 **Thaw reminder.** If a container needed for a planned dish stands in the **freezer** (by the area's name or label), Larder reminds you in time to move it to the fridge, by default the day before (setting **Thawing: days ahead**, 0–3):
 
 - on the start page under **🧊 Move to the fridge to thaw**, with a button **✓ Thawed**,

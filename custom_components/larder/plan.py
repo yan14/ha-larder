@@ -99,6 +99,7 @@ class MealPlan:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.plans: list[dict[str, Any]] = []
         self._unsub = None
+        self._listeners: list[Any] = []  # 6.21: to-do list and calendar follow every change
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
@@ -108,6 +109,40 @@ class MealPlan:
         cutoff = (dt_util.now().date() - timedelta(days=KEEP_DAYS)).isoformat()
         self.plans = [p for p in self.plans if p.get("date", "") >= cutoff]
         self._store.async_delay_save(lambda: {"plans": self.plans}, 1)
+        for listener in list(self._listeners):
+            listener()
+
+    @callback
+    def async_add_listener(self, listener: Any) -> Any:
+        """6.21 (#305, #306): called after every change of the plans; returns the function to stop."""
+        self._listeners.append(listener)
+
+        def remove() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return remove
+
+    async def async_reopen(self, plan_id: str) -> bool:
+        """6.21 (#305): ticked off by mistake in the to-do list – open again (the stock stays as it is)."""
+        plan = self.get(plan_id)
+        if plan is None:
+            return False
+        plan.pop("cooked", None)
+        self._save()
+        return True
+
+    async def async_rename(self, plan_id: str, title: str) -> bool:
+        plan = self.get(plan_id)
+        if plan is None or not title.strip():
+            return False
+        plan["title"] = title.strip()[:120]
+        self._save()
+        return True
+
+    def in_range(self, start: date, end: date) -> list[dict[str, Any]]:
+        """6.21: all plans (cooked ones too) from `start` up to, not including, `end`."""
+        return [p for p in self.plans if start.isoformat() <= p.get("date", "") < end.isoformat()]
 
     @callback
     def async_start(self) -> None:

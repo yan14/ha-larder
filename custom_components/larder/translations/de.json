@@ -227,6 +227,21 @@
     },
     "journal_changed": {
       "message": "Seit dieser Buchung hat sich am Eintrag etwas geändert – rückgängig geht nur, solange er unverändert ist."
+    },
+    "not_in_stock": {
+      "message": "„{product}“ ist nicht im Vorrat."
+    },
+    "unknown_product": {
+      "message": "Produkt „{product}“ ist unbekannt – gib einen Namen an."
+    },
+    "recipe_not_found": {
+      "message": "Rezept „{recipe}“ nicht gefunden."
+    },
+    "product_or_entry": {
+      "message": "Gib ein Produkt oder einen Eintrag an."
+    },
+    "product_or_code": {
+      "message": "Gib ein Produkt oder einen Strichcode an."
     }
   },
   "options": {
@@ -307,7 +322,8 @@
               "recall_check": "Rückrufwarnungen (lebensmittelwarnung.de)",
               "recall_state": "Rückrufwarnungen: nur für dieses Bundesland",
               "watch_allergens": "Allergene im Haushalt (optional)",
-              "waste_goal": "Ziel: weggeworfen unter … %"
+              "waste_goal": "Ziel: weggeworfen unter … %",
+              "own_calendar": "Eigener Larder-Kalender"
             },
             "data_description": {
               "calendar_entity": "Schreibt das MHD jeder Dose als Ganztags-Termin in diesen Kalender (anlegen, verschieben, löschen). Der Kalender muss Termine anlegen und löschen können, z. B. Google oder „Lokaler Kalender“ (nicht CalDAV, das nicht löschen kann). Leer lassen = aus.",
@@ -317,7 +333,8 @@
               "recall_check": "Gleicht alle 6 Stunden die öffentlichen Rückrufe von lebensmittelwarnung.de mit Marke und Inhalt deiner Dosen, Beutel und Packungen ab. Treffer stehen auf der Startseite und der Karte; Ereignis larder_recall für Benachrichtigungen. Abgerufen wird nur der öffentliche Feed, es werden keine Daten gesendet.",
               "recall_state": "Leer = Warnungen für alle Bundesländer.",
               "watch_allergens": "Dosen, deren Allergene oder Inhalt dazu passen, bekommen ein ⚠ auf Karte und Kachel; Rezeptideen lassen sie weg und meiden diese Zutaten. Nur ein Hinweis, keine Garantie.",
-              "waste_goal": "Monatsziel für den Anteil weggeworfener Lebensmittel (0 = kein Ziel). Startseite, Monatsbericht und Wochenrückblick zeigen, wie der Monat dazu steht."
+              "waste_goal": "Monatsziel für den Anteil weggeworfener Lebensmittel (0 = kein Ziel). Startseite, Monatsbericht und Wochenrückblick zeigen, wie der Monat dazu steht.",
+              "own_calendar": "calendar.larder mit MHD, Auftauen und Wochenplan – ohne Einrichtung. Standard: an, solange oben kein Kalender gewählt ist."
             }
           },
           "supply": {
@@ -548,6 +565,82 @@
           "description": "Name des Ladens wie in Larder (z. B. Rewe). Leer = alle offenen Einträge."
         }
       }
+    },
+    "take": {
+      "name": "Entnehmen",
+      "description": "Nimmt ein Produkt aus dem Vorrat – angebrochene zuerst, dann das früheste MHD – oder aus einem gewählten Eintrag. Für Automationen, NFC-Tags und Sprachassistenten; im Journal als Automatik.",
+      "fields": {
+        "product": {
+          "name": "Produkt",
+          "description": "Name des Produkts oder seiner Gruppe (z. B. Milch)."
+        },
+        "device_id": {
+          "name": "Eintrag",
+          "description": "Statt des Produkts ein bestimmter Beutel oder eine Packung."
+        },
+        "amount": {
+          "name": "Menge",
+          "description": "Stück bzw. Packungen; leer = die Menge pro Tipp des Produkts."
+        },
+        "outcome": {
+          "name": "Wie",
+          "description": "Verbraucht oder weggeworfen."
+        }
+      }
+    },
+    "add_stock": {
+      "name": "Einlagern",
+      "description": "Legt ein Produkt in den Vorrat – über den Namen oder den Strichcode, an seinen üblichen Ort oder den angegebenen. Ein offener Eintrag auf der Einkaufsliste wird abgehakt.",
+      "fields": {
+        "product": {
+          "name": "Produkt",
+          "description": "Name des Produkts."
+        },
+        "code": {
+          "name": "Strichcode",
+          "description": "EAN oder GS1-Code (bringt das MHD mit)."
+        },
+        "packs": {
+          "name": "Packungen",
+          "description": "Wie viele Packungen."
+        },
+        "best_before": {
+          "name": "MHD",
+          "description": "Mindesthaltbarkeitsdatum (leer = Schätzung)."
+        },
+        "area_id": {
+          "name": "Bereich",
+          "description": "Wohin (leer = üblicher Ort)."
+        },
+        "compartment": {
+          "name": "Fach",
+          "description": "Fach im Bereich."
+        }
+      }
+    },
+    "cooked": {
+      "name": "Gekocht",
+      "description": "Ein Rezept wurde gekocht: die Zutaten werden entnommen wie mit „Gekocht“ im Dashboard (nur prüfen und Grundzutaten bleiben).",
+      "fields": {
+        "recipe": {
+          "name": "Rezept",
+          "description": "Name des Rezepts (oder ein Teil davon)."
+        },
+        "servings": {
+          "name": "Portionen",
+          "description": "Leer = wie im Rezept."
+        }
+      }
+    },
+    "add_missing_to_shopping_list": {
+      "name": "Fehlendes auf die Einkaufsliste",
+      "description": "Setzt alles unter seinem Mindestbestand auf seine Einkaufsliste; was schon drauf steht, bleibt.",
+      "fields": {
+        "kind": {
+          "name": "Was",
+          "description": "Alles, nur Lebensmittel oder nur Haushalt."
+        }
+      }
     }
   },
   "selector": {
@@ -593,6 +686,19 @@
         "lactose_free": "Laktosefrei",
         "kosher": "Koscher",
         "halal": "Halal"
+      }
+    },
+    "outcome": {
+      "options": {
+        "eaten": "Verbraucht",
+        "thrown": "Weggeworfen"
+      }
+    },
+    "missing_kind": {
+      "options": {
+        "all": "Alles",
+        "food": "Lebensmittel",
+        "household": "Haushalt"
       }
     }
   },

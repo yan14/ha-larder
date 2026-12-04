@@ -227,6 +227,21 @@
     },
     "journal_changed": {
       "message": "L'entrée a changé depuis cette opération – l'annulation n'est possible que tant qu'elle est inchangée."
+    },
+    "not_in_stock": {
+      "message": "« {product} » n'est pas en stock."
+    },
+    "unknown_product": {
+      "message": "Produit « {product} » inconnu – indiquez un nom."
+    },
+    "recipe_not_found": {
+      "message": "Recette « {recipe} » introuvable."
+    },
+    "product_or_entry": {
+      "message": "Indiquez un produit ou une entrée."
+    },
+    "product_or_code": {
+      "message": "Indiquez un produit ou un code-barres."
     }
   },
   "options": {
@@ -307,7 +322,8 @@
               "recall_check": "Rappels de produits (lebensmittelwarnung.de)",
               "recall_state": "Rappels : seulement pour ce Land allemand",
               "watch_allergens": "Allergènes dans le foyer (facultatif)",
-              "waste_goal": "Objectif : jeté en dessous de … %"
+              "waste_goal": "Objectif : jeté en dessous de … %",
+              "own_calendar": "Calendrier propre de Larder"
             },
             "data_description": {
               "calendar_entity": "Écrit la date de chaque boîte dans ce calendrier comme événement d'une journée (créer, déplacer, supprimer). Le calendrier doit permettre de créer et de supprimer des événements, par ex. Google ou « Local Calendar » (pas CalDAV, qui ne peut pas supprimer). Vide = désactivé.",
@@ -317,7 +333,8 @@
               "recall_check": "Toutes les 6 heures, compare les rappels publics du portail allemand lebensmittelwarnung.de avec la marque et le contenu de vos boîtes, sachets et paquets. Les correspondances apparaissent sur la page d'accueil et la carte ; événement larder_recall pour les notifications. Seul le flux public est récupéré, rien n'est envoyé.",
               "recall_state": "Vide = alertes pour tous les Länder allemands.",
               "watch_allergens": "Les boîtes dont les allergènes ou le contenu correspondent reçoivent un ⚠ sur la carte et la tuile ; les idées de recettes les laissent de côté et évitent ces ingrédients. Simple indication, sans garantie.",
-              "waste_goal": "Objectif pour la part d'aliments jetés par mois (0 = aucun). La page d'accueil, le bilan mensuel et hebdomadaire montrent où en est le mois."
+              "waste_goal": "Objectif pour la part d'aliments jetés par mois (0 = aucun). La page d'accueil, le bilan mensuel et hebdomadaire montrent où en est le mois.",
+              "own_calendar": "calendar.larder avec dates, décongélation et menu – sans configuration. Par défaut : actif tant qu'aucun calendrier n'est choisi ci-dessus."
             }
           },
           "supply": {
@@ -548,6 +565,82 @@
           "description": "Nom du magasin comme dans Larder (p. ex. Carrefour). Vide = tous les articles ouverts."
         }
       }
+    },
+    "take": {
+      "name": "Retirer",
+      "description": "Retire un produit du stock – les ouverts d'abord, puis la date la plus proche – ou d'une entrée choisie. Pour automatisations, tags NFC et assistants vocaux ; dans le journal comme automatisation.",
+      "fields": {
+        "product": {
+          "name": "Produit",
+          "description": "Nom du produit ou de son groupe (p. ex. lait)."
+        },
+        "device_id": {
+          "name": "Entrée",
+          "description": "Un sachet ou un paquet précis au lieu du produit."
+        },
+        "amount": {
+          "name": "Quantité",
+          "description": "Pièces ou paquets ; vide = la quantité par appui du produit."
+        },
+        "outcome": {
+          "name": "Comment",
+          "description": "Consommé ou jeté."
+        }
+      }
+    },
+    "add_stock": {
+      "name": "Ranger",
+      "description": "Ajoute un produit au stock – par nom ou code-barres, à sa place habituelle ou à celle indiquée. Un article ouvert de la liste de courses est coché.",
+      "fields": {
+        "product": {
+          "name": "Produit",
+          "description": "Nom du produit."
+        },
+        "code": {
+          "name": "Code-barres",
+          "description": "EAN ou code GS1 (apporte la date)."
+        },
+        "packs": {
+          "name": "Paquets",
+          "description": "Combien de paquets."
+        },
+        "best_before": {
+          "name": "DLUO",
+          "description": "Date (vide = estimation)."
+        },
+        "area_id": {
+          "name": "Pièce",
+          "description": "Où (vide = place habituelle)."
+        },
+        "compartment": {
+          "name": "Compartiment",
+          "description": "Compartiment de la pièce."
+        }
+      }
+    },
+    "cooked": {
+      "name": "Cuisiné",
+      "description": "Une recette a été cuisinée : ses ingrédients sont retirés comme avec « Cuisiné » dans le tableau de bord.",
+      "fields": {
+        "recipe": {
+          "name": "Recette",
+          "description": "Nom de la recette (ou une partie)."
+        },
+        "servings": {
+          "name": "Portions",
+          "description": "Vide = comme dans la recette."
+        }
+      }
+    },
+    "add_missing_to_shopping_list": {
+      "name": "Le manquant sur la liste",
+      "description": "Met tout ce qui est sous son stock minimum sur sa liste de courses ; ce qui y est déjà reste.",
+      "fields": {
+        "kind": {
+          "name": "Quoi",
+          "description": "Tout, seulement l'alimentation ou seulement la maison."
+        }
+      }
     }
   },
   "selector": {
@@ -593,6 +686,19 @@
         "lactose_free": "Sans lactose",
         "kosher": "Casher",
         "halal": "Halal"
+      }
+    },
+    "outcome": {
+      "options": {
+        "eaten": "Consommé",
+        "thrown": "Jeté"
+      }
+    },
+    "missing_kind": {
+      "options": {
+        "all": "Tout",
+        "food": "Alimentation",
+        "household": "Maison"
       }
     }
   },
