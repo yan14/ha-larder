@@ -3,6 +3,11 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.20.1
+
+- **Plurals with an umlaut** are recognised like the singular: *Bratwürste*, *Würstchen*, *Äpfel*, *Nüsse* (before only *Bratwurst*, *Apfel* …).
+- **Spices:** whole and ground spices and dried herbs are spices – Kümmel, Kreuz- and Schwarzkümmel, Nelken, Lorbeer, Thymian, Rosmarin, Majoran, Salbei, Kardamom, Sternanis, Piment, Wacholder, Safran, Garam Masala, Za'atar and many more (German and English). Spice words only count as the base word: *Kümmelbrot* stays bread, *Pfeffersalami* sausage, *Lebkuchengewürz* is a spice. *Kümmel/Ingwer gemahlen* are no longer ground coffee, *Mandeln gemahlen* are nuts, *Paprika edelsüß* and *Wacholderbeeren* no longer fresh produce.
+
 ## 6.20.0
 
 Block 59: shopping together – and quick access.

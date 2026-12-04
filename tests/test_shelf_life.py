@@ -831,3 +831,30 @@ def test_plant_based_with_a_meat_word_is_plant_based():
                 "Vegane Butter": "butter", "Sojajoghurt": "yogurt", "Oatly Barista": "milk", "Hafer Cuisine": "cream"}
     for content, entry_id in expected.items():
         assert find_entry(content).id == entry_id, content
+
+
+def test_umlaut_plurals_6201() -> None:
+    """6.20.1: plurals and diminutives with an umlaut (Würste, Würstchen, Äpfel, Nüsse) are found like the singular."""
+    from custom_components.larder.shelf_life import category_for, find_entry
+
+    assert find_entry("Bratwürste", "de").id == "sausage_raw"
+    assert find_entry("Rostbratwürstchen", "de").id == "sausage_raw"
+    assert category_for("Würstchen") == "deli"
+    assert find_entry("Äpfel", "de").id == "apple"
+    assert find_entry("Nüsse", "de").id == "nuts"
+    # but not inside a longer word
+    assert find_entry("Küchenrolle", "de") is None
+
+
+def test_spices_6201() -> None:
+    """6.20.1: whole and ground spices and dried herbs are spices – compounds keep their own entry."""
+    from custom_components.larder.shelf_life import find_entry
+
+    for name in ("Kümmel ganz", "Kümmel gemahlen", "Kreuzkümmel", "Schwarzkümmel", "Paprika edelsüß", "Lorbeerblätter", "Nelken",
+                 "Thymian", "Rosmarin", "Majoran", "Kardamom", "Sternanis", "Senfkörner", "Wacholderbeeren", "Ingwer gemahlen",
+                 "Knoblauchgranulat", "Garam Masala", "Gyros Gewürz", "Lebkuchengewürz", "Pfefferkörner", "Bohnenkraut", "Black pepper"):
+        assert find_entry(name, "de").id == "curry_powder", name
+    expected = {"Kümmelbrot": "bread", "Mohnbrötchen": "bread", "Pfeffersalami": "deli", "Pfeffersteak": "meat", "Gewürzgurken": "pickles",
+                "Mandeln gemahlen": "nuts", "Kaffee gemahlen": "coffee_ground", "Paprika rot": "vegetables", "Knoblauch": "root"}
+    for name, entry_id in expected.items():
+        assert find_entry(name, "de").id == entry_id, name

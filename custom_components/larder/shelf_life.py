@@ -59,10 +59,12 @@ class Entry:
 
 
 def _kw(raw: str) -> str:
-    """Normalise a keyword; "~" (weak) and "+" (all parts, any order) are kept."""
+    """Normalise a keyword; "~" (weak), "=" (only as the base word at the end of a word) and "+" (all parts, any
+    order) are kept."""
     weak = raw.startswith("~")
-    parts = [norm(p) for p in raw.lstrip("~").split("+")]
-    return ("~" if weak else "") + "+".join(p for p in parts if p)
+    strict = raw.lstrip("~").startswith("=")
+    parts = [norm(p) for p in raw.lstrip("~=").split("+")]
+    return ("~" if weak else "") + ("=" if strict else "") + "+".join(p for p in parts if p)
 
 
 def _e(id_, de, en, cat, kw, fridge, zero, freezer, pantry, *, pri=1, perishable=False) -> Entry:
@@ -201,8 +203,19 @@ ENTRIES: tuple[Entry, ...] = (
        "currypaste|curry paste|curry+paste|harissa|miso|sambal|tom yum|gochujang|tomatenmark",
        30, 30, 90, 365, pri=4),
     _e("curry_powder", "Gewürze", "Spices", "condiment",
-       "currypulver|curry powder|gewuerz|spice|paprikapulver|pfeffer|gruener pfeffer|zimt|oregano|thymian trocken|muskat|kreuzkuemmel|kurkuma|chiliflocken|bruehwuerfel|gemuesebruehe pulver",
-       365, 365, 365, 365, pri=3),
+       "currypulver|curry powder|=gewuerz|=spice|=spices|paprikapulver|=pfeffer|=pfefferkoerner|gruener pfeffer|=zimt|=zimtstange|=oregano|thymian trocken|=muskat|=muskatnuss|kreuzkuemmel|kurkuma|chiliflocken|bruehwuerfel|gemuesebruehe pulver"
+       # 6.20.1: more spices and dried herbs, as the base word only ("=")
+       "|=kuemmel|=cumin|=caraway|=nelke|=lorbeer|=lorbeerblatt|=bay leaves|=thymian|=thyme|=rosmarin|=rosemary|=majoran|=marjoram"
+       "|=salbei|=sage|=estragon|=tarragon|=kardamom|=cardamom|=sternanis|=star anise|=anis|=aniseed|=bockshornklee|=fenugreek"
+       "|=piment|=allspice|=wacholder|=wacholderbeere|=juniper|=vanilleschote|=vanilla pod|=vanilla bean|=garam masala|=ras el hanout"
+       "|=za atar|=zaatar|=sumach|=sumac|=safran|=saffron|=liebstoeckel|=lovage|=bohnenkraut|=savory|=cayenne|=cayennepfeffer"
+       "|=chilipulver|=chili powder|=chili+gemahlen|=chili+getrocknet|=paprika+edelsuess|=paprika+rosenscharf|=paprika+geraeuchert"
+       "|=paprika+scharf+gemahlen|=edelsuess|=rosenscharf|=smoked paprika|=knoblauchpulver|=knoblauchgranulat|=garlic powder"
+       "|=zwiebelpulver|=zwiebelgranulat|=onion powder|=ingwerpulver|=ingwer+gemahlen|=ground ginger|=koriandersamen|=koriander+gemahlen"
+       "|=fenchelsamen|=fenchelsaat|=senfkoerner|=senfsaat|=mustard seeds|=nigella|=schwarzkuemmel|=mohn|=poppy seeds|=nutmeg"
+       "|=cinnamon|=cloves|=black pepper|=white pepper|=peppercorns|=turmeric|=oregano+getrocknet|=basilikum+getrocknet|=petersilie+getrocknet|=schnittlauch+getrocknet"
+       "|=dill+getrocknet|=kraeuter+provence|=italienische+kraeuter|=dried herbs|=gewuerzmischung|=seasoning",
+       365, 365, 365, 365, pri=4),
     # --- Meat, fish, sausages (priority 2) ---
     _e("ground_meat", "Hackfleisch", "Ground meat", "raw_meat",
        "hackfleisch|gehacktes|mett|ground beef|ground meat|ground pork|mince|hack|rinderhack|schweinehack|gemischtes hack|hackbaellchen",
@@ -364,7 +377,7 @@ ENTRIES: tuple[Entry, ...] = (
        "tee|tea|kraeutertee|gruentee|schwarztee",
        365, 365, 365, 365, pri=1),
     _e("coffee_ground", "Kaffee (gemahlen)", "Coffee (ground)", "coffee",
-       "kaffeepulver|gemahlen|ground coffee|filterkaffee|espressopulver",
+       "kaffeepulver|~gemahlen|kaffee+gemahlen|ground coffee|filterkaffee|espressopulver",
        14, 14, 90, 14, pri=3),
     _e("coffee", "Kaffeebohnen", "Coffee beans", "coffee",
        "kaffeebohne|kaffee|coffee|espresso|coffee beans|kakao|cacao|caotina|kaba|nesquik|trinkschokolade|hot chocolate",
@@ -646,6 +659,23 @@ _add_keywords()
 
 _KEYWORD_RES: dict[str, tuple[re.Pattern[str], re.Pattern[str]]] = {}
 _PLURAL = r"(?:e|en|n|s|es|er|ern)?"
+_UMLAUT_RES: dict[str, re.Pattern[str] | None] = {}
+# German plurals and diminutives with an umlaut: Wurst → Würste/Würstchen, Apfel → Äpfel, Nuss → Nüsse (ü → "ue")
+_UMLAUT_PLURAL = r"(?:e|en|er|ern|chen|lein)?"
+
+
+def _umlaut_pattern(part: str) -> re.Pattern[str] | None:
+    """The part with its last a/o/u (or au) as umlaut, only as the end of a word – "wurst" also finds "bratwuerste"."""
+    if part in _UMLAUT_RES:
+        return _UMLAUT_RES[part]
+    pattern = None
+    vowels = [m for m in re.finditer(r"au|[aou]", part) if not part.startswith("e", m.end()) and part[max(m.start() - 1, 0):m.start()] not in ("e", "q")]
+    if len(part) >= 4 and vowels:
+        last = vowels[-1]
+        changed = part[: last.start()] + ("aeu" if last.group() == "au" else last.group() + "e") + part[last.end():]
+        pattern = re.compile(rf"(?:(?<![a-z0-9])|(?<=[a-z]{{3}})){re.escape(changed)}{_UMLAUT_PLURAL}(?![a-z0-9])")
+    _UMLAUT_RES[part] = pattern
+    return pattern
 
 
 def _part_match(part: str, text: str) -> tuple[bool, bool]:
@@ -663,6 +693,10 @@ def _part_match(part: str, text: str) -> tuple[bool, bool]:
     at_end = len(part) >= 4 and bool(word_end.search(text))
     if at_end:
         return True, True
+    if "ae" in text or "oe" in text or "ue" in text:
+        umlaut = _umlaut_pattern(part)
+        if umlaut is not None and umlaut.search(text):
+            return True, True
     if len(part) >= 5:
         return part in text, False
     return bool(word_start.search(text)), False
@@ -682,11 +716,12 @@ def warm_up() -> None:
 def _keyword_score(keyword: str, text: str) -> tuple[bool, bool, int] | None:
     """(weak, at the end of a word, length) of the match, or None."""
     weak = keyword.startswith("~")
-    parts = keyword.lstrip("~").split("+")
+    strict = keyword.lstrip("~").startswith("=")
+    parts = keyword.lstrip("~=").split("+")
     at_end = False
     for part in parts:
         ok, end = _part_match(part, text)
-        if not ok:
+        if not ok or (strict and not end):
             return None
         at_end = at_end or end
     return weak, at_end, sum(len(p) for p in parts)
@@ -826,7 +861,7 @@ def _best_entry(text: str, *, more: bool) -> tuple[tuple[int, int, int, int] | N
 
 def _word_score(keyword: str, text: str) -> tuple[bool, bool, int] | None:
     """French/Dutch keyword: up to 5 letters only as a whole word (plural allowed), longer ones as usual."""
-    parts = keyword.lstrip("~").split("+")
+    parts = keyword.lstrip("~=").split("+")
     for part in parts:
         if len(part) <= 5 and not re.search(rf"(?<![a-z0-9]){re.escape(part)}(?:s|en|n|x)?(?![a-z0-9])", text):
             return None
