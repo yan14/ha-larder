@@ -3,6 +3,13 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.23.0
+
+Block 73: rechargeables with a tag and as boxes.
+
+- **NFC tag for a rechargeable** (#314): the *new tag* question has **🔌 As a rechargeable** – choose one or create it (*cordless drill*). Scanning the tag sends the scanning phone *🔌 Cordless drill – charged?* with **⚡ Charged** and **🪫 Empty** (the buttons work right in the push); tapping it opens *Batteries & rechargeables* (`?batteries=1`). Event `larder_rechargeable_scanned`. **✕ 🏷** removes the tag; a tag belongs to one rechargeable.
+- **Rechargeable boxes** (#315): a rechargeable gets an optional battery type and number (*Box 1: 12 × AA*) and is charged or empty (**🪫 Empty**, **⚡ Charged**). *Stock by type* shows *12 rechargeables (8 charged)*. WebSocket `larder/rechargeable_empty`; `larder/rechargeable_save` takes `battery`, `count`, `tag_id`.
+
 ## 6.22.0
 
 Block 70: batteries and rechargeables – **More → 🔋 Batteries & rechargeables**.

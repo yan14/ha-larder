@@ -51,6 +51,21 @@ const TEXT = {
     add: "＋ Akku",
     save: "Speichern",
     charged: "⚡ Geladen",
+    empty: "🪫 Leer",
+    emptyDone: (n) => `🪫 ${n} ist leer.`,
+    stateCharged: "geladen",
+    stateEmpty: "🪫 leer",
+    batteryType: "Typ (optional)",
+    batteryCount: "Stück",
+    tagged: "🏷 Tag",
+    tagRemove: "Tag entfernen",
+    assignTitle: "🔌 Als Akku",
+    assignHint: "Ein Scan fragt dann auf dem Handy: geladen oder leer?",
+    assignNew: "＋ Neuer Akku …",
+    assignName: "Name (z. B. Akkuschrauber oder Box 1)",
+    assignSave: "Tag zuordnen",
+    assignDone: (n) => `🔌 Tag gehört jetzt zu ${n}.`,
+    rechargeableStock: (n, c) => `${n} ${n === 1 ? "Akku" : "Akkus"} (${c} geladen)`,
     chargedDone: (n) => `⚡ ${n} geladen.`,
     lastCharged: (d) => (d ? `zuletzt ${d}` : "noch nie geladen"),
     every: (n) => (n ? `alle ${n} Tage` : "ohne Erinnerung"),
@@ -95,6 +110,21 @@ const TEXT = {
     add: "＋ Rechargeable",
     save: "Save",
     charged: "⚡ Charged",
+    empty: "🪫 Empty",
+    emptyDone: (n) => `🪫 ${n} is empty.`,
+    stateCharged: "charged",
+    stateEmpty: "🪫 empty",
+    batteryType: "Type (optional)",
+    batteryCount: "Pieces",
+    tagged: "🏷 Tag",
+    tagRemove: "Remove tag",
+    assignTitle: "🔌 As a rechargeable",
+    assignHint: "A scan then asks on the phone: charged or empty?",
+    assignNew: "＋ New rechargeable …",
+    assignName: "Name (e.g. cordless drill or box 1)",
+    assignSave: "Assign tag",
+    assignDone: (n) => `🔌 The tag now belongs to ${n}.`,
+    rechargeableStock: (n, c) => `${n} rechargeable${n === 1 ? "" : "s"} (${c} charged)`,
     chargedDone: (n) => `⚡ ${n} charged.`,
     lastCharged: (d) => (d ? `last ${d}` : "never charged"),
     every: (n) => (n ? `every ${n} days` : "no reminder"),
@@ -137,6 +167,21 @@ const TEXT = {
     add: "＋ Accu",
     save: "Enregistrer",
     charged: "⚡ Chargé",
+    empty: "🪫 Vide",
+    emptyDone: (n) => `🪫 ${n} est vide.`,
+    stateCharged: "chargé",
+    stateEmpty: "🪫 vide",
+    batteryType: "Type (facultatif)",
+    batteryCount: "Pièces",
+    tagged: "🏷 Tag",
+    tagRemove: "Retirer le tag",
+    assignTitle: "🔌 Comme accu",
+    assignHint: "Un scan demande alors sur le téléphone : chargé ou vide ?",
+    assignNew: "＋ Nouvel accu …",
+    assignName: "Nom (p. ex. perceuse ou boîte 1)",
+    assignSave: "Associer le tag",
+    assignDone: (n) => `🔌 Le tag appartient maintenant à ${n}.`,
+    rechargeableStock: (n, c) => `${n} accu${n === 1 ? "" : "s"} (${c} chargés)`,
     chargedDone: (n) => `⚡ ${n} chargé.`,
     lastCharged: (d) => (d ? `dernière fois ${d}` : "jamais chargé"),
     every: (n) => (n ? `tous les ${n} jours` : "sans rappel"),
@@ -181,6 +226,21 @@ const TEXT = {
     add: "＋ Accu",
     save: "Opslaan",
     charged: "⚡ Opgeladen",
+    empty: "🪫 Leeg",
+    emptyDone: (n) => `🪫 ${n} is leeg.`,
+    stateCharged: "opgeladen",
+    stateEmpty: "🪫 leeg",
+    batteryType: "Type (optioneel)",
+    batteryCount: "Stuks",
+    tagged: "🏷 Tag",
+    tagRemove: "Tag verwijderen",
+    assignTitle: "🔌 Als accu",
+    assignHint: "Een scan vraagt dan op de telefoon: opgeladen of leeg?",
+    assignNew: "＋ Nieuwe accu …",
+    assignName: "Naam (bijv. accuboormachine of box 1)",
+    assignSave: "Tag koppelen",
+    assignDone: (n) => `🔌 De tag hoort nu bij ${n}.`,
+    rechargeableStock: (n, c) => `${n} accu${n === 1 ? "" : "'s"} (${c} opgeladen)`,
     chargedDone: (n) => `⚡ ${n} opgeladen.`,
     lastCharged: (d) => (d ? `laatst ${d}` : "nog nooit opgeladen"),
     every: (n) => (n ? `elke ${n} dagen` : "geen herinnering"),
@@ -247,6 +307,59 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
     const b = button("link putreminder", batteryTexts(this._hass).reminder(devices, charge), () => this.openBatteries());
     b.dataset.role = "battery-reminder";
     return b;
+  };
+
+  /** 6.23 (#314): the "new tag" dialog – the tag for a rechargeable (existing or new). */
+  proto._rechargeableChoices = function _rechargeableChoices(tagId) {
+    const hass = this._hass;
+    const t = batteryTexts(hass);
+    const box = el("div", "shortcutchoices");
+    box.dataset.role = "assign-rechargeable";
+    box.append(el("h3", "", t.assignTitle), el("p", "hint", t.assignHint));
+    const select = el("select");
+    select.dataset.f = "assign-rechargeable";
+    const name = el("input");
+    name.type = "text";
+    name.maxLength = 60;
+    name.placeholder = t.assignName;
+    name.dataset.f = "assign-rechargeable-name";
+    const fill = (list) => {
+      select.replaceChildren();
+      for (const [value, label] of [...list.map((r) => [r.id, r.name]), ["", t.assignNew]]) {
+        const o = el("option", "", label);
+        o.value = value;
+        select.append(o);
+      }
+      name.hidden = Boolean(select.value);
+    };
+    select.addEventListener("change", () => (name.hidden = Boolean(select.value)));
+    fill((this._batteries && this._batteries.rechargeables) || []);
+    if (!this._batteries) this.loadBatteries().then((d) => d && fill(d.rechargeables || []));
+    const save = button("outline", t.assignSave, async () => {
+      const list = (this._batteries && this._batteries.rechargeables) || [];
+      const chosen = list.find((r) => r.id === select.value);
+      const label = chosen ? chosen.name : name.value.trim();
+      if (!label) return;
+      try {
+        await hass.callWS({
+          type: `${DOMAIN}/rechargeable_save`,
+          ...(chosen ? { key: chosen.id, interval: chosen.interval } : { interval: 0 }),
+          name: label,
+          tag_id: tagId,
+        });
+      } catch {
+        this.showNotice(t.failed);
+        return;
+      }
+      this._closeDialog();
+      this.showNotice(t.assignDone(label));
+      this.loadBatteries();
+    });
+    save.dataset.role = "assign-rechargeable-save";
+    const row = el("div", "buttons");
+    row.append(select, name, save);
+    box.append(row);
+    return box;
   };
 
   proto.openBatteries = async function openBatteries(data) {
@@ -337,7 +450,18 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
       const name = el("div", "name");
       name.append(
         el("span", "", `${r.type} · ${r.count}`),
-        el("span", "sub", [r.products.map((p) => `${p.name} (${p.count})`).join(", "), r.devices ? t.used(r.devices) : "", r.listed ? t.listed : ""].filter(Boolean).join(" · ")),
+        el(
+          "span",
+          "sub",
+          [
+            r.products.map((p) => `${p.name} (${p.count})`).join(", "),
+            r.rechargeable && r.rechargeable.count ? t.rechargeableStock(r.rechargeable.count, r.rechargeable.charged) : "",
+            r.devices ? t.used(r.devices) : "",
+            r.listed ? t.listed : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ),
       );
       const min = el("label", "inline");
       const minInput = numberInput(r.minimum || 0, 0, 200, "battery-minimum");
@@ -365,12 +489,33 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
       const intWrap = el("label", "field");
       const interval = numberInput(item ? item.interval : 30, 0, 730, "rechargeable-interval");
       intWrap.append(el("span", "", t.interval), interval);
+      // 6.23 (#315): a box of 12 × AA
+      const typeWrap = el("label", "field");
+      const type = el("select");
+      type.dataset.f = "rechargeable-type";
+      for (const [value, label] of [["", "–"], ...(data.options || []).map((o) => [o, o])]) {
+        const o = el("option", "", label);
+        o.value = value;
+        type.append(o);
+      }
+      type.value = (item && item.battery) || "";
+      typeWrap.append(el("span", "", t.batteryType), type);
+      const countWrap = el("label", "field");
+      const count = numberInput(item ? item.count || 1 : 1, 1, 200, "rechargeable-count");
+      countWrap.append(el("span", "", t.batteryCount), count);
       const save = button("", t.save, () => {
         if (!name.value.trim()) return;
-        call({ type: "rechargeable_save", ...(item ? { key: item.id } : {}), name: name.value.trim(), interval: Number(interval.value) || 0 });
+        call({
+          type: "rechargeable_save",
+          ...(item ? { key: item.id } : {}),
+          name: name.value.trim(),
+          interval: Number(interval.value) || 0,
+          battery: type.value || null,
+          count: Number(count.value) || 1,
+        });
       });
       save.dataset.role = "rechargeable-save";
-      form.append(nameWrap, intWrap, save);
+      form.append(nameWrap, intWrap, typeWrap, countWrap, save);
       return form;
     };
     if (!(data.rechargeables || []).length) accBox.append(el("p", "hint", t.rechargeableNone));
@@ -379,20 +524,35 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
       row.dataset.rechargeable = r.id;
       const name = el("div", "name");
       name.append(
-        el("span", "", r.name),
-        el("span", "sub", [r.due ? t.due(r.overdue_days) : "", t.lastCharged(r.last ? day(r.last, lang) : null), t.every(r.interval), t.cycles(r.cycles)].filter(Boolean).join(" · ")),
+        el("span", "", `${r.name}${r.battery ? ` · ${r.count} × ${r.battery}` : ""}`),
+        el(
+          "span",
+          "sub",
+          [r.state === "empty" ? t.stateEmpty : "", r.due ? t.due(r.overdue_days) : "", t.lastCharged(r.last ? day(r.last, lang) : null), t.every(r.interval), t.cycles(r.cycles), r.tag ? t.tagged : ""]
+            .filter(Boolean)
+            .join(" · "),
+        ),
       );
-      const charged = button(r.due ? "submit" : "outline", t.charged, () =>
+      const charged = button(r.due || r.state === "empty" ? "submit" : "outline", t.charged, () =>
         call({ type: "rechargeable_charged", key: r.id }, () => this.showNotice(t.chargedDone(r.name))),
       );
       charged.dataset.role = "rechargeable-charged";
+      const empty = r.state !== "empty" ? button("outline", t.empty, () => call({ type: "rechargeable_empty", key: r.id }, () => this.showNotice(t.emptyDone(r.name)))) : null;
+      if (empty) empty.dataset.role = "rechargeable-empty";
+      const untag = r.tag
+        ? button("outline", "✕ 🏷", () => call({ type: "rechargeable_save", key: r.id, name: r.name, interval: r.interval, tag_id: null }))
+        : null;
+      if (untag) {
+        untag.dataset.role = "rechargeable-untag";
+        untag.setAttribute("aria-label", t.tagRemove);
+      }
       const edit = button("outline", t.edit, () => row.replaceWith(editor(r)));
       edit.setAttribute("aria-label", r.name);
       const del = button("outline", t.delete, () => call({ type: "rechargeable_delete", key: r.id }));
       del.dataset.role = "rechargeable-delete";
       del.setAttribute("aria-label", r.name);
       const controls = el("div", "batterycontrols");
-      controls.append(charged, edit, del);
+      controls.append(...[charged, empty, untag, edit, del].filter(Boolean));
       row.append(name, controls);
       accBox.append(row);
     }

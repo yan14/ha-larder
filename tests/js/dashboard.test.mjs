@@ -5625,3 +5625,49 @@ test("6.22: batteries – start page line, devices, stock by type, rechargeables
   assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/rechargeable_charged`), { type: `${D}/rechargeable_charged`, key: "k1" });
   assert.match($(el, "form.dialog").textContent, /5 Zyklen/);
 });
+
+test("6.23: rechargeables – a box with type and number, empty, a new tag as a rechargeable", async () => {
+  let data = {
+    threshold: 20,
+    options: ["AA", "AAA"],
+    devices: [],
+    types: [{ type: "AA", count: 0, minimum: 0, products: [], devices: 0, listed: false, rechargeable: { count: 12, charged: 12 } }],
+    rechargeables: [{ id: "k1", name: "Eneloop Box 1", interval: 0, last: null, cycles: 0, due: false, battery: "AA", count: 12, state: "charged", tag: true }],
+  };
+  const hass = makeHass(DOSES);
+  hass.callWS = (base => async (msg) => {
+    if (msg.type.includes("rechargeable")) hass.wsCalls.push(msg);
+    if (msg.type === `${D}/batteries`) return data;
+    if (msg.type === `${D}/rechargeable_empty`) {
+      data = { ...data, rechargeables: [{ ...data.rechargeables[0], state: "empty" }] };
+      return { empty: data.rechargeables[0], ...data };
+    }
+    if (msg.type === `${D}/rechargeable_save`) return { saved: "k2", ...data };
+    return base(msg);
+  })(hass.callWS);
+  const el = mount(hass);
+  await flush();
+  await flush();
+  await el.openBatteries();
+  const form = $(el, "form.dialog");
+  assert.match(form.textContent, /Eneloop Box 1 · 12 × AA/);
+  assert.match(form.textContent, /12 Akkus \(12 geladen\)/);
+  assert.match(form.textContent, /🏷 Tag/);
+  form.querySelector('[data-role="rechargeable-empty"]').click();
+  await flush();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/rechargeable_empty`), { type: `${D}/rechargeable_empty`, key: "k1" });
+  assert.match($(el, "form.dialog").textContent, /🪫 leer/);
+  // a new tag: as a new rechargeable
+  el.openAssignTag("tag-9");
+  await flush();
+  const f = $(el, "form.dialog");
+  const select = f.querySelector('[data-f="assign-rechargeable"]');
+  select.value = "";
+  select.dispatchEvent(new window.Event("change"));
+  f.querySelector('[data-f="assign-rechargeable-name"]').value = "Akkuschrauber";
+  f.querySelector('[data-role="assign-rechargeable-save"]').click();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/rechargeable_save`), { type: `${D}/rechargeable_save`, interval: 0, name: "Akkuschrauber", tag_id: "tag-9" });
+  assert.match($(el, ".notice").textContent, /Tag gehört jetzt zu Akkuschrauber/);
+});

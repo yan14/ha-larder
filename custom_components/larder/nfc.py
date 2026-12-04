@@ -114,6 +114,10 @@ class NfcTags:
 
     def is_known(self, tag_id: str) -> bool:
         places = self.hass.data.get(DOMAIN, {}).get("places")
+        from .batteries import rechargeable_by_tag  # noqa: PLC0415 - avoids an import cycle
+
+        if rechargeable_by_tag(self.hass, tag_id):
+            return True  # 6.23 (#314)
         return tag_id in self._tags or tag_id in self.shortcuts or (places is not None and places.by_tag(tag_id) is not None)
 
     @callback
@@ -226,6 +230,14 @@ class NfcTags:
         if cc is None and tag_id in self.shortcuts:
             await self._shortcut_scanned(tag_id, self.shortcuts[tag_id], event.data.get("device_id"))
             return
+        if cc is None:
+            from .batteries import async_rechargeable_scanned, rechargeable_by_tag  # noqa: PLC0415
+
+            if (key := rechargeable_by_tag(self.hass, tag_id)) is not None:
+                # 6.23 (#314): a rechargeable – push "charged?" to the scanning phone
+                scanner = event.data.get("device_id")
+                await async_rechargeable_scanned(self.hass, key, scanner, self._notify_service(scanner))
+                return
         if cc is None:
             from .places import async_get_places  # noqa: PLC0415 - avoids an import cycle
 

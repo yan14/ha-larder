@@ -612,6 +612,12 @@ export class LarderDashboard extends HTMLElement {
       this.openQuickParam(quick);
       return;
     }
+    if (params.get("batteries") === "1") {
+      // 6.23 (#314): the push after scanning the tag of a rechargeable
+      window.history.replaceState(null, "", window.location.pathname);
+      if (this.openBatteries) this.openBatteries();
+      return;
+    }
     if (params.get("putaway") === "1") {
       // 6.6 (#177): the delivery day push – put away right away
       window.history.replaceState(null, "", window.location.pathname);

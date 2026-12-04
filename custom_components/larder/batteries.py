@@ -39,6 +39,9 @@ _LOGGER = logging.getLogger(__name__)
 DATA_BATTERIES = "batteries_setup"
 EVENT_BATTERY_LOW = f"{DOMAIN}_battery_low"
 EVENT_CHARGE_DUE = f"{DOMAIN}_charge_due"
+EVENT_RECHARGEABLE_SCANNED = f"{DOMAIN}_rechargeable_scanned"
+CHARGED_ACTION = "LARDER_CHARGED_"  # 6.23 (#314): + key, button in the push after a tag scan
+EMPTY_ACTION = "LARDER_EMPTY_"
 CHECK_EVERY = timedelta(hours=1)
 START_DELAY = 90  # seconds after the start: the battery sensors of other integrations are there by then
 KEEP_REPLACED = 10
@@ -55,10 +58,14 @@ _CD_RE = re.compile(r"(?<![A-Z0-9])([CD])(?![A-Z0-9])")
 _COUNT_RE = re.compile(r"(\d{1,2}) ?[X×] ?|[X×] ?(\d{1,2})(?!\d)|(\d{1,2}) ?(?:ER|STK|STÜCK|PCS|PACK)(?![A-Z])")
 
 _TEXT = {
-    "de": {"item": lambda t: f"Batterien {t}"},
-    "en": {"item": lambda t: f"Batteries {t}"},
-    "fr": {"item": lambda t: f"Piles {t}"},
-    "nl": {"item": lambda t: f"Batterijen {t}"},
+    "de": {"item": lambda t: f"Batterien {t}", "ask": "Geladen?", "last": lambda d: f"Zuletzt geladen {d}.", "never": "Noch nie geladen.",
+           "charged": "⚡ Geladen", "empty": "🪫 Leer", "is_empty": "Ist leer.", "is_charged": "Ist geladen."},
+    "en": {"item": lambda t: f"Batteries {t}", "ask": "Charged?", "last": lambda d: f"Last charged {d}.", "never": "Never charged.",
+           "charged": "⚡ Charged", "empty": "🪫 Empty", "is_empty": "It is empty.", "is_charged": "It is charged."},
+    "fr": {"item": lambda t: f"Piles {t}", "ask": "Chargé ?", "last": lambda d: f"Dernière charge {d}.", "never": "Jamais chargé.",
+           "charged": "⚡ Chargé", "empty": "🪫 Vide", "is_empty": "Il est vide.", "is_charged": "Il est chargé."},
+    "nl": {"item": lambda t: f"Batterijen {t}", "ask": "Opgeladen?", "last": lambda d: f"Laatst opgeladen {d}.", "never": "Nog nooit opgeladen.",
+           "charged": "⚡ Opgeladen", "empty": "🪫 Leeg", "is_empty": "Is leeg.", "is_charged": "Is opgeladen."},
 }
 
 
@@ -113,6 +120,29 @@ def stock_by_type(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
     for row in out.values():
         row["entries"].sort(key=lambda p: (not p["opened"], p["best_before"] or "9999"))
     return out
+
+
+def rechargeables_by_type(stock) -> dict[str, dict[str, int]]:
+    """6.23 (#315): rechargeables with a type – pieces and how many of them are charged."""
+    out: dict[str, dict[str, int]] = {}
+    for item in stock.rechargeables.values():
+        kind = normalize_type(item.get("battery"))
+        if not kind:
+            continue
+        row = out.setdefault(kind, {"count": 0, "charged": 0})
+        count = int(item.get("count") or 1)
+        row["count"] += count
+        if item.get("state") != "empty":
+            row["charged"] += count
+    return out
+
+
+def rechargeable_by_tag(hass: HomeAssistant, tag_id: str) -> str | None:
+    """6.23 (#314): the rechargeable a tag belongs to."""
+    stock = hass.data.get(DOMAIN, {}).get("stock")
+    if stock is None or not tag_id:
+        return None
+    return next((k for k, v in stock.rechargeables.items() if v.get("tag_id") == tag_id), None)
 
 
 def _level(state) -> float | None:
@@ -215,6 +245,10 @@ def rechargeable_list(stock, today: date | None = None) -> list[dict[str, Any]]:
                 "interval": interval,
                 "last": item.get("last"),
                 "cycles": int(item.get("cycles") or 0),
+                "battery": item.get("battery"),  # 6.23 (#315)
+                "count": int(item.get("count") or 1),
+                "state": item.get("state") or "charged",
+                "tag": bool(item.get("tag_id")),
                 "due": due,
                 "due_on": due_on.isoformat() if due_on else None,
                 "overdue_days": (today - due_on).days if due and due_on else None,
@@ -231,7 +265,8 @@ async def async_overview(hass: HomeAssistant) -> dict[str, Any]:
     have = stock_by_type(hass)
     devices = battery_devices(hass, stock)
     used = {d["type"] for d in devices if d["type"]}
-    kinds = sorted(set(have) | set(stock.battery_minimums) | used, key=lambda k: (TYPES.index(k) if k in TYPES else len(TYPES), k))
+    rechargeable = rechargeables_by_type(stock)
+    kinds = sorted(set(have) | set(stock.battery_minimums) | used | set(rechargeable), key=lambda k: (TYPES.index(k) if k in TYPES else len(TYPES), k))
     types = [
         {
             "type": kind,
@@ -240,6 +275,7 @@ async def async_overview(hass: HomeAssistant) -> dict[str, Any]:
             "products": [{"name": n, "count": c} for n, c in (have.get(kind, {}).get("products") or {}).items()],
             "devices": sum(1 for d in devices if d["type"] == kind),
             "listed": kind in stock.battery_listed,
+            "rechargeable": rechargeable.get(kind, {"count": 0, "charged": 0}),
         }
         for kind in kinds
     ]
@@ -333,18 +369,70 @@ async def async_charged(hass: HomeAssistant, key_or_name: str) -> dict[str, Any]
     from .stock import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
+    key = _find_rechargeable(stock, key_or_name)
+    item = stock.rechargeables[key]
+    item["last"] = dt_util.now().date().isoformat()
+    item["cycles"] = int(item.get("cycles") or 0) + 1
+    item["state"] = "charged"
+    item.pop("notified", None)
+    stock.save_now()
+    return next(r for r in rechargeable_list(stock) if r["id"] == key)
+
+
+async def async_empty(hass: HomeAssistant, key_or_name: str) -> dict[str, Any]:
+    """6.23 (#315): used up – the box (or the battery) is empty until it is charged again."""
+    from .stock import async_get_stock  # noqa: PLC0415
+
+    stock = await async_get_stock(hass)
+    key = _find_rechargeable(stock, key_or_name)
+    stock.rechargeables[key]["state"] = "empty"
+    stock.save_now()
+    return next(r for r in rechargeable_list(stock) if r["id"] == key)
+
+
+def _find_rechargeable(stock, key_or_name: str) -> str:
     wanted = " ".join(key_or_name.split()).casefold()
     key = key_or_name if key_or_name in stock.rechargeables else next(
         (k for k, v in stock.rechargeables.items() if v["name"].casefold() == wanted), None
     ) or next((k for k, v in stock.rechargeables.items() if wanted and wanted in v["name"].casefold()), None)
     if key is None:
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_rechargeable", translation_placeholders={"name": key_or_name})
-    item = stock.rechargeables[key]
-    item["last"] = dt_util.now().date().isoformat()
-    item["cycles"] = int(item.get("cycles") or 0) + 1
-    item.pop("notified", None)
-    stock.save_now()
-    return next(r for r in rechargeable_list(stock) if r["id"] == key)
+    return key
+
+
+async def async_rechargeable_scanned(hass: HomeAssistant, key: str, scanner: str | None, notify: str | None) -> None:
+    """6.23 (#314): the tag of a rechargeable was scanned – event, and a push with *Charged* / *Empty*."""
+    from .const import panel_path  # noqa: PLC0415
+    from .stock import async_get_stock  # noqa: PLC0415
+
+    stock = await async_get_stock(hass)
+    row = next((r for r in rechargeable_list(stock) if r["id"] == key), None)
+    if row is None:
+        return
+    hass.bus.async_fire(EVENT_RECHARGEABLE_SCANNED, {"id": key, "name": row["name"], "state": row["state"], "last": row["last"], "scanned_by": scanner})
+    if notify is None:
+        return
+    text = pick(_TEXT, hass.config.language or "en")
+    lines = [text["last"](row["last"]) if row["last"] else text["never"], text["is_empty"] if row["state"] == "empty" else text["ask"]]
+    url = f"{panel_path()}?batteries=1"
+    try:
+        await hass.services.async_call(
+            "notify",
+            notify,
+            {
+                "title": f"🔌 {row['name']}",
+                "message": " ".join(lines),
+                "data": {
+                    "url": url,
+                    "clickAction": url,
+                    "tag": f"{DOMAIN}_rechargeable_{key}",
+                    "actions": [{"action": f"{CHARGED_ACTION}{key}", "title": text["charged"]}, {"action": f"{EMPTY_ACTION}{key}", "title": text["empty"]}],
+                },
+            },
+            blocking=True,
+        )
+    except Exception:  # noqa: BLE001 - no push, the event is there anyway
+        _LOGGER.debug("Push für den Akku fehlgeschlagen", exc_info=True)
 
 
 # ---------- WebSocket ----------
@@ -472,6 +560,9 @@ async def ws_battery_product_type(hass: HomeAssistant, connection: websocket_api
         vol.Required("name"): vol.All(str, vol.Length(min=1, max=60)),
         vol.Optional("interval", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=730)),
         vol.Optional("last"): vol.Any(None, str),
+        vol.Optional("battery"): _TYPE,  # 6.23 (#315): a box of 12 × AA
+        vol.Optional("count"): vol.All(vol.Coerce(int), vol.Range(min=1, max=200)),
+        vol.Optional("tag_id"): vol.Any(None, vol.All(str, vol.Length(max=200))),  # 6.23 (#314)
     }
 )
 @websocket_api.async_response
@@ -484,6 +575,18 @@ async def ws_rechargeable_save(hass: HomeAssistant, connection: websocket_api.Ac
     key = msg.get("key") if msg.get("key") in stock.rechargeables else uuid.uuid4().hex[:10]
     item = stock.rechargeables.setdefault(key, {"cycles": 0})
     item.update({"name": " ".join(msg["name"].split()), "interval": msg["interval"]})
+    if "battery" in msg:
+        item["battery"] = normalize_type(msg["battery"])
+    if "count" in msg:
+        item["count"] = msg["count"]
+    if "tag_id" in msg:
+        if msg["tag_id"]:
+            for other in stock.rechargeables.values():  # a tag belongs to one rechargeable
+                if other.get("tag_id") == msg["tag_id"]:
+                    other.pop("tag_id", None)
+            item["tag_id"] = msg["tag_id"]
+        else:
+            item.pop("tag_id", None)
     if "last" in msg:
         try:
             item["last"] = date.fromisoformat(msg["last"]).isoformat() if msg["last"] else None
@@ -518,6 +621,18 @@ async def ws_rechargeable_charged(hass: HomeAssistant, connection: websocket_api
     connection.send_result(msg["id"], {"charged": row, **(await async_overview(hass))})
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/rechargeable_empty", vol.Required("key"): str})
+@websocket_api.async_response
+@journal_user
+async def ws_rechargeable_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    try:
+        row = await async_empty(hass, msg["key"])
+    except ServiceValidationError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    connection.send_result(msg["id"], {"empty": row, **(await async_overview(hass))})
+
+
 def async_setup_batteries(hass: HomeAssistant) -> None:
     domain_data = hass.data.setdefault(DOMAIN, {})
     if domain_data.get(DATA_BATTERIES):
@@ -525,7 +640,7 @@ def async_setup_batteries(hass: HomeAssistant) -> None:
     domain_data[DATA_BATTERIES] = True
     for command in (
         ws_batteries, ws_battery_device_set, ws_battery_replaced, ws_battery_minimum, ws_battery_threshold, ws_battery_product_type,
-        ws_rechargeable_save, ws_rechargeable_delete, ws_rechargeable_charged,
+        ws_rechargeable_save, ws_rechargeable_delete, ws_rechargeable_charged, ws_rechargeable_empty,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -538,6 +653,18 @@ def async_setup_batteries(hass: HomeAssistant) -> None:
     hass.services.async_register(
         DOMAIN, "battery_replaced", replaced, schema=vol.Schema({vol.Required("device_id"): str}), supports_response=SupportsResponse.OPTIONAL
     )
+    async def notification_action(event: Any) -> None:
+        """6.23 (#314): the buttons of the push after a tag scan."""
+        action = str(event.data.get("action") or "")
+        try:
+            if action.startswith(CHARGED_ACTION):
+                await async_charged(hass, action[len(CHARGED_ACTION):])
+            elif action.startswith(EMPTY_ACTION):
+                await async_empty(hass, action[len(EMPTY_ACTION):])
+        except ServiceValidationError:
+            _LOGGER.debug("Akku zur Push-Aktion %s nicht gefunden", action)
+
+    hass.bus.async_listen("mobile_app_notification_action", notification_action)
     hass.services.async_register(
         DOMAIN, "charged", charged, schema=vol.Schema({vol.Required("name"): vol.All(str, vol.Length(min=1, max=60))}),
         supports_response=SupportsResponse.OPTIONAL,

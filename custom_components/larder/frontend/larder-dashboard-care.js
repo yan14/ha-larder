@@ -710,6 +710,8 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     }
     // 6.20 (#303): the tag as a shortcut (put away, take out, add, shopping)
     if (this._shortcutChoices) parts.push(this._shortcutChoices(tagId));
+    // 6.23 (#314): the tag for a rechargeable (cordless drill, a box of Eneloops)
+    if (this._rechargeableChoices && (!this.feature || this.feature("household"))) parts.push(this._rechargeableChoices(tagId));
     const ignore = button("", t.assignIgnore, async () => {
       await hass.callWS({ type: `${DOMAIN}/tag_ignore`, tag_id: tagId }).catch(() => {});
       this._closeDialog();

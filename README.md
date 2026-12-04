@@ -35,6 +35,8 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
+> **6.23:** **Rechargeables with an NFC tag and battery boxes** – scan the tag and the phone asks *cordless drill – charged?*; boxes like *12 × AA* with *charged/empty* ([how](docs/en/containers.md#batteries--rechargeables)).
+>
 > **6.22:** **🔋 Batteries & rechargeables** – battery types in stock with a minimum, devices with batteries from Home Assistant (hint below 20 %, *Replaced* takes them out of the stock) and rechargeables with a charge reminder ([how](docs/en/containers.md#batteries--rechargeables)).
 >
 > **6.21:** **Larder for automations** – actions to take out, put away, *Cooked* and “everything below its minimum onto the list” for automations, NFC tags and Assist; the **meal plan as a to-do list** (ticking off = cooked) and an **own calendar** `calendar.larder` ([how](docs/en/good-to-know.md#for-automations)).
