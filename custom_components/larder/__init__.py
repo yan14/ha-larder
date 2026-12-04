@@ -62,6 +62,7 @@ from .stock import async_get_stock, async_setup_stock_websocket
 from .supply import async_setup_supply_websocket
 from .table_rows import async_setup_table_rows_websocket
 from .temperature import async_get_temperature_watch
+from .together import async_setup_together
 from .voucher_photo import async_setup_voucher_photo
 from .vouchers import async_get_vouchers, async_setup_voucher_websocket
 from .websocket import async_setup_websocket
@@ -95,6 +96,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_balance(hass)  # 6.17 (Block 67)
     async_setup_week_print(hass)  # 6.17 (#295)
     async_setup_community(hass)  # 6.19 (Block 65)
+    async_setup_together(hass)  # 6.20 (Block 59)
     async_setup_plan_websocket(hass)
     async_setup_product_websocket(hass)
     async_setup_disposable_websocket(hass)

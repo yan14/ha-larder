@@ -1,0 +1,76 @@
+blueprint:
+  name: Larder – reminder at the store
+  description: >
+    When a person enters the zone of a store (Settings → Areas, labels & zones → Zones), a push lists what is
+    still open for this store – in the store's order of sections, what is only bought elsewhere is left out.
+    Nothing is sent when nothing is open. Create one automation per store. No extra sensors needed – the
+    Companion app's location is enough.
+    Erinnerung im Laden: Betritt jemand die Zone eines Ladens, kommt eine Push mit dem, was dort noch offen ist.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/store_reminder.yaml
+  input:
+    person:
+      name: Person(s)
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    zone:
+      name: Zone of the store
+      selector:
+        entity:
+          domain: zone
+    store:
+      name: Store in Larder
+      description: Name as on the Shopping page of Larder (e.g. Rewe). Empty = the name of the zone.
+      default: ""
+      selector:
+        text:
+    notify_action:
+      name: Push notification
+      description: >
+        Notify action(s), for example notify.mobile_app_your_iphone. Several are separated by commas.
+      selector:
+        text:
+
+mode: single
+max_exceeded: silent
+
+variables:
+  zone_entity: !input zone
+  store_input: !input store
+  notify_action: !input notify_action
+  store_name: "{{ store_input if store_input else state_attr(zone_entity, 'friendly_name') }}"
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+
+triggers:
+  - trigger: zone
+    entity_id: !input person
+    zone: !input zone
+    event: enter
+
+conditions: []
+
+actions:
+  - action: larder.get_shopping_list
+    data:
+      store: "{{ store_name }}"
+    response_variable: result
+  - condition: template
+    value_template: "{{ result.count > 0 }}"
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: "{{ result.title }}"
+            message: "{{ result.message }}"
+            data:
+              url: "{{ result.url }}"
+              clickAction: "{{ result.url }}"
+              tag: larder_store_reminder
+              actions:
+                - action: URI
+                  title: "{{ result.button }}"
+                  uri: "{{ result.url }}"
+          continue_on_error: true

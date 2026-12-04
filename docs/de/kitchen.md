@@ -242,6 +242,19 @@ Seit 6.6 hilft **Einkaufen → 📦 Bestellung vorbereiten** bei einer Online-Be
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fdelivery_day.yaml)
 
+### Gemeinsam einkaufen
+
+Seit 6.20, alles auf der Seite **🛒 Einkaufen**:
+
+- **📋 Vorlagen** (unter **⋯ Mehr**): feste Sets wie *Grillen* oder *Pizza-Abend*, ein Eintrag pro Zeile; **Offene Einträge übernehmen** füllt die Vorlage aus der aktuellen Liste. Die Vorlagen stehen dann als Chips neben **📣 Ich gehe einkaufen** – ein Tipp setzt alles auf die Liste (jeden Eintrag auf seine eigene Liste), nur was noch nicht drauf steht.
+- **📣 Ich gehe einkaufen** sagt dem Haushalt Bescheid: *Yan ist bei Rewe – fehlt noch was?* (mit dem gewählten Laden). Den Text bekommen alle, die der Blueprint **Larder – shopping started** fragt (eine Automation je Person; wer losgeht, wird nicht gefragt). Was die anderen dann auf die Liste setzen, erscheint bei dir sofort. Ereignis `larder_shopping_started` (Person, Laden, Zahl der offenen Einträge) für eigene Automationen.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fshopping_started.yaml)
+
+- **Erinnerung im Laden:** Der Blueprint **Larder – reminder at the store** schickt eine Push, sobald jemand die **Zone** eines Ladens betritt (*Einstellungen → Bereiche, Labels & Zonen → Zonen*): was dort noch offen ist, in der Reihenfolge der Abteilungen dieses Ladens; was du bisher nur woanders gekauft hast, fehlt. Ohne offene Einträge kommt nichts. Der Name des Ladens ist der der Zone oder ein eigener (wie unter **📍 Wo bist du?**). Keine zusätzlichen Sensoren – der Standort der Home-Assistant-App reicht. Dienst `larder.get_shopping_list`.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fstore_reminder.yaml)
+
 ### Wiederkehrende Einkäufe
 
 Was du regelmäßig kaufst, aber nicht zählst, kommt von selbst auf die Liste: **🔁 Wiederkehrend** auf der Einkaufen-Seite. Name, **Wochentage** (z. B. *Fr* für die Wasserkiste) oder **alle n Tage** (Milch alle 3 Tage) und optional eine Liste. Larder trägt es morgens um 8 Uhr ein, nie doppelt, solange noch einer offen ist.

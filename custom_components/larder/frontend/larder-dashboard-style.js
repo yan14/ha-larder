@@ -38,7 +38,7 @@ export const STYLE = `
   .recipe li.have { color: var(--success-color, #2e7d32); }
   .storebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
   .storebar .lbl { font-size: 14px; color: var(--secondary-text-color); margin-right: 4px; }
-  .storebar button.chip { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 16px; cursor: pointer;
+  .storebar button.chip, .togetherbar button.chip, .quickline button.chip { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 16px; cursor: pointer;
     border: 1px solid var(--divider-color, #ddd); background: var(--card-background-color, #fff); color: inherit; }
   .storebar button.chip.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
   .storebar input { font: inherit; padding: 6px 10px; border-radius: 16px; border: 1px solid var(--divider-color, #ddd); }
@@ -474,6 +474,20 @@ export const STYLE = `
   .recentchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .recentchips .chip { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 16px; cursor: pointer;
     border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  .togetherbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; }
+  .togetherbar button.chip.going { border-color: var(--primary-color); color: var(--primary-color); font-weight: 500; }
+  .quickline button.chip { font-size: 13px; padding: 4px 10px; flex: none; }
+  .togetherbar .lbl { font-size: 13px; color: var(--secondary-text-color); margin-left: 4px; }
+  .templatelist { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+  .templaterow { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--divider-color); }
+  .templaterow .name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .templaterow .sub, .quickitem .sub { font-size: 12px; color: var(--secondary-text-color); margin: 2px 0; }
+  .quicklist { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
+  .quickitem h3 { margin: 0 0 2px; font-size: 15px; }
+  .quickline { display: flex; align-items: center; gap: 6px; }
+  .quickline code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; background: var(--secondary-background-color, #f3f3f3); padding: 4px 6px; border-radius: 6px; }
+  .quicktags { margin-top: 10px; }
+  .shortcutchoices .buttons { justify-content: flex-start; flex-wrap: wrap; }
   .proofimg { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; border: 1px solid var(--divider-color); margin: 6px 0; background: #fff; }
   .note.warn { color: var(--warning-color, #b26a00); }
   .shopsearch { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }

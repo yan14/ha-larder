@@ -35,6 +35,8 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
+> **6.20:** **Shopping together** – 📣 *I am going shopping* asks the household whether anything is missing, **templates** like *Barbecue* put everything onto the list with one tap, and at the store a push reminds you of what is open ([how](docs/en/kitchen.md#shopping-together)). Plus **📲 quick access**: links and NFC tags open put away or the scan right away – for a widget, tile or Shortcut ([how](docs/en/good-to-know.md#quick-access)).
+>
 > **6.19:** **Back to the community** – send products with a barcode to Open Food Facts and share the prices of a receipt with Open Prices ([how](docs/en/good-to-know.md#back-to-the-community)); you see the receipt photo large first and release it yourself, everything goes to the test servers first.
 >
 > **6.18:** **Quick put-away** – nothing scanned gets lost, one list instead of several, put away first and add details later (the start page reminds you), scan the best-before date from the new 2D codes, long multi-page invoices.

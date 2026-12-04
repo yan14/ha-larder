@@ -4114,6 +4114,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-journal.js", "journalTexts"],
     ["larder-dashboard-balance.js", "balanceTexts"],
     ["larder-dashboard-community.js", "communityTexts"],
+    ["larder-dashboard-together.js", "togetherTexts"],
   ];
   const shape = (o) => JSON.stringify(Object.keys(o).sort());
   for (const [file, fn] of tables) {
@@ -4665,7 +4666,7 @@ test("6.9 (#224, #227, #230, #231): shopping ⋯ menu, AI box, reason for step 1
   await flush();
   assert.equal($(el, '[data-role="shop-reload"]'), null);
   $(el, '[data-role="shop-more"]').click();
-  assert.deepEqual([...$(el, "form.dialog").querySelectorAll(".moreitem")].map((b) => b.dataset.role), ["shop-order", "shop-recurring", "shop-reload"]);
+  assert.deepEqual([...$(el, "form.dialog").querySelectorAll(".moreitem")].map((b) => b.dataset.role), ["shop-order", "shop-recurring", "shop-templates", "shop-reload"]);
   el._closeDialog();
   const { TEXTS } = await import("../../custom_components/larder/frontend/larder-dashboard-strings.js");
   assert.equal(TEXTS.de.startAreasFound(8), "8 Bereiche gefunden – fertig, ändern geht jederzeit.");
@@ -5472,4 +5473,95 @@ test("6.19: share prices – receipt photo shown, sent only after the check, sho
   assert.deepEqual(JSON.parse(posts[0].fields.location), { osm_id: 123, osm_type: "NODE", name: "REWE" });
   assert.equal(posts[0].file.name, "bon.jpg");
   assert.equal(el._receiptProof, null);
+});
+
+// ---------- Block 59 (6.20): shopping together, quick access ----------
+
+test("6.20: templates and 'I am going shopping' on the Shopping page", async () => {
+  const hass = makeHass(DOSES);
+  let templates = [{ key: "grillen", name: "Grillen", items: ["Würstchen", "Senf"] }];
+  hass.callWS = (base => async (msg) => {
+    if (msg.type.startsWith(`${D}/shopping_`)) hass.wsCalls.push(msg);
+    if (msg.type === `${D}/shopping_mode`) return { order: ["dry"], store: "Rewe", stores: [{ name: "Rewe" }], items: [{ list: "todo.einkaufen", list_name: "Einkaufen", uid: "u1", summary: "Milch (2×)", section: "dry", known: true }] };
+    if (msg.type === `${D}/shopping_templates`) return { templates };
+    if (msg.type === `${D}/shopping_template_apply`) return { name: "Grillen", added: ["Würstchen"], already: ["Senf"], failed: [] };
+    if (msg.type === `${D}/shopping_template_save`) {
+      templates = [...templates, { key: "pizza", name: msg.name, items: msg.items }];
+      return { key: "pizza", templates };
+    }
+    if (msg.type === `${D}/shopping_started`) return { message: "…", store: msg.store };
+    return base(msg);
+  })(hass.callWS);
+  const el = mount(hass);
+  await flush();
+  await go(el, "shopping");
+  await flush();
+  await flush();
+  // one tap: the template onto the list
+  const chip = $(el, '[data-role="shop-template"]');
+  assert.equal(chip.textContent, "📋 Grillen");
+  chip.click();
+  await flush();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/shopping_template_apply`), { type: `${D}/shopping_template_apply`, key: "grillen" });
+  assert.match($(el, ".notice").textContent, /Grillen: 1 auf die Liste, 1 standen schon drauf/);
+  // I am going shopping – with the chosen store
+  $(el, '[data-role="shop-going"]').click();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/shopping_started`), { type: `${D}/shopping_started`, store: "Rewe" });
+  assert.match($(el, ".notice").textContent, /Dem Haushalt gesagt \(Rewe\)/);
+  // a new template from the open items, under ⋯
+  $(el, '[data-role="shop-more"]').click();
+  $(el, '[data-role="shop-templates"]').click();
+  await flush();
+  await flush();
+  const form = $(el, "form.dialog");
+  form.querySelector('[data-role="template-new"]').click();
+  form.querySelector('[data-f="template-name"]').value = "Pizza-Abend";
+  form.querySelector('[data-f="template-items"]').value = "Mehl\nHefe";
+  form.querySelector('[data-role="template-from-list"]').click();
+  assert.equal(form.querySelector('[data-f="template-items"]').value, "Mehl\nHefe\nMilch");
+  form.querySelector('[data-role="template-save"]').click();
+  await flush();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/shopping_template_save`), { type: `${D}/shopping_template_save`, name: "Pizza-Abend", items: ["Mehl", "Hefe", "Milch"] });
+  assert.equal(form.querySelectorAll(".templaterow").length, 2);
+});
+
+test("6.20: quick access – links in More, ?scan=putaway opens put away, a new tag as a shortcut", async () => {
+  document.body.innerHTML = "";
+  window.history.replaceState(null, "", "/larder?scan=putaway");
+  const hass = makeHass(DOSES);
+  hass.callWS = (base => async (msg) => {
+    if (msg.type === `${D}/tag_shortcuts`) return { shortcuts: { kuehlschrank: "putaway" } };
+    if (msg.type === `${D}/tag_shortcut`) {
+      hass.wsCalls.push(msg);
+      return { shortcuts: {} };
+    }
+    return base(msg);
+  })(hass.callWS);
+  const el = mount(hass);
+  await flush();
+  await flush();
+  assert.equal(window.location.search, "");
+  const form = $(el, "form.dialog");
+  assert.equal(el._overlay.hidden, false);
+  el._closeDialog();
+  window.history.replaceState(null, "", "/");
+  // More → 📲 Quick access
+  await go(el, "more");
+  $(el, '[data-role="menu-quick"]').click();
+  await flush();
+  await flush();
+  const codes = [...form.querySelectorAll('[data-quick="putaway"] code')].map((c) => c.textContent);
+  assert.equal(codes[0], "homeassistant://navigate/larder?scan=putaway");
+  assert.match(codes[1], /\/larder\?scan=putaway$/);
+  assert.deepEqual([...form.querySelectorAll("[data-quick]")].map((b) => b.dataset.quick), ["putaway", "take", "add", "shopping"]);
+  assert.match(form.textContent, /kuehlschrank → 📥 Einräumen/);
+  // a new tag: as a shortcut
+  el.openAssignTag("neu-3");
+  form.querySelector('[data-role="assign-shortcut-take"]').click();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/tag_shortcut`), { type: `${D}/tag_shortcut`, tag_id: "neu-3", action: "take" });
+  assert.match($(el, ".notice").textContent, /Tag öffnet jetzt: 📷 Scannen und entnehmen/);
 });

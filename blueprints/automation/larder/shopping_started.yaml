@@ -1,0 +1,58 @@
+blueprint:
+  name: Larder – shopping started
+  description: >
+    When someone taps 📣 "I am going shopping" on the Shopping page of Larder, this person gets a push:
+    "Yan is at Rewe – anything missing?". Its button opens the Shopping page; whatever is added shows up live
+    on the phone of the one who is shopping. Create one automation per person who should be asked – the person
+    who started it is never asked.
+    Einkauf gestartet: Wer im Larder-Dashboard „Ich gehe einkaufen“ tippt, fragt den Haushalt, ob noch etwas fehlt.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/shopping_started.yaml
+  input:
+    person:
+      name: Person who is asked
+      description: Not asked when this person started the shopping.
+      selector:
+        entity:
+          domain: person
+    notify_action:
+      name: Push notification
+      description: >
+        Notify action(s) of this person, for example notify.mobile_app_her_phone.
+        Several are separated by commas.
+      selector:
+        text:
+
+mode: queued
+max_exceeded: silent
+
+variables:
+  person: !input person
+  notify_action: !input notify_action
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+
+triggers:
+  - trigger: event
+    event_type: larder_shopping_started
+
+conditions:
+  - condition: template
+    value_template: "{{ state_attr(person, 'user_id') != trigger.event.data.user_id }}"
+
+actions:
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: "{{ trigger.event.data.title }}"
+            message: "{{ trigger.event.data.message }}"
+            data:
+              url: "{{ trigger.event.data.url }}"
+              clickAction: "{{ trigger.event.data.url }}"
+              tag: larder_shopping_started
+              actions:
+                - action: URI
+                  title: "{{ trigger.event.data.button }}"
+                  uri: "{{ trigger.event.data.url }}"
+          continue_on_error: true

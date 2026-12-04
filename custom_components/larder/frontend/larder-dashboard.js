@@ -24,6 +24,7 @@ const { installPutAway, putAwayTexts } = await import(`./larder-dashboard-putawa
 const { installJournal, journalTexts } = await import(`./larder-dashboard-journal.js${VERSION_QUERY}`);
 const { installBalance, balanceTexts } = await import(`./larder-dashboard-balance.js${VERSION_QUERY}`);
 const { installCommunity } = await import(`./larder-dashboard-community.js${VERSION_QUERY}`);
+const { installTogether, togetherTexts } = await import(`./larder-dashboard-together.js${VERSION_QUERY}`);
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -602,6 +603,13 @@ export class LarderDashboard extends HTMLElement {
     const problem = params.get("problem");
     const place = params.get("place");
     const assignTag = params.get("assign_tag");
+    const quick = params.get("scan");
+    if (["putaway", "take", "add"].includes(quick)) {
+      // 6.20 (#303): quick access – a widget, tile, Shortcut or NFC tag opens the step right away
+      window.history.replaceState(null, "", window.location.pathname);
+      this.openQuickParam(quick);
+      return;
+    }
     if (params.get("putaway") === "1") {
       // 6.6 (#177): the delivery day push – put away right away
       window.history.replaceState(null, "", window.location.pathname);
@@ -970,6 +978,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-stocktake", `📋 ${this.stocktakeTitle()}`, true, () => this.setView("stocktake")],
         ["menu-batch", cook.batch, this.canBatch(), () => this.openBatchDialog()],
         ["menu-labels", `🖨 ${t.menuLabels}`, true, () => this.openLabelDialog()],
+        ["menu-quick", togetherTexts(hass).quickMenu, true, () => this.openQuickAccess()], // 6.20 (#303)
       ]],
       ["overview", [
         ["menu-stock", `🗃️ ${this.stockTitle()}`, true, () => this.setView("stock")],
@@ -4735,7 +4744,8 @@ installPutAway(LarderDashboard, { el, DOMAIN, listAreas });
 installJournal(LarderDashboard, { el, DOMAIN, isAdmin });
 installBalance(LarderDashboard, { el, DOMAIN, money });
 installCommunity(LarderDashboard, { el, DOMAIN, isAdmin });
-installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames });
+installTogether(LarderDashboard, { el, DOMAIN, isAdmin });
+installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS });
 

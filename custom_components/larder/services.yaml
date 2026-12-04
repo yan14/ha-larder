@@ -147,6 +147,13 @@ get_weekly_review:
 get_rescue_list:
 get_meal_today:
 get_delivery:
+get_shopping_list:
+  fields:
+    store:
+      required: false
+      example: Rewe
+      selector:
+        text:
 get_monthly_report:
   fields:
     month:

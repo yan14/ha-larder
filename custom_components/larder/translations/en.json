@@ -538,6 +538,16 @@
           "description": "Empty: in January the year before, otherwise the current year."
         }
       }
+    },
+    "get_shopping_list": {
+      "name": "Get shopping list",
+      "description": "Returns the open items of the shopping lists – for a store only what is bought there or anywhere, in its order of sections – with a ready title, text and link (for the reminder at the store).",
+      "fields": {
+        "store": {
+          "name": "Store",
+          "description": "Name of the store as in Larder (e.g. Tesco). Empty = all open items."
+        }
+      }
     }
   },
   "selector": {

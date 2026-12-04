@@ -4,7 +4,7 @@
 
 Short answers to the questions that come up most, and the rules Larder follows everywhere. The details are on the linked pages.
 
-[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Hiding features](#hiding-features) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Back to the community](#back-to-the-community) · [Your data](#your-data)
+[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Quick access](#quick-access) · [Hiding features](#hiding-features) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Back to the community](#back-to-the-community) · [Your data](#your-data)
 
 ## Where is what?
 
@@ -84,7 +84,8 @@ Everything on the **🛒 Shopping** page ([shopping mode](kitchen.md#shopping-mo
 - **Tick off or strike off:** **○ Tick off** means bought – it goes into stock (with **Undo** in the notice). **✕ Strike off** means not needed any more – it leaves the list, nothing goes into stock (with **Undo** too). A product with a minimum stock comes back onto the list when it runs low.
 - **Total:** on top *about €19.24 open · €5.37 in the basket · 1 without a price* – with the chosen store's prices, else the last paid ones.
 - **Store sections:** the list follows your store (pasta & rice, canned food, baking, spices, international food, sweets & snacks …). **More → 🏪 Store sections** changes the order and adds **own sections**; on a product's card you choose its section. **📍 Where are you?** filters by store, **＋ Store** adds one.
-- **Up to date without a button:** the page refreshes itself when someone else adds something. *Prepare the order*, *Recurring* and *Refresh* are under **⋯ More**.
+- **Up to date without a button:** the page refreshes itself when someone else adds something. *Prepare the order*, *Recurring*, *Templates* and *Refresh* are under **⋯ More**.
+- **Shopping together** (since 6.20): **📣 I am going shopping** asks the household whether anything is missing; **📋 Templates** like *Barbecue* put everything onto the list with one tap; at the store a push reminds you of what is open ([how](kitchen.md#shopping-together)).
 
 ## Buying again: which one when?
 
@@ -138,9 +139,27 @@ Details: [Household items](containers.md#household-items) · [Groups, contents a
 
 - **Containers** carry their own QR code (or the original Zwilling code) or an NFC tag; **compartments** (a drawer, a box, a shelf) get a tag or QR label of their own, so a scan shows everything that is there.
 - **Blank stickers cannot be scanned** – the phone only reads written tags. Choose **Write a new NFC tag** / **✍ Write a new sticker**: a step of its own opens the app's writer (**Write again** if no window opened).
-- **A new tag that is already written** can simply be scanned: Larder asks whether it is for a compartment, a container or should be ignored.
+- **A new tag that is already written** can simply be scanned: Larder asks whether it is for a compartment, a container, a [quick access](#quick-access) or should be ignored.
 - **Tags with a name in Settings → Tags** belong to something else and are never touched.
 - Details: [Scanning](scanning.md).
+
+## Quick access
+
+Since 6.20 fixed links open Larder right at the step – one tap instead of four. **More → 📲 Quick access** shows them ready to copy:
+
+| Opens | In the app | In the browser |
+|---|---|---|
+| 📥 Put away, the camera starts | `homeassistant://navigate/larder?scan=putaway` | `https://<your-ha>/larder?scan=putaway` |
+| 📷 Scan and take out | `homeassistant://navigate/larder?scan=take` | `…/larder?scan=take` |
+| ✍️ Add by hand | `homeassistant://navigate/larder?scan=add` | `…/larder?scan=add` |
+| 🛒 Shopping | `homeassistant://navigate/larder?view=shopping` | `…/larder?view=shopping` |
+
+- **iPhone:** in the *Shortcuts* app create a shortcut with the action **Open URL** and the link from the *In the app* column. Put it on the Home Screen as a widget, into Control Centre or on the Action button.
+- **Android:** the Home Assistant app has widgets and Quick Settings tiles that open a Home Assistant page (*Settings → Companion app → Widgets* or *Manage tiles*); enter `/larder?scan=putaway` as the path.
+- **NFC tag**, e.g. on the fridge: scan a new tag – Larder asks what it is – and under **📲 As a shortcut** choose what it opens. From then on the phone that scans it gets a push that opens exactly that (event `larder_shortcut_scanned` for your own automations). The tags are listed under **More → 📲 Quick access**, where you can remove them.
+- A widget that opens the camera **without** Home Assistant does not exist – Larder is not an app of its own. It always opens Home Assistant, but lands right in the scan.
+
+<p align="center"><img src="../images/dashboard-quick-en.png" width="250" alt="Quick access"></p>
 
 ## Hiding features
 
@@ -173,6 +192,8 @@ The switch at the top of the **Larder** page shows one side at a time. Areas bel
 | [Weekly review](kitchen.md#weekly-review) | last week eaten / thrown away (value), next week's expiring food, a recipe idea |
 | [Opened items](kitchen.md#opened-items) | once a week everything opened that runs out soon, with how long it has been open |
 | [Delivery day](kitchen.md#online-order) | on the delivery day of your online order, with **Put away** |
+| [Shopping started](kitchen.md#shopping-together) | *Yan is at Rewe – anything missing?* when someone taps **📣 I am going shopping** (since 6.20) |
+| [Reminder at the store](kitchen.md#shopping-together) | on entering the zone of a store, what is still open there (since 6.20) |
 | [Rescue list of the week](kitchen.md#rescue-list-of-the-week) | once a week what has to go this week and is not planned, with **Into the meal plan** |
 | [What's for dinner today?](kitchen.md#meal-plan) | in the afternoon today's planned dish, what is missing or still has to thaw, with **Cooked** and **Tomorrow** (since 6.14) |
 | [Monthly report](kitchen.md#monthly-report) | the previous month compared with the month before |

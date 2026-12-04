@@ -242,6 +242,19 @@ Since 6.6 **Shopping → 📦 Prepare the order** helps with an online order (RE
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fdelivery_day.yaml)
 
+### Shopping together
+
+Since 6.20, all on the **🛒 Shopping** page:
+
+- **📋 Templates** (under **⋯ More**): fixed sets like *Barbecue* or *Pizza night*, one item per line; **Take the open items** fills the template from the current list. The templates then show as chips next to **📣 I am going shopping** – one tap puts all of them onto the list (each item onto its own list), only what is not on it yet.
+- **📣 I am going shopping** tells the household: *Yan is at Rewe – anything missing?* (with the chosen store). Everyone the blueprint **Larder – shopping started** asks gets it (one automation per person; whoever goes shopping is not asked). What the others add shows up for you right away. Event `larder_shopping_started` (person, store, number of open items) for your own automations.
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fshopping_started.yaml)
+
+- **Reminder at the store:** the blueprint **Larder – reminder at the store** sends a push as soon as someone enters the **zone** of a store (*Settings → Areas, labels & zones → Zones*): what is still open there, in the store's order of sections; what you have only bought elsewhere is left out. Nothing is sent when nothing is open. The store's name is the zone's or one of your own (as under **📍 Where are you?**). No extra sensors – the location of the Home Assistant app is enough. Action `larder.get_shopping_list`.
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fstore_reminder.yaml)
+
 ### Recurring purchases
 
 Things you buy regularly but do not count go onto the list on their own: **🔁 Recurring** on the shopping page. Give a name, the **weekdays** (e.g. *Fri* for a crate of water) or **every n days** (milk every 3 days) and optionally a list. Larder adds them in the morning at 8, never twice while one is still open.

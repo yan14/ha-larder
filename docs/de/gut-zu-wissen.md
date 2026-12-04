@@ -4,7 +4,7 @@
 
 Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder überall arbeitet. Die Details stehen auf den verlinkten Seiten.
 
-[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Funktionen ausblenden](#funktionen-ausblenden) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Zurück an die Community](#zurück-an-die-community) · [Deine Daten](#deine-daten)
+[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Schnellzugriff](#schnellzugriff) · [Funktionen ausblenden](#funktionen-ausblenden) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Zurück an die Community](#zurück-an-die-community) · [Deine Daten](#deine-daten)
 
 ## Wo ist was?
 
@@ -84,7 +84,8 @@ Alles auf der Seite **🛒 Einkaufen** ([Einkaufsmodus](kitchen.md#einkaufsmodus
 - **Abhaken oder streichen:** **○ Abhaken** heißt gekauft – es kommt in den Vorrat (mit **Rückgängig** in der Meldung). **✕ Streichen** heißt nicht mehr nötig – es verschwindet von der Liste, nichts kommt in den Vorrat (auch mit **Rückgängig**). Hat ein Produkt einen Mindestbestand, kommt es wieder auf die Liste, sobald es knapp wird.
 - **Summe:** oben *ca. 19,24 € offen · 5,37 € im Korb · 1 ohne Preis* – mit den Preisen des gewählten Ladens, sonst den zuletzt bezahlten.
 - **Abteilungen:** Die Liste steht in der Reihenfolge deines Ladens (Nudeln & Reis, Konserven, Backen, Gewürze, Internationale Küche, Süßes & Snacks …). **Mehr → 🏪 Abteilungen** ändert die Reihenfolge und legt **eigene Abteilungen** an; auf der Karte eines Produkts wählst du seine Abteilung. **📍 Wo bist du?** filtert nach Laden, **＋ Geschäft** legt einen an.
-- **Aktuell ohne Knopf:** Die Seite aktualisiert sich selbst, wenn jemand anderes etwas auf die Liste setzt. *Bestellung vorbereiten*, *Wiederkehrend* und *Aktualisieren* stehen unter **⋯ Mehr**.
+- **Aktuell ohne Knopf:** Die Seite aktualisiert sich selbst, wenn jemand anderes etwas auf die Liste setzt. *Bestellung vorbereiten*, *Wiederkehrend*, *Vorlagen* und *Aktualisieren* stehen unter **⋯ Mehr**.
+- **Gemeinsam einkaufen** (seit 6.20): **📣 Ich gehe einkaufen** fragt den Haushalt, ob noch etwas fehlt; **📋 Vorlagen** wie *Grillen* setzen mit einem Tipp alles auf die Liste; im Laden erinnert eine Push an das Offene ([so geht's](kitchen.md#gemeinsam-einkaufen)).
 
 ## Nachkaufen: was wann?
 
@@ -138,9 +139,27 @@ Details: [Haushaltsartikel](containers.md#haushaltsartikel) · [Gruppen, Inhalt 
 
 - **Dosen** tragen ihren eigenen QR-Code (oder den originalen Zwilling-Code) oder einen NFC-Tag; **Fächer** (eine Schublade, eine Box, ein Regal) bekommen einen eigenen Tag oder ein QR-Etikett, damit ein Scan zeigt, was dort liegt.
 - **Leere Sticker lassen sich nicht scannen** – das Handy liest nur beschriebene Tags. Wähle **Neuen NFC-Tag beschreiben** / **✍ Neuen Sticker beschreiben**: Ein eigener Schritt öffnet das Fenster der App (**Nochmal beschreiben**, falls keins aufging).
-- **Einen neuen, schon beschriebenen Tag** kannst du einfach scannen: Larder fragt, ob er für ein Fach, eine Dose ist oder ignoriert werden soll.
+- **Einen neuen, schon beschriebenen Tag** kannst du einfach scannen: Larder fragt, ob er für ein Fach, eine Dose, ein [Schnellzugriff](#schnellzugriff) ist oder ignoriert werden soll.
 - **Tags mit einem Namen unter Einstellungen → Tags** gehören zu etwas anderem und werden nie angefasst.
 - Details: [Scannen](scanning.md).
+
+## Schnellzugriff
+
+Seit 6.20 öffnen feste Links Larder direkt im richtigen Schritt – ein Tipp statt vier. **Mehr → 📲 Schnellzugriff** zeigt sie zum Kopieren:
+
+| Öffnet | In der App | Im Browser |
+|---|---|---|
+| 📥 Einräumen, die Kamera startet | `homeassistant://navigate/larder?scan=putaway` | `https://<dein-ha>/larder?scan=putaway` |
+| 📷 Scannen und entnehmen | `homeassistant://navigate/larder?scan=take` | `…/larder?scan=take` |
+| ✍️ Von Hand hinzufügen | `homeassistant://navigate/larder?scan=add` | `…/larder?scan=add` |
+| 🛒 Einkaufen | `homeassistant://navigate/larder?view=shopping` | `…/larder?view=shopping` |
+
+- **iPhone:** In der App *Kurzbefehle* einen neuen Kurzbefehl mit der Aktion **URL öffnen** und dem Link aus der Spalte *In der App* anlegen. Dann als Widget auf den Home-Bildschirm, in das Kontrollzentrum oder auf die Aktionstaste legen.
+- **Android:** Die Home-Assistant-App bringt Widgets und Schnelleinstellungs-Kacheln mit, die eine Seite von Home Assistant öffnen (*Einstellungen → Companion-App → Widgets* bzw. *Kacheln verwalten*); als Pfad `/larder?scan=putaway` eintragen.
+- **NFC-Tag**, z. B. am Kühlschrank: einen neuen Tag scannen – Larder fragt, was er ist – und unter **📲 Als Schnellzugriff** wählen, was er öffnen soll. Ab dann bekommt das Handy, das ihn scannt, eine Push, die genau das öffnet (Ereignis `larder_shortcut_scanned` für eigene Automationen). Die Tags stehen unter **Mehr → 📲 Schnellzugriff** und lassen sich dort wieder entfernen.
+- Ein Widget, das die Kamera **ohne** Home Assistant öffnet, gibt es nicht – Larder ist keine eigene App. Es öffnet immer Home Assistant, landet aber direkt im Scan.
+
+<p align="center"><img src="../images/dashboard-quick-de.png" width="250" alt="Schnellzugriff"></p>
 
 ## Funktionen ausblenden
 
@@ -173,6 +192,8 @@ Der Umschalter oben auf der Seite **Vorrat** zeigt jeweils eine Seite. Bereiche 
 | [Wochenrückblick](kitchen.md#wochenrückblick) | letzte Woche gegessen / weggeworfen (Wert), was nächste Woche abläuft, eine Rezeptidee |
 | [Angebrochenes](kitchen.md#angebrochenes) | einmal pro Woche alles Angebrochene, das bald abläuft, mit „seit … offen“ |
 | [Liefertag](kitchen.md#online-bestellung) | am Liefertag deiner Online-Bestellung, mit **Einräumen** |
+| [Einkauf gestartet](kitchen.md#gemeinsam-einkaufen) | *Yan ist bei Rewe – fehlt noch was?*, wenn jemand **📣 Ich gehe einkaufen** tippt (seit 6.20) |
+| [Erinnerung im Laden](kitchen.md#gemeinsam-einkaufen) | beim Betreten der Zone eines Ladens, was dort noch offen ist (seit 6.20) |
 | [Retten-Liste der Woche](kitchen.md#retten-liste-der-woche) | einmal pro Woche, was diese Woche weg muss und nicht eingeplant ist, mit **In den Wochenplan** |
 | [Was gibt's heute?](kitchen.md#wochenplan) | am Nachmittag das heute geplante Gericht, was fehlt oder noch auftauen muss, mit **Gekocht** und **Morgen** (seit 6.14) |
 | [Monatsbericht](kitchen.md#monatsbericht) | den Vormonat im Vergleich zum Monat davor |

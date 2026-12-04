@@ -35,6 +35,8 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 
 ## Was ist neu?
 
+> **6.20:** **Gemeinsam einkaufen** – 📣 *Ich gehe einkaufen* fragt den Haushalt, ob noch etwas fehlt, **Vorlagen** wie *Grillen* setzen alles mit einem Tipp auf die Liste, und im Laden erinnert eine Push an das Offene ([so geht's](docs/de/kitchen.md#gemeinsam-einkaufen)). Dazu **📲 Schnellzugriff**: Links und NFC-Tags öffnen Einräumen oder den Scan direkt – für Widget, Kachel oder Kurzbefehl ([so geht's](docs/de/gut-zu-wissen.md#schnellzugriff)).
+>
 > **6.19:** **Zurück an die Community** – Produkte mit Strichcode an Open Food Facts senden und die Preise eines Kassenbons mit Open Prices teilen ([so geht's](docs/de/gut-zu-wissen.md#zurück-an-die-community)); das Bon-Foto siehst du vorher groß und gibst es selbst frei, zuerst alles auf den Testservern.
 >
 > **6.18:** **Schnell einräumen** – nichts Gescanntes geht mehr verloren, eine Liste statt mehrerer, erst einräumen und Details später (die Startseite erinnert), MHD aus den neuen 2D-Codes mitscannen, lange und mehrseitige Rechnungen.

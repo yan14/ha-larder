@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.20.0
+
+Block 59: shopping together – and quick access.
+
+- **Quick access** (#303): links that open a step right away – `?scan=putaway` (put away, camera starts), `?scan=take` (scan and take out), `?scan=add` (add by hand), `?view=shopping`. **More → 📲 Quick access** shows them ready to copy as `homeassistant://navigate/larder…` (iOS Shortcut, Action button) and as a web address (Android widget/tile, bookmark). An **NFC tag can be a shortcut**: the *new tag* question has **📲 As a shortcut**; scanning it sends the scanning phone a push that opens the chosen step (event `larder_shortcut_scanned`). WebSocket `larder/tag_shortcut`, `larder/tag_shortcuts`.
+- **Shopping templates** (#247): **⋯ More → 📋 Templates** – sets like *Barbecue* or *Pizza night*, one item per line, optionally taken from the open items. They show as chips on the Shopping page; one tap puts every item onto its list, nothing twice. WebSocket `larder/shopping_templates`, `…_template_save`, `…_template_delete`, `…_template_apply`.
+- **"I am going shopping"** (#248): **📣 I am going shopping** on the Shopping page fires `larder_shopping_started` (who, store, open items, ready text); the new blueprint **Larder – shopping started** sends the others *Yan is at Rewe – anything missing?* with a button to the list. New items show up live anyway.
+- **Reminder at the store** (#249): new blueprint **Larder – reminder at the store** – entering the zone of a store sends the open items for that store in its order of sections; nothing when nothing is open. New action `larder.get_shopping_list` (optionally `store`).
+
 ## 6.19.0
 
 Block 65: back to the community.

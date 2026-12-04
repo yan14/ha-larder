@@ -12,6 +12,9 @@ Unknown tags (5.3, #133): a tag without a name in Home Assistant that Larder doe
 (event `larder_unknown_tag`, the open dashboard shows the dialog, the scanning phone gets a notification that opens
 it). Tags with a name in Settings → Tags belong to something else and stay untouched, as do tags marked
 "ignore"; the question comes at most every few minutes per tag.
+
+Quick access (6.20, #303): a tag can also be a shortcut – scanning it sends the scanning phone a push that opens
+put away, the scan to take out, adding by hand or the Shopping page (event `larder_shortcut_scanned`).
 """
 
 from __future__ import annotations
@@ -40,6 +43,20 @@ UNKNOWN_STORAGE_KEY = f"{DOMAIN}.nfc_unknown"
 DATA_NFC = "nfc"
 EVENT_TAG_SCANNED = "tag_scanned"
 EVENT_UNKNOWN_TAG = f"{DOMAIN}_unknown_tag"
+EVENT_SHORTCUT_SCANNED = f"{DOMAIN}_shortcut_scanned"
+# 6.20 (#303): what a shortcut tag opens
+SHORTCUTS = {
+    "putaway": "?scan=putaway",
+    "take": "?scan=take",
+    "add": "?scan=add",
+    "shopping": "?view=shopping",
+}
+_SHORTCUT_TEXT = {
+    "de": {"putaway": "📥 Einräumen", "take": "📷 Entnehmen", "add": "✍️ Hinzufügen", "shopping": "🛒 Einkaufen", "tap": "Antippen zum Öffnen."},
+    "en": {"putaway": "📥 Put away", "take": "📷 Take out", "add": "✍️ Add", "shopping": "🛒 Shopping", "tap": "Tap to open."},
+    "fr": {"putaway": "📥 Ranger", "take": "📷 Retirer", "add": "✍️ Ajouter", "shopping": "🛒 Courses", "tap": "Touchez pour ouvrir."},
+    "nl": {"putaway": "📥 Opbergen", "take": "📷 Uitnemen", "add": "✍️ Toevoegen", "shopping": "🛒 Boodschappen", "tap": "Tik om te openen."},
+}
 ASK_AGAIN = 600  # seconds: the same unknown tag asks again at the earliest after this
 ASSIGN_DELAY = 3  # seconds: a tag linked right in the dashboard (capture) is no longer unknown
 
@@ -67,20 +84,37 @@ class NfcTags:
         self._sessions: list[Callable[[dict[str, Any]], None]] = []
         self._unknown_store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, UNKNOWN_STORAGE_KEY)
         self.ignored: set[str] = set()
+        self.shortcuts: dict[str, str] = {}  # 6.20 (#303): tag_id -> action
         self._asked: dict[str, float] = {}
 
     async def async_load(self) -> None:
         self._tags = (await self._store.async_load()) or {}
-        self.ignored = set(((await self._unknown_store.async_load()) or {}).get("ignored") or [])
+        unknown = (await self._unknown_store.async_load()) or {}
+        self.ignored = set(unknown.get("ignored") or [])
+        self.shortcuts = {str(k): v for k, v in (unknown.get("shortcuts") or {}).items() if v in SHORTCUTS}
+
+    async def _save_unknown(self) -> None:
+        await self._unknown_store.async_save({"ignored": sorted(self.ignored), "shortcuts": self.shortcuts})
 
     async def async_ignore(self, tag_id: str) -> None:
         """"Ignore" in the question: this tag belongs to something else, never ask again."""
         self.ignored.add(tag_id)
-        await self._unknown_store.async_save({"ignored": sorted(self.ignored)})
+        await self._save_unknown()
+
+    async def async_set_shortcut(self, tag_id: str, action: str | None) -> None:
+        """6.20 (#303): make a tag a shortcut (None: no shortcut any more)."""
+        if action:
+            if action not in SHORTCUTS:
+                raise ValueError(action)
+            self.shortcuts[tag_id] = action
+            self.ignored.discard(tag_id)
+        else:
+            self.shortcuts.pop(tag_id, None)
+        await self._save_unknown()
 
     def is_known(self, tag_id: str) -> bool:
         places = self.hass.data.get(DOMAIN, {}).get("places")
-        return tag_id in self._tags or (places is not None and places.by_tag(tag_id) is not None)
+        return tag_id in self._tags or tag_id in self.shortcuts or (places is not None and places.by_tag(tag_id) is not None)
 
     @callback
     def async_start(self) -> None:
@@ -189,6 +223,9 @@ class NfcTags:
     async def _tag_scanned(self, event: Event) -> None:
         tag_id = str(event.data.get("tag_id", ""))
         cc = self._tags.get(tag_id)
+        if cc is None and tag_id in self.shortcuts:
+            await self._shortcut_scanned(tag_id, self.shortcuts[tag_id], event.data.get("device_id"))
+            return
         if cc is None:
             from .places import async_get_places  # noqa: PLC0415 - avoids an import cycle
 
@@ -254,6 +291,30 @@ class NfcTags:
                     "title": data["name"],
                     "message": places.message(data),
                     "data": {"url": url, "clickAction": url, "tag": f"{DOMAIN}_place"},
+                },
+                blocking=True,
+            )
+        except HomeAssistantError:
+            _LOGGER.debug("Benachrichtigung an %s fehlgeschlagen", service, exc_info=True)
+
+    async def _shortcut_scanned(self, tag_id: str, action: str, scanner: str | None) -> None:
+        """6.20 (#303): a shortcut tag – push to the scanning phone that opens the chosen page right away."""
+        from .const import pick  # noqa: PLC0415
+
+        url = f"{panel_path()}{SHORTCUTS[action]}"
+        self.hass.bus.async_fire(EVENT_SHORTCUT_SCANNED, {"tag_id": tag_id, "action": action, "url": url, "scanned_by": scanner})
+        service = self._notify_service(scanner)
+        if service is None:
+            return
+        text = pick(_SHORTCUT_TEXT, self.hass.config.language or "en")
+        try:
+            await self.hass.services.async_call(
+                "notify",
+                service,
+                {
+                    "title": f"Larder · {text[action]}",
+                    "message": text["tap"],
+                    "data": {"url": url, "clickAction": url, "tag": f"{DOMAIN}_shortcut"},
                 },
                 blocking=True,
             )

@@ -538,6 +538,16 @@
           "description": "Vide : en janvier l'année précédente, sinon l'année en cours."
         }
       }
+    },
+    "get_shopping_list": {
+      "name": "Obtenir la liste de courses",
+      "description": "Renvoie les articles ouverts des listes de courses – pour un magasin seulement ce qui s'y achète ou partout, dans l'ordre de ses rayons – avec titre, texte et lien prêts (pour le rappel au magasin).",
+      "fields": {
+        "store": {
+          "name": "Magasin",
+          "description": "Nom du magasin comme dans Larder (p. ex. Carrefour). Vide = tous les articles ouverts."
+        }
+      }
     }
   },
   "selector": {

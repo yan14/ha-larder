@@ -140,6 +140,7 @@ class Stock:
         self.vacuum_asked = False  # 6.8 (#217): the household was asked whether it has a vacuum sealer
         self.own_sections: dict[str, str] = {}  # 6.9 (#238): own store sections, key → name
         self.shop_locations: dict[str, dict[str, Any]] = {}  # 6.19 (#276): shop name → OpenStreetMap place
+        self.shopping_templates: dict[str, dict[str, Any]] = {}  # 6.20 (#247): key → {name, items}
         self.struck: list[str] = []  # 6.10 (#243): items struck off the shopping list, newest first
         self.groups: dict[str, str] = {}  # 6.11 (#254): product → name of its group (parent product), by hand
         self.group_minimums: dict[str, dict[str, Any]] = {}  # 6.11 (#254): group key → {"name", "min"}
@@ -177,6 +178,11 @@ class Stock:
         self.group_dismissed = [str(k) for k in data.get("group_dismissed") or [] if k]
         self.shop_locations = {
             str(k): v for k, v in (data.get("shop_locations") or {}).items() if isinstance(v, dict) and v.get("osm_id") and v.get("osm_type")
+        }
+        self.shopping_templates = {
+            str(k): {"name": str(v["name"]), "items": [str(x) for x in v.get("items") or [] if isinstance(x, str)]}
+            for k, v in (data.get("shopping_templates") or {}).items()
+            if isinstance(v, dict) and v.get("name")
         }
         self.sections = {
             str(k): str(v) for k, v in (data.get("sections") or {}).items() if v in SECTIONS or v in self.own_sections
@@ -236,6 +242,7 @@ class Stock:
             "vacuum_asked": self.vacuum_asked,
             "own_sections": self.own_sections,
             "shop_locations": self.shop_locations,
+            "shopping_templates": self.shopping_templates,
             "struck": self.struck,
             "groups": self.groups,
             "group_minimums": self.group_minimums,

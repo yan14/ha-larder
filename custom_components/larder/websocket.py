@@ -18,7 +18,7 @@ from .disposable import DATA_RETIRED, retired_text
 from .entity import kind_of
 from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, features
 from .journal import journal_user
-from .nfc import async_get_nfc
+from .nfc import SHORTCUTS, async_get_nfc
 from .qr import parse_qr
 from .sections import section_order
 from .shopping import any_list
@@ -48,6 +48,8 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_nfc_tags)
     websocket_api.async_register_command(hass, ws_nfc_link)
     websocket_api.async_register_command(hass, ws_tag_ignore)
+    websocket_api.async_register_command(hass, ws_tag_shortcut)
+    websocket_api.async_register_command(hass, ws_tag_shortcuts)
     websocket_api.async_register_command(hass, ws_nfc_unlink)
     websocket_api.async_register_command(hass, ws_tag_scans)
     domain_data[DATA_WS_REGISTERED] = True
@@ -315,6 +317,29 @@ async def ws_tag_ignore(hass: HomeAssistant, connection: websocket_api.ActiveCon
     nfc = await async_get_nfc(hass)
     await nfc.async_ignore(msg["tag_id"])
     connection.send_result(msg["id"], {})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/tag_shortcut",
+        vol.Required("tag_id"): vol.All(str, vol.Length(min=1, max=200)),
+        vol.Required("action"): vol.Any(None, vol.In(SHORTCUTS)),
+    }
+)
+@websocket_api.async_response
+@journal_user
+async def ws_tag_shortcut(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """6.20 (#303): a tag as a shortcut – scanning it opens put away, take out, add or the Shopping page."""
+    nfc = await async_get_nfc(hass)
+    await nfc.async_set_shortcut(msg["tag_id"], msg["action"])
+    connection.send_result(msg["id"], {"shortcuts": nfc.shortcuts})
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tag_shortcuts"})
+@websocket_api.async_response
+@journal_user
+async def ws_tag_shortcuts(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    connection.send_result(msg["id"], {"shortcuts": (await async_get_nfc(hass)).shortcuts})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tag_scans"})

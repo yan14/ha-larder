@@ -538,6 +538,16 @@
           "description": "Leeg: in januari het vorige jaar, anders het huidige jaar."
         }
       }
+    },
+    "get_shopping_list": {
+      "name": "Boodschappenlijst ophalen",
+      "description": "Geeft de open items van de boodschappenlijsten terug – voor een winkel alleen wat daar of overal wordt gekocht, in de volgorde van de afdelingen – met kant-en-klare titel, tekst en link (voor de herinnering in de winkel).",
+      "fields": {
+        "store": {
+          "name": "Winkel",
+          "description": "Naam van de winkel zoals in Larder (bijv. Albert Heijn). Leeg = alle open items."
+        }
+      }
     }
   },
   "selector": {

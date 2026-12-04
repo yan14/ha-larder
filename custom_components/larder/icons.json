@@ -94,6 +94,9 @@
     },
     "get_meal_today": {
       "service": "mdi:silverware-fork-knife"
+    },
+    "get_shopping_list": {
+      "service": "mdi:cart-outline"
     }
   }
 }

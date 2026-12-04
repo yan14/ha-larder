@@ -438,7 +438,7 @@ export function shoppingTexts(hass) {
   return pickLang(TEXT, hass);
 }
 
-export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames }) {
+export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts }) {
   const proto = Dashboard.prototype;
   const button = (cls, text, onClick) => {
     const b = el("button", cls, text);
@@ -529,6 +529,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       } catch {
         this._shopSuggest = null;
       }
+      if (this.loadTemplates) await this.loadTemplates(); // 6.20 (#247)
       this._shopping = await hass.callWS(this._shopStore ? { type: `${DOMAIN}/shopping_mode`, store: this._shopStore } : { type: `${DOMAIN}/shopping_mode` });
     } catch (err) {
       this._shopping = { items: [], error: (err && err.message) || true };
@@ -595,6 +596,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     list.append(
       item("shop-order", t.order, () => this.openOrder()),
       item("shop-recurring", t.recurring, () => this.openRecurringDialog()),
+      item("shop-templates", togetherTexts(this._hass).templatesMenu, () => this.openTemplates()),
       item("shop-reload", t.reload, () => this.loadShopping()),
     );
     const buttons = el("div", "buttons");
@@ -861,7 +863,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
   };
 
   proto.shoppingSig = function shoppingSig() {
-    return [this._shopping, this._shopDone, this._shopUnknown, this._shopExtra];
+    return [this._shopping, this._shopDone, this._shopUnknown, this._shopExtra, this._shopTemplates];
   };
 
   /** 4.11: a barcode scanned in the store – ticks off the matching item, else into stock or collected. */
@@ -1044,6 +1046,8 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     frag.append(el("p", "lead", t.intro));
     if (!data.error && data.configured !== false) frag.append(this._shopAddRow(t));
     if (!data.error) frag.append(this._storeBar(data, t));
+    // 6.20 (#248, #247): "I am going shopping" and the templates
+    if (!data.error && data.configured !== false && this._togetherBar) frag.append(this._togetherBar(data));
     const total = data.items ? this._shopTotal(data.items, t) : null;
     if (total) frag.append(total);
     const all = data.items || [];

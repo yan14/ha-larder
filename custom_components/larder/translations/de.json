@@ -538,6 +538,16 @@
           "description": "Leer: im Januar das Vorjahr, sonst das laufende Jahr."
         }
       }
+    },
+    "get_shopping_list": {
+      "name": "Einkaufsliste abrufen",
+      "description": "Gibt die offenen Einträge der Einkaufslisten zurück – für einen Laden nur, was dort oder überall gekauft wird, in seiner Reihenfolge der Abteilungen –, mit fertigem Titel, Text und Link (für die Erinnerung im Laden).",
+      "fields": {
+        "store": {
+          "name": "Laden",
+          "description": "Name des Ladens wie in Larder (z. B. Rewe). Leer = alle offenen Einträge."
+        }
+      }
     }
   },
   "selector": {
