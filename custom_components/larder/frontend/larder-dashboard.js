@@ -25,6 +25,7 @@ const { installJournal, journalTexts } = await import(`./larder-dashboard-journa
 const { installBalance, balanceTexts } = await import(`./larder-dashboard-balance.js${VERSION_QUERY}`);
 const { installCommunity } = await import(`./larder-dashboard-community.js${VERSION_QUERY}`);
 const { installTogether, togetherTexts } = await import(`./larder-dashboard-together.js${VERSION_QUERY}`);
+const { installBatteries, batteryTexts } = await import(`./larder-dashboard-batteries.js${VERSION_QUERY}`);
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -504,6 +505,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadShopLists();
       this.loadMonth();
       if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
+      if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
       this._handleViewParam();
       this._subscribeScans();
     }
@@ -686,6 +688,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadDataGaps();
       this.loadMonth();
       if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
+      if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
     }
     if (view === "stats") this.loadReport();
     const { soon, ...rest } = filter || {};
@@ -833,7 +836,7 @@ export class LarderDashboard extends HTMLElement {
       this._view === "stocktake" ? this.stocktakeSig() : null,
       this._view === "areas" ? this._areaSig() : null,
       this._view === "compartments" ? this._placeLinks : null,
-      this._view === "start" ? [this._month, this._putAwayOpen] : null,
+      this._view === "start" ? [this._month, this._putAwayOpen, this._batteries] : null,
       this._view === "recipes" ? this._recipeTab : null,
     ]);
     if (sig === this._sig) return;
@@ -979,6 +982,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-batch", cook.batch, this.canBatch(), () => this.openBatchDialog()],
         ["menu-labels", `🖨 ${t.menuLabels}`, true, () => this.openLabelDialog()],
         ["menu-quick", togetherTexts(hass).quickMenu, true, () => this.openQuickAccess()], // 6.20 (#303)
+        ["menu-batteries", batteryTexts(hass).menu, this.feature("household"), () => this.openBatteries()], // 6.22 (Block 70)
       ]],
       ["overview", [
         ["menu-stock", `🗃️ ${this.stockTitle()}`, true, () => this.setView("stock")],
@@ -2542,6 +2546,8 @@ export class LarderDashboard extends HTMLElement {
     if (goal) frag.append(goal);
     const later = this.putAwayReminder && this.putAwayReminder(); // 6.18 (#298): details left for later
     if (later) frag.append(later);
+    const batteries = this.batteryReminder && this.batteryReminder(); // 6.22 (Block 70)
+    if (batteries) frag.append(batteries);
     const recall = this._recallBox();
     if (recall) frag.insertBefore(recall, frag.childNodes[1] || null);
     // 6.8 (#209): the two most urgent boxes stay open, everything else folds into one line with counters
@@ -4745,6 +4751,7 @@ installJournal(LarderDashboard, { el, DOMAIN, isAdmin });
 installBalance(LarderDashboard, { el, DOMAIN, money });
 installCommunity(LarderDashboard, { el, DOMAIN, isAdmin });
 installTogether(LarderDashboard, { el, DOMAIN, isAdmin });
+installBatteries(LarderDashboard, { el, DOMAIN });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS });

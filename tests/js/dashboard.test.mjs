@@ -4115,6 +4115,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-balance.js", "balanceTexts"],
     ["larder-dashboard-community.js", "communityTexts"],
     ["larder-dashboard-together.js", "togetherTexts"],
+    ["larder-dashboard-batteries.js", "batteryTexts"],
   ];
   const shape = (o) => JSON.stringify(Object.keys(o).sort());
   for (const [file, fn] of tables) {
@@ -5564,4 +5565,63 @@ test("6.20: quick access – links in More, ?scan=putaway opens put away, a new 
   await flush();
   assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/tag_shortcut`), { type: `${D}/tag_shortcut`, tag_id: "neu-3", action: "take" });
   assert.match($(el, ".notice").textContent, /Tag öffnet jetzt: 📷 Scannen und entnehmen/);
+});
+
+// ---------- Block 70 (6.22): batteries and rechargeables ----------
+
+test("6.22: batteries – start page line, devices, stock by type, rechargeables", async () => {
+  let data = {
+    threshold: 20,
+    options: ["AA", "AAA", "CR2032"],
+    devices: [
+      { device_id: "d1", name: "Bewegungsmelder Flur", area: "Flur", level: 12, low: true, type: "CR2032", count: 1, source: "own", in_stock: 3, enough: true, replaced: null },
+      { device_id: "d2", name: "Thermostat Bad", area: null, level: 80, low: false, type: "AA", count: 2, source: "auto", in_stock: 0, enough: false, replaced: "2026-11-01" },
+    ],
+    types: [
+      { type: "AA", count: 0, minimum: 0, products: [], devices: 1, listed: false },
+      { type: "CR2032", count: 3, minimum: 0, products: [{ name: "Varta CR2032", count: 3 }], devices: 1, listed: false },
+    ],
+    rechargeables: [{ id: "k1", name: "Kamera-Akku", interval: 30, last: "2026-10-01", cycles: 4, due: true, due_on: "2026-10-31", overdue_days: 3 }],
+  };
+  const hass = makeHass(DOSES);
+  hass.callWS = (base => async (msg) => {
+    if (msg.type.includes("batter") || msg.type.includes("rechargeable")) hass.wsCalls.push(msg);
+    if (msg.type === `${D}/batteries`) return data;
+    if (msg.type === `${D}/battery_replaced`) return { name: "Bewegungsmelder Flur", type: "CR2032", taken: 1, missing: 0, overview: data };
+    if (msg.type === `${D}/battery_minimum` || msg.type === `${D}/battery_device_set`) return data;
+    if (msg.type === `${D}/rechargeable_charged`) {
+      data = { ...data, rechargeables: [{ ...data.rechargeables[0], due: false, cycles: 5 }] };
+      return { charged: data.rechargeables[0], ...data };
+    }
+    return base(msg);
+  })(hass.callWS);
+  const el = mount(hass);
+  await flush();
+  await flush();
+  const line = $(el, '[data-role="battery-reminder"]');
+  assert.equal(line.textContent, "🔋 1 Gerät braucht Batterien · 🔌 1 Akku laden");
+  line.click();
+  await flush();
+  await flush();
+  const form = $(el, "form.dialog");
+  const rows = [...form.querySelectorAll("[data-device]")];
+  assert.deepEqual(rows.map((r) => r.dataset.device), ["d1", "d2"]);
+  assert.match(rows[1].textContent, /keine im Vorrat · erkannt/);
+  rows[0].querySelector('[data-role="battery-replaced"]').click();
+  await flush();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/battery_replaced`), { type: `${D}/battery_replaced`, device_id: "d1" });
+  assert.match($(el, ".notice").textContent, /1 CR2032 aus dem Vorrat genommen/);
+  // a minimum per type
+  const min = $(el, 'form.dialog [data-battery="AA"] [data-f="battery-minimum"]');
+  min.value = "4";
+  min.dispatchEvent(new window.Event("change"));
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/battery_minimum`), { type: `${D}/battery_minimum`, battery: "AA", min: 4 });
+  // charged
+  $(el, 'form.dialog [data-role="rechargeable-charged"]').click();
+  await flush();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/rechargeable_charged`), { type: `${D}/rechargeable_charged`, key: "k1" });
+  assert.match($(el, "form.dialog").textContent, /5 Zyklen/);
 });

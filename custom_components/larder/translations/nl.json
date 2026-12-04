@@ -242,6 +242,12 @@
     },
     "product_or_code": {
       "message": "Geef een product of een streepjescode."
+    },
+    "no_battery_device": {
+      "message": "Dit apparaat heeft geen batterijsensor."
+    },
+    "no_rechargeable": {
+      "message": "Accu „{name}” niet gevonden."
     }
   },
   "options": {
@@ -639,6 +645,26 @@
         "kind": {
           "name": "Wat",
           "description": "Alles, alleen voeding of alleen huishouden."
+        }
+      }
+    },
+    "battery_replaced": {
+      "name": "Batterijen vervangen",
+      "description": "Nieuwe batterijen in een apparaat: neemt type en aantal uit de voorraad en onthoudt de dag.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "Het apparaat met de batterijsensor."
+        }
+      }
+    },
+    "charged": {
+      "name": "Accu opgeladen",
+      "description": "Een accu is opgeladen: datum en laadcycli worden onthouden.",
+      "fields": {
+        "name": {
+          "name": "Accu",
+          "description": "Naam van de accu (of een deel)."
         }
       }
     }

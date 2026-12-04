@@ -35,6 +35,8 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 
 ## Was ist neu?
 
+> **6.22:** **🔋 Batterien & Akkus** – Batterietypen im Vorrat mit Mindestbestand, Geräte mit Batterie aus Home Assistant (Hinweis unter 20 %, *Gewechselt* nimmt sie aus dem Vorrat) und Akkus mit Lade-Erinnerung ([so geht's](docs/de/containers.md#batterien--akkus)).
+>
 > **6.21:** **Larder für Automationen** – Aktionen zum Entnehmen, Einlagern, *Gekocht* und „alles unter Mindestbestand auf die Liste“ für Automationen, NFC-Tags und Assist; der **Wochenplan als To-do-Liste** (abhaken = gekocht) und ein **eigener Kalender** `calendar.larder` ([so geht's](docs/de/gut-zu-wissen.md#für-automationen)).
 >
 > **6.20:** **Gemeinsam einkaufen** – 📣 *Ich gehe einkaufen* fragt den Haushalt, ob noch etwas fehlt, **Vorlagen** wie *Grillen* setzen alles mit einem Tipp auf die Liste, und im Laden erinnert eine Push an das Offene ([so geht's](docs/de/kitchen.md#gemeinsam-einkaufen)). Dazu **📲 Schnellzugriff**: Links und NFC-Tags öffnen Einräumen oder den Scan direkt – für Widget, Kachel oder Kurzbefehl ([so geht's](docs/de/gut-zu-wissen.md#schnellzugriff)).

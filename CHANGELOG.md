@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.22.0
+
+Block 70: batteries and rechargeables – **More → 🔋 Batteries & rechargeables**.
+
+- **Battery types in stock** (#307): household items (and packs) get a battery type, read from the name (*Varta AA 8er*, *Mignon*, *CR 2032*, *9V-Block*) or set by hand (product field `battery`). Stock per type with the products, a **minimum** per type – below it *Batterien AA* goes onto the household list once.
+- **Devices with batteries** (#308): every device with a battery sensor in Home Assistant (sensor in %, or a low-battery binary sensor). Type and number per device, set once or taken over from another integration (attributes `battery_type`/`battery_quantity`, or a `…_battery_type` sensor, e.g. Battery Notes). Below the threshold (default 20 %) the device is on top and the start page shows *🔋 n devices need batteries*. **Replaced** takes the batteries out of the stock and remembers the day; missing ones go onto the shopping list. Event `larder_battery_low`, action `larder.battery_replaced`.
+- **Rechargeables** (#265): name, charge interval, last charged, cycles. Due ones show on the start page (*🔌 charge n batteries*); **⚡ Charged** from the dashboard or the action `larder.charged` (by name, e.g. from an NFC tag). Event `larder_charge_due`.
+- Hourly check (shopping list per type, the two events – each once).
+
 ## 6.21.0
 
 Block 69: Larder for automations.

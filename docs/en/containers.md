@@ -203,6 +203,16 @@ Since 4.0 Larder also keeps track of things without a best-before date: toilet p
 <img src="../images/dashboard-household-stock-en.png" width="250" alt="Stock of household items">
 </p>
 
+### Batteries & rechargeables
+
+Since 6.22 under **More → 🔋 Batteries & rechargeables** (when household items are switched on):
+
+- **Stock by type:** batteries are household items. Larder reads the type from the name (*Varta AA 8 pack*, *Mignon*, *CR 2032*, *9V block*); if it is wrong or not in the name, set it on the product. Per type you see how many pieces there are, from which products and in how many devices it is used. **At least** per type: below it *Batteries AA* goes onto the household shopping list once.
+- **Devices with batteries:** Larder uses the battery sensors Home Assistant already has (Zigbee, Z-Wave, Bluetooth …). Per device you set the **type and number** once; when another integration knows them (e.g. *Battery Notes*) they are taken over (*detected*). Below **Hint below** (default 20 %) the device moves to the top in red, and the start page shows **🔋 2 devices need batteries**. **🔋 Replaced** takes the batteries out of the stock and remembers the date; if some are missing, they are on the shopping list. Event `larder_battery_low` for your own push messages, action `larder.battery_replaced` for automations.
+- **Rechargeables:** camera batteries, cordless drill, Eneloops – with **Charge every … days**. When charging is due, the start page shows **🔌 charge 1 battery**; **⚡ Charged** remembers the date and counts the charge cycles. Event `larder_charge_due`, action `larder.charged` (name of the rechargeable) – e.g. for an NFC tag at the charger.
+
+<p align="center"><img src="../images/dashboard-batteries-en.png" width="250" alt="Batteries & rechargeables"></p>
+
 ## Medicines (pharmacy)
 
 Since 4.4 medicines have a side of their own, **Pharmacy** (💊), next to food and household. **＋ → 💊 Medicine** adds them with their **expiry date**, count (packs) and price.

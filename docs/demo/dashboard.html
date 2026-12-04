@@ -3,7 +3,7 @@
   Demo-Seite für das Larder-Dashboard mit erfundenen Daten (für Screenshots und zum Ausprobieren).
   Aufruf: python -m http.server im Repo-Hauptverzeichnis, dann
   /docs/demo/dashboard.html?lang=en|de&width=390&view=start|containers|areas|categories|recipes|estimates
-  &mode=grid|list|cards  &sort=date|area|name|category  &suggest=1  &detail=1  &select=1  &tab=week  &year=1  &dialog=journal|quick
+  &mode=grid|list|cards  &sort=date|area|name|category  &suggest=1  &detail=1  &select=1  &tab=week  &year=1  &dialog=journal|quick|batteries
 -->
 <html>
 <head>
@@ -311,6 +311,22 @@ const hass = {
     ]).map(([summary, section, known], i) => ({ list: "todo.einkaufen", list_name: "Einkaufen", uid: `s${i}`, summary, section, known,
       price: [null, 2.49, 2.99, 1.19, 3.49, 1.79, 0.99, 5.99, 4.49][i], description: i === 3 ? (de ? "2× · fettarm" : "2× · low-fat") : "" })) };
     if (msg.type === "larder/shopping_templates") return { templates: de ? [{ key: "grillen", name: "Grillen", items: ["Würstchen", "Grillkäse", "Kohle"] }, { key: "pizza", name: "Pizza-Abend", items: ["Mehl", "Hefe", "Mozzarella"] }] : [{ key: "bbq", name: "Barbecue", items: ["Sausages", "Halloumi", "Charcoal"] }, { key: "pizza", name: "Pizza night", items: ["Flour", "Yeast", "Mozzarella"] }] };
+    if (msg.type === "larder/batteries") return { threshold: 20, options: ["AA", "AAA", "CR2032", "CR2450", "9V"],
+      devices: [
+        { device_id: "b1", name: de ? "Bewegungsmelder Flur" : "Motion sensor hall", area: de ? "Flur" : "Hall", level: 12, low: true, type: "CR2032", count: 1, source: "own", in_stock: 3, enough: true, replaced: "2026-05-14" },
+        { device_id: "b2", name: de ? "Rauchmelder Küche" : "Smoke detector kitchen", area: de ? "Küche" : "Kitchen", level: 18, low: true, type: "AA", count: 2, source: "auto", in_stock: 0, enough: false, replaced: null },
+        { device_id: "b3", name: de ? "Thermostat Bad" : "Thermostat bathroom", area: de ? "Bad" : "Bathroom", level: 76, low: false, type: "AA", count: 2, source: "auto", in_stock: 0, enough: false, replaced: "2026-09-02" },
+        { device_id: "b4", name: de ? "Fernbedienung TV" : "TV remote", area: null, level: 94, low: false, type: null, count: 1, source: null, in_stock: 0, enough: false, replaced: null },
+      ],
+      types: [
+        { type: "AA", count: 0, minimum: 4, products: [], devices: 2, listed: true },
+        { type: "AAA", count: 6, minimum: 0, products: [{ name: "Varta Longlife AAA", count: 6 }], devices: 0, listed: false },
+        { type: "CR2032", count: 3, minimum: 2, products: [{ name: "Varta CR2032", count: 3 }], devices: 1, listed: false },
+      ],
+      rechargeables: [
+        { id: "r1", name: de ? "Kamera-Akku" : "Camera battery", interval: 30, last: "2026-10-30", cycles: 14, due: true, due_on: "2026-11-29", overdue_days: 5 },
+        { id: "r2", name: de ? "Akkuschrauber" : "Cordless drill", interval: 90, last: "2026-11-20", cycles: 6, due: false, due_on: "2027-02-18", overdue_days: null },
+      ] };
     if (msg.type === "larder/tag_shortcuts") return { shortcuts: { "kuehlschrank": "putaway" } };
     if (msg.type === "larder/shopping_suggest") return { chips: de ? ["Butter", "Eier", "Kaffee", "Joghurt"] : ["Butter", "Eggs", "Coffee", "Yoghurt"], known: [] };
     if (msg.type === "larder/freezable") return { device_ids: ["demo01"] };
@@ -462,6 +478,7 @@ if (q.get("dialog") === "batch") {
 if (q.get("dialog") === "week") await el.openWeekSuggest();
 if (q.get("tab") === "week") { el._recipeTab = "week"; el._sig = ""; el._update(); await new Promise((r) => setTimeout(r, 100)); }
 if (q.get("dialog") === "journal") await el.openJournal();
+if (q.get("dialog") === "batteries") { await el.openBatteries(); document.activeElement && document.activeElement.blur(); }
 if (q.get("dialog") === "quick") { await el.openQuickAccess(); document.activeElement && document.activeElement.blur(); }
 if (q.get("year") === "1") { el._statsDays = "year"; await el.loadYear(); }
 if (q.get("dialog") === "sections") await el.openSectionsDialog();

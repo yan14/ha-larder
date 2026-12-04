@@ -242,6 +242,12 @@
     },
     "product_or_code": {
       "message": "Give a product or a barcode."
+    },
+    "no_battery_device": {
+      "message": "This device has no battery sensor."
+    },
+    "no_rechargeable": {
+      "message": "Rechargeable “{name}” not found."
     }
   },
   "options": {
@@ -639,6 +645,26 @@
         "kind": {
           "name": "What",
           "description": "Everything, only food or only household."
+        }
+      }
+    },
+    "battery_replaced": {
+      "name": "Batteries replaced",
+      "description": "New batteries in a device: takes the type and number out of the stock and remembers the day.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The device with the battery sensor."
+        }
+      }
+    },
+    "charged": {
+      "name": "Rechargeable charged",
+      "description": "A rechargeable battery was charged: the date and the charge cycles are remembered.",
+      "fields": {
+        "name": {
+          "name": "Rechargeable",
+          "description": "Name of the rechargeable (or a part of it)."
         }
       }
     }

@@ -203,6 +203,16 @@ Seit 4.0 verwaltet Larder auch Dinge ohne Haltbarkeitsdatum: Klopapier, Küchenr
 <img src="../images/dashboard-household-stock-de.png" width="250" alt="Vorrat an Haushaltsartikeln">
 </p>
 
+### Batterien & Akkus
+
+Seit 6.22 unter **Mehr → 🔋 Batterien & Akkus** (wenn Haushaltsartikel eingeschaltet sind):
+
+- **Vorrat nach Typ:** Batterien legst du als Haushaltsartikel an. Den Typ erkennt Larder am Namen (*Varta AA 8er*, *Mignon*, *CR 2032*, *9V-Block*); falsch erkannt oder ohne Typ im Namen stellst du ihn am Produkt ein. Pro Typ siehst du, wie viele Stück da sind, aus welchen Produkten und in wie vielen Geräten er steckt. **Mindestens** pro Typ: darunter kommt *Batterien AA* einmal auf die Haushalts-Einkaufsliste.
+- **Geräte mit Batterie:** Larder nutzt die Batterie-Sensoren, die Home Assistant schon hat (Zigbee, Z-Wave, Bluetooth …). Pro Gerät stellst du **Typ und Anzahl** einmal ein; kennt eine andere Integration sie (z. B. *Battery Notes*), werden sie übernommen (*erkannt*). Unter **Hinweis unter** (Standard 20 %) steht das Gerät oben, rot, und auf der Startseite erscheint **🔋 2 Geräte brauchen Batterien**. **🔋 Gewechselt** nimmt die Batterien aus dem Vorrat und merkt sich das Datum; fehlen welche, stehen sie auf der Einkaufsliste. Ereignis `larder_battery_low` für eigene Push-Nachrichten, Aktion `larder.battery_replaced` für Automationen.
+- **Akkus:** Kamera-Akkus, Akkuschrauber, Eneloops – mit **Laden alle … Tage**. Ist das Laden fällig, zeigt die Startseite **🔌 1 Akku laden**; **⚡ Geladen** merkt sich das Datum und zählt die Ladezyklen. Ereignis `larder_charge_due`, Aktion `larder.charged` (Name des Akkus) – z. B. für einen NFC-Tag an der Ladestation.
+
+<p align="center"><img src="../images/dashboard-batteries-de.png" width="250" alt="Batterien & Akkus"></p>
+
 ## Medikamente (Apotheke)
 
 Seit 4.4 haben Medikamente einen eigenen Bereich, **Apotheke** (💊), neben Lebensmitteln und Haushalt. **＋ → 💊 Medikament** legt sie mit **Verfallsdatum**, Anzahl (Packungen) und Preis an.

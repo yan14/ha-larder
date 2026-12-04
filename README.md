@@ -35,6 +35,8 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
+> **6.22:** **🔋 Batteries & rechargeables** – battery types in stock with a minimum, devices with batteries from Home Assistant (hint below 20 %, *Replaced* takes them out of the stock) and rechargeables with a charge reminder ([how](docs/en/containers.md#batteries--rechargeables)).
+>
 > **6.21:** **Larder for automations** – actions to take out, put away, *Cooked* and “everything below its minimum onto the list” for automations, NFC tags and Assist; the **meal plan as a to-do list** (ticking off = cooked) and an **own calendar** `calendar.larder` ([how](docs/en/good-to-know.md#for-automations)).
 >
 > **6.20:** **Shopping together** – 📣 *I am going shopping* asks the household whether anything is missing, **templates** like *Barbecue* put everything onto the list with one tap, and at the store a push reminds you of what is open ([how](docs/en/kitchen.md#shopping-together)). Plus **📲 quick access**: links and NFC tags open put away or the scan right away – for a widget, tile or Shortcut ([how](docs/en/good-to-know.md#quick-access)).

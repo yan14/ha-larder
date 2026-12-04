@@ -242,6 +242,12 @@
     },
     "product_or_code": {
       "message": "Gib ein Produkt oder einen Strichcode an."
+    },
+    "no_battery_device": {
+      "message": "Dieses Gerät hat keinen Batterie-Sensor."
+    },
+    "no_rechargeable": {
+      "message": "Akku „{name}“ nicht gefunden."
     }
   },
   "options": {
@@ -639,6 +645,26 @@
         "kind": {
           "name": "Was",
           "description": "Alles, nur Lebensmittel oder nur Haushalt."
+        }
+      }
+    },
+    "battery_replaced": {
+      "name": "Batterien gewechselt",
+      "description": "Neue Batterien in einem Gerät: nimmt Typ und Anzahl aus dem Vorrat und merkt sich den Tag.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Das Gerät mit dem Batterie-Sensor."
+        }
+      }
+    },
+    "charged": {
+      "name": "Akku geladen",
+      "description": "Ein Akku wurde geladen: Datum und Ladezyklen werden gemerkt.",
+      "fields": {
+        "name": {
+          "name": "Akku",
+          "description": "Name des Akkus (oder ein Teil davon)."
         }
       }
     }

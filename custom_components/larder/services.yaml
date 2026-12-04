@@ -233,6 +233,21 @@ add_missing_to_shopping_list:
             - all
             - food
             - household
+battery_replaced:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          entity:
+            - device_class: battery
+charged:
+  fields:
+    name:
+      required: true
+      example: Kamera-Akku
+      selector:
+        text:
 get_shopping_list:
   fields:
     store:

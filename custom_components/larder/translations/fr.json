@@ -242,6 +242,12 @@
     },
     "product_or_code": {
       "message": "Indiquez un produit ou un code-barres."
+    },
+    "no_battery_device": {
+      "message": "Cet appareil n'a pas de capteur de batterie."
+    },
+    "no_rechargeable": {
+      "message": "Accu « {name} » introuvable."
     }
   },
   "options": {
@@ -639,6 +645,26 @@
         "kind": {
           "name": "Quoi",
           "description": "Tout, seulement l'alimentation ou seulement la maison."
+        }
+      }
+    },
+    "battery_replaced": {
+      "name": "Piles remplacées",
+      "description": "Nouvelles piles dans un appareil : retire le type et le nombre du stock et note le jour.",
+      "fields": {
+        "device_id": {
+          "name": "Appareil",
+          "description": "L'appareil avec le capteur de batterie."
+        }
+      }
+    },
+    "charged": {
+      "name": "Accu chargé",
+      "description": "Un accu a été chargé : la date et les cycles sont notés.",
+      "fields": {
+        "name": {
+          "name": "Accu",
+          "description": "Nom de l'accu (ou une partie)."
         }
       }
     }

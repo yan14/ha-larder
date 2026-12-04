@@ -14,6 +14,7 @@ from . import shelf_life
 from .area_storage import async_setup_area_storage_websocket
 from .automation import async_setup_automation_services
 from .balance import async_setup_balance
+from .batteries import async_setup_batteries, async_start_batteries, async_stop_batteries
 from .calendar_sync import async_get_calendar_sync, async_setup_calendar_service
 from .community import async_setup_community
 from .const import (
@@ -108,6 +109,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_community(hass)  # 6.19 (Block 65)
     async_setup_together(hass)  # 6.20 (Block 59)
     async_setup_automation_services(hass)  # 6.21 (#304)
+    async_setup_batteries(hass)  # 6.22 (Block 70)
     async_setup_plan_websocket(hass)
     async_setup_product_websocket(hass)
     async_setup_disposable_websocket(hass)
@@ -145,6 +147,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     (await async_get_nfc(hass)).async_start()
     (await async_get_repairs(hass)).async_start()
     (await async_get_temperature_watch(hass)).async_start()
+    async_start_batteries(hass)  # 6.22 (Block 70)
     await async_setup_webhook(hass)
     await async_setup_panel(hass)
     if is_main(entry):
@@ -208,6 +211,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
         (await async_get_plan(hass)).async_stop()
         (await async_get_stock(hass)).async_stop()
         (await async_get_recalls(hass)).async_stop()
+        async_stop_batteries(hass)
     return unloaded
 
 

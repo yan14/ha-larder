@@ -141,6 +141,12 @@ class Stock:
         self.own_sections: dict[str, str] = {}  # 6.9 (#238): own store sections, key → name
         self.shop_locations: dict[str, dict[str, Any]] = {}  # 6.19 (#276): shop name → OpenStreetMap place
         self.shopping_templates: dict[str, dict[str, Any]] = {}  # 6.20 (#247): key → {name, items}
+        # 6.22 (Block 70): batteries and rechargeables
+        self.battery_minimums: dict[str, int] = {}  # type → minimum pieces
+        self.battery_devices: dict[str, dict[str, Any]] = {}  # device_id → {type, count, replaced: [dates]}
+        self.battery_threshold: int = 20  # % below which a device needs new batteries
+        self.battery_listed: list[str] = []  # types put onto the shopping list (until there is enough again)
+        self.rechargeables: dict[str, dict[str, Any]] = {}  # id → {name, interval, last, cycles, notified}
         self.struck: list[str] = []  # 6.10 (#243): items struck off the shopping list, newest first
         self.groups: dict[str, str] = {}  # 6.11 (#254): product → name of its group (parent product), by hand
         self.group_minimums: dict[str, dict[str, Any]] = {}  # 6.11 (#254): group key → {"name", "min"}
@@ -179,6 +185,11 @@ class Stock:
         self.shop_locations = {
             str(k): v for k, v in (data.get("shop_locations") or {}).items() if isinstance(v, dict) and v.get("osm_id") and v.get("osm_type")
         }
+        self.battery_minimums = {str(k): int(v) for k, v in (data.get("battery_minimums") or {}).items() if isinstance(v, int)}
+        self.battery_devices = {str(k): v for k, v in (data.get("battery_devices") or {}).items() if isinstance(v, dict)}
+        self.battery_threshold = int(data.get("battery_threshold") or 20)
+        self.battery_listed = [str(x) for x in data.get("battery_listed") or []]
+        self.rechargeables = {str(k): v for k, v in (data.get("rechargeables") or {}).items() if isinstance(v, dict) and v.get("name")}
         self.shopping_templates = {
             str(k): {"name": str(v["name"]), "items": [str(x) for x in v.get("items") or [] if isinstance(x, str)]}
             for k, v in (data.get("shopping_templates") or {}).items()
@@ -243,6 +254,11 @@ class Stock:
             "own_sections": self.own_sections,
             "shop_locations": self.shop_locations,
             "shopping_templates": self.shopping_templates,
+            "battery_minimums": self.battery_minimums,
+            "battery_devices": self.battery_devices,
+            "battery_threshold": self.battery_threshold,
+            "battery_listed": self.battery_listed,
+            "rechargeables": self.rechargeables,
             "struck": self.struck,
             "groups": self.groups,
             "group_minimums": self.group_minimums,
@@ -933,6 +949,7 @@ def pack_entries(hass: HomeAssistant, exclude: set[str] | None = None) -> list[d
                 "kind": kind_of(entry),
                 "pack_size": max(1, int(attrs.get("pack_size") or 1)),
                 "piece": attrs.get("piece"),
+                "battery": attrs.get("battery"),  # 6.22 (#307)
             }
         )
     return out

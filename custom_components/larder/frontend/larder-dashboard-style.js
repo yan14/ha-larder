@@ -488,6 +488,21 @@ export const STYLE = `
   .quickline code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; background: var(--secondary-background-color, #f3f3f3); padding: 4px 6px; border-radius: 6px; }
   .quicktags { margin-top: 10px; }
   .shortcutchoices .buttons { justify-content: flex-start; flex-wrap: wrap; }
+  .batterybox { margin: 10px 0 14px; }
+  .batterybox h3 { margin: 0 0 6px; font-size: 15px; }
+  .batteryhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .batteryrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-bottom: 1px solid var(--divider-color); }
+  .batteryrow.low .name > span:first-child { color: var(--error-color, #c62828); font-weight: 500; }
+  .batteryrow .name { flex: 1 1 160px; display: flex; flex-direction: column; min-width: 0; }
+  .batteryrow .sub { font-size: 12px; color: var(--secondary-text-color); }
+  .batteryrow .sub.warn { color: var(--warning-color, #b26a00); }
+  .dialog .batterycontrols button.submit { font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 10px; cursor: pointer; border: none; background: var(--primary-color); color: var(--text-primary-color, #fff); }
+  .batterycontrols { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .batteryrow select, .batteryrow input.small, .batteryhead input { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: inherit; }
+  .batteryrow input.small, .batteryhead input { width: 4.5em; }
+  .batteryrow label.inline, .batteryhead label.inline { display: flex; align-items: center; gap: 6px; }
+  .batteryedit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 8px 0; }
+  .batteryedit .field { flex: 1 1 140px; }
   .proofimg { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; border: 1px solid var(--divider-color); margin: 6px 0; background: #fff; }
   .note.warn { color: var(--warning-color, #b26a00); }
   .shopsearch { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }

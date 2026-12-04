@@ -109,6 +109,12 @@
     },
     "add_missing_to_shopping_list": {
       "service": "mdi:cart-arrow-down"
+    },
+    "battery_replaced": {
+      "service": "mdi:battery-sync-outline"
+    },
+    "charged": {
+      "service": "mdi:battery-charging-100"
     }
   }
 }
