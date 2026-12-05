@@ -2164,6 +2164,7 @@ class LarderPanel extends HTMLElement {
     // 6.8 (#220): the day only – the time of day does not matter for the date
     f("filledAt").value = (!many && isValidState(dt) ? toLocalInputValue(dt.state) : toLocalInputValue(new Date().toISOString())).slice(0, 10);
     f("bestBefore").value = !many && isValidState(date) ? date.state : "";
+    if (preset && preset.bestBefore) f("bestBefore").value = preset.bestBefore; // 6.25 (#191): leftovers
     const canEstimate = !!(date && date.attributes && date.attributes.estimates) && date.state !== "unavailable";
     this._fillForm.querySelector('[data-w="estimate"]').hidden = !canEstimate;
     // 6.8 (#218): how an empty date and the estimate go together

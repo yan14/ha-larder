@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.25.0
+
+Block 52: storing safely.
+
+- **Use-by date** (#250): raw minced meat, poultry, meat, game, raw sausages and raw fish (shelf-life table, `USE_BY_IDS`) get *use by …*; after the date *⛔ do not eat any more* on the cards and in the daily summary (`build_summary`), and the push offers only *Thrown away* / *Used up* (no *+2 days*, no freezing). Not in the freezer (best quality). Per product in the product view (automatic / use-by / best-before; product field `use_by`, WebSocket `larder/product_use_by`). Best-before entity attribute `use_by`; `get_expiring` items `use_by`.
+- **Thawed at a glance** (#189): *Thawed* remembers the day (attribute `thawed`, also in `get_expiring`); the start page lists everything thawed with until when. Cleared by a new filling or when it goes back into the freezer.
+- **Do not refreeze** (#190): Freeze (start page, rescue list) and Move into a freezer area ask before thawed raw food goes back into the freezer; not for dishes.
+- **Leftovers labelled** (#191): *Store the leftovers* fills *Lasagne (leftover from Dec 5)* with a date three days later.
+
 ## 6.24.0
 
 Block 66: photos and pictures.

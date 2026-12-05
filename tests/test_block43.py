@@ -31,7 +31,7 @@ async def test_freezer_is_quality_not_expired(hass: HomeAssistant) -> None:
     chili = next(i for i in res["items"] if i["content"] == "Chili")
     assert chili["frozen"] is True
     assert chili["line"].endswith("beste Qualität seit 10 Tagen vorbei, bald verbrauchen")
-    assert "Lachs" in res["summary"] and "sollte geleert werden" in res["summary"]
+    assert "Lachs" in res["summary"] and "nicht mehr essen" in res["summary"]  # 6.25 (#250): raw fish has a use-by date
     assert "Gefrierschrank über die beste Qualität hinaus" in res["speech"]
     # moved out of the freezer: the attribute follows right away
     _move(hass, "AAAA", fridge.id)
@@ -56,8 +56,8 @@ async def test_service_responses_have_a_short_version(hass: HomeAssistant) -> No
     await _setup(hass, "AAAA")
     await _fill(hass, "AAAA", "Lachs", 1, quantity=2, unit="portions")
     res = await hass.services.async_call(DOMAIN, "get_expiring", {"days": 3}, blocking=True, return_response=True)
-    assert res["summary_short"].split("\n")[1] == "• Lachs: tomorrow"
-    assert res["items"][0]["line_short"] == "Lachs: tomorrow"
+    assert res["summary_short"].split("\n")[1] == "• Lachs: use by tomorrow"  # 6.25 (#250)
+    assert res["items"][0]["line_short"] == "Lachs: use by tomorrow"
     review = await hass.services.async_call(DOMAIN, "get_weekly_review", {}, blocking=True, return_response=True)
     assert review["summary_short"].count("\n") == 1
     report = await hass.services.async_call(DOMAIN, "get_monthly_report", {}, blocking=True, return_response=True)

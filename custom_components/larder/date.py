@@ -95,6 +95,7 @@ class LarderBestBefore(DateEntity, LarderResettable):
         # (key, fill date, applied date) of the last estimate; if the user corrects the
         # estimate later, the estimator remembers the new value.
         self._pending: tuple[str, date, date] | None = None
+        self._thawed: str | None = None  # 6.25 (#189): the day it was thawed
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -109,12 +110,15 @@ class LarderBestBefore(DateEntity, LarderResettable):
             # moved into or out of the freezer, or an area renamed/relabelled: the attribute `storage` follows
             if event.event_type == dr.EVENT_DEVICE_REGISTRY_UPDATED and event.data.get("device_id") != self.device_entry_id():
                 return
+            if self._thawed and self._storage_kind() == shelf_life.FREEZER:
+                self._thawed = None  # back in the freezer (cooked first): not "thawed" any more
             self.async_write_ha_state()
 
         self.async_on_remove(self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, _place_changed))
         self.async_on_remove(self.hass.bus.async_listen(ar.EVENT_AREA_REGISTRY_UPDATED, _place_changed))
         if (last := await self._async_last_state()) is None:
             return
+        self._thawed = last.attributes.get("thawed") if isinstance(last.attributes.get("thawed"), str) else None
         try:
             self._attr_native_value = date.fromisoformat(last.state)
         except ValueError:
@@ -129,9 +133,25 @@ class LarderBestBefore(DateEntity, LarderResettable):
             "soon_days": soon_days(self.hass, self._kind) if estimator else SOON_DAYS,
         }
         # 5.8 (#156): in the freezer the date is the end of the best quality, not of safety
-        if self._storage_kind() == shelf_life.FREEZER:
+        frozen = self._storage_kind() == shelf_life.FREEZER
+        if frozen:
             attrs["storage"] = shelf_life.FREEZER
+        # 6.25 (#250): raw meat, poultry and fish – a use-by date (not in the freezer)
+        if not frozen and self._use_by():
+            attrs["use_by"] = True
+        # 6.25 (#189, #190): thawed on this day
+        if self._thawed:
+            attrs["thawed"] = self._thawed
         return attrs
+
+    def _use_by(self) -> bool:
+        content = self._sibling_state("text", "content")
+        if content is None or content.state in (STATE_UNKNOWN, STATE_UNAVAILABLE) or not content.state.strip():
+            return False
+        own = content.attributes.get("use_by")
+        if isinstance(own, bool):
+            return own
+        return shelf_life.is_use_by(content.state, self.hass.config.language or "de", content.attributes.get("table"))
 
     def device_entry_id(self) -> str | None:
         return self.registry_entry.device_id if self.registry_entry else None
@@ -156,6 +176,7 @@ class LarderBestBefore(DateEntity, LarderResettable):
 
     async def async_reset(self) -> None:
         self._pending = None
+        self._thawed = None
         self._attr_native_value = None
         self.async_write_ha_state()
 
@@ -268,7 +289,10 @@ class LarderBestBefore(DateEntity, LarderResettable):
         """The content was thawed: the date is shortened to at most `days` days from today."""
         if days is None:
             days = (await async_get_estimator(self.hass)).thawed_days
-        return self._shorten(days)
+        self._thawed = dt_util.now().date().isoformat()
+        result = self._shorten(days)
+        self.async_write_ha_state()
+        return result | {"thawed": self._thawed}
 
     def _shorten(self, days: int) -> dict[str, Any]:
         limit = dt_util.now().date() + timedelta(days=days)

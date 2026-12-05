@@ -488,6 +488,11 @@ export const STYLE = `
   .quickline code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; background: var(--secondary-background-color, #f3f3f3); padding: 4px 6px; border-radius: 6px; }
   .quicktags { margin-top: 10px; }
   .shortcutchoices .buttons { justify-content: flex-start; flex-wrap: wrap; }
+  .thawedbox h3 { margin: 0 0 6px; }
+  .thawedrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--divider-color); }
+  .thawedrow .name { display: flex; flex-direction: column; min-width: 0; }
+  .thawedrow .sub { font-size: 12px; color: var(--secondary-text-color); }
+  .field.useby select { font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: inherit; }
   img.thumb { width: 36px; height: 36px; object-fit: contain; border-radius: 6px; background: #fff; flex: none; border: 1px solid var(--divider-color); }
   .stockhead img.thumb { margin-right: 4px; }
   .boughtrow img.thumb { margin: 0 2px; }

@@ -951,6 +951,7 @@ def pack_entries(hass: HomeAssistant, exclude: set[str] | None = None) -> list[d
                 "piece": attrs.get("piece"),
                 "battery": attrs.get("battery"),  # 6.22 (#307)
                 "image": attrs.get("image"),  # 6.24 (#309): front picture from Open Food Facts
+                "use_by": attrs.get("use_by"),  # 6.25 (#250): set by hand (True/False) or None
             }
         )
     return out
@@ -985,6 +986,8 @@ def stock_overview(hass: HomeAssistant, minimums: dict[str, dict[str, Any]], sto
         product["brand"] = product["brand"] or item["brand"]
         product["package"] = product["package"] or item["package"]
         product["image"] = product.get("image") or item.get("image")
+        if product.get("use_by") is None and isinstance(item.get("use_by"), bool):
+            product["use_by"] = item["use_by"]  # 6.25 (#250)
         product["places"].append(
             {
                 "device_id": item["device_id"],
@@ -1064,6 +1067,11 @@ def stock_overview(hass: HomeAssistant, minimums: dict[str, dict[str, Any]], sto
         rows.append(product)
     rows.sort(key=lambda p: p["name"].casefold())
     from .pictures import apply_pictures  # noqa: PLC0415 - 6.24 (#309)
+    from .shelf_life import is_use_by  # noqa: PLC0415
+
+    for product in rows:  # 6.25 (#250): use-by date by the shelf-life table (the product view can change it)
+        if product.get("kind", KIND_PACK) not in (KIND_HOUSEHOLD, "medicine", "voucher"):
+            product["use_by_table"] = is_use_by(product["name"], hass.config.language or "de")
 
     return apply_pictures(hass, rows)
 

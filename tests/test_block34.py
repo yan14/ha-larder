@@ -30,14 +30,14 @@ async def test_buttons_in_the_push_are_carried_out(hass: HomeAssistant, blueprin
     await _setup(hass, "BBBB")
     calls = _notify(hass, "mobile_app_yan")
     await _at(hass, freezer, "06:00:00", days=1)
-    await _fill(hass, "AAAA", "Lachs", 0)
+    await _fill(hass, "AAAA", "Kartoffelsuppe", 0)
     await _fill(hass, "BBBB", "Gouda", 1)
     await _automation(hass, notify_action="notify.mobile_app_yan", item_pushes=True, max_item_pushes=1)
     await _at(hass, freezer, "08:00:00", days=1)
     pushes = calls["mobile_app_yan"]
     assert len(pushes) == 2  # one entry with buttons, the rest counted
     first = pushes[0]
-    assert first["message"].startswith("Lachs")
+    assert first["message"].startswith("Kartoffelsuppe")
     assert [a["title"] for a in first["data"]["actions"]][:3] == ["Verbraucht", "Weggeworfen", "MHD +2 Tage"]
     assert first["data"]["tag"] == "larder-AAAA"
     assert "1 weitere" in pushes[1]["message"]
@@ -53,7 +53,7 @@ async def test_buttons_in_the_push_are_carried_out(hass: HomeAssistant, blueprin
     hass.bus.async_fire("mobile_app_notification_action", {"action": "LARDER_THROWN_AAAA"})
     await hass.async_block_till_done()
     history = await async_get_history(hass)
-    assert history.records[-1]["content"] == "Lachs" and history.records[-1]["outcome"] == "thrown"
+    assert history.records[-1]["content"] == "Kartoffelsuppe" and history.records[-1]["outcome"] == "thrown"
     assert done[-1]["what"] == "THROWN"
     # unknown container: nothing happens
     hass.bus.async_fire("mobile_app_notification_action", {"action": "LARDER_EATEN_NOPE"})

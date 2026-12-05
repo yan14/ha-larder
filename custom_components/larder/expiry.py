@@ -71,6 +71,8 @@ _TEXT = {
         ),
         "expired": lambda d: "abgelaufen" if d == -1 else f"seit {-d} Tagen abgelaufen",
         "empty_it": "sollte geleert werden",
+        "do_not_eat": "⛔ nicht mehr essen",
+        "use_by_in": lambda when: f"verbrauchen bis {when}",
         "quality_past": lambda d: "beste Qualität seit gestern vorbei" if d == -1 else f"beste Qualität seit {-d} Tagen vorbei",
         "use_soon": "bald verbrauchen",
         "dispose_it": "entsorgen",
@@ -103,6 +105,8 @@ _TEXT = {
         ),
         "expired": lambda d: "expired yesterday" if d == -1 else f"expired {-d} days ago",
         "empty_it": "should be emptied",
+        "do_not_eat": "⛔ do not eat any more",
+        "use_by_in": lambda when: f"use by {when}",
         "quality_past": lambda d: "past its best quality since yesterday" if d == -1 else f"past its best quality for {-d} days",
         "use_soon": "use it soon",
         "dispose_it": "dispose of it",
@@ -135,6 +139,8 @@ _TEXT = {
         ),
         "expired": lambda d: "périmé depuis hier" if d == -1 else f"périmé depuis {-d} jours",
         "empty_it": "à vider",
+        "do_not_eat": "⛔ ne plus consommer",
+        "use_by_in": lambda when: f"à consommer jusqu'à {when}",
         "quality_past": lambda d: "meilleure qualité dépassée depuis hier" if d == -1 else f"meilleure qualité dépassée depuis {-d} jours",
         "use_soon": "à consommer bientôt",
         "dispose_it": "à jeter",
@@ -167,6 +173,8 @@ _TEXT = {
         ),
         "expired": lambda d: "sinds gisteren verlopen" if d == -1 else f"sinds {-d} dagen verlopen",
         "empty_it": "moet geleegd worden",
+        "do_not_eat": "⛔ niet meer eten",
+        "use_by_in": lambda when: f"te gebruiken tot {when}",
         "quality_past": lambda d: "beste kwaliteit sinds gisteren voorbij" if d == -1 else f"beste kwaliteit sinds {-d} dagen voorbij",
         "use_soon": "snel opmaken",
         "dispose_it": "weggooien",
@@ -248,8 +256,11 @@ def build_summary(items: list[dict[str, Any]], language: str, medicines: bool = 
         label = _voucher_label(item, language) if item.get("kind") == KIND_VOUCHER else item["content"] or item["name"] or text["unnamed"]
         expired_item = item["days_left"] is not None and item["days_left"] < 0
         frozen_past = expired_item and item.get("frozen") and not medicines
+        use_by = bool(item.get("use_by")) and not medicines  # 6.25 (#250)
         if short:
             when = text["quality_past"](item["days_left"]) if frozen_past else _when(text, item["days_left"])
+            if use_by and item["days_left"] is not None:
+                when = text["do_not_eat"] if expired_item else text["use_by_in"](when)
             opened = f" ({text['opened_for'](item['opened_days'])})" if item.get("opened_days") is not None else ""
             lines.append(f"• {label}{opened}: {when}")
             continue
@@ -266,6 +277,8 @@ def build_summary(items: list[dict[str, Any]], language: str, medicines: bool = 
         when = _when(text, item["days_left"])
         if frozen_past:
             when = f"{text['quality_past'](item['days_left'])}, {text['use_soon']}"
+        elif use_by and item["days_left"] is not None:
+            when = f"{when}, {text['do_not_eat']}" if expired_item else text["use_by_in"](when)
         elif expired_item:
             when = f"{when}, {text['dispose_it' if medicines else 'empty_it']}"
         lines.append(f"• {label}{place}: {when}")
@@ -494,6 +507,9 @@ def collect_expiring(
                 "entity_id": date_id,
                 **_opened_info(content_state),
                 **({"frozen": True} if state is not None and state.attributes.get("storage") == "freezer" else {}),
+                # 6.25 (#250, #189): use-by date (no grace days) and thawed on this day
+                **({"use_by": True} if state is not None and state.attributes.get("use_by") else {}),
+                **({"thawed": state.attributes["thawed"]} if state is not None and state.attributes.get("thawed") else {}),
                 **({"value": _voucher_value(content_state)} if voucher else {}),
             }
         )

@@ -27,6 +27,7 @@ const { installCommunity } = await import(`./larder-dashboard-community.js${VERS
 const { installTogether, togetherTexts } = await import(`./larder-dashboard-together.js${VERSION_QUERY}`);
 const { installBatteries, batteryTexts } = await import(`./larder-dashboard-batteries.js${VERSION_QUERY}`);
 const { installPictures } = await import(`./larder-dashboard-pictures.js${VERSION_QUERY}`);
+const { installSafety } = await import(`./larder-dashboard-safety.js${VERSION_QUERY}`);
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -129,10 +130,13 @@ export function describeDevices(hass, devices, now = new Date()) {
     const kind = (text && text.attributes && text.attributes.kind) || "container"; // container, bag, pack or household item
     // 5.8 (#156): in the freezer the date is the end of the best quality; when it went in
     const frozen = !!(date && date.attributes && date.attributes.storage === "freezer");
+    // 6.25 (#250, #189): use-by date (raw meat, fish) and the day it was thawed
+    const useBy = !!(date && date.attributes && date.attributes.use_by);
+    const thawed = (date && date.attributes && date.attributes.thawed) || null;
     const filled = states[dev.entities.datetime];
     const filledAt = isValid(filled) ? String(filled.state).slice(0, 10) : null;
     const kcal = attrs.kcal_portion !== undefined ? { value: attrs.kcal_portion, per: "portion" } : attrs.kcal_100g !== undefined ? { value: attrs.kcal_100g, per: "100g" } : null;
-    return { dev, id: dev.deviceId, name: dev.name, content, days, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, frozen, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
+    return { dev, id: dev.deviceId, name: dev.name, content, days, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, frozen, useBy, thawed, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
   });
 }
 
@@ -167,8 +171,10 @@ function el(tag, cls = "", text = "") {
   return node;
 }
 
-function daysLabel(t, days, frozen = false) {
+function daysLabel(t, days, frozen = false, useBy = false) {
   if (days === null) return "";
+  // 6.25 (#250): a use-by date – after it there is no "still good", only: do not eat any more
+  if (useBy && !frozen) return days < 0 ? t.useByPast : t.useBy(days === 0 ? t.today : t.daysLong(days));
   // 6.7 (#198): "morgen", "in 3 Tagen", "seit gestern abgelaufen" instead of "1 T" / "abgelaufen (1 T)"
   if (days < 0 && frozen) return `${t.qualityPast} (${t.sinceLong(-days)})`; // 5.8: frozen – quality, not safety
   if (days < 0) return t.expiredLong(t.sinceLong(-days));
@@ -1059,7 +1065,7 @@ export class LarderDashboard extends HTMLElement {
     tile.append(el("span", "sub", [row.size ? `${row.name} (${row.size})` : row.name, showArea ? row.areaName : null].filter(Boolean).join(" · ")));
     // 6.7 (#204): the compartment marked, so it does not read like a category
     if (row.compartment) tile.append(el("span", "sub place", `📍 ${row.compartment}`));
-    if (!empty && row.days !== null) tile.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen)));
+    if (!empty && row.days !== null) tile.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy)));
     if (!empty && row.kcal) tile.append(el("span", "kcal", t.kcal(row.kcal, this._lang())));
     if (row.value) tile.append(el("span", "kcal", money(row.value, this._lang().startsWith("de"))));
     if (!empty && row.opened) tile.append(el("span", "kcal opened", t.openedSince(fmtShort(row.opened, this._lang()))));
@@ -1080,7 +1086,7 @@ export class LarderDashboard extends HTMLElement {
     if (!empty) btn.title = row.content; // 6.7 (#203)
     text.append(el("span", "sub", [row.name, row.opened ? t.openedSince(fmtShort(row.opened, this._lang())) : null, row.value ? money(row.value, this._lang().startsWith("de")) : null, row.areaName || row.compartment ? `📍 ${[row.areaName, row.compartment].filter(Boolean).join(" · ")}` : null, row.size, !empty && row.kcal ? t.kcal(row.kcal, this._lang()) : null, !empty && row.allergens.length ? `⚠ ${row.allergens.join(", ")}` : null].filter(Boolean).join(" · ")));
     btn.append(el("span", "ico", CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other), text);
-    if (!empty && row.days !== null) btn.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen)));
+    if (!empty && row.days !== null) btn.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy)));
     this._markSelected(btn, row);
     this._longPress(btn, row);
     btn.addEventListener("click", () => this._pressed(btn) || this.openContainer(row));
@@ -2555,6 +2561,8 @@ export class LarderDashboard extends HTMLElement {
     if (later) frag.append(later);
     const batteries = this.batteryReminder && this.batteryReminder(); // 6.22 (Block 70)
     if (batteries) frag.append(batteries);
+    const thawed = this._thawedBox && this._thawedBox(); // 6.25 (#189)
+    if (thawed) frag.append(thawed);
     const recall = this._recallBox();
     if (recall) frag.insertBefore(recall, frag.childNodes[1] || null);
     // 6.8 (#209): the two most urgent boxes stay open, everything else folds into one line with counters
@@ -2670,6 +2678,7 @@ export class LarderDashboard extends HTMLElement {
     });
     if (this._freezable && this._freezable.has(row.id)) {
       act("tile-freeze", `🧊 ${t.tileFreeze}`, t.tileFreeze, async () => {
+        if (this.confirmRefreeze && !this.confirmRefreeze(row)) return; // 6.25 (#190)
         await this._hass.callWS({ type: `${DOMAIN}/freeze`, device_id: row.id });
         this._freezable.delete(row.id);
         this.showNotice(t.tileFrozen(row.content));
@@ -2840,7 +2849,7 @@ export class LarderDashboard extends HTMLElement {
       const days = since(row.opened);
       text.append(el("span", "name", row.content), el("span", "sub", [t.openedFor(days, fmtShort(row.opened, lang)), row.areaName, row.compartment].filter(Boolean).join(" · ")));
       line.append(el("span", "ico", "🔓"), text);
-      if (row.days !== null) line.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen)));
+      if (row.days !== null) line.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy)));
       line.addEventListener("click", () => this.openContainer(row));
       box.append(line);
     }
@@ -3531,6 +3540,8 @@ export class LarderDashboard extends HTMLElement {
         freeze.type = "button";
         freeze.dataset.role = "rescue-freeze";
         freeze.addEventListener("click", async () => {
+          const row = this._rows().find((r) => r.id === item.device_id);
+          if (row && this.confirmRefreeze && !this.confirmRefreeze(row)) return; // 6.25 (#190)
           freeze.disabled = true;
           try {
             const res = await hass.callWS({ type: `${DOMAIN}/freeze`, device_id: item.device_id });
@@ -3717,7 +3728,8 @@ export class LarderDashboard extends HTMLElement {
       chip.dataset.role = "leftover-container";
       chip.addEventListener("click", () => {
         this._closeDialog();
-        this._classic.openFillDialog(row.id, { content: title });
+        // 6.25 (#191): "leftover from 27 Nov" in the contents and on the label, and the short leftovers shelf life
+        this._classic.openFillDialog(row.id, this.leftoverPreset ? this.leftoverPreset(title) : { content: title });
       });
       chips.append(chip);
     }
@@ -4760,6 +4772,7 @@ installCommunity(LarderDashboard, { el, DOMAIN, isAdmin });
 installTogether(LarderDashboard, { el, DOMAIN, isAdmin });
 installBatteries(LarderDashboard, { el, DOMAIN });
 installPictures(LarderDashboard, { el, DOMAIN });
+installSafety(LarderDashboard, { el, DOMAIN, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy), texts });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS });

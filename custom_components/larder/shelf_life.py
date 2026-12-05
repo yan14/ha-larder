@@ -45,6 +45,10 @@ def norm(text: str) -> str:
     return text.strip()
 
 
+# 6.25 (#250): raw meat, poultry and fish have a use-by date (Verbrauchsdatum) – after it: do not eat any more
+USE_BY_IDS = frozenset({"ground_meat", "poultry", "marinated_meat", "game", "meat", "fish", "sausage_raw"})
+
+
 @dataclass(frozen=True)
 class Entry:
     id: str
@@ -1177,3 +1181,11 @@ def _source_label(entry_id: str, lang: str) -> str:
     if source != OWN:
         return source
     return {"de": "Larder (Schätzung)", "fr": "Larder (estimation)", "nl": "Larder (schatting)"}.get(_lang(lang), "Larder (estimate)")
+
+
+def is_use_by(content: str | None, language: str = "de", table: str | None = None) -> bool:
+    """6.25 (#250): does this product have a use-by date (raw meat, poultry, fish) by the shelf-life table?"""
+    if table:
+        return table in USE_BY_IDS
+    entry = find_entry(content or "", language) if content else None
+    return bool(entry and entry.id in USE_BY_IDS)

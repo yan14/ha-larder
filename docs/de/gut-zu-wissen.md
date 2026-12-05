@@ -4,7 +4,7 @@
 
 Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder überall arbeitet. Die Details stehen auf den verlinkten Seiten.
 
-[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Schnellzugriff](#schnellzugriff) · [Für Automationen](#für-automationen) · [Funktionen ausblenden](#funktionen-ausblenden) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Zurück an die Community](#zurück-an-die-community) · [Deine Daten](#deine-daten)
+[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Schnellzugriff](#schnellzugriff) · [Für Automationen](#für-automationen) · [Sicher lagern](#sicher-lagern) · [Funktionen ausblenden](#funktionen-ausblenden) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Zurück an die Community](#zurück-an-die-community) · [Deine Daten](#deine-daten)
 
 ## Wo ist was?
 
@@ -187,6 +187,15 @@ actions:
 **📅 Wochenplan als To-do-Liste:** `todo.larder_meal_plan` zeigt die geplanten Mahlzeiten ab heute (fällig: ihr Tag). **Abhaken = gekocht** – die Zutaten werden entnommen; Umbenennen, Verschieben auf einen anderen Tag und Löschen gehen auch, ein neuer Eintrag ist eine Notiz (*Mittag: Reste*). Damit steht der Plan in der Home-Assistant-App, in Widgets und bei Assist.
 
 **🗓 Eigener Kalender:** `calendar.larder` zeigt MHD, Auftauen und den Wochenplan – ohne Einrichtung, live aus Larder. Er ist da, solange unter *Hinweise & Benachrichtigungen* kein Kalender gewählt ist; der Schalter **Eigener Larder-Kalender** dort schaltet ihn dauerhaft an oder aus. Ein gewählter Kalender bekommt seine Termine weiter wie bisher ([MHD im Kalender](kitchen.md#mhd-im-kalender)).
+
+## Sicher lagern
+
+Seit 6.25:
+
+- **Verbrauchsdatum statt MHD** für rohes Hackfleisch, Geflügel, Fleisch, Wild, rohe Bratwurst und rohen Fisch (laut Haltbarkeitstabelle): Die Karte zeigt **verbrauchen: morgen**, danach **⛔ nicht mehr essen** – kein „noch gut“, in der täglichen Zusammenfassung *nicht mehr essen*, und in der Push gibt es kein **MHD +2 Tage** und kein Einfrieren mehr, nur *Weggeworfen* und *Verbraucht*. Im Gefrierschrank gilt weiter die beste Qualität. In der **Produkt-Ansicht** stellst du unter **Datum** um: automatisch, Verbrauchsdatum oder MHD (z. B. für Rohschinken mit MHD).
+- **🧊 Aufgetaut – bald essen:** Was du als aufgetaut markierst (Knopf *Aufgetaut*, Wochenplan, Push), merkt sich Larder mit dem Tag; die Startseite listet alles Aufgetaute mit bis wann.
+- **Nicht wieder einfrieren:** Willst du etwas Aufgetautes, Rohes wieder einfrieren (🧊 *Einfrieren* auf der Startseite oder in der Rettungsliste, *Verschieben* in einen Gefrierbereich), fragt Larder nach: *erst garen, dann einfrieren*. Bei Gekochtem (Gerichte, Reste) nicht.
+- **Reste beschriftet:** Nach *Gekocht* → *Reste einlagern* steht im Inhalt *Lasagne (Rest vom 5. Dez.)* – auch auf dem Etikett – und das Datum ist 3 Tage später (änderbar im Dialog).
 
 ## Funktionen ausblenden
 

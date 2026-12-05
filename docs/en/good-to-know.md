@@ -4,7 +4,7 @@
 
 Short answers to the questions that come up most, and the rules Larder follows everywhere. The details are on the linked pages.
 
-[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Quick access](#quick-access) · [For automations](#for-automations) · [Hiding features](#hiding-features) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Back to the community](#back-to-the-community) · [Your data](#your-data)
+[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Quick access](#quick-access) · [For automations](#for-automations) · [Storing safely](#storing-safely) · [Hiding features](#hiding-features) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Back to the community](#back-to-the-community) · [Your data](#your-data)
 
 ## Where is what?
 
@@ -187,6 +187,15 @@ actions:
 **📅 Meal plan as a to-do list:** `todo.larder_meal_plan` shows the planned meals from today on (due: their day). **Ticking off = cooked** – the ingredients are taken out; renaming, moving to another day and deleting work too, a new item is a note (*Lunch: leftovers*). So the plan is in the Home Assistant app, in widgets and with Assist.
 
 **🗓 Own calendar:** `calendar.larder` shows best-before dates, thawing and the meal plan – no setup, live from Larder. It is there as long as no calendar is chosen under *Hints & notifications*; the switch **Larder's own calendar** there turns it on or off for good. A chosen calendar keeps getting its entries as before ([best-before dates in your calendar](kitchen.md#best-before-dates-in-your-calendar)).
+
+## Storing safely
+
+Since 6.25:
+
+- **Use-by instead of best-before** for raw minced meat, poultry, meat, game, raw sausages and raw fish (by the shelf-life table): the card shows **use by: tomorrow**, after it **⛔ do not eat any more** – no "still good", *do not eat any more* in the daily summary, and the push has no **Best-before +2 days** and no freezing any more, only *Thrown away* and *Used up*. In the freezer the best quality still applies. In the **product view** change it under **Date**: automatic, use-by or best-before (e.g. for cured ham with a best-before date).
+- **🧊 Thawed – eat soon:** what you mark as thawed (button *Thawed*, meal plan, push) Larder remembers with the day; the start page lists everything thawed with until when.
+- **Do not refreeze:** when thawed raw food is to go back into the freezer (🧊 *Freeze* on the start page or in the rescue list, *Move* into a freezer area), Larder asks first: *cook it first, then freeze it*. Not for cooked food (dishes, leftovers).
+- **Leftovers labelled:** after *Cooked* → *Store the leftovers* the contents say *Lasagne (leftover from Dec 5)* – on the label too – and the date is 3 days later (can be changed in the dialog).
 
 ## Hiding features
 

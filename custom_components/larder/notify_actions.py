@@ -47,6 +47,10 @@ def item_actions(item: dict[str, Any], language: str) -> list[dict[str, str]]:
     if item.get("kind") == "voucher" or not item.get("cc"):
         return []
     titles = pick(TITLES, language)
+    if item.get("use_by") and (item.get("days_left") or 0) < 0:
+        # 6.25 (#250): past its use-by date – no "+2 days", no freezing: thrown away (or used up)
+        whats = ["THROWN", "EATEN"]
+        return [{"action": f"{PREFIX}{what}_{item['cc']}", "title": titles[what]} for what in whats]
     if item.get("freezable"):
         # 6.5 (#179): freeze instead of throwing away – right after "used up" (Android shows only three)
         whats = ["EATEN", "FREEZE", "THROWN", "PLUS2"] + (["SHOP"] if item.get("content") else [])

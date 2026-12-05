@@ -173,6 +173,9 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
     // 6.24 (#309): the picture of the product, with an own photo
     const picture = res.product && this._pictureBox ? this._pictureBox(res.product, () => this.openProduct(name)) : null;
     if (picture) parts.push(picture);
+    // 6.25 (#250): use-by or best-before date for this product
+    const useBy = res.product && this._useByBox ? this._useByBox(res.product, () => this.openProduct(name)) : null;
+    if (useBy) parts.push(useBy);
     if (res.product && this._stockItem) {
       const item = this._stockItem(res.product, () => this.openProduct(name), true);
       item.dataset.role = "product-stock";

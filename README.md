@@ -35,6 +35,8 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
+> **6.25:** **Storing safely** – use-by date for raw meat, poultry and fish (then *do not eat any more*), thawed food at a glance, a warning against refreezing, leftovers with *leftover from …* ([how](docs/en/good-to-know.md#storing-safely)).
+>
 > **6.24:** **📸 Put away by photo** – one photo of the shopping, the AI recognises the products (fruit and bread too), together with scanning; **product pictures** in the stock, the product view and the shopping list, can be switched off ([how](docs/en/containers.md#product-pictures)).
 >
 > **6.23:** **Rechargeables with an NFC tag and battery boxes** – scan the tag and the phone asks *cordless drill – charged?*; boxes like *12 × AA* with *charged/empty* ([how](docs/en/containers.md#batteries--rechargeables)).

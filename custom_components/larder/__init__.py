@@ -65,6 +65,7 @@ from .recipe_photo import async_setup_recipe_photo
 from .recipes import async_setup_recipe_service
 from .repair_hints import async_get_repairs
 from .rescue import async_setup_rescue_service
+from .safety import async_setup_safety
 from .scan import async_setup_webhook, async_teardown_webhook
 from .shopping_mode import async_setup_shopping_mode_websocket
 from .shopping_photo import async_setup_shopping_photo
@@ -114,6 +115,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_automation_services(hass)  # 6.21 (#304)
     async_setup_batteries(hass)  # 6.22 (Block 70)
     await async_setup_pictures(hass)  # 6.24 (#309)
+    async_setup_safety(hass)  # 6.25 (Block 52)
     async_setup_plan_websocket(hass)
     async_setup_product_websocket(hass)
     async_setup_disposable_websocket(hass)

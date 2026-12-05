@@ -2551,6 +2551,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     area.addEventListener("change", refreshMoveChips);
     this._submit = async () => {
       const n = Math.max(1, Math.min(total, parseInt(count.value, 10) || total));
+      // 6.25 (#190): thawed raw food back into the freezer – warn first
+      if (this.confirmRefreeze && this.isFreezerArea && this.isFreezerArea(area.value) && !this.confirmRefreeze(row)) return;
       submit.disabled = true;
       error.textContent = "";
       try {

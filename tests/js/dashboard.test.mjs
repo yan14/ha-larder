@@ -4117,6 +4117,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-together.js", "togetherTexts"],
     ["larder-dashboard-batteries.js", "batteryTexts"],
     ["larder-dashboard-pictures.js", "pictureTexts"],
+    ["larder-dashboard-safety.js", "safetyTexts"],
   ];
   const shape = (o) => JSON.stringify(Object.keys(o).sort());
   for (const [file, fn] of tables) {
@@ -4357,7 +4358,8 @@ test("6.4: cooked from the recipe book – check the picks, take them, then left
   const chip = form.querySelector('[data-role="leftover-container"]');
   if (chip) {
     chip.click();
-    assert.deepEqual(filled[1], { content: "Lachs-Pasta" });
+    assert.match(filled[1].content, /^Lachs-Pasta \(Rest vom .+\)$/); // 6.25 (#191)
+    assert.match(filled[1].bestBefore, /^\d{4}-\d{2}-\d{2}$/);
   }
   // what fits the stock: sorted and with a line
   el._opts.recipeSort = "fit";
@@ -5736,4 +5738,53 @@ test("6.24: product pictures – thumbnail in the stock and the product view, ow
   el.feature = (name) => name !== "pictures";
   assert.equal(el._stockItem(product, () => {}).querySelector("img.thumb"), null);
   assert.equal(el._pictureBox(product), null);
+});
+
+// ---------- Block 52 (6.25): storing safely ----------
+
+test("6.25: use-by date, thawed at a glance, refreeze warning, use-by per product", async () => {
+  const hass = makeHass([
+    { id: "h1", name: "Dose 1", area: "kitchen", content: "Hackfleisch", days: -1, category: "meat" },
+    { id: "h2", name: "Dose 2", area: "kitchen", content: "Hähnchenbrust", days: 1, category: "meat" },
+    { id: "h3", name: "Dose 3", area: "kitchen", content: "Bolognese", days: 1, category: "dish" },
+  ]);
+  hass.states["date.h1_mhd"].attributes = { use_by: true };
+  hass.states["date.h2_mhd"].attributes = { use_by: true, thawed: "2026-12-04" };
+  hass.states["date.h3_mhd"].attributes = { thawed: "2026-12-04" };
+  const el = mount(hass);
+  await flush();
+  const rows = el._rows();
+  assert.equal(rows.find((r) => r.id === "h1").useBy, true);
+  // the start page: "do not eat any more" and "use by: tomorrow"
+  const text = el.shadowRoot ? el.shadowRoot.textContent : el.textContent;
+  assert.match(text, /⛔ nicht mehr essen/);
+  assert.match(text, /verbrauchen: morgen/);
+  const box = $(el, '[data-role="thawed-box"]');
+  assert.ok(box);
+  assert.match(box.textContent, /Hähnchenbrust/);
+  assert.match(box.textContent, /Bolognese/);
+  // refreeze: raw and thawed asks, cooked does not
+  const asked = [];
+  window.confirm = (msg) => (asked.push(msg), false);
+  assert.equal(el.confirmRefreeze(rows.find((r) => r.id === "h2")), false);
+  assert.match(asked[0], /Rohes nicht wieder einfrieren/);
+  assert.equal(el.confirmRefreeze(rows.find((r) => r.id === "h3")), true);
+  assert.equal(asked.length, 1);
+  // leftovers preset
+  const preset = el.leftoverPreset("Lasagne", new Date(2026, 11, 5));
+  assert.equal(preset.bestBefore, "2026-12-08");
+  assert.match(preset.content, /^Lasagne \(Rest vom .+\)$/);
+  // use-by per product
+  const calls = [];
+  hass.callWS = (base => async (msg) => {
+    if (msg.type === `${D}/product_use_by`) calls.push(msg);
+    return base(msg);
+  })(hass.callWS);
+  const sel = el._useByBox({ name: "Hackfleisch", use_by_table: true }, null).querySelector("select");
+  assert.equal(sel.value, "auto");
+  sel.value = "off";
+  sel.dispatchEvent(new window.Event("change"));
+  await flush();
+  assert.deepEqual(calls[0], { type: `${D}/product_use_by`, content: "Hackfleisch", use_by: false });
+  assert.equal(el._useByBox({ name: "Klopapier" }), null);
 });

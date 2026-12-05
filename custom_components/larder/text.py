@@ -62,6 +62,7 @@ PRODUCT_FIELDS: dict[str, type] = {
     "table": str,  # 6.3 (#173): row of the shelf-life table from Open Food Facts (categories, labels)
     "battery": str,  # 6.22 (#307): battery type (AA, AAA, CR2032 …) of a household item
     "image": str,  # 6.24 (#309): address of the front picture at Open Food Facts
+    "use_by": bool,  # 6.25 (#250): use-by date (True) or best-before date (False) – unset: by the shelf-life table
 }
 _MAX_TEXT = 500
 
@@ -72,6 +73,12 @@ def clean_product(data: dict[str, Any]) -> dict[str, Any]:
     for key, kind in PRODUCT_FIELDS.items():
         value = data.get(key)
         if value is None or value == "":
+            continue
+        if kind is bool:  # 6.25 (#250): use_by
+            if isinstance(value, bool):
+                out[key] = value
+            elif str(value).lower() in ("true", "false"):
+                out[key] = str(value).lower() == "true"
             continue
         if kind is float:
             try:
