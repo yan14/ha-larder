@@ -5,6 +5,14 @@ export const STYLE = `
   :host { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--primary-background-color);
     color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
   [hidden] { display: none !important; }
+  /* 6.27 (newbie test): no grey browser buttons – buttons without their own class look like the others */
+  :where(main, .dialog) button:where(:not([class])) { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--primary-color); background: var(--card-background-color, #fff); color: var(--primary-color); }
+  :where(main, .dialog) button:where(:not([class])):disabled { opacity: 0.5; cursor: default; }
+  .startpair { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+  :where(.dialog, main) button:where(.icon) { font-size: 16px; line-height: 1.2; padding: 4px 10px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); }
+  :where(button.link) { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--primary-color); text-decoration: underline; }
   header { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 56px; box-sizing: border-box;
     background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff);
     flex: 0 0 auto; z-index: 3; position: sticky; top: env(safe-area-inset-top, 0px); }
@@ -199,7 +207,7 @@ export const STYLE = `
   .recipe .body { margin-top: 8px; font-size: 14px; }
   .recipe .body h4 { margin: 10px 0 4px; font-size: 13px; color: var(--secondary-text-color); text-transform: uppercase; letter-spacing: .04em; }
   .recipe ul, .recipe ol { margin: 0; padding-left: 20px; }
-  .recipe .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .recipe .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .recipe .actions button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 8px; cursor: pointer; background: none;
     color: var(--primary-color); border: 1px solid var(--primary-color); }
   .recipe .actions button.danger { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); }

@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.27.0
+
+Block 71: newbie test – fixes. A tester without any prior knowledge (only README, docs and the demo) worked through 15 everyday tasks; these are the fixes.
+
+- **README for new users** (#311, #313): a first sentence for everyone (no special containers needed), installation and five getting-started steps right at the top (incl. the daily-summary blueprint), "What Larder does" by task instead of 16 long highlights, the documentation table as "read it when you …", only the last three versions under *What's new* (the rest is in the changelog), *Alternatives* rewritten as *Similar projects*, an up-to-date development section.
+- **Planning a recipe** (#310): *Containers needed* lists only food (no batteries, medicines, vouchers), and nothing past its date is preselected.
+- **Getting started** (#310): step 3 offers *📥 Put the shopping away* next to *＋ By hand*; ＋ starts with *Put the shopping away*; *Pack* is described as "cans, jars, pasta – with or without barcode"; *Create packs* asks for the contents first, the area after.
+- **One word for one thing** (#310): barcode dialog *Thrown away* and *Move* (instead of *Discard*/*Rebook* in German), food packs *Used* (household and medicines *Used up*), *Open in Home Assistant* instead of *Open device*, *Choose ingredients* instead of *Containers* on the recipe page, a label like `Larder: Fridge` is no longer shown next to the storage kind.
+- **Small things** (#310): no grey browser buttons (*How it works*, *Photo of the shopping*, *＋1*, 📷), compartment field with ✕ and 🏷 on one line, recipe buttons wrap, *Thawed* only for what is in the freezer, put-away dates as "5 Dec" instead of ISO, shorter placeholders and options that fit on a phone, a clear toast after choosing the shopping list.
+- **Docs** (#311): *Stocktake of the week* in the blueprint table, household categories listed once, "own code (QR/NFC)" in the kinds table, German label names in the German docs, the shopping page *is* the shopping mode.
+
 ## 6.26.0
 
 Block 50: order in the stock.

@@ -28,7 +28,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 | einem Fach einen Tag geben oder ein Etikett drucken | neuen Tag direkt am Fach scannen oder **Mehr → 🏷 Fächer & Tags** |
 | Bereiche (mit ihrer Lagerart), Abteilungen (auch eigene), Größen, Export, Import aus Grocy, Einstellungen ändern | **Mehr → Einrichtung** (Administratoren) |
 
-Alles, was früher im Menü ⋮ war, steht seit 5.0 unter **Mehr**; *Bereiche* und *Kategorien* sind Reiter oben auf der Seite **Vorrat**.
+Alles, was früher im Menü ⋮ war, steht seit 5.0 unter **Mehr**; auf der Seite **Vorrat** ordnet **Gruppiert nach** nach Bereich, Fach oder Kategorie.
 
 ## Einlagern: überall dieselben Regeln
 
@@ -47,7 +47,7 @@ Egal wie ein Produkt hereinkommt – **📥 Einkauf einräumen** (Scannen, Kasse
 
 Seit 6.1 (seit 6.18 als einzige Liste, mit Name und Art der neuen Produkte und **Später**) öffnen **Fertig** nach dem Einräumen und **Anlegen** nach einem Kassenbon **📝 Eben eingeräumt**: eine Liste mit **Preis**, **MHD**, **Bereich** und **Fach** jeder Zeile, alles änderbar, einmal **Speichern**. Gespeichert wird nur, was sich geändert hat; ein MHD für die neuen Packungen gibt ihnen einen eigenen Eintrag. **Mehr → 📝 Zuletzt eingeräumt** zeigt dieselbe Liste für die letzten 7 Tage (*Nur Unvollständiges* ist voreingestellt), damit du nichts einzeln suchen musst.
 
-**Ohne Strichcode** (Obst, Brot vom Bäcker) trägst du beim Scannen den Namen ins Feld **Ohne Strichcode: Name** ein. **✍️ Von Hand** fragt zuerst, was es ist: Einvakuumiertes vom Metzger wird ein **Beutel** und bekommt gleich seinen **NFC-Tag**; eine schon angelegte Lebensmittel-Packung wird auf ihrer Karte unter **Mehr → Umwandeln in … → Beutel** zum Beutel. Eine **Rechnung** als PDF (z. B. von REWE online) liest *Kassenbon oder Rechnung* genauso wie ein Foto vom Kassenbon – seit 6.18 auch lange, mehrseitige Rechnungen (bis 120 Positionen) und PDFs, die eine App ohne Dateityp schickt.
+**Ohne Strichcode** (Obst, Brot vom Bäcker) trägst du beim Scannen den Namen ins Feld **Name (Obst, Brot …)** ein. **✍️ Von Hand** fragt zuerst, was es ist: Einvakuumiertes vom Metzger wird ein **Beutel** und bekommt gleich seinen **NFC-Tag**; eine schon angelegte Lebensmittel-Packung wird auf ihrer Karte unter **Mehr → Umwandeln in … → Beutel** zum Beutel. Eine **Rechnung** als PDF (z. B. von REWE online) liest *Kassenbon oder Rechnung* genauso wie ein Foto vom Kassenbon – seit 6.18 auch lange, mehrseitige Rechnungen (bis 120 Positionen) und PDFs, die eine App ohne Dateityp schickt.
 
 Nur **unbekannte** Produkte öffnen einen Dialog (siehe unten). Seit 6.13 bekommt dort **jedes Produkt seinen eigenen Platz** – vorgeschlagen aus Gruppe, Produkt oder Haltbarkeitstabelle (Butter → Kühlschrank), angebrochene Packungen zählen nicht mit ([Einräumen pro Produkt](containers.md#einräumen-pro-produkt-an-seinen-platz)). Details: [Bestand](containers.md#bestand), [Einkaufsmodus](kitchen.md#einkaufsmodus).
 
@@ -236,6 +236,7 @@ Der Umschalter oben auf der Seite **Vorrat** zeigt jeweils eine Seite. Bereiche 
 | [Jahresrückblick](kitchen.md#jahresrückblick) | am 1. Januar das Vorjahr: gegessen, gerettet, weggeworfen |
 | [Ablaufende Medikamente](kitchen.md#ablaufende-medikamente) | Medikamente, Haushaltsartikel mit Datum und Gutscheine an gewählten Wochentagen |
 | [Bald leer und Rückrufe](kitchen.md#bald-leer-und-rückrufe) | bald leer, Rückrufwarnungen, Wechsel fällig |
+| [Inventur der Woche](containers.md#inventur) | samstags das Fach, das am längsten nicht geprüft wurde, mit **Inventur starten** (seit 6.26) |
 | [Am Kühlschrank und an den Fächern](kitchen.md#am-kühlschrank-und-an-den-fächern) | eine Ansage, wenn die Kühlschranktür aufgeht und heute etwas abläuft; was in einem gescannten Fach liegt |
 
 Daneben bekommt das scannende Handy nach einem NFC-Scan eine Benachrichtigung (Einstellung *NFC: Handy benachrichtigen*), und die [Übersichts-Sensoren](reference.md#übersichts-sensoren) gehen in eigenen Automationen.

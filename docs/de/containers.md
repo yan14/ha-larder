@@ -55,11 +55,11 @@ Einstellungen → Geräte & Dienste → **Larder** → Eintrag der Dose → Mehr
 
 Nicht alles steckt in einer wiederverwendbaren Dose. **＋** auf der Seite **Vorrat** fragt, was du anlegen möchtest:
 
-| Art | Code | Nach dem Leeren | Typisch für |
+| Art | Eigener Code (QR/NFC) | Nach dem Leeren | Typisch für |
 |---|---|---|---|
 | **Dose** | QR-Code oder NFC-Tag | bleibt und wird wieder befüllt | Boxen, Gläser |
 | **Beutel** | NFC-Sticker oder QR-Code | verschwindet (bleibt in Verlauf und Statistik) | Vakuumbeutel mit Hackfleisch oder Wild, Gefrierbeutel |
-| **Packung** | keiner | verschwindet; mit Anzahl wird sie um eins weniger | Konserven, Gläser und Packungen im Vorrat |
+| **Packung** | keiner – der Strichcode der Packung genügt | verschwindet; mit Anzahl wird sie um eins weniger | Konserven, Gläser und Packungen im Vorrat |
 
 <p align="center">
 <img src="../images/dashboard-add-de.png" width="250" alt="Was möchtest du anlegen?">
@@ -108,9 +108,9 @@ Ein Beutel funktioniert wie eine Dose (scannen, Portion entnehmen, **Geöffnet**
 **Strichcode scannen.** Den Strichcode einer Packung mit **📷** (Startseite, Seite **Vorrat**) oder **📷 Strichcode** in der Bestands-Ansicht scannen (Home Assistant App). Larder zeigt alle Orte, an denen das Produkt liegt, mit Anzahl und MHD, angebrochene und **das älteste zuerst**. Jeder Ort bietet, für eine Packung:
 
 - **Verbraucht**: −1 (Haushaltsartikel: ein Stück); die letzte Packung eines Eintrags leert ihn.
-- **Entsorgen**: −1, kommt als weggeworfen in den Verlauf und die [Statistik](dashboard.md#statistik), mit Wert.
+- **Weggeworfen**: −1, kommt als weggeworfen in den Verlauf und die [Statistik](dashboard.md#statistik), mit Wert.
 - **Anbrechen**: bricht die Packung an, auf Wunsch an einen anderen Ort (z. B. in den Kühlschrank), siehe [angebrochene Packungen](#bestand).
-- **Umbuchen**: stellt sie an einen anderen Ort, ohne sie anzubrechen.
+- **Umräumen**: stellt sie an einen anderen Ort, ohne sie anzubrechen.
 - **In Dose umfüllen** (Lebensmittel-Packungen, seit 5.3.1): füllt die Packung in eine leere Dose um – oder **＋ Neue Dose anlegen** (Administratoren) legt eine an und füllt gleich um.
 - Ein Tipp auf den **Ort** (oder **Details**) öffnet die Karte dieser Packung mit MHD, Preis und allem anderen.
 
@@ -118,7 +118,7 @@ Ein Beutel funktioniert wie eine Dose (scannen, Portion entnehmen, **Geöffnet**
 
 <p align="center"><img src="../images/dashboard-code-de.png" width="250" alt="Entnehmen per Strichcode"></p>
 
-**Einräumen nach dem Einkauf.** **📥 Einräumen** (Startseite, Bestands-Ansicht oder Mehr) öffnet den Strichcode-Scanner der App und lässt ihn offen: die gekauften Produkte nacheinander scannen. Ein Produkt, das schon im Vorrat ist, wird eine Packung mehr an seinem gewohnten Ort (wo das meiste davon liegt), mit Marke, Strichcode und Preis; der Scanner bestätigt es sofort (*Ketchup → Keller · Regal*). Sie kommt zu einem Eintrag dort ohne MHD, sonst entsteht ein neuer Eintrag; **Preis/MHD** daneben trägt Preis und aufgedrucktes Datum gleich ein (eine Packung mit eigenem Datum bekommt einen eigenen Eintrag); **📷** dort liest das aufgedruckte MHD vom Foto (Administratoren mit AI Task, seit 5.1). **＋1** legt eine weitere Packung desselben Produkts dazu, ohne erneut zu scannen; Preis und MHD gelten dann für alle. Der passende Eintrag auf der Einkaufsliste wird abgehakt (seit 5.0). Haushaltsartikel bekommen eine ganze Packung (Stück je Packung). Unbekannte Strichcodes sammelt Larder mit dem Namen aus den Produktdatenbanken, am Ende legst du sie gesammelt an (**Als Packungen anlegen** / **als Haushaltsartikel**). Einträge dieser Produkte unter *Eingekauft – in den Vorrat?* sind damit erledigt. Ohne Kamera der App (z. B. im Browser) den Strichcode eintippen und **Hinzufügen** drücken. Seit 6.9.1 fragt **📥 Einkauf einräumen → ✍️ Von Hand** zuerst, was es ist (Packung, **Beutel**, Haushaltsartikel, Medikament): Einvakuumiertes vom Metzger wird so ein Beutel und bekommt nach dem Anlegen gleich seinen **NFC-Tag**. Eine schon angelegte Lebensmittel-Packung wird auf ihrer Karte unter **Mehr → Umwandeln in … → Beutel** zum Beutel und kann dann einen Tag bekommen. Seit 6.8 geht Ware ohne Strichcode (Obst, Brot vom Bäcker) über das Feld **Ohne Strichcode: Name** – Bekanntes kommt an seinen Platz, Neues wird wie unbekannte Strichcodes am Ende angelegt.
+**Einräumen nach dem Einkauf.** **📥 Einräumen** (Startseite, Bestands-Ansicht oder Mehr) öffnet den Strichcode-Scanner der App und lässt ihn offen: die gekauften Produkte nacheinander scannen. Ein Produkt, das schon im Vorrat ist, wird eine Packung mehr an seinem gewohnten Ort (wo das meiste davon liegt), mit Marke, Strichcode und Preis; der Scanner bestätigt es sofort (*Ketchup → Keller · Regal*). Sie kommt zu einem Eintrag dort ohne MHD, sonst entsteht ein neuer Eintrag; **Preis/MHD** daneben trägt Preis und aufgedrucktes Datum gleich ein (eine Packung mit eigenem Datum bekommt einen eigenen Eintrag); **📷** dort liest das aufgedruckte MHD vom Foto (Administratoren mit AI Task, seit 5.1). **＋1** legt eine weitere Packung desselben Produkts dazu, ohne erneut zu scannen; Preis und MHD gelten dann für alle. Der passende Eintrag auf der Einkaufsliste wird abgehakt (seit 5.0). Haushaltsartikel bekommen eine ganze Packung (Stück je Packung). Unbekannte Strichcodes sammelt Larder mit dem Namen aus den Produktdatenbanken, am Ende legst du sie gesammelt an (**Als Packungen anlegen** / **als Haushaltsartikel**). Einträge dieser Produkte unter *Eingekauft – in den Vorrat?* sind damit erledigt. Ohne Kamera der App (z. B. im Browser) den Strichcode eintippen und **Hinzufügen** drücken. Seit 6.9.1 fragt **📥 Einkauf einräumen → ✍️ Von Hand** zuerst, was es ist (Packung, **Beutel**, Haushaltsartikel, Medikament): Einvakuumiertes vom Metzger wird so ein Beutel und bekommt nach dem Anlegen gleich seinen **NFC-Tag**. Eine schon angelegte Lebensmittel-Packung wird auf ihrer Karte unter **Mehr → Umwandeln in … → Beutel** zum Beutel und kann dann einen Tag bekommen. Seit 6.8 geht Ware ohne Strichcode (Obst, Brot vom Bäcker) über das Feld **Name (Obst, Brot …)** – Bekanntes kommt an seinen Platz, Neues wird wie unbekannte Strichcodes am Ende angelegt.
 
 <p align="center"><img src="../images/dashboard-putaway-de.png" width="250" alt="Einräumen nach dem Einkauf"></p>
 
@@ -203,7 +203,6 @@ Seit 4.0 verwaltet Larder auch Dinge ohne Haltbarkeitsdatum: Klopapier, Küchenr
 - **Umwandeln.** Eine Packung, die eigentlich ein Haushaltsartikel ist (oder umgekehrt), wandelst du mit **→ Haushaltsartikel** / **→ Lebensmittel-Packung** unten auf ihrer Karte um. Automatisch wird nichts umgewandelt.
 - **Regelmäßig wechseln (seit 4.6).** Für Verbrauchsmaterial wie Wasserfilter, Staubsaugerbeutel oder Zahnbürstenköpfe legt **Wechseln alle (Wochen)** auf der Karte ein Intervall fest. Die Karte zeigt, wann es fällig ist; **🔁 Gewechselt** entnimmt ein Stück und startet das Intervall neu. Ab einer Woche vorher steht es im Haushalts-Abschnitt der Startseite unter **🔁 Bald wechseln**, mit demselben Knopf. Am Fälligkeitstag wird einmal das Ereignis `larder_replace_due` ausgelöst (auch im [Blueprint für Bald leer und Rückrufe](kitchen.md#bald-leer-und-rückrufe)).
 - **Box mit Code, z. B. für Hygieneartikel.** Haushaltsartikel kommen nicht in eine Dose, sondern in ein **Fach**: Binden und Tampons z. B. im Bereich *Bad* mit dem Fach *Hygienebox*. In der Fach-Ansicht (**Vorrat → Bereiche → Bad → Hygienebox**) verknüpft **🏷 Fach-Tag** einen NFC-Sticker oder druckt einen QR-Code für die Box ([Fächer](scanning.md#fächer)). Ein Scan an der Box zeigt alles, was darin liegt, **−1** nimmt ein Stück; Mindestbestand und Einkaufsliste laufen wie gewohnt. Mehrere Produkte in einer Box gehen, und das Etikett bleibt gültig, auch wenn sich der Inhalt ändert.
-- **Kategorien:** Papier & Hygiene, Waschen, Putzen & Spülen, Körperpflege, Batterien & Leuchtmittel, Sonstiges.
 - **Statistik** (seit 4.1): Verbrauch und Ausgaben je Monat, je Produkt und gesamt, auf der Haushalts-Seite der [Statistik](dashboard.md#statistik). **Rückrufwarnungen** für Kosmetik und Bedarfsgegenstände, siehe [Rückrufwarnungen](#rückrufwarnungen). **Eine eigene Einkaufsliste**, siehe [Einkaufsliste](kitchen.md#einkaufsliste).
 
 **Lebensmittel | Haushalt.** Die Seiten **Vorrat**, **Bereiche**, **Kategorien** und die **Bestands-Ansicht** haben oben einen Umschalter und zeigen jeweils eine Seite; das Gerät merkt sich die Wahl. Die **Startseite** zeigt beides in zwei Abschnitten: *Lebensmittel* (läuft bald ab, bald leer, eingekauft, mal wieder, Auftauen, Wochenplan) und *Haushalt* (läuft bald ab, bald wechseln, bald leer, eingekauft).
@@ -235,7 +234,7 @@ Seit 4.4 haben Medikamente einen eigenen Bereich, **Apotheke** (💊), neben Leb
 - **Eigene Orte und Liste.** Bereiche mit dem Label `Larder: Apotheke` (oder `Larder: Pharmacy`), z. B. der Arzneischrank oder der Verbandskasten im Auto, werden nur für Medikamente angeboten, siehe [Lebensmittel, Haushalt oder Apotheke](#lebensmittel-haushalt-oder-apotheke). Eine eigene Standard-Einkaufsliste (*Einkaufsliste für Medikamente*), z. B. *Apotheke*.
 - **Nach dem Öffnen.** **Anbrechen** auf der Karte (oder im Strichcode-Dialog) markiert eine Packung als angebrochen. Steht auf ihrer Karte *Haltbar nach dem Öffnen (Monate)*, wird das Verfallsdatum der kürzere Wert aus aufgedrucktem Datum und dieser Frist, z. B. Augentropfen 1 Monat.
 - **Kategorien:** Schmerz & Fieber, Erkältung, Magen & Darm, Wunde & Verband, Allergie, Vitamine & Mineralstoffe, Sonstige.
-- Mindestbestand, *bald leer*, Umbuchen und Inventur funktionieren wie bei Packungen. Rückrufwarnungen von lebensmittelwarnung.de decken Medikamente nicht ab, deshalb wird dort nichts abgeglichen.
+- Mindestbestand, *bald leer*, Umräumen und Inventur funktionieren wie bei Packungen. Rückrufwarnungen von lebensmittelwarnung.de decken Medikamente nicht ab, deshalb wird dort nichts abgeglichen.
 
 ## Gutscheine
 
@@ -260,7 +259,7 @@ Jede Dose gehört zu einem **Bereich** von Home Assistant (dem Bereich ihres Ger
 
 **Welche Bereiche das Dashboard anbietet.** Bei vielen Bereichen wird die Auswahl lang. Gib den Bereichen, die du für Vorräte nutzt, eine **Beschriftung** (ein Label), deren Name `Larder` ist oder mit `Larder:` beginnt (Einstellungen → Bereiche, Beschriftungen & Zonen → Bereich öffnen → Beschriftungen). Das Dashboard bietet dann nur diese Bereiche an, im Auswahlfeld und im Hinzufügen-Dialog. Der aktuelle Bereich einer Dose bleibt immer in ihrer Liste. Hat kein Bereich ein solches Label, werden alle Bereiche gezeigt.
 
-**Empfohlen:** ein Label pro Art von Lagerort, benannt `Larder: Freezer`, `Larder: Fridge`, `Larder: 0 °C`, `Larder: Pantry` …, mit der Vorlage unten in der Beschreibung. Ein Label pro Bereich reicht. In ein einfaches Label `Larder` gehören keine Grenzen: Das teilen sich alle Vorrats-Bereiche.
+**Empfohlen:** ein Label pro Art von Lagerort, benannt z. B. `Larder: Gefrierschrank`, `Larder: Kühlschrank`, `Larder: 0 °C`, `Larder: Vorrat` (die Lagerart steht zusätzlich in der Vorlage unten), mit der Vorlage unten in der Beschreibung. Ein Label pro Bereich reicht. In ein einfaches Label `Larder` gehören keine Grenzen: Das teilen sich alle Vorrats-Bereiche.
 
 ### Lebensmittel, Haushalt oder Apotheke
 

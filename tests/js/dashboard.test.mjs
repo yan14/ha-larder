@@ -713,7 +713,7 @@ test("recipes: period from the settings, changeable and can be switched off", as
   await go(el, "recipes");
   const period = () => $(el, '[data-role="period"]');
   assert.equal(period().value, "default");
-  assert.equal(period().options[0].textContent, "Was in 5 Tagen abläuft"); // 6.7 (#207)
+  assert.equal(period().options[0].textContent, "Standard: 5 Tage"); // 6.7 (#207)
   assert.equal(period().options[period().options.length - 1].textContent, "Alles, egal wann es abläuft");
 
   const calls = () => hass.wsCalls.filter((m) => m.type === "call_service").map((m) => m.service_data);
@@ -1928,7 +1928,7 @@ test("barcode: shows all places, oldest best-before first, −1 at the chosen pl
   assert.equal(rows[1].querySelector(".sub").textContent, "MHD 01.06.2027");
   assert.ok(rows[0].classList.contains("oldest"));
   // 4.2: per place used up, thrown away, open (not when already opened) and move
-  assert.deepEqual([...rows[1].querySelectorAll(".codeactions button")].map((b) => b.textContent), ["Verbraucht", "Entsorgen", "Anbrechen", "Umbuchen", "Details"]);
+  assert.deepEqual([...rows[1].querySelectorAll(".codeactions button")].map((b) => b.textContent), ["Verbraucht", "Weggeworfen", "Anbrechen", "Umräumen", "Details"]);
   // the newer one in hand: used up there
   rows[1].querySelector('[data-role="code-take"]').click();
   await flush();
@@ -1939,7 +1939,7 @@ test("barcode: shows all places, oldest best-before first, −1 at the chosen pl
   form.querySelector('[data-role="code-thrown"]').click();
   await flush();
   assert.deepEqual(hass.wsCalls.at(-1), { type: `${D}/pack_take`, device_id: "d1", outcome: "thrown" });
-  assert.match($(el, ".notice").textContent, /entsorgt/);
+  assert.match($(el, ".notice").textContent, /weggeworfen/);
   // move opens the move dialog, open the open dialog
   await el.takeByCode("4000000000001");
   form.querySelectorAll('[data-role="code-move"]')[1].click();
@@ -5909,4 +5909,49 @@ test("6.26: long untouched packs in data care – plan in or take out", async ()
   await flush();
   assert.equal($(el, 'form.dialog [data-f="title"]').value, "Reis");
   el.remove();
+});
+
+// ---------- Block 71 (6.27): newbie test ----------
+
+test("6.27: planning lists only food, nothing past its date preselected", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass([...DOSES, { id: "h1", name: "Haushalt 1", area: "cellar", content: "Batterien AA", days: 300, category: "other" }]);
+  hass.states["text.h1_inhalt"].attributes.kind = "household";
+  const el = mount(hass);
+  await flush();
+  await el.openPlanDialog({ title: "Chili mit Reis", ingredients: ["chili", "reis"] });
+  await flush();
+  const boxes = $$(el, '[data-role="plan-containers"] label');
+  const names = boxes.map((b) => b.textContent);
+  assert.ok(!names.some((n) => n.includes("Batterien")));
+  const checked = boxes.filter((b) => b.querySelector("input").checked).map((b) => b.textContent);
+  assert.deepEqual(checked, ["Reis (Dose 4)"]); // Chili is past its date: selectable, not preselected
+  el.remove();
+});
+
+test("6.27: getting started and ＋ offer putting the shopping away first", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass([]);
+  const el = mount(hass);
+  await flush();
+  const step = $(el, '.boughtrow[data-step="3"]');
+  assert.equal(step.querySelector('[data-role="start-putaway"]').textContent, "📥 Einkauf einräumen");
+  assert.equal(step.querySelector('[data-role="start-3"]').textContent, "＋ Von Hand");
+  step.querySelector('[data-role="start-putaway"]').click();
+  await flush();
+  assert.match($(el, "form.dialog h2").textContent, /Einkauf einräumen/);
+  el._closeDialog();
+  el.openAddMenu();
+  await flush();
+  const roles = $$(el, "form.dialog .choices button").map((b) => b.dataset.role);
+  assert.equal(roles[0], "add-putaway");
+  assert.match($(el, '[data-role="add-pack"]').textContent, /mit oder ohne Strichcode/);
+  el.remove();
+});
+
+const { shortDay } = await import("../../custom_components/larder/frontend/larder-dashboard-putaway.js");
+
+test("6.27: days in the user's language instead of ISO", () => {
+  assert.equal(shortDay("2026-12-05", { language: "de" }), "5. Dez.");
+  assert.equal(shortDay("kaputt", { language: "de" }), "kaputt");
 });

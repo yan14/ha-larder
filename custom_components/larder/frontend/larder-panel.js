@@ -1081,12 +1081,16 @@ class DoseCard {
     this.q("button.plus1").textContent = t.plusOneDay;
     this.q("button.opened").textContent = t.opened;
     this.q("button.thawed").textContent = t.thawed;
+    // 6.27 (newbie test): "Thawed" only for what is in the freezer (not for canned tomatoes)
+    const dateState = this.ids.date ? hass.states[this.ids.date] : null;
+    this.q("button.thawed").hidden = !(dateState && dateState.attributes && (dateState.attributes.storage === "freezer" || dateState.attributes.thawed));
     this.q('[data-l="quantity"]').textContent = t.quantity;
     this.q("button.empty").textContent = t.emptyContainer;
     this.q(".otext").textContent = t.outcomeEnd;
     // 6.13 (#282): household items and medicines are used up, not eaten
     const usedUpKind = ["household", "medicine"].includes(attrs.kind);
-    this.q("button.eaten").textContent = usedUpKind ? `✅ ${t.usedUp}` : t.eaten;
+    // 6.27: one word for packs of food – "Used" (as in the barcode dialog); containers and bags are eaten
+    this.q("button.eaten").textContent = usedUpKind ? `✅ ${t.usedUp}` : attrs.kind === "pack" ? `✅ ${t.used}` : t.eaten;
     this.q("button.thrown").textContent = t.thrown;
     this.q("button.ocancel").textContent = t.cancel;
     this.q("details.history summary").textContent = t.history;
@@ -1154,7 +1158,7 @@ class DoseCard {
     const packLike = kind === "pack" || kind === "household" || kind === "medicine";
     this._packLike = packLike;
     this.q(".ttext").textContent = kind === "household" ? t.takePiece : t.takePack;
-    this.q("button.teaten").textContent = t.usedUp;
+    this.q("button.teaten").textContent = kind === "household" || kind === "medicine" ? t.usedUp : t.used;
     this.q("button.tthrown").textContent = t.thrownOne;
     this.q("button.tcancel").textContent = t.cancel;
     this.q("details.more > summary").textContent = t.more;
@@ -1172,8 +1176,8 @@ class DoseCard {
     const nonFoodKind = kind === "household" || kind === "medicine";
     // packs, household items and medicines are used up, containers and bags are emptied
     if (kind !== "container" && kind !== "bag") {
-      this.q("button.empty").textContent = t.usedUp;
-      this.q("button.lastempty").textContent = t.usedUp;
+      this.q("button.empty").textContent = nonFoodKind ? t.usedUp : t.used;
+      this.q("button.lastempty").textContent = nonFoodKind ? t.usedUp : t.used;
     }
     this.q(".nfcrow").classList.toggle("visible", admin && nfc !== null && !packLike);
     // household items: the date is optional (e.g. sunscreen); medicines: the expiry date; no estimate for either

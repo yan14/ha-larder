@@ -2253,6 +2253,11 @@ export class LarderDashboard extends HTMLElement {
       .map((l) => this._kindName(l));
     const scope = (this._scopes || {})[areaId];
     const storage = this._storageText(areaId, t);
+    // 6.27 (newbie test): a label "Larder: Fridge" says the same as the storage kind – shown once, in the user's language
+    if (storage) {
+      const same = /^(fridge|kühlschrank|koelkast|réfrigérateur|refrigerateur|freezer|gefrierschrank|tiefkühl\w*|diepvries|congélateur|congelateur|pantry|vorrat\w*|voorraad\w*|garde-manger|0\s*°\s*c\w*)$/i;
+      for (let i = kinds.length - 1; i >= 0; i -= 1) if (same.test(String(kinds[i]).trim())) kinds.splice(i, 1);
+    }
     if (!kinds.length && !scope) return [storage, t.areaKindNone].filter(Boolean).join(" · ");
     return [storage, ...kinds, scope ? t.scopeNames[scope] : null].filter(Boolean).join(" · ");
   }
@@ -2520,7 +2525,19 @@ export class LarderDashboard extends HTMLElement {
         btn.type = "button";
         btn.dataset.role = `start-${i + 1}`;
         btn.addEventListener("click", actions[i]);
-        row.append(btn);
+        // 6.27 (newbie test): most start with the shopping – "Put away" first, "By hand" next to it
+        if (i === 2 && this.openPutAwayChoice) {
+          const put = el("button", done[i] ? "" : "primary", putAwayTexts(this._hass).choiceTitle);
+          put.type = "button";
+          put.dataset.role = "start-putaway";
+          put.addEventListener("click", () => this.openPutAwayChoice());
+          btn.className = "";
+          const pair = el("span", "startpair");
+          pair.append(put, btn);
+          row.append(pair);
+        } else {
+          row.append(btn);
+        }
       }
       box.append(row);
     });
@@ -4130,7 +4147,8 @@ export class LarderDashboard extends HTMLElement {
     day.value = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
     // filled containers; preselected what occurs in the recipe (for suggestions the "uses")
     const words = ((recipe && (suggestion ? recipe.uses : recipe.ingredients)) || []).map((w) => String(w).toLowerCase());
-    const filled = sortRows(this._rows().filter((r) => r.content !== ""), "name", this._lang());
+    // 6.27 (newbie test): only food – no batteries, medicines or vouchers in "containers needed"
+    const filled = sortRows(this._rows().filter((r) => r.content !== "" && scopeOfKind(r.kind) === "food"), "name", this._lang());
     const boxes = el("div", "checks");
     boxes.dataset.role = "plan-containers";
     for (const row of filled) {
@@ -4139,7 +4157,8 @@ export class LarderDashboard extends HTMLElement {
       box.type = "checkbox";
       box.value = row.id;
       const content = row.content.toLowerCase();
-      box.checked = words.some((w) => w && (w.includes(content) || content.includes(w)));
+      // not preselected when already past its date (still selectable by hand)
+      box.checked = !(typeof row.days === "number" && row.days < 0) && words.some((w) => w && (w.includes(content) || content.includes(w)));
       wrap.append(box, el("span", "", `${row.content} (${row.name})`));
       boxes.append(wrap);
     }

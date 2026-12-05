@@ -274,6 +274,11 @@ export const STYLE = `
   details.history button.producthistory { margin-top: 6px; font: inherit; font-size: 13px; padding: 0; border: 0; background: none;
     color: var(--primary-color); cursor: pointer; }
   details.history button.producthistory[hidden] { display: none; }
+  /* 6.27 (newbie test): compartment, ✕ and 🏷 on one line, the chips below */
+  .row.comprow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .row.comprow > label { flex: 0 0 100%; }
+  .row.comprow > input { flex: 1 1 0; }
+  .row.comprow > .compchips { order: 3; flex: 0 0 100%; }
   .comprow button.placetag { flex: 0 0 auto; font-size: 18px; padding: 4px 8px; border-radius: 8px; cursor: pointer;
     border: 1px solid var(--divider-color); background: none; }
   .comprow button.placetag[hidden] { display: none; }

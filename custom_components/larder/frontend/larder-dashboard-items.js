@@ -26,7 +26,7 @@ const TEXT = {
     howTitle: "So funktioniert Larder",
     howIntro: "Alles, was du lagerst, ist ein Eintrag mit Inhalt, Ort und MHD. Larder schätzt das MHD, sortiert nach Ablauf und setzt Leeres auf die Einkaufsliste. Es gibt diese Arten:",
     howEnd: "Tipp: Einfach anfangen – mit ＋ Hinzufügen oder 📥 Einkauf einräumen. Bereiche und Einstellungen lassen sich jederzeit ändern.",
-    putAwayName: "Ohne Strichcode: Name, z. B. Bananen",
+    putAwayName: "Name (Obst, Brot …)",
     putAwayAddName: "Name hinzufügen",
     addTitle: "Was möchtest du anlegen?",
     kindContainer: "Dose",
@@ -34,7 +34,9 @@ const TEXT = {
     kindBag: "Beutel",
     kindBagHint: "Einweg, z. B. Vakuumbeutel: verschwindet nach dem Leeren",
     kindPack: "Packung",
-    kindPackHint: "Vorrat ohne Dose, z. B. Konserven: ohne Code",
+    kindPackHint: "Konserven, Gläser, Nudeln – mit oder ohne Strichcode",
+    addPutAway: "Einkauf einräumen",
+    addPutAwayHint: "Strichcode scannen, Kassenbon oder Foto – Bekanntes kommt an seinen Platz",
     titleBag: "Beutel anlegen",
     titlePack: "Packungen anlegen",
     kindHousehold: "Haushaltsartikel",
@@ -51,6 +53,7 @@ const TEXT = {
     shopList: "Einkaufsliste",
     shopListDefault: "Standardliste",
     packSize: "Stück je Packung",
+    packSizeShort: "je Pckg.",
     piece: "Einheit, z. B. Rollen",
     createdHousehold: (n) => (n === 1 ? "1 Haushaltsartikel angelegt." : `${n} Haushaltsartikel angelegt.`),
     stockPacks: (packs) => `${packs} ${packs === "1" ? "Packung" : "Packungen"}`,
@@ -183,9 +186,9 @@ const TEXT = {
     putAwayCounter: (n) => `${n} gescannt`,
     codeUsed: "Verbraucht",
     codeUsedPiece: "−1 Stück",
-    codeThrown: "Entsorgen",
+    codeThrown: "Weggeworfen",
     codeOpen: "Anbrechen",
-    codeMove: "Umbuchen",
+    codeMove: "Umräumen",
     codeNewPack: "Neue Packung hinzufügen",
     codeDetail: "Karte dieser Packung öffnen",
     codeDetailShort: "Details",
@@ -193,7 +196,7 @@ const TEXT = {
     transferNew: "Neue Dose anlegen",
     codeUsedDone: (place) => `Eine Packung aus ${place} verbraucht.`,
     codeUsedPieceDone: (place) => `Ein Stück aus ${place} entnommen.`,
-    codeThrownDone: (place) => `Eine Packung aus ${place} entsorgt.`,
+    codeThrownDone: (place) => `Eine Packung aus ${place} weggeworfen.`,
     codeDate: (d) => `MHD ${d}`,
     noDate: "ohne MHD",
     stockEarliest: (d) => `frühestes MHD ${d}`,
@@ -254,7 +257,7 @@ const TEXT = {
     howTitle: "How Larder works",
     howIntro: "Everything you store is an entry with contents, place and best-before date. Larder estimates the date, sorts by expiry and puts what runs out on the shopping list. There are these kinds:",
     howEnd: "Tip: just start – with ＋ Add or 📥 Put the shopping away. Areas and settings can be changed any time.",
-    putAwayName: "No barcode: name, e.g. bananas",
+    putAwayName: "Name (fruit, bread …)",
     putAwayAddName: "Add name",
     addTitle: "What do you want to add?",
     kindContainer: "Container",
@@ -262,7 +265,9 @@ const TEXT = {
     kindBag: "Bag",
     kindBagHint: "Single use, e.g. vacuum bags: gone after emptying",
     kindPack: "Pack",
-    kindPackHint: "Stock without a container, e.g. cans: no code",
+    kindPackHint: "Cans, jars, pasta – with or without barcode",
+    addPutAway: "Put the shopping away",
+    addPutAwayHint: "Scan barcodes, a receipt or a photo – known products go to their place",
     titleBag: "Add bags",
     titlePack: "Add packs",
     kindHousehold: "Household item",
@@ -279,6 +284,7 @@ const TEXT = {
     shopList: "Shopping list",
     shopListDefault: "Default list",
     packSize: "Pieces per pack",
+    packSizeShort: "per pack",
     piece: "Unit, e.g. rolls",
     createdHousehold: (n) => (n === 1 ? "1 household item added." : `${n} household items added.`),
     stockPacks: (packs) => `${packs} ${packs === "1" ? "pack" : "packs"}`,
@@ -482,7 +488,7 @@ const TEXT = {
     howTitle: "Comment fonctionne Larder",
     howIntro: "Tout ce que tu stockes est une entrée avec contenu, lieu et date. Larder estime la date, trie par péremption et met ce qui manque sur la liste de courses. Il y a ces types :",
     howEnd: "Astuce : commence simplement – avec ＋ Ajouter ou 📥 Ranger les courses. Pièces et réglages se changent à tout moment.",
-    putAwayName: "Sans code-barres : nom, p. ex. bananes",
+    putAwayName: "Nom (fruits, pain …)",
     putAwayAddName: "Ajouter le nom",
     addTitle: "Que voulez-vous ajouter ?",
     kindContainer: "Boîte",
@@ -490,7 +496,9 @@ const TEXT = {
     kindBag: "Sachet",
     kindBagHint: "À usage unique, par ex. sachets sous vide : disparaît une fois vidé",
     kindPack: "Paquet",
-    kindPackHint: "Stock sans boîte, par ex. conserves : sans code",
+    kindPackHint: "Conserves, bocaux, pâtes – avec ou sans code-barres",
+    addPutAway: "Ranger les courses",
+    addPutAwayHint: "Scanner les codes-barres, un ticket ou une photo – le connu va à sa place",
     titleBag: "Ajouter des sachets",
     titlePack: "Ajouter des paquets",
     kindHousehold: "Article d'entretien",
@@ -507,6 +515,7 @@ const TEXT = {
     shopList: "Liste de courses",
     shopListDefault: "Liste par défaut",
     packSize: "Pièces par paquet",
+    packSizeShort: "par paq.",
     piece: "Unité, par ex. rouleaux",
     createdHousehold: (n) => (n === 1 ? "1 article d'entretien ajouté." : `${n} articles d'entretien ajoutés.`),
     stockPacks: (packs) => `${packs} ${packs === "1" ? "paquet" : "paquets"}`,
@@ -708,7 +717,7 @@ const TEXT = {
     howTitle: "Zo werkt Larder",
     howIntro: "Alles wat je bewaart is een item met inhoud, plek en houdbaarheidsdatum. Larder schat de datum, sorteert op houdbaarheid en zet wat op is op het boodschappenlijstje. Er zijn deze soorten:",
     howEnd: "Tip: begin gewoon – met ＋ Toevoegen of 📥 Boodschappen opbergen. Ruimtes en instellingen kun je altijd wijzigen.",
-    putAwayName: "Zonder barcode: naam, bv. bananen",
+    putAwayName: "Naam (fruit, brood …)",
     putAwayAddName: "Naam toevoegen",
     addTitle: "Wat wil je toevoegen?",
     kindContainer: "Doos",
@@ -716,7 +725,9 @@ const TEXT = {
     kindBag: "Zakje",
     kindBagHint: "Eenmalig, bijv. vacuümzakjes: weg na het legen",
     kindPack: "Verpakking",
-    kindPackHint: "Voorraad zonder doos, bijv. blikken: geen code",
+    kindPackHint: "Blikken, potten, pasta – met of zonder barcode",
+    addPutAway: "Boodschappen opbergen",
+    addPutAwayHint: "Barcodes scannen, kassabon of foto – bekende producten gaan naar hun plek",
     titleBag: "Zakjes toevoegen",
     titlePack: "Verpakkingen toevoegen",
     kindHousehold: "Huishoudartikel",
@@ -733,6 +744,7 @@ const TEXT = {
     shopList: "Boodschappenlijst",
     shopListDefault: "Standaardlijst",
     packSize: "Stuks per verpakking",
+    packSizeShort: "per verp.",
     piece: "Eenheid, bijv. rollen",
     createdHousehold: (n) => (n === 1 ? "1 huishoudartikel toegevoegd." : `${n} huishoudartikelen toegevoegd.`),
     stockPacks: (packs) => `${packs} ${packs === "1" ? "verpakking" : "verpakkingen"}`,
@@ -1337,7 +1349,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       size.min = "1";
       size.max = "999";
       size.inputMode = "numeric";
-      size.placeholder = t.packSize;
+      size.placeholder = t.packSizeShort || t.packSize; // 6.27: fits the narrow field
       size.title = t.packSize;
       size.dataset.f = "placed-size";
       size.setAttribute("aria-label", t.packSize);
@@ -2624,6 +2636,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       return b;
     };
     const choices = el("div", "choices");
+    // 6.27 (newbie test): the most common way in – scan, receipt or photo – right at the top
+    if (this.openPutAwayChoice) choices.append(choice("add-putaway", "📥", t.addPutAway, t.addPutAwayHint, () => this.openPutAwayChoice()));
     if (isAdmin(this._hass)) {
       choices.append(
         choice("add-container", "🥡", t.kindContainer, t.kindContainerHint, () => {
@@ -2740,7 +2754,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       if (hh) {
         // packs × pieces per pack, e.g. 2 × 8 "Rollen"; no unit and no best-before date
         const product = values.product || {};
-        const size = input("packSize", "number", t.packSize);
+        const size = input("packSize", "number", t.packSizeShort || t.packSize); // 6.27: fits the narrow field
+        size.setAttribute("aria-label", t.packSize);
         size.min = "1";
         size.max = "999";
         size.inputMode = "numeric";
@@ -2756,7 +2771,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         second.append(times, size, piece);
       } else if (kind === "pack") {
         // 6.16 (#292): pieces per pack also when adding food packs (Kinder bars 2 × 5)
-        const size = input("packSize", "number", t.packSize);
+        const size = input("packSize", "number", t.packSizeShort || t.packSize); // 6.27: fits the narrow field
+        size.setAttribute("aria-label", t.packSize);
         size.min = "1";
         size.max = "999";
         size.inputMode = "numeric";
@@ -2920,12 +2936,13 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const submit = button("submit", t.create, null, "submit");
     form.replaceChildren(
       el("h2", "", startReceipt ? t.receiptTitle : bag ? t.titleBag : hh ? t.titleHousehold : med ? t.titleMedicine : t.titlePack),
+      // 6.27 (newbie test): what it is first, where it goes after
+      rows,
+      ...extras,
       field(t.area, area),
       field(t.compartment, compartment),
       // 6.9 (#232): what the list is for
       ...(shopList ? [field(t.shopList, shopList), el("p", "hint", t.shopListHint)] : []),
-      rows,
-      ...extras,
       status,
       ...(vacuum ? [vacuum] : []),
       error,

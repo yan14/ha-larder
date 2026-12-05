@@ -28,7 +28,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 | link a tag or print a label for a compartment | scan a new tag right at the compartment, or **More → 🏷 Compartments & tags** |
 | change areas (with their storage kind), store sections (own ones too), sizes, export, import from Grocy, settings | **More → Setup** (administrators) |
 
-Everything that used to be in the ⋮ menu is under **More** since 5.0; *Areas* and *Categories* are tabs at the top of the **Larder** page.
+Everything that used to be in the ⋮ menu is under **More** since 5.0; on the **Larder** page **Grouped by** sorts by area, compartment or category.
 
 ## Putting things into stock: the same rules everywhere
 
@@ -236,6 +236,7 @@ The switch at the top of the **Larder** page shows one side at a time. Areas bel
 | [Year review](kitchen.md#year-review) | on 1 January the year before: eaten, rescued, thrown away |
 | [Medicines expiring](kitchen.md#medicines-expiring) | medicines, dated household items and vouchers on chosen weekdays |
 | [Running low and recalls](kitchen.md#running-low-and-recalls) | running low, recall warnings, replacement due |
+| [Stocktake of the week](containers.md#stocktake) | on Saturdays the compartment checked longest ago, with **Start stocktake** (since 6.26) |
 | [At the fridge and the compartments](kitchen.md#at-the-fridge-and-the-compartments) | an announcement when the fridge door opens and something expires today; what is in a scanned compartment |
 
 Besides that, the scanning phone gets a notification after an NFC scan (setting *NFC: notify the phone*), and the [overview sensors](reference.md#overview-sensors) work in your own automations.

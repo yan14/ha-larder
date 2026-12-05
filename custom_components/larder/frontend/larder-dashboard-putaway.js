@@ -19,6 +19,14 @@ function pickLang(table, hass) {
   return byLang[lang] || (byLang[lang] = { ...table.en, ...table[lang] });
 }
 
+/** 6.27: "5. Dez." instead of "2026-12-05" (ISO day from the backend, shown in the user's language). */
+export function shortDay(iso, hass) {
+  const d = new Date(`${iso}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  const lang = String((hass && hass.language) || "en");
+  return d.toLocaleDateString(lang, { day: "numeric", month: "short" });
+}
+
 const TEXT = {
   de: {
     choiceTitle: "📥 Einkauf einräumen",
@@ -381,7 +389,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
       const head = el("div", "text");
       head.append(
         el("span", "name", `${r.content} ${t.added(r.added, r.count)}`),
-        el("span", "sub", [r.area, r.compartment, r.day ? t.day(r.day) : null].filter(Boolean).join(" · ")),
+        el("span", "sub", [r.area, r.compartment, r.day ? t.day(shortDay(r.day, hass)) : null].filter(Boolean).join(" · ")),
       );
       const price = input("text", r.price ? String(r.price).replace(".", hass.language && /^(de|fr|nl)/.test(hass.language) ? "," : ".") : "", t.price, "pa-price");
       price.inputMode = "decimal";
