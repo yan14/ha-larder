@@ -26,6 +26,7 @@ const { installBalance, balanceTexts } = await import(`./larder-dashboard-balanc
 const { installCommunity } = await import(`./larder-dashboard-community.js${VERSION_QUERY}`);
 const { installTogether, togetherTexts } = await import(`./larder-dashboard-together.js${VERSION_QUERY}`);
 const { installBatteries, batteryTexts } = await import(`./larder-dashboard-batteries.js${VERSION_QUERY}`);
+const { installPictures } = await import(`./larder-dashboard-pictures.js${VERSION_QUERY}`);
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -4758,6 +4759,7 @@ installBalance(LarderDashboard, { el, DOMAIN, money });
 installCommunity(LarderDashboard, { el, DOMAIN, isAdmin });
 installTogether(LarderDashboard, { el, DOMAIN, isAdmin });
 installBatteries(LarderDashboard, { el, DOMAIN });
+installPictures(LarderDashboard, { el, DOMAIN });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS });

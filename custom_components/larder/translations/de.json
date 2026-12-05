@@ -248,6 +248,9 @@
     },
     "no_rechargeable": {
       "message": "Akku „{name}“ nicht gefunden."
+    },
+    "shopping_photo_none": {
+      "message": "Auf dem Foto sind keine Produkte zu erkennen."
     }
   },
   "options": {
@@ -374,12 +377,14 @@
               "feature_household": "Haushaltsartikel",
               "feature_prices": "Preise",
               "feature_meal_plan": "Wochenplan",
-              "feature_recipes": "Rezepte"
+              "feature_recipes": "Rezepte",
+              "feature_pictures": "Produktbilder"
             },
             "data_description": {
               "feature_prices": "Preise, Werte und Kosten in Bestand, Rezepten und Wochenplan.",
               "feature_meal_plan": "Wochenplan, Wochenvorschlag und Auftau-Erinnerung.",
-              "feature_recipes": "Rezeptbuch und Rezeptideen."
+              "feature_recipes": "Rezeptbuch und Rezeptideen.",
+              "feature_pictures": "Bild vom Produkt (Open Food Facts oder eigenes Foto) in Bestand, Produkt und Einkaufsliste. Aus = keine Bilder; eigene Fotos werden gelöscht."
             }
           },
           "community": {

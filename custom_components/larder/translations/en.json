@@ -248,6 +248,9 @@
     },
     "no_rechargeable": {
       "message": "Rechargeable “{name}” not found."
+    },
+    "shopping_photo_none": {
+      "message": "No products can be seen on the photo."
     }
   },
   "options": {
@@ -374,12 +377,14 @@
               "feature_household": "Household items",
               "feature_prices": "Prices",
               "feature_meal_plan": "Meal plan",
-              "feature_recipes": "Recipes"
+              "feature_recipes": "Recipes",
+              "feature_pictures": "Product pictures"
             },
             "data_description": {
               "feature_prices": "Prices, values and cost in the stock, recipes and meal plan.",
               "feature_meal_plan": "Meal plan, week suggestion and thaw reminder.",
-              "feature_recipes": "Recipe book and recipe ideas."
+              "feature_recipes": "Recipe book and recipe ideas.",
+              "feature_pictures": "A picture of the product (Open Food Facts or an own photo) in stock, the product view and the shopping list. Off = no pictures; own photos are deleted."
             }
           },
           "community": {

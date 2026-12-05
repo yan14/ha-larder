@@ -488,6 +488,12 @@ export const STYLE = `
   .quickline code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; background: var(--secondary-background-color, #f3f3f3); padding: 4px 6px; border-radius: 6px; }
   .quicktags { margin-top: 10px; }
   .shortcutchoices .buttons { justify-content: flex-start; flex-wrap: wrap; }
+  img.thumb { width: 36px; height: 36px; object-fit: contain; border-radius: 6px; background: #fff; flex: none; border: 1px solid var(--divider-color); }
+  .stockhead img.thumb { margin-right: 4px; }
+  .boughtrow img.thumb { margin: 0 2px; }
+  .picturebox { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
+  img.productpic { width: 96px; height: 96px; object-fit: contain; border-radius: 10px; background: #fff; border: 1px solid var(--divider-color); }
+  .putrow.check { color: var(--warning-color, #b26a00); }
   .batterybox { margin: 10px 0 14px; }
   .batterybox h3 { margin: 0 0 6px; font-size: 15px; }
   .batteryhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

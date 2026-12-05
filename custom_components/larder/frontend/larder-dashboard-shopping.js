@@ -1105,7 +1105,10 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
         text.addEventListener("click", () => this.openShopNote(item));
       }
       if (sub) text.append(el("span", "sub", sub));
-      row.append(check, text);
+      row.append(check);
+      const thumb = this._thumb ? this._thumb(item.image) : null; // 6.24 (#309)
+      if (thumb) row.append(thumb);
+      row.append(text);
       // 6.9.3 (#242): strike it off – not needed any more, nothing goes into stock
       if (!done) {
         const strike = button("strike", "✕", () => this._shopRemove(item));

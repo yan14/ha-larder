@@ -170,6 +170,9 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
     const de = isDe(hass);
     const name = (res.product && res.product.name) || res.name || content;
     const parts = [el("h2", "", name)];
+    // 6.24 (#309): the picture of the product, with an own photo
+    const picture = res.product && this._pictureBox ? this._pictureBox(res.product, () => this.openProduct(name)) : null;
+    if (picture) parts.push(picture);
     if (res.product && this._stockItem) {
       const item = this._stockItem(res.product, () => this.openProduct(name), true);
       item.dataset.role = "product-stock";

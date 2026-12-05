@@ -950,6 +950,7 @@ def pack_entries(hass: HomeAssistant, exclude: set[str] | None = None) -> list[d
                 "pack_size": max(1, int(attrs.get("pack_size") or 1)),
                 "piece": attrs.get("piece"),
                 "battery": attrs.get("battery"),  # 6.22 (#307)
+                "image": attrs.get("image"),  # 6.24 (#309): front picture from Open Food Facts
             }
         )
     return out
@@ -983,6 +984,7 @@ def stock_overview(hass: HomeAssistant, minimums: dict[str, dict[str, Any]], sto
         product["ean"] = product.get("ean") or item.get("ean")
         product["brand"] = product["brand"] or item["brand"]
         product["package"] = product["package"] or item["package"]
+        product["image"] = product.get("image") or item.get("image")
         product["places"].append(
             {
                 "device_id": item["device_id"],
@@ -1061,7 +1063,9 @@ def stock_overview(hass: HomeAssistant, minimums: dict[str, dict[str, Any]], sto
                 product["step"] = step
         rows.append(product)
     rows.sort(key=lambda p: p["name"].casefold())
-    return rows
+    from .pictures import apply_pictures  # noqa: PLC0415 - 6.24 (#309)
+
+    return apply_pictures(hass, rows)
 
 
 def shopping_text(product: dict[str, Any], with_details: bool, packs: int | None = None, language: str = "en") -> str:
@@ -1602,7 +1606,7 @@ def _known_product(found: list[dict[str, Any]], code: str) -> dict[str, Any]:
     def value(key: str) -> Any:
         return next((p[key] for p in found if p.get(key)), None)
 
-    product = {k: v for k in ("brand", "package", "piece", "price") if (v := value(k))}
+    product = {k: v for k in ("brand", "package", "piece", "price", "image") if (v := value(k))}
     if (size := max(p.get("pack_size", 1) for p in found)) > 1:
         product["pack_size"] = size
     ean = next((p["ean"] for p in found if p.get("ean")), None) or (code if len(code) >= 8 else None)

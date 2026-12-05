@@ -32,7 +32,7 @@ DATA_CACHE = "product_cache"
 API = "https://world.openfoodfacts.org/api/v2/product/{code}.json"
 FIELDS = (
     "product_name,product_name_de,product_name_en,generic_name,generic_name_de,brands,quantity,"
-    "nutriments,nutriscore_grade,allergens_tags,serving_size,categories_tags,labels_tags"
+    "nutriments,nutriscore_grade,allergens_tags,serving_size,categories_tags,labels_tags,image_front_small_url"
 )
 # sibling databases of Open Food Facts (same API): cosmetics, other consumer products, pet food
 SIBLINGS = (
@@ -40,7 +40,7 @@ SIBLINGS = (
     ("product", "https://world.openproductsfacts.org/api/v2/product/{code}.json"),
     ("petfood", "https://world.openpetfoodfacts.org/api/v2/product/{code}.json"),
 )
-SIBLING_FIELDS = "product_name,product_name_de,product_name_en,generic_name,generic_name_de,brands,quantity"
+SIBLING_FIELDS = "product_name,product_name_de,product_name_en,generic_name,generic_name_de,brands,quantity,image_front_small_url"
 TIMEOUT = 8
 USER_AGENT = "HomeAssistant-Larder/1 (https://github.com/yan14/ha-larder)"
 _CODE_RE = re.compile(r"^\d{8,14}$")
@@ -189,6 +189,13 @@ async def async_lookup(hass: HomeAssistant, code: str) -> dict[str, Any]:
             details["brand"] = brand
         if package:
             details["package"] = package
+        # 6.24 (#309): only the address of the small front picture – the browser loads it from Open Food Facts
+        image = str((product or {}).get("image_front_small_url") or "")
+        if image.startswith("https://") and len(image) < 400:
+            from .estimate import feature_on  # noqa: PLC0415
+
+            if feature_on(hass, "pictures"):
+                details["image"] = image
         if food:
             details.update(nutrition(product or {}, language))
             # 6.3 (#173): the categories and labels of Open Food Facts choose the row of the shelf-life table

@@ -27,6 +27,8 @@ const TEXT = {
     choiceScanHint: "Strichcode für Strichcode – Bekanntes kommt gleich an seinen Platz.",
     choiceReceipt: "Kassenbon oder Rechnung",
     choiceReceiptHint: "Foto vom Kassenbon oder PDF-Rechnung vom Online-Einkauf.",
+    choicePhoto: "Foto",
+    choicePhotoHint: "Einkauf auf den Tisch, ein oder mehrere Fotos – die KI erkennt die Produkte, auch Obst und Brot. Scannen geht danach weiter.",
     choiceHand: "Von Hand",
     choiceHandHint: "Eintippen – Packung, Beutel (z. B. vakuumiert vom Metzger, mit NFC-Tag), Haushalt oder Medikament.",
     receiptTitle: "🧾 Kassenbon oder Rechnung lesen",
@@ -78,6 +80,8 @@ const TEXT = {
     choiceScanHint: "Barcode by barcode – known products go straight to their place.",
     choiceReceipt: "Receipt or invoice",
     choiceReceiptHint: "Photo of the receipt or PDF invoice from an online order.",
+    choicePhoto: "Photo",
+    choicePhotoHint: "Shopping on the table, one or more photos – the AI recognises the products, fruit and bread too. Scanning goes on afterwards.",
     choiceHand: "By hand",
     choiceHandHint: "Type it in – pack, bag (e.g. vacuum-packed from the butcher, with an NFC tag), household or medicine.",
     receiptTitle: "🧾 Read a receipt or invoice",
@@ -129,6 +133,8 @@ const TEXT = {
     choiceScanHint: "Code-barres après code-barres – les produits connus vont directement à leur place.",
     choiceReceipt: "Ticket ou facture",
     choiceReceiptHint: "Photo du ticket ou facture PDF d'une commande en ligne.",
+    choicePhoto: "Photo",
+    choicePhotoHint: "Les courses sur la table, une ou plusieurs photos – l'IA reconnaît les produits, fruits et pain aussi. On peut scanner ensuite.",
     choiceHand: "À la main",
     choiceHandHint: "Saisir – paquet, sachet (p. ex. sous vide du boucher, avec tag NFC), entretien ou médicament.",
     receiptTitle: "🧾 Lire un ticket ou une facture",
@@ -180,6 +186,8 @@ const TEXT = {
     choiceScanHint: "Barcode na barcode – bekende producten gaan meteen naar hun plek.",
     choiceReceipt: "Kassabon of factuur",
     choiceReceiptHint: "Foto van de kassabon of pdf-factuur van een online bestelling.",
+    choicePhoto: "Foto",
+    choicePhotoHint: "Boodschappen op tafel, één of meer foto's – de AI herkent de producten, ook fruit en brood. Daarna kun je verder scannen.",
     choiceHand: "Met de hand",
     choiceHandHint: "Intypen – verpakking, zakje (bv. vacuüm van de slager, met NFC-tag), huishouden of medicijn.",
     receiptTitle: "🧾 Kassabon of factuur lezen",
@@ -296,6 +304,16 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
     choices.append(choice("putaway-scan", "📷", t.choiceScan, t.choiceScanHint, () => this.openPutAway()));
     if (this.canReadReceipt && this.canReadReceipt()) {
       choices.append(choice("putaway-receipt", "🧾", t.choiceReceipt, t.choiceReceiptHint, () => this.openReceipt()));
+    }
+    // 6.24 (#284): a photo of the shopping – opens the put-away session and its photo picker
+    if (this.canReadReceipt && this.canReadReceipt()) {
+      choices.append(
+        choice("putaway-photo-choice", "📸", t.choicePhoto, t.choicePhotoHint, () => {
+          this.openPutAway({ noScan: true });
+          const file = this._form.querySelector('[data-role="putaway-photo-file"]');
+          if (file) file.click();
+        }),
+      );
     }
     // 6.9.1 (#239): by hand first asks what it is – a vacuum-packed bag can get its NFC tag right after
     choices.append(choice("putaway-hand", "✍️", t.choiceHand, t.choiceHandHint, () => this.openAddMenu()));

@@ -248,6 +248,9 @@
     },
     "no_rechargeable": {
       "message": "Accu „{name}” niet gevonden."
+    },
+    "shopping_photo_none": {
+      "message": "Er zijn geen producten op de foto te zien."
     }
   },
   "options": {
@@ -374,12 +377,14 @@
               "feature_household": "Huishoudartikelen",
               "feature_prices": "Prijzen",
               "feature_meal_plan": "Weekmenu",
-              "feature_recipes": "Recepten"
+              "feature_recipes": "Recepten",
+              "feature_pictures": "Productfoto's"
             },
             "data_description": {
               "feature_prices": "Prijzen, waarden en kosten in de voorraad, recepten en het weekmenu.",
               "feature_meal_plan": "Weekmenu, weekvoorstel en ontdooi-herinnering.",
-              "feature_recipes": "Receptenboek en receptideeën."
+              "feature_recipes": "Receptenboek en receptideeën.",
+              "feature_pictures": "Een foto van het product (Open Food Facts of een eigen foto) in voorraad, productweergave en boodschappenlijst. Uit = geen foto's; eigen foto's worden verwijderd."
             }
           },
           "community": {

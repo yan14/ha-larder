@@ -156,6 +156,11 @@ const TEXT = {
     putAway: "Einräumen",
     putAwayHint: "Gekaufte Produkte nacheinander scannen: bekannte kommen als Packung an ihren gewohnten Ort, neue kommen mit „Fertig“ an einen vorgeschlagenen Platz. Danach eine Liste für MHD und Preis – oder später.",
     putAwayScan: "Scannen",
+    putAwayPhoto: "📸 Foto vom Einkauf",
+    putAwayPhotoReading: (n) => `📸 Lese ${n} ${n === 1 ? "Foto" : "Fotos"} …`,
+    putAwayPhotoDone: (n, c) => `📸 ${n} Produkte erkannt${c ? `, ${c} bitte prüfen` : ""}`,
+    putAwayPhotoFailed: "Auf dem Foto war nichts zu erkennen.",
+    putAwayCheck: "⚠️ bitte prüfen",
     putAwayCode: "Strichcode eingeben",
     putAwayAddCode: "Hinzufügen",
     putAwayAdded: "Eingeräumt",
@@ -379,6 +384,11 @@ const TEXT = {
     putAway: "Put away",
     putAwayHint: "Scan the bought products one after another: known ones go to their usual place as a pack, new ones go to a suggested place with \"Done\". Then one list for date and price – or later.",
     putAwayScan: "Scan",
+    putAwayPhoto: "📸 Photo of the shopping",
+    putAwayPhotoReading: (n) => `📸 Reading ${n} photo${n === 1 ? "" : "s"} …`,
+    putAwayPhotoDone: (n, c) => `📸 ${n} products recognised${c ? `, ${c} please check` : ""}`,
+    putAwayPhotoFailed: "Nothing could be recognised on the photo.",
+    putAwayCheck: "⚠️ please check",
     putAwayCode: "Enter barcode",
     putAwayAddCode: "Add",
     putAwayAdded: "Put away",
@@ -602,6 +612,11 @@ const TEXT = {
     putAway: "Ranger",
     putAwayHint: "Scannez les produits achetés l'un après l'autre : les connus vont à leur place habituelle comme paquet, les nouveaux vont à une place proposée avec « Terminé ». Ensuite une liste pour la date et le prix – ou plus tard.",
     putAwayScan: "Scanner",
+    putAwayPhoto: "📸 Photo des courses",
+    putAwayPhotoReading: (n) => `📸 Lecture de ${n} photo${n === 1 ? "" : "s"} …`,
+    putAwayPhotoDone: (n, c) => `📸 ${n} produits reconnus${c ? `, ${c} à vérifier` : ""}`,
+    putAwayPhotoFailed: "Rien n'a été reconnu sur la photo.",
+    putAwayCheck: "⚠️ à vérifier",
     putAwayCode: "Saisir le code-barres",
     putAwayAddCode: "Ajouter",
     putAwayAdded: "Rangé",
@@ -823,6 +838,11 @@ const TEXT = {
     putAway: "Opbergen",
     putAwayHint: "Scan de gekochte producten na elkaar: bekende gaan als verpakking naar hun vaste plek, nieuwe gaan met \"Klaar\" naar een voorgestelde plek. Daarna één lijst voor datum en prijs – of later.",
     putAwayScan: "Scannen",
+    putAwayPhoto: "📸 Foto van de boodschappen",
+    putAwayPhotoReading: (n) => `📸 ${n} foto${n === 1 ? "" : "'s"} lezen …`,
+    putAwayPhotoDone: (n, c) => `📸 ${n} producten herkend${c ? `, ${c} graag controleren` : ""}`,
+    putAwayPhotoFailed: "Op de foto was niets te herkennen.",
+    putAwayCheck: "⚠️ graag controleren",
     putAwayCode: "Barcode invoeren",
     putAwayAddCode: "Toevoegen",
     putAwayAdded: "Opgeborgen",
@@ -1508,7 +1528,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
    * Put away after shopping (#96): scan one product after another. Known products become one more pack at
    * their usual place right away; unknown ones are collected and added together at the end.
    */
-  proto.openPutAway = function openPutAway() {
+  proto.openPutAway = function openPutAway({ noScan = false } = {}) {
     const hass = this._hass;
     const t = itemTexts(hass);
     const state = { done: [], unknown: [], scanning: false, scanned: 0 };
@@ -1556,7 +1576,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       }
       if (state.unknown.length) {
         parts.push(el("h3", "", t.putAwayUnknown(state.unknown.length)));
-        for (const u of state.unknown) parts.push(el("div", "putrow unknown", `${u.name || u.code}${u.count > 1 ? ` ${u.count}×` : ""}`));
+        for (const u of state.unknown) parts.push(el("div", `putrow unknown${u.check ? " check" : ""}`, `${u.name || u.code}${u.count > 1 ? ` ${u.count}×` : ""}${u.check ? ` · ${t.putAwayCheck}` : ""}`));
         // 6.13 (#272): a place per product; then one list for price and date of everything put away
         const placed = button("primary", t.placedOpen(state.unknown.length), () => finish());
         placed.dataset.role = "putaway-new";
@@ -1657,6 +1677,57 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const byName = el("div", "putcode");
     byName.append(name, addName);
     const parts = [el("h2", "", t.putAway), el("p", "hint", t.putAwayHint), manual, byName];
+    // 6.24 (#284, #285): a photo of the shopping – what the AI sees joins what was scanned
+    const readPhotos = async (files) => {
+      if (!files.length) return;
+      status.textContent = t.putAwayPhotoReading(files.length);
+      let found = 0;
+      let unsure = 0;
+      for (const file of files) {
+        let data = null;
+        try {
+          const body = new FormData();
+          body.append("photo", file, file.name || "photo.jpg");
+          const res = await hass.fetchWithAuth(`/api/${DOMAIN}/shopping_photo`, { method: "POST", body });
+          data = await res.json().catch(() => null);
+          if (!res.ok) data = null;
+        } catch {
+          data = null;
+        }
+        for (const item of (data && data.items) || []) {
+          found += 1;
+          if (item.check) {
+            // not sure what it is: into the list of new ones, marked – not put away on a guess
+            unsure += 1;
+            const same = state.unknown.find((u) => !u.code && (u.name || "").toLowerCase() === item.name.toLowerCase());
+            if (same) same.count = (same.count || 1) + item.count;
+            else state.unknown.push({ name: item.name, count: item.count, check: true, ...(item.household ? { household: true } : {}) });
+            state.scanned += item.count;
+            continue;
+          }
+          for (let i = 0; i < item.count; i += 1) await handle(null, item.name);
+        }
+      }
+      status.textContent = found ? `${t.putAwayPhotoDone(found, unsure)} · ${t.putAwayCounter(state.scanned)}` : t.putAwayPhotoFailed;
+      render();
+    };
+    this._putAwayPhotos = readPhotos;
+    if (this.canReadReceipt && this.canReadReceipt()) {
+      const file = el("input");
+      file.type = "file";
+      file.accept = "image/*";
+      file.multiple = true;
+      file.hidden = true;
+      file.dataset.role = "putaway-photo-file";
+      file.addEventListener("change", () => {
+        const picked = [...(file.files || [])];
+        file.value = "";
+        readPhotos(picked);
+      });
+      const photo = button("", t.putAwayPhoto, () => file.click());
+      photo.dataset.role = "putaway-photo";
+      parts.push(photo, file);
+    }
     const canScan = this._classic._hasBarcodeScanner && this._classic._hasBarcodeScanner();
     if (canScan) {
       const scan = button("primary", `📷 ${t.putAwayScan}`, () => {
@@ -1672,7 +1743,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     render();
     this._overlay.hidden = false;
     // in the app the scanner opens right away
-    if (canScan) state.scanning = this._classic.scanBarcodeSeries(handle, () => (state.scanning = false));
+    if (canScan && !noScan) state.scanning = this._classic.scanBarcodeSeries(handle, () => (state.scanning = false));
     return handle;
   };
 
@@ -2220,6 +2291,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const head = el("div", "stockhead");
     const name = inProduct ? el("span", "name", p.name) : button("name link", p.name, () => this.openProduct(p.name));
     if (!inProduct) name.dataset.role = "stock-product";
+    const thumb = !inProduct && this._thumb ? this._thumb(p.image) : null; // 6.24 (#309)
+    if (thumb) head.append(thumb);
     head.append(name, el("span", "count", hh && p.piece ? `${p.count} ${p.piece}` : String(p.count)));
     if (p.low) head.append(el("span", "badge expired", p.count ? t.stockLow : t.stockNone));
     const min = el("input");

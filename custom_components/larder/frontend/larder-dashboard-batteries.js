@@ -57,6 +57,8 @@ const TEXT = {
     stateEmpty: "🪫 leer",
     batteryType: "Typ (optional)",
     batteryCount: "Stück",
+    lastLabel: "Zuletzt geladen",
+    stateLabel: "Zustand",
     tagged: "🏷 Tag",
     tagRemove: "Tag entfernen",
     assignTitle: "🔌 Als Akku",
@@ -116,6 +118,8 @@ const TEXT = {
     stateEmpty: "🪫 empty",
     batteryType: "Type (optional)",
     batteryCount: "Pieces",
+    lastLabel: "Last charged",
+    stateLabel: "State",
     tagged: "🏷 Tag",
     tagRemove: "Remove tag",
     assignTitle: "🔌 As a rechargeable",
@@ -173,6 +177,8 @@ const TEXT = {
     stateEmpty: "🪫 vide",
     batteryType: "Type (facultatif)",
     batteryCount: "Pièces",
+    lastLabel: "Dernière charge",
+    stateLabel: "État",
     tagged: "🏷 Tag",
     tagRemove: "Retirer le tag",
     assignTitle: "🔌 Comme accu",
@@ -232,6 +238,8 @@ const TEXT = {
     stateEmpty: "🪫 leeg",
     batteryType: "Type (optioneel)",
     batteryCount: "Stuks",
+    lastLabel: "Laatst opgeladen",
+    stateLabel: "Toestand",
     tagged: "🏷 Tag",
     tagRemove: "Tag verwijderen",
     assignTitle: "🔌 Als accu",
@@ -503,6 +511,24 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
       const countWrap = el("label", "field");
       const count = numberInput(item ? item.count || 1 : 1, 1, 200, "rechargeable-count");
       countWrap.append(el("span", "", t.batteryCount), count);
+      // 6.24 (#316): the real state when entering existing rechargeables
+      const lastWrap = el("label", "field");
+      const last = el("input");
+      last.type = "date";
+      last.value = (item && item.last) || "";
+      last.max = new Date().toISOString().slice(0, 10);
+      last.dataset.f = "rechargeable-last";
+      lastWrap.append(el("span", "", t.lastLabel), last);
+      const stateWrap = el("label", "field");
+      const stateSel = el("select");
+      stateSel.dataset.f = "rechargeable-state";
+      for (const [value, label] of [["charged", t.stateCharged], ["empty", t.stateEmpty]]) {
+        const o = el("option", "", label);
+        o.value = value;
+        stateSel.append(o);
+      }
+      stateSel.value = (item && item.state) || "charged";
+      stateWrap.append(el("span", "", t.stateLabel), stateSel);
       const save = button("", t.save, () => {
         if (!name.value.trim()) return;
         call({
@@ -512,10 +538,12 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
           interval: Number(interval.value) || 0,
           battery: type.value || null,
           count: Number(count.value) || 1,
+          last: last.value || null,
+          state: stateSel.value,
         });
       });
       save.dataset.role = "rechargeable-save";
-      form.append(nameWrap, intWrap, typeWrap, countWrap, save);
+      form.append(nameWrap, intWrap, typeWrap, countWrap, lastWrap, stateWrap, save);
       return form;
     };
     if (!(data.rechargeables || []).length) accBox.append(el("p", "hint", t.rechargeableNone));

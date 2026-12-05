@@ -4116,6 +4116,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-community.js", "communityTexts"],
     ["larder-dashboard-together.js", "togetherTexts"],
     ["larder-dashboard-batteries.js", "batteryTexts"],
+    ["larder-dashboard-pictures.js", "pictureTexts"],
   ];
   const shape = (o) => JSON.stringify(Object.keys(o).sort());
   for (const [file, fn] of tables) {
@@ -4440,7 +4441,7 @@ test("Block 53 (#193, #206): one way to put the shopping away; the receipt reade
   await flush();
   $(el, '[data-role="putaway"]').click();
   const form = $(el, "form.dialog");
-  assert.deepEqual([...form.querySelectorAll(".choice")].map((b) => b.dataset.role), ["putaway-scan", "putaway-receipt", "putaway-hand"]);
+  assert.deepEqual([...form.querySelectorAll(".choice")].map((b) => b.dataset.role), ["putaway-scan", "putaway-receipt", "putaway-photo-choice", "putaway-hand"]);
   assert.ok(form.querySelector('[data-role="putaway-recent"]'));
   $(el, '[data-role="putaway-receipt"]').click();
   assert.equal(form.querySelector("h2").textContent, "🧾 Kassenbon oder Rechnung lesen");
@@ -5670,4 +5671,69 @@ test("6.23: rechargeables – a box with type and number, empty, a new tag as a 
   await flush();
   assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/rechargeable_save`), { type: `${D}/rechargeable_save`, interval: 0, name: "Akkuschrauber", tag_id: "tag-9" });
   assert.match($(el, ".notice").textContent, /Tag gehört jetzt zu Akkuschrauber/);
+});
+
+// ---------- Block 66 (6.24): photos and pictures ----------
+
+test("6.24: put away by photo – sure products are put away, unsure ones marked, together with scans", async () => {
+  globalThis.File = dom.window.File;
+  globalThis.FormData = dom.window.FormData;
+  const hass = makeHass(DOSES);
+  hass.services.ai_task = { generate_data: {} };
+  hass.fetchWithAuth = async (url) => {
+    assert.equal(url, "/api/larder/shopping_photo");
+    return { ok: true, json: async () => ({ items: [{ name: "Milch", count: 2 }, { name: "Äpfel", count: 1 }, { name: "Etwas Blaues", count: 1, check: true }] }) };
+  };
+  hass.callWS = (base => async (msg) => {
+    if (msg.type === `${D}/put_away`) {
+      hass.wsCalls.push(msg);
+      if (msg.content === "Milch") return { status: "added", device_id: "m1", content: "Milch", kind: "pack", area: "Kühlschrank", count: 3 };
+      return { status: "unknown", name: msg.content };
+    }
+    return base(msg);
+  })(hass.callWS);
+  const el = mount(hass);
+  await flush();
+  el.openPutAway({ noScan: true });
+  const form = $(el, "form.dialog");
+  assert.ok(form.querySelector('[data-role="putaway-photo"]'));
+  await el._putAwayPhotos([new File(["x"], "einkauf.jpg", { type: "image/jpeg" })]);
+  await flush();
+  assert.deepEqual(hass.wsCalls.filter((m) => m.type === `${D}/put_away`).map((m) => m.content), ["Milch", "Milch", "Äpfel"]);
+  assert.match(form.textContent, /Milch \+2/);
+  assert.match(form.textContent, /Etwas Blaues · ⚠️ bitte prüfen/);
+  assert.match(form.querySelector('[data-role="putaway-status"]').textContent, /3 Produkte erkannt, 1 bitte prüfen · 4 gescannt/);
+});
+
+test("6.24: product pictures – thumbnail in the stock and the product view, own photo; nothing while switched off", async () => {
+  const hass = makeHass(DOSES);
+  const product = { key: "senf", name: "Senf", count: 2, places: [], brand: null, package: null, kind: "pack", image: "https://images.openfoodfacts.org/senf.jpg", own_image: false };
+  hass.callWS = (base => async (msg) => {
+    if (msg.type === `${D}/product_history`) return { name: "Senf", records: [], summary: { count: 0 }, product };
+    if (msg.type === `${D}/product_picture`) {
+      hass.wsCalls.push(msg);
+      return { image: null };
+    }
+    return base(msg);
+  })(hass.callWS);
+  const el = mount(hass);
+  await flush();
+  await el.openProduct("Senf");
+  const form = $(el, "form.dialog");
+  assert.equal(form.querySelector("img.productpic").getAttribute("src"), product.image);
+  assert.equal(form.querySelector('[data-role="picture-take"]').textContent, "📷 Eigenes Foto");
+  assert.equal(form.querySelector('[data-role="picture-remove"]'), null);
+  // own photo: remove offered
+  product.own_image = true;
+  await el.openProduct("Senf");
+  $(el, 'form.dialog [data-role="picture-remove"]').click();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/product_picture`), { type: `${D}/product_picture`, content: "Senf", data: null });
+  // the stock row has the thumbnail
+  const row = el._stockItem(product, () => {});
+  assert.ok(row.querySelector("img.thumb"));
+  // switched off: nothing
+  el.feature = (name) => name !== "pictures";
+  assert.equal(el._stockItem(product, () => {}).querySelector("img.thumb"), null);
+  assert.equal(el._pictureBox(product), null);
 });

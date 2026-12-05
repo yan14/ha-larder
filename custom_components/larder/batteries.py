@@ -563,6 +563,7 @@ async def ws_battery_product_type(hass: HomeAssistant, connection: websocket_api
         vol.Optional("battery"): _TYPE,  # 6.23 (#315): a box of 12 × AA
         vol.Optional("count"): vol.All(vol.Coerce(int), vol.Range(min=1, max=200)),
         vol.Optional("tag_id"): vol.Any(None, vol.All(str, vol.Length(max=200))),  # 6.23 (#314)
+        vol.Optional("state"): vol.In(("charged", "empty")),  # 6.24 (#316)
     }
 )
 @websocket_api.async_response
@@ -579,6 +580,8 @@ async def ws_rechargeable_save(hass: HomeAssistant, connection: websocket_api.Ac
         item["battery"] = normalize_type(msg["battery"])
     if "count" in msg:
         item["count"] = msg["count"]
+    if "state" in msg:
+        item["state"] = msg["state"]
     if "tag_id" in msg:
         if msg["tag_id"]:
             for other in stock.rechargeables.values():  # a tag belongs to one rechargeable

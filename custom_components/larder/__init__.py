@@ -49,6 +49,7 @@ from .nfc import async_get_nfc
 from .notify_actions import async_setup_notify_actions
 from .order import async_setup_order
 from .panel import async_setup_panel, async_teardown_panel
+from .pictures import async_setup_pictures
 from .place_suggest import async_setup_place_suggest_websocket
 from .places import async_get_places, async_setup_place_websocket
 from .plan import async_get_plan, async_setup_meal_today_service, async_setup_plan_websocket
@@ -66,6 +67,7 @@ from .repair_hints import async_get_repairs
 from .rescue import async_setup_rescue_service
 from .scan import async_setup_webhook, async_teardown_webhook
 from .shopping_mode import async_setup_shopping_mode_websocket
+from .shopping_photo import async_setup_shopping_photo
 from .singleton import async_singleton
 from .sizes import async_get_sizes, async_setup_sizes_websocket
 from .stats import async_setup_statistics
@@ -96,6 +98,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_recipe_photo(hass)
     async_setup_content_photo(hass)
     async_setup_receipt_photo(hass)
+    async_setup_shopping_photo(hass)  # 6.24 (#284)
     async_setup_date_photo(hass)
     async_setup_voucher_photo(hass)
     async_setup_labels(hass)
@@ -110,6 +113,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_together(hass)  # 6.20 (Block 59)
     async_setup_automation_services(hass)  # 6.21 (#304)
     async_setup_batteries(hass)  # 6.22 (Block 70)
+    await async_setup_pictures(hass)  # 6.24 (#309)
     async_setup_plan_websocket(hass)
     async_setup_product_websocket(hass)
     async_setup_disposable_websocket(hass)

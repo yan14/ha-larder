@@ -43,7 +43,7 @@ Settings → Devices & services → **Larder** → **Configure** (on any contain
 | Emergency supply check | on | **More → 🛟 Emergency supply**, see [Emergency supply](kitchen.md#emergency-supply) |
 | Persons in the household (emergency supply) | 2 | Persons the emergency supply is calculated for |
 | Days of emergency supply | 10 | The BBK recommends 10 days |
-| Features: medicine cabinet, vouchers, household items, prices, meal plan, recipes | all on | Since 6.16: what is off disappears from the dashboard (tabs, tiles, adding, More) and from the reminders; the data stays and is back when switched on, see [Hiding features](good-to-know.md#hiding-features) |
+| Features: medicine cabinet, vouchers, household items, prices, meal plan, recipes, product pictures (since 6.24) | all on | Since 6.16: what is off disappears from the dashboard (tabs, tiles, adding, More) and from the reminders; the data stays and is back when switched on, see [Hiding features](good-to-know.md#hiding-features) |
 | Community: user name, password | empty | Open Food Facts account (also used for Open Prices), since 6.19, see [Back to the community](good-to-know.md#back-to-the-community) |
 | Community: test server | on | Everything goes to the test servers of Open Food Facts and Open Prices, not into the real databases |
 

@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.24.0
+
+Block 66: photos and pictures.
+
+- **Put away by photo** (#284): **📥 Put the shopping away → 📸 Photo** (needs an AI task that reads pictures) – one or more photos of the shopping on the table. The AI lists every product with its count, fruit, vegetables and bread too, and uses the name of one of your products only when it is clearly the same (never merges similar ones). `POST /api/larder/shopping_photo`; the photo is not kept.
+- **Photo and scanning in one go** (#285): the scan dialog has **📸 Photo of the shopping**; what the photo shows runs like a scan (known products to their place, already scanned ones counted up, the counter includes them). Unsure products go to the new ones marked **⚠️ please check**.
+- **Product pictures** (#309): a small picture in the stock, the product view and the shopping list – the front picture from Open Food Facts (its address, product field `image`) or an **own photo** (made small in the browser, about 320 px, kept in `<config>/larder_pictures/`, served through a signed address `/api/larder/picture/…`). New feature switch **Product pictures** (*Settings → Features*): off = no pictures, own photos are deleted. WebSocket `larder/product_picture`.
+- **Rechargeables: last charged and state** (#316) in the edit dialog.
+
 ## 6.23.0
 
 Block 73: rechargeables with a tag and as boxes.

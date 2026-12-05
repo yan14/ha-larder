@@ -35,6 +35,8 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
+> **6.24:** **📸 Put away by photo** – one photo of the shopping, the AI recognises the products (fruit and bread too), together with scanning; **product pictures** in the stock, the product view and the shopping list, can be switched off ([how](docs/en/containers.md#product-pictures)).
+>
 > **6.23:** **Rechargeables with an NFC tag and battery boxes** – scan the tag and the phone asks *cordless drill – charged?*; boxes like *12 × AA* with *charged/empty* ([how](docs/en/containers.md#batteries--rechargeables)).
 >
 > **6.22:** **🔋 Batteries & rechargeables** – battery types in stock with a minimum, devices with batteries from Home Assistant (hint below 20 %, *Replaced* takes them out of the stock) and rechargeables with a charge reminder ([how](docs/en/containers.md#batteries--rechargeables)).

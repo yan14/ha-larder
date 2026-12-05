@@ -248,6 +248,9 @@
     },
     "no_rechargeable": {
       "message": "Accu « {name} » introuvable."
+    },
+    "shopping_photo_none": {
+      "message": "Aucun produit n'est visible sur la photo."
     }
   },
   "options": {
@@ -374,12 +377,14 @@
               "feature_household": "Articles ménagers",
               "feature_prices": "Prix",
               "feature_meal_plan": "Menu de la semaine",
-              "feature_recipes": "Recettes"
+              "feature_recipes": "Recettes",
+              "feature_pictures": "Photos des produits"
             },
             "data_description": {
               "feature_prices": "Prix, valeurs et coûts dans le stock, les recettes et le menu.",
               "feature_meal_plan": "Menu, suggestion de la semaine et rappel de décongélation.",
-              "feature_recipes": "Livre de recettes et idées de recettes."
+              "feature_recipes": "Livre de recettes et idées de recettes.",
+              "feature_pictures": "Une photo du produit (Open Food Facts ou propre photo) dans le stock, la fiche produit et la liste de courses. Désactivé = pas de photos ; les propres photos sont supprimées."
             }
           },
           "community": {

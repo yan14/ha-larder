@@ -35,6 +35,8 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 
 ## Was ist neu?
 
+> **6.24:** **📸 Einräumen per Foto** – ein Foto vom Einkauf, die KI erkennt die Produkte (auch Obst und Brot), zusammen mit dem Scannen; **Produktbilder** in Bestand, Produkt und Einkaufsliste, abschaltbar ([so geht's](docs/de/containers.md#produktbilder)).
+>
 > **6.23:** **Akkus mit NFC-Tag und Akku-Boxen** – Tag scannen, und das Handy fragt *Akkuschrauber – geladen?*; Boxen wie *12 × AA* mit *geladen/leer* ([so geht's](docs/de/containers.md#batterien--akkus)).
 >
 > **6.22:** **🔋 Batterien & Akkus** – Batterietypen im Vorrat mit Mindestbestand, Geräte mit Batterie aus Home Assistant (Hinweis unter 20 %, *Gewechselt* nimmt sie aus dem Vorrat) und Akkus mit Lade-Erinnerung ([so geht's](docs/de/containers.md#batterien--akkus)).

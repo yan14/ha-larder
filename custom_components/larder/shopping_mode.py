@@ -73,6 +73,18 @@ def known_for(
     return None, packs
 
 
+
+def _picture(hass: HomeAssistant, content: str, fallback: str | None) -> str | None:
+    """6.24 (#309): the own photo of the product, else the picture from Open Food Facts (None while switched off)."""
+    from .pictures import DATA_PICTURES, pictures_on  # noqa: PLC0415
+    from .stock import product_key  # noqa: PLC0415
+
+    if not pictures_on(hass):
+        return None
+    pictures = hass.data.get(DOMAIN, {}).get(DATA_PICTURES)
+    own = pictures.url(product_key(content)) if pictures is not None else None
+    return own or fallback
+
 async def _open_items(hass: HomeAssistant, entity_id: str) -> list[dict[str, Any]]:
     """Open items of a to-do list, through the action todo.get_items (the public way, 5.3.4)."""
     try:
@@ -132,6 +144,7 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> 
                 "summary": summary,
                 "section": section,
                 "known": bool(known),
+                "image": _picture(hass, content, (known.get("product") or {}).get("image")) if known else None,  # 6.24 (#309)
                 "stores": stores,  # where it was bought, cheapest first
                 # 6.10 (#244): amount and note from the item's description; (#245) price of one pack
                 "description": str(item.get("description") or ""),

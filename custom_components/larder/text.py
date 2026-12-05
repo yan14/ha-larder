@@ -61,6 +61,7 @@ PRODUCT_FIELDS: dict[str, type] = {
     "pao": float,  # cosmetics and medicines: keeps this many months after opening (the jar symbol "12M")
     "table": str,  # 6.3 (#173): row of the shelf-life table from Open Food Facts (categories, labels)
     "battery": str,  # 6.22 (#307): battery type (AA, AAA, CR2032 …) of a household item
+    "image": str,  # 6.24 (#309): address of the front picture at Open Food Facts
 }
 _MAX_TEXT = 500
 
