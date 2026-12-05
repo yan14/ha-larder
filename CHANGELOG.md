@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.28.0
+
+Block 75: simpler I – getting started.
+
+- **Only packs** (#320): new feature switch *Reusable containers* (Configure → Features, and right in *Let's go*: "Yes, with containers / No, only packs"; WebSocket `larder/feature_set` for administrators). Off hides *Container* when adding, the empty-containers line, the filters *Filled/Empty*, batch cooking and container sizes; packs and bags stay. *Containers needed* when planning is now *From the stock for it*.
+- **Notifications from the dashboard** (#321): *More → 🔔 Notifications* and step 4 of *Let's go*: the phone (notify actions of the app) with the exact name to enter, a test push, and the most important blueprints with one-tap import; a start-page line until one was imported (*Later* hides it for 30 days). Daily-summary docs explain every option (no more *as before*).
+- **Blueprint batteries & rechargeables** (#322): one push for `larder_battery_low` and `larder_charge_due`; both events now carry `title`, `message` and `url` in the language of Home Assistant.
+- **Watch a product** (#323): *👁 Watch a product* in the stock view sets a minimum for something that is not there at all (*always at least 2 packs of coffee*) – it goes onto the shopping list right away; `larder/stock_min` takes an optional `kind` (household items go onto their list).
+
 ## 6.27.0
 
 Block 71: newbie test – fixes. A tester without any prior knowledge (only README, docs and the demo) worked through 15 everyday tasks; these are the fixes.

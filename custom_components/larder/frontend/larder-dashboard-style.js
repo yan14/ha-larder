@@ -9,6 +9,9 @@ export const STYLE = `
   :where(main, .dialog) button:where(:not([class])) { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
     border: 1px solid var(--primary-color); background: var(--card-background-color, #fff); color: var(--primary-color); }
   :where(main, .dialog) button:where(:not([class])):disabled { opacity: 0.5; cursor: default; }
+  .dialog .notifyrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .dialog code.notifyaction { font-size: 13px; padding: 4px 8px; border-radius: 6px; background: var(--secondary-background-color, #f0f0f0); word-break: break-all; }
+  .dialog .notifylist .boughtrow a.pdf { flex: 0 0 auto; align-self: center; padding: 6px 14px; font-size: 14px; }
   .startpair { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
   :where(.dialog, main) button:where(.icon) { font-size: 16px; line-height: 1.2; padding: 4px 10px; border-radius: 8px; cursor: pointer;
     border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); }

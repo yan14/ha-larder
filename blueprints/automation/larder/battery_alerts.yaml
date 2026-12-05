@@ -1,0 +1,63 @@
+blueprint:
+  name: Larder – batteries & rechargeables
+  description: >
+    A push when a device in Home Assistant runs low on batteries ("Motion sensor hall: 12 % – 1 × CR2032,
+    3 in stock") and when a rechargeable is due for charging ("Camera battery: due for 3 days"). Tapping
+    the push opens Batteries & rechargeables in the Larder dashboard.
+    Batterien & Akkus: eine Push, wenn ein Gerät fast leere Batterien hat oder ein Akku geladen werden muss.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/battery_alerts.yaml
+  input:
+    notify_action:
+      name: Push notification (Push-Nachricht)
+      description: >
+        Notify action(s) for the push message, for example notify.mobile_app_your_iphone or a
+        notify group. Several are separated by commas. The Larder dashboard shows the right name
+        under More → 🔔 Notifications. (Handy-Aktion, z. B. notify.mobile_app_dein_iphone.)
+      selector:
+        text:
+    battery_low:
+      name: Batteries almost empty (Batterien fast leer)
+      default: true
+      selector:
+        boolean:
+    charge_due:
+      name: Charging due (Akku laden)
+      default: true
+      selector:
+        boolean:
+
+mode: queued
+max_exceeded: silent
+
+variables:
+  notify_action: !input notify_action
+  battery_low: !input battery_low
+  charge_due: !input charge_due
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+
+triggers:
+  - trigger: event
+    event_type: larder_battery_low
+    id: battery_low
+  - trigger: event
+    event_type: larder_charge_due
+    id: charge_due
+
+conditions:
+  - condition: template
+    value_template: "{{ (trigger.id == 'battery_low' and battery_low) or (trigger.id == 'charge_due' and charge_due) }}"
+
+actions:
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: "{{ trigger.event.data.title | default('Larder') }}"
+            message: "{{ trigger.event.data.message | default(trigger.event.data.name) }}"
+            data:
+              url: "{{ trigger.event.data.url | default('/larder?batteries=1') }}"
+              clickAction: "{{ trigger.event.data.url | default('/larder?batteries=1') }}"
+              tag: "larder_{{ trigger.id }}_{{ trigger.event.data.device_id | default(trigger.event.data.id) }}"
+          continue_on_error: true

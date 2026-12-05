@@ -199,7 +199,7 @@ Since 6.25:
 
 ## Hiding features
 
-No medicine cabinet, no prices? Under **Settings → Larder → Configure → Features** (since 6.16) you switch **medicine cabinet, vouchers, household items, prices, meal plan** and **recipes** off one by one. They then disappear from the dashboard – the tabs above the storage, the sections of the start page, the kinds when adding, price fields, cost and values, the recipe page (when recipes and meal plan are both off) – and from the reminders (best-before reminder, thawing, *What's for dinner today?*). **Nothing is deleted:** switch it on and everything is back.
+No medicine cabinet, no prices? Under **Settings → Larder → Configure → Features** (since 6.16) you switch **medicine cabinet, vouchers, household items, prices, meal plan, recipes, product pictures** and **reusable containers** off one by one. **Without special containers** (since 6.28): *Reusable containers* off – also right in *Get started* ("No, only packs") – hides empty containers, *Container* when adding, batch cooking and container sizes; packs and bags stay. They then disappear from the dashboard – the tabs above the storage, the sections of the start page, the kinds when adding, price fields, cost and values, the recipe page (when recipes and meal plan are both off) – and from the reminders (best-before reminder, thawing, *What's for dinner today?*). **Nothing is deleted:** switch it on and everything is back.
 
 ## Who may do what
 
@@ -236,10 +236,13 @@ The switch at the top of the **Larder** page shows one side at a time. Areas bel
 | [Year review](kitchen.md#year-review) | on 1 January the year before: eaten, rescued, thrown away |
 | [Medicines expiring](kitchen.md#medicines-expiring) | medicines, dated household items and vouchers on chosen weekdays |
 | [Running low and recalls](kitchen.md#running-low-and-recalls) | running low, recall warnings, replacement due |
+| [Batteries & rechargeables](containers.md#batteries--rechargeables) | when a device runs low on batteries or a rechargeable needs charging (since 6.28) |
 | [Stocktake of the week](containers.md#stocktake) | on Saturdays the compartment checked longest ago, with **Start stocktake** (since 6.26) |
 | [At the fridge and the compartments](kitchen.md#at-the-fridge-and-the-compartments) | an announcement when the fridge door opens and something expires today; what is in a scanned compartment |
 
 Besides that, the scanning phone gets a notification after an NFC scan (setting *NFC: notify the phone*), and the [overview sensors](reference.md#overview-sensors) work in your own automations.
+
+**More → 🔔 Notifications** (since 6.28) imports each of these blueprints with one tap, shows the name of your phone to enter and sends a test message.
 
 ## Languages
 

@@ -69,6 +69,7 @@ from .safety import async_setup_safety
 from .scan import async_setup_webhook, async_teardown_webhook
 from .shopping_mode import async_setup_shopping_mode_websocket
 from .shopping_photo import async_setup_shopping_photo
+from .simple import async_setup_simple
 from .singleton import async_singleton
 from .sizes import async_get_sizes, async_setup_sizes_websocket
 from .stats import async_setup_statistics
@@ -118,6 +119,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     await async_setup_pictures(hass)  # 6.24 (#309)
     async_setup_safety(hass)  # 6.25 (Block 52)
     async_setup_tidy(hass)  # 6.26 (Block 50)
+    async_setup_simple(hass)  # 6.28 (Block 75)
     async_setup_plan_websocket(hass)
     async_setup_product_websocket(hass)
     async_setup_disposable_websocket(hass)

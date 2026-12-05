@@ -3164,8 +3164,9 @@ test("Start without anything in Larder: 'Get started' with three steps (4.7)", a
   const box = $(el, '[data-role="get-started"]');
   assert.ok(box);
   assert.equal(box.querySelector("h3").textContent, "🚀 Los geht's");
-  const steps = [...box.querySelectorAll("[data-step]")];
+  const steps = [...box.querySelectorAll('[data-step="1"], [data-step="2"], [data-step="3"]')];
   assert.equal(steps.length, 3);
+  assert.equal(box.querySelectorAll("[data-step]").length, 5); // 6.28: + containers and the reminder on the phone
   // the shopping list is chosen already: ticked
   assert.equal(steps[1].classList.contains("done"), true);
   assert.match(steps[1].textContent, /^✅ Einkaufsliste wählen/);
@@ -4119,6 +4120,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-pictures.js", "pictureTexts"],
     ["larder-dashboard-safety.js", "safetyTexts"],
     ["larder-dashboard-tidy.js", "tidyTexts"],
+    ["larder-dashboard-simple.js", "simpleTexts"],
   ];
   const shape = (o) => JSON.stringify(Object.keys(o).sort());
   for (const [file, fn] of tables) {
@@ -5954,4 +5956,98 @@ const { shortDay } = await import("../../custom_components/larder/frontend/larde
 test("6.27: days in the user's language instead of ISO", () => {
   assert.equal(shortDay("2026-12-05", { language: "de" }), "5. Dez.");
   assert.equal(shortDay("kaputt", { language: "de" }), "kaputt");
+});
+
+// ---------- Block 75 (6.28): simpler I ----------
+
+test("6.28: Let's go asks about containers; 'only packs' hides containers when adding", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass([]);
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/feature_set`) {
+      hass.wsCalls.push(msg);
+      return { features: { containers: msg.on } };
+    }
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  const steps = $$(el, ".boughtrow[data-step]").map((r) => r.dataset.step);
+  assert.deepEqual(steps, ["1", "2", "containers", "3", "4"]);
+  const pick = $(el, '[data-role="start-containers"]');
+  assert.equal(pick.value, "on");
+  pick.value = "off";
+  pick.dispatchEvent(new Event("change"));
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/feature_set`), { type: `${D}/feature_set`, name: "containers", on: false });
+  assert.equal(el.feature("containers"), false);
+  el.openAddMenu();
+  await flush();
+  assert.equal($(el, '[data-role="add-container"]'), null);
+  assert.ok($(el, '[data-role="add-pack"]'));
+  el.remove();
+});
+
+test("6.28: notifications – phone, test push, blueprints with import; start page reminder until imported", async () => {
+  document.body.innerHTML = "";
+  dom.window.localStorage.clear();
+  const hass = makeHass(DOSES);
+  hass.services = { ...(hass.services || {}), notify: { mobile_app_yans_iphone: {}, persistent_notification: {} } };
+  const pushed = [];
+  hass.callService = async (domain, service, data) => {
+    pushed.push({ domain, service, data });
+  };
+  const el = mount(hass);
+  await flush();
+  await flush();
+  assert.ok($(el, '[data-role="notify-reminder"]'));
+  $(el, '[data-role="notify-reminder-open"]').click();
+  await flush();
+  const form = $(el, "form.dialog");
+  assert.equal(form.querySelector('[data-role="notify-action"]').textContent, "notify.mobile_app_yans_iphone");
+  form.querySelector('[data-role="notify-test"]').click();
+  await flush();
+  assert.equal(pushed[0].service, "mobile_app_yans_iphone");
+  const links = [...form.querySelectorAll('[data-role="notify-import"]')];
+  assert.equal(links[0].getAttribute("href"), "https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fexpiry_notification.yaml");
+  assert.ok(links.some((a) => a.getAttribute("href").includes("battery_alerts.yaml")));
+  links[0].dispatchEvent(new dom.window.MouseEvent("click", { cancelable: true }));
+  el._closeDialog();
+  el._sig = "";
+  el._update();
+  await flush();
+  assert.equal($(el, '[data-role="notify-reminder"]'), null);
+  el.remove();
+});
+
+test("6.28: watch a product without stock from the stock view", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/stock`) return { products: [], shopping_list: "todo.einkauf" };
+    if (msg.type === `${D}/stock_min`) {
+      hass.wsCalls.push(msg);
+      return { products: [{ key: "kaffee", name: "Kaffee", count: 0, min: 2, places: [], kind: "pack" }] };
+    }
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  await go(el, "more");
+  $(el, '[data-role="menu-stock"]').click();
+  await flush();
+  await flush();
+  $(el, '[data-role="stock-watch"]').click();
+  await flush();
+  const form = $(el, "form.dialog");
+  form.querySelector('[data-f="watch-name"]').value = "Kaffee";
+  form.querySelector('[data-f="watch-min"]').value = "2";
+  form.requestSubmit();
+  await flush();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/stock_min`), { type: `${D}/stock_min`, content: "Kaffee", min: 2, kind: "pack" });
+  assert.match($(el, ".notice").textContent, /Kaffee: mindestens 2/);
+  el.remove();
 });

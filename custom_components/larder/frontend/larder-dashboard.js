@@ -29,6 +29,7 @@ const { installBatteries, batteryTexts } = await import(`./larder-dashboard-batt
 const { installPictures } = await import(`./larder-dashboard-pictures.js${VERSION_QUERY}`);
 const { installSafety } = await import(`./larder-dashboard-safety.js${VERSION_QUERY}`);
 const { installTidy, tidyTexts } = await import(`./larder-dashboard-tidy.js${VERSION_QUERY}`);
+const { installSimple, simpleTexts } = await import(`./larder-dashboard-simple.js${VERSION_QUERY}`);
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -1003,6 +1004,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-quick", togetherTexts(hass).quickMenu, true, () => this.openQuickAccess()], // 6.20 (#303)
         ["menu-batteries", batteryTexts(hass).menu, this.feature("household"), () => this.openBatteries()], // 6.22 (Block 70)
         ["menu-contents-print", tidyTexts(hass).printMenu, true, () => this.openContentsPrint()], // 6.26 (#183)
+        ["menu-notify", simpleTexts(hass).menu, true, () => this.openNotifySetup()], // 6.28 (#321)
       ]],
       ["overview", [
         ["menu-stock", `🗃️ ${this.stockTitle()}`, true, () => this.setView("stock")],
@@ -1025,7 +1027,7 @@ export class LarderDashboard extends HTMLElement {
           this._update();
         }],
         ["menu-sections", st.sectionsMenu, admin, () => this.openSectionsDialog()],
-        ["menu-sizes", cook.sizes, admin, () => this.openSizesDialog()],
+        ["menu-sizes", cook.sizes, admin && this.feature("containers"), () => this.openSizesDialog()],
         ["menu-data", `📦 ${t.menuData}`, admin, () => this.openDataDialog()],
         // 6.7 (#201): one icon per entry (no second 📥, 📋 or 🛟)
         ["menu-grocy", `🔄 ${t.grocyMenu}`, admin, () => this.openGrocyImport()],
@@ -1756,7 +1758,7 @@ export class LarderDashboard extends HTMLElement {
     const state = this._select(
       this._opts.scope !== "food"
         ? [["all", t.filterAll], ["soon", t.filterSoon], ["expired", t.filterExpired]] // household and pharmacy: dates only
-        : [["all", t.filterAll], ["soon", t.filterSoon], ["expired", t.filterExpired], ["filled", t.filterFilled], ["empty", t.filterEmpty], ["bags", t.filterBags], ["packs", t.filterPacks]],
+        : [["all", t.filterAll], ["soon", t.filterSoon], ["expired", t.filterExpired], ...(this.feature("containers") ? [["filled", t.filterFilled], ["empty", t.filterEmpty]] : []), ["bags", t.filterBags], ["packs", t.filterPacks]], // 6.28 (#320)
       this._filter.state || "all",
       (value) => {
         this._filter.state = value === "all" ? null : value;
@@ -2541,6 +2543,13 @@ export class LarderDashboard extends HTMLElement {
       }
       box.append(row);
     });
+    // 6.28 (#320, #321): containers yes/no before "add the first item", a reminder on the phone at the end
+    if (this.startExtraRows) {
+      const extra = this.startExtraRows(t);
+      const third = box.querySelector('.boughtrow[data-step="3"]');
+      for (const row of extra.before) box.insertBefore(row, third);
+      box.append(...extra.after);
+    }
     return box;
   }
 
@@ -2587,6 +2596,8 @@ export class LarderDashboard extends HTMLElement {
     if (batteries) frag.append(batteries);
     const stocktake = this.stocktakeReminder && this.stocktakeReminder(); // 6.26 (#182)
     if (stocktake) frag.append(stocktake);
+    const notify = this.notifyReminder && this.notifyReminder(); // 6.28 (#321)
+    if (notify) frag.append(notify);
     const thawed = this._thawedBox && this._thawedBox(); // 6.25 (#189)
     if (thawed) frag.append(thawed);
     const recall = this._recallBox();
@@ -4802,6 +4813,7 @@ installBatteries(LarderDashboard, { el, DOMAIN });
 installPictures(LarderDashboard, { el, DOMAIN });
 installSafety(LarderDashboard, { el, DOMAIN, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy), texts });
 installTidy(LarderDashboard, { el, DOMAIN });
+installSimple(LarderDashboard, { el, DOMAIN, isAdmin });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS });

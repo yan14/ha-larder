@@ -378,13 +378,15 @@
               "feature_prices": "Prix",
               "feature_meal_plan": "Menu de la semaine",
               "feature_recipes": "Recettes",
-              "feature_pictures": "Photos des produits"
+              "feature_pictures": "Photos des produits",
+              "feature_containers": "Boîtes réutilisables"
             },
             "data_description": {
               "feature_prices": "Prix, valeurs et coûts dans le stock, les recettes et le menu.",
               "feature_meal_plan": "Menu, suggestion de la semaine et rappel de décongélation.",
               "feature_recipes": "Livre de recettes et idées de recettes.",
-              "feature_pictures": "Une photo du produit (Open Food Facts ou propre photo) dans le stock, la fiche produit et la liste de courses. Désactivé = pas de photos ; les propres photos sont supprimées."
+              "feature_pictures": "Une photo du produit (Open Food Facts ou propre photo) dans le stock, la fiche produit et la liste de courses. Désactivé = pas de photos ; les propres photos sont supprimées.",
+              "feature_containers": "Boîtes avec code QR ou tag NFC (p. ex. Zwilling Fresh & Save). Désactivé = seulement des paquets et sachets : pas de boîtes vides, pas de cuisine en avance ni de tailles de boîtes."
             }
           },
           "community": {

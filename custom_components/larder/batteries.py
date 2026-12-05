@@ -31,7 +31,7 @@ from homeassistant.helpers import area_registry as ar, device_registry as dr, en
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, KIND_HOUSEHOLD, KIND_PACK, pick
+from .const import DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PANEL_URL_PATH, pick
 from .journal import journal_scope, journal_user
 
 _LOGGER = logging.getLogger(__name__)
@@ -59,13 +59,25 @@ _COUNT_RE = re.compile(r"(\d{1,2}) ?[X×] ?|[X×] ?(\d{1,2})(?!\d)|(\d{1,2}) ?(?
 
 _TEXT = {
     "de": {"item": lambda t: f"Batterien {t}", "ask": "Geladen?", "last": lambda d: f"Zuletzt geladen {d}.", "never": "Noch nie geladen.",
-           "charged": "⚡ Geladen", "empty": "🪫 Leer", "is_empty": "Ist leer.", "is_charged": "Ist geladen."},
+           "charged": "⚡ Geladen", "empty": "🪫 Leer", "is_empty": "Ist leer.", "is_charged": "Ist geladen.",
+           "low_title": "🔋 Batterie fast leer", "low_msg": lambda n, lvl, need: n + (f": {lvl:g} %" if lvl is not None else "") + (f" – {need}" if need else ""),
+           "need": lambda c, t, s: f"{c} × {t}, {s} im Vorrat", "due_title": "🔌 Akku laden",
+           "due_msg": lambda n, d: f"{n}: " + ("heute fällig" if not d else f"seit {d} {'Tag' if d == 1 else 'Tagen'} fällig")},
     "en": {"item": lambda t: f"Batteries {t}", "ask": "Charged?", "last": lambda d: f"Last charged {d}.", "never": "Never charged.",
-           "charged": "⚡ Charged", "empty": "🪫 Empty", "is_empty": "It is empty.", "is_charged": "It is charged."},
+           "charged": "⚡ Charged", "empty": "🪫 Empty", "is_empty": "It is empty.", "is_charged": "It is charged.",
+           "low_title": "🔋 Battery almost empty", "low_msg": lambda n, lvl, need: n + (f": {lvl:g} %" if lvl is not None else "") + (f" – {need}" if need else ""),
+           "need": lambda c, t, s: f"{c} × {t}, {s} in stock", "due_title": "🔌 Charge the battery",
+           "due_msg": lambda n, d: f"{n}: " + ("due today" if not d else f"due for {d} {'day' if d == 1 else 'days'}")},
     "fr": {"item": lambda t: f"Piles {t}", "ask": "Chargé ?", "last": lambda d: f"Dernière charge {d}.", "never": "Jamais chargé.",
-           "charged": "⚡ Chargé", "empty": "🪫 Vide", "is_empty": "Il est vide.", "is_charged": "Il est chargé."},
+           "charged": "⚡ Chargé", "empty": "🪫 Vide", "is_empty": "Il est vide.", "is_charged": "Il est chargé.",
+           "low_title": "🔋 Pile presque vide", "low_msg": lambda n, lvl, need: n + (f" : {lvl:g} %" if lvl is not None else "") + (f" – {need}" if need else ""),
+           "need": lambda c, t, s: f"{c} × {t}, {s} en stock", "due_title": "🔌 Charger la batterie",
+           "due_msg": lambda n, d: f"{n} : " + ("à faire aujourd'hui" if not d else f"en retard de {d} jour{'s' if d > 1 else ''}")},
     "nl": {"item": lambda t: f"Batterijen {t}", "ask": "Opgeladen?", "last": lambda d: f"Laatst opgeladen {d}.", "never": "Nog nooit opgeladen.",
-           "charged": "⚡ Opgeladen", "empty": "🪫 Leeg", "is_empty": "Is leeg.", "is_charged": "Is opgeladen."},
+           "charged": "⚡ Opgeladen", "empty": "🪫 Leeg", "is_empty": "Is leeg.", "is_charged": "Is opgeladen.",
+           "low_title": "🔋 Batterij bijna leeg", "low_msg": lambda n, lvl, need: n + (f": {lvl:g} %" if lvl is not None else "") + (f" – {need}" if need else ""),
+           "need": lambda c, t, s: f"{c} × {t}, {s} op voorraad", "due_title": "🔌 Accu opladen",
+           "due_msg": lambda n, d: f"{n}: " + ("vandaag" if not d else f"{d} {'dag' if d == 1 else 'dagen'} te laat")},
 }
 
 
@@ -300,7 +312,18 @@ async def async_check(hass: HomeAssistant, fire: bool = True) -> list[str]:
             own["notified"] = True
             changed = True
             if fire:
-                hass.bus.async_fire(EVENT_BATTERY_LOW, {k: device[k] for k in ("device_id", "name", "level", "type", "count", "in_stock")})
+                lang_text = pick(_TEXT, hass.config.language or "en")
+                need = lang_text["need"](device["count"], device["type"], device["in_stock"]) if device["type"] else ""
+                hass.bus.async_fire(
+                    EVENT_BATTERY_LOW,
+                    {
+                        **{k: device[k] for k in ("device_id", "name", "level", "type", "count", "in_stock")},
+                        # 6.28 (#322): ready for a push (blueprint "batteries & rechargeables")
+                        "title": lang_text["low_title"],
+                        "message": lang_text["low_msg"](device["name"], device["level"], need),
+                        "url": f"/{PANEL_URL_PATH}?batteries=1",
+                    },
+                )
         elif not device["low"] and own.get("notified"):
             own.pop("notified", None)
             changed = True
@@ -334,7 +357,16 @@ async def async_check(hass: HomeAssistant, fire: bool = True) -> list[str]:
             item["notified"] = marker
             changed = True
             if fire:
-                hass.bus.async_fire(EVENT_CHARGE_DUE, {k: row[k] for k in ("id", "name", "last", "overdue_days", "cycles")})
+                lang_text = pick(_TEXT, hass.config.language or "en")
+                hass.bus.async_fire(
+                    EVENT_CHARGE_DUE,
+                    {
+                        **{k: row[k] for k in ("id", "name", "last", "overdue_days", "cycles")},
+                        "title": lang_text["due_title"],
+                        "message": lang_text["due_msg"](row["name"], row["overdue_days"] or 0),
+                        "url": f"/{PANEL_URL_PATH}?batteries=1",
+                    },
+                )
     if changed:
         stock.save_now()
     return added

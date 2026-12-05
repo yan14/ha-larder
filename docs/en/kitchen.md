@@ -74,9 +74,9 @@ The included blueprint sends a **daily summary** of what expires soon. Nothing i
 | **Voice options** | Extra data for the voice action. Alexa Media Player needs the type, for example `type: announce` (with chime) or `type: tts`. |
 | **Speak only when someone is home** | Persons, groups or zones; the voice output is skipped when nobody is home. The push is always sent. |
 | **Time** and **motion sensors** | Without motion sensors the summary is sent at the time. With motion sensors (for example the kitchen) it is sent at the **first motion after that time**, once per day, and at the **latest time** at the latest if nobody came by. |
-| **Days ahead**, **include expired**, **add recipe ideas** | As before. Recipe ideas need the *AI Task* integration; if the AI fails, the message is still sent. |
+| **Days ahead**, **include expired**, **add recipe ideas** | How many days ahead, whether expired items are included, and whether the AI adds recipe ideas. Recipe ideas need the *AI Task* integration; if the AI fails, the message is still sent. |
 
-Existing automations keep working; re-import the blueprint to get the new options.
+**Easiest:** **More → 🔔 Notifications** in the dashboard shows the name of your phone to enter (`notify.mobile_app_…`), sends a test message and imports every blueprint with one tap.
 
 **Without the blueprint:** the service `larder.get_expiring` returns the same data for your own automations:
 

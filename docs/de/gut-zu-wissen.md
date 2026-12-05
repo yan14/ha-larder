@@ -199,7 +199,7 @@ Seit 6.25:
 
 ## Funktionen ausblenden
 
-Ihr braucht keine Hausapotheke oder keine Preise? Unter **Einstellungen → Larder → Konfigurieren → Funktionen** (seit 6.16) schaltest du **Hausapotheke, Gutscheine, Haushaltsartikel, Preise, Wochenplan** und **Rezepte** einzeln aus. Dann verschwinden sie aus dem Dashboard – die Reiter oben im Vorrat, die Abschnitte der Startseite, die Arten beim Anlegen, Preisfelder, Kosten und Werte, die Rezeptseite (wenn Rezepte und Wochenplan aus sind) – und aus den Erinnerungen (MHD-Erinnerung, Auftauen, *Was gibt's heute?*). **Nichts wird gelöscht:** Einschalten, und alles ist wieder da.
+Ihr braucht keine Hausapotheke oder keine Preise? Unter **Einstellungen → Larder → Konfigurieren → Funktionen** (seit 6.16) schaltest du **Hausapotheke, Gutscheine, Haushaltsartikel, Preise, Wochenplan, Rezepte, Produktbilder** und **wiederverwendbare Dosen** einzeln aus. **Ohne Spezialdosen** (seit 6.28): *Wiederverwendbare Dosen* aus – auch direkt in *Los geht's* („Nein, nur Packungen“) – blendet leere Dosen, *Dose* beim Anlegen, Vorkochen und Behältergrößen aus; Packungen und Beutel bleiben. Dann verschwinden sie aus dem Dashboard – die Reiter oben im Vorrat, die Abschnitte der Startseite, die Arten beim Anlegen, Preisfelder, Kosten und Werte, die Rezeptseite (wenn Rezepte und Wochenplan aus sind) – und aus den Erinnerungen (MHD-Erinnerung, Auftauen, *Was gibt's heute?*). **Nichts wird gelöscht:** Einschalten, und alles ist wieder da.
 
 ## Wer darf was?
 
@@ -236,10 +236,11 @@ Der Umschalter oben auf der Seite **Vorrat** zeigt jeweils eine Seite. Bereiche 
 | [Jahresrückblick](kitchen.md#jahresrückblick) | am 1. Januar das Vorjahr: gegessen, gerettet, weggeworfen |
 | [Ablaufende Medikamente](kitchen.md#ablaufende-medikamente) | Medikamente, Haushaltsartikel mit Datum und Gutscheine an gewählten Wochentagen |
 | [Bald leer und Rückrufe](kitchen.md#bald-leer-und-rückrufe) | bald leer, Rückrufwarnungen, Wechsel fällig |
+| [Batterien & Akkus](containers.md#batterien--akkus) | wenn ein Gerät fast leere Batterien hat oder ein Akku geladen werden muss (seit 6.28) |
 | [Inventur der Woche](containers.md#inventur) | samstags das Fach, das am längsten nicht geprüft wurde, mit **Inventur starten** (seit 6.26) |
 | [Am Kühlschrank und an den Fächern](kitchen.md#am-kühlschrank-und-an-den-fächern) | eine Ansage, wenn die Kühlschranktür aufgeht und heute etwas abläuft; was in einem gescannten Fach liegt |
 
-Daneben bekommt das scannende Handy nach einem NFC-Scan eine Benachrichtigung (Einstellung *NFC: Handy benachrichtigen*), und die [Übersichts-Sensoren](reference.md#übersichts-sensoren) gehen in eigenen Automationen.
+**Mehr → 🔔 Benachrichtigungen** (seit 6.28) importiert jeden dieser Blueprints mit einem Tipp, zeigt den Namen deines Handys zum Eintragen und schickt eine Testnachricht. Daneben bekommt das scannende Handy nach einem NFC-Scan eine Benachrichtigung (Einstellung *NFC: Handy benachrichtigen*), und die [Übersichts-Sensoren](reference.md#übersichts-sensoren) gehen in eigenen Automationen.
 
 ## Sprachen
 

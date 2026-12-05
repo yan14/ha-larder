@@ -312,7 +312,7 @@ export function installCook(Dashboard, { el, isAdmin, DOMAIN }) {
   /** Line "Free: 3 × 1 l, 1 × 0.5 l" for the storage view (null without sizes). */
   proto._freeLine = function _freeLine() {
     const rows = (this._sizes && this._sizes.overview) || [];
-    if (!rows.length) return null;
+    if (!rows.length || (this.feature && !this.feature("containers"))) return null; // 6.28 (#320)
     const t = cookTexts(this._hass);
     const free = rows.filter((r) => r.free > 0);
     const line = el("p", "freesizes", free.length ? t.free(free.map((r) => `${r.free} × ${r.size}`).join(", ")) : t.freeNone);
@@ -612,6 +612,6 @@ export function installCook(Dashboard, { el, isAdmin, DOMAIN }) {
   };
 
   proto.canBatch = function canBatch() {
-    return isAdmin(this._hass);
+    return isAdmin(this._hass) && (!this.feature || this.feature("containers")); // 6.28 (#320)
   };
 }

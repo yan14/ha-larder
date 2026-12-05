@@ -882,13 +882,18 @@ class Stock:
     def minimum(self, content: str | None) -> int:
         return int((self.minimums.get(product_key(content)) or {}).get("min") or 0)
 
-    async def async_set_minimum(self, content: str, value: int) -> None:
+    async def async_set_minimum(self, content: str, value: int, kind: str | None = None) -> None:
         key = product_key(content)
         if not key:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="no_content")
         if value > 0:
             known = next((p for p in pack_entries(self.hass) if product_key(p["content"]) == key), None)
             product = {k: known[k] for k in ("brand", "package", "kind", "pack_size", "piece") if known and known.get(k)}
+            if not known:
+                # 6.28 (#323): nothing in stock yet – keep what was known before (or the chosen kind)
+                product = dict((self.minimums.get(key) or {}).get("product") or {})
+                if kind:
+                    product["kind"] = kind
             self.minimums[key] = {"name": " ".join(content.split()), "min": min(int(value), MAX_MIN), "product": product}
         else:
             self.minimums.pop(key, None)
@@ -1828,6 +1833,8 @@ async def ws_stock(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
         vol.Required("type"): f"{DOMAIN}/stock_min",
         vol.Required("content"): vol.All(str, vol.Length(min=1, max=255)),
         vol.Required("min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=MAX_MIN)),
+        # 6.28 (#323): watch a product that is not in stock yet (household items go onto their own list)
+        vol.Optional("kind"): vol.In((KIND_PACK, KIND_HOUSEHOLD)),
     }
 )
 @websocket_api.async_response
@@ -1835,7 +1842,7 @@ async def ws_stock(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
 async def ws_stock_min(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     try:
-        await stock.async_set_minimum(msg["content"], msg["min"])
+        await stock.async_set_minimum(msg["content"], msg["min"], msg.get("kind"))
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "stock_failed", str(err))
         return

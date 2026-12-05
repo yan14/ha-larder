@@ -2455,13 +2455,22 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       this._main.replaceChildren(frag);
       return;
     }
-    if (this._classic._hasBarcodeScanner && this._classic._hasBarcodeScanner()) {
+    {
       const bar = el("div", "bar");
-      const scan = button("", t.codeScan, () => this.scanToTake());
-      scan.dataset.role = "stock-scan";
-      const putAway = button("", `📥 ${t.putAway}`, () => this.openPutAwayChoice());
-      putAway.dataset.role = "stock-putaway";
-      bar.append(el("span", "grow"), putAway, scan);
+      bar.append(el("span", "grow"));
+      // 6.28 (#323): a minimum for something that is not in stock yet
+      if (this.openWatchProduct) {
+        const watch = button("", this.watchLabel(), () => this.openWatchProduct(() => this.loadStock()));
+        watch.dataset.role = "stock-watch";
+        bar.append(watch);
+      }
+      if (this._classic._hasBarcodeScanner && this._classic._hasBarcodeScanner()) {
+        const scan = button("", t.codeScan, () => this.scanToTake());
+        scan.dataset.role = "stock-scan";
+        const putAway = button("", `📥 ${t.putAway}`, () => this.openPutAwayChoice());
+        putAway.dataset.role = "stock-putaway";
+        bar.append(putAway, scan);
+      }
       frag.append(bar);
     }
     frag.prepend(this._scopeSwitch());
@@ -2638,7 +2647,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const choices = el("div", "choices");
     // 6.27 (newbie test): the most common way in – scan, receipt or photo – right at the top
     if (this.openPutAwayChoice) choices.append(choice("add-putaway", "📥", t.addPutAway, t.addPutAwayHint, () => this.openPutAwayChoice()));
-    if (isAdmin(this._hass)) {
+    if (isAdmin(this._hass) && (!this.feature || this.feature("containers"))) {
       choices.append(
         choice("add-container", "🥡", t.kindContainer, t.kindContainerHint, () => {
           this._closeDialog();

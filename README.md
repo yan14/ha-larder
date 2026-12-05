@@ -50,7 +50,7 @@ Only needed if Larder does not show up in the search yet (for example right afte
 1. **Add the integration** (see above). The **Larder** dashboard appears in the sidebar right away; its start page guides you through the next steps with **🚀 Get started**.
 2. **Check the areas.** Larder takes your areas from Home Assistant (kitchen, basement, bathroom …) and recognises fridge, freezer and pantry by their name – the shelf life depends on it. Under **More → 📍 Edit areas** (or **Areas** in *Get started*) you see and change the storage kind and mark areas for household or pharmacy ([Areas](docs/en/containers.md#areas-and-labels)).
 3. **Put the shopping away:** **📥 Put the shopping away** → scan barcodes (Home Assistant app), a receipt or a photo. Known products go to their usual place, the best-before date is suggested ([how](docs/en/good-to-know.md#putting-things-into-stock-the-same-rules-everywhere)).
-4. **A reminder on your phone:** import the daily summary blueprint and choose your phone – then a push arrives every day with what expires soon, with buttons like *Used* or *Freeze*.
+4. **A reminder on your phone:** in the dashboard **More → 🔔 Notifications** (or step 4 of *Get started*) – it shows the name of your phone to enter, sends a test message and imports with one tap. Or import the daily summary blueprint directly – then a push arrives every day with what expires soon, with buttons like *Used* or *Freeze*.
 
    [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fexpiry_notification.yaml)
 5. **Later, if you like:** reusable containers with a [QR code](docs/en/scanning.md#your-own-qr-codes) or [NFC tag](docs/en/scanning.md#nfc-tags), [compartments](docs/en/scanning.md#compartments) for drawers and boxes, [more notifications](docs/en/good-to-know.md#notifications-which-blueprint-for-what), the [settings](docs/en/reference.md#settings) and [hiding features](docs/en/good-to-know.md#hiding-features) you do not use.
@@ -85,11 +85,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **6.28:** **Easier to start** – *only packs* for everyone without special containers, **🔔 notifications** right in the dashboard (phone, test message, one-tap blueprint import), a blueprint for batteries & rechargeables and *watch a product* for a minimum without a pack ([how](docs/en/good-to-know.md#hiding-features)).
+>
 > **6.27:** **For newcomers** – a README for everyone (also without special containers) with installation and getting started at the top, *Put the shopping away* right at the start, consistent words and many small fixes from a test with a real newcomer.
 >
 > **6.26:** **Order in the stock** – one compartment per week for the stocktake (push with a blueprint), a printable contents list for the freezer and co., long untouched packs in data care ([how](docs/en/containers.md#stocktake)).
->
-> **6.25:** **Storing safely** – use-by date for raw meat, poultry and fish (then *do not eat any more*), thawed food at a glance, a warning against refreezing, leftovers with *leftover from …* ([how](docs/en/good-to-know.md#storing-safely)).
 
 All versions are in the [changelog](CHANGELOG.md).
 

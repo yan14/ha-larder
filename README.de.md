@@ -50,7 +50,7 @@ Nur nötig, wenn Larder in der Suche noch nicht auftaucht (etwa kurz nach der Au
 1. **Integration hinzufügen** (siehe oben). Das Dashboard **Larder** steht sofort in der Seitenleiste; seine Startseite führt mit **🚀 Los geht's** durch die nächsten Schritte.
 2. **Bereiche prüfen.** Larder nimmt deine Bereiche aus Home Assistant (Küche, Keller, Bad …) und erkennt Kühlschrank, Gefrierschrank und Vorrat am Namen – davon hängt die Haltbarkeit ab. Unter **Mehr → 📍 Bereiche bearbeiten** (oder **Bereiche** in *Los geht's*) siehst und änderst du die Lagerart und markierst Bereiche für Haushalt oder Apotheke ([Bereiche](docs/de/containers.md#bereiche-und-labels)).
 3. **Den Einkauf einräumen:** **📥 Einkauf einräumen** → Strichcode scannen (Home Assistant App), Kassenbon oder Foto. Bekannte Produkte kommen an ihren üblichen Platz, das MHD wird vorgeschlagen ([so geht's](docs/de/gut-zu-wissen.md#einlagern-überall-dieselben-regeln)).
-4. **Eine Erinnerung aufs Handy:** den Blueprint der täglichen Zusammenfassung importieren und dein Handy wählen – dann kommt jeden Tag eine Push mit dem, was bald abläuft, mit Knöpfen wie *Verbraucht* oder *Einfrieren*.
+4. **Eine Erinnerung aufs Handy:** im Dashboard **Mehr → 🔔 Benachrichtigungen** (oder Schritt 4 in *Los geht's*) – dort steht der Name deines Handys zum Eintragen, eine Testnachricht und der Import mit einem Tipp. Oder direkt den Blueprint der täglichen Zusammenfassung importieren – dann kommt jeden Tag eine Push mit dem, was bald abläuft, mit Knöpfen wie *Verbraucht* oder *Einfrieren*.
 
    [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fexpiry_notification.yaml)
 5. **Später, wenn du magst:** wiederverwendbare Dosen mit [QR-Code](docs/de/scanning.md#eigene-qr-codes) oder [NFC-Tag](docs/de/scanning.md#nfc-tags), [Fächer](docs/de/scanning.md#fächer) für Schubladen und Boxen, [weitere Benachrichtigungen](docs/de/gut-zu-wissen.md#benachrichtigungen-welcher-blueprint-wofür), die [Einstellungen](docs/de/reference.md#einstellungen) und ungenutzte [Funktionen ausblenden](docs/de/gut-zu-wissen.md#funktionen-ausblenden).
@@ -85,11 +85,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **6.28:** **Einfacher starten** – *Nur Packungen* für alle ohne Spezialdosen, **🔔 Benachrichtigungen** direkt im Dashboard (Handy, Testnachricht, Blueprint-Import mit einem Tipp), ein Blueprint für Batterien & Akkus und *Produkt beobachten* für einen Mindestbestand ohne Packung ([so geht's](docs/de/gut-zu-wissen.md#funktionen-ausblenden)).
+>
 > **6.27:** **Für Neulinge** – eine README für alle (auch ohne Spezialdosen) mit Installation und ersten Schritten oben, *Einkauf einräumen* gleich beim Start, einheitliche Wörter (Verbraucht, Weggeworfen, Umräumen) und viele kleine Korrekturen aus einem Test mit einem echten Neuling.
 >
 > **6.26:** **Ordnung im Vorrat** – jede Woche ein Fach zur Inventur (Push mit Blueprint), Inhaltsliste zum Ausdrucken für Gefriertruhe & Co., lange unberührte Packungen in der Datenpflege ([so geht's](docs/de/containers.md#inventur)).
->
-> **6.25:** **Sicher lagern** – Verbrauchsdatum für rohes Fleisch, Geflügel und Fisch (danach *nicht mehr essen*), Aufgetautes auf einen Blick, Warnung vor erneutem Einfrieren, Reste mit *Rest vom …* ([so geht's](docs/de/gut-zu-wissen.md#sicher-lagern)).
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 
