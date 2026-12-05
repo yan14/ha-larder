@@ -35,6 +35,8 @@ Home-Assistant-Integration für wiederverwendbare Vorratsdosen: Inhalt und Haltb
 
 ## Was ist neu?
 
+> **6.26:** **Ordnung im Vorrat** – jede Woche ein Fach zur Inventur (Push mit Blueprint), Inhaltsliste zum Ausdrucken für Gefriertruhe & Co., lange unberührte Packungen in der Datenpflege ([so geht's](docs/de/containers.md#inventur)).
+>
 > **6.25:** **Sicher lagern** – Verbrauchsdatum für rohes Fleisch, Geflügel und Fisch (danach *nicht mehr essen*), Aufgetautes auf einen Blick, Warnung vor erneutem Einfrieren, Reste mit *Rest vom …* ([so geht's](docs/de/gut-zu-wissen.md#sicher-lagern)).
 >
 > **6.24:** **📸 Einräumen per Foto** – ein Foto vom Einkauf, die KI erkennt die Produkte (auch Obst und Brot), zusammen mit dem Scannen; **Produktbilder** in Bestand, Produkt und Einkaufsliste, abschaltbar ([so geht's](docs/de/containers.md#produktbilder)).

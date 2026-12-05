@@ -123,6 +123,8 @@ For automations there are also [overview sensors](reference.md#overview-sensors)
 
 Once a month, while something is missing, the start page shows **🧹 Data care** (✕ hides it until next month; **More → 🧹 Data care** shows it any time): opened packs without a date, packs without a best-before date, products without a price, entries without an area or compartment, and products used often but without a minimum stock. Since 6.3 also food the [shelf-life table](best-before.md#which-row-counts) does not recognise (tap it and choose the kind, e.g. *Juice / smoothie*) and the **suggestions from your history** (*thrown away before the date* / *eaten long after it*, accept them in Estimates). Since 6.7 each product is listed **once**, with everything that is missing (*missing: best-before · price · area/compartment*); tapping it opens **one dialog** with exactly those fields (price, best-before, area and compartment, minimum stock, kind for the shelf life) and **Open the card**. Anything left empty simply stays open. With complete data, statistics, *lasts about …*, shopping suggestions and the stock value get more accurate. Opened packs show **🫙 opened 12 Nov** on their tile, so it is clear why the date is shorter than printed.
 
+**💤 Long untouched (since 6.26).** Packs stored for at least half a year and never taken from since (e.g. the can of chickpeas that has been in the pantry for over a year) get a group of their own, oldest first: **📅 Plan in** puts them into the meal plan, **✓ Used up/given away** takes the pack out (not as thrown away), the name opens the card. Packs that existed before 6.26 count from the update.
+
 <p align="center"><img src="../images/dashboard-datacare-en.png" width="250" alt="Data care"></p>
 
 ### Product history

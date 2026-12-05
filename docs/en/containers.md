@@ -185,6 +185,12 @@ A match is a hint, not a certainty: batch and best-before date are in the origin
 
 <p align="center"><img src="../images/dashboard-stocktake-en.png" width="250" alt="Stocktake"></p>
 
+**Stocktake in rhythm (since 6.26).** **Done** remembers per compartment when it was checked. Each week one compartment is due: the one checked longest ago (never checked ones first; never one checked within the last four weeks). The start page shows *📋 Stocktake of the week: freezer · drawer 2 (checked 42 days ago)* – tapping it starts exactly this stocktake, **Not this week** hides the line until Monday. On Saturdays at 10:00 the event `larder_stocktake_due` fires; the blueprint **Larder – stocktake of the week** turns it into a push whose button opens the stocktake of the compartment. `larder.get_stocktake_due` returns the due compartment for your own automations.
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fstocktake_due.yaml)
+
+**Print a contents list (since 6.26).** **📄 Print list** in the compartment dialog or **More → 📄 Print contents list** (one compartment, a whole area or everything) opens an A4 page with contents, amount and best-before date, one table per compartment with a few empty lines and a ✓ column. Printed and hung on the freezer, new things are added by hand until the next print. **🖨 Print** in the browser prints it or saves it as a PDF.
+
 ## Household items
 
 Since 4.0 Larder also keeps track of things without a best-before date: toilet paper, kitchen roll, detergent, dishwasher tabs, batteries, toothpaste. **＋ → 🧻 Household item** adds them, by hand or with **📷 Scan barcode** (see below).

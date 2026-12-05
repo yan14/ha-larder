@@ -672,6 +672,10 @@
           "description": "Naam van de accu (of een deel)."
         }
       }
+    },
+    "get_stocktake_due": {
+      "name": "Openstaande inventarisatie ophalen",
+      "description": "Geeft het vak dat het langst niet is gecontroleerd (nooit gecontroleerde eerst; niet binnen vier weken gecontroleerd), met een link naar de inventarisatie – voor eigen automatiseringen."
     }
   },
   "selector": {

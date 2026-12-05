@@ -185,6 +185,12 @@ Ein Treffer ist ein Hinweis, keine Gewissheit: Charge und MHD stehen in der Orig
 
 <p align="center"><img src="../images/dashboard-stocktake-de.png" width="250" alt="Inventur"></p>
 
+**Inventur im Rhythmus (seit 6.26).** **Fertig** merkt sich pro Fach, wann es geprüft wurde. Jede Woche ist ein Fach dran: das, das am längsten nicht geprüft wurde (nie geprüfte zuerst; in den letzten vier Wochen geprüfte nie). Die Startseite zeigt *📋 Inventur der Woche: Gefriertruhe · Schublade 2 (vor 42 Tagen geprüft)* – antippen startet genau diese Inventur, **Diese Woche nicht** blendet die Zeile bis Montag aus. Samstags um 10 Uhr kommt das Ereignis `larder_stocktake_due`; der Blueprint **Larder – stocktake of the week** macht daraus eine Push, deren Knopf die Inventur des Fachs öffnet. `larder.get_stocktake_due` liefert das fällige Fach für eigene Automationen.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fstocktake_due.yaml)
+
+**Inhaltsliste drucken (seit 6.26).** **📄 Liste drucken** im Fach-Dialog oder **Mehr → 📄 Inhaltsliste drucken** (ein Fach, ein ganzer Bereich oder alles) öffnet eine A4-Seite mit Inhalt, Menge und MHD, je Fach eine Tabelle mit ein paar leeren Zeilen und einer ✓-Spalte. Ausgedruckt an der Gefriertruhe trägt man Neues bis zum nächsten Druck von Hand ein. **🖨 Drucken** im Browser druckt oder speichert als PDF.
+
 ## Haushaltsartikel
 
 Seit 4.0 verwaltet Larder auch Dinge ohne Haltbarkeitsdatum: Klopapier, Küchenrolle, Waschmittel, Spülmaschinentabs, Batterien, Zahnpasta. **＋ → 🧻 Haushaltsartikel** legt sie an, von Hand oder mit **📷 Strichcode scannen** (siehe unten).

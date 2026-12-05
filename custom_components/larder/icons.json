@@ -115,6 +115,9 @@
     },
     "charged": {
       "service": "mdi:battery-charging-100"
+    },
+    "get_stocktake_due": {
+      "service": "mdi:clipboard-check-outline"
     }
   }
 }

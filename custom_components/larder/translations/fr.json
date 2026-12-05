@@ -672,6 +672,10 @@
           "description": "Nom de l'accu (ou une partie)."
         }
       }
+    },
+    "get_stocktake_due": {
+      "name": "Obtenir l'inventaire dû",
+      "description": "Renvoie le compartiment vérifié il y a le plus longtemps (jamais vérifiés d'abord ; aucun vérifié dans les quatre semaines), avec un lien vers son inventaire – pour vos propres automatisations."
     }
   },
   "selector": {

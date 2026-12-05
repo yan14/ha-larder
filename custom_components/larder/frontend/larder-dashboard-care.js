@@ -546,11 +546,18 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     status.setAttribute("role", "status");
     const stocktake = button("", t.placeStocktake, () => {
       this._closeDialog();
+      if (this.startStocktake) {
+        this.startStocktake(areaId, compartment);
+        return;
+      }
       this._take = { areaId, compartment, started: true, status: new Map() };
       this._take.items = this._takeRows();
       this.setView("stocktake");
     });
     stocktake.dataset.role = "place-stocktake";
+    // 6.26 (#183): the contents of this compartment on paper
+    const print = this.openContentsPrint ? button("", this.contentsPrintLabel(), () => this.openContentsPrint(areaId, compartment)) : null;
+    if (print) print.dataset.role = "place-print";
     const label = button("", t.placeLabel, () => this.openLabelDialog(null, [{ areaId, compartment, name: this._placeName(areaId, compartment) }]));
     label.dataset.role = "place-label";
     const link = async (tagId) => {
@@ -615,7 +622,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
       tagRow,
       status,
       list,
-      buttonsRow(close, label, stocktake),
+      buttonsRow(close, label, ...(print ? [print] : []), stocktake),
     );
     this._submit = null;
     this._overlay.hidden = false;
@@ -1001,6 +1008,13 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     const take = this._take;
     const counts = { ok: 0, changed: 0, gone: 0, moved: 0, open: 0 };
     for (const row of rows) counts[take.status.get(row.id) || "open"] += 1;
+    // 6.26 (#182): remember the day per compartment – the weekly rhythm picks the one checked longest ago
+    if (this.stocktakeDone) {
+      const places = new Map();
+      for (const row of rows) places.set(`${row.areaId || ""}|${String(row.compartment || "").trim().toLowerCase()}`, [row.areaId || "", row.compartment || ""]);
+      if (!places.size && (take.areaId || take.compartment)) places.set("take", [take.areaId || "", take.compartment || ""]);
+      for (const [areaId, compartment] of places.values()) this.stocktakeDone(areaId, compartment);
+    }
     this._take = { areaId: take.areaId, compartment: take.compartment, started: false, status: new Map() };
     this._form.replaceChildren(
       el("h2", "", t.summaryTitle),

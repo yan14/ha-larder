@@ -672,6 +672,10 @@
           "description": "Name des Akkus (oder ein Teil davon)."
         }
       }
+    },
+    "get_stocktake_due": {
+      "name": "Fällige Inventur abrufen",
+      "description": "Gibt das Fach zurück, das am längsten nicht geprüft wurde (nie geprüfte zuerst; innerhalb von vier Wochen geprüfte nie), mit Link zur Inventur – für eigene Automationen."
     }
   },
   "selector": {

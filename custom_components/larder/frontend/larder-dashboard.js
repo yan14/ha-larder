@@ -28,6 +28,7 @@ const { installTogether, togetherTexts } = await import(`./larder-dashboard-toge
 const { installBatteries, batteryTexts } = await import(`./larder-dashboard-batteries.js${VERSION_QUERY}`);
 const { installPictures } = await import(`./larder-dashboard-pictures.js${VERSION_QUERY}`);
 const { installSafety } = await import(`./larder-dashboard-safety.js${VERSION_QUERY}`);
+const { installTidy, tidyTexts } = await import(`./larder-dashboard-tidy.js${VERSION_QUERY}`);
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -513,6 +514,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadMonth();
       if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
       if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
+      if (this.loadTidy) this.loadTidy(); // 6.26 (#182)
       this._handleViewParam();
       this._subscribeScans();
     }
@@ -645,6 +647,9 @@ export class LarderDashboard extends HTMLElement {
     if (assignTag) {
       // 5.3 (#133): a new NFC tag was scanned – what is it?
       this.openAssignTag(assignTag);
+    } else if (place && params.get("stocktake") === "1" && this.startStocktake) {
+      // 6.26 (#182): the "stocktake of the week" push – straight into the stocktake of the compartment
+      this.startStocktake(place === "-" ? "" : place, params.get("compartment") || "");
     } else if (place) {
       // NFC tag or QR label of a compartment: compartment view
       this.setView("containers");
@@ -702,6 +707,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadMonth();
       if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
       if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
+      if (this.loadTidy) this.loadTidy(); // 6.26 (#182)
     }
     if (view === "stats") this.loadReport();
     const { soon, ...rest } = filter || {};
@@ -849,7 +855,7 @@ export class LarderDashboard extends HTMLElement {
       this._view === "stocktake" ? this.stocktakeSig() : null,
       this._view === "areas" ? this._areaSig() : null,
       this._view === "compartments" ? this._placeLinks : null,
-      this._view === "start" ? [this._month, this._putAwayOpen, this._batteries] : null,
+      this._view === "start" ? [this._month, this._putAwayOpen, this._batteries, this._tidy && this._tidy.due] : null,
       this._view === "recipes" ? this._recipeTab : null,
     ]);
     if (sig === this._sig) return;
@@ -996,6 +1002,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-labels", `🖨 ${t.menuLabels}`, true, () => this.openLabelDialog()],
         ["menu-quick", togetherTexts(hass).quickMenu, true, () => this.openQuickAccess()], // 6.20 (#303)
         ["menu-batteries", batteryTexts(hass).menu, this.feature("household"), () => this.openBatteries()], // 6.22 (Block 70)
+        ["menu-contents-print", tidyTexts(hass).printMenu, true, () => this.openContentsPrint()], // 6.26 (#183)
       ]],
       ["overview", [
         ["menu-stock", `🗃️ ${this.stockTitle()}`, true, () => this.setView("stock")],
@@ -2561,6 +2568,8 @@ export class LarderDashboard extends HTMLElement {
     if (later) frag.append(later);
     const batteries = this.batteryReminder && this.batteryReminder(); // 6.22 (Block 70)
     if (batteries) frag.append(batteries);
+    const stocktake = this.stocktakeReminder && this.stocktakeReminder(); // 6.26 (#182)
+    if (stocktake) frag.append(stocktake);
     const thawed = this._thawedBox && this._thawedBox(); // 6.25 (#189)
     if (thawed) frag.append(thawed);
     const recall = this._recallBox();
@@ -4773,6 +4782,7 @@ installTogether(LarderDashboard, { el, DOMAIN, isAdmin });
 installBatteries(LarderDashboard, { el, DOMAIN });
 installPictures(LarderDashboard, { el, DOMAIN });
 installSafety(LarderDashboard, { el, DOMAIN, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy), texts });
+installTidy(LarderDashboard, { el, DOMAIN });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS });

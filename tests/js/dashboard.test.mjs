@@ -4118,6 +4118,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-batteries.js", "batteryTexts"],
     ["larder-dashboard-pictures.js", "pictureTexts"],
     ["larder-dashboard-safety.js", "safetyTexts"],
+    ["larder-dashboard-tidy.js", "tidyTexts"],
   ];
   const shape = (o) => JSON.stringify(Object.keys(o).sort());
   for (const [file, fn] of tables) {
@@ -5787,4 +5788,125 @@ test("6.25: use-by date, thawed at a glance, refreeze warning, use-by per produc
   await flush();
   assert.deepEqual(calls[0], { type: `${D}/product_use_by`, content: "Hackfleisch", use_by: false });
   assert.equal(el._useByBox({ name: "Klopapier" }), null);
+});
+
+// ---------- Block 50 (6.26): order in the stock ----------
+
+test("6.26: stocktake of the week – start page line, finishing remembers the day, ?stocktake=1, not this week", async () => {
+  document.body.innerHTML = "";
+  dom.window.localStorage.clear();
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  let due = { area_id: "cellar", compartment: "", place: "Keller", days: 42, count: 2, url: "/larder?place=cellar&compartment=&stocktake=1" };
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/tidy`) return { due, untouched: [], untouched_count: 0 };
+    if (msg.type === `${D}/stocktake_done`) {
+      hass.wsCalls.push(msg);
+      due = null;
+      return { due };
+    }
+    return base(msg);
+  };
+  let el = mount(hass);
+  await flush();
+  await flush();
+  const line = $(el, '[data-role="stocktake-due-start"]');
+  assert.equal(line.textContent, "📋 Inventur der Woche: Keller (vor 42 Tagen geprüft)");
+  line.click();
+  await flush();
+  assert.equal($(el, "h1").textContent, "Inventur");
+  assert.deepEqual($$(el, ".takerow .name").map((n) => n.textContent).sort(), ["Chili", "Reis"]);
+  $(el, '[data-role="take-finish"]').click();
+  await flush();
+  assert.deepEqual(hass.wsCalls.filter((m) => m.type === `${D}/stocktake_done`), [{ type: `${D}/stocktake_done`, area_id: "cellar", compartment: "" }]);
+  el.remove();
+  // the push link opens the stocktake right away
+  due = { area_id: "kitchen", compartment: "", place: "Küche", days: null, count: 2 };
+  window.history.replaceState(null, "", "/larder?place=kitchen&compartment=&stocktake=1");
+  el = mount(hass);
+  await flush();
+  await flush();
+  assert.equal($(el, "h1").textContent, "Inventur");
+  assert.deepEqual($$(el, ".takerow .name").map((n) => n.textContent).sort(), ["Gouda", "Lachs"]);
+  await go(el, "start");
+  await flush();
+  assert.equal($(el, '[data-role="stocktake-due-start"]').textContent, "📋 Inventur der Woche: Küche (noch nie geprüft)");
+  $(el, '[data-role="stocktake-due-later"]').click();
+  await flush();
+  assert.equal($(el, '[data-role="stocktake-due"]'), null);
+  el.remove();
+  el = mount(hass);
+  await flush();
+  await flush();
+  assert.equal($(el, '[data-role="stocktake-due"]'), null); // hidden for this week
+  el.remove();
+  window.history.replaceState(null, "", "/");
+});
+
+test("6.26: contents list – signed link for a compartment, an area or everything", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === "auth/sign_path") {
+      hass.wsCalls.push(msg);
+      return { path: `${msg.path}${msg.path.includes("?") ? "&" : "?"}authSig=x` };
+    }
+    if (msg.type === `${D}/place_tags`) return { links: [] };
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  await el.openPlace("cellar", "");
+  await flush();
+  $(el, '[data-role="place-print"]').click();
+  await flush();
+  const form = $(el, "form.dialog");
+  const link = () => form.querySelector('[data-role="contents-print-open"]').getAttribute("href");
+  assert.equal(link(), "/api/larder/contents.html?area=cellar&authSig=x");
+  const select = form.querySelector('[data-f="print-place"]');
+  select.value = "";
+  select.dispatchEvent(new Event("change"));
+  await flush();
+  assert.equal(link(), "/api/larder/contents.html?authSig=x");
+  el._closeDialog();
+  await go(el, "more");
+  $(el, '[data-role="menu-contents-print"]').click();
+  await flush();
+  assert.equal($(el, 'form.dialog [data-f="print-place"]').value, "");
+  el.remove();
+});
+
+test("6.26: long untouched packs in data care – plan in or take out", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  let untouched = [{ device_id: "d4", content: "Reis", kind: "pack", count: 2, place: "Keller · Regal", since: "2025-10-01", months: 14 }];
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/data_gaps`) return { counts: { products: 0, group_suggestions: 0, untouched: untouched.length }, gaps: {}, products: [], group_suggestions: [], untouched };
+    if (msg.type === `${D}/pack_take`) {
+      hass.wsCalls.push(msg);
+      untouched = [];
+      return {};
+    }
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  await el.openDataCare();
+  const group = $(el, '[data-group="untouched"]');
+  assert.equal(group.querySelector("h3").textContent, "💤 Lange unberührt (1)");
+  assert.equal(group.querySelector('[data-role="untouched-card"]').textContent, "Reis · Keller · Regal · seit 14 Monaten");
+  group.querySelector('[data-role="untouched-take"]').click();
+  await flush();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/pack_take`), { type: `${D}/pack_take`, device_id: "d4", outcome: "eaten", amount: 2 });
+  assert.equal($(el, '[data-group="untouched"]'), null);
+  untouched = [{ device_id: "d4", content: "Reis", kind: "pack", count: 1, place: "", since: "2025-10-01", months: 14 }];
+  el._dataGaps = null;
+  await el.openDataCare();
+  $(el, '[data-role="untouched-plan"]').click();
+  await flush();
+  assert.equal($(el, 'form.dialog [data-f="title"]').value, "Reis");
+  el.remove();
 });

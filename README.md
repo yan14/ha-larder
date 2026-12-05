@@ -35,6 +35,8 @@ Home Assistant integration for reusable food storage containers: note what is in
 
 ## What's new
 
+> **6.26:** **Order in the stock** – one compartment per week for the stocktake (push with a blueprint), a printable contents list for the freezer and co., long untouched packs in data care ([how](docs/en/containers.md#stocktake)).
+>
 > **6.25:** **Storing safely** – use-by date for raw meat, poultry and fish (then *do not eat any more*), thawed food at a glance, a warning against refreezing, leftovers with *leftover from …* ([how](docs/en/good-to-know.md#storing-safely)).
 >
 > **6.24:** **📸 Put away by photo** – one photo of the shopping, the AI recognises the products (fruit and bread too), together with scanning; **product pictures** in the stock, the product view and the shopping list, can be switched off ([how](docs/en/containers.md#product-pictures)).

@@ -1,0 +1,46 @@
+blueprint:
+  name: Larder – stocktake of the week
+  description: >
+    Every Saturday morning Larder picks the compartment that was checked longest ago (never checked ones first,
+    nothing checked within the last four weeks) and sends "This week: freezer · drawer 2 (last checked 42 days
+    ago)". The button opens the stocktake of exactly this compartment; finishing it remembers the day.
+    Inventur der Woche: jeden Samstag ein Fach, das am längsten nicht geprüft wurde – der Knopf startet die Inventur.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/stocktake_due.yaml
+  input:
+    notify_action:
+      name: Push notification
+      description: >
+        Notify action(s) for the push message, for example notify.mobile_app_your_iphone or a
+        notify group. Several are separated by commas.
+      selector:
+        text:
+
+mode: queued
+max_exceeded: silent
+
+variables:
+  notify_action: !input notify_action
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+
+triggers:
+  - trigger: event
+    event_type: larder_stocktake_due
+
+actions:
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: "{{ trigger.event.data.title }}"
+            message: "{{ trigger.event.data.message }}"
+            data:
+              url: "{{ trigger.event.data.url }}"
+              clickAction: "{{ trigger.event.data.url }}"
+              tag: larder_stocktake_due
+              actions:
+                - action: URI
+                  title: "{{ trigger.event.data.button }}"
+                  uri: "{{ trigger.event.data.url }}"
+          continue_on_error: true

@@ -147,6 +147,9 @@ class Stock:
         self.battery_threshold: int = 20  # % below which a device needs new batteries
         self.battery_listed: list[str] = []  # types put onto the shopping list (until there is enough again)
         self.rechargeables: dict[str, dict[str, Any]] = {}  # id → {name, interval, last, cycles, notified}
+        self.checked: dict[str, str] = {}  # 6.26 (#182): place key → day of the last stocktake (ISO date)
+        self.stocktake_week: str = ""  # 6.26 (#182): ISO week the "stocktake due" push was sent in
+        self.pack_seen: dict[str, list[str]] = {}  # 6.26 (#184): cc → [product key, first day seen with it]
         self.struck: list[str] = []  # 6.10 (#243): items struck off the shopping list, newest first
         self.groups: dict[str, str] = {}  # 6.11 (#254): product → name of its group (parent product), by hand
         self.group_minimums: dict[str, dict[str, Any]] = {}  # 6.11 (#254): group key → {"name", "min"}
@@ -190,6 +193,11 @@ class Stock:
         self.battery_threshold = int(data.get("battery_threshold") or 20)
         self.battery_listed = [str(x) for x in data.get("battery_listed") or []]
         self.rechargeables = {str(k): v for k, v in (data.get("rechargeables") or {}).items() if isinstance(v, dict) and v.get("name")}
+        self.checked = {str(k): str(v) for k, v in (data.get("checked") or {}).items() if isinstance(v, str)}
+        self.stocktake_week = str(data.get("stocktake_week") or "")
+        self.pack_seen = {
+            str(k): [str(v[0]), str(v[1])] for k, v in (data.get("pack_seen") or {}).items() if isinstance(v, list) and len(v) == 2
+        }
         self.shopping_templates = {
             str(k): {"name": str(v["name"]), "items": [str(x) for x in v.get("items") or [] if isinstance(x, str)]}
             for k, v in (data.get("shopping_templates") or {}).items()
@@ -259,6 +267,9 @@ class Stock:
             "battery_threshold": self.battery_threshold,
             "battery_listed": self.battery_listed,
             "rechargeables": self.rechargeables,
+            "checked": self.checked,
+            "stocktake_week": self.stocktake_week,
+            "pack_seen": self.pack_seen,
             "struck": self.struck,
             "groups": self.groups,
             "group_minimums": self.group_minimums,
@@ -926,6 +937,7 @@ def pack_entries(hass: HomeAssistant, exclude: set[str] | None = None) -> list[d
             count = 1
         best_state = _state(hass, registry, "date", cc, "best_before")
         comp_state = _state(hass, registry, "text", cc, "compartment")
+        filled_state = _state(hass, registry, "datetime", cc, "filled_at")
         device = device_of(hass, cc, entry)
         attrs = dict(content_state.attributes) if content_state else {}
         out.append(
@@ -952,6 +964,7 @@ def pack_entries(hass: HomeAssistant, exclude: set[str] | None = None) -> list[d
                 "battery": attrs.get("battery"),  # 6.22 (#307)
                 "image": attrs.get("image"),  # 6.24 (#309): front picture from Open Food Facts
                 "use_by": attrs.get("use_by"),  # 6.25 (#250): set by hand (True/False) or None
+                "filled_at": filled_state.state if filled_state and filled_state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN) else None,
             }
         )
     return out

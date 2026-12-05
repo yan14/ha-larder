@@ -255,6 +255,7 @@ get_shopping_list:
       example: Rewe
       selector:
         text:
+get_stocktake_due:
 get_monthly_report:
   fields:
     month:

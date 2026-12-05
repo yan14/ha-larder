@@ -125,6 +125,13 @@ async def ws_data_gaps(hass: HomeAssistant, connection: websocket_api.ActiveConn
         suggestions = []
     products = by_product(gaps)
     counts["products"] = len(products)
+    # 6.26 (#184): packs put away long ago and never taken from since – plan them in or take them out
+    from homeassistant.util import dt as dt_util  # noqa: PLC0415
+
+    from .tidy import MAX_UNTOUCHED, untouched_items  # noqa: PLC0415
+
+    untouched = untouched_items(hass, await async_get_stock(hass), dt_util.now().date())
+    counts["untouched"] = len(untouched)
     counts["group_suggestions"] = len(suggestions)
     connection.send_result(
         msg["id"],
@@ -133,6 +140,7 @@ async def ws_data_gaps(hass: HomeAssistant, connection: websocket_api.ActiveConn
             "gaps": {k: v[:MAX_LISTED] for k, v in gaps.items()},
             "products": products[:MAX_PRODUCTS],
             "group_suggestions": suggestions,
+            "untouched": untouched[:MAX_UNTOUCHED],
         },
     )
 

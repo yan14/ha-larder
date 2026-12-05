@@ -76,6 +76,7 @@ from .stock import async_get_stock, async_setup_stock_websocket
 from .supply import async_setup_supply_websocket
 from .table_rows import async_setup_table_rows_websocket
 from .temperature import async_get_temperature_watch
+from .tidy import async_setup_tidy, async_start_tidy, async_stop_tidy
 from .together import async_setup_together
 from .voucher_photo import async_setup_voucher_photo
 from .vouchers import async_get_vouchers, async_setup_voucher_websocket
@@ -116,6 +117,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_batteries(hass)  # 6.22 (Block 70)
     await async_setup_pictures(hass)  # 6.24 (#309)
     async_setup_safety(hass)  # 6.25 (Block 52)
+    async_setup_tidy(hass)  # 6.26 (Block 50)
     async_setup_plan_websocket(hass)
     async_setup_product_websocket(hass)
     async_setup_disposable_websocket(hass)
@@ -154,6 +156,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     (await async_get_repairs(hass)).async_start()
     (await async_get_temperature_watch(hass)).async_start()
     async_start_batteries(hass)  # 6.22 (Block 70)
+    async_start_tidy(hass)  # 6.26 (#182)
     await async_setup_webhook(hass)
     await async_setup_panel(hass)
     if is_main(entry):
@@ -218,6 +221,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
         (await async_get_stock(hass)).async_stop()
         (await async_get_recalls(hass)).async_stop()
         async_stop_batteries(hass)
+        async_stop_tidy(hass)
     return unloaded
 
 

@@ -672,6 +672,10 @@
           "description": "Name of the rechargeable (or a part of it)."
         }
       }
+    },
+    "get_stocktake_due": {
+      "name": "Get due stocktake",
+      "description": "Returns the compartment checked longest ago (never checked ones first; none checked within four weeks), with a link to its stocktake – for your own automations."
     }
   },
   "selector": {

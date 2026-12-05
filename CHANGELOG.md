@@ -3,6 +3,14 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.26.0
+
+Block 50: order in the stock.
+
+- **Stocktake in rhythm** (#182): *Done* remembers per compartment when it was checked (WebSocket `larder/stocktake_done`, stored as `checked`). Each week the compartment checked longest ago is due (never checked first, none checked within four weeks): a line on the start page (*Not this week* hides it for the week), on Saturdays at 10:00 the event `larder_stocktake_due` with title, text and a link that starts the stocktake of that compartment (`?place=…&stocktake=1`); new blueprint *Larder – stocktake of the week*; service `larder.get_stocktake_due`.
+- **Printable contents list** (#183): `GET /api/larder/contents.html?area=…&compartment=…` (signed link) – A4 portrait, one table per compartment with contents, amount, best-before date, a ✓ column and empty lines for handwritten additions. From the compartment dialog (*📄 Print list*) and *More → 📄 Print contents list* (compartment, area or everything).
+- **Long untouched packs in data care** (#184): packs stored for at least 180 days and never taken from since, oldest first, with *📅 Plan in* (meal plan) and *✓ Used up/given away* (taken out as eaten, not as waste). Packs have no fill date, so Larder notes the first day it sees a pack with its product (`pack_seen`; existing packs count from the update); bags and containers use their fill date. `larder/data_gaps` returns `untouched`.
+
 ## 6.25.0
 
 Block 52: storing safely.

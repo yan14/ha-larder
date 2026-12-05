@@ -426,6 +426,8 @@ export function installDataCare(Dashboard, { el, DOMAIN, listAreas }) {
       }
       parts.push(group);
     }
+    const untouched = this._untouchedGroup && this._untouchedGroup(data); // 6.26 (#184)
+    if (untouched) parts.push(untouched);
     if (data.counts.history) {
       // 6.3 (#175): your own shelf life from the history – the suggestions of Estimates
       const group = el("div", "datagroup");
