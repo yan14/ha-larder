@@ -370,6 +370,10 @@ export class LarderDashboard extends HTMLElement {
       this.openPlace(d.areaId || "", d.compartment || "");
     });
     // 5.1: "History of this product" on a card
+    // 6.29 (#324): −1 on a pack books "used" at once – the toast offers undo and "thrown away"
+    this._classic.addEventListener("larder-taken", (ev) => {
+      if (this.onTaken) this.onTaken(ev.detail || {});
+    });
     this._classic.addEventListener("larder-product-history", (ev) => {
       if (ev.detail && ev.detail.content) this.openProductHistory(ev.detail.content);
     });
@@ -553,15 +557,16 @@ export class LarderDashboard extends HTMLElement {
   showNotice(text, action = null) {
     this._notice.textContent = text || "";
     this._notice.hidden = !text;
-    if (text && action) {
-      // e.g. "🖨 Label" right after filling
-      const btn = el("button", "", action.label);
+    // e.g. "🖨 Label" right after filling; 6.29 (#324): several, e.g. "↩ Undo" and "🗑 It was thrown away"
+    const actions = !text || !action ? [] : Array.isArray(action) ? action : [action];
+    for (const a of actions) {
+      const btn = el("button", "", a.label);
       btn.type = "button";
-      btn.dataset.role = "notice-action";
+      btn.dataset.role = a.role || "notice-action";
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         this._notice.hidden = true;
-        action.run();
+        a.run();
       });
       this._notice.append(" ", btn);
     }
@@ -928,7 +933,7 @@ export class LarderDashboard extends HTMLElement {
 
   _renderNav(t) {
     // areas and categories belong to Larder, the pages reached through More to More
-    const current = GROUP_VIEWS.includes(this._view) ? "containers" : VIEWS.includes(this._view) ? this._view : "more";
+    const current = GROUP_VIEWS.includes(this._view) || this._view === "stock" ? "containers" : VIEWS.includes(this._view) ? this._view : "more";
     const open = this._shopCount();
     // 6.16 (#263): without recipes and meal plan there is no recipe page
     const buttons = VIEWS.filter((view) => view !== "recipes" || this.feature("recipes") || this.feature("meal_plan")).map((view) => {
@@ -1000,11 +1005,17 @@ export class LarderDashboard extends HTMLElement {
         ["menu-putaway-list", putAwayTexts(hass).menu, true, () => this.openPutAwayList()],
         ["menu-stocktake", `📋 ${this.stocktakeTitle()}`, true, () => this.setView("stocktake")],
         ["menu-batch", cook.batch, this.canBatch(), () => this.openBatchDialog()],
-        ["menu-labels", `🖨 ${t.menuLabels}`, true, () => this.openLabelDialog()],
         ["menu-quick", togetherTexts(hass).quickMenu, true, () => this.openQuickAccess()], // 6.20 (#303)
-        ["menu-batteries", batteryTexts(hass).menu, this.feature("household"), () => this.openBatteries()], // 6.22 (Block 70)
-        ["menu-contents-print", tidyTexts(hass).printMenu, true, () => this.openContentsPrint()], // 6.26 (#183)
         ["menu-notify", simpleTexts(hass).menu, true, () => this.openNotifySetup()], // 6.28 (#321)
+      ]],
+      // 6.29 (#328): everything on paper together, the household on its own
+      ["print", [
+        ["menu-labels", `🖨 ${t.menuLabels}`, true, () => this.openLabelDialog()],
+        ["menu-contents-print", tidyTexts(hass).printMenu, true, () => this.openContentsPrint()], // 6.26 (#183)
+        ["menu-week-print", `🗓 ${t.printWeekMenu}`, this.feature("meal_plan"), () => this.openWeekPrint()],
+      ]],
+      ["household", [
+        ["menu-batteries", batteryTexts(hass).menu, this.feature("household"), () => this.openBatteries()], // 6.22 (Block 70)
       ]],
       ["overview", [
         ["menu-stock", `🗃️ ${this.stockTitle()}`, true, () => this.setView("stock")],
@@ -1875,6 +1886,14 @@ export class LarderDashboard extends HTMLElement {
       bar.append(select, this._modeButton(t));
     }
 
+    // 6.29 (#328): the stock (all packs by product, minimum, prices) is a view of this page
+    if (this._opts.scope === "food" || this._opts.scope === "household") {
+      const toStock = el("button", "", `🗃️ ${this.stockTitle()}`);
+      toStock.type = "button";
+      toStock.dataset.role = "to-stock";
+      toStock.addEventListener("click", () => this.setView("stock"));
+      bar.append(toStock);
+    }
     const frag = document.createDocumentFragment();
     frag.append(this._scopeSwitch(t), bar);
     const voucherStats = this._opts.scope === "voucher" ? this._voucherStatsBox() : null;
@@ -2565,7 +2584,8 @@ export class LarderDashboard extends HTMLElement {
       return;
     }
     const scopeOf = (item) => scopeOfKind(item.kind);
-    const soon = sortRows(rows.filter((r) => scopeOf(r) === "food" && isSoon(r)), "date", this._lang());
+    // 6.29 (#327): thawed food has its own box – not twice on the start page
+    const soon = sortRows(rows.filter((r) => scopeOf(r) === "food" && isSoon(r) && !(r.thawed && !r.frozen && this._thawedBox)), "date", this._lang());
     const isHh = (item) => scopeOf(item) !== "food";
     // household and pharmacy: expiring soon (with their longer warning), running low, bought
     const others = ["household", "pharmacy", "voucher"].filter((scope) => this.scopesInUse().includes(scope)).map((scope) => ({
@@ -2588,23 +2608,34 @@ export class LarderDashboard extends HTMLElement {
     } else {
       frag.append(el("p", "lead", t.soonNone(rows.length ? rows[0].soon : SOON_DAYS)));
     }
-    const goal = this.goalLine(); // 6.17 (#287): the month against the goal
-    if (goal) frag.append(goal);
-    const later = this.putAwayReminder && this.putAwayReminder(); // 6.18 (#298): details left for later
-    if (later) frag.append(later);
-    const batteries = this.batteryReminder && this.batteryReminder(); // 6.22 (Block 70)
-    if (batteries) frag.append(batteries);
-    const stocktake = this.stocktakeReminder && this.stocktakeReminder(); // 6.26 (#182)
-    if (stocktake) frag.append(stocktake);
-    const notify = this.notifyReminder && this.notifyReminder(); // 6.28 (#321)
-    if (notify) frag.append(notify);
+    // 6.29 (#327): the hint lines in one box "To do" instead of one under the other
+    const todo = [
+      this.goalLine(), // 6.17 (#287): the month against the goal
+      this.putAwayReminder && this.putAwayReminder(), // 6.18 (#298): details left for later
+      this.batteryReminder && this.batteryReminder(), // 6.22 (Block 70)
+      this.stocktakeReminder && this.stocktakeReminder(), // 6.26 (#182)
+      this.notifyReminder && this.notifyReminder(), // 6.28 (#321)
+    ].filter(Boolean);
+    if (todo.length) {
+      const box = el("section", "stat todo");
+      box.dataset.role = "todo";
+      box.append(el("h3", "", t.todoTitle), ...todo);
+      frag.append(box);
+    }
     const thawed = this._thawedBox && this._thawedBox(); // 6.25 (#189)
+    const thawPlan = this.feature("meal_plan") ? this._thawBox(t) : null;
+    if (thawed && thawPlan) {
+      // 6.29 (#327): "thawed – eat soon" and "to thaw" in one box
+      const head = thawPlan.querySelector("h3");
+      if (head) head.replaceWith(el("p", "lead", head.textContent));
+      thawed.append(...thawPlan.childNodes);
+    }
     if (thawed) frag.append(thawed);
     const recall = this._recallBox();
     if (recall) frag.insertBefore(recall, frag.childNodes[1] || null);
     // 6.8 (#209): the two most urgent boxes stay open, everything else folds into one line with counters
     const boxes = [
-      ["thaw", this.feature("meal_plan") ? this._thawBox(t) : null],
+      ["thaw", this._thawedBox && this._thawedBox() && thawPlan ? null : thawPlan],
       ["low", this._lowBox((item) => !isHh(item))],
       ["bought", this._boughtBox((item) => !isHh(item))],
       ["planned", this.feature("meal_plan") ? this._plannedBox(t, false) : null],
@@ -2718,7 +2749,7 @@ export class LarderDashboard extends HTMLElement {
         if (this.confirmRefreeze && !this.confirmRefreeze(row)) return; // 6.25 (#190)
         await this._hass.callWS({ type: `${DOMAIN}/freeze`, device_id: row.id });
         this._freezable.delete(row.id);
-        this.showNotice(t.tileFrozen(row.content));
+        this.showNotice(t.tileFrozen(row.content), this.undoAction ? this.undoAction() : null); // 6.29 (#324)
       });
     }
     wrap.append(acts);
@@ -3387,6 +3418,9 @@ export class LarderDashboard extends HTMLElement {
       week.append(entry);
     }
     frag.append(week);
+    // 6.29 (#325): the free days of the next week – one tap plans something there
+    const free = this.freeDays ? this.freeDays() : null;
+    if (free) frag.append(free);
     this._main.replaceChildren(frag);
   }
 
@@ -4134,7 +4168,7 @@ export class LarderDashboard extends HTMLElement {
   }
 
   /** Dialog: plan a dish for a day, with the containers needed for it. */
-  openPlanDialog(recipe, suggestion = false) {
+  openPlanDialog(recipe, suggestion = false, { date = null } = {}) {
     const t = texts(this._hass);
     // 6.14 (#252): without a recipe – a note (leftovers, eating out) or products from the stock
     const form = this._form;
@@ -4155,7 +4189,9 @@ export class LarderDashboard extends HTMLElement {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const pad = (n) => String(n).padStart(2, "0");
-    day.value = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
+    day.value = date || `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
+    // 6.29 (#325): "Wednesday" instead of counting in the calendar – today, tomorrow and the next days by name
+    const dayChips = this.dayChips ? this.dayChips(day) : null;
     // filled containers; preselected what occurs in the recipe (for suggestions the "uses")
     const words = ((recipe && (suggestion ? recipe.uses : recipe.ingredients)) || []).map((w) => String(w).toLowerCase());
     // 6.27 (newbie test): only food – no batteries, medicines or vouchers in "containers needed"
@@ -4210,6 +4246,7 @@ export class LarderDashboard extends HTMLElement {
     form.replaceChildren(
       el("h2", "", recipe ? t.planTitle : t.planEntryTitle),
       field(recipe ? t.planDish : t.planEntryName, title),
+      ...(dayChips ? [dayChips] : []),
       field(t.planDate, day),
       ...(meals.length > 1 ? [field(t.planMeal, meal)] : []),
       ...(persons ? [field(t.planPersons, persons)] : []),
@@ -4802,7 +4839,7 @@ installItems(LarderDashboard, { el, isAdmin, listAreas, todoLists, scopeOfKind, 
 installCook(LarderDashboard, { el, isAdmin, DOMAIN });
 installSupply(LarderDashboard, { el, DOMAIN });
 installDataCare(LarderDashboard, { el, DOMAIN, listAreas });
-installSearch(LarderDashboard, { el });
+installSearch(LarderDashboard, { el, DOMAIN });
 installHistory(LarderDashboard, { el, DOMAIN, money });
 installPutAway(LarderDashboard, { el, DOMAIN, listAreas });
 installJournal(LarderDashboard, { el, DOMAIN, isAdmin });

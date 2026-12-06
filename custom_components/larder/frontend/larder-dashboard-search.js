@@ -33,6 +33,10 @@ const TEXT = {
     until: (date) => `MHD ${date}`,
     close: "Schließen",
     noArea: "ohne Bereich",
+    related: (via) => `passt zu „${via}“`,
+    addIt: (q) => `＋ ${q} einräumen`,
+    listIt: (q) => `🛒 ${q} auf die Liste`,
+    listed: (q) => `${q} steht auf der Einkaufsliste.`,
   },
   en: {
     button: "Search",
@@ -47,6 +51,10 @@ const TEXT = {
     until: (date) => `best before ${date}`,
     close: "Close",
     noArea: "no area",
+    related: (via) => `fits "${via}"`,
+    addIt: (q) => `＋ Put away ${q}`,
+    listIt: (q) => `🛒 ${q} onto the list`,
+    listed: (q) => `${q} is on the shopping list.`,
   },
   fr: {
     button: "Rechercher",
@@ -61,6 +69,10 @@ const TEXT = {
     until: (date) => `à consommer avant le ${date}`,
     close: "Fermer",
     noArea: "sans pièce",
+    related: (via) => `correspond à « ${via} »`,
+    addIt: (q) => `＋ Ranger ${q}`,
+    listIt: (q) => `🛒 ${q} sur la liste`,
+    listed: (q) => `${q} est sur la liste de courses.`,
   },
   nl: {
     button: "Zoeken",
@@ -75,6 +87,10 @@ const TEXT = {
     until: (date) => `houdbaar tot ${date}`,
     close: "Sluiten",
     noArea: "geen ruimte",
+    related: (via) => `past bij „${via}”`,
+    addIt: (q) => `＋ ${q} opbergen`,
+    listIt: (q) => `🛒 ${q} op de lijst`,
+    listed: (q) => `${q} staat op de boodschappenlijst.`,
   },
 };
 
@@ -84,7 +100,7 @@ export function searchTexts(hass) {
 
 const PACK_KINDS = ["pack", "household", "medicine"];
 
-export function installSearch(Dashboard, { el }) {
+export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
   const proto = Dashboard.prototype;
   const button = (cls, label, onClick) => {
     const b = el("button", cls, label);
@@ -99,26 +115,30 @@ export function installSearch(Dashboard, { el }) {
   };
 
   /** Matches for a query: packs grouped by product, containers, bags and vouchers one by one. */
-  proto.searchMatches = function searchMatches(query) {
+  proto.searchMatches = function searchMatches(query, related = null) {
     const q = String(query || "").trim().toLocaleLowerCase();
     if (q.length < 2) return [];
     const groups = new Map();
     const single = [];
+    // 6.29 (#329): contents of the same kind or group ("Nudeln" → Penne), from the backend
+    const via = new Map((related || []).map((r) => [String(r.content).toLocaleLowerCase(), r.via]));
     for (const row of this._rows()) {
-      if (!row.content || !row.content.toLocaleLowerCase().includes(q)) continue;
+      if (!row.content) continue;
+      const low = row.content.toLocaleLowerCase();
+      if (!low.includes(q) && !via.has(low)) continue;
       if (PACK_KINDS.includes(row.kind)) {
         const key = row.content.toLocaleLowerCase();
-        if (!groups.has(key)) groups.set(key, { name: row.content, rows: [] });
+        if (!groups.has(key)) groups.set(key, { name: row.content, rows: [], via: via.get(low) || null });
         groups.get(key).rows.push(row);
       } else {
-        single.push({ name: row.content, rows: [row] });
+        single.push({ name: row.content, rows: [row], via: via.get(low) || null });
       }
     }
     const all = [...groups.values(), ...single];
     // what starts with the query first, then alphabetically
     all.sort((a, b) => {
-      const sa = a.name.toLocaleLowerCase().startsWith(q) ? 0 : 1;
-      const sb = b.name.toLocaleLowerCase().startsWith(q) ? 0 : 1;
+      const sa = a.via ? 2 : a.name.toLocaleLowerCase().startsWith(q) ? 0 : 1;
+      const sb = b.via ? 2 : b.name.toLocaleLowerCase().startsWith(q) ? 0 : 1;
       return sa - sb || a.name.localeCompare(b.name);
     });
     return all.slice(0, 30);
@@ -146,7 +166,19 @@ export function installSearch(Dashboard, { el }) {
         code.dataset.role = "search-barcode";
         parts.push(code);
       }
-      const matches = this.searchMatches(q);
+      const key = q.toLocaleLowerCase();
+      const cache = (this._relatedCache = this._relatedCache || new Map());
+      if (key.length >= 3 && !cache.has(key) && hass.callWS) {
+        cache.set(key, null);
+        hass
+          .callWS({ type: `${DOMAIN}/search_related`, q: key })
+          .then((res) => {
+            cache.set(key, (res && res.related) || []);
+            if (input.isConnected && input.value.trim().toLocaleLowerCase() === key) draw();
+          })
+          .catch(() => cache.set(key, []));
+      }
+      const matches = this.searchMatches(q, cache.get(key) || null);
       for (const match of matches) {
         const rows = match.rows;
         const packs = PACK_KINDS.includes(rows[0].kind);
@@ -155,6 +187,7 @@ export function installSearch(Dashboard, { el }) {
         const places = [...new Set(rows.map((r) => [r.areaName, r.compartment].filter(Boolean).join(" · ") || t.noArea))];
         const dates = rows.map((r) => String((states[r.dev.entities.date] || {}).state || "")).filter((d) => /^\d{4}-\d{2}-\d{2}/.test(d)).sort();
         const sub = [
+          match.via ? t.related(match.via) : null,
           packs ? t.count(count) : rows[0].name,
           places.length > 2 ? t.places(places.length) : places.join(", "),
           dates.length ? t.until(fmtDate(hass, dates[0])) : null,
@@ -168,7 +201,32 @@ export function installSearch(Dashboard, { el }) {
         item.append(el("span", "name", match.name), el("span", "sub", sub));
         parts.push(item);
       }
-      if (!parts.length) parts.push(el("p", "hint", q.length < 2 ? t.hint : t.none(q)));
+      if (!parts.length) {
+        parts.push(el("p", "hint", q.length < 2 ? t.hint : t.none(q)));
+        if (q.length >= 2 && !/^\d{8,14}$/.test(digits)) {
+          // 6.29 (#329): no dead end – put it away or onto the shopping list
+          const add = button("", t.addIt(q), () => {
+            this._closeDialog();
+            this.openItemsDialog("pack", { rows: [{ content: q }] });
+          });
+          add.dataset.role = "search-add";
+          const list = button("", t.listIt(q), async () => {
+            list.disabled = true;
+            try {
+              await hass.callWS({ type: `${DOMAIN}/shopping_add`, item: q });
+              this._closeDialog();
+              this.showNotice(t.listed(q));
+            } catch (err) {
+              list.disabled = false;
+              this.showNotice((err && err.message) || String(err));
+            }
+          });
+          list.dataset.role = "search-list";
+          const row = el("div", "buttons searchnone");
+          row.append(add, list);
+          parts.push(row);
+        }
+      }
       results.replaceChildren(...parts);
       // 5.1 (#125): without a query the recently used products
       if (!q) {

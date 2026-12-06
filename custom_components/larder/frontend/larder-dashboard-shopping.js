@@ -51,6 +51,9 @@ export function packsOf(item) {
   return m ? Math.max(1, Math.min(50, Number(m[1]))) : 1;
 }
 
+const INTRO_KEY = "larder-shop-intro";
+const INTRO_TIMES = 3; // 6.29 (#326): the explanation for the first visits only
+
 const TEXT = {
   de: {
     chipsLabel: "Schnell dazu:",
@@ -89,7 +92,8 @@ const TEXT = {
     noList: "Wähle zuerst eine Einkaufsliste in den Einstellungen.",
     check: "Abhaken",
     added: (r) => `→ ${[r.area, r.compartment].filter(Boolean).join(" · ") || "Vorrat"}${r.added > 1 ? ` (+${r.added})` : ""}`,
-    unknown: "unbekannt – unten anlegen",
+    unknown: "unbekannt – zu Hause beim Einräumen anlegen",
+    extrasSummary: (store) => (store ? `🏪 ${store} · gemeinsam einkaufen · Vorlagen` : "🏪 Laden · gemeinsam einkaufen · Vorlagen"),
     loading: "Einkaufslisten werden geladen …",
     loadFailed: (msg) => `Die Einkaufslisten konnten nicht geladen werden${msg ? `: ${msg}` : "."}`,
     listFailed: (name, msg) => `${name}: nicht lesbar (${msg})`,
@@ -115,7 +119,7 @@ const TEXT = {
     detailsDone: (price, date) => [price ? `${price.toFixed(2).replace(".", ",")} €` : null, date ? `MHD ${date.split("-").reverse().join(".")}` : null].filter(Boolean).join(" · "),
     extraTitle: "Gescannt, nicht auf der Liste",
     scanAdded: (name, place) => `${name} → ${place}`,
-    scanUnknown: (name) => `${name || "Unbekannt"}: unbekannt – unten anlegen`,
+    scanUnknown: (name) => `${name || "Unbekannt"}: unbekannt – zu Hause beim Einräumen anlegen`,
     scanFailed: "Scannen fehlgeschlagen.",
     recurring: "🔁 Wiederkehrend",
     recurringTitle: "Wiederkehrende Einkäufe",
@@ -184,7 +188,8 @@ const TEXT = {
     noList: "Choose a shopping list in the settings first.",
     check: "Tick off",
     added: (r) => `→ ${[r.area, r.compartment].filter(Boolean).join(" · ") || "stock"}${r.added > 1 ? ` (+${r.added})` : ""}`,
-    unknown: "unknown – add it below",
+    unknown: "unknown – add it at home when putting away",
+    extrasSummary: (store) => (store ? `🏪 ${store} · shop together · templates` : "🏪 Store · shop together · templates"),
     loading: "Loading the shopping lists …",
     loadFailed: (msg) => `The shopping lists could not be loaded${msg ? `: ${msg}` : "."}`,
     listFailed: (name, msg) => `${name}: cannot be read (${msg})`,
@@ -210,7 +215,7 @@ const TEXT = {
     detailsDone: (price, date) => [price ? `€${price.toFixed(2)}` : null, date ? `best before ${date}` : null].filter(Boolean).join(" · "),
     extraTitle: "Scanned, not on the list",
     scanAdded: (name, place) => `${name} → ${place}`,
-    scanUnknown: (name) => `${name || "Unknown"}: unknown – add it below`,
+    scanUnknown: (name) => `${name || "Unknown"}: unknown – add it at home when putting away`,
     scanFailed: "Scanning failed.",
     recurring: "🔁 Recurring",
     recurringTitle: "Recurring purchases",
@@ -279,7 +284,8 @@ const TEXT = {
     noList: "Choisissez d'abord une liste de courses dans les paramètres.",
     check: "Cocher",
     added: (r) => `→ ${[r.area, r.compartment].filter(Boolean).join(" · ") || "stock"}${r.added > 1 ? ` (+${r.added})` : ""}`,
-    unknown: "inconnu – à ajouter en bas",
+    unknown: "inconnu – à ajouter à la maison en rangeant",
+    extrasSummary: (store) => (store ? `🏪 ${store} · courses à plusieurs · modèles` : "🏪 Magasin · courses à plusieurs · modèles"),
     loading: "Chargement des listes de courses …",
     loadFailed: (msg) => `Les listes de courses n'ont pas pu être chargées${msg ? ` : ${msg}` : "."}`,
     listFailed: (name, msg) => `${name} : illisible (${msg})`,
@@ -305,7 +311,7 @@ const TEXT = {
     detailsDone: (price, date) => [price ? `${price.toFixed(2).replace(".", ",")} €` : null, date ? `à consommer avant le ${date}` : null].filter(Boolean).join(" · "),
     extraTitle: "Scanné, pas sur la liste",
     scanAdded: (name, place) => `${name} → ${place}`,
-    scanUnknown: (name) => `${name || "Inconnu"} : inconnu – à ajouter en bas`,
+    scanUnknown: (name) => `${name || "Inconnu"} : inconnu – à ajouter à la maison en rangeant`,
     scanFailed: "Le scan a échoué.",
     recurring: "🔁 Récurrent",
     recurringTitle: "Achats récurrents",
@@ -374,7 +380,8 @@ const TEXT = {
     noList: "Kies eerst een boodschappenlijst in de instellingen.",
     check: "Afvinken",
     added: (r) => `→ ${[r.area, r.compartment].filter(Boolean).join(" · ") || "voorraad"}${r.added > 1 ? ` (+${r.added})` : ""}`,
-    unknown: "onbekend – hieronder toevoegen",
+    unknown: "onbekend – thuis bij het opbergen toevoegen",
+    extrasSummary: (store) => (store ? `🏪 ${store} · samen boodschappen · sjablonen` : "🏪 Winkel · samen boodschappen · sjablonen"),
     loading: "Boodschappenlijsten worden geladen …",
     loadFailed: (msg) => `De boodschappenlijsten konden niet worden geladen${msg ? `: ${msg}` : "."}`,
     listFailed: (name, msg) => `${name}: niet leesbaar (${msg})`,
@@ -400,7 +407,7 @@ const TEXT = {
     detailsDone: (price, date) => [price ? `€ ${price.toFixed(2).replace(".", ",")}` : null, date ? `houdbaar tot ${date}` : null].filter(Boolean).join(" · "),
     extraTitle: "Gescand, niet op de lijst",
     scanAdded: (name, place) => `${name} → ${place}`,
-    scanUnknown: (name) => `${name || "Onbekend"}: onbekend – hieronder toevoegen`,
+    scanUnknown: (name) => `${name || "Onbekend"}: onbekend – thuis bij het opbergen toevoegen`,
     scanFailed: "Scannen mislukt.",
     recurring: "🔁 Terugkerend",
     recurringTitle: "Terugkerende aankopen",
@@ -1043,11 +1050,31 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       this._main.replaceChildren(frag);
       return;
     }
-    frag.append(el("p", "lead", t.intro));
+    // 6.29 (#326): the list first – the explanation only the first times, store, together and templates folded
+    if (this._shopIntro === undefined) {
+      // counted once per opening of the dashboard
+      let seen = 0;
+      try {
+        seen = Number(window.localStorage.getItem(INTRO_KEY) || 0);
+        if (seen < INTRO_TIMES) window.localStorage.setItem(INTRO_KEY, String(seen + 1));
+      } catch {
+        seen = 0;
+      }
+      this._shopIntro = seen < INTRO_TIMES;
+    }
+    if (this._shopIntro) frag.append(el("p", "lead", t.intro));
     if (!data.error && data.configured !== false) frag.append(this._shopAddRow(t));
-    if (!data.error) frag.append(this._storeBar(data, t));
-    // 6.20 (#248, #247): "I am going shopping" and the templates
-    if (!data.error && data.configured !== false && this._togetherBar) frag.append(this._togetherBar(data));
+    if (!data.error) {
+      const extras = el("details", "shopextras");
+      extras.dataset.role = "shop-extras";
+      if (this._shopExtrasOpen) extras.open = true;
+      extras.addEventListener("toggle", () => (this._shopExtrasOpen = extras.open));
+      extras.append(el("summary", "", t.extrasSummary(data.store || "")));
+      extras.append(this._storeBar(data, t));
+      // 6.20 (#248, #247): "I am going shopping" and the templates
+      if (data.configured !== false && this._togetherBar) extras.append(this._togetherBar(data));
+      frag.append(extras);
+    }
     const total = data.items ? this._shopTotal(data.items, t) : null;
     if (total) frag.append(total);
     const all = data.items || [];

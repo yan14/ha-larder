@@ -53,6 +53,7 @@ const TEXT = {
     shopList: "Einkaufsliste",
     shopListDefault: "Standardliste",
     packSize: "Stück je Packung",
+    stockEntries: "Einträge",
     packSizeShort: "je Pckg.",
     piece: "Einheit, z. B. Rollen",
     createdHousehold: (n) => (n === 1 ? "1 Haushaltsartikel angelegt." : `${n} Haushaltsartikel angelegt.`),
@@ -284,6 +285,7 @@ const TEXT = {
     shopList: "Shopping list",
     shopListDefault: "Default list",
     packSize: "Pieces per pack",
+    stockEntries: "Entries",
     packSizeShort: "per pack",
     piece: "Unit, e.g. rolls",
     createdHousehold: (n) => (n === 1 ? "1 household item added." : `${n} household items added.`),
@@ -515,6 +517,7 @@ const TEXT = {
     shopList: "Liste de courses",
     shopListDefault: "Liste par défaut",
     packSize: "Pièces par paquet",
+    stockEntries: "Entrées",
     packSizeShort: "par paq.",
     piece: "Unité, par ex. rouleaux",
     createdHousehold: (n) => (n === 1 ? "1 article d'entretien ajouté." : `${n} articles d'entretien ajoutés.`),
@@ -744,6 +747,7 @@ const TEXT = {
     shopList: "Boodschappenlijst",
     shopListDefault: "Standaardlijst",
     packSize: "Stuks per verpakking",
+    stockEntries: "Items",
     packSizeShort: "per verp.",
     piece: "Eenheid, bijv. rollen",
     createdHousehold: (n) => (n === 1 ? "1 huishoudartikel toegevoegd." : `${n} huishoudartikelen toegevoegd.`),
@@ -2457,7 +2461,10 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     }
     {
       const bar = el("div", "bar");
-      bar.append(el("span", "grow"));
+      // 6.29 (#328): back to the entries of the same page
+      const back = button("", `📦 ${t.stockEntries}`, () => this.setView("containers"));
+      back.dataset.role = "stock-entries";
+      bar.append(back, el("span", "grow"));
       // 6.28 (#323): a minimum for something that is not in stock yet
       if (this.openWatchProduct) {
         const watch = button("", this.watchLabel(), () => this.openWatchProduct(() => this.loadStock()));
@@ -3056,7 +3063,10 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     this.setView("containers");
     if (kind !== "bag") {
       this._closeDialog();
-      this.showNotice(kind === "household" ? t.createdHousehold(created.length) : kind === "medicine" ? t.createdMedicine(created.length) : t.createdPack(created.length));
+      this.showNotice(
+        kind === "household" ? t.createdHousehold(created.length) : kind === "medicine" ? t.createdMedicine(created.length) : t.createdPack(created.length),
+        this.undoAction ? this.undoAction() : null, // 6.29 (#324)
+      );
       return;
     }
     const ids = created.map((c) => c.device_id).filter(Boolean);

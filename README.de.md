@@ -85,11 +85,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **6.29:** **Einfacher im Alltag** – −1 bucht sofort mit *Rückgängig* in der Meldung, Wochentage beim Einplanen, die Einkaufsliste oben, ein Kasten *Zu tun* auf der Startseite, der Bestand direkt im Vorrat und eine Suche, die Oberbegriffe kennt (*Nudeln* → Penne).
+>
 > **6.28:** **Einfacher starten** – *Nur Packungen* für alle ohne Spezialdosen, **🔔 Benachrichtigungen** direkt im Dashboard (Handy, Testnachricht, Blueprint-Import mit einem Tipp), ein Blueprint für Batterien & Akkus und *Produkt beobachten* für einen Mindestbestand ohne Packung ([so geht's](docs/de/gut-zu-wissen.md#funktionen-ausblenden)).
 >
 > **6.27:** **Für Neulinge** – eine README für alle (auch ohne Spezialdosen) mit Installation und ersten Schritten oben, *Einkauf einräumen* gleich beim Start, einheitliche Wörter (Verbraucht, Weggeworfen, Umräumen) und viele kleine Korrekturen aus einem Test mit einem echten Neuling.
->
-> **6.26:** **Ordnung im Vorrat** – jede Woche ein Fach zur Inventur (Push mit Blueprint), Inhaltsliste zum Ausdrucken für Gefriertruhe & Co., lange unberührte Packungen in der Datenpflege ([so geht's](docs/de/containers.md#inventur)).
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 

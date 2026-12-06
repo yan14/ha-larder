@@ -12,6 +12,12 @@ export const STYLE = `
   .dialog .notifyrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .dialog code.notifyaction { font-size: 13px; padding: 4px 8px; border-radius: 6px; background: var(--secondary-background-color, #f0f0f0); word-break: break-all; }
   .dialog .notifylist .boughtrow a.pdf { flex: 0 0 auto; align-self: center; padding: 6px 14px; font-size: 14px; }
+  .stat.todo > .putreminder, .stat.todo > div, .stat.todo > p, .stat.todo > button { margin: 4px 0; }
+  .putreminder > button.link + button.link { margin-left: 12px; color: var(--secondary-text-color); }
+  .stat.todo > h3 { margin-bottom: 6px; }
+  .daychips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+  details.shopextras { margin: 6px 0 10px; }
+  details.shopextras > summary { cursor: pointer; color: var(--secondary-text-color); font-size: 14px; padding: 4px 0; }
   .startpair { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
   :where(.dialog, main) button:where(.icon) { font-size: 16px; line-height: 1.2; padding: 4px 10px; border-radius: 8px; cursor: pointer;
     border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); }
@@ -49,9 +55,9 @@ export const STYLE = `
   .recipe li.have { color: var(--success-color, #2e7d32); }
   .storebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
   .storebar .lbl { font-size: 14px; color: var(--secondary-text-color); margin-right: 4px; }
-  .storebar button.chip, .togetherbar button.chip, .quickline button.chip { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 16px; cursor: pointer;
+  .storebar button.chip, .togetherbar button.chip, .quickline button.chip, .daychips button.chip { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 16px; cursor: pointer;
     border: 1px solid var(--divider-color, #ddd); background: var(--card-background-color, #fff); color: inherit; }
-  .storebar button.chip.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+  .storebar button.chip.on, .daychips button.chip.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
   .storebar input { font: inherit; padding: 6px 10px; border-radius: 16px; border: 1px solid var(--divider-color, #ddd); }
   details.elsewhere summary { cursor: pointer; padding: 4px 0; color: var(--secondary-text-color); }
   .monthtile { display: block; width: 100%; text-align: left; margin: 12px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--divider-color, #ddd); background: var(--card-background-color, #fff); color: inherit; font: inherit; cursor: pointer; }

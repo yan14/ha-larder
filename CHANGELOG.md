@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.29.0
+
+Block 76: simpler II – everyday use.
+
+- **Take out with undo** (#324): −1 on a pack card in the dashboard books *Used* at once; the toast offers **↩ Undo** and **🗑 It was thrown away**. *Undo* also after adding packs and after *Freeze* on the start page. New WebSocket `larder/undo_recent` (optional `device_id`, `redo: "thrown"`): everybody may take back their own booking of the last two minutes (the journal undo stays for administrators).
+- **Plan for a weekday** (#325): day chips *Today · Tomorrow · Wed 9 …* above the date when planning; the *Week* tab shows **Still free** – the days of the coming week without a dish, one tap plans there.
+- **Shopping: the list first** (#326): the explanation only on the first three visits, store, *I am going shopping* and templates in one folded line, unknown items say "add it at home when putting away".
+- **Start page: one "To do" box** (#327): goal, *put away without best-before*, batteries, stocktake and the phone reminder in one box; *Thawed – eat soon* and *To thaw* merged; thawed food no longer appears twice.
+- **Stock on the Larder page, More reordered** (#328): *🗃️ Stock* at the top of the Larder page (back with *📦 Entries*, the bar keeps *Larder* highlighted); More gets the sections *Print* (labels, contents list, meal plan – new entry) and *Household* (batteries).
+- **Search by generic terms** (#329): *Nudeln* finds penne and spaghetti, *Käse* Gouda and Emmental – the same kind or family in the shelf-life table and own product groups (WebSocket `larder/search_related`), marked "fits …"; without a match *＋ Put away …* and *🛒 … onto the list*.
+
 ## 6.28.0
 
 Block 75: simpler I – getting started.

@@ -3,6 +3,7 @@
  *
  * #320 "reusable containers?" in Let's go (feature switch), #321 notifications from the dashboard (phone, test push,
  * blueprints with one-tap import), #323 watch a product that is not in stock yet (minimum stock).
+ * 6.29 (Block 76): #324 undo in the toast instead of a question, #325 weekday chips and the free days of the week.
  * `installSimple` attaches the methods to the dashboard class.
  */
 
@@ -26,6 +27,16 @@ export function blueprintImportUrl(name) {
 
 const TEXT = {
   de: {
+    taken: (name) => `${name || "Eine Packung"}: 1 verbraucht.`,
+    undo: "↩ Rückgängig",
+    wasThrown: "🗑 War weggeworfen",
+    undone: "Rückgängig gemacht.",
+    rethrown: "Als weggeworfen gebucht.",
+    undoFailed: "Rückgängig ging nicht mehr – im Journal (Mehr → 📒 Journal) geht es noch.",
+    today: "Heute",
+    tomorrow: "Morgen",
+    freeTitle: "Noch frei",
+    freeDay: (label) => `＋ ${label}`,
     containersStep: "Wiederverwendbare Dosen?",
     containersHint: "Boxen mit QR-Code oder NFC-Tag, z. B. Zwilling Fresh & Save. Ohne sie zeigt Larder nur Packungen und Beutel.",
     containersYes: "Ja, mit Dosen",
@@ -75,6 +86,16 @@ const TEXT = {
     close: "Schließen",
   },
   en: {
+    taken: (name) => `${name || "A pack"}: 1 used.`,
+    undo: "↩ Undo",
+    wasThrown: "🗑 It was thrown away",
+    undone: "Undone.",
+    rethrown: "Booked as thrown away.",
+    undoFailed: "Undo is no longer possible – the journal (More → 📒 Journal) still can.",
+    today: "Today",
+    tomorrow: "Tomorrow",
+    freeTitle: "Still free",
+    freeDay: (label) => `＋ ${label}`,
     containersStep: "Reusable containers?",
     containersHint: "Boxes with a QR code or NFC tag, e.g. Zwilling Fresh & Save. Without them Larder shows only packs and bags.",
     containersYes: "Yes, with containers",
@@ -124,6 +145,13 @@ const TEXT = {
     close: "Close",
   },
   fr: {
+    taken: (name) => `${name || "Un paquet"} : 1 consommé.`,
+    undo: "↩ Annuler",
+    wasThrown: "🗑 C'était jeté",
+    undone: "Annulé.",
+    today: "Aujourd'hui",
+    tomorrow: "Demain",
+    freeTitle: "Encore libre",
     containersStep: "Boîtes réutilisables ?",
     containersHint: "Boîtes avec code QR ou tag NFC, p. ex. Zwilling Fresh & Save. Sans elles, Larder n'affiche que paquets et sachets.",
     containersYes: "Oui, avec boîtes",
@@ -158,6 +186,13 @@ const TEXT = {
     close: "Fermer",
   },
   nl: {
+    taken: (name) => `${name || "Een verpakking"}: 1 op.`,
+    undo: "↩ Ongedaan maken",
+    wasThrown: "🗑 Weggegooid",
+    undone: "Ongedaan gemaakt.",
+    today: "Vandaag",
+    tomorrow: "Morgen",
+    freeTitle: "Nog vrij",
     containersStep: "Herbruikbare dozen?",
     containersHint: "Dozen met QR-code of NFC-tag, bijv. Zwilling Fresh & Save. Zonder toont Larder alleen verpakkingen en zakjes.",
     containersYes: "Ja, met dozen",
@@ -197,6 +232,12 @@ export function phoneTargets(hass) {
     .map((name) => ({ action: `notify.${name}`, name: name.replace(/^mobile_app_/, "").replace(/_/g, " ") }));
 }
 
+/** Local day as ISO date (not UTC – "today" after 23:00 must stay today). */
+export function isoDay(d) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 const DONE_KEY = "larder-notify-done";
 const PHONE_KEY = "larder-notify-phone";
 
@@ -223,6 +264,83 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
     b.type = "button";
     if (onClick) b.addEventListener("click", onClick);
     return b;
+  };
+
+  /** #324: "Undo" (and for a pack taken out "It was thrown away") in the toast – the user's own last booking. */
+  proto.undoAction = function undoAction({ deviceId = null, thrown = false } = {}) {
+    const hass = this._hass;
+    const t = simpleTexts(hass);
+    const run = async (redo) => {
+      try {
+        await hass.callWS({ type: `${DOMAIN}/undo_recent`, ...(deviceId ? { device_id: deviceId } : {}), ...(redo ? { redo } : {}) });
+        this.showNotice(redo ? t.rethrown : t.undone);
+      } catch {
+        this.showNotice(t.undoFailed);
+      }
+    };
+    const actions = [{ label: t.undo, role: "notice-undo", run: () => run(null) }];
+    if (thrown) actions.push({ label: t.wasThrown, role: "notice-thrown", run: () => run("thrown") });
+    return actions;
+  };
+
+  /** #324: −1 on a pack card books "used" right away. */
+  proto.onTaken = function onTaken({ deviceId, content }) {
+    this.showNotice(simpleTexts(this._hass).taken(content), this.undoAction({ deviceId, thrown: true }));
+  };
+
+  /** #325: today, tomorrow and the next five days by name – sets a date field. */
+  proto.dayChips = function dayChips(input) {
+    const hass = this._hass;
+    const t = simpleTexts(hass);
+    const lang = String((hass && hass.language) || "en");
+    const wrap = el("div", "daychips");
+    wrap.dataset.role = "day-chips";
+    const chips = [];
+    for (let i = 0; i < 7; i += 1) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() + i);
+      const iso = isoDay(d);
+      const label = i === 0 ? t.today : i === 1 ? t.tomorrow : d.toLocaleDateString(lang, { weekday: "short", day: "numeric" });
+      const chip = button(input.value === iso ? "chip on" : "chip", label, () => {
+        input.value = iso;
+        input.dispatchEvent(new Event("change"));
+      });
+      chip.dataset.day = iso;
+      chips.push(chip);
+      wrap.append(chip);
+    }
+    input.addEventListener("change", () => {
+      for (const chip of chips) chip.className = chip.dataset.day === input.value ? "chip on" : "chip";
+    });
+    return wrap;
+  };
+
+  /** #325: the days of the coming week without anything planned – one tap plans something there. */
+  proto.freeDays = function freeDays() {
+    const hass = this._hass;
+    const t = simpleTexts(hass);
+    const lang = String((hass && hass.language) || "en");
+    const planned = new Set(((this._plans && this._plans.plans) || []).map((p) => p.date));
+    const box = el("section", "stat freedays");
+    box.dataset.role = "free-days";
+    box.append(el("h3", "", t.freeTitle));
+    const row = el("div", "daychips");
+    for (let i = 0; i < 7; i += 1) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() + i);
+      const iso = isoDay(d);
+      if (planned.has(iso)) continue;
+      const label = i === 0 ? t.today : i === 1 ? t.tomorrow : d.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "numeric" });
+      const chip = button("chip", t.freeDay(label), () => this.openPlanDialog(null, false, { date: iso }));
+      chip.dataset.day = iso;
+      chip.dataset.role = "free-day";
+      row.append(chip);
+    }
+    if (!row.childNodes.length) return null;
+    box.append(row);
+    return box;
   };
 
   /** Extra rows of "Let's go": containers yes/no (administrators) and the reminder on the phone. */

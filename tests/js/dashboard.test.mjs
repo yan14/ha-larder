@@ -1513,7 +1513,7 @@ test("More (5.0, was ⋮): sections, remembered estimates (administrators only) 
   await flush();
   await go(el, "more");
   assert.equal($(el, "h1").textContent, "Mehr");
-  assert.deepEqual($$(el, "section.more h3").map((h) => h.textContent), ["Alltag", "Überblick", "Einrichtung"]);
+  assert.deepEqual($$(el, "section.more h3").map((h) => h.textContent), ["Alltag", "Drucken", "Haushalt", "Überblick", "Einrichtung"]);
   assert.deepEqual($$(el, 'section.more[data-section="overview"] button').map((b) => b.dataset.role), ["menu-stock", "menu-stats", "menu-journal", "menu-rescue", "menu-supply", "menu-datacare"]);
   assert.equal($(el, '[data-role="menu-estimates"] span').textContent, "🧠 Haltbarkeiten (gelernt)"); // 6.7 (#201)
   $(el, '[data-role="menu-estimates"]').click();
@@ -3448,7 +3448,7 @@ test("Shopping mode (4.11): scan ticks off, price and date, scanned extras, rece
   assert.equal($(el, '[data-uid="u2"]').classList.contains("done"), true);
   assert.equal(await el._shopScan("2"), "Ketchup → Küche");
   assert.match($(el, '[data-role="shop-extra"]').textContent, /Ketchup/);
-  assert.equal(await el._shopScan("7394376616501"), "Hafermilch: unbekannt – unten anlegen");
+  assert.equal(await el._shopScan("7394376616501"), "Hafermilch: unbekannt – zu Hause beim Einräumen anlegen");
   // price and date for the mustard
   $(el, '[data-uid="u2"] [data-role="shop-details"]').click();
   $(el, '[data-f="shop-price"]').value = "1,99";
@@ -6049,5 +6049,150 @@ test("6.28: watch a product without stock from the stock view", async () => {
   await flush();
   assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/stock_min`), { type: `${D}/stock_min`, content: "Kaffee", min: 2, kind: "pack" });
   assert.match($(el, ".notice").textContent, /Kaffee: mindestens 2/);
+  el.remove();
+});
+
+// ---------- Block 76 (6.29): simpler II ----------
+
+test("6.29: −1 on a pack card books 'used' – the toast offers undo and 'thrown away'", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/undo_recent`) {
+      hass.wsCalls.push(msg);
+      return { record: { kind: "eaten" } };
+    }
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  el._classic.dispatchEvent(new CustomEvent("larder-taken", { detail: { deviceId: "d4", content: "Reis", outcome: "eaten" } }));
+  await flush();
+  assert.match($(el, ".notice").textContent, /Reis: 1 verbraucht\./);
+  $(el, '[data-role="notice-thrown"]').click();
+  await flush();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/undo_recent`), { type: `${D}/undo_recent`, device_id: "d4", redo: "thrown" });
+  assert.match($(el, ".notice").textContent, /Als weggeworfen gebucht/);
+  el.showNotice("x", el.undoAction());
+  $(el, '[data-role="notice-undo"]').click();
+  await flush();
+  await flush();
+  assert.deepEqual(hass.wsCalls.filter((m) => m.type === `${D}/undo_recent`)[1], { type: `${D}/undo_recent` });
+  assert.match($(el, ".notice").textContent, /Rückgängig gemacht/);
+  el.remove();
+});
+
+test("6.29: plan for a weekday – chips set the date; free days in the week tab", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES);
+  const el = mount(hass);
+  await flush();
+  el._plans = { plans: [], thaw: [], meals: [] };
+  el.openPlanDialog({ title: "Lasagne", ingredients: [] });
+  await flush();
+  const form = $(el, "form.dialog");
+  const chips = [...form.querySelectorAll('[data-role="day-chips"] button')];
+  assert.equal(chips.length, 7);
+  assert.equal(chips[0].textContent, "Heute");
+  assert.equal(chips[1].className, "chip on"); // tomorrow is preset
+  chips[3].click();
+  assert.equal(form.querySelector('[data-f="date"]').value, chips[3].dataset.day);
+  assert.equal(chips[3].className, "chip on");
+  el._closeDialog();
+  const free = el.freeDays();
+  assert.equal(free.querySelectorAll('[data-role="free-day"]').length, 7);
+  free.querySelectorAll('[data-role="free-day"]')[2].click();
+  await flush();
+  assert.equal($(el, 'form.dialog [data-f="date"]').value, free.querySelectorAll('[data-role="free-day"]')[2].dataset.day);
+  el.remove();
+});
+
+test("6.29: shopping – the list first, store and templates folded, explanation only the first times", async () => {
+  document.body.innerHTML = "";
+  dom.window.localStorage.clear();
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/shopping`) return { items: [{ uid: "1", summary: "Milch", section: "dairy", list: "todo.einkauf" }], lists: [], stores: [], store: null };
+    return base(msg);
+  };
+  let el = null;
+  for (let i = 0; i < 4; i += 1) {
+    if (el) el.remove();
+    el = mount(hass);
+    await flush();
+    await go(el, "shopping");
+    await flush();
+    await go(el, "start");
+    await go(el, "shopping");
+    const lead = $(el, "main p.lead");
+    if (i < 3) assert.ok(lead, `opening ${i + 1}: explanation`);
+    else assert.equal(lead, null);
+  }
+  const extras = $(el, '[data-role="shop-extras"]');
+  assert.equal(extras.tagName, "DETAILS");
+  assert.equal(extras.open, false);
+  assert.match(extras.querySelector("summary").textContent, /Laden · gemeinsam einkaufen · Vorlagen/);
+  assert.ok(extras.querySelector('[data-role="shop-stores"]'));
+  el.remove();
+});
+
+test("6.29: start page – one 'To do' box; the stock is a view of the pantry; More grouped", async () => {
+  document.body.innerHTML = "";
+  dom.window.localStorage.clear();
+  const hass = makeHass(DOSES);
+  hass.services = { ...(hass.services || {}), notify: { mobile_app_x: {} } };
+  const base = hass.callWS;
+  hass.callWS = async (msg) => (msg.type === `${D}/stock` ? { products: [] } : base(msg));
+  const el = mount(hass);
+  await flush();
+  await flush();
+  const todo = $(el, '[data-role="todo"]');
+  assert.ok(todo);
+  assert.equal(todo.querySelector("h3").textContent, "✅ Zu tun");
+  assert.ok(todo.querySelector('[data-role="notify-reminder"]'));
+  await go(el, "containers");
+  $(el, '[data-role="to-stock"]').click();
+  await flush();
+  assert.equal($(el, 'nav button[data-view="containers"]').classList.contains("active"), true);
+  $(el, '[data-role="stock-entries"]').click();
+  await flush();
+  assert.ok($(el, '[data-role="to-stock"]'));
+  await go(el, "more");
+  assert.deepEqual($$(el, 'section.more[data-section="print"] button').map((b) => b.dataset.role), ["menu-labels", "menu-contents-print", "menu-week-print"]);
+  el.remove();
+});
+
+test("6.29: search by generic terms and no dead end", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES);
+  const base = hass.callWS;
+  hass.callWS = async (msg) => {
+    if (msg.type === `${D}/search_related`) return { related: msg.q === "nudeln" ? [{ content: "Reis", via: "Nudeln" }] : [] };
+    if (msg.type === `${D}/shopping_add`) {
+      hass.wsCalls.push(msg);
+      return {};
+    }
+    return base(msg);
+  };
+  const el = mount(hass);
+  await flush();
+  const input = el.openSearch("Nudeln");
+  await flush();
+  await flush();
+  const hit = $(el, '[data-role="search-item"]');
+  assert.match(hit.textContent, /Reis.*passt zu „Nudeln“/);
+  input.value = "Milch";
+  input.dispatchEvent(new Event("input"));
+  await flush();
+  await flush();
+  assert.match($(el, '[data-role="search-add"]').textContent, /＋ Milch einräumen/);
+  $(el, '[data-role="search-list"]').click();
+  await flush();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/shopping_add`), { type: `${D}/shopping_add`, item: "Milch" });
+  assert.match($(el, ".notice").textContent, /Milch steht auf der Einkaufsliste/);
   el.remove();
 });

@@ -517,6 +517,74 @@ async def ws_journal_undo(hass: HomeAssistant, connection: websocket_api.ActiveC
     connection.send_result(msg["id"], {"record": record})
 
 
+UNDO_RECENT_SECONDS = 120
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/undo_recent", vol.Optional("device_id"): str, vol.Optional("redo"): vol.In(("thrown",))}
+)
+@websocket_api.async_response
+async def ws_undo_recent(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """6.29 (#324): "Undo" in the toast – everybody may take back their own booking of the last two minutes."""
+    journal = await async_get_journal(hass)
+    await journal.async_flush()
+    user_id = connection.user.id if connection.user else None
+    cutoff = dt_util.now() - timedelta(seconds=UNDO_RECENT_SECONDS)
+    ccs: set[str] | None = None
+    if device_id := msg.get("device_id"):
+        from .stock import _cc_of  # noqa: PLC0415 - avoids an import cycle
+
+        cc = _cc_of(hass, device_id)
+        ccs = {cc} if cc else None  # a removed pack: the newest booking of the user
+    candidates = [
+        r
+        for r in journal.records
+        if not r.get("undone")
+        and r.get("kind") != "undo"
+        and r.get("user_id") == user_id
+        and (dt_util.parse_datetime(r.get("ts") or "") or cutoff) > cutoff
+        and (ccs is None or any(p.get("cc") in ccs for p in r.get("parts") or []))
+    ]
+    if not candidates:
+        connection.send_error(msg["id"], "undo_failed", "nothing to undo")
+        return
+    record = max(candidates, key=lambda r: (r.get("ts") or "", r.get("seq") or 0))
+    try:
+        result = await journal.async_undo(record["id"])
+        if msg.get("redo") == "thrown" and record.get("kind") in ("taken", "eaten"):
+            # "it was thrown away" – the same pack(s) again, as thrown away
+            await _async_redo_thrown(hass, record)
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "undo_failed", str(err))
+        return
+    connection.send_result(msg["id"], {"record": result})
+
+
+async def _async_redo_thrown(hass: HomeAssistant, record: dict[str, Any]) -> None:
+    from .stock import async_take_one, pack_entries, product_key  # noqa: PLC0415 - avoids an import cycle
+
+    key = product_key(record.get("content") or "")
+    for part in record.get("parts") or []:
+        before = part.get("before") or {}
+        entries = pack_entries(hass)
+        same = next((e for e in entries if e["cc"] == part["cc"]), None)
+        if same is None:  # the last pack came back with a new code: the newest of the same product at the same place
+            same = next(
+                (
+                    e
+                    for e in reversed(entries)
+                    if product_key(e["content"]) == key
+                    and (e.get("area_id") or None) == (before.get("area_id") or None)
+                    and (e.get("compartment") or "") == (before.get("compartment") or "")
+                ),
+                None,
+            )
+        if same is None:
+            continue
+        n = max(1, int((before.get("count") or 0) - ((part.get("after") or {}).get("count") or 0)) or 1)
+        await async_take_one(hass, same["cc"], "thrown", n)
+
+
 @callback
 def async_setup_journal_websocket(hass: HomeAssistant) -> None:
     if hass.data.setdefault(DOMAIN, {}).get(DATA_WS):
@@ -524,3 +592,4 @@ def async_setup_journal_websocket(hass: HomeAssistant) -> None:
     hass.data[DOMAIN][DATA_WS] = True
     websocket_api.async_register_command(hass, ws_journal)
     websocket_api.async_register_command(hass, ws_journal_undo)
+    websocket_api.async_register_command(hass, ws_undo_recent)

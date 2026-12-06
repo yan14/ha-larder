@@ -694,7 +694,9 @@ class DoseCard {
       if (!this.ids.number || !(n > 0)) return;
       // 5.0 (#122): one pack is used up or thrown away, like in the barcode dialog (history, statistics, value)
       if (this._packLike) {
-        this.q(".takerow").hidden = false;
+        // 6.29 (#324): one tap = used; "Undo" / "It was thrown away" in the toast of the dashboard
+        if (this._panel.hasAttribute && this._panel.hasAttribute("embedded")) takePack("eaten", true);
+        else this.q(".takerow").hidden = false;
         return;
       }
       // 6.11 (#257): the product's amount per tap (2 slices, 100 g)
@@ -705,11 +707,15 @@ class DoseCard {
       }
       this.q(".lastrow").hidden = false;
     });
-    const takePack = async (outcome) => {
+    const takePack = async (outcome, announce = false) => {
       this.q(".takerow").hidden = true;
       const hass = this._panel.hass;
       try {
         await hass.callWS({ type: `${DOMAIN}/pack_take`, device_id: this.deviceId, outcome });
+        if (announce) {
+          const content = this.inputs.content.value.trim();
+          this._panel.dispatchEvent(new CustomEvent("larder-taken", { detail: { deviceId: this.deviceId, content, outcome }, bubbles: true, composed: true }));
+        }
       } catch (err) {
         this._panel.showError((err && err.message) || strings(hass).takeFailed);
       }
