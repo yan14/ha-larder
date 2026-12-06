@@ -6199,12 +6199,22 @@ test("6.29: search by generic terms and no dead end", async () => {
 
 test("6.29.1: icons by the row of the table – butter, milk, sauces, jam, peanut butter", async () => {
   const { iconOf } = await import("../../custom_components/larder/frontend/larder-dashboard.js");
-  assert.equal(iconOf({ food: "butter", category: "dairy" }), "🧈");
-  assert.equal(iconOf({ food: "milk", category: "dairy" }), "🥛");
-  assert.equal(iconOf({ food: "mayonnaise", category: "condiment" }), "🫗");
-  assert.equal(iconOf({ food: "curry_powder", category: "condiment" }), "🧂");
-  assert.equal(iconOf({ food: "jam", category: "sweet" }), "🍯");
-  assert.equal(iconOf({ food: "nut_butter", category: "dry" }), "🥜");
-  assert.equal(iconOf({ food: null, category: "dairy" }), "🧀"); // mixed contents: the category
-  assert.equal(iconOf({ food: "unknown_row", category: "other" }), "📦");
+  assert.equal(iconOf({ content: "Butter", food: "butter", category: "dairy" }), "🧈");
+  assert.equal(iconOf({ content: "Milch", food: "milk", category: "dairy" }), "🥛");
+  assert.equal(iconOf({ content: "Aioli", food: "mayonnaise", category: "condiment" }), "🫗");
+  assert.equal(iconOf({ content: "Paprika", food: "curry_powder", category: "condiment" }), "🧂");
+  assert.equal(iconOf({ content: "Preiselbeeren", food: "jam", category: "sweet" }), "🍯");
+  assert.equal(iconOf({ content: "Erdnussbutter", food: "nut_butter", category: "dry" }), "🥜");
+  assert.equal(iconOf({ content: "Quark, Gouda", food: null, category: "dairy" }), "🧀"); // mixed contents: the category
+  assert.equal(iconOf({ content: "Irgendwas", food: "unknown_row", category: "other" }), "📦");
+});
+
+test("6.29.2: dishes with an own emoji – pizza, fries, soup – beat the row of the table", async () => {
+  const { iconOf } = await import("../../custom_components/larder/frontend/larder-dashboard.js");
+  assert.equal(iconOf({ content: "Pizza Margherita", food: "dish", category: "dish" }), "🍕");
+  assert.equal(iconOf({ content: "Steinofenpizza", food: "dish", category: "dish" }), "🍕");
+  assert.equal(iconOf({ content: "Pommes", food: "dish", category: "dish" }), "🍟");
+  assert.equal(iconOf({ content: "Eisbergsalat", food: "leafy", category: "produce" }), "🥬");
+  assert.equal(iconOf({ content: "Eis Vanille", food: null, category: "other" }), "🍨");
+  assert.equal(iconOf({ content: "Pizza-Gutschein", kind: "voucher", category: "voucher" }), "🎟️"); // not for vouchers
 });

@@ -15,3 +15,50 @@ export const FOOD_ICONS = {
   bacon: "🥓", deli: "🥓", sausage_raw: "🌭", poultry: "🍗", ground_meat: "🥩", meat: "🥩", marinated_meat: "🥩", game: "🥩",
   fish: "🐟", smoked_fish: "🐟", canned_fish: "🐟",
 };
+
+/**
+ * 6.29.2: dishes with an emoji of their own beat the row of the table (pizza is no stew).
+ * A word matches at the start of a word ("salat" in "Kartoffel Salat", not in "Eisbergsalat"); "~" anywhere
+ * ("~pizza" also in "Steinofenpizza"); "=" only the whole word.
+ */
+export const NAME_ICONS = [
+  ["~pizza|flammkuchen", "🍕"],
+  ["~pommes|fritten|fries|wedges|kroketten", "🍟"],
+  ["~burger", "🍔"],
+  ["=hotdog|=hot dog", "🌭"],
+  ["döner|doener|kebab|gyros|falafel", "🥙"],
+  ["burrito|wrap", "🌯"],
+  ["taco|nachos", "🌮"],
+  ["sushi", "🍣"],
+  ["ramen|pho|nudelsuppe", "🍜"],
+  ["curry|dal|dhal", "🍛"],
+  ["lasagne|lasagna|auflauf|gratin", "🫕"],
+  ["~maultasche|ravioli|tortellini|dumpling|gyoza|pierogi|teigtasche", "🥟"],
+  ["croissant|hörnchen", "🥐"],
+  ["brezel|breze|laugen", "🥨"],
+  ["pfannkuchen|pancake|crêpe|crepe|eierkuchen", "🥞"],
+  ["~waffel", "🧇"],
+  ["=eis|eiscreme|speiseeis|ice cream|gelato|sorbet", "🍨"],
+  ["popcorn", "🍿"],
+  ["fischstäbchen|fish fingers", "🐟"],
+  ["salat", "🥗"],
+  ["~suppe|eintopf|soup", "🍲"],
+];
+
+const NAME_PATTERNS = NAME_ICONS.map(([words, icon]) => [
+  new RegExp(
+    words
+      .split("|")
+      .map((w) => (w.startsWith("~") ? w.slice(1) : w.startsWith("=") ? `(?:^|[^\\p{L}])${w.slice(1)}(?![\\p{L}])` : `(?:^|[^\\p{L}])${w}`))
+      .join("|"),
+    "iu",
+  ),
+  icon,
+]);
+
+/** The icon for a content: its own name first, then the row of the table, else null (the caller picks the category). */
+export function foodIcon(content, food) {
+  const text = String(content || "");
+  for (const [pattern, icon] of NAME_PATTERNS) if (pattern.test(text)) return icon;
+  return (food && FOOD_ICONS[food]) || null;
+}

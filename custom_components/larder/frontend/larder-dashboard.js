@@ -38,10 +38,11 @@ const OLD_STORAGE_KEY = `${DOMAIN}.experimental`; // up to 5.9: taken over once,
 const { TEXTS } = await import(`./larder-dashboard-strings.js${VERSION_QUERY}`);
 export { TEXTS };
 
-const { FOOD_ICONS } = await import(`./larder-icons.js${VERSION_QUERY}`);
+const { foodIcon } = await import(`./larder-icons.js${VERSION_QUERY}`);
 /** 6.29.1: the icon of the table row if there is one, else that of the category. */
 export function iconOf(row) {
-  return (row && row.food && FOOD_ICONS[row.food]) || CATEGORY_ICONS[row && row.category] || CATEGORY_ICONS.other;
+  const food = row && row.content && !["household", "medicine", "voucher"].includes(row.kind) ? foodIcon(row.content, row.food) : null;
+  return food || CATEGORY_ICONS[row && row.category] || CATEGORY_ICONS.other;
 }
 
 export const CATEGORY_ICONS = {

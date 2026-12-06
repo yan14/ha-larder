@@ -23,7 +23,7 @@ function pickLang(table, hass) {
 }
 
 const { collectDevices, daysUntil, hassChanged, soonDaysOf } = await import(`./larder-panel.js${new URL(import.meta.url).search}`);
-const { FOOD_ICONS } = await import(`./larder-icons.js${new URL(import.meta.url).search}`);
+const { foodIcon } = await import(`./larder-icons.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
   de: {
@@ -224,7 +224,7 @@ export function expiringRows(hass, config = {}, now = new Date()) {
       name: dev.name,
       area: dev.areaName,
       content: text.state.trim(),
-      icon: FOOD_ICONS[text.attributes && text.attributes.food] || ICONS[(text.attributes && text.attributes.category) || "other"] || ICONS.other,
+      icon: (!["household", "medicine", "voucher"].includes(text.attributes && text.attributes.kind) && foodIcon(text.state, text.attributes && text.attributes.food)) || ICONS[(text.attributes && text.attributes.category) || "other"] || ICONS.other,
       days,
       frozen: !!(date.attributes && date.attributes.storage === "freezer"),
       allergens: Array.isArray(text.attributes && text.attributes.allergen_warning) ? text.attributes.allergen_warning : [],
@@ -656,7 +656,7 @@ export function placeRows(hass, config = {}, now = new Date()) {
       name: dev.name,
       content: text.state.trim(),
       kind,
-      icon: FOOD_ICONS[text.attributes && text.attributes.food] || ICONS[(text.attributes && text.attributes.category) || "other"] || ICONS.other,
+      icon: (!["household", "medicine", "voucher"].includes(text.attributes && text.attributes.kind) && foodIcon(text.state, text.attributes && text.attributes.food)) || ICONS[(text.attributes && text.attributes.category) || "other"] || ICONS.other,
       count: ["pack", "household", "medicine"].includes(kind) || ["pieces", "portions"].includes(unit) ? count : null,
       days: valid(date) ? daysUntil(date.state, now) : null,
       compartment,
