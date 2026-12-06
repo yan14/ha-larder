@@ -703,7 +703,7 @@ async def test_max_storage_from_the_label_caps_ai_values_and_is_in_the_prompt(ha
         ("Butterkekse", "cookies"), ("Zwiebelkuchen", "cake"), ("Gebäck", "cake"),
         ("Dinkelmehl Typ 630", "flour"), ("Dinkelvollkornmehl", "flour"), ("Weizenmehl", "flour"),
         ("Basmati Reis", "rice"), ("Bulgur", "rice"), ("Müsli Yannick", "cereal"), ("Reisnudeln", "pasta"),
-        ("Kokosmilch", "milk"), ("Schinken", "deli"), ("Brokkoli", "vegetables"), ("Teewurst", "deli"),
+        ("Kokosmilch", "coconut_milk"), ("Schinken", "deli"), ("Brokkoli", "vegetables"), ("Teewurst", "deli"),
     ],
 )
 def test_recognition_of_real_contents(content, expected) -> None:
@@ -858,3 +858,20 @@ def test_spices_6201() -> None:
                 "Mandeln gemahlen": "nuts", "Kaffee gemahlen": "coffee_ground", "Paprika rot": "vegetables", "Knoblauch": "root"}
     for name, entry_id in expected.items():
         assert find_entry(name, "de").id == entry_id, name
+
+
+def test_rows_for_icons_and_new_rows():
+    """6.29.1: fresh yeast, coconut milk, cream from Switzerland/Austria; one row per content for the icon."""
+    from custom_components.larder.shelf_life import find_entry, food_for
+
+    assert find_entry("Hefe frisch", "de").id == "yeast"
+    assert find_entry("Trockenhefe", "de").id == "stable"
+    assert find_entry("Schlagrahm", "de").id == "cream"
+    assert find_entry("Rahmspinat", "de").id == "leafy"
+    assert find_entry("Kokosmilch", "de").id == "coconut_milk"
+    assert find_entry("Saure Sahne", "de").id == "yogurt"
+    assert find_entry("Humus Tahin", "de").id == "falafel_hummus"
+    assert food_for("Butter") == "butter"
+    assert food_for("Aioli Dip") == "mayonnaise"
+    assert food_for("Reis, Hähnchen") is None  # mixed
+    assert food_for("Irgendwas", "jam") == "jam"

@@ -3,6 +3,11 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.29.1
+
+- **Icons by product instead of by category**: every row of the shelf-life table gets its own icon (text attribute `food`), the category icon is only the fallback for mixed contents. Sauces 🫗 (ketchup 🍅) instead of the salt shaker of the spices, butter 🧈, milk and cream 🥛, yogurt 🥣, jam and honey 🍯, peanut butter and nuts 🥜, pasta 🍝, rice 🍚, hummus 🧆 and more – in the dashboard and the Lovelace cards.
+- **Recognition**: fresh yeast (new row, about two weeks in the fridge; dry yeast stays pantry), coconut milk (new row – canned, no longer *milk*), *Schlagrahm*, *Kochrahm*, *Rahm* and co. as cream, *saure Sahne* as sour cream, *Hummus Tahin* as hummus (not nut butter).
+
 ## 6.29.0
 
 Block 76: simpler II – everyday use.

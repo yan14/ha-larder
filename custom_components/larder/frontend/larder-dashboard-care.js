@@ -371,7 +371,7 @@ export function rowsAtPlace(rows, areaId, compartment) {
   );
 }
 
-export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS }) {
+export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS, iconOf }) {
   const proto = Dashboard.prototype;
   const button = (cls, text, onClick) => {
     const b = el("button", cls, text);
@@ -506,7 +506,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
       const date = best && best.state && best.state !== "unknown" && best.state !== "unavailable" ? fmt(hass, best.state) : "";
       const text = el("span", "text");
       text.append(
-        el("span", "name", `${CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other} ${row.content}${["pack", "household", "medicine"].includes(row.kind) && count > 1 ? ` · ${count}` : ""}`),
+        el("span", "name", `${(iconOf ? iconOf(row) : CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other)} ${row.content}${["pack", "household", "medicine"].includes(row.kind) && count > 1 ? ` · ${count}` : ""}`),
         el("span", "sub", [row.opened ? "🔓" : null, row.name, date ? t.bestBefore(date) : t.noDate, !compartment && row.compartment ? row.compartment : null].filter(Boolean).join(" · ")),
       );
       line.append(text);
@@ -916,7 +916,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
         el("span", "name", row.content),
         el("span", "sub", [row.name, row.compartment && !take.compartment ? row.compartment : null, row.opened ? "🔓" : null].filter(Boolean).join(" · ")),
       );
-      item.append(el("span", "ico", CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other), text);
+      item.append(el("span", "ico", (iconOf ? iconOf(row) : CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other)), text);
       const actions = el("span", "acts");
       if (status && status !== "changed") {
         actions.append(el("span", "state", t.status[status]));

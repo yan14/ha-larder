@@ -6196,3 +6196,15 @@ test("6.29: search by generic terms and no dead end", async () => {
   assert.match($(el, ".notice").textContent, /Milch steht auf der Einkaufsliste/);
   el.remove();
 });
+
+test("6.29.1: icons by the row of the table – butter, milk, sauces, jam, peanut butter", async () => {
+  const { iconOf } = await import("../../custom_components/larder/frontend/larder-dashboard.js");
+  assert.equal(iconOf({ food: "butter", category: "dairy" }), "🧈");
+  assert.equal(iconOf({ food: "milk", category: "dairy" }), "🥛");
+  assert.equal(iconOf({ food: "mayonnaise", category: "condiment" }), "🫗");
+  assert.equal(iconOf({ food: "curry_powder", category: "condiment" }), "🧂");
+  assert.equal(iconOf({ food: "jam", category: "sweet" }), "🍯");
+  assert.equal(iconOf({ food: "nut_butter", category: "dry" }), "🥜");
+  assert.equal(iconOf({ food: null, category: "dairy" }), "🧀"); // mixed contents: the category
+  assert.equal(iconOf({ food: "unknown_row", category: "other" }), "📦");
+});

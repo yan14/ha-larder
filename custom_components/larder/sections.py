@@ -54,6 +54,7 @@ _BY_ROW = {
     "stable": "canned", "canned_fish": "canned",
     "curry_powder": "spices",
     "soy_sauce": "international", "hoisin": "international", "curry_paste": "international",
+    "coconut_milk": "international", "yeast": "fridge",  # 6.29.1
 }
 
 # keywords that beat the row and the category (German and English); first match wins.

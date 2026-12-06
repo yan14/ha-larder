@@ -258,13 +258,13 @@ ENTRIES: tuple[Entry, ...] = (
        "kaese|frischkaese|mozzarella|camembert|brie|feta|ricotta|huettenkaese|cottage|cream cheese|cheese|halloumi|schafskaese|mascarpone",
        7, 10, 90, None, pri=2, perishable=True),
     _e("yogurt", "Joghurt / Quark / Skyr", "Yogurt / quark / skyr", "dairy",
-       "joghurt|yoghurt|yogurt|quark|skyr|kefir|schmand|sauerrahm|sour cream",
+       "joghurt|yoghurt|yogurt|quark|skyr|kefir|schmand|sauerrahm|sour cream|saure sahne",
        7, 10, 30, None, pri=2, perishable=True),
     _e("milk", "Milch", "Milk", "dairy",
-       "milch|milk|buttermilch|hafermilch|haferdrink|sojadrink|mandelmilch|pflanzendrink|oat drink|kokosmilch|oatly|alpro drink",
+       "milch|milk|buttermilch|hafermilch|haferdrink|sojadrink|mandelmilch|pflanzendrink|oat drink|oatly|alpro drink",
        7, 8, 90, None, pri=2, perishable=True),
     _e("cream", "Sahne", "Cream", "dairy",
-       "sahne|schlagsahne|cream|creme fraiche|schlagobers|kochcreme|hafer cuisine|soja cuisine|cuisine",
+       "sahne|schlagsahne|cream|creme fraiche|schlagobers|kochcreme|hafer cuisine|soja cuisine|cuisine|schlagrahm|kochrahm|halbrahm|vollrahm|kaffeerahm|doppelrahm|=rahm",
        3, 4, 60, None, pri=2, perishable=True),
     _e("butter", "Butter / Margarine", "Butter / margarine", "dairy",
        "butter|margarine",
@@ -286,7 +286,11 @@ ENTRIES: tuple[Entry, ...] = (
        5, 7, 90, None, pri=3, perishable=True),
     _e("falafel_hummus", "Falafel / Hummus", "Falafel / hummus", "plant",
        "falafel|hummus|humus",
-       5, 7, 60, None, pri=3, perishable=True),
+       5, 7, 60, None, pri=5, perishable=True),
+    # 6.29.1: canned coconut milk is no milk (pantry until opened, then a few days in the fridge)
+    _e("coconut_milk", "Kokosmilch / Kokoscreme", "Coconut milk / cream", "dry",
+       "kokosmilch|kokoscreme|kokosnussmilch|coconut milk|coconut cream|kokos+milch",
+       4, 5, 60, 365, pri=4),
     _e("dry_protein", "Sojaschnetzel / Lupinen / Erbsenprotein (trocken)", "Soy chunks / lupin / pea protein (dry)", "plant",
        "sojaschnetzel|soja+schnetzel|sojagranulat|soja+granulat|sojabrocken|soja+brocken|sojafleisch|texturiertes|tvp|lupine|lupinen|lupin|erbsenprotein|pea protein|soy chunks|soya chunks",
        3, 4, 90, 365, pri=3),
@@ -341,8 +345,12 @@ ENTRIES: tuple[Entry, ...] = (
        "marmelade|konfituere|jam|gelee|preiselbeere|wildpreiselbeere|preiselbeerkompott|cranberrysauce|cranberry sauce|nutella|nussnougat|fruchtaufstrich|schwartau|zentis|bonne maman|samt erdbeer|samt marmelade",
        180, 180, 180, 30, pri=2),
     _e("stable", "Honig / Zucker / Salz / Essig", "Honey / sugar / salt / vinegar", "dry",
-       "honig|honey|sirup|syrup|ahornsirup|essig|vinegar|zucker|sugar|salz|salt",
+       "honig|honey|sirup|syrup|ahornsirup|essig|vinegar|zucker|sugar|salz|salt|trockenhefe|backpulver|natron",
        730, 730, 730, 730, pri=2),
+    # 6.29.1: fresh yeast lives in the fridge for about two weeks (dry yeast: see "stable")
+    _e("yeast", "Hefe (frisch)", "Yeast (fresh)", "bread",
+       "=hefe|frischhefe|backhefe|=yeast|fresh yeast|hefewuerfel",
+       12, 14, 180, None, pri=2, perishable=True),
     # --- Dry goods and pantry ---
     _e("soup_pasta", "Suppennudeln (trocken)", "Soup pasta (dry)", "dry",
        "suppennudel|suppeneinlage|buchstabennudel|buchstaben|sternchennudel|sternchensuppe|sternchen|fadennudel|alphabet pasta|soup noodle",
@@ -439,7 +447,7 @@ NAMES_MORE: dict[str, dict[str, str]] = {
         "soft_cheese": "Fromage / fromage frais / pâte molle", "yogurt": "Yaourt / fromage blanc / skyr", "milk": "Lait", "cream": "Crème",
         "butter": "Beurre / margarine", "egg_boiled": "Œufs (cuits durs)", "egg_cooked": "Œufs brouillés / omelette",
         "egg_separated": "Jaune / blanc d'œuf (cru)", "egg": "Œufs (crus, en coquille)", "tofu": "Tofu / tempeh / seitan",
-        "falafel_hummus": "Falafel / houmous", "dry_protein": "Protéines de soja / lupin / pois (sèches)", "juice": "Jus / smoothie",
+        "falafel_hummus": "Falafel / houmous", "coconut_milk": "Lait / crème de coco", "yeast": "Levure (fraîche)", "dry_protein": "Protéines de soja / lupin / pois (sèches)", "juice": "Jus / smoothie",
         "leafy": "Salade / légumes-feuilles", "root": "Pommes de terre / oignons / ail", "mushroom": "Champignons", "herbs": "Herbes fraîches",
         "berries": "Baies", "apple": "Pommes / poires", "citrus": "Agrumes", "fruit": "Fruits", "vegetables": "Légumes (frais)",
         "bread": "Pain / petits pains", "cake": "Gâteau / pâtisserie", "cookies": "Biscuits / crackers", "chips": "Chips / snacks",
@@ -463,7 +471,7 @@ NAMES_MORE: dict[str, dict[str, str]] = {
         "soft_cheese": "Kaas / roomkaas / zachte kaas", "yogurt": "Yoghurt / kwark / skyr", "milk": "Melk", "cream": "Room",
         "butter": "Boter / margarine", "egg_boiled": "Eieren (gekookt)", "egg_cooked": "Roerei / omelet",
         "egg_separated": "Eigeel / eiwit (rauw)", "egg": "Eieren (rauw, in de schaal)", "tofu": "Tofu / tempé / seitan",
-        "falafel_hummus": "Falafel / hummus", "dry_protein": "Sojabrokken / lupine / erwteneiwit (droog)", "juice": "Sap / smoothie",
+        "falafel_hummus": "Falafel / hummus", "coconut_milk": "Kokosmelk / kokosroom", "yeast": "Gist (vers)", "dry_protein": "Sojabrokken / lupine / erwteneiwit (droog)", "juice": "Sap / smoothie",
         "leafy": "Sla / bladgroente", "root": "Aardappelen / uien / knoflook", "mushroom": "Paddenstoelen", "herbs": "Verse kruiden",
         "berries": "Bessen", "apple": "Appels / peren", "citrus": "Citrusvruchten", "fruit": "Fruit", "vegetables": "Groente (vers)",
         "bread": "Brood / broodjes", "cake": "Taart / gebak", "cookies": "Koekjes / crackers", "chips": "Chips / snacks",
@@ -759,6 +767,14 @@ def category_for(content: str, entry_id: str | None = None) -> str | None:
     if not cats:
         return None
     return cats.pop() if len(cats) == 1 else MIXED
+
+
+def food_for(content: str, entry_id: str | None = None) -> str | None:
+    """6.29.1: the row of the table (for a fitting icon) – None for mixed contents of different rows."""
+    if (chosen := entry_by_id(entry_id)) is not None:
+        return chosen.id
+    ids = {e.id for e in (find_entry(p) for p in split_items(content)) if e is not None}
+    return ids.pop() if len(ids) == 1 else None
 
 
 # 6.3 (#173): Open Food Facts categories (English taxonomy, most specific last) → row of the table

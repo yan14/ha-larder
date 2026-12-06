@@ -38,6 +38,12 @@ const OLD_STORAGE_KEY = `${DOMAIN}.experimental`; // up to 5.9: taken over once,
 const { TEXTS } = await import(`./larder-dashboard-strings.js${VERSION_QUERY}`);
 export { TEXTS };
 
+const { FOOD_ICONS } = await import(`./larder-icons.js${VERSION_QUERY}`);
+/** 6.29.1: the icon of the table row if there is one, else that of the category. */
+export function iconOf(row) {
+  return (row && row.food && FOOD_ICONS[row.food]) || CATEGORY_ICONS[row && row.category] || CATEGORY_ICONS.other;
+}
+
 export const CATEGORY_ICONS = {
   fish: "🐟",
   raw_meat: "🥩",
@@ -138,7 +144,7 @@ export function describeDevices(hass, devices, now = new Date()) {
     const filled = states[dev.entities.datetime];
     const filledAt = isValid(filled) ? String(filled.state).slice(0, 10) : null;
     const kcal = attrs.kcal_portion !== undefined ? { value: attrs.kcal_portion, per: "portion" } : attrs.kcal_100g !== undefined ? { value: attrs.kcal_100g, per: "100g" } : null;
-    return { dev, id: dev.deviceId, name: dev.name, content, days, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, frozen, useBy, thawed, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
+    return { dev, id: dev.deviceId, name: dev.name, content, food: (content && attrs.food) || null, days, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, frozen, useBy, thawed, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
   });
 }
 
@@ -1075,7 +1081,7 @@ export class LarderDashboard extends HTMLElement {
     const tile = el("button", `tile${empty ? " empty" : ""}`);
     tile.type = "button";
     tile.dataset.id = row.id;
-    tile.append(el("span", "ico", CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other));
+    tile.append(el("span", "ico", iconOf(row)));
     if (row.kind === "bag" || row.kind === "pack") tile.append(el("span", "kindmark", row.kind === "bag" ? "🛍" : row.opened ? "📦🔓" : "📦"));
     // 6.7 (#203): up to three lines with proper hyphenation, the full name as tooltip
     tile.lang = this._lang();
@@ -1105,7 +1111,7 @@ export class LarderDashboard extends HTMLElement {
     text.append(el("span", "name", empty ? t.empty : row.content));
     if (!empty) btn.title = row.content; // 6.7 (#203)
     text.append(el("span", "sub", [row.name, row.opened ? t.openedSince(fmtShort(row.opened, this._lang())) : null, row.value ? money(row.value, this._lang().startsWith("de")) : null, row.areaName || row.compartment ? `📍 ${[row.areaName, row.compartment].filter(Boolean).join(" · ")}` : null, row.size, !empty && row.kcal ? t.kcal(row.kcal, this._lang()) : null, !empty && row.allergens.length ? `⚠ ${row.allergens.join(", ")}` : null].filter(Boolean).join(" · ")));
-    btn.append(el("span", "ico", CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other), text);
+    btn.append(el("span", "ico", iconOf(row)), text);
     if (!empty && row.days !== null) btn.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy)));
     this._markSelected(btn, row);
     this._longPress(btn, row);
@@ -4853,7 +4859,7 @@ installTidy(LarderDashboard, { el, DOMAIN });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
-installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS });
+installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS, iconOf });
 
 if (!customElements.get("larder-dashboard")) {
   customElements.define("larder-dashboard", LarderDashboard);

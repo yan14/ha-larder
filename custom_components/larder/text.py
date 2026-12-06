@@ -25,7 +25,7 @@ from .estimate import DATA_ESTIMATOR, async_get_estimator
 from .household import household_category, medicine_category
 from .product import watched_allergens
 from .sections import section_of
-from .shelf_life import category_for
+from .shelf_life import category_for, food_for
 from .stock import product_key
 
 
@@ -135,6 +135,8 @@ class LarderContent(TextEntity, LarderResettable):
             else None
         )
         attrs: dict[str, Any] = {"category": category, "kind": self._kind, **self._product}
+        if value and self._kind not in (KIND_HOUSEHOLD, KIND_MEDICINE, KIND_VOUCHER):
+            attrs["food"] = food_for(value, row)  # 6.29.1: a fitting icon (🧈 butter, 🥛 milk, 🫗 sauces …)
         estimator = self.hass.data.get(DOMAIN, {}).get(DATA_ESTIMATOR)
         watched = getattr(estimator, "watch_allergens", None)
         if value and stock is not None and (own := stock.lists.get(product_key(value))):
