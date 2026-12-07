@@ -146,6 +146,9 @@ const TEXT = {
     codeLinked: (name) => `Strichcode mit ${name} verknüpft.`,
     codeUnknown: (code) => `Zu ${code} wurde nichts gefunden.`,
     replaceTitle: "🔁 Bald wechseln",
+    replaceEveryOptional: "🔁 Wechseln alle (optional)",
+    replaceUnits: { weeks: "Wochen", months: "Monate" },
+    replaceEveryHint: "Wasserfilter, Staubsaugerbeutel … – Larder erinnert, wenn gewechselt werden muss.",
     replaceWhen: (days, date) => (days < 0 ? `überfällig seit ${date}` : days === 0 ? "heute fällig" : `fällig am ${date}`),
     replaced: "Gewechselt",
     replacedDone: (name) => `${name}: gewechselt, ein Stück entnommen.`,
@@ -378,6 +381,9 @@ const TEXT = {
     codeLinked: (name) => `Barcode linked to ${name}.`,
     codeUnknown: (code) => `Nothing found for ${code}.`,
     replaceTitle: "🔁 Replace soon",
+    replaceEveryOptional: "🔁 Replace every (optional)",
+    replaceUnits: { weeks: "weeks", months: "months" },
+    replaceEveryHint: "Water filter, vacuum bags … – Larder reminds you when it is time to replace.",
     replaceWhen: (days, date) => (days < 0 ? `overdue since ${date}` : days === 0 ? "due today" : `due ${date}`),
     replaced: "Replaced",
     replacedDone: (name) => `${name}: replaced, one piece taken.`,
@@ -610,6 +616,9 @@ const TEXT = {
     codeLinked: (name) => `Code-barres lié à ${name}.`,
     codeUnknown: (code) => `Rien trouvé pour ${code}.`,
     replaceTitle: "🔁 À remplacer bientôt",
+    replaceEveryOptional: "🔁 Remplacer tous les (facultatif)",
+    replaceUnits: { weeks: "semaines", months: "mois" },
+    replaceEveryHint: "Filtre à eau, sacs d'aspirateur … – Larder rappelle quand il faut remplacer.",
     replaceWhen: (days, date) => (days < 0 ? `en retard depuis le ${date}` : days === 0 ? "à faire aujourd'hui" : `à faire le ${date}`),
     replaced: "Remplacé",
     replacedDone: (name) => `${name} : remplacé, une pièce prélevée.`,
@@ -840,6 +849,9 @@ const TEXT = {
     codeLinked: (name) => `Barcode gekoppeld aan ${name}.`,
     codeUnknown: (code) => `Niets gevonden voor ${code}.`,
     replaceTitle: "🔁 Binnenkort vervangen",
+    replaceEveryOptional: "🔁 Vervangen elke (optioneel)",
+    replaceUnits: { weeks: "weken", months: "maanden" },
+    replaceEveryHint: "Waterfilter, stofzuigerzakken … – Larder herinnert je eraan.",
     replaceWhen: (days, date) => (days < 0 ? `te laat sinds ${date}` : days === 0 ? "vandaag aan de beurt" : `aan de beurt op ${date}`),
     replaced: "Vervangen",
     replacedDone: (name) => `${name}: vervangen, één stuk gepakt.`,
@@ -1049,6 +1061,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
   proto.takeByCode = async function takeByCode(code, content = null) {
     const hass = this._hass;
     const t = itemTexts(hass);
+    // 6.31 (#318): the barcode on a filter or a battery may belong to a change item or a rechargeable
+    if (code && !content && this.openByCode && (await this.openByCode(code))) return;
     let res;
     try {
       // 5.0 (search): by the product name instead of a barcode
@@ -2939,6 +2953,29 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       box.checked = true;
       vacuum.append(box, el("span", "", t.vacuum));
     }
+    // 6.31 (#317): the change interval right when adding a household item (water filter, vacuum bags)
+    let replaceField = null;
+    let replaceAmount = null;
+    let replaceUnit = null;
+    if (hh) {
+      replaceAmount = el("input");
+      replaceAmount.type = "number";
+      replaceAmount.min = "0";
+      replaceAmount.max = "520";
+      replaceAmount.inputMode = "numeric";
+      replaceAmount.dataset.f = "replace-amount";
+      replaceUnit = el("select");
+      replaceUnit.dataset.f = "replace-unit";
+      for (const key of ["months", "weeks"]) {
+        const o = el("option", "", t.replaceUnits[key]);
+        o.value = key;
+        replaceUnit.append(o);
+      }
+      const row = el("div", "everyrow");
+      row.append(replaceAmount, replaceUnit);
+      replaceField = el("div", "replacefield");
+      replaceField.append(field(t.replaceEveryOptional, row), el("p", "hint", t.replaceEveryHint));
+    }
     const error = el("div", "error");
     error.setAttribute("role", "alert");
     const submit = button("submit", t.create, null, "submit");
@@ -2951,6 +2988,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       field(t.compartment, compartment),
       // 6.9 (#232): what the list is for
       ...(shopList ? [field(t.shopList, shopList), el("p", "hint", t.shopListHint)] : []),
+      ...(replaceField ? [replaceField] : []),
       status,
       ...(vacuum ? [vacuum] : []),
       error,
@@ -3019,6 +3057,15 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           if (shopList && shopList.value) msg.shopping_list = shopList.value;
           const created = await hass.callWS(msg);
           res.items.push(...((created && created.items) || []));
+        }
+        const every = replaceAmount ? Number(String(replaceAmount.value).replace(",", ".")) || 0 : 0;
+        if (every > 0) {
+          for (const name of new Set(items.map((i) => String(i.content || "").trim()).filter(Boolean))) {
+            const msg = { type: `${DOMAIN}/change_save`, name };
+            if (replaceUnit.value === "months") msg.months = Math.round(every);
+            else msg.weeks = every;
+            await hass.callWS(msg).catch(() => {});
+          }
         }
         this._opts.itemArea = { ...(this._opts.itemArea || {}), [kind]: area.value };
         this._saveOptions();

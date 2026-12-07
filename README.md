@@ -53,7 +53,7 @@ Only needed if Larder does not show up in the search yet (for example right afte
 4. **A reminder on your phone:** in the dashboard **More → 🔔 Notifications** (or step 4 of *Get started*) – it shows the name of your phone to enter, sends a test message and imports with one tap. Or import the daily summary blueprint directly – then a push arrives every day with what expires soon, with buttons like *Used* or *Freeze*.
 
    [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fexpiry_notification.yaml)
-5. **Later, if you like:** reusable containers with a [QR code](docs/en/scanning.md#your-own-qr-codes) or [NFC tag](docs/en/scanning.md#nfc-tags), [compartments](docs/en/scanning.md#compartments) for drawers and boxes, [more notifications](docs/en/good-to-know.md#notifications-which-blueprint-for-what), the [settings](docs/en/reference.md#settings) and [hiding features](docs/en/good-to-know.md#hiding-features) you do not use.
+5. **Later, if you like:** reusable containers with a [QR code](docs/en/scanning.md#your-own-qr-codes) or [NFC tag](docs/en/scanning.md#nfc-tags), [compartments](docs/en/scanning.md#compartments) for drawers and boxes, [more notifications](docs/en/good-to-know.md#notifications-which-blueprint-for-what), [which codes Larder understands](docs/en/good-to-know.md#scanning-which-codes-larder-understands) (also the code on a battery), the [settings](docs/en/reference.md#settings) and [hiding features](docs/en/good-to-know.md#hiding-features) you do not use.
 
 Questions like *where is what?* or *what happens when I take something out?* are answered in [Good to know](docs/en/good-to-know.md).
 
@@ -64,7 +64,7 @@ Questions like *where is what?* or *what happens when I take something out?* are
 - 🥫 **Stock at a glance** – everything added up across all places, minimum stock, *lasts about …*, prices and unit prices, groups like *milk*, stocktake (also in a weekly rhythm), a printable contents list. [Stock](docs/en/containers.md#stock) · [Stocktake](docs/en/containers.md#stocktake)
 - 🛒 **Shopping** – one list in the order of your store's sections, ticking off puts it straight into stock, templates like *barbecue*, shopping together, preparing an online order, emergency supply check. [Shopping](docs/en/kitchen.md#shopping-list)
 - 🍳 **Cooking and planning** – recipe book with *fits the stock*, recipes from a photo, PDF or link, AI ideas from leftovers, a meal plan with shopping list, costs and thawing reminder; *Cooked* takes the ingredients out of stock. [Recipes](docs/en/kitchen.md#recipes) · [Meal plan](docs/en/kitchen.md#meal-plan)
-- 🧻 **Household, batteries, pharmacy, vouchers** – toilet paper & co. in pieces and packs, replacement intervals (water filter, vacuum bags), batteries of your Home Assistant devices, rechargeables with a charging reminder, medicines and vouchers with expiry dates. [Household](docs/en/containers.md#household-items) · [Batteries & rechargeables](docs/en/containers.md#batteries--rechargeables)
+- 🧻 **Household, batteries, pharmacy, vouchers** – toilet paper & co. in pieces and packs, changes (water filter, descaling, smoke detector – by calendar, code scan or sensor), batteries of your Home Assistant devices, rechargeables with a charging reminder, medicines and vouchers with expiry dates. [Household](docs/en/containers.md#household-items) · [Batteries & rechargeables](docs/en/containers.md#batteries--rechargeables) · [Changes](docs/en/containers.md#changes)
 - 🥡 **Containers, bags and compartments (optional)** – your own QR codes and labels, NFC tags, the original Zwilling codes, vacuum bags from the butcher, compartment tags for drawers. [Containers and bags](docs/en/containers.md#bags-and-packs) · [Scanning](docs/en/scanning.md#scanning-in-the-app)
 - 🔔 **Notifications and automations** – blueprints for the daily summary, weekly and monthly report, medicines, fridge door; actions for your own automations, quick access for widgets, an own calendar, sensors and cards. [Notifications](docs/en/good-to-know.md#notifications-which-blueprint-for-what) · [For automations](docs/en/good-to-know.md#for-automations)
 - 📊 **Overview** – statistics with a goal for the share thrown away, a journal of all bookings with *Undo*, data care, export and import from Grocy. [Statistics](docs/en/dashboard.md#statistics) · [Journal](docs/en/dashboard.md#journal)
@@ -85,11 +85,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **6.31:** **Changes made visible** – water filter, descaling, smoke detector under *Batteries, rechargeables & changes*, also without stock, in weeks or months; scanning the code on the device (also the Data Matrix code of a battery) asks *Changed today?*, and a sensor can make the change due ([which codes work](docs/en/good-to-know.md#scanning-which-codes-larder-understands)).
+>
 > **6.30:** **Tidied up and faster** – starting with many entries is about three times as fast, the dashboard noticeably quicker, less duplicate code, new screenshots. Nothing else changes.
 >
 > **6.29:** **Simpler every day** – −1 books right away with *Undo* in the toast, weekdays when planning, the shopping list on top, one *To do* box on the start page, the stock right on the Larder page and a search that knows generic terms (*noodles* → penne).
->
-> **6.28:** **Easier to start** – *only packs* for everyone without special containers, **🔔 notifications** right in the dashboard (phone, test message, one-tap blueprint import), a blueprint for batteries & rechargeables and *watch a product* for a minimum without a pack ([how](docs/en/good-to-know.md#hiding-features)).
 
 All versions are in the [changelog](CHANGELOG.md).
 

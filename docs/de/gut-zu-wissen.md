@@ -97,7 +97,7 @@ Alles auf der Seite **🛒 Einkaufen** ([Einkaufsmodus](kitchen.md#einkaufsmodus
 | **🔁 Nach Verbrauch nachkaufen** | wenn es laut Verbrauch nicht bis zum nächsten Einkauf reicht – auch ohne Mindestbestand, einmal pro Einkauf | Bestands-Ansicht, je Produkt |
 | **Wiederkehrende Einkäufe** | an festen Wochentagen oder alle n Tage (Brot, Wasser) | **⋯ Mehr → 🔁 Wiederkehrend** im Einkaufsmodus |
 | **Bestellung vorbereiten** | auf Knopfdruck: was bis zur übernächsten Lieferung ausgeht, zum Kopieren oder auf die Liste | **⋯ Mehr → 📦 Bestellung vorbereiten** im Einkaufsmodus |
-| **Wechselintervall** | Haushaltsartikel, die gewechselt werden müssen (Wasserfilter) | Karte eines Haushaltsartikels |
+| **Wechsel** | was regelmäßig gewechselt oder geprüft wird (Wasserfilter, Entkalken, Rauchmelder) – auch ohne Vorrat, per Code oder Sensor | **Mehr → 🔋 Batterien, Akkus & Wechsel**, Karte eines Haushaltsartikels |
 
 Jeder Listeneintrag von Larder merkt sich Produkt, Marke, Packung und Ort, damit Abhaken es [in den Vorrat](#einlagern-überall-dieselben-regeln) legt. Details: [Einkaufsliste](kitchen.md#einkaufsliste).
 
@@ -142,6 +142,22 @@ Details: [Haushaltsartikel](containers.md#haushaltsartikel) · [Gruppen, Inhalt 
 - **Einen neuen, schon beschriebenen Tag** kannst du einfach scannen: Larder fragt, ob er für ein Fach, eine Dose, ein [Schnellzugriff](#schnellzugriff) ist oder ignoriert werden soll.
 - **Tags mit einem Namen unter Einstellungen → Tags** gehören zu etwas anderem und werden nie angefasst.
 - Details: [Scannen](scanning.md).
+
+## Scannen: welche Codes Larder versteht
+
+Ein Scan mit **📷** im Dashboard (Scanner der Home Assistant App) prüft der Reihe nach:
+
+| Code | Wofür | So geht's |
+|---|---|---|
+| **Eigener QR-Code von Larder** | Dose, Beutel, Fach | Etikett drucken unter **Mehr → Drucken** ([Eigene QR-Codes](scanning.md#eigene-qr-codes)) |
+| **Code eines Akkus oder eines Wechsels** | *Geladen oder leer?* bzw. *Heute gewechselt?* | im Bearbeiten-Dialog **📷 Code scannen** ([Akkus](containers.md#batterien--akkus), [Wechsel](containers.md#wechsel)) |
+| **Strichcode (EAN/UPC)** auf gekaufter Ware | Produkt finden, entnehmen oder einräumen | einfach scannen – Open Food Facts & Co. kennen den Namen |
+| **Zwilling-Code** auf Zwilling-Dosen | die Dose mit Typ und Größe | einfach scannen |
+
+- **Der Code, den ein Gerät schon hat, zählt auch** – nichts aufkleben: der kleine **Data-Matrix-Code** mit Seriennummer auf einem Werkzeug-Akku (z. B. *Einhell Power X-Change: Art.-Nr. 45.113.99, Ser.-Nr. 4WUMFZX*), ein QR-Code oder Strichcode mit Seriennummer auf einem Gerät oder Filter. Larder vergleicht den ganzen Inhalt; ein Code gehört immer genau zu einem Akku oder Wechsel.
+- **Formate**: Der Scanner der Home Assistant App (iPhone und Android) liest QR, **Data Matrix**, Aztec, PDF417 und die üblichen Strichcodes (EAN-8/13, UPC, Code 39/93/128, ITF). Sehr kleine Data-Matrix-Codes brauchen gutes Licht und etwas Abstand, bis das Bild scharf ist.
+- **NFC-Tags** werden nicht mit 📷 gelesen, sondern einfach ans Handy gehalten; einen neuen Tag ordnet Larder beim ersten Scan zu – Dose, Fach, [Schnellzugriff](#schnellzugriff), Akku oder Wechsel. Der QR-Code eines Home-Assistant-Tags (*…/tag/…*) gilt als derselbe Tag.
+- **Ohne App** (Kurzbefehl, anderer Scanner): Der [Scan-Webhook](scanning.md) versteht dieselben Codes und öffnet Akku oder Wechsel im Dashboard.
 
 ## Schnellzugriff
 

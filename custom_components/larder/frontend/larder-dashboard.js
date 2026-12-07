@@ -630,6 +630,13 @@ export class LarderDashboard extends HTMLElement {
       this.openQuickParam(quick);
       return;
     }
+    if (params.get("code")) {
+      // 6.31 (#318): the scan webhook found a rechargeable or a change item
+      const code = params.get("code");
+      window.history.replaceState(null, "", window.location.pathname);
+      if (this.openByCode) this.openByCode(code);
+      return;
+    }
     if (params.get("batteries") === "1") {
       // 6.23 (#314): the push after scanning the tag of a rechargeable
       window.history.replaceState(null, "", window.location.pathname);
@@ -1358,6 +1365,8 @@ export class LarderDashboard extends HTMLElement {
       this.openPlace(place.areaId, place.compartment);
       return true;
     }
+    // 6.31 (#318): a rechargeable or a change item (own label, the device's own code) before the product lookup
+    if (this.openByCode && (await this.openByCode(code))) return true;
     let res;
     try {
       res = await hass.callWS({ type: `${DOMAIN}/resolve_code`, code });

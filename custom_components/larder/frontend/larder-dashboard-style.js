@@ -531,6 +531,10 @@ export const STYLE = `
   .batteryrow label.inline, .batteryhead label.inline { display: flex; align-items: center; gap: 6px; }
   .batteryedit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 8px 0; }
   .batteryedit .field { flex: 1 1 140px; }
+  .batteryedit .coderow, .batteryedit .everyrow { display: flex; gap: 6px; align-items: center; }
+  .batteryedit .coderow input, .batteryedit .everyrow input, .batteryedit .everyrow select { flex: 1 1 auto; min-width: 0; }
+  .batteryedit .sensorpart { flex: 1 1 100%; }
+  .itemsdialog .everyrow, .replacefield .everyrow { display: flex; gap: 6px; align-items: center; }
   .proofimg { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; border: 1px solid var(--divider-color); margin: 6px 0; background: #fff; }
   .note.warn { color: var(--warning-color, #b26a00); }
   .shopsearch { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }

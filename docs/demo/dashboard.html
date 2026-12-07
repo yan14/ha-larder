@@ -332,6 +332,14 @@ const hass = {
         { id: "r1", name: de ? "Kamera-Akku" : "Camera battery", interval: 30, last: "2026-10-30", cycles: 14, due: true, due_on: "2026-11-29", overdue_days: 5 },
         { id: "r2", name: de ? "Akkuschrauber" : "Cordless drill", interval: 90, last: "2026-11-20", cycles: 6, due: false, due_on: "2027-02-18", overdue_days: null, state: "charged", count: 1, tag: true },
         { id: "r3", name: "Eneloop Box 1", interval: 0, last: "2026-11-02", cycles: 21, due: false, due_on: null, overdue_days: null, battery: "AA", count: 12, state: "empty" },
+        { id: "r4", name: "Einhell 4 Ah", interval: 60, last: "2026-11-15", cycles: 9, due: false, due_on: "2027-01-14", overdue_days: null, state: "charged", count: 1, code: true },
+      ],
+      // 6.31 (#317–#319): changes
+      changes: [
+        { key: "w", name: de ? "Wasserfilter" : "Water filter", weeks: 4, last: "2026-10-23", due: "2026-11-20", days: -3, due_by: "date", stock: 2, count: 6, average_days: 30, history: [] },
+        { key: "k", name: de ? "Kaffeemaschine entkalken" : "Descale the coffee machine", weeks: 7, last: "2026-11-01", due: "2026-12-20", days: 17, due_by: "date", stock: 0, count: 5, average_days: 49, code: true },
+        { key: "r", name: de ? "Saugroboter Filter" : "Robot vacuum filter", months: 6, last: "2026-08-10", due: "2027-02-10", days: 69, due_by: "date", stock: 1, count: 2, sensor: "sensor.robi_filter", sensor_mode: "below", sensor_value: 5, sensor_now: 22 },
+        { key: "s", name: de ? "Rauchmelder testen" : "Test the smoke detectors", months: 12, last: "2026-03-01", due: "2027-03-01", days: 88, due_by: "date", stock: 0, count: 1, tag: true },
       ] };
     if (msg.type === "larder/tag_shortcuts") return { shortcuts: { "kuehlschrank": "putaway" } };
     if (msg.type === "larder/shopping_suggest") return { chips: de ? ["Butter", "Eier", "Kaffee", "Joghurt"] : ["Butter", "Eggs", "Coffee", "Yoghurt"], known: [] };

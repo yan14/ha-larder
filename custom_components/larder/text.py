@@ -150,7 +150,8 @@ class LarderContent(TextEntity, LarderResettable):
         if self._kind in PACK_KINDS and stock is not None:
             attrs["min_stock"] = stock.minimum(value)  # minimum stock of the product (for the card)
             if (interval := stock.interval_info(value)) is not None:
-                attrs["replace"] = interval  # replacement interval (weeks, last, due, days) for the card
+                # replacement interval for the card; 6.31: without history and sensor (kept small for the recorder)
+                attrs["replace"] = {k: interval[k] for k in ("weeks", "months", "last", "due", "days") if k in interval}
             if (usage := stock.usage(value)) is not None:
                 attrs["consumption_per_week"] = usage["per_week"]  # consumption of the product (for "lasts another …")
                 attrs["consumption_basis"] = {"takes": usage["takes"], "days": usage["days"]}

@@ -57,7 +57,7 @@ const TEXT = {
     steps: "So geht's: Importieren antippen → Home Assistant öffnet den Import → „Blueprint importieren“ → „Automatisierung erstellen“ → Handy eintragen → Speichern.",
     blueprints: {
       expiry_notification: ["Tägliche Zusammenfassung", "Was bald abläuft, mit Knöpfen Verbraucht, Einfrieren, +2 Tage – der wichtigste."],
-      battery_alerts: ["Batterien & Akkus", "Wenn ein Gerät fast leere Batterien hat oder ein Akku geladen werden muss."],
+      battery_alerts: ["Batterien, Akkus & Wechsel", "Wenn ein Gerät fast leere Batterien hat, ein Akku geladen oder etwas gewechselt werden muss – mit Knopf „Gewechselt“."],
       stocktake_due: ["Inventur der Woche", "Samstags ein Fach zum Durchsehen."],
       medicine_reminder: ["Medikamente & Gutscheine", "Was in der Hausapotheke abläuft und Gutscheine vor dem Verfall."],
       weekly_review: ["Wochenrückblick", "Gegessen und weggeworfen, was nächste Woche abläuft."],
@@ -116,7 +116,7 @@ const TEXT = {
     steps: "How: tap Import → Home Assistant opens the import → “Import blueprint” → “Create automation” → enter your phone → Save.",
     blueprints: {
       expiry_notification: ["Daily summary", "What expires soon, with buttons Used, Freeze, +2 days – the most important one."],
-      battery_alerts: ["Batteries & rechargeables", "When a device runs low on batteries or a rechargeable needs charging."],
+      battery_alerts: ["Batteries, rechargeables & changes", "When a device runs low on batteries, a rechargeable needs charging or something must be changed – with a button “Changed”."],
       stocktake_due: ["Stocktake of the week", "On Saturdays one compartment to check."],
       medicine_reminder: ["Medicines & vouchers", "What expires in the medicine cabinet and vouchers before they expire."],
       weekly_review: ["Weekly review", "Eaten and thrown away, what expires next week."],

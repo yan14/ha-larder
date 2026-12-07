@@ -97,7 +97,7 @@ Everything on the **🛒 Shopping** page ([shopping mode](kitchen.md#shopping-mo
 | **🔁 Buy again by consumption** | when it will not last until the next shopping trip by its consumption – also without a minimum stock, once per purchase | stock view, per product |
 | **Recurring purchases** | on fixed weekdays or every n days (bread, water) | **⋯ More → 🔁 Recurring** in the shopping mode |
 | **Prepare the order** | on request: what runs out before the delivery after next, to copy or onto the list | **⋯ More → 📦 Prepare the order** in the shopping mode |
-| **Replacement interval** | household items due for replacement (water filter) | card of a household item |
+| **Changes** | what is changed or checked regularly (water filter, descaling, smoke detector) – also without stock, by code or sensor | **More → 🔋 Batteries, rechargeables & changes**, card of a household item |
 
 Every list item Larder writes remembers the product, brand, package and place, so ticking it off puts it [into stock](#putting-things-into-stock-the-same-rules-everywhere). Details: [Shopping list](kitchen.md#shopping-list).
 
@@ -142,6 +142,22 @@ Details: [Household items](containers.md#household-items) · [Groups, contents a
 - **A new tag that is already written** can simply be scanned: Larder asks whether it is for a compartment, a container, a [quick access](#quick-access) or should be ignored.
 - **Tags with a name in Settings → Tags** belong to something else and are never touched.
 - Details: [Scanning](scanning.md).
+
+## Scanning: which codes Larder understands
+
+A scan with **📷** in the dashboard (the scanner of the Home Assistant app) checks in this order:
+
+| Code | What for | How |
+|---|---|---|
+| **Larder's own QR code** | container, bag, compartment | print labels under **More → Print** ([Your own QR codes](scanning.md#your-own-qr-codes)) |
+| **Code of a rechargeable or a change** | *Charged or empty?* or *Changed today?* | **📷 Scan code** in the edit dialog ([Rechargeables](containers.md#batteries--rechargeables), [Changes](containers.md#changes)) |
+| **Barcode (EAN/UPC)** on bought goods | find, take out or put away the product | just scan – Open Food Facts & co. know the name |
+| **Zwilling code** on Zwilling containers | the container with type and size | just scan |
+
+- **The code a device already has counts too** – nothing to stick on: the small **Data Matrix code** with the serial number on a power-tool battery (e.g. *Einhell Power X-Change: Art.-Nr. 45.113.99, Ser.-Nr. 4WUMFZX*), a QR code or barcode with the serial number on a device or filter. Larder compares the whole content; a code always belongs to exactly one rechargeable or change.
+- **Formats**: the scanner of the Home Assistant app (iPhone and Android) reads QR, **Data Matrix**, Aztec, PDF417 and the usual barcodes (EAN-8/13, UPC, Code 39/93/128, ITF). Very small Data Matrix codes need good light and a little distance until the picture is sharp.
+- **NFC tags** are not read with 📷 but held to the phone; Larder assigns a new tag at its first scan – container, compartment, [quick access](#quick-access), rechargeable or change. The QR code of a Home Assistant tag (*…/tag/…*) counts as the same tag.
+- **Without the app** (Shortcut, another scanner): the [scan webhook](scanning.md) understands the same codes and opens the rechargeable or change in the dashboard.
 
 ## Quick access
 

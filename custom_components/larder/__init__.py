@@ -16,6 +16,7 @@ from .automation import async_setup_automation_services
 from .balance import async_setup_balance
 from .batteries import async_setup_batteries, async_start_batteries, async_stop_batteries
 from .calendar_sync import async_get_calendar_sync, async_setup_calendar_service
+from .changes import async_setup_changes, async_stop_sensors, async_watch_sensors
 from .community import async_setup_community
 from .const import (
     CONF_AREA,
@@ -116,6 +117,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_together(hass)  # 6.20 (Block 59)
     async_setup_automation_services(hass)  # 6.21 (#304)
     async_setup_batteries(hass)  # 6.22 (Block 70)
+    async_setup_changes(hass)  # 6.31 (Block 74)
     await async_setup_pictures(hass)  # 6.24 (#309)
     async_setup_safety(hass)  # 6.25 (Block 52)
     async_setup_tidy(hass)  # 6.26 (Block 50)
@@ -158,6 +160,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     (await async_get_repairs(hass)).async_start()
     (await async_get_temperature_watch(hass)).async_start()
     async_start_batteries(hass)  # 6.22 (Block 70)
+    async_watch_sensors(hass, await async_get_stock(hass))  # 6.31 (#319)
     async_start_tidy(hass)  # 6.26 (#182)
     await async_setup_webhook(hass)
     await async_setup_panel(hass)
@@ -223,6 +226,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
         (await async_get_stock(hass)).async_stop()
         (await async_get_recalls(hass)).async_stop()
         async_stop_batteries(hass)
+        async_stop_sensors(hass)
         async_stop_tidy(hass)
     return unloaded
 

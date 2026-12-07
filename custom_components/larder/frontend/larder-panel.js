@@ -1330,8 +1330,10 @@ class DoseCard {
     if (!replRow.hidden) {
       const repl = text.attributes.replace;
       this.q('[data-l="replaceEvery"]').textContent = t.replaceEvery;
-      this._setInput(this.q('[data-f="replaceWeeks"]'), repl ? String(repl.weeks).replace(".0", "") : "");
-      this.q(".replinfo").textContent = repl ? t.replaceInfo(repl.days, fmtDay(repl.due, hass)) : "";
+      // 6.31 (#317): months or a sensor instead of weeks – shown as weeks here, the dialog Batteries & changes has all
+      const weeks = repl ? (repl.weeks ? repl.weeks : repl.months ? Math.round(repl.months * 4.35) : null) : null;
+      this._setInput(this.q('[data-f="replaceWeeks"]'), weeks ? String(weeks).replace(".0", "") : "");
+      this.q(".replinfo").textContent = repl && repl.days != null && repl.due ? t.replaceInfo(repl.days, fmtDay(repl.due, hass)) : "";
       const replaced = this.q("button.replaced");
       replaced.hidden = !repl;
       replaced.textContent = `🔁 ${t.replaced}`;

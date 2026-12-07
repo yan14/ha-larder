@@ -82,4 +82,9 @@ actions:
             data:
               url: /larder
               clickAction: /larder
+              # 6.31: the same tag as the blueprint "batteries, rechargeables & changes" – with both, one push only
+              tag: "{{ 'larder_replace_due_' ~ event_data.key if kind == 'replace_due' and event_data.key is defined else 'larder_' ~ kind ~ '_' ~ (now().timestamp() | int) }}"
+              actions: >-
+                {{ [{'action': 'LARDER_REPLACED_' ~ event_data.key, 'title': '🔁 Gewechselt' if (event_data.title | default('')) is search('Wechseln') else '🔁 Changed'}]
+                   if kind == 'replace_due' and event_data.key is defined else [] }}
           continue_on_error: true

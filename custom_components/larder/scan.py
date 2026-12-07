@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 from typing import Any
+from urllib.parse import quote
 
 from aiohttp import web
 
@@ -18,7 +19,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.network import NoURLAvailableError
 from homeassistant.helpers.storage import Store
 
-from .const import DOMAIN, device_app_url, device_path, panel_app_url, panel_path
+from .changes import norm_code
+from .const import APP_URL_PREFIX, DOMAIN, PANEL_URL_PATH, device_app_url, device_path, panel_app_url, panel_path
 from .devices import device_of
 from .qr import parse_qr
 
@@ -101,7 +103,19 @@ async def _async_handle_webhook(
     hass: HomeAssistant, webhook_id: str, request: web.Request
 ) -> web.Response:
     """Find the matching device and return a link to the dashboard."""
-    parsed = parse_qr(await _async_extract_code(request))
+    raw = await _async_extract_code(request)
+    if raw:
+        # 6.31 (#318): the code of a rechargeable or a change item (own label, NFC, the device's own code) comes first
+        from .changes import async_lookup_code  # noqa: PLC0415 - avoids an import cycle
+
+        found = await async_lookup_code(hass, raw)
+        if found:
+            item = found["item"]
+            path = f"/{PANEL_URL_PATH}?code={quote(norm_code(raw), safe='')}"
+            return web.json_response(
+                {"known": True, "kind": found["kind"], "name": item["name"], "path": path, "app_url": f"{APP_URL_PREFIX}{path}"}
+            )
+    parsed = parse_qr(raw)
     if parsed is None:
         return web.json_response({"error": "invalid_code"}, status=400)
 

@@ -11,8 +11,8 @@ const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).se
 
 const TEXT = {
   de: {
-    menu: "🔋 Batterien & Akkus",
-    title: "🔋 Batterien & Akkus",
+    menu: "🔋 Batterien, Akkus & Wechsel",
+    title: "🔋 Batterien, Akkus & Wechsel",
     reminder: (devices, charge) =>
       [devices ? `🔋 ${devices} ${devices === 1 ? "Gerät braucht" : "Geräte brauchen"} Batterien` : "", charge ? `🔌 ${charge} ${charge === 1 ? "Akku" : "Akkus"} laden` : ""]
         .filter(Boolean)
@@ -53,8 +53,8 @@ const TEXT = {
     stateLabel: "Zustand",
     tagged: "🏷 Tag",
     tagRemove: "Tag entfernen",
-    assignTitle: "🔌 Als Akku",
-    assignHint: "Ein Scan fragt dann auf dem Handy: geladen oder leer?",
+    assignTitle: "🔌 Als Akku oder 🔁 Wechsel",
+    assignHint: "Ein Scan fragt dann auf dem Handy: geladen oder leer? – bzw. heute gewechselt?",
     assignNew: "＋ Neuer Akku …",
     assignName: "Name (z. B. Akkuschrauber oder Box 1)",
     assignSave: "Tag zuordnen",
@@ -69,11 +69,41 @@ const TEXT = {
     delete: "🗑",
     close: "Schließen",
     failed: "Das hat nicht geklappt.",
+    changes: "🔁 Wechsel",
+    changesHint: "Wasserfilter, Entkalken, Rauchmelder testen … – auch ohne Vorrat. Larder erinnert, wenn es so weit ist.",
+    changeNone: "Noch nichts zum Wechseln.",
+    changeAdd: "＋ Wechsel",
+    changeName: "Was? (z. B. Kaffeemaschine entkalken)",
+    changeEveryLabel: "Alle",
+    weeks: "Wochen",
+    months: "Monate",
+    lastChanged: "Zuletzt gewechselt",
+    code: "Code (QR, Strichcode, Data Matrix)",
+    codeKeep: "Code gespeichert – leer lassen, um ihn zu behalten",
+    scan: "📷 Code scannen",
+    codeRemove: "Code entfernen",
+    sensor: "Sensor (optional, z. B. Filter-Rest in %)",
+    sensorMode: "Fällig",
+    sensorBelow: "bei höchstens",
+    sensorAbove: "ab",
+    sensorEvery: "alle … seit dem Wechsel",
+    sensorValue: "Wert",
+    changed: "🔁 Gewechselt",
+    changedDone: (n) => `🔁 ${n} gewechselt.`,
+    changeEvery: (w, m) => (m ? `alle ${m} ${m === 1 ? "Monat" : "Monate"}` : w ? `alle ${String(w).replace(".", ",")} ${w === 1 ? "Woche" : "Wochen"}` : ""),
+    changeDue: (d) => (d == null ? "" : d < 0 ? `⚠️ seit ${-d} ${d === -1 ? "Tag" : "Tagen"} fällig` : d === 0 ? "⚠️ heute fällig" : `in ${d} ${d === 1 ? "Tag" : "Tagen"}`),
+    sensorNow: (r) => (r.sensor_mode === "every" ? `${r.sensor_since ?? "–"} von ${r.sensor_value}` : `jetzt ${r.sensor_now ?? "–"} (fällig ${r.sensor_mode === "above" ? "ab" : "bei"} ${r.sensor_value})`),
+    average: (n, d) => (d ? `${n}× gewechselt, im Schnitt alle ${d} Tage` : `${n}× gewechselt`),
+    inStockShort: (n) => `${n} im Vorrat`,
+    coded: "📷 Code",
+    askChanged: "Heute gewechselt?",
+    askCharged: "Geladen oder leer?",
+    lastNever: "noch nie",
     level: (l) => (l == null ? "niedrig" : `${Math.round(l)} %`),
   },
   en: {
-    menu: "🔋 Batteries & rechargeables",
-    title: "🔋 Batteries & rechargeables",
+    menu: "🔋 Batteries, rechargeables & changes",
+    title: "🔋 Batteries, rechargeables & changes",
     reminder: (devices, charge) =>
       [devices ? `🔋 ${devices} ${devices === 1 ? "device needs" : "devices need"} batteries` : "", charge ? `🔌 charge ${charge} ${charge === 1 ? "battery" : "batteries"}` : ""]
         .filter(Boolean)
@@ -114,8 +144,8 @@ const TEXT = {
     stateLabel: "State",
     tagged: "🏷 Tag",
     tagRemove: "Remove tag",
-    assignTitle: "🔌 As a rechargeable",
-    assignHint: "A scan then asks on the phone: charged or empty?",
+    assignTitle: "🔌 As a rechargeable or 🔁 change",
+    assignHint: "A scan then asks on the phone: charged or empty? – or: changed today?",
     assignNew: "＋ New rechargeable …",
     assignName: "Name (e.g. cordless drill or box 1)",
     assignSave: "Assign tag",
@@ -130,11 +160,41 @@ const TEXT = {
     delete: "🗑",
     close: "Close",
     failed: "That did not work.",
+    changes: "🔁 Changes",
+    changesHint: "Water filter, descaling, testing the smoke detector … – also without stock. Larder reminds you when it is time.",
+    changeNone: "Nothing to change yet.",
+    changeAdd: "＋ Change",
+    changeName: "What? (e.g. descale the coffee machine)",
+    changeEveryLabel: "Every",
+    weeks: "weeks",
+    months: "months",
+    lastChanged: "Last changed",
+    code: "Code (QR, barcode, Data Matrix)",
+    codeKeep: "Code saved – leave empty to keep it",
+    scan: "📷 Scan code",
+    codeRemove: "Remove code",
+    sensor: "Sensor (optional, e.g. filter left in %)",
+    sensorMode: "Due",
+    sensorBelow: "at most",
+    sensorAbove: "from",
+    sensorEvery: "every … since the change",
+    sensorValue: "Value",
+    changed: "🔁 Changed",
+    changedDone: (n) => `🔁 ${n} changed.`,
+    changeEvery: (w, m) => (m ? `every ${m} ${m === 1 ? "month" : "months"}` : w ? `every ${w} ${w === 1 ? "week" : "weeks"}` : ""),
+    changeDue: (d) => (d == null ? "" : d < 0 ? `⚠️ due for ${-d} ${d === -1 ? "day" : "days"}` : d === 0 ? "⚠️ due today" : `in ${d} ${d === 1 ? "day" : "days"}`),
+    sensorNow: (r) => (r.sensor_mode === "every" ? `${r.sensor_since ?? "–"} of ${r.sensor_value}` : `now ${r.sensor_now ?? "–"} (due ${r.sensor_mode === "above" ? "from" : "at"} ${r.sensor_value})`),
+    average: (n, d) => (d ? `changed ${n}×, every ${d} days on average` : `changed ${n}×`),
+    inStockShort: (n) => `${n} in stock`,
+    coded: "📷 Code",
+    askChanged: "Changed today?",
+    askCharged: "Charged or empty?",
+    lastNever: "never",
     level: (l) => (l == null ? "low" : `${Math.round(l)} %`),
   },
   fr: {
-    menu: "🔋 Piles & accus",
-    title: "🔋 Piles & accus",
+    menu: "🔋 Piles, accus & remplacements",
+    title: "🔋 Piles, accus & remplacements",
     reminder: (devices, charge) =>
       [devices ? `🔋 ${devices} appareil${devices === 1 ? "" : "s"} : piles à changer` : "", charge ? `🔌 ${charge} accu${charge === 1 ? "" : "s"} à charger` : ""].filter(Boolean).join(" · "),
     devices: "Appareils à piles",
@@ -173,7 +233,7 @@ const TEXT = {
     stateLabel: "État",
     tagged: "🏷 Tag",
     tagRemove: "Retirer le tag",
-    assignTitle: "🔌 Comme accu",
+    assignTitle: "🔌 Comme accu ou 🔁 remplacement",
     assignHint: "Un scan demande alors sur le téléphone : chargé ou vide ?",
     assignNew: "＋ Nouvel accu …",
     assignName: "Nom (p. ex. perceuse ou boîte 1)",
@@ -189,11 +249,41 @@ const TEXT = {
     delete: "🗑",
     close: "Fermer",
     failed: "Cela n'a pas marché.",
+    changes: "🔁 Remplacements",
+    changesHint: "Filtre à eau, détartrage, test du détecteur de fumée … – aussi sans stock. Larder vous le rappelle.",
+    changeNone: "Rien à remplacer pour l'instant.",
+    changeAdd: "＋ Remplacement",
+    changeName: "Quoi ? (p. ex. détartrer la machine à café)",
+    changeEveryLabel: "Tous les",
+    weeks: "semaines",
+    months: "mois",
+    lastChanged: "Dernier remplacement",
+    code: "Code (QR, code-barres, Data Matrix)",
+    codeKeep: "Code enregistré – laisser vide pour le garder",
+    scan: "📷 Scanner un code",
+    codeRemove: "Retirer le code",
+    sensor: "Capteur (facultatif, p. ex. filtre restant en %)",
+    sensorMode: "À faire",
+    sensorBelow: "à au plus",
+    sensorAbove: "à partir de",
+    sensorEvery: "tous les … depuis le remplacement",
+    sensorValue: "Valeur",
+    changed: "🔁 Changé",
+    changedDone: (n) => `🔁 ${n} changé.`,
+    changeEvery: (w, m) => (m ? `tous les ${m} mois` : w ? `toutes les ${w} semaine${w === 1 ? "" : "s"}` : ""),
+    changeDue: (d) => (d == null ? "" : d < 0 ? `⚠️ en retard de ${-d} jour${d === -1 ? "" : "s"}` : d === 0 ? "⚠️ aujourd'hui" : `dans ${d} jour${d === 1 ? "" : "s"}`),
+    sensorNow: (r) => (r.sensor_mode === "every" ? `${r.sensor_since ?? "–"} sur ${r.sensor_value}` : `actuel ${r.sensor_now ?? "–"} (seuil ${r.sensor_value})`),
+    average: (n, d) => (d ? `${n}× changé, tous les ${d} jours en moyenne` : `${n}× changé`),
+    inStockShort: (n) => `${n} en stock`,
+    coded: "📷 Code",
+    askChanged: "Changé aujourd'hui ?",
+    askCharged: "Chargé ou vide ?",
+    lastNever: "jamais",
     level: (l) => (l == null ? "faible" : `${Math.round(l)} %`),
   },
   nl: {
-    menu: "🔋 Batterijen & accu's",
-    title: "🔋 Batterijen & accu's",
+    menu: "🔋 Batterijen, accu's & vervangen",
+    title: "🔋 Batterijen, accu's & vervangen",
     reminder: (devices, charge) =>
       [devices ? `🔋 ${devices} ${devices === 1 ? "apparaat heeft" : "apparaten hebben"} batterijen nodig` : "", charge ? `🔌 ${charge} ${charge === 1 ? "accu" : "accu's"} opladen` : ""]
         .filter(Boolean)
@@ -234,7 +324,7 @@ const TEXT = {
     stateLabel: "Toestand",
     tagged: "🏷 Tag",
     tagRemove: "Tag verwijderen",
-    assignTitle: "🔌 Als accu",
+    assignTitle: "🔌 Als accu of 🔁 vervangen",
     assignHint: "Een scan vraagt dan op de telefoon: opgeladen of leeg?",
     assignNew: "＋ Nieuwe accu …",
     assignName: "Naam (bijv. accuboormachine of box 1)",
@@ -250,6 +340,36 @@ const TEXT = {
     delete: "🗑",
     close: "Sluiten",
     failed: "Dat is niet gelukt.",
+    changes: "🔁 Vervangen",
+    changesHint: "Waterfilter, ontkalken, rookmelder testen … – ook zonder voorraad. Larder herinnert je eraan.",
+    changeNone: "Nog niets om te vervangen.",
+    changeAdd: "＋ Vervangen",
+    changeName: "Wat? (bijv. koffiezetapparaat ontkalken)",
+    changeEveryLabel: "Elke",
+    weeks: "weken",
+    months: "maanden",
+    lastChanged: "Laatst vervangen",
+    code: "Code (QR, streepjescode, Data Matrix)",
+    codeKeep: "Code opgeslagen – leeg laten om te bewaren",
+    scan: "📷 Code scannen",
+    codeRemove: "Code verwijderen",
+    sensor: "Sensor (optioneel, bijv. filter over in %)",
+    sensorMode: "Nodig",
+    sensorBelow: "bij hoogstens",
+    sensorAbove: "vanaf",
+    sensorEvery: "elke … sinds het vervangen",
+    sensorValue: "Waarde",
+    changed: "🔁 Vervangen",
+    changedDone: (n) => `🔁 ${n} vervangen.`,
+    changeEvery: (w, m) => (m ? `elke ${m} ${m === 1 ? "maand" : "maanden"}` : w ? `elke ${w} ${w === 1 ? "week" : "weken"}` : ""),
+    changeDue: (d) => (d == null ? "" : d < 0 ? `⚠️ ${-d} ${d === -1 ? "dag" : "dagen"} te laat` : d === 0 ? "⚠️ vandaag" : `over ${d} ${d === 1 ? "dag" : "dagen"}`),
+    sensorNow: (r) => (r.sensor_mode === "every" ? `${r.sensor_since ?? "–"} van ${r.sensor_value}` : `nu ${r.sensor_now ?? "–"} (grens ${r.sensor_value})`),
+    average: (n, d) => (d ? `${n}× vervangen, gemiddeld elke ${d} dagen` : `${n}× vervangen`),
+    inStockShort: (n) => `${n} op voorraad`,
+    coded: "📷 Code",
+    askChanged: "Vandaag vervangen?",
+    askCharged: "Opgeladen of leeg?",
+    lastNever: "nooit",
     level: (l) => (l == null ? "laag" : `${Math.round(l)} %`),
   },
 };
@@ -282,6 +402,68 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
     } catch {
       return iso;
     }
+  };
+
+  /** 6.31 (#318): one code with the scanner of the Home Assistant app (QR, barcode, Data Matrix); null if none. */
+  proto.scanCode = function scanCode() {
+    const external = this._hass && this._hass.auth && this._hass.auth.external;
+    if (!this._hasQrScanner || !this._hasQrScanner() || typeof external.addCommandHandler !== "function") return Promise.resolve(null);
+    const t = batteryTexts(this._hass);
+    return new Promise((resolve) => {
+      const original = external._commandHandler;
+      const handler = (msg) => {
+        if (msg && msg.command === "bar_code/scan_result") {
+          external.addCommandHandler(original);
+          external.fireMessage({ type: "bar_code/close" });
+          resolve(String((msg.payload && msg.payload.rawValue) || "").trim() || null);
+        } else if (msg && msg.command === "bar_code/aborted") {
+          external.addCommandHandler(original);
+          resolve(null);
+        }
+        return original ? original(msg) : undefined;
+      };
+      external.addCommandHandler(handler);
+      external.fireMessage({ type: "bar_code/scan", payload: { title: t.scan, description: t.code, alternative_option_label: t.close } });
+    });
+  };
+
+  /** 6.31 (#318): the code field of a rechargeable or a change item – typed, pasted or scanned. */
+  const codeField = (dash, t, item, role) => {
+    const wrap = el("label", "field");
+    const row = el("div", "coderow");
+    const input = el("input");
+    input.type = "text";
+    input.maxLength = 500;
+    input.dataset.f = `${role}-code`;
+    if (item && item.code) input.placeholder = t.codeKeep;
+    row.append(input);
+    let cleared = false;
+    if (dash._hasQrScanner && dash._hasQrScanner()) {
+      const scan = button("outline", t.scan, async () => {
+        const code = await dash.scanCode();
+        if (code) input.value = code;
+      });
+      scan.dataset.role = `${role}-scan`;
+      row.append(scan);
+    }
+    if (item && (item.code || item.tag)) {
+      const clear = button("outline", "✕", () => {
+        cleared = true;
+        input.value = "";
+        input.placeholder = "";
+        clear.remove();
+      });
+      clear.dataset.role = `${role}-code-clear`;
+      clear.setAttribute("aria-label", t.codeRemove);
+      row.append(clear);
+    }
+    wrap.append(el("span", "", t.code), row);
+    const value = () => {
+      if (input.value.trim()) return { code: input.value.trim() };
+      if (cleared) return { code: null, tag_id: null };
+      return {};
+    };
+    return { wrap, value };
   };
 
   proto.loadBatteries = async function loadBatteries() {
@@ -323,9 +505,11 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
     name.maxLength = 60;
     name.placeholder = t.assignName;
     name.dataset.f = "assign-rechargeable-name";
-    const fill = (list) => {
+    const fill = (data) => {
       select.replaceChildren();
-      for (const [value, label] of [...list.map((r) => [r.id, r.name]), ["", t.assignNew]]) {
+      // 6.31 (#318): change items too ("🔁 Wasserfilter")
+      const rows = [...(data.rechargeables || []).map((r) => [r.id, r.name]), ...(data.changes || []).map((c) => [`change:${c.key}`, `🔁 ${c.name}`]), ["", t.assignNew]];
+      for (const [value, label] of rows) {
         const o = el("option", "", label);
         o.value = value;
         select.append(o);
@@ -333,20 +517,23 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
       name.hidden = Boolean(select.value);
     };
     select.addEventListener("change", () => (name.hidden = Boolean(select.value)));
-    fill((this._batteries && this._batteries.rechargeables) || []);
-    if (!this._batteries) this.loadBatteries().then((d) => d && fill(d.rechargeables || []));
+    fill(this._batteries || {});
+    if (!this._batteries) this.loadBatteries().then((d) => d && fill(d));
     const save = button("outline", t.assignSave, async () => {
       const list = (this._batteries && this._batteries.rechargeables) || [];
+      const change = ((this._batteries && this._batteries.changes) || []).find((c) => `change:${c.key}` === select.value);
       const chosen = list.find((r) => r.id === select.value);
-      const label = chosen ? chosen.name : name.value.trim();
+      const label = change ? change.name : chosen ? chosen.name : name.value.trim();
       if (!label) return;
       try {
-        await hass.callWS({
-          type: `${DOMAIN}/rechargeable_save`,
-          ...(chosen ? { key: chosen.id, interval: chosen.interval } : { interval: 0 }),
-          name: label,
-          tag_id: tagId,
-        });
+        if (change) await hass.callWS({ type: `${DOMAIN}/change_save`, key: change.key, name: change.name, tag_id: tagId });
+        else
+          await hass.callWS({
+            type: `${DOMAIN}/rechargeable_save`,
+            ...(chosen ? { key: chosen.id, interval: chosen.interval } : { interval: 0 }),
+            name: label,
+            tag_id: tagId,
+          });
       } catch {
         this.showNotice(t.failed);
         return;
@@ -521,6 +708,7 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
       }
       stateSel.value = (item && item.state) || "charged";
       stateWrap.append(el("span", "", t.stateLabel), stateSel);
+      const code = codeField(this, t, item, "rechargeable"); // 6.31 (#318): the battery's own Data Matrix code
       const save = button("", t.save, () => {
         if (!name.value.trim()) return;
         call({
@@ -532,10 +720,11 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
           count: Number(count.value) || 1,
           last: last.value || null,
           state: stateSel.value,
+          ...code.value(),
         });
       });
       save.dataset.role = "rechargeable-save";
-      form.append(nameWrap, intWrap, typeWrap, countWrap, lastWrap, stateWrap, save);
+      form.append(nameWrap, intWrap, typeWrap, countWrap, lastWrap, stateWrap, code.wrap, save);
       return form;
     };
     if (!(data.rechargeables || []).length) accBox.append(el("p", "hint", t.rechargeableNone));
@@ -548,7 +737,7 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
         el(
           "span",
           "sub",
-          [r.state === "empty" ? t.stateEmpty : "", r.due ? t.due(r.overdue_days) : "", t.lastCharged(r.last ? day(r.last, lang) : null), t.every(r.interval), t.cycles(r.cycles), r.tag ? t.tagged : ""]
+          [r.state === "empty" ? t.stateEmpty : "", r.due ? t.due(r.overdue_days) : "", t.lastCharged(r.last ? day(r.last, lang) : null), t.every(r.interval), t.cycles(r.cycles), r.tag ? t.tagged : "", r.code ? t.coded : ""]
             .filter(Boolean)
             .join(" · "),
         ),
@@ -580,6 +769,7 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
     add.dataset.role = "rechargeable-add";
     accBox.append(add);
     parts.push(accBox);
+    parts.push(this._changesBox(data, call, lang));
 
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.close, () => this._closeDialog()));
@@ -587,5 +777,219 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
     this._form.replaceChildren(...parts);
     this._submit = null;
     this._overlay.hidden = false;
+  };
+
+  /** 6.31 (#317): change items – water filter, descaling, smoke detector; weeks or months, code, sensor. */
+  proto._changesBox = function _changesBox(data, call, lang) {
+    const hass = this._hass;
+    const t = batteryTexts(hass);
+    const box = el("div", "batterybox");
+    box.dataset.role = "battery-changes";
+    box.append(el("h3", "", t.changes), el("p", "hint", t.changesHint));
+    const sensors = Object.values(hass.states || {})
+      .filter((st) => st.entity_id.startsWith("sensor.") && st.state !== "" && !Number.isNaN(Number(st.state)))
+      .map((st) => st.entity_id)
+      .sort();
+    const editor = (item) => {
+      const form = el("div", "batteryedit");
+      form.dataset.role = "change-edit";
+      const field = (label, node) => {
+        const wrap = el("label", "field");
+        wrap.append(el("span", "", label), node);
+        return wrap;
+      };
+      const name = el("input");
+      name.type = "text";
+      name.maxLength = 255;
+      name.value = item ? item.name : "";
+      name.dataset.f = "change-name";
+      const every = el("div", "everyrow");
+      const amount = numberInput(item ? item.months || item.weeks || "" : "", 0, 520, "change-amount");
+      amount.step = "1";
+      const unit = el("select");
+      unit.dataset.f = "change-unit";
+      for (const [value, label] of [["weeks", t.weeks], ["months", t.months]]) {
+        const o = el("option", "", label);
+        o.value = value;
+        unit.append(o);
+      }
+      unit.value = item && item.months ? "months" : item && item.weeks ? "weeks" : "months";
+      every.append(amount, unit);
+      const last = el("input");
+      last.type = "date";
+      last.value = (item && item.last) || "";
+      last.max = new Date().toISOString().slice(0, 10);
+      last.dataset.f = "change-last";
+      const code = codeField(this, t, item, "change");
+      // #319: a sensor with a threshold; the interval stays the fallback
+      const sensor = el("input");
+      sensor.type = "text";
+      sensor.dataset.f = "change-sensor";
+      sensor.value = (item && item.sensor) || "";
+      sensor.placeholder = "sensor.…";
+      const list = el("datalist");
+      list.id = `larder-sensors-${Math.random().toString(36).slice(2, 8)}`;
+      for (const id of sensors) {
+        const o = el("option");
+        o.value = id;
+        list.append(o);
+      }
+      sensor.setAttribute("list", list.id);
+      const sensorRow = el("div", "everyrow");
+      const mode = el("select");
+      mode.dataset.f = "change-sensor-mode";
+      for (const [value, label] of [["below", t.sensorBelow], ["above", t.sensorAbove], ["every", t.sensorEvery]]) {
+        const o = el("option", "", label);
+        o.value = value;
+        mode.append(o);
+      }
+      mode.value = (item && item.sensor_mode) || "below";
+      const limit = el("input");
+      limit.type = "number";
+      limit.step = "any";
+      limit.dataset.f = "change-sensor-value";
+      limit.value = item && item.sensor_value != null ? String(item.sensor_value) : "";
+      limit.setAttribute("aria-label", t.sensorValue);
+      sensorRow.append(mode, limit);
+      const sensorDetails = el("div", "sensorpart");
+      sensorDetails.append(field(t.sensorMode, sensorRow));
+      const showSensor = () => (sensorDetails.hidden = !sensor.value.trim());
+      sensor.addEventListener("input", showSensor);
+      showSensor();
+      const error = el("div", "error");
+      const save = button("", t.save, () => {
+        const n = Number(String(amount.value).replace(",", ".")) || 0;
+        if (!name.value.trim()) return;
+        if (!n && !sensor.value.trim()) {
+          error.textContent = t.failed;
+          return;
+        }
+        call({
+          type: "change_save",
+          ...(item ? { key: item.key } : {}),
+          name: name.value.trim(),
+          ...(unit.value === "months" ? { months: Math.round(n), weeks: null } : { weeks: n, months: null }),
+          ...(last.value ? { last: last.value } : {}),
+          ...code.value(),
+          sensor: sensor.value.trim() || null,
+          ...(sensor.value.trim() ? { sensor_mode: mode.value, sensor_value: limit.value === "" ? null : Number(limit.value) } : {}),
+        });
+      });
+      save.dataset.role = "change-save";
+      form.append(
+        field(t.name, name),
+        field(t.changeEveryLabel, every),
+        field(t.lastChanged, last),
+        code.wrap,
+        field(t.sensor, sensor),
+        list,
+        sensorDetails,
+        error,
+        save,
+      );
+      return form;
+    };
+    const changes = data.changes || [];
+    if (!changes.length) box.append(el("p", "hint", t.changeNone));
+    for (const r of changes) {
+      const row = el("div", `batteryrow${r.days != null && r.days <= 0 ? " low" : ""}`);
+      row.dataset.change = r.key;
+      const name = el("div", "name");
+      name.append(
+        el("span", "", r.name),
+        el(
+          "span",
+          "sub",
+          [
+            t.changeDue(r.days),
+            t.changeEvery(r.weeks, r.months),
+            r.sensor ? t.sensorNow(r) : "",
+            `${t.lastChanged} ${r.count ? day(r.last, lang) : t.lastNever}`,
+            r.count ? t.average(r.count, r.average_days) : "",
+            r.stock ? t.inStockShort(r.stock) : "",
+            r.tag ? t.tagged : "",
+            r.code ? t.coded : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ),
+      );
+      const done = button(r.days != null && r.days <= 0 ? "submit" : "outline", t.changed, () =>
+        call({ type: "change_done", key: r.key }, () => this.showNotice(t.changedDone(r.name))),
+      );
+      done.dataset.role = "change-done";
+      const edit = button("outline", t.edit, () => row.replaceWith(editor(r)));
+      edit.setAttribute("aria-label", r.name);
+      edit.dataset.role = "change-edit-open";
+      const del = button("outline", t.delete, () => call({ type: "change_delete", key: r.key }));
+      del.dataset.role = "change-delete";
+      del.setAttribute("aria-label", r.name);
+      const controls = el("div", "batterycontrols");
+      controls.append(done, edit, del);
+      row.append(name, controls);
+      box.append(row);
+    }
+    const add = button("outline", t.changeAdd, () => add.replaceWith(editor(null)));
+    add.dataset.role = "change-add";
+    box.append(add);
+    return box;
+  };
+
+  /** 6.31 (#318): what a scanned code belongs to – a rechargeable (charged/empty) or a change item (changed today?). */
+  proto.openCodeItem = function openCodeItem(found) {
+    const hass = this._hass;
+    const t = batteryTexts(hass);
+    const lang = String(hass.language || "en");
+    const item = found.item;
+    const act = async (msg, notice) => {
+      try {
+        await hass.callWS({ ...msg, type: `${DOMAIN}/${msg.type}` });
+      } catch {
+        this.showNotice(t.failed);
+        return;
+      }
+      this._closeDialog();
+      this.showNotice(notice);
+      this.loadBatteries();
+      if (this.loadReplaceDue) this.loadReplaceDue();
+    };
+    const parts = [];
+    const buttons = el("div", "buttons");
+    if (found.kind === "rechargeable") {
+      parts.push(el("h2", "", `🔌 ${item.name}`), el("p", "hint", `${t.lastCharged(item.last ? day(item.last, lang) : null)} · ${t.cycles(item.cycles)}`), el("p", "", t.askCharged));
+      const charged = button("submit", t.charged, () => act({ type: "rechargeable_charged", key: item.id }, t.chargedDone(item.name)));
+      charged.dataset.role = "code-charged";
+      const empty = button("outline", t.empty, () => act({ type: "rechargeable_empty", key: item.id }, t.emptyDone(item.name)));
+      empty.dataset.role = "code-empty";
+      buttons.append(button("cancel", t.close, () => this._closeDialog()), empty, charged);
+    } else {
+      parts.push(
+        el("h2", "", `🔁 ${item.name}`),
+        el("p", "hint", [t.changeDue(item.days), `${t.lastChanged} ${item.count ? day(item.last, lang) : t.lastNever}`, item.count ? t.average(item.count, item.average_days) : ""].filter(Boolean).join(" · ")),
+        el("p", "", t.askChanged),
+      );
+      const done = button("submit", t.changed, () => act({ type: "change_done", key: item.key }, t.changedDone(item.name)));
+      done.dataset.role = "code-changed";
+      buttons.append(button("cancel", t.close, () => this._closeDialog()), done);
+    }
+    parts.push(buttons);
+    this._form.replaceChildren(...parts);
+    this._submit = null;
+    this._overlay.hidden = false;
+  };
+
+  /** 6.31 (#318): look a code up; true when it belonged to a rechargeable or a change item (dialog open). */
+  proto.openByCode = async function openByCode(code) {
+    const hass = this._hass;
+    if (!code || !hass || !hass.callWS) return false;
+    let found;
+    try {
+      found = await hass.callWS({ type: `${DOMAIN}/code_lookup`, code: String(code).slice(0, 500) });
+    } catch {
+      return false;
+    }
+    if (!found || !found.kind) return false;
+    this.openCodeItem(found);
+    return true;
   };
 }

@@ -30,7 +30,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
 from homeassistant.util import slugify
 
-from .const import CONF_CC, DOMAIN, EVENT_DOSE_SCANNED, larder_ids, panel_path
+from .const import CONF_CC, DATA_STOCK, DOMAIN, EVENT_DOSE_SCANNED, larder_ids, panel_path
 from .devices import device_of, entry_of
 from .estimate import async_get_estimator
 from .singleton import async_singleton
@@ -118,6 +118,11 @@ class NfcTags:
 
         if rechargeable_by_tag(self.hass, tag_id):
             return True  # 6.23 (#314)
+        if (stock := self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)) is not None:
+            from .changes import change_by_code  # noqa: PLC0415
+
+            if change_by_code(stock, tag_id=tag_id) is not None:
+                return True  # 6.31 (#318)
         return tag_id in self._tags or tag_id in self.shortcuts or (places is not None and places.by_tag(tag_id) is not None)
 
     @callback
@@ -237,6 +242,14 @@ class NfcTags:
                 # 6.23 (#314): a rechargeable – push "charged?" to the scanning phone
                 scanner = event.data.get("device_id")
                 await async_rechargeable_scanned(self.hass, key, scanner, self._notify_service(scanner))
+                return
+            from .changes import async_change_scanned, change_by_code  # noqa: PLC0415
+            from .stock import async_get_stock  # noqa: PLC0415
+
+            if (key := change_by_code(await async_get_stock(self.hass), tag_id=tag_id)) is not None:
+                # 6.31 (#318): a change item – push "changed today?" to the scanning phone
+                scanner = event.data.get("device_id")
+                await async_change_scanned(self.hass, key, scanner, self._notify_service(scanner))
                 return
         if cc is None:
             from .places import async_get_places  # noqa: PLC0415 - avoids an import cycle

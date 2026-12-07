@@ -28,6 +28,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .changes import CHANGE_HISTORY, interval_detail, sensor_value
 from .const import (
     CONF_CC,
     CONF_SECTION_ORDER,
@@ -38,6 +39,7 @@ from .const import (
     KIND_PACK,
     NON_FOOD_KINDS,
     PACK_KINDS,
+    PANEL_URL_PATH,
     SIGNAL_STOCK_CHANGED,
     larder_id,
 )
@@ -173,7 +175,10 @@ class Stock:
         self.recalls_sent = [str(k) for k in data.get("recalls_sent") or []]
         self.ean_names = {str(k): str(v) for k, v in (data.get("ean_names") or {}).items()}
         self.lists = {str(k): str(v) for k, v in (data.get("lists") or {}).items() if str(v).startswith("todo.")}
-        self.intervals = {k: v for k, v in (data.get("intervals") or {}).items() if isinstance(v, dict) and v.get("weeks")}
+        # 6.31 (#317/#319): weeks, months or a sensor
+        self.intervals = {
+            k: v for k, v in (data.get("intervals") or {}).items() if isinstance(v, dict) and (v.get("weeks") or v.get("months") or v.get("sensor"))
+        }
         self.own_sections = {str(k): str(v) for k, v in (data.get("own_sections") or {}).items() if is_section(k) and v}
         self.struck = [str(s) for s in data.get("struck") or [] if s][:STRUCK_MAX]
         self.groups = {str(k): " ".join(str(v).split()) for k, v in (data.get("groups") or {}).items() if str(v).strip()}
@@ -712,37 +717,49 @@ class Stock:
         if weeks:
             current = self.intervals.get(key) or {}
             self.intervals[key] = {
+                **{k: v for k, v in current.items() if k not in ("months", "notified")},  # 6.31: keeps code, sensor, history
                 "name": " ".join(content.split()),
                 "weeks": round(float(weeks), 1),
                 "last": current.get("last") or dt_util.now().date().isoformat(),
             }
+        elif (current := self.intervals.get(key)) and current.get("sensor"):
+            current.pop("weeks", None)  # 6.31 (#319): the sensor stays
+            current.pop("months", None)
         else:
             self.intervals.pop(key, None)
         self._save()
         async_dispatcher_send(self.hass, SIGNAL_STOCK_CHANGED)
 
-    def mark_replaced(self, content: str) -> None:
+    def mark_replaced(self, content: str, by: str | None = None) -> None:
         key = product_key(content)
         if key in self.intervals:
-            self.intervals[key] = {**self.intervals[key], "last": dt_util.now().date().isoformat(), "notified": None}
+            today = dt_util.now().date().isoformat()
+            info = {**self.intervals[key], "last": today, "notified": None}
+            # 6.31 (#318): every change with date and who did it
+            info["history"] = [*(info.get("history") or []), {"date": today, **({"by": by} if by else {})}][-CHANGE_HISTORY:]
+            if info.get("sensor") and info.get("sensor_mode") == "every":
+                info["sensor_base"] = sensor_value(self.hass, info["sensor"])  # 6.31 (#319): counting starts again
+            self.intervals[key] = info
             self._save()
             async_dispatcher_send(self.hass, SIGNAL_STOCK_CHANGED)
 
     def interval_info(self, content: str | None) -> dict[str, Any] | None:
-        """{"weeks", "last", "due", "days"} for a product with an interval, else None."""
+        """{"weeks"/"months", "last", "due", "days", …} for a product with an interval, else None.
+
+        6.31: `months` instead of weeks (#317), a sensor with a threshold (#319, the interval stays the fallback) and the
+        history of the changes (#318). `days` is None when only a sensor decides and it is not reached yet.
+        """
         info = self.intervals.get(product_key(content))
         if not info:
             return None
-        last = date.fromisoformat(info["last"])
-        due = last + timedelta(days=round(float(info["weeks"]) * 7))
-        return {"weeks": info["weeks"], "last": info["last"], "due": due.isoformat(), "days": (due - dt_util.now().date()).days}
+        return interval_detail(self.hass, info)
 
     def replace_due(self, ahead: int = REPLACE_AHEAD) -> list[dict[str, Any]]:
         """Products to replace within `ahead` days (or overdue), earliest first."""
         out = []
         for key, info in self.intervals.items():
             detail = self.interval_info(key)
-            if detail and detail["days"] <= ahead:
+            if detail and detail["days"] is not None and detail["days"] <= ahead:
                 out.append({"key": key, "name": info.get("name") or key, **detail})
         return sorted(out, key=lambda i: i["days"])
 
@@ -757,22 +774,32 @@ class Stock:
         self.hass.async_create_task(async_check_recurring(self.hass), f"{DOMAIN}_recurring")
         if self.auto_reorder:
             self.hass.async_create_task(async_check_auto_reorder(self.hass), f"{DOMAIN}_auto_reorder")
+        self.fire_replace_due()
+
+    @callback
+    def fire_replace_due(self) -> None:
+        """`larder_replace_due` once per due date – or once per change when a sensor (6.31, #319) decides."""
         de = (self.hass.config.language or "en").lower().startswith("de")
         changed = False
         for item in self.replace_due(0):
             info = self.intervals[item["key"]]
-            if info.get("notified") == item["due"]:
+            marker = f"sensor:{item['last']}" if item.get("due_by") == "sensor" else item["due"]
+            if info.get("notified") in (marker, item["due"]):
                 continue
-            info["notified"] = item["due"]
+            info["notified"] = marker
             changed = True
             self.hass.bus.async_fire(
                 EVENT_REPLACE_DUE,
                 {
+                    "key": item["key"],  # 6.31: for the button *Changed* in the push
                     "name": item["name"],
                     "due": item["due"],
-                    "weeks": item["weeks"],
+                    "weeks": item.get("weeks"),
+                    "months": item.get("months"),
+                    "due_by": item.get("due_by"),
                     "title": "🔁 Wechseln" if de else "🔁 Replace",
                     "message": (f"{item['name']} sollte gewechselt werden." if de else f"Time to replace {item['name']}."),
+                    "url": f"/{PANEL_URL_PATH}?batteries=1",
                 },
             )
         if changed:
@@ -2140,21 +2167,11 @@ async def ws_replace_interval(hass: HomeAssistant, connection: websocket_api.Act
 @journal_user
 async def ws_replaced(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Replaced: one piece is taken (from this entry, else the oldest of the product) and the interval starts again."""
-    stock = await async_get_stock(hass)
-    key = product_key(msg["content"])
-    cc = _cc_of(hass, msg["device_id"]) if msg.get("device_id") else None
-    if cc is None:
-        entries = sorted((p for p in pack_entries(hass) if product_key(p["content"]) == key), key=lambda p: (not p["opened"], p["best_before"] or "9999"))
-        cc = entries[0]["cc"] if entries else None
-    taken = False
-    if cc is not None:
-        try:
-            await async_take_one(hass, cc, "eaten", 1)
-            taken = True
-        except HomeAssistantError:
-            taken = False
-    stock.mark_replaced(msg["content"])
-    connection.send_result(msg["id"], {"taken": taken, "interval": stock.interval_info(msg["content"]), "due": stock.replace_due()})
+    from .changes import async_replaced  # noqa: PLC0415
+
+    user = connection.user
+    res = await async_replaced(hass, msg["content"], by=user.name if user is not None else None, device_id=msg.get("device_id"))
+    connection.send_result(msg["id"], res)
 
 
 @websocket_api.websocket_command(

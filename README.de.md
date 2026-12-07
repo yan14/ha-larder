@@ -53,7 +53,7 @@ Nur nötig, wenn Larder in der Suche noch nicht auftaucht (etwa kurz nach der Au
 4. **Eine Erinnerung aufs Handy:** im Dashboard **Mehr → 🔔 Benachrichtigungen** (oder Schritt 4 in *Los geht's*) – dort steht der Name deines Handys zum Eintragen, eine Testnachricht und der Import mit einem Tipp. Oder direkt den Blueprint der täglichen Zusammenfassung importieren – dann kommt jeden Tag eine Push mit dem, was bald abläuft, mit Knöpfen wie *Verbraucht* oder *Einfrieren*.
 
    [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fexpiry_notification.yaml)
-5. **Später, wenn du magst:** wiederverwendbare Dosen mit [QR-Code](docs/de/scanning.md#eigene-qr-codes) oder [NFC-Tag](docs/de/scanning.md#nfc-tags), [Fächer](docs/de/scanning.md#fächer) für Schubladen und Boxen, [weitere Benachrichtigungen](docs/de/gut-zu-wissen.md#benachrichtigungen-welcher-blueprint-wofür), die [Einstellungen](docs/de/reference.md#einstellungen) und ungenutzte [Funktionen ausblenden](docs/de/gut-zu-wissen.md#funktionen-ausblenden).
+5. **Später, wenn du magst:** wiederverwendbare Dosen mit [QR-Code](docs/de/scanning.md#eigene-qr-codes) oder [NFC-Tag](docs/de/scanning.md#nfc-tags), [Fächer](docs/de/scanning.md#fächer) für Schubladen und Boxen, [weitere Benachrichtigungen](docs/de/gut-zu-wissen.md#benachrichtigungen-welcher-blueprint-wofür), [welche Codes Larder versteht](docs/de/gut-zu-wissen.md#scannen-welche-codes-larder-versteht) (auch der Code auf einem Akku), die [Einstellungen](docs/de/reference.md#einstellungen) und ungenutzte [Funktionen ausblenden](docs/de/gut-zu-wissen.md#funktionen-ausblenden).
 
 Fragen wie *wo ist was?* oder *was passiert beim Entnehmen?* beantwortet [Gut zu wissen](docs/de/gut-zu-wissen.md).
 
@@ -64,7 +64,7 @@ Fragen wie *wo ist was?* oder *was passiert beim Entnehmen?* beantwortet [Gut zu
 - 🥫 **Vorrat im Blick** – alles zusammengezählt über alle Orte, Mindestbestand, *reicht noch …*, Preise und Grundpreis, Gruppen wie *Milch*, Inventur (auch im Wochenrhythmus), Inhaltsliste zum Ausdrucken. [Bestand](docs/de/containers.md#bestand) · [Inventur](docs/de/containers.md#inventur)
 - 🛒 **Einkaufen** – eine Liste nach den Abteilungen deines Ladens, Abhaken legt es gleich in den Vorrat, Vorlagen wie *Grillen*, gemeinsam einkaufen, Online-Bestellung vorbereiten, Notvorrat-Check. [Einkaufen](docs/de/kitchen.md#einkaufsliste)
 - 🍳 **Kochen und planen** – Rezeptbuch mit *Passt zum Vorrat*, Rezepte aus Foto, PDF oder Link, KI-Ideen aus Resten, Wochenplan mit Einkaufsliste, Kosten und Auftau-Erinnerung; *Gekocht* nimmt die Zutaten aus dem Vorrat. [Rezepte](docs/de/kitchen.md#rezepte) · [Wochenplan](docs/de/kitchen.md#wochenplan)
-- 🧻 **Haushalt, Batterien, Apotheke, Gutscheine** – Klopapier & Co. in Stück und Packungen, Wechselintervalle (Wasserfilter, Staubsaugerbeutel), Batterien der Geräte in Home Assistant, Akkus mit Lade-Erinnerung, Medikamente und Gutscheine mit Ablaufdatum. [Haushalt](docs/de/containers.md#haushaltsartikel) · [Batterien & Akkus](docs/de/containers.md#batterien--akkus)
+- 🧻 **Haushalt, Batterien, Apotheke, Gutscheine** – Klopapier & Co. in Stück und Packungen, Wechsel (Wasserfilter, Entkalken, Rauchmelder – nach Kalender, Code-Scan oder Sensor), Batterien der Geräte in Home Assistant, Akkus mit Lade-Erinnerung, Medikamente und Gutscheine mit Ablaufdatum. [Haushalt](docs/de/containers.md#haushaltsartikel) · [Batterien & Akkus](docs/de/containers.md#batterien--akkus) · [Wechsel](docs/de/containers.md#wechsel)
 - 🥡 **Dosen, Beutel und Fächer (optional)** – eigene QR-Codes und Etiketten, NFC-Tags, die originalen Zwilling-Codes, Vakuumbeutel vom Metzger, Fach-Tags für Schubladen. [Dosen und Beutel](docs/de/containers.md#beutel-und-packungen) · [Scannen](docs/de/scanning.md#scannen-in-der-app)
 - 🔔 **Benachrichtigungen und Automationen** – Blueprints für tägliche Zusammenfassung, Wochen- und Monatsbericht, Medikamente, Kühlschranktür; Aktionen für eigene Automationen, Schnellzugriff für Widgets, eigener Kalender, Sensoren und Karten. [Benachrichtigungen](docs/de/gut-zu-wissen.md#benachrichtigungen-welcher-blueprint-wofür) · [Für Automationen](docs/de/gut-zu-wissen.md#für-automationen)
 - 📊 **Überblick** – Statistik mit Ziel für den Wegwerf-Anteil, Journal aller Buchungen mit *Rückgängig*, Datenpflege, Export und Import aus Grocy. [Statistik](docs/de/dashboard.md#statistik) · [Journal](docs/de/dashboard.md#journal)
@@ -85,11 +85,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **6.31:** **Wechsel sichtbar** – Wasserfilter, Entkalken, Rauchmelder unter *Batterien, Akkus & Wechsel*, auch ohne Vorrat, in Wochen oder Monaten; ein Scan des Codes am Gerät (auch der Data-Matrix-Code eines Akkus) fragt *Heute gewechselt?*, und ein Sensor kann den Wechsel fällig machen ([welche Codes gehen](docs/de/gut-zu-wissen.md#scannen-welche-codes-larder-versteht)).
+>
 > **6.30:** **Aufgeräumt und schneller** – Start mit vielen Einträgen gut dreimal so schnell, Dashboard spürbar flotter, weniger doppelter Code, neue Screenshots. Sonst ändert sich nichts.
 >
 > **6.29:** **Einfacher im Alltag** – −1 bucht sofort mit *Rückgängig* in der Meldung, Wochentage beim Einplanen, die Einkaufsliste oben, ein Kasten *Zu tun* auf der Startseite, der Bestand direkt im Vorrat und eine Suche, die Oberbegriffe kennt (*Nudeln* → Penne).
->
-> **6.28:** **Einfacher starten** – *Nur Packungen* für alle ohne Spezialdosen, **🔔 Benachrichtigungen** direkt im Dashboard (Handy, Testnachricht, Blueprint-Import mit einem Tipp), ein Blueprint für Batterien & Akkus und *Produkt beobachten* für einen Mindestbestand ohne Packung ([so geht's](docs/de/gut-zu-wissen.md#funktionen-ausblenden)).
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 

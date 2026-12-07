@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.31.0
+
+Block 74: change intervals – visible, scannable, by sensor.
+
+- **Changes as a feature of their own** (#317): the dialog is now *More → 🔋 Batteries, rechargeables & changes* with a section **🔁 Changes** – water filter, descaling, testing the smoke detector, also **without stock**. Every … **weeks or months**, last changed, *🔁 Changed* (takes one piece if there is one). The interval can be set right in the add dialog of household items. The blueprint *batteries, rechargeables & changes* pushes due changes with a button **🔁 Changed** in the notification (the stock alerts blueprint got the same button and push tag, so with both there is only one push).
+- **Scan to change** (#318): a code belongs to a change item or a rechargeable – a QR label, a barcode or the code the device already has, e.g. the Data Matrix code with the serial number on a power-tool battery. **📷 Scan code** in the editor assigns it; scanning in the dashboard (and the scan webhook) checks these codes first and asks *Changed today?* or *Charged or empty?* before the product lookup. A new NFC tag can be assigned to a change item too (push with *🔁 Changed*, event `larder_change_scanned`). Every change is kept with date and who did it (*changed 5×, every 49 days on average*). New in *Good to know*: **Scanning: which codes Larder understands**.
+- **Due by sensor** (#319): a Home Assistant sensor makes a change due at a threshold – at most / from a value (*filter left 5 %*) or every N since the last change (*every 2000 l*); the interval stays the fallback.
+- New WebSocket commands `larder/changes`, `larder/change_save`, `larder/change_delete`, `larder/change_done`, `larder/code_lookup`; `larder/rechargeable_save` takes `code`; `larder_replace_due` carries `key`, `months`, `due_by` and `url`.
+
 ## 6.30.0
 
 Block 72: housekeeping (#312) – no change in behaviour.

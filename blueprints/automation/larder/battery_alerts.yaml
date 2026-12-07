@@ -1,10 +1,12 @@
 blueprint:
-  name: Larder – batteries & rechargeables
+  name: Larder – batteries, rechargeables & changes
   description: >
     A push when a device in Home Assistant runs low on batteries ("Motion sensor hall: 12 % – 1 × CR2032,
     3 in stock") and when a rechargeable is due for charging ("Camera battery: due for 3 days"). Tapping
-    the push opens Batteries & rechargeables in the Larder dashboard.
-    Batterien & Akkus: eine Push, wenn ein Gerät fast leere Batterien hat oder ein Akku geladen werden muss.
+    the push opens Batteries & rechargeables in the Larder dashboard. Since 6.31 also when something must be changed
+    (water filter, descaling, smoke detector test) – with a button *🔁 Changed* right in the push.
+    Batterien, Akkus & Wechsel: eine Push, wenn ein Gerät fast leere Batterien hat, ein Akku geladen oder etwas
+    gewechselt werden muss (mit Knopf *🔁 Gewechselt*).
   domain: automation
   source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/battery_alerts.yaml
   input:
@@ -26,6 +28,14 @@ blueprint:
       default: true
       selector:
         boolean:
+    replace_due:
+      name: Change due (Wechsel fällig)
+      description: >
+        Water filter, descaling, smoke detector … with a button "Changed". The same push as in the blueprint
+        "running low, recalls, changes" – with both, the phone shows it only once.
+      default: true
+      selector:
+        boolean:
 
 mode: queued
 max_exceeded: silent
@@ -34,6 +44,8 @@ variables:
   notify_action: !input notify_action
   battery_low: !input battery_low
   charge_due: !input charge_due
+  replace_due: !input replace_due
+  changed_title: "{{ '🔁 Gewechselt' if (trigger.event.data.title | default('')) is search('Wechseln') else '🔁 Changed' }}"
   push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
 
 triggers:
@@ -43,10 +55,13 @@ triggers:
   - trigger: event
     event_type: larder_charge_due
     id: charge_due
+  - trigger: event
+    event_type: larder_replace_due
+    id: replace_due
 
 conditions:
   - condition: template
-    value_template: "{{ (trigger.id == 'battery_low' and battery_low) or (trigger.id == 'charge_due' and charge_due) }}"
+    value_template: "{{ (trigger.id == 'battery_low' and battery_low) or (trigger.id == 'charge_due' and charge_due) or (trigger.id == 'replace_due' and replace_due) }}"
 
 actions:
   - repeat:
@@ -59,5 +74,8 @@ actions:
             data:
               url: "{{ trigger.event.data.url | default('/larder?batteries=1') }}"
               clickAction: "{{ trigger.event.data.url | default('/larder?batteries=1') }}"
-              tag: "larder_{{ trigger.id }}_{{ trigger.event.data.device_id | default(trigger.event.data.id) }}"
+              tag: "larder_{{ trigger.id }}_{{ trigger.event.data.device_id | default(trigger.event.data.id) | default(trigger.event.data.key) }}"
+              actions: >-
+                {{ [{'action': 'LARDER_REPLACED_' ~ trigger.event.data.key, 'title': changed_title}]
+                   if trigger.id == 'replace_due' and trigger.event.data.key is defined else [] }}
           continue_on_error: true

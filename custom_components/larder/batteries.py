@@ -261,6 +261,7 @@ def rechargeable_list(stock, today: date | None = None) -> list[dict[str, Any]]:
                 "count": int(item.get("count") or 1),
                 "state": item.get("state") or "charged",
                 "tag": bool(item.get("tag_id")),
+                "code": bool(item.get("code")),  # 6.31 (#318)
                 "due": due,
                 "due_on": due_on.isoformat() if due_on else None,
                 "overdue_days": (today - due_on).days if due and due_on else None,
@@ -291,7 +292,12 @@ async def async_overview(hass: HomeAssistant) -> dict[str, Any]:
         }
         for kind in kinds
     ]
-    return {"threshold": stock.battery_threshold, "types": types, "devices": devices, "rechargeables": rechargeable_list(stock), "options": list(TYPES)}
+    from .changes import change_list  # noqa: PLC0415
+
+    return {
+        "threshold": stock.battery_threshold, "types": types, "devices": devices, "rechargeables": rechargeable_list(stock), "options": list(TYPES),
+        "changes": change_list(hass, stock),  # 6.31 (#317): one dialog for batteries, rechargeables and changes
+    }
 
 
 async def async_check(hass: HomeAssistant, fire: bool = True) -> list[str]:
@@ -595,6 +601,7 @@ async def ws_battery_product_type(hass: HomeAssistant, connection: websocket_api
         vol.Optional("battery"): _TYPE,  # 6.23 (#315): a box of 12 × AA
         vol.Optional("count"): vol.All(vol.Coerce(int), vol.Range(min=1, max=200)),
         vol.Optional("tag_id"): vol.Any(None, vol.All(str, vol.Length(max=200))),  # 6.23 (#314)
+        vol.Optional("code"): vol.Any(None, vol.All(str, vol.Length(max=500))),  # 6.31 (#318): QR, Data Matrix, barcode
         vol.Optional("state"): vol.In(("charged", "empty")),  # 6.24 (#316)
     }
 )
@@ -615,13 +622,13 @@ async def ws_rechargeable_save(hass: HomeAssistant, connection: websocket_api.Ac
     if "state" in msg:
         item["state"] = msg["state"]
     if "tag_id" in msg:
-        if msg["tag_id"]:
-            for other in stock.rechargeables.values():  # a tag belongs to one rechargeable
-                if other.get("tag_id") == msg["tag_id"]:
-                    other.pop("tag_id", None)
-            item["tag_id"] = msg["tag_id"]
-        else:
-            item.pop("tag_id", None)
+        from .changes import assign_tag  # noqa: PLC0415
+
+        assign_tag(stock, msg["tag_id"], item)  # a tag belongs to one rechargeable or change item (6.31)
+    if "code" in msg:
+        from .changes import assign_code, norm_code  # noqa: PLC0415
+
+        assign_code(stock, norm_code(msg["code"]), item)
     if "last" in msg:
         try:
             item["last"] = date.fromisoformat(msg["last"]).isoformat() if msg["last"] else None
