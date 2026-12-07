@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.30.0
+
+Block 72: housekeeping (#312) – no change in behaviour.
+
+- **Faster start**: the shelf-life lookup remembers its result per text and language (the table does not change at runtime). In a test with 120 packs, reloading all entries went from 3.5 s to 1.0 s, the stock overview from 87 ms to 6 ms and the data gaps check from 124 ms to 11 ms.
+- **Faster dashboard**: an embedded panel that only opens dialogs no longer sorts and updates all cards on every change, the to-do lists are found once per update instead of once per card, and dates are formatted with a shared formatter. Loading the demo took about 80 ms instead of 168 ms, and with five times the data about 110–160 ms instead of 617 ms.
+- **Less duplicate code**: one shared language helper (`larder-lang.js`) instead of 20 copies; unused helpers removed.
+- **Tests**: the large dashboard test file is split into six that run in parallel (npm test 96 s → 25 s, pytest 41 s → 32 s).
+- **Screenshots** renewed (start, shopping, more, get started, alerts, search, stock) and a new one of *More → Notifications* in *Good to know*.
+
 ## 6.29.2
 
 - **Dishes with an emoji of their own**: the name beats the row of the table – pizza 🍕, fries 🍟, burger 🍔, döner/gyros 🥙, sushi 🍣, curry 🍛, lasagne/gratin 🫕, Maultaschen/ravioli 🥟, croissant 🥐, pretzel 🥨, pancakes 🥞, waffles 🧇, ice cream 🍨, soup 🍲 and more (not for household items, medicines and vouchers).

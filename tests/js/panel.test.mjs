@@ -2283,6 +2283,7 @@ test("5.1: 📷 reads the best-before date; 'History of …' asks the dashboard 
   document.body.innerHTML = "";
   const embedded = document.createElement("larder-panel");
   embedded.setAttribute("embedded", "");
+  embedded.setAttribute("only", "d1"); // the dashboard shows a card with "only" (or show="cards")
   document.body.appendChild(embedded);
   embedded.hass = hass;
   const btn = $(embedded, ".card button.producthistory");
@@ -2300,6 +2301,7 @@ test("5.3: 🏷 next to the compartment asks the dashboard for the compartment v
   hass.states["text.d1_fach"] = { entity_id: "text.d1_fach", state: "Fach 2", attributes: {} };
   const embedded = document.createElement("larder-panel");
   embedded.setAttribute("embedded", "");
+  embedded.setAttribute("only", "d1"); // the dashboard shows a card with "only" (or show="cards")
   document.body.appendChild(embedded);
   embedded.hass = hass;
   const card = $(embedded, ".card");

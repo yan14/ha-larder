@@ -153,7 +153,7 @@ export function isSoon(row) {
   return row.content !== "" && row.days !== null && row.days <= (row.soon ?? SOON_DAYS);
 }
 
-function sortRows(rows, sort, lang) {
+export function sortRows(rows, sort, lang = "en") {
   const cmp = (a, b) => String(a).localeCompare(String(b), lang, { numeric: true, sensitivity: "base" });
   const byDate = (a, b) => {
     if (a.days === null && b.days !== null) return 1;
@@ -167,10 +167,6 @@ function sortRows(rows, sort, lang) {
   else if (sort === "category") out.sort((a, b) => cmp(a.category, b.category) || byDate(a, b));
   else out.sort(byDate);
   return out;
-}
-
-export function sortContainers(rows, sort, lang = "en") {
-  return sortRows(rows, sort, lang);
 }
 
 function el(tag, cls = "", text = "") {
@@ -2642,7 +2638,7 @@ export class LarderDashboard extends HTMLElement {
     if (recall) frag.insertBefore(recall, frag.childNodes[1] || null);
     // 6.8 (#209): the two most urgent boxes stay open, everything else folds into one line with counters
     const boxes = [
-      ["thaw", this._thawedBox && this._thawedBox() && thawPlan ? null : thawPlan],
+      ["thaw", thawed ? null : thawPlan], // merged into the thawed box above
       ["low", this._lowBox((item) => !isHh(item))],
       ["bought", this._boughtBox((item) => !isHh(item))],
       ["planned", this.feature("meal_plan") ? this._plannedBox(t, false) : null],

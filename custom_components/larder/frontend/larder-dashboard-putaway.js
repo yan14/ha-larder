@@ -9,22 +9,17 @@
  */
 
 /** Texts in the user's language; French and Dutch fall back to English for anything missing. */
-const LANG_CACHE = new WeakMap();
-function pickLang(table, hass) {
-  const lang = String((hass && hass.language) || "en").toLowerCase().slice(0, 2);
-  if (lang === "en" || !table[lang]) return table.en;
-  if (lang === "de") return table.de;
-  let byLang = LANG_CACHE.get(table);
-  if (!byLang) LANG_CACHE.set(table, (byLang = {}));
-  return byLang[lang] || (byLang[lang] = { ...table.en, ...table[lang] });
-}
+const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 /** 6.27: "5. Dez." instead of "2026-12-05" (ISO day from the backend, shown in the user's language). */
+const DAY_FORMATS = new Map();
+
 export function shortDay(iso, hass) {
   const d = new Date(`${iso}T12:00:00`);
   if (Number.isNaN(d.getTime())) return iso;
   const lang = String((hass && hass.language) || "en");
-  return d.toLocaleDateString(lang, { day: "numeric", month: "short" });
+  if (!DAY_FORMATS.has(lang)) DAY_FORMATS.set(lang, new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }));
+  return DAY_FORMATS.get(lang).format(d);
 }
 
 const TEXT = {

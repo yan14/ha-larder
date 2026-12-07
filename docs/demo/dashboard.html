@@ -104,6 +104,11 @@ const doses = de ? [
 const hhData = { hh_paper: [12, 8, de ? "Rollen" : "rolls"], hh_cleaning: [55, 40, "Tabs"], hh_laundry: [2, 1, ""], hh_batteries: [6, 4, ""], hh_care: [3, 1, ""] };
 const entities = {}, devices = {}, states = {};
 if (q.get("empty")) doses.length = 0;
+// 6.30 (housekeeping): ?many=5 repeats the demo data five times – for measuring with a large stock
+if (Number(q.get("many")) > 1) {
+  const base = doses.slice();
+  for (let k = 1; k < Number(q.get("many")); k += 1) for (const d of base) doses.push([`${d[0]}.${k}`, ...d.slice(1)]);
+}
 doses.forEach(([name, area, content, days, category, kind = "container"], i) => {
   const id = `demo${String(i).padStart(2, "0")}`;
   devices[id] = { id, name, name_by_user: null, area_id: area };

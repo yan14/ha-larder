@@ -85,11 +85,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **6.30:** **Tidied up and faster** – starting with many entries is about three times as fast, the dashboard noticeably quicker, less duplicate code, new screenshots. Nothing else changes.
+>
 > **6.29:** **Simpler every day** – −1 books right away with *Undo* in the toast, weekdays when planning, the shopping list on top, one *To do* box on the start page, the stock right on the Larder page and a search that knows generic terms (*noodles* → penne).
 >
 > **6.28:** **Easier to start** – *only packs* for everyone without special containers, **🔔 notifications** right in the dashboard (phone, test message, one-tap blueprint import), a blueprint for batteries & rechargeables and *watch a product* for a minimum without a pack ([how](docs/en/good-to-know.md#hiding-features)).
->
-> **6.27:** **For newcomers** – a README for everyone (also without special containers) with installation and getting started at the top, *Put the shopping away* right at the start, consistent words and many small fixes from a test with a real newcomer.
 
 All versions are in the [changelog](CHANGELOG.md).
 

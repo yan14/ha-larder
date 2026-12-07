@@ -6,15 +6,7 @@
  * `installSafety` attaches the methods to the dashboard class.
  */
 
-const LANG_CACHE = new WeakMap();
-function pickLang(table, hass) {
-  const lang = String((hass && hass.language) || "en").toLowerCase().slice(0, 2);
-  if (lang === "en" || !table[lang]) return table.en;
-  if (lang === "de") return table.de;
-  let byLang = LANG_CACHE.get(table);
-  if (!byLang) LANG_CACHE.set(table, (byLang = {}));
-  return byLang[lang] || (byLang[lang] = { ...table.en, ...table[lang] });
-}
+const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 export const LEFTOVER_DAYS = 3; // cooked leftovers in the fridge: 2–3 days (BfR); the date can be changed in the dialog
 
@@ -71,9 +63,12 @@ export function safetyTexts(hass) {
 
 export function installSafety(Dashboard, { el, DOMAIN, daysLabel, texts }) {
   const proto = Dashboard.prototype;
+  const formats = new Map(); // 6.30: one date format per language instead of one per line
   const short = (hass, iso) => {
     try {
-      return new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString(String(hass.language || "en"), { day: "numeric", month: "short" });
+      const lang = String(hass.language || "en");
+      if (!formats.has(lang)) formats.set(lang, new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }));
+      return formats.get(lang).format(new Date(`${String(iso).slice(0, 10)}T12:00:00`));
     } catch {
       return iso;
     }

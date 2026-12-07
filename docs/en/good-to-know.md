@@ -222,6 +222,10 @@ The switch at the top of the **Larder** page shows one side at a time. Areas bel
 
 ## Notifications: which blueprint for what?
 
+Quickest: **More → Notifications** – every blueprint is listed there with **Import**.
+
+<p align="center"><img src="../images/dashboard-notify-en.png" width="250" alt="Notifications"></p>
+
 | Blueprint | Sends |
 |---|---|
 | [Daily summary](kitchen.md#daily-summary) | what expires soon, optionally one push per entry with the buttons **Used up · Thrown away · Best-before +2 days · On the list** (and **🧊 Freeze** for what keeps in the freezer), recipe ideas, voice output |

@@ -7,15 +7,7 @@
  * `installSimple` attaches the methods to the dashboard class.
  */
 
-const LANG_CACHE = new WeakMap();
-function pickLang(table, hass) {
-  const lang = String((hass && hass.language) || "en").toLowerCase().slice(0, 2);
-  if (lang === "en" || !table[lang]) return table.en;
-  if (lang === "de") return table.de;
-  let byLang = LANG_CACHE.get(table);
-  if (!byLang) LANG_CACHE.set(table, (byLang = {}));
-  return byLang[lang] || (byLang[lang] = { ...table.en, ...table[lang] });
-}
+const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const REPO = "https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/";
 export const BLUEPRINTS = ["expiry_notification", "battery_alerts", "stocktake_due", "medicine_reminder", "weekly_review", "rescue_list", "meal_today", "stock_alerts"];

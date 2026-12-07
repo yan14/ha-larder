@@ -14,6 +14,7 @@ pantry/room temperature) and gives the days the food stays good there.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 import re
 import unicodedata
 
@@ -668,6 +669,7 @@ def _add_keywords() -> None:
 
 
 _add_keywords()
+_BY_ID = {e.id: e for e in reversed(ENTRIES)}  # 6.30: first row wins, as with next(…)
 
 _KEYWORD_RES: dict[str, tuple[re.Pattern[str], re.Pattern[str]]] = {}
 _PLURAL = r"(?:e|en|n|s|es|er|ern)?"
@@ -721,8 +723,8 @@ def warm_up() -> None:
     ("Updating state … took 0.4 seconds"); afterwards a lookup takes well under a millisecond.
     """
     for text in ("warm up", "aufwärmen"):
-        find_entry(text)
-        category_for(text)
+        # 6.30: past the result cache, so the patterns are compiled even when the text was looked up before
+        _find_entry.__wrapped__(norm(text), "")
 
 
 def _keyword_score(keyword: str, text: str) -> tuple[bool, bool, int] | None:
@@ -739,10 +741,6 @@ def _keyword_score(keyword: str, text: str) -> tuple[bool, bool, int] | None:
     return weak, at_end, sum(len(p) for p in parts)
 
 
-def _keyword_matches(keyword: str, text: str) -> bool:
-    return _keyword_score(keyword, f" {norm(text)} " if text.strip() == text else text) is not None
-
-
 MIXED = "mixed"  # category for containers with contents of different kinds
 
 
@@ -756,7 +754,7 @@ def split_items(content: str) -> list[str]:
 
 def entry_by_id(entry_id: str | None) -> Entry | None:
     """6.3 (#173/#174): a row chosen for a product (by you or from Open Food Facts)."""
-    return next((e for e in ENTRIES if e.id == entry_id), None) if entry_id else None
+    return _BY_ID.get(entry_id) if entry_id else None
 
 
 def category_for(content: str, entry_id: str | None = None) -> str | None:
@@ -825,14 +823,20 @@ def set_default_language(language: str | None) -> None:
 def find_entry(content: str, language: str | None = None) -> Entry | None:
     """Find the best table entry for the content: no weak keyword, higher priority,
     base word at the end of a word, then the longest keyword."""
-    text = f" {norm(content)} "
+    # 6.30 (#312): the table does not change after import – remember the result per text and language
+    # (a start with 120 containers looked up each content about six times: 2.3 s of 3.5 s).
+    return _find_entry(norm(content), str(language or DEFAULT_LANGUAGE or "").lower()[:2])
+
+
+@lru_cache(maxsize=4096)
+def _find_entry(normed: str, lang: str) -> Entry | None:
+    text = f" {normed} "
     # German and English first; the French and Dutch keywords only when none of them matches, and short
     # ones only as a word of their own – otherwise "wild" (Dutch: game) would take "Wildpreiselbeeren",
     # "sel" (French: salt) "Sellerie" and "spek" (Dutch: bacon) "Spekulatius" (6.0.1).
     # 6.2 (#172): the language of the person (sent by the dashboard), else the system language. For French and
     # Dutch their words come first ("pommes" are apples there, not chips); for German and English the French and
     # Dutch words are not used at all.
-    lang = str(language or DEFAULT_LANGUAGE or "").lower()[:2]
     if lang in ("fr", "nl"):
         more_score, more_entry = _best_entry(text, more=True)
         if more_score is not None and more_score[0] == 1:
@@ -858,7 +862,7 @@ _MEAT_LIKE = ("ground_meat", "poultry", "marinated_meat", "game", "meat", "sausa
 
 def _plant_based(text: str, entry: Entry | None) -> Entry | None:
     if entry is not None and entry.id in _MEAT_LIKE and _PLANT_MARKER.search(text):
-        return next((e for e in ENTRIES if e.id == "tofu"), entry)
+        return _BY_ID.get("tofu", entry)
     return entry
 
 
@@ -911,6 +915,10 @@ _WORDS = (
                    "garde manger", "placard", "cellier", "cave", "epicerie", "etagere",
                    "voorraad", "provisie", "kelder", "kast", "plank")),
 )
+
+
+# 6.30 (#312): normalised once instead of for every container and word
+_WORDS_NORMED = tuple((key, factor, tuple(norm(c) for c in words)) for key, factor, words in _WORDS)
 
 
 def parse_temperature(text: str) -> float | None:
@@ -1035,8 +1043,8 @@ def format_duration(days: int, language: str) -> str:
 
 def storage_from_words(text: str) -> Storage | None:
     words = norm(text)
-    for key, factor, candidates in _WORDS:
-        if any(norm(c) in words for c in candidates):
+    for key, factor, candidates in _WORDS_NORMED:
+        if any(c in words for c in candidates):
             return Storage(key, factor)
     return None
 

@@ -222,6 +222,10 @@ Der Umschalter oben auf der Seite **Vorrat** zeigt jeweils eine Seite. Bereiche 
 
 ## Benachrichtigungen: welcher Blueprint wofür?
 
+Am schnellsten: **Mehr → Benachrichtigungen** – dort steht jeder Blueprint mit **Importieren**.
+
+<p align="center"><img src="../images/dashboard-notify-de.png" width="250" alt="Benachrichtigungen"></p>
+
 | Blueprint | Schickt |
 |---|---|
 | [Tägliche Zusammenfassung](kitchen.md#tägliche-zusammenfassung) | was bald abläuft, auf Wunsch eine Push je Eintrag mit den Knöpfen **Verbraucht · Weggeworfen · MHD +2 Tage · Auf die Liste** (und **🧊 Einfrieren** für Einfrierbares), Rezeptideen, Sprachausgabe |

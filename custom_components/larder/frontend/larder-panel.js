@@ -441,9 +441,21 @@ export function hassChanged(prev, hass, memo) {
 }
 
 /** All to-do lists of Home Assistant as [{id, name}], sorted by name (for choosing a shopping list). */
+const TODO_MEMO = new WeakMap();
+
 export function todoLists(hass) {
   const lang = ((hass && hass.language) || "en").toLowerCase();
-  return Object.values((hass && hass.states) || {})
+  // 6.30: one pass over all states per update, not one per card
+  const states = (hass && hass.states) || {};
+  const memo = TODO_MEMO.get(states);
+  if (memo && memo.lang === lang) return memo.lists;
+  const lists = todoListsOf(states, lang);
+  TODO_MEMO.set(states, { lang, lists });
+  return lists;
+}
+
+function todoListsOf(states, lang) {
+  return Object.values(states)
     .filter((s) => s.entity_id.startsWith("todo."))
     .map((s) => ({ id: s.entity_id, name: (s.attributes && s.attributes.friendly_name) || s.entity_id }))
     .sort((a, b) => a.name.localeCompare(b.name, lang, { sensitivity: "base" }));
@@ -2410,7 +2422,7 @@ class LarderPanel extends HTMLElement {
     this.closeFillDialog();
     if (wantEstimate) {
       for (const dev of devs) {
-        const card = this._cards.get(dev.deviceId);
+        const card = this._freshCard(dev.deviceId);
         if (card) await card._estimate();
       }
     }
@@ -2914,7 +2926,7 @@ class LarderPanel extends HTMLElement {
       saveViewOptions(this._opts);
       this._update();
     }
-    const card = this._cards.get(deviceId);
+    const card = this._freshCard(deviceId);
     if (!card) return false;
     card.el.classList.remove("flash");
     void card.el.offsetWidth; // restart the animation
@@ -3005,7 +3017,11 @@ class LarderPanel extends HTMLElement {
     const only = this.getAttribute("only");
     const ids = this.hasAttribute("embedded") && this.getAttribute("show") === "cards" && !only ? this.getAttribute("ids") : null;
     this._flat = false;
-    if (only) {
+    // 6.30: embedded without "show" and "only" the dashboard uses only the dialogs – no sorting, no card updates
+    const hidden = this.hasAttribute("embedded") && !only && !this.getAttribute("show");
+    if (hidden) {
+      this._arranged = this._devices;
+    } else if (only) {
       this._arranged = this._devices.filter((d) => d.deviceId === only);
     } else if (ids !== null) {
       this._flat = true;
@@ -3017,7 +3033,9 @@ class LarderPanel extends HTMLElement {
       this._arranged = arrangeDevices(hass, this._devices.filter((d) => !isVoucher(d)), this._opts);
     }
     const sig = JSON.stringify([this._arranged.map((d) => d.deviceId), this._opts.sort, this._devices.length, this._flat]);
-    if (registriesChanged || sig !== this._layoutSig) {
+    if (hidden) {
+      this._layoutSig = ""; // cards are built when they are shown (or needed: _freshCard)
+    } else if (registriesChanged || sig !== this._layoutSig) {
       this._layoutSig = sig;
       this._rebuild(hass);
     }
@@ -3059,8 +3077,28 @@ class LarderPanel extends HTMLElement {
     }
     for (const dev of this._devices) {
       const card = this._cards.get(dev.deviceId);
-      if (card) card.update(hass, dev);
+      if (!card) continue;
+      if (hidden) {
+        card._stale = dev; // brought up to date when it is shown or needed (see _freshCard)
+        continue;
+      }
+      card.update(hass, dev);
+      card._stale = null;
     }
+  }
+
+  /** The card of a container, up to date (cards that were not shown are only updated when needed). */
+  _freshCard(deviceId) {
+    if (!this._cards.has(deviceId)) {
+      const dev = (this._devices || []).find((d) => d.deviceId === deviceId);
+      if (dev) this._cards.set(deviceId, Object.assign(new DoseCard(this, deviceId), { _stale: dev }));
+    }
+    const card = this._cards.get(deviceId);
+    if (card && card._stale && this._hass) {
+      card.update(this._hass, card._stale);
+      card._stale = null;
+    }
+    return card;
   }
 
   /** Rebuild area headings and card order; existing cards are kept. */
