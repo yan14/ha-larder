@@ -2,11 +2,15 @@
 
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/reference.md)
 
-[Settings](#settings) · [Repairs](#repairs) · [Reference](#reference)
+<!-- toc -->
+- **[Settings](#settings)**
+- **[Repairs](#repairs)**
+- **[Reference](#reference)**: [Entities](#entities) · [Overview sensors](#overview-sensors) · [Services and events](#services-and-events) · [Webhook interface](#webhook-interface)
+<!-- /toc -->
 
 ## Settings
 
-Settings → Devices & services → **Larder** → **Configure** (on any container; the settings apply to all containers). Since 6.7 the form has sections – **Shelf life**, **Shopping**, **Recipes & meal plan**, **Hints & notifications**, **Emergency supply**, **Features** (since 6.16), **Community** (since 6.19) and **Advanced** (the AI task); the last six start folded:
+Settings → Devices & services → **Larder** → **Configure** on the main entry **Larder** (the settings apply to all containers). Since 6.7 the form has sections – **Shelf life**, **Shopping**, **Recipes & meal plan**, **Hints & notifications**, **Emergency supply**, **Features** (since 6.16), **Community** (since 6.19) and **Advanced** (the AI task); the last six start folded:
 
 | Setting | Default | What it does |
 |---|---|---|

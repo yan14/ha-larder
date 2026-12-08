@@ -4,7 +4,30 @@
 
 Short answers to the questions that come up most, and the rules Larder follows everywhere. The details are on the linked pages.
 
-[Where is what?](#where-is-what) · [Putting things into stock](#putting-things-into-stock-the-same-rules-everywhere) · [Taking things out](#taking-things-out) · [Moving](#moving) · [Unknown products](#unknown-products) · [Shopping list](#shopping-list-in-short) · [Buying again](#buying-again-which-one-when) · [Packs with several pieces](#packs-with-several-pieces) · [Throwing away less](#throwing-away-less) · [Best-before dates](#best-before-dates) · [QR codes and NFC tags](#qr-codes-and-nfc-tags) · [Quick access](#quick-access) · [For automations](#for-automations) · [Storing safely](#storing-safely) · [Hiding features](#hiding-features) · [Who may do what](#who-may-do-what) · [Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers) · [Notifications](#notifications-which-blueprint-for-what) · [Back to the community](#back-to-the-community) · [Your data](#your-data)
+<!-- toc -->
+- **[Where is what?](#where-is-what)**
+- **[Putting things into stock: the same rules everywhere](#putting-things-into-stock-the-same-rules-everywhere)**: [Finishing it afterwards: recently put away](#finishing-it-afterwards-recently-put-away)
+- **[Taking things out](#taking-things-out)**
+- **[Moving](#moving)**
+- **[Unknown products](#unknown-products)**
+- **[Shopping list in short](#shopping-list-in-short)**
+- **[Buying again: which one when?](#buying-again-which-one-when)**
+- **[Packs with several pieces](#packs-with-several-pieces)**
+- **[Throwing away less](#throwing-away-less)**
+- **[Best-before dates](#best-before-dates)**
+- **[QR codes and NFC tags](#qr-codes-and-nfc-tags)**
+- **[Scanning: which codes Larder understands](#scanning-which-codes-larder-understands)**
+- **[Quick access](#quick-access)**
+- **[For automations](#for-automations)**
+- **[Storing safely: use-by date, thawed, do not refreeze](#storing-safely-use-by-date-thawed-do-not-refreeze)**
+- **[Hiding features](#hiding-features)**
+- **[Who may do what](#who-may-do-what)**
+- **[Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers)**
+- **[Notifications: which blueprint for what?](#notifications-which-blueprint-for-what)**
+- **[Languages](#languages)**
+- **[Back to the community](#back-to-the-community)**
+- **[Your data](#your-data)**
+<!-- /toc -->
 
 ## Where is what?
 
@@ -26,6 +49,22 @@ Short answers to the questions that come up most, and the rules Larder follows e
 | see the stock with minimum stock and prices | **More → 🗃️ Stock** |
 | count what is really there | **More → 📋 Stocktake**, or **📋 Stocktake** in a compartment |
 | link a tag or print a label for a compartment | scan a new tag right at the compartment, or **More → 🏷 Compartments & tags** |
+| see what is open and how long it still keeps | **Start → To do** (*🫙 open for … days*), the card shows *keeps … after opening*; weekly with [Opened items](kitchen.md#opened-items) |
+| photograph the best-before date instead of typing it | when putting away **Price/date → 📷** (needs [AI](best-before.md#ai-optional)) |
+| set my own shelf life for a product | **More → 🧠 Shelf lives (learned)** (administrators) or in the product view; all ways: [Remembered estimates](best-before.md#managing-remembered-estimates) |
+| know what is thawed and must not be refrozen | card and start page show **thawed** ([Storing safely](#storing-safely-use-by-date-thawed-do-not-refreeze)) |
+| put leftovers into a container | after **🍳 Cooked**, **🥡 Store the leftovers?** asks; otherwise fill an empty container, content e.g. *goulash (leftovers)* ([Filling containers](containers.md#filling-containers)) |
+| put several things on the list at once | paste a list (one line per product) into **Onto the list …** ([in short](#shopping-list-in-short)) |
+| be reminded at the store what is missing | blueprint **Reminder at the store** under **More → 🔔 Notifications → More blueprints** ([Shopping together](kitchen.md#shopping-together)) |
+| compare prices in different stores | **🛒 Shopping → 📍 Where are you?** and **🏪 Prices per store** in the product view ([Shopping list](kitchen.md#shopping-list)) |
+| milk on the list every week | **🛒 Shopping → ⋯ More → 🔁 Recurring** ([Recurring purchases](kitchen.md#recurring-purchases)) |
+| scale portions, nutrition per serving, diets and allergens | in the recipe **👥 − 4 people +**; diets when editing, allergens in the settings ([Recipe book](kitchen.md#recipe-book), [Allergens](containers.md#allergens-in-the-household)) |
+| be warned about recalls | automatically on the start page; push with **Running low, recalls, changes** ([Recall warnings](containers.md#recall-warnings)) |
+| see what has been lying around untouched | **More → 🧹 Data care → Long untouched** ([Data care](dashboard.md#data-care)) |
+| put away right away with an NFC tag on the fridge | scan a new tag and assign it as **quick access** ([Quick access](#quick-access)) |
+| be warned when the fridge or freezer is too warm | assign a temperature sensor in the area settings; warning on the start page ([Settings](reference.md#settings)) |
+| contribute products to Open Food Facts | **More → 🗃️ Stock →** product → **🌍 Send to Open Food Facts** (administrators, account in the settings) ([Back to the community](#back-to-the-community)) |
+| build automations (e.g. a red light when something expires) | Larder's sensors and events ([For automations](#for-automations)) |
 | change areas (with their storage kind), store sections (own ones too), sizes, export, import from Grocy, settings | **More → Setup** (administrators) |
 
 Everything that used to be in the ⋮ menu is under **More** since 5.0; on the **Larder** page **Grouped by** sorts by area, compartment or category.
@@ -204,7 +243,7 @@ actions:
 
 **🗓 Own calendar:** `calendar.larder` shows best-before dates, thawing and the meal plan – no setup, live from Larder. It is there as long as no calendar is chosen under *Hints & notifications*; the switch **Larder's own calendar** there turns it on or off for good. A chosen calendar keeps getting its entries as before ([best-before dates in your calendar](kitchen.md#best-before-dates-in-your-calendar)).
 
-## Storing safely
+## Storing safely: use-by date, thawed, do not refreeze
 
 Since 6.25:
 

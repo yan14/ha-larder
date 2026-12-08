@@ -2,7 +2,15 @@
 
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/containers.md)
 
-[Dose anlegen](#dose-anlegen) · [Beutel und Packungen](#beutel-und-packungen) · [Bereiche und Labels](#bereiche-und-labels) · [Dosen befüllen](#dosen-befüllen) · [Vorkochen](#vorkochen)
+<!-- toc -->
+- **[Dose anlegen](#dose-anlegen)**: [Im Dashboard (empfohlen)](#im-dashboard-empfohlen) · [Über die Integration](#über-die-integration) · [Dose umbenennen](#dose-umbenennen)
+- **[Beutel und Packungen](#beutel-und-packungen)**: [Bestand](#bestand) · [Einräumen: pro Produkt an seinen Platz](#einräumen-pro-produkt-an-seinen-platz) · [Produktbilder](#produktbilder) · [Gruppen, Inhalt und Grundpreis](#gruppen-inhalt-und-grundpreis) · [Rückrufwarnungen](#rückrufwarnungen) · [Inventur](#inventur)
+- **[Haushaltsartikel](#haushaltsartikel)**: [Batterien & Akkus](#batterien--akkus) · [Wechsel](#wechsel)
+- **[Medikamente (Apotheke)](#medikamente-apotheke)**
+- **[Gutscheine](#gutscheine)**
+- **[Bereiche und Labels](#bereiche-und-labels)**: [Lebensmittel, Haushalt oder Apotheke](#lebensmittel-haushalt-oder-apotheke) · [Vorlage für das Bereichs-Label](#vorlage-für-das-bereichs-label)
+- **[Dosen befüllen](#dosen-befüllen)**: [Behältergrößen](#behältergrößen) · [Vorkochen](#vorkochen) · [Nährwerte](#nährwerte) · [Allergene im Haushalt](#allergene-im-haushalt) · [Mehrere Inhalte in einer Dose](#mehrere-inhalte-in-einer-dose)
+<!-- /toc -->
 
 ## Dose anlegen
 
@@ -287,7 +295,7 @@ Ein Bereich kann für Lebensmittel, für Haushaltsartikel oder für beides genut
 | zusätzlich `Larder: Lebensmittel` (oder `Larder: Food`) | nur Lebensmittel |
 | zusätzlich `Larder: Apotheke` (oder `Larder: Pharmacy`), seit 4.4 | nur Medikamente |
 
-Die Nutzungs-Labels haben keine Beschreibung; Temperatur und max. Lagerzeit bleiben im Lagerart-Label (Vorlage unten). Die Nutzung stellst du im Dashboard ein: **Bereiche → ✏️ →** Bereich antippen **→ Nutzung**. Larder legt das Label an, wenn es gebraucht wird.
+Die Labels für **Für** (Nutzung) haben keine Beschreibung; Temperatur und max. Lagerzeit bleiben im Lagerart-Label (Vorlage unten). Die Nutzung stellst du im Dashboard ein: **Bereiche → ✏️ →** Bereich antippen **→ Für**. Larder legt das Label an, wenn es gebraucht wird.
 
 > **Umstieg auf 4.0 (Breaking Change).** Solange du die Nutzung nicht zuordnest, wird jeder Larder-Bereich für Lebensmittel und Haushalt angeboten: Es verschwindet nichts, aber Haushaltsartikeln würde auch der Gefrierschrank angeboten. Nach dem Update schlägt ein Reparaturhinweis **Larder 4.0: Bereiche für Lebensmittel und Haushalt zuordnen** (und beim Bearbeiten der Bereiche der Knopf **Nutzung automatisch zuordnen**) die eindeutigen vor: Gefrierschrank, Kühlschrank und 0-Grad-Fach → Lebensmittel; Bad, Hauswirtschaftsraum, Waschküche → Haushalt. Es werden **nur Labels hinzugefügt**; bestehende Labels und ihre Beschreibungen bleiben unverändert. Alles andere bleibt *Lebensmittel und Haushalt*, bis du es änderst.
 

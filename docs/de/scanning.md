@@ -2,7 +2,12 @@
 
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/scanning.md)
 
-[Scannen in der App](#scannen-in-der-app) · [Eigene QR-Codes](#eigene-qr-codes) · [NFC-Tags](#nfc-tags) · [iOS-Kurzbefehl für die originalen Zwilling-Codes](#ios-kurzbefehl-für-die-originalen-zwilling-codes)
+<!-- toc -->
+- **[Scannen in der App](#scannen-in-der-app)**
+- **[Eigene QR-Codes](#eigene-qr-codes)**: [Etikettenbogen](#etikettenbogen)
+- **[NFC-Tags](#nfc-tags)**: [Fächer](#fächer)
+- **[iOS-Kurzbefehl für die originalen Zwilling-Codes](#ios-kurzbefehl-für-die-originalen-zwilling-codes)**: [1. Webhook-URL herausfinden](#1-webhook-url-herausfinden) · [2. Kurzbefehl anlegen (einmalig)](#2-kurzbefehl-anlegen-einmalig) · [3. Benutzen](#3-benutzen)
+<!-- /toc -->
 
 Es gibt vier Wege, von einer Dose zu ihrem Eintrag im Dashboard zu kommen. Sie lassen sich beliebig mischen. Für eine Inventur wählt der [Serien-Scan](dashboard.md#mehrere-dosen-auswählen) viele Dosen nacheinander aus.
 

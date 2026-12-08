@@ -2,7 +2,12 @@
 
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/best-before.md)
 
-[The table](#the-table) · [AI (optional)](#ai-optional) · [Using it](#using-it) · [Managing remembered estimates](#managing-remembered-estimates)
+<!-- toc -->
+- **[The table](#the-table)**: [Which row counts](#which-row-counts)
+- **[AI (optional)](#ai-optional)**
+- **[Using it](#using-it)**
+- **[Managing remembered estimates](#managing-remembered-estimates)**
+<!-- /toc -->
 
 The integration can suggest a best-before date. There are two sources, and you decide which one is used (Settings → Devices & services → **Larder** → **Configure**):
 
@@ -77,7 +82,7 @@ The result contains `best_before`, `days`, `tip` (a short storage tip), `source`
 
 ## Managing remembered estimates
 
-Administrators open the list with **⚙ → Remembered estimates** in the dashboard. It lists everything that is remembered for a combination of contents, area and vacuum, with its source (table, AI, or corrected by you with the original source). There you can
+Administrators open the list with **More → 🧠 Shelf lives (learned)** in the dashboard. It lists everything that is remembered for a combination of contents, area and vacuum, with its source (table, AI, or corrected by you with the original source). There you can
 
 - **change** the days and the tip of an entry (it then counts as corrected by you),
 - **delete** an entry; the next estimate for that combination is calculated anew (table or AI),

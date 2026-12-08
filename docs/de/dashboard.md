@@ -2,7 +2,11 @@
 
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/dashboard.md)
 
-[Dashboard „Larder“](#dashboard-larder) · [Statistik](#statistik) · [Export und Import](#export-und-import)
+<!-- toc -->
+- **[Dashboard „Larder“](#dashboard-larder)**: [Mehrere Dosen auswählen](#mehrere-dosen-auswählen) · [Karte für deine Dashboards](#karte-für-deine-dashboards) · [Journal](#journal) · [Datenpflege](#datenpflege) · [Produktverlauf](#produktverlauf)
+- **[Statistik](#statistik)**
+- **[Export und Import](#export-und-import)**: [Aus Grocy übernehmen](#aus-grocy-übernehmen)
+<!-- /toc -->
 
 ## Dashboard „Larder“
 
@@ -35,7 +39,7 @@ Eine Leiste unten wechselt zwischen fünf Seiten: **Start · Vorrat · Einkaufen
 - **MHD schätzen** (wenn die [Schätzung](best-before.md#mhd-schätzung) aktiv ist, ein Inhalt eingetragen und das MHD leer ist),
 - **Vakuum**, **Beim Leeren auf die Einkaufsliste** (sobald eine [Einkaufsliste](kitchen.md#einkaufsliste) gewählt ist), **Variabler Lagerort** mit **Nach dem Leeren zurück in** (siehe [Dosen befüllen](containers.md#dosen-befüllen)), der **NFC-Tag** einer Dose (unter dem MHD: **NFC-Tag verknüpfen** für einen beschriebenen Tag, **✍ Neuen Sticker beschreiben** für einen leeren, oder lösen; siehe [NFC-Tags](scanning.md#nfc-tags)), und unter **Mehr** **In Home Assistant öffnen**. Seit 6.7 heißt die Karte nach ihrem **Inhalt** (*Lachs*, darunter klein *Dose 1*; leer: *Leer · Dose 1*), und unten stehen **Inhalt ist weg? 😋 Gegessen · 🗑 Weggeworfen** statt eines großen Knopfs *Behälter leeren* oben; die Antwort kommt in den **Verlauf** der Dose (aufklappbare Liste unten auf der Karte, die letzten zehn Befüllungen).
 
-**Mehr** (bis 4.12 das Menü **⋮**) sammelt alles Weitere in Abschnitten: *Alltag* (📥 Einkauf einräumen, 📝 Zuletzt eingeräumt, 📋 Inventur, Vorkochen, Schnellzugriff, 🔔 Benachrichtigungen), *Drucken* (🖨 Etiketten, 📄 Inhaltsliste, 🗓 Wochenplan), *Haushalt* (🔋 Batterien & Akkus), *Überblick* (🗃️ Bestand, 📊 Statistik, 🧊 Gefrierschrank – alles Eingefrorene, am längsten zuerst, mit *eingefroren seit* und *beste Qualität bis* (seit 5.8), ♻️ Retten diese Woche, 🛟 Notvorrat, 🧹 Datenpflege) und *Einrichtung* (🏷 Fächer & Tags für alle; für Administratoren 📍 Bereiche bearbeiten, 🏪 Abteilungen, Dosengrößen, 📦 Export und Import, 🔄 Aus Grocy übernehmen, 🧠 Haltbarkeiten (gelernt) – die [gemerkten Schätzungen](best-before.md#gemerkte-schätzungen-verwalten) – und die Einstellungen der Integration). Alte Links wie `?view=areas` funktionieren weiter. Das ☰ links ist die Seitenleiste von Home Assistant.
+**Mehr** (bis 4.12 das Menü **⋮**) sammelt alles Weitere in Abschnitten: *Alltag* (📥 Einkauf einräumen, 📝 Zuletzt eingeräumt, 📋 Inventur, Vorkochen, Schnellzugriff, 🔔 Benachrichtigungen), *Drucken* (🖨 Etiketten, 📄 Inhaltsliste, 🗓 Wochenplan), *Haushalt* (🔋 Batterien, Akkus & Wechsel), *Überblick* (🗃️ Bestand, 📊 Statistik, 🧊 Gefrierschrank (erscheint, sobald etwas eingefroren ist) – alles Eingefrorene, am längsten zuerst, mit *eingefroren seit* und *beste Qualität bis* (seit 5.8), ♻️ Retten diese Woche, 🛟 Notvorrat, 🧹 Datenpflege) und *Einrichtung* (🏷 Fächer & Tags für alle; für Administratoren 📍 Bereiche bearbeiten, 🏪 Abteilungen, Dosengrößen, 📦 Export und Import, 🔄 Aus Grocy übernehmen, 🧠 Haltbarkeiten (gelernt) – die [gemerkten Schätzungen](best-before.md#gemerkte-schätzungen-verwalten) – und die Einstellungen der Integration). Alte Links wie `?view=areas` funktionieren weiter. Das ☰ links ist die Seitenleiste von Home Assistant.
 
 <p>
 <img src="../images/dashboard-more-de.png" width="250" alt="Mehr">
@@ -193,6 +197,6 @@ Die Downloads öffnen sich über einen Link, der fünf Minuten gilt, auch in der
 
 ### Aus Grocy übernehmen
 
-Du kommst von [Grocy](https://grocy.info)? **Mehr → 📥 Aus Grocy übernehmen** (Administratoren) übernimmt den Bestand einmalig: Jeder Bestandseintrag wird eine [Packung](containers.md#beutel-und-packungen) mit Produktname, Menge, MHD, Strichcodes und *angebrochen*; Grocys *Tage nach dem Öffnen* werden zum [eigenen Wert](best-before.md#mhd-schätzung) des Produkts. Grocy hat keine Exportdatei, deshalb liest Larder Grocys eigene REST-API: Adresse (z. B. `http://192.168.1.20:9283`) und einen API-Schlüssel aus Grocy (*Einstellungen → API-Schlüssel verwalten*) eingeben. Der Schlüssel wird nur für die Abfrage verwendet und nicht gespeichert. Eine **Vorschau** zeigt, was gefunden wurde; Grocy-Orte mit dem Namen eines Home-Assistant-Bereichs werden zugeordnet, die übrigen wählst du. Produkte behalten ihre eigenen Namen – nichts wird mit ähnlichen Larder-Produkten zusammengelegt. Zweimal ausführen legt die Packungen doppelt an.
+Du kommst von [Grocy](https://grocy.info)? **Mehr → 🔄 Aus Grocy übernehmen** (Administratoren) übernimmt den Bestand einmalig: Jeder Bestandseintrag wird eine [Packung](containers.md#beutel-und-packungen) mit Produktname, Menge, MHD, Strichcodes und *angebrochen*; Grocys *Tage nach dem Öffnen* werden zum [eigenen Wert](best-before.md#mhd-schätzung) des Produkts. Grocy hat keine Exportdatei, deshalb liest Larder Grocys eigene REST-API: Adresse (z. B. `http://192.168.1.20:9283`) und einen API-Schlüssel aus Grocy (*Einstellungen → API-Schlüssel verwalten*) eingeben. Der Schlüssel wird nur für die Abfrage verwendet und nicht gespeichert. Eine **Vorschau** zeigt, was gefunden wurde; Grocy-Orte mit dem Namen eines Home-Assistant-Bereichs werden zugeordnet, die übrigen wählst du. Produkte behalten ihre eigenen Namen – nichts wird mit ähnlichen Larder-Produkten zusammengelegt. Zweimal ausführen legt die Packungen doppelt an.
 
 Für Fehlerberichte sammelt **Diagnose herunterladen** (⋮ am Eintrag einer Dose unter Einstellungen → Geräte & Dienste → Larder) die Einstellungen, die Dose und ihre Entitäten. Die geheime Webhook-ID und die gemerkten Schätzungen selbst sind nicht enthalten.

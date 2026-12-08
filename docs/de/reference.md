@@ -2,11 +2,15 @@
 
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/reference.md)
 
-[Einstellungen](#einstellungen) · [Reparaturhinweise](#reparaturhinweise) · [Referenz](#referenz)
+<!-- toc -->
+- **[Einstellungen](#einstellungen)**
+- **[Reparaturhinweise](#reparaturhinweise)**
+- **[Referenz](#referenz)**: [Entitäten](#entitäten) · [Übersichts-Sensoren](#übersichts-sensoren) · [Dienste und Ereignisse](#dienste-und-ereignisse) · [Webhook-Schnittstelle](#webhook-schnittstelle)
+<!-- /toc -->
 
 ## Einstellungen
 
-Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** (bei einer beliebigen Dose; die Einstellungen gelten für alle Dosen). Seit 6.7 ist das Formular in Abschnitte geteilt – **Haltbarkeit (MHD)**, **Einkaufen**, **Rezepte & Wochenplan**, **Hinweise & Benachrichtigungen**, **Notvorrat**, **Funktionen** (seit 6.16), **Community** (seit 6.19) und **Erweitert** (die KI-Aufgabe); die letzten sechs sind zugeklappt:
+Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** beim Haupteintrag **Larder** (die Einstellungen gelten für alle Dosen). Seit 6.7 ist das Formular in Abschnitte geteilt – **Haltbarkeit (MHD)**, **Einkaufen**, **Rezepte & Wochenplan**, **Hinweise & Benachrichtigungen**, **Notvorrat**, **Funktionen** (seit 6.16), **Community** (seit 6.19) und **Erweitert** (die KI-Aufgabe); die letzten sechs sind zugeklappt:
 
 | Einstellung | Standard | Wirkung |
 |---|---|---|

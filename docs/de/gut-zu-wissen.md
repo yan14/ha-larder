@@ -4,7 +4,30 @@
 
 Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder überall arbeitet. Die Details stehen auf den verlinkten Seiten.
 
-[Wo ist was?](#wo-ist-was) · [Einlagern](#einlagern-überall-dieselben-regeln) · [Entnehmen](#entnehmen) · [Umräumen](#umräumen) · [Unbekannte Produkte](#unbekannte-produkte) · [Einkaufsliste](#einkaufsliste-kurz-erklärt) · [Nachkaufen](#nachkaufen-was-wann) · [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück) · [Weniger wegwerfen](#weniger-wegwerfen) · [MHD](#mhd) · [QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags) · [Schnellzugriff](#schnellzugriff) · [Für Automationen](#für-automationen) · [Sicher lagern](#sicher-lagern) · [Funktionen ausblenden](#funktionen-ausblenden) · [Wer darf was?](#wer-darf-was) · [Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine) · [Benachrichtigungen](#benachrichtigungen-welcher-blueprint-wofür) · [Zurück an die Community](#zurück-an-die-community) · [Deine Daten](#deine-daten)
+<!-- toc -->
+- **[Wo ist was?](#wo-ist-was)**
+- **[Einlagern: überall dieselben Regeln](#einlagern-überall-dieselben-regeln)**: [Nachtragen: zuletzt eingeräumt](#nachtragen-zuletzt-eingeräumt)
+- **[Entnehmen](#entnehmen)**
+- **[Umräumen](#umräumen)**
+- **[Unbekannte Produkte](#unbekannte-produkte)**
+- **[Einkaufsliste: kurz erklärt](#einkaufsliste-kurz-erklärt)**
+- **[Nachkaufen: was wann?](#nachkaufen-was-wann)**
+- **[Packungen mit mehreren Stück](#packungen-mit-mehreren-stück)**
+- **[Weniger wegwerfen](#weniger-wegwerfen)**
+- **[MHD](#mhd)**
+- **[QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags)**
+- **[Scannen: welche Codes Larder versteht](#scannen-welche-codes-larder-versteht)**
+- **[Schnellzugriff](#schnellzugriff)**
+- **[Für Automationen](#für-automationen)**
+- **[Sicher lagern: Verbrauchsdatum, aufgetaut, nicht wieder einfrieren](#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)**
+- **[Funktionen ausblenden](#funktionen-ausblenden)**
+- **[Wer darf was?](#wer-darf-was)**
+- **[Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine)**
+- **[Benachrichtigungen: welcher Blueprint wofür?](#benachrichtigungen-welcher-blueprint-wofür)**
+- **[Sprachen](#sprachen)**
+- **[Zurück an die Community](#zurück-an-die-community)**
+- **[Deine Daten](#deine-daten)**
+<!-- /toc -->
 
 ## Wo ist was?
 
@@ -26,6 +49,22 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 | den Bestand mit Mindestbestand und Preisen sehen | **Mehr → 🗃️ Bestand** |
 | zählen, was wirklich da ist | **Mehr → 📋 Inventur** oder **📋 Inventur** in einem Fach |
 | einem Fach einen Tag geben oder ein Etikett drucken | neuen Tag direkt am Fach scannen oder **Mehr → 🏷 Fächer & Tags** |
+| sehen, was offen (angebrochen) ist und wie lange es noch hält | **Start → Zu tun** (*🫙 seit … offen*), die Karte zeigt *nach dem Öffnen … haltbar*; wöchentlich per [Angebrochenes](kitchen.md#angebrochenes) |
+| das MHD fotografieren statt tippen | beim Einräumen **Preis/MHD → 📷** (braucht [KI](best-before.md#ki-optional)) |
+| eine eigene Haltbarkeit für ein Produkt festlegen | **Mehr → 🧠 Haltbarkeiten (gelernt)** (Administratoren) oder in der Produktansicht; alle Wege: [Gemerkte Schätzungen](best-before.md#gemerkte-schätzungen-verwalten) |
+| wissen, was aufgetaut ist und nicht wieder eingefroren werden darf | Karte und Startseite zeigen **aufgetaut** ([Sicher lagern](#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)) |
+| Reste in eine Dose packen | nach **🍳 Gekocht** fragt **🥡 Reste einlagern?**; sonst eine leere Dose befüllen, Inhalt z. B. *Gulasch (Reste)* ([Dosen befüllen](containers.md#dosen-befüllen)) |
+| mehrere Sachen auf einmal auf die Liste setzen | eine Liste (eine Zeile pro Produkt) ins Feld **Auf die Liste …** einfügen ([kurz erklärt](#einkaufsliste-kurz-erklärt)) |
+| im Laden erinnert werden, was noch fehlt | Blueprint **Erinnerung im Laden** unter **Mehr → 🔔 Benachrichtigungen → Weitere Blueprints** ([Gemeinsam einkaufen](kitchen.md#gemeinsam-einkaufen)) |
+| Preise in verschiedenen Läden vergleichen | **🛒 Einkaufen → 📍 Wo bist du?** und **🏪 Preise je Laden** in der Produktansicht ([Einkaufsliste](kitchen.md#einkaufsliste)) |
+| jede Woche Milch auf die Liste | **🛒 Einkaufen → ⋯ Mehr → 🔁 Wiederkehrend** ([Wiederkehrende Einkäufe](kitchen.md#wiederkehrende-einkäufe)) |
+| Portionen umrechnen, Nährwerte pro Portion, Ernährung und Allergene | im Rezept **👥 − 4 Personen +**; Ernährung beim Bearbeiten, Allergene in den Einstellungen ([Rezeptbuch](kitchen.md#rezeptbuch), [Allergene](containers.md#allergene-im-haushalt)) |
+| bei Rückrufen gewarnt werden | automatisch auf der Startseite; Push über **Bald leer, Rückrufe, Wechsel** ([Rückrufwarnungen](containers.md#rückrufwarnungen)) |
+| sehen, was lange unberührt herumliegt | **Mehr → 🧹 Datenpflege → Lange unberührt** ([Datenpflege](dashboard.md#datenpflege)) |
+| mit einem NFC-Tag am Kühlschrank gleich einräumen | einen neuen Tag scannen und als **Schnellzugriff** zuordnen ([Schnellzugriff](#schnellzugriff)) |
+| gewarnt werden, wenn Kühl- oder Gefrierschrank zu warm ist | Temperatursensor in den Bereichseinstellungen zuweisen; Warnung auf der Startseite ([Einstellungen](reference.md#einstellungen)) |
+| Produkte zu Open Food Facts beitragen | **Mehr → 🗃️ Bestand →** Produkt → **🌍 An Open Food Facts senden** (Administratoren, Konto in den Einstellungen) ([Zurück an die Community](#zurück-an-die-community)) |
+| Automationen bauen (z. B. Licht rot, wenn etwas abläuft) | Sensoren und Ereignisse von Larder ([Für Automationen](#für-automationen)) |
 | Bereiche (mit ihrer Lagerart), Abteilungen (auch eigene), Größen, Export, Import aus Grocy, Einstellungen ändern | **Mehr → Einrichtung** (Administratoren) |
 
 Alles, was früher im Menü ⋮ war, steht seit 5.0 unter **Mehr**; auf der Seite **Vorrat** ordnet **Gruppiert nach** nach Bereich, Fach oder Kategorie.
@@ -204,7 +243,7 @@ actions:
 
 **🗓 Eigener Kalender:** `calendar.larder` zeigt MHD, Auftauen und den Wochenplan – ohne Einrichtung, live aus Larder. Er ist da, solange unter *Hinweise & Benachrichtigungen* kein Kalender gewählt ist; der Schalter **Eigener Larder-Kalender** dort schaltet ihn dauerhaft an oder aus. Ein gewählter Kalender bekommt seine Termine weiter wie bisher ([MHD im Kalender](kitchen.md#mhd-im-kalender)).
 
-## Sicher lagern
+## Sicher lagern: Verbrauchsdatum, aufgetaut, nicht wieder einfrieren
 
 Seit 6.25:
 

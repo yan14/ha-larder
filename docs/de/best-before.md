@@ -2,7 +2,12 @@
 
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/best-before.md)
 
-[Die Tabelle](#die-tabelle) · [KI (optional)](#ki-optional) · [Benutzen](#benutzen) · [Gemerkte Schätzungen verwalten](#gemerkte-schätzungen-verwalten)
+<!-- toc -->
+- **[Die Tabelle](#die-tabelle)**: [Welche Zeile zählt](#welche-zeile-zählt)
+- **[KI (optional)](#ki-optional)**
+- **[Benutzen](#benutzen)**
+- **[Gemerkte Schätzungen verwalten](#gemerkte-schätzungen-verwalten)**
+<!-- /toc -->
 
 Die Integration kann dir ein Mindesthaltbarkeitsdatum vorschlagen. Es gibt zwei Quellen, und du entscheidest, welche genutzt wird (Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren**):
 
@@ -77,7 +82,7 @@ Das Ergebnis enthält `best_before`, `days`, `tip` (ein kurzer Lagertipp), `sour
 
 ## Gemerkte Schätzungen verwalten
 
-Administratoren öffnen die Liste im Dashboard über **⚙ → Gemerkte Schätzungen**. Sie listet alles, was für eine Kombination aus Inhalt, Bereich und Vakuum gemerkt ist, samt Quelle (Tabelle, KI oder von dir korrigiert mit ursprünglicher Quelle). Dort kannst du
+Administratoren öffnen die Liste im Dashboard über **Mehr → 🧠 Haltbarkeiten (gelernt)**. Sie listet alles, was für eine Kombination aus Inhalt, Bereich und Vakuum gemerkt ist, samt Quelle (Tabelle, KI oder von dir korrigiert mit ursprünglicher Quelle). Dort kannst du
 
 - **Tage und Tipp** eines Eintrags ändern (er gilt dann als von dir korrigiert),
 - einen Eintrag **löschen**; die nächste Schätzung für diese Kombination wird dann neu berechnet (Tabelle oder KI),

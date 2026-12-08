@@ -2,7 +2,11 @@
 
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/dashboard.md)
 
-[Dashboard "Larder"](#dashboard-larder) · [Statistics](#statistics) · [Export and import](#export-and-import)
+<!-- toc -->
+- **[Dashboard "Larder"](#dashboard-larder)**: [Selecting several containers](#selecting-several-containers) · [Card for your dashboards](#card-for-your-dashboards) · [Journal](#journal) · [Data care](#data-care) · [Product history](#product-history)
+- **[Statistics](#statistics)**
+- **[Export and import](#export-and-import)**: [Import from Grocy](#import-from-grocy)
+<!-- /toc -->
 
 ## Dashboard "Larder"
 
@@ -35,7 +39,7 @@ A bar at the bottom switches between five pages: **Start · Larder · Shopping �
 - **Estimate best before** (when [estimating](best-before.md#best-before-estimate) is on, contents are entered and the date is empty),
 - **Vacuum**, **Add to shopping list when emptied** (once a [shopping list](kitchen.md#shopping-list) is chosen), **Flexible storage place** with **After emptying, back to** (see [Filling containers](containers.md#filling-containers)), the **NFC tag** of a container (below the date: **Link NFC tag** for a written tag, **✍ Write a new sticker** for a blank one, or unlink; see [NFC tags](scanning.md#nfc-tags)), and under **More** **Open in Home Assistant**. Since 6.7 the card is titled by its **contents** (*Salmon*, below it small *Dose 1*; empty: *Empty · Dose 1*), and at the bottom **Contents gone? 😋 Eaten · 🗑 Thrown away** replace the big *Empty container* button at the top; the answer goes into the container's **History** (fold-out list at the bottom of the card, the last ten fillings).
 
-**More** (the **⋮** menu up to 4.12) collects everything else in sections: *Everyday* (📥 Put the shopping away, 📝 Recently put away, 📋 Stocktake, batch cooking, quick access, 🔔 Notifications), *Print* (🖨 labels, 📄 contents list, 🗓 meal plan), *Household* (🔋 Batteries & rechargeables), *Overview* (🗃️ Stock, 📊 Statistics, 🧊 Freezer – everything frozen, longest first, with *frozen since* and *best quality until* (since 5.8), ♻️ Rescue this week, 🛟 Emergency supply, 🧹 Data care) and *Setup* (🏷 Compartments & tags for everyone; for administrators 📍 Edit areas, 🏪 Store sections, container sizes, 📦 Export and import, 🔄 Import from Grocy, 🧠 Shelf lives (learned) – the [remembered estimates](best-before.md#managing-remembered-estimates) – and the integration settings). Old links like `?view=areas` keep working. The ☰ on the left is the Home Assistant sidebar.
+**More** (the **⋮** menu up to 4.12) collects everything else in sections: *Everyday* (📥 Put the shopping away, 📝 Recently put away, 📋 Stocktake, batch cooking, quick access, 🔔 Notifications), *Print* (🖨 labels, 📄 contents list, 🗓 meal plan), *Household* (🔋 Batteries, rechargeables & changes), *Overview* (🗃️ Stock, 📊 Statistics, 🧊 Freezer (appears once something is frozen) – everything frozen, longest first, with *frozen since* and *best quality until* (since 5.8), ♻️ Rescue this week, 🛟 Emergency supply, 🧹 Data care) and *Setup* (🏷 Compartments & tags for everyone; for administrators 📍 Edit areas, 🏪 Store sections, container sizes, 📦 Export and import, 🔄 Import from Grocy, 🧠 Shelf lives (learned) – the [remembered estimates](best-before.md#managing-remembered-estimates) – and the integration settings). Old links like `?view=areas` keep working. The ☰ on the left is the Home Assistant sidebar.
 
 <p>
 <img src="../images/dashboard-more-en.png" width="250" alt="More">
@@ -193,6 +197,6 @@ The downloads open via a link that is valid for five minutes, also in the Home A
 
 ### Import from Grocy
 
-Coming from [Grocy](https://grocy.info)? **More → 📥 Import from Grocy** (administrators) takes over its stock once: every stock entry becomes a [pack](containers.md#bags-and-packs) with its product name, amount, best-before date, barcodes and *opened*; Grocy's *days after opening* become the product's [own value](best-before.md#best-before-estimate). Grocy has no export file, so Larder reads Grocy's own REST API: enter the address (e.g. `http://192.168.1.20:9283`) and an API key from Grocy (*Settings → Manage API keys*). The key is only used for the request and is not stored. A **preview** shows what was found; Grocy places with the name of a Home Assistant area are matched, the others you choose. Products keep their own names – nothing is merged with similar Larder products. Running it twice adds the packs twice.
+Coming from [Grocy](https://grocy.info)? **More → 🔄 Import from Grocy** (administrators) takes over its stock once: every stock entry becomes a [pack](containers.md#bags-and-packs) with its product name, amount, best-before date, barcodes and *opened*; Grocy's *days after opening* become the product's [own value](best-before.md#best-before-estimate). Grocy has no export file, so Larder reads Grocy's own REST API: enter the address (e.g. `http://192.168.1.20:9283`) and an API key from Grocy (*Settings → Manage API keys*). The key is only used for the request and is not stored. A **preview** shows what was found; Grocy places with the name of a Home Assistant area are matched, the others you choose. Products keep their own names – nothing is merged with similar Larder products. Running it twice adds the packs twice.
 
 For bug reports, **Download diagnostics** (⋮ on a container's entry under Settings → Devices & services → Larder) collects the settings, the container and its entities. The secret webhook ID and the remembered estimates themselves are not included.

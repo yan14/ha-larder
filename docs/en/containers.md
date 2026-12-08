@@ -2,7 +2,15 @@
 
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/containers.md)
 
-[Adding a container](#adding-a-container) · [Bags and packs](#bags-and-packs) · [Areas and labels](#areas-and-labels) · [Filling containers](#filling-containers) · [Batch cooking](#batch-cooking)
+<!-- toc -->
+- **[Adding a container](#adding-a-container)**: [From the dashboard (recommended)](#from-the-dashboard-recommended) · [Through the integration](#through-the-integration) · [Renaming a container](#renaming-a-container)
+- **[Bags and packs](#bags-and-packs)**: [Stock](#stock) · [Put away: each product to its place](#put-away-each-product-to-its-place) · [Product pictures](#product-pictures) · [Groups, contents and unit price](#groups-contents-and-unit-price) · [Recall warnings](#recall-warnings) · [Stocktake](#stocktake)
+- **[Household items](#household-items)**: [Batteries & rechargeables](#batteries--rechargeables) · [Changes](#changes)
+- **[Medicines (pharmacy)](#medicines-pharmacy)**
+- **[Vouchers](#vouchers)**
+- **[Areas and labels](#areas-and-labels)**: [Food, household or pharmacy](#food-household-or-pharmacy) · [Template for the area label](#template-for-the-area-label)
+- **[Filling containers](#filling-containers)**: [Container sizes](#container-sizes) · [Batch cooking](#batch-cooking) · [Nutrition](#nutrition) · [Allergens in the household](#allergens-in-the-household) · [Several contents in one container](#several-contents-in-one-container)
+<!-- /toc -->
 
 ## Adding a container
 
@@ -287,7 +295,7 @@ An area can be used for food, for household items or for both. This is set with 
 | additionally `Larder: Food` (or `Larder: Lebensmittel`) | food only |
 | additionally `Larder: Pharmacy` (or `Larder: Apotheke`), since 4.4 | medicines only |
 
-The scope labels carry no description; temperature and max. storage time stay in the storage-kind label (template below). Set the use in the dashboard: **Areas → ✏️ →** tap an area **→ Used for**. Larder creates the label when it is needed.
+The scope labels carry no description; temperature and max. storage time stay in the storage-kind label (template below). Set the use in the dashboard: **Areas → ✏️ →** tap an area **→ For**. Larder creates the label when it is needed.
 
 > **Upgrading to 4.0 (breaking change).** Until you assign the use, every Larder area is offered for food and household alike, so nothing disappears, but household items would be offered the freezer. After the update a repair hint **Larder 4.0: assign areas to food and household** (and the button **Assign use automatically** while editing areas) suggests the obvious ones: freezer, fridge and 0 °C drawer → food; bathroom, utility room, laundry → household. It **only adds labels**; existing labels and their descriptions are not changed. Everything else stays *food and household* until you change it.
 

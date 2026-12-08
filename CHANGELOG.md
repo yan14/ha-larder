@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.32.0
+
+Block 77: discoverability test (#330). A fresh tester looked for 60 everyday features only in the README, the docs and the demo: 39 found right away, 21 only with effort, none missing. This version fixes what made them hard to find.
+
+- **Complete tables of contents** on every doc page (DE/EN), generated from all headings (`scripts/doc_toc.py`; a test fails when one is out of date).
+- **README "What Larder does"** names what was hard to find: opened items and shelf life after opening, own shelf life, best-before from a photo, thawed, recalls, pasting several lines, prices per store, reminder at the store, recurring purchases, portions, nutrition, diets and allergens, leftovers, long untouched packs, Open Food Facts, NFC quick access, the temperature warning.
+- **"Where is what?"** in *Good to know* answers 16 more everyday questions with the path in the dashboard.
+- **Notifications dialog** now lists every blueprint – the rarer ones (store reminder, opened items, monthly report, fridge door …) behind *More blueprints*.
+- **Docs and dashboard agree**: *More → 🧠 Shelf lives (learned)*, 🔄 Import from Grocy, *For* instead of *Usage*, *Configure* on the main entry, the freezer entry appears once something is frozen, the receipt link points to putting away, topic headings instead of "Since 6.15:".
+- **Demo**: the search finds generic terms (*Nudeln* → Penne) like the real one.
+
 ## 6.31.0
 
 Block 74: change intervals – visible, scannable, by sensor.

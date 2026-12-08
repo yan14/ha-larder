@@ -341,6 +341,12 @@ const hass = {
         { key: "r", name: de ? "Saugroboter Filter" : "Robot vacuum filter", months: 6, last: "2026-08-10", due: "2027-02-10", days: 69, due_by: "date", stock: 1, count: 2, sensor: "sensor.robi_filter", sensor_mode: "below", sensor_value: 5, sensor_now: 22 },
         { key: "s", name: de ? "Rauchmelder testen" : "Test the smoke detectors", months: 12, last: "2026-03-01", due: "2027-03-01", days: 88, due_by: "date", stock: 0, count: 1, tag: true },
       ] };
+    if (msg.type === "larder/search_related") {
+      // 6.32: generic terms like the real lookup (noodles → penne, cheese → gouda)
+      const groups = { nudeln: ["Penne", "Spaghetti"], pasta: ["Penne", "Spaghetti"], noodles: ["Penne", "Spaghetti"], "käse": ["Gouda", "Bergkäse"], cheese: ["Gouda", "Bergkäse"], fisch: ["Lachs"], fish: ["Lachs", "Salmon"], wurst: ["Schinken", "Salami"] };
+      const key = String(msg.q || "").toLocaleLowerCase().trim();
+      return { related: (groups[key] || []).map((content) => ({ content, via: msg.q })) };
+    }
     if (msg.type === "larder/tag_shortcuts") return { shortcuts: { "kuehlschrank": "putaway" } };
     if (msg.type === "larder/shopping_suggest") return { chips: de ? ["Butter", "Eier", "Kaffee", "Joghurt"] : ["Butter", "Eggs", "Coffee", "Yoghurt"], known: [] };
     if (msg.type === "larder/freezable") return { device_ids: ["demo01"] };

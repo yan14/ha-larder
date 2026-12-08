@@ -846,6 +846,11 @@ test("6.28: notifications – phone, test push, blueprints with import; start pa
   const links = [...form.querySelectorAll('[data-role="notify-import"]')];
   assert.equal(links[0].getAttribute("href"), "https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fexpiry_notification.yaml");
   assert.ok(links.some((a) => a.getAttribute("href").includes("battery_alerts.yaml")));
+  // 6.32 (#330): every blueprint of the repository is in the dialog, the rarer ones behind "More blueprints"
+  const { readdirSync } = await import("node:fs");
+  const files = readdirSync(new URL("../../blueprints/automation/larder/", import.meta.url)).map((f) => f.replace(".yaml", "")).sort();
+  assert.deepEqual([...form.querySelectorAll("[data-blueprint]")].map((r) => r.dataset.blueprint).sort(), files);
+  assert.equal(form.querySelector(".moreblueprints summary").textContent, "Weitere Blueprints (8)");
   links[0].dispatchEvent(new dom.window.MouseEvent("click", { cancelable: true }));
   el._closeDialog();
   el._sig = "";

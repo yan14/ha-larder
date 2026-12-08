@@ -2,7 +2,12 @@
 
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/scanning.md)
 
-[Scanning in the app](#scanning-in-the-app) · [Your own QR codes](#your-own-qr-codes) · [NFC tags](#nfc-tags) · [iOS Shortcut for the original Zwilling codes](#ios-shortcut-for-the-original-zwilling-codes)
+<!-- toc -->
+- **[Scanning in the app](#scanning-in-the-app)**
+- **[Your own QR codes](#your-own-qr-codes)**: [Label sheet](#label-sheet)
+- **[NFC tags](#nfc-tags)**: [Compartments](#compartments)
+- **[iOS Shortcut for the original Zwilling codes](#ios-shortcut-for-the-original-zwilling-codes)**: [1. Find the webhook URL](#1-find-the-webhook-url) · [2. Create the Shortcut (once)](#2-create-the-shortcut-once) · [3. Use it](#3-use-it)
+<!-- /toc -->
 
 There are four ways to get from a container to its entry in the dashboard. They can be mixed freely. For an inventory, the [serial scan](dashboard.md#selecting-several-containers) selects many containers in a row.
 

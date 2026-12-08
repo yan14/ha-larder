@@ -11,6 +11,8 @@ const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).se
 
 const REPO = "https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/";
 export const BLUEPRINTS = ["expiry_notification", "battery_alerts", "stocktake_due", "medicine_reminder", "weekly_review", "rescue_list", "meal_today", "stock_alerts"];
+/** 6.32 (#330): the other blueprints, behind "More blueprints" – so the dialog really has every one. */
+export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce"];
 
 /** my.home-assistant.io link that opens the import dialog of a Larder blueprint. */
 export function blueprintImportUrl(name) {
@@ -64,7 +66,16 @@ const TEXT = {
       rescue_list: ["Retten-Liste", "Was diese Woche weg muss, mit „In den Wochenplan“."],
       meal_today: ["Was gibt's heute?", "Das geplante Gericht am Nachmittag."],
       stock_alerts: ["Bald leer, Rückrufe, Wechsel", "Wenn etwas ausgeht, zurückgerufen wird oder gewechselt werden muss."],
+      opened_reminder: ["Angebrochenes", "Einmal pro Woche, was offen ist und bald weg muss."],
+      store_reminder: ["Erinnerung im Laden", "Beim Betreten eines Ladens, was dort noch auf der Liste steht."],
+      shopping_started: ["Einkauf gestartet", "„Yan ist bei Rewe – fehlt noch was?“, wenn jemand „Ich gehe einkaufen“ tippt."],
+      delivery_day: ["Liefertag", "Am Liefertag der Online-Bestellung, mit Einräumen."],
+      monthly_report: ["Monatsbericht", "Der Vormonat im Vergleich."],
+      year_review: ["Jahresrückblick", "Am 1. Januar das Vorjahr."],
+      fridge_door: ["Ansage am Kühlschrank", "Wenn die Kühlschranktür aufgeht und heute etwas weg muss."],
+      compartment_announce: ["Ansage an den Fächern", "Was in einem Fach bald abläuft, wenn es geöffnet wird."],
     },
+    moreBlueprints: (n) => `Weitere Blueprints (${n})`,
     watch: "👁 Produkt beobachten",
     watchTitle: "Produkt beobachten",
     watchIntro: "Für Produkte, die gerade nicht da sind: Larder setzt sie auf die Einkaufsliste, sobald weniger als das Minimum da ist – also jetzt gleich.",
@@ -122,8 +133,17 @@ const TEXT = {
       weekly_review: ["Weekly review", "Eaten and thrown away, what expires next week."],
       rescue_list: ["Rescue list", "What has to go this week, with “Into the meal plan”."],
       meal_today: ["What's for dinner?", "The planned dish in the afternoon."],
-      stock_alerts: ["Running low, recalls, changes", "When something runs out, is recalled or needs replacing."],
+      stock_alerts: ["Running low, recalls, changes", "When something runs out, is recalled or must be changed."],
+      opened_reminder: ["Opened items", "Once a week, what is open and must go soon."],
+      store_reminder: ["Reminder at the store", "When you enter a store, what is still on the list there."],
+      shopping_started: ["Shopping started", "“Yan is at the store – anything missing?” when someone taps “I am going shopping”."],
+      delivery_day: ["Delivery day", "On the delivery day of the online order, with Put away."],
+      monthly_report: ["Monthly report", "The previous month compared."],
+      year_review: ["Year review", "On 1 January the previous year."],
+      fridge_door: ["Announcement at the fridge", "When the fridge door opens and something must go today."],
+      compartment_announce: ["Announcement at the compartments", "What expires soon in a compartment when it is opened."],
     },
+    moreBlueprints: (n) => `More blueprints (${n})`,
     watch: "👁 Watch a product",
     watchTitle: "Watch a product",
     watchIntro: "For products that are not there right now: Larder puts them on the shopping list as soon as there is less than the minimum – so right away.",
@@ -456,7 +476,9 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
       parts.push(el("p", "hint warn", t.noPhone));
     }
     const list = el("div", "notifylist");
-    for (const name of BLUEPRINTS) {
+    const more = el("details", "moreblueprints");
+    more.append(el("summary", "", (t.moreBlueprints || TEXT.en.moreBlueprints)(MORE_BLUEPRINTS.length)));
+    for (const name of [...BLUEPRINTS, ...MORE_BLUEPRINTS]) {
       const [title, sub] = (t.blueprints || TEXT.en.blueprints)[name] || TEXT.en.blueprints[name];
       const row = el("div", "boughtrow");
       row.dataset.blueprint = name;
@@ -472,8 +494,9 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
         link.addEventListener("click", () => store(DONE_KEY, "1"));
         row.append(link);
       }
-      list.append(row);
+      (MORE_BLUEPRINTS.includes(name) ? more : list).append(row);
     }
+    list.append(more);
     parts.push(el("p", "hint", admin ? t.steps : t.adminOnly), list);
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.close, () => this._closeDialog()));

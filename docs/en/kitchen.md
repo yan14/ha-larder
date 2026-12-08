@@ -2,7 +2,14 @@
 
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/kitchen.md)
 
-[Recipes](#recipes) · [Daily summary](#daily-summary) · [Meal plan](#meal-plan) · [Shopping list](#shopping-list) · [Best-before dates in your calendar](#best-before-dates-in-your-calendar)
+<!-- toc -->
+- **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book)
+- **[Daily summary](#daily-summary)**: [Monthly report](#monthly-report) · [Year review](#year-review) · [Weekly review](#weekly-review) · [Opened items](#opened-items) · [Rescue list of the week](#rescue-list-of-the-week) · [Medicines expiring](#medicines-expiring) · [At the fridge and the compartments](#at-the-fridge-and-the-compartments) · [Running low and recalls](#running-low-and-recalls)
+- **[Meal plan](#meal-plan)**: [Week suggestion](#week-suggestion)
+- **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
+- **[Emergency supply](#emergency-supply)**
+- **[Best-before dates in your calendar](#best-before-dates-in-your-calendar)**
+<!-- /toc -->
 
 ## Recipes
 
@@ -49,7 +56,7 @@ The **Recipes** page is your own recipe book (stored in Home Assistant, `.storag
 
 **Servings and cost** (since 6.14): when a recipe has **servings** (add them when editing; photo and link recipes bring them along) it shows **👥 − 4 persons ＋**. The ingredients are scaled (500 g mince for 4 → 250 g for 2), *Cooked* checks the scaled amounts (*⚠ only 500 g there (1000 g needed)*) and takes as many packs (1000 g with 500 g packs = 2). Next to it **💶 about €1.40 per serving · €5.60 in total** from the prices in the stock: proportional when amount and [contents per piece](containers.md#groups-contents-and-unit-price) are known, else by the piece or one pack; *n without a price* counts what has no price.
 
-**Since 6.15:**
+**Recipes in recipes, checks, nutrition** (since 6.15):
 
 - **Recipe in a recipe:** when an ingredient line names another recipe of the book (*pizza dough*, *2 pizza dough*), its ingredients count – for the stock check, the missing list, *Cooked*, the cost and the week's shopping list, scaled by the count and the portions. The recipe shows them under **📖 pizza dough**.
 - **🔍 Only check:** in the *Cooked* dialog administrators mark an ingredient as *only check* (oil, spices): it counts for *Fits the stock* and the missing list but is not taken out. The mark stays when the recipe is edited.
@@ -167,7 +174,7 @@ Plan a dish for a day: **📅 Plan** on a recipe idea or a recipe from the book 
 - **✓ Cooked** on a plan takes one portion from each of its containers (if they have more than one) or empties them as eaten, and removes the plan from the list.
 - **Missing ingredients:** the dialog also takes the ingredients of the recipe. Those that are in none of your containers are shown on the plan; **🛒 n missing → shopping list** puts them on the [shopping list](#shopping-list) (items already open there are not added twice).
 
-**Since 6.14:**
+**Meals, entries without a recipe, costs** (since 6.14):
 
 - **Meals:** every entry belongs to a meal (breakfast, lunch, dinner – set the list in the [settings](reference.md#settings) under *Meals in the meal plan*; older entries are *dinner*). The meal plan is sorted by them.
 - **📝 Entries without a recipe:** **＋ Entry** takes a note (*leftovers*, *eating out*) or products from the stock (*frozen pizza*); *Cooked* takes the products out like ingredients.
@@ -233,9 +240,9 @@ The [shopping mode](#shopping-mode) shows every list by section in your order, s
 
 The **🛒 Shopping** page *is* the shopping mode – there is no separate switch. **🛒 Shopping** in the bar at the bottom (since 5.0, with the number of open items) shows every list Larder writes to, grouped by [store section](#store-sections) in your order. **Tick an item off** and two things happen: it is completed on its to-do list, and it goes **into stock right away** at its usual place, with brand, package and price as known and as many packs as Larder asked for (*→ Pantry · Shelf (+2)*). Items Larder does not know yet (*unknown – add it below*) are collected: **＋ Add n new items** opens the pack dialog with their names, household goods (by the product databases) separately as household items. *Bought – into stock?* does not offer them again. Since 6.10 chips **Quick add** below **Onto the list …** offer what you buy often or struck off or put away lately (not what is on the list already); typing suggests your products. A pasted list (e.g. from a chat) becomes **one item per line**, with a preview to untick. Tapping an item opens **Amount and note** (*2×*, *lactose-free*); *2×* puts two packs into stock when ticked off. Lists that cannot keep a description get the note in brackets behind the name – similar products such as *milk* and *low-fat milk* always stay separate. On top is the **total**: *about €19.24 open · €5.37 in the basket · 1 without a price* (with the prices of the chosen store, else the last paid ones). Since 6.9.3 **✕** next to an item strikes it off its list without putting anything into stock (e.g. when you do not need it after all); **Undo** in the notice puts it back. A product with a minimum stock comes back onto the list when it runs low. Since 6.9 the page refreshes itself as soon as a list changes elsewhere; **Prepare the order**, **Recurring** and **Refresh** are under **⋯ More**. Since 6.7 a short notice after ticking off says where it went (*Milk → Pantry · Shelf*), with **Undo**: the item is open again and the pack is out of stock again. At the top, **Onto the list …** puts something straight on the shopping list (its own list, else the default list; nothing twice). Since 6.29 the list comes first: the explanation only shows on the first three visits, **🏪 Store · shop together · templates** is one folded line, and unknown items are added at home when putting away instead of in the shop.
 
-**By store (since 5.9).** **📍 Where are you?** at the top: *Everywhere* or one of your stores (**＋ Store** adds one; the choice is remembered on the device). At a store the page shows what you bought there before and everything without a known store; what you have only bought elsewhere so far is folded at the end (*Bought elsewhere – not at Aldi so far*). **🏪 Sections at …** gives the store its own order of sections (back to the general one with *General order*). *Everywhere* shows the cheapest store under each item (*💶 Aldi*). Where a product was bought comes from its **price**: the store read from a [receipt](containers.md#from-the-dashboard-recommended) (the AI reads it from the receipt header, you can correct it before adding), or the price entered in the shopping mode while a store is chosen. The stock view and the product view show **🏪 Prices per store**, cheapest first, and the price history names the store.
+**By store (since 5.9).** **📍 Where are you?** at the top: *Everywhere* or one of your stores (**＋ Store** adds one; the choice is remembered on the device). At a store the page shows what you bought there before and everything without a known store; what you have only bought elsewhere so far is folded at the end (*Bought elsewhere – not at Aldi so far*). **🏪 Sections at …** gives the store its own order of sections (back to the general one with *General order*). *Everywhere* shows the cheapest store under each item (*💶 Aldi*). Where a product was bought comes from its **price**: the store read from a [receipt](good-to-know.md#putting-things-into-stock-the-same-rules-everywhere) (the AI reads it from the receipt header, you can correct it before adding), or the price entered in the shopping mode while a store is chosen. The stock view and the product view show **🏪 Prices per store**, cheapest first, and the price history names the store.
 
-Since 4.11:
+**Scanning in the store, price and best-before when ticking off, putting away** (since 4.11):
 - **📷 Scan** (Home Assistant app): scan the barcode in the store. The matching item on the list is ticked off and put into stock; a known product that is not on the list goes into stock anyway (*Scanned, not on the list*); an unknown one is collected with its name from Open Food Facts.
 - **€ / date** next to a ticked-off item: enter the **price** (goes into the price history) and the **best-before date**. If the pack joined an entry with more packs, it gets an entry of its own, so the others keep their date.
 - **📥 Put away** opens the three ways to put things away, among them **🧾 Receipt or invoice**; reads a receipt instead (see [Packs](containers.md#bags-and-packs)).

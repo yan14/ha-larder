@@ -2,7 +2,14 @@
 
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/kitchen.md)
 
-[Rezepte](#rezepte) · [Tägliche Zusammenfassung](#tägliche-zusammenfassung) · [Wochenplan](#wochenplan) · [Einkaufsliste](#einkaufsliste) · [MHD im Kalender](#mhd-im-kalender)
+<!-- toc -->
+- **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch)
+- **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Monatsbericht](#monatsbericht) · [Jahresrückblick](#jahresrückblick) · [Wochenrückblick](#wochenrückblick) · [Angebrochenes](#angebrochenes) · [Retten-Liste der Woche](#retten-liste-der-woche) · [Ablaufende Medikamente](#ablaufende-medikamente) · [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) · [Bald leer und Rückrufe](#bald-leer-und-rückrufe)
+- **[Wochenplan](#wochenplan)**: [Wochenvorschlag](#wochenvorschlag)
+- **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
+- **[Notvorrat](#notvorrat)**
+- **[MHD im Kalender](#mhd-im-kalender)**
+<!-- /toc -->
 
 ## Rezepte
 
@@ -49,7 +56,7 @@ Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter
 
 **Portionen und Kosten** (seit 6.14): Hat ein Rezept **Portionen** (beim Bearbeiten eintragen; Foto- und Link-Rezepte bringen sie mit), zeigt es **👥 − 4 Personen ＋**. Die Zutaten werden umgerechnet (500 g Hack für 4 → 250 g für 2), *Gekocht* prüft die umgerechneten Mengen (*⚠ nur 500 g da (1000 g gebraucht)*) und nimmt entsprechend viele Packungen (1000 g bei 500-g-Packungen = 2). Dazu steht **💶 ca. 1,40 € pro Portion · 5,60 € gesamt** aus den Preisen im Vorrat: anteilig, wenn Menge und [Inhalt je Stück](containers.md#gruppen-inhalt-und-grundpreis) bekannt sind, sonst stückweise oder eine Packung; *n ohne Preis* zählt, was keinen Preis hat.
 
-**Seit 6.15:**
+**Rezepte zusammensetzen, prüfen, Nährwerte** (seit 6.15):
 
 - **Rezept im Rezept:** Nennt eine Zutatenzeile ein anderes Rezept aus dem Buch (*Pizzateig*, *2 Pizzateig*), gelten dessen Zutaten – für Vorratsprüfung, Fehlliste, *Gekocht*, Kosten und die Einkaufsliste der Woche, umgerechnet mit Anzahl und Portionen. Im Rezept stehen sie unter **📖 Pizzateig**.
 - **🔍 Nur prüfen:** Im *Gekocht*-Dialog markieren Administratoren eine Zutat als *nur prüfen* (Öl, Gewürze): Sie zählt für *Passt zum Vorrat* und die Fehlliste, wird aber nicht ausgebucht. Die Markierung bleibt beim Bearbeiten des Rezepts.
@@ -167,7 +174,7 @@ Ein Gericht für einen Tag einplanen: **📅 Einplanen** an einer Rezeptidee ode
 - **✓ Gekocht** an einem Plan nimmt aus jeder seiner Dosen eine Portion (wenn sie mehr als eine hat) oder leert sie als gegessen und nimmt den Plan aus der Liste.
 - **Fehlende Zutaten:** Der Dialog übernimmt auch die Zutaten des Rezepts. Was in keiner deiner Dosen steckt, steht am Plan; **🛒 n fehlen → Einkaufsliste** setzt es auf die [Einkaufsliste](#einkaufsliste) (was dort schon offen ist, kommt nicht doppelt).
 
-**Seit 6.14:**
+**Mahlzeiten, Einträge ohne Rezept, Kosten** (seit 6.14):
 
 - **Mahlzeiten:** Jeder Eintrag gehört zu einer Mahlzeit (Frühstück, Mittag, Abend – die Liste stellst du in den [Einstellungen](reference.md#einstellungen) unter *Mahlzeiten im Wochenplan* ein; ältere Einträge sind *Abend*). Der Wochenplan sortiert danach.
 - **📝 Einträge ohne Rezept:** **＋ Eintrag** nimmt eine Notiz (*Reste*, *auswärts essen*) oder Produkte aus dem Vorrat (*Tiefkühlpizza*) auf; *Gekocht* nimmt die Produkte heraus wie Zutaten.
@@ -233,9 +240,9 @@ Der [Einkaufsmodus](#einkaufsmodus) zeigt alle Listen nach Abteilungen in deiner
 
 Die Seite **🛒 Einkaufen** *ist* der Einkaufsmodus – es gibt keinen eigenen Schalter. **🛒 Einkaufen** in der Leiste unten (seit 5.0, mit der Zahl der offenen Einträge) zeigt alle Listen, auf die Larder schreibt, nach [Abteilungen](#abteilungen-im-laden) in deiner Reihenfolge. **Abhaken** erledigt zweierlei: Der Eintrag wird auf seiner To-do-Liste abgehakt und kommt **gleich in den Vorrat**, an seinen üblichen Ort, mit Marke, Packung und Preis, soweit bekannt, und so vielen Packungen, wie Larder bestellt hat (*→ Vorratskammer · Regal (+2)*). Was Larder noch nicht kennt (*unbekannt – unten anlegen*), wird gesammelt: **＋ n neue Artikel anlegen** öffnet den Packungs-Dialog mit den Namen, Haushaltswaren (laut Produktdatenbanken) getrennt als Haushaltsartikel. *Eingekauft – in den Vorrat?* bietet sie nicht noch einmal an. Seit 6.10 stehen unter **Auf die Liste …** Chips **Schnell dazu** mit dem, was ihr oft kauft oder zuletzt gestrichen oder eingeräumt habt (ohne was schon auf der Liste steht); beim Tippen schlägt das Feld deine Produkte vor. Eine eingefügte Liste (z. B. aus einem Chat) wird **ein Eintrag je Zeile**, mit Vorschau zum Weghaken. Antippen eines Eintrags öffnet **Menge und Notiz** (*2×*, *laktosefrei*); *2×* legt beim Abhaken zwei Packungen in den Vorrat. Listen, die keine Beschreibung speichern, bekommen die Notiz in Klammern hinter den Namen – ähnliche Produkte wie *Milch* und *Fettarme Milch* bleiben immer getrennt. Oben steht die **Summe**: *ca. 19,24 € offen · 5,37 € im Korb · 1 ohne Preis* (mit den Preisen des gewählten Ladens, sonst den zuletzt bezahlten). Seit 6.9.3 streicht **✕** rechts neben einem Eintrag ihn von seiner Liste, ohne dass etwas in den Vorrat kommt (z. B. wenn du es doch nicht brauchst); **Rückgängig** in der Meldung setzt ihn wieder drauf. Hat das Produkt einen Mindestbestand, kommt es wieder auf die Liste, sobald es knapp wird. Seit 6.9 aktualisiert sich die Seite selbst, sobald sich eine Liste woanders ändert; **Bestellung vorbereiten**, **Wiederkehrend** und **Aktualisieren** stehen unter **⋯ Mehr**. Seit 6.7 sagt nach dem Abhaken eine kurze Meldung, wohin es kam (*Milch → Vorratskammer · Regal*), mit **Rückgängig**: Der Eintrag ist wieder offen und die Packung wieder aus dem Vorrat. Oben setzt **Auf die Liste …** etwas direkt auf die Einkaufsliste (seine eigene Liste, sonst die Standardliste; nichts doppelt). Seit 6.29 steht die Liste oben: der Erklärsatz kommt nur bei den ersten drei Besuchen, **🏪 Laden · gemeinsam einkaufen · Vorlagen** ist eine eingeklappte Zeile, und Unbekanntes wird zu Hause beim Einräumen angelegt statt im Laden.
 
-**Nach Laden (seit 5.9).** **📍 Wo bist du?** oben: *Überall* oder einer deiner Läden (**＋ Geschäft** legt einen an; die Wahl merkt sich das Gerät). In einem Laden zeigt die Seite, was du dort schon gekauft hast, und alles ohne bekannten Laden; was du bisher nur woanders gekauft hast, steht zugeklappt am Ende (*Woanders gekauft – bisher nicht bei Aldi*). **🏪 Abteilungen bei …** gibt dem Laden eine eigene Reihenfolge der Abteilungen (zurück mit *Allgemeine Reihenfolge*). Bei *Überall* steht unter jedem Eintrag der günstigste Laden (*💶 Aldi*). Wo ein Produkt gekauft wurde, kommt vom **Preis**: der Laden vom [Kassenbon](containers.md#im-dashboard-empfohlen) (die KI liest ihn aus dem Kopf des Bons, du kannst ihn vor dem Anlegen korrigieren) oder der Preis, den du im Einkaufsmodus bei gewähltem Laden einträgst. Bestands- und Produktansicht zeigen **🏪 Preise je Laden**, den günstigsten zuerst, und der Preisverlauf nennt den Laden.
+**Nach Laden (seit 5.9).** **📍 Wo bist du?** oben: *Überall* oder einer deiner Läden (**＋ Geschäft** legt einen an; die Wahl merkt sich das Gerät). In einem Laden zeigt die Seite, was du dort schon gekauft hast, und alles ohne bekannten Laden; was du bisher nur woanders gekauft hast, steht zugeklappt am Ende (*Woanders gekauft – bisher nicht bei Aldi*). **🏪 Abteilungen bei …** gibt dem Laden eine eigene Reihenfolge der Abteilungen (zurück mit *Allgemeine Reihenfolge*). Bei *Überall* steht unter jedem Eintrag der günstigste Laden (*💶 Aldi*). Wo ein Produkt gekauft wurde, kommt vom **Preis**: der Laden vom [Kassenbon](gut-zu-wissen.md#einlagern-überall-dieselben-regeln) (die KI liest ihn aus dem Kopf des Bons, du kannst ihn vor dem Anlegen korrigieren) oder der Preis, den du im Einkaufsmodus bei gewähltem Laden einträgst. Bestands- und Produktansicht zeigen **🏪 Preise je Laden**, den günstigsten zuerst, und der Preisverlauf nennt den Laden.
 
-Seit 4.11:
+**Im Laden scannen, Preis und MHD beim Abhaken, Einräumen** (seit 4.11):
 - **📷 Scannen** (Home-Assistant-App): den Strichcode im Laden scannen. Der passende Eintrag auf der Liste wird abgehakt und kommt in den Vorrat; ein bekanntes Produkt, das nicht auf der Liste steht, kommt trotzdem in den Vorrat (*Gescannt, nicht auf der Liste*); ein unbekanntes wird mit seinem Namen aus Open Food Facts gesammelt.
 - **€ / MHD** neben einem abgehakten Eintrag: **Preis** (kommt in den Preisverlauf) und **MHD** eintragen. Ist die Packung zu einem Eintrag mit weiteren Packungen dazugekommen, bekommt sie einen eigenen, damit die anderen ihr Datum behalten.
 - **📥 Einräumen** öffnet die drei Wege zum Einräumen, darunter **🧾 Kassenbon oder Rechnung**; liest stattdessen einen Kassenbon (siehe [Packungen](containers.md#beutel-und-packungen)).
