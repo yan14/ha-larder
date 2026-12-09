@@ -1,0 +1,44 @@
+// 6.33 (#332): automatic accessibility check (axe-core) of the main views and dialogs in jsdom.
+// Colour contrast needs a real browser and is checked by hand with the demo; here: names, labels, ARIA.
+process.env.TZ = "Europe/Berlin";
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import test from "node:test";
+import { DOSES, dom, flush, go, makeHass, mount } from "./dashboard-setup.mjs";
+
+const require = createRequire(import.meta.url);
+dom.window.eval(readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"));
+const RULES = ["button-name", "label", "select-name", "input-button-name", "link-name", "image-alt", "aria-allowed-attr", "aria-required-attr",
+  "aria-valid-attr-value", "aria-valid-attr", "aria-dialog-name", "aria-roles", "duplicate-id-aria", "nested-interactive"];
+
+async function check(el, what) {
+  const result = await dom.window.axe.run(el.shadowRoot.querySelector(".overlay:not([hidden]) form") || el.shadowRoot, { runOnly: RULES, resultTypes: ["violations"] });
+  return result.violations.flatMap((v) => v.nodes.map((n) => `${what}: ${v.id} – ${n.html.slice(0, 120)}`));
+}
+
+test("6.33: no unnamed buttons, unlabeled fields or broken ARIA in views and dialogs", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES);
+  const el = mount(hass);
+  await flush();
+  const problems = [];
+  for (const view of ["start", "containers", "shopping", "recipes", "more"]) {
+    await go(el, view);
+    await flush();
+    problems.push(...(await check(el, view)));
+  }
+  for (const [what, open] of [
+    ["add pack", () => el.openItemsDialog("pack")],
+    ["add household", () => el.openItemsDialog("household")],
+    ["search", () => el.openSearch("Milch")],
+    ["notifications", () => el.openNotifySetup()],
+  ]) {
+    await open();
+    await flush();
+    problems.push(...(await check(el, what)));
+    el._closeDialog();
+  }
+  assert.deepEqual(problems, []);
+});

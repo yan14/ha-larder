@@ -3,6 +3,19 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.33.0
+
+Block 78: languages & accessibility.
+
+- **French and Dutch complete** (#331): the 33 missing dashboard texts (notifications dialog, groups, amounts), and in the backend the CSV export (columns, units, status – with ";" and decimal comma like Excel there), labels (*DDM*, *THT*, local date format), emergency-supply purchases and the saving tips. New tests fail as soon as a text is missing in a language – frontend text tables (nested ones too), backend text tables and `translations/*.json`.
+- **Accessibility** (#332):
+  - Dialogs are real dialogs for screen readers: role, name from the heading, the focus moves to the heading (not into a field – no keyboard popping up) and back to where it came from, **Escape** closes.
+  - Fields without a visible label got one (battery type and count, the unit when adding).
+  - Touch targets of at least ~36 px for the small buttons, a larger hit area for text links without changing the look.
+  - Contrast: dark text on orange badges, a darker red, darker goal line colours. The primary colour stays the one of the Home Assistant theme.
+  - Checked with the largest font (no overflow) and with axe-core; a new test runs axe-core on the views and dialogs.
+- Demo: page title and language set.
+
 ## 6.32.0
 
 Block 77: discoverability test (#330). A fresh tester looked for 60 everyday features only in the README, the docs and the demo: 39 found right away, 21 only with effort, none missing. This version fixes what made them hard to find.

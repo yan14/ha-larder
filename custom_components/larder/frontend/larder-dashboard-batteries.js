@@ -590,6 +590,7 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
       name.append(el("span", "", d.name), el("span", "sub", [d.area, t.level(d.level), d.replaced ? t.replacedOn(day(d.replaced, lang)) : ""].filter(Boolean).join(" · ")));
       const select = el("select");
       select.dataset.f = "battery-type";
+      select.setAttribute("aria-label", `${t.type}: ${d.name}`); // 6.33 (#332)
       const options = [["", t.typeNone], ...(data.options || []).map((o) => [o, o])];
       if (d.type && !(data.options || []).includes(d.type)) options.push([d.type, d.type]);
       options.push(["__other", t.typeOther]);
@@ -600,6 +601,7 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
       }
       select.value = d.type || "";
       const count = numberInput(d.count || 1, 1, 24, "battery-count");
+      count.setAttribute("aria-label", `${t.count}: ${d.name}`);
       count.className = "small";
       const save = () => {
         let battery = select.value;

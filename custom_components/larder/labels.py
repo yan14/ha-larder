@@ -24,7 +24,7 @@ from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .const import DOMAIN, NO_CODE_KINDS, larder_ids, scan_app_url
+from .const import DOMAIN, NO_CODE_KINDS, lang_code, larder_ids, scan_app_url
 from .entity import kind_of
 from .places import place_app_url, place_name
 
@@ -90,6 +90,8 @@ class Label:
 _TEXT = {
     "de": {"best_before": "MHD"},
     "en": {"best_before": "Best before"},
+    "fr": {"best_before": "DDM"},
+    "nl": {"best_before": "THT"},
 }
 
 
@@ -470,7 +472,7 @@ def build_pdf(
     if design == "vintage":
         design = "handwritten"  # former name
     layout = LAYOUTS.get(layout_key, LAYOUTS[DEFAULT_LAYOUT])
-    language = "de" if language.lower().startswith("de") else "en"
+    language = lang_code(language)  # 6.33: French and Dutch too
     skip = max(0, min(skip, layout.per_page - 1))
     slots = [None] * skip + list(labels)
     pages: list[list[bytes]] = []
@@ -549,15 +551,17 @@ def _format_date(value: str, language: str) -> str:
         d = date.fromisoformat(value)
     except ValueError:
         return ""
-    return d.strftime("%d.%m.%Y") if language.lower().startswith("de") else d.isoformat()
+    return d.strftime(_DATE_FORMATS[lang_code(language)]) if lang_code(language) in _DATE_FORMATS else d.isoformat()
 
 
-_NUTRITION_TEXT = {"de": {"portion": "Portion"}, "en": {"portion": "portion"}}
+_DATE_FORMATS = {"de": "%d.%m.%Y", "fr": "%d/%m/%Y", "nl": "%d-%m-%Y"}
+_NUTRITION_TEXT = {"de": {"portion": "Portion"}, "en": {"portion": "portion"}, "fr": {"portion": "portion"}, "nl": {"portion": "portie"}}
 
 
 def nutrition_line(attrs: dict, language: str) -> str:
     """Short nutrition line for the label: kcal (per portion or 100 g), Nutri-Score, allergens."""
-    de = language.lower().startswith("de")
+    lang = lang_code(language)
+    de = lang in ("de", "fr", "nl")  # decimal comma
     parts = []
 
     def num(value) -> str:
@@ -565,7 +569,7 @@ def nutrition_line(attrs: dict, language: str) -> str:
         return text.replace(".", ",") if de else text
 
     if attrs.get("kcal_portion") is not None:
-        parts.append(f"{num(attrs['kcal_portion'])} kcal/{_NUTRITION_TEXT['de' if de else 'en']['portion']}")
+        parts.append(f"{num(attrs['kcal_portion'])} kcal/{_NUTRITION_TEXT[lang]['portion']}")
     if attrs.get("kcal_100g") is not None:
         parts.append(f"{num(attrs['kcal_100g'])} kcal/100 g")
     if attrs.get("nutri_score"):

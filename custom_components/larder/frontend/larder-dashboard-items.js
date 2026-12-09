@@ -246,6 +246,7 @@ const TEXT = {
     move: "Verschieben",
     moveDone: (n, place) => `${n} nach ${place} verschoben.`,
     moveFailed: "Verschieben fehlgeschlagen.",
+    unitLabel: "Einheit",
     units: { portions: "Portionen", pieces: "Stück", slices: "Scheiben", grams: "Gramm", milliliters: "Milliliter" },
   },
   en: {
@@ -481,6 +482,7 @@ const TEXT = {
     move: "Move",
     moveDone: (n, place) => `${n} moved to ${place}.`,
     moveFailed: "Moving failed.",
+    unitLabel: "Unit",
     units: { portions: "portions", pieces: "pieces", slices: "slices", grams: "grams", milliliters: "milliliters" },
   },
   fr: {
@@ -681,6 +683,8 @@ const TEXT = {
     groupHint: "Un groupe choisi à la main : les produits restent séparés, le groupe montre le total, a son propre stock minimum et une recette qui nomme le groupe prend n'importe lequel.",
     groupsTitle: "📦 Groupes",
     groupMembers: (n) => `Groupe · ${n} produit${n === 1 ? "" : "s"}`,
+    groupOf: (g) => `📦 ${g}`,
+    amountAbout: (a) => `≈ ${a}`,
     stockSearch: "🔍 Chercher dans le stock …",
     stockAsList: "Liste",
     stockAsColumns: "Colonnes",
@@ -714,6 +718,7 @@ const TEXT = {
     move: "Déplacer",
     moveDone: (n, place) => `${n} déplacé(s) vers ${place}.`,
     moveFailed: "Le déplacement a échoué.",
+    unitLabel: "Unité",
     units: { portions: "portions", pieces: "pièces", slices: "tranches", grams: "grammes", milliliters: "millilitres" },
   },
   nl: {
@@ -914,6 +919,8 @@ const TEXT = {
     groupHint: "Een groep met de hand: de producten blijven apart, de groep toont het totaal, heeft een eigen minimumvoorraad en een recept met de groepsnaam neemt elk ervan.",
     groupsTitle: "📦 Groepen",
     groupMembers: (n) => `Groep · ${n} product${n === 1 ? "" : "en"}`,
+    groupOf: (g) => `📦 ${g}`,
+    amountAbout: (a) => `≈ ${a}`,
     stockSearch: "🔍 Zoeken in de voorraad …",
     stockAsList: "Lijst",
     stockAsColumns: "Kolommen",
@@ -947,6 +954,7 @@ const TEXT = {
     move: "Verplaatsen",
     moveDone: (n, place) => `${n} verplaatst naar ${place}.`,
     moveFailed: "Verplaatsen mislukt.",
+    unitLabel: "Eenheid",
     units: { portions: "porties", pieces: "stuks", slices: "plakken", grams: "gram", milliliters: "milliliter" },
   },
 };
@@ -2750,6 +2758,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       quantity.value = values.quantity ? String(values.quantity) : bag ? "" : "1";
       const unit = el("select");
       unit.dataset.i = "unit";
+      unit.setAttribute("aria-label", t.unitLabel); // 6.33 (#332)
       for (const key of UNITS) {
         const o = el("option", "", t.units[key]);
         o.value = key;

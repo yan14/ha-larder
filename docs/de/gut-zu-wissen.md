@@ -25,6 +25,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 - **[Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine)**
 - **[Benachrichtigungen: welcher Blueprint wofür?](#benachrichtigungen-welcher-blueprint-wofür)**
 - **[Sprachen](#sprachen)**
+- **[Bedienbarkeit](#bedienbarkeit)**
 - **[Zurück an die Community](#zurück-an-die-community)**
 - **[Deine Daten](#deine-daten)**
 <!-- /toc -->
@@ -306,6 +307,17 @@ Am schnellsten: **Mehr → Benachrichtigungen** – dort steht jeder Blueprint m
 Larder richtet sich nach der Sprache deines Home-Assistant-Benutzers: **Deutsch**, **Englisch**, **Französisch** und **Niederländisch** (seit 6.0) – Dashboard, Karten, Einstellungen, Benachrichtigungen und Sprachausgabe, Berichte und die Haltbarkeitstabelle (Lebensmittel und Bereichsnamen wie *réfrigérateur* oder *koelkast* werden erkannt). Andere Sprachen fallen auf Englisch zurück. Seit 6.2 schickt das Dashboard beim Schätzen **deine** Sprache mit (aus deinem Home-Assistant-Profil): die Wörter deiner Sprache zählen zuerst (*pommes* sind für Franzosen Äpfel, für Deutsche Pommes) und der Tipp kommt in deiner Sprache. Benachrichtigungen, Sensoren und Automationen haben keinen Benutzer und nutzen die Systemsprache. Bei Deutsch und Englisch werden französische und niederländische Wörter gar nicht verwendet.
 
 Französisch und Niederländisch sind **Übersetzungen ohne Muttersprachler** (mit Hilfe einer KI erstellt und mit den Begriffen von Home Assistant abgeglichen). Manches klingt vielleicht hölzern. Korrekturen sind sehr willkommen – als [Issue](https://github.com/yan14/ha-larder/issues) oder Pull Request auf `translations/fr.json` / `nl.json` und die Texttabellen in `frontend/`.
+
+Seit 6.33 ist jeder Text in allen vier Sprachen vorhanden – auch CSV-Export, Etiketten (*DDM*, *THT*), Notvorrat-Einkäufe und die Blueprint-Liste; ein Test prüft das bei jeder Änderung.
+
+## Bedienbarkeit
+
+Seit 6.33:
+
+- **Vorlesen** (VoiceOver, TalkBack): Jeder Knopf und jedes Feld hat einen Namen, Dialoge melden sich mit ihrer Überschrift, **Escape** schließt sie (Tastatur am Tablet), und der Fokus springt danach zurück. Ein automatischer Test (axe-core) prüft Ansichten und Dialoge.
+- **Große Schrift**: Mit der größten Systemschrift bleibt alles lesbar, nichts ragt über den Rand.
+- **Daumen**: Kleine Knöpfe (Abhaken, Streichen, Gegessen/Weggeworfen, Chips) sind mindestens etwa 36 px groß, Textlinks haben eine größere Trefferfläche.
+- **Kontrast**: Hinweise in Orange und Rot sind dunkler bzw. mit dunkler Schrift. Die Hauptfarbe (Hellblau) kommt aus deinem Home-Assistant-Design; wer mehr Kontrast möchte, wählt dort ein Design mit dunklerer Hauptfarbe.
 
 ## Zurück an die Community
 

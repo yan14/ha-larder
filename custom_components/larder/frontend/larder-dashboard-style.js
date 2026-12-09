@@ -169,8 +169,9 @@ export const STYLE = `
   details.startmore[open] > summary::before { content: "▾ "; }
   details.startmore > summary .sub { display: block; font-size: 12px; color: var(--secondary-text-color); }
   .tile .badge { white-space: normal; text-align: center; line-height: 1.3; max-width: 100%; }
-  .badge.soon { background: var(--warning-color, #ffa600); }
-  .badge.expired { background: var(--error-color, #db4437); }
+  /* 6.33 (#332): readable – dark text on orange, the red a little darker (WCAG AA 4.5:1) */
+  .badge.soon { background: var(--warning-color, #ffa600); color: #1a1a1a; }
+  .badge.expired { background: color-mix(in srgb, var(--error-color, #db4437) 82%, #000); }
   .list { display: flex; flex-direction: column; gap: 8px; }
   .row { display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--primary-text-color);
     background: var(--card-background-color, #fff); border: 1px solid var(--divider-color); border-radius: 12px; padding: 10px 12px; cursor: pointer; width: 100%; box-sizing: border-box; }
@@ -225,8 +226,8 @@ export const STYLE = `
   .putreminder { display: block; margin: 6px 0; text-align: left; font: inherit; font-size: 14px; background: none; cursor: pointer; border: 1px solid var(--divider-color); border-radius: 14px; padding: 4px 12px; color: var(--primary-color); }
   .putnew input[data-f="pa-name"] { flex: 1 1 160px; }
   .goalline { margin: 6px 0; font-size: 14px; }
-  .goalline.ok { color: var(--success-color, #43a047); }
-  .goalline.miss { color: var(--warning-color, #ffa600); }
+  .goalline.ok { color: color-mix(in srgb, var(--success-color, #43a047) 70%, var(--primary-text-color, #000)); }
+  .goalline.miss { color: color-mix(in srgb, var(--warning-color, #ffa600) 60%, var(--primary-text-color, #000)); }
   .rank.trends .count { margin-left: 6px; font-size: 0.85em; }
   .rank.trends .sub { display: block; font-size: 0.85em; color: var(--secondary-text-color); }
   .rank.trends .trend-up { color: var(--error-color, #db4437); }
@@ -431,7 +432,7 @@ export const STYLE = `
   .stockhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .stockhead .name { flex: 1; font-size: 16px; min-width: 0; }
   .stockhead .count { font-size: 20px; font-weight: 500; }
-  .stockhead .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--error-color, #c62828); color: #fff; }
+  .stockhead .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: color-mix(in srgb, var(--error-color, #c62828) 82%, #000); color: #fff; }
   .stockhead label.stockmin { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary-text-color); }
   .stockhead label.stockmin input { width: 56px; font: inherit; font-size: 15px; padding: 4px 6px; border-radius: 8px;
     border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
@@ -530,6 +531,7 @@ export const STYLE = `
   .batteryrow select, .batteryrow input.small, .batteryhead input { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: inherit; }
   .batteryrow input.small, .batteryhead input { width: 4.5em; }
   .batteryrow label.inline, .batteryhead label.inline { display: flex; align-items: center; gap: 6px; }
+  .dialog h2:focus { outline: none; } /* 6.33: the heading gets the focus when a dialog opens (screen readers), no ring */
   .batteryedit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 8px 0; }
   .batteryedit .field { flex: 1 1 140px; }
   .batteryedit .coderow, .batteryedit .everyrow { display: flex; gap: 6px; align-items: center; }
@@ -565,4 +567,18 @@ export const STYLE = `
   /* 5.3.1: the place in the barcode dialog opens the card */
   .dialog .coderow button.text { font: inherit; text-align: left; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; align-items: flex-start; }
   .dialog .coderow button.text .name { text-decoration: underline; text-decoration-color: var(--divider-color); text-underline-offset: 3px; }
+  /* 6.33 (#332): touch targets of at least ~36 px – larger hit areas without changing the look */
+  .chip, .planactions .act, [data-role^="tile-"], [data-role="thawed"], [data-role="shop-remove"], [data-role="shop-check"],
+  [data-role="bought-dismiss"], [data-role="shop-going"], [data-role="shop-template"], [data-role="notice-action"], .batterycontrols select { min-height: 36px; }
+  [data-role="shop-remove"], [data-role="shop-check"], [data-role="bought-dismiss"] { min-width: 36px; }
+  button.link, [data-role="plan-open"], [data-role="stock-product"], [data-role="stock-history"], [data-role="stock-suggest"], .place,
+  [data-role="putaway-reminder"], [data-role="battery-reminder"], [data-role="notify-reminder-open"], [data-role="notify-reminder-later"] {
+    position: relative;
+  }
+  button.link::after, [data-role="plan-open"]::after, [data-role="stock-product"]::after, [data-role="stock-history"]::after,
+  [data-role="stock-suggest"]::after, .place::after, [data-role="putaway-reminder"]::after, [data-role="battery-reminder"]::after,
+  [data-role="notify-reminder-open"]::after, [data-role="notify-reminder-later"]::after {
+    content: ""; position: absolute; inset: -6px 0; /* a larger hit area, the look stays */
+  }
+  input[type="checkbox"][data-role="stock-auto"] { width: 22px; height: 22px; }
 `;

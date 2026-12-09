@@ -23,7 +23,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, UNITS
+from .const import DOMAIN, UNITS, lang_code
 from .entity import kind_of
 from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, cache_key, storage_context
 from .expiry import days_left, soon_days, status_for
@@ -39,29 +39,48 @@ _COLUMNS = {
            "Marke", "Packung", "EAN", "kcal/100 g", "kcal/Portion", "Nutri-Score", "Allergene", "Nährwerte", "Art"],
     "en": ["Name", "ID", "Area", "Compartment", "Contents", "Quantity", "Unit", "Filled on", "Best before", "Days left", "Status", "Vacuum",
            "Brand", "Package", "EAN", "kcal/100 g", "kcal/portion", "Nutri-Score", "Allergens", "Nutrients", "Kind"],
+    # 6.33 (#331)
+    "fr": ["Nom", "ID", "Zone", "Compartiment", "Contenu", "Quantité", "Unité", "Rangé le", "À consommer de préférence avant", "Jours restants",
+           "Statut", "Sous vide", "Marque", "Emballage", "EAN", "kcal/100 g", "kcal/portion", "Nutri-Score", "Allergènes", "Nutriments", "Type"],
+    "nl": ["Naam", "ID", "Ruimte", "Vak", "Inhoud", "Hoeveelheid", "Eenheid", "Opgeslagen op", "Ten minste houdbaar tot", "Dagen over",
+           "Status", "Vacuüm", "Merk", "Verpakking", "EAN", "kcal/100 g", "kcal/portie", "Nutri-Score", "Allergenen", "Voedingsstoffen", "Soort"],
 }
 _STATUS = {
     "de": {"none": "", "ok": "gut", "soon": "läuft bald ab", "expired": "abgelaufen"},
     "en": {"none": "", "ok": "good", "soon": "expiring soon", "expired": "expired"},
+    "fr": {"none": "", "ok": "bon", "soon": "expire bientôt", "expired": "expiré"},
+    "nl": {"none": "", "ok": "goed", "soon": "verloopt binnenkort", "expired": "verlopen"},
 }
 _UNITS = {
     "de": {"portions": "Portionen", "pieces": "Stück", "slices": "Scheiben", "grams": "g", "milliliters": "ml"},
     "en": {"portions": "portions", "pieces": "pieces", "slices": "slices", "grams": "g", "milliliters": "ml"},
+    "fr": {"portions": "portions", "pieces": "pièces", "slices": "tranches", "grams": "g", "milliliters": "ml"},
+    "nl": {"portions": "porties", "pieces": "stuks", "slices": "plakken", "grams": "g", "milliliters": "ml"},
 }
-_YES = {"de": ("ja", "nein"), "en": ("yes", "no")}
+_YES = {"de": ("ja", "nein"), "en": ("yes", "no"), "fr": ("oui", "non"), "nl": ("ja", "nee")}
 _KINDS = {
     "de": {"container": "Dose", "bag": "Beutel", "pack": "Packung", "household": "Haushalt"},
     "en": {"container": "Container", "bag": "Bag", "pack": "Pack", "household": "Household"},
+    "fr": {"container": "Boîte", "bag": "Sachet", "pack": "Paquet", "household": "Ménage"},
+    "nl": {"container": "Doos", "bag": "Zakje", "pack": "Verpakking", "household": "Huishouden"},
 }
 _HISTORY_COLUMNS = {
     "de": ["Name", "ID", "Bereich", "Inhalt", "Menge", "Einheit", "Eingelagert am", "MHD", "Geleert am", "Tage gelagert", "Abgelaufen", "Ergebnis", "Art"],
     "en": ["Name", "ID", "Area", "Contents", "Quantity", "Unit", "Filled on", "Best before", "Emptied on", "Days stored", "Expired", "Outcome", "Kind"],
+    "fr": ["Nom", "ID", "Zone", "Contenu", "Quantité", "Unité", "Rangé le", "À consommer de préférence avant", "Vidé le", "Jours stockés", "Expiré", "Résultat", "Type"],
+    "nl": ["Naam", "ID", "Ruimte", "Inhoud", "Hoeveelheid", "Eenheid", "Opgeslagen op", "Ten minste houdbaar tot", "Geleegd op", "Dagen bewaard", "Verlopen", "Resultaat", "Soort"],
 }
-_OUTCOME = {"de": {"eaten": "gegessen", "thrown": "weggeworfen"}, "en": {"eaten": "eaten", "thrown": "thrown away"}}
+_OUTCOME = {
+    "de": {"eaten": "gegessen", "thrown": "weggeworfen"},
+    "en": {"eaten": "eaten", "thrown": "thrown away"},
+    "fr": {"eaten": "consommé", "thrown": "jeté"},
+    "nl": {"eaten": "opgegeten", "thrown": "weggegooid"},
+}
+_COMMA = ("de", "fr", "nl")  # decimal comma and ";" as the CSV separator (Excel in these languages)
 
 
 def _lang(hass: HomeAssistant) -> str:
-    return "de" if (hass.config.language or "en").lower().startswith("de") else "en"
+    return lang_code(hass.config.language)  # 6.33: French and Dutch too
 
 
 def _value(hass: HomeAssistant, registry: er.EntityRegistry, platform: str, cc: str, key: str) -> str | None:
@@ -82,9 +101,9 @@ def _product(hass: HomeAssistant, registry: er.EntityRegistry, cc: str) -> dict[
     if state is None:
         return {}
     value = {k: state.attributes.get(k) for k in _PRODUCT_COLUMNS if state.attributes.get(k) not in (None, "")}
-    if "kcal_100g" in value and _lang(hass) == "de":
+    if "kcal_100g" in value and _lang(hass) in _COMMA:
         value["kcal_100g"] = str(value["kcal_100g"]).replace(".", ",")
-    if "kcal_portion" in value and _lang(hass) == "de":
+    if "kcal_portion" in value and _lang(hass) in _COMMA:
         value["kcal_portion"] = str(value["kcal_portion"]).replace(".", ",")
     return value
 
@@ -142,7 +161,7 @@ def inventory_csv(hass: HomeAssistant) -> bytes:
     """CSV with BOM (Excel recognises UTF-8 this way); in German with semicolons, as Excel expects there."""
     lang = _lang(hass)
     out = io.StringIO()
-    writer = csv.writer(out, delimiter=";" if lang == "de" else ",", lineterminator="\r\n")
+    writer = csv.writer(out, delimiter=";" if lang in _COMMA else ",", lineterminator="\r\n")
     writer.writerow(_COLUMNS[lang])
     for row in inventory_rows(hass):
         writer.writerow(row.values())
@@ -159,7 +178,7 @@ async def history_csv(hass: HomeAssistant) -> bytes:
     lang = _lang(hass)
     history = await async_get_history(hass)
     out = io.StringIO()
-    writer = csv.writer(out, delimiter=";" if lang == "de" else ",", lineterminator="\r\n")
+    writer = csv.writer(out, delimiter=";" if lang in _COMMA else ",", lineterminator="\r\n")
     writer.writerow(_HISTORY_COLUMNS[lang])
     for r in history.list():
         writer.writerow(

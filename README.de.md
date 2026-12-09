@@ -85,11 +85,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **6.33:** **Für alle bedienbar** – Französisch und Niederländisch vollständig (auch Export und Etiketten), Dialoge für Vorleser, größere Knöpfe für den Daumen, besserer Kontrast ([Bedienbarkeit](docs/de/gut-zu-wissen.md#bedienbarkeit)).
+>
 > **6.32:** **Leichter zu finden** – vollständige Inhaltsverzeichnisse, mehr Alltagsfragen unter [Wo ist was?](docs/de/gut-zu-wissen.md#wo-ist-was), alle Blueprints im Benachrichtigungen-Dialog, README und Dashboard nennen dieselben Dinge gleich.
 >
 > **6.31:** **Wechsel sichtbar** – Wasserfilter, Entkalken, Rauchmelder unter *Batterien, Akkus & Wechsel*, auch ohne Vorrat, in Wochen oder Monaten; ein Scan des Codes am Gerät (auch der Data-Matrix-Code eines Akkus) fragt *Heute gewechselt?*, und ein Sensor kann den Wechsel fällig machen ([welche Codes gehen](docs/de/gut-zu-wissen.md#scannen-welche-codes-larder-versteht)).
->
-> **6.30:** **Aufgeräumt und schneller** – Start mit vielen Einträgen gut dreimal so schnell, Dashboard spürbar flotter, weniger doppelter Code, neue Screenshots. Sonst ändert sich nichts.
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 

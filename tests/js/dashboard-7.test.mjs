@@ -131,3 +131,41 @@ test("6.31: the change interval right in the add dialog of household items", asy
   assert.ok(hass.wsCalls.find((m) => m.type === `${D}/create_items`));
   assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/change_save`), { type: `${D}/change_save`, name: "Wasserfilter Brita", months: 2 });
 });
+
+test("6.33: dialogs for screen readers – role, name, focus on the heading and back, Escape closes", async () => {
+  const hass = makeHass(DOSES);
+  hass.callWS = ((base) => async (msg) => (msg.type === `${D}/batteries` ? batteries([]) : base(msg)))(hass.callWS);
+  const el = mount(hass);
+  await flush();
+  const opener = el.shadowRoot.querySelector("#search");
+  opener.focus();
+  await el.openBatteries();
+  await flush();
+  const form = $(el, "form.dialog");
+  assert.equal(form.getAttribute("role"), "dialog");
+  assert.equal(form.getAttribute("aria-modal"), "true");
+  const heading = form.querySelector("h2");
+  assert.equal(form.getAttribute("aria-labelledby"), heading.id);
+  assert.equal(el.shadowRoot.activeElement, heading);
+  form.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await flush();
+  assert.equal($(el, ".overlay").hidden, true);
+  assert.equal(el.shadowRoot.activeElement, opener);
+});
+
+test("6.33: fields without a visible label have one for screen readers", async () => {
+  const hass = makeHass(DOSES);
+  hass.callWS = ((base) => async (msg) =>
+    msg.type === `${D}/batteries` ? { ...batteries([]), devices: [{ device_id: "b1", name: "Rauchmelder", level: 15, low: true, type: "AA", count: 2 }] } : base(msg))(hass.callWS);
+  const el = mount(hass);
+  await flush();
+  await el.openBatteries();
+  await flush();
+  let form = $(el, "form.dialog");
+  assert.equal(form.querySelector('[data-f="battery-type"]').getAttribute("aria-label"), "Typ: Rauchmelder");
+  assert.equal(form.querySelector('[data-f="battery-count"]').getAttribute("aria-label"), "Anzahl: Rauchmelder");
+  el._closeDialog();
+  el.openItemsDialog("pack");
+  form = $(el, "form.dialog");
+  assert.equal(form.querySelector('[data-i="unit"]').getAttribute("aria-label"), "Einheit");
+});

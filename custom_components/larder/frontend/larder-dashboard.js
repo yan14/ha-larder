@@ -416,6 +416,38 @@ export class LarderDashboard extends HTMLElement {
     const Observer = globalThis.MutationObserver || (typeof window !== "undefined" && window.MutationObserver);
     if (Observer) new Observer(addClose).observe(this._form, { childList: true });
     this._addDialogClose = addClose;
+    // 6.33 (#332): a real dialog for screen readers – role, name from the heading, focus in and back, Escape closes
+    this._form.setAttribute("role", "dialog");
+    this._form.setAttribute("aria-modal", "true");
+    this._form.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && !this._overlay.hidden) {
+        ev.preventDefault();
+        this._closeDialog();
+      }
+    });
+    const dialogA11y = () => {
+      if (this._overlay.hidden) {
+        const back = this._dialogReturn;
+        this._dialogReturn = null;
+        if (back && back.isConnected && typeof back.focus === "function") back.focus();
+        return;
+      }
+      const heading = this._form.querySelector("h2");
+      if (heading) {
+        heading.id = heading.id || "larder-dialog-title";
+        this._form.setAttribute("aria-labelledby", heading.id);
+      } else this._form.removeAttribute("aria-labelledby");
+      if (!this._dialogReturn) this._dialogReturn = this.shadowRoot.activeElement || null;
+      // the heading, not the first field: on a phone that would open the keyboard on every dialog
+      if (heading && !this._form.contains(this.shadowRoot.activeElement)) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    };
+    if (Observer) {
+      new Observer(dialogA11y).observe(this._overlay, { attributes: true, attributeFilter: ["hidden"] });
+      new Observer(() => !this._overlay.hidden && dialogA11y()).observe(this._form, { childList: true });
+    }
   }
 
   /**

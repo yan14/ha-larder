@@ -25,6 +25,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 - **[Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers)**
 - **[Notifications: which blueprint for what?](#notifications-which-blueprint-for-what)**
 - **[Languages](#languages)**
+- **[Accessibility](#accessibility)**
 - **[Back to the community](#back-to-the-community)**
 - **[Your data](#your-data)**
 <!-- /toc -->
@@ -308,6 +309,17 @@ Besides that, the scanning phone gets a notification after an NFC scan (setting 
 Larder follows the language of your Home Assistant user: **English**, **German**, **French** and **Dutch** (since 6.0) – the dashboard, the cards, the settings, the notifications and speech, the reports and the shelf-life table (food names and area names like *réfrigérateur* or *koelkast* are recognised). Other languages fall back to English. Since 6.2 the dashboard sends **your own** language (your Home Assistant profile) when it estimates a date: the words of your language come first (*pommes* are apples for a French user, chips for a German one) and the tip is in your language. Notifications, sensors and automations have no user and use the system language. For German and English, French and Dutch words are not used at all.
 
 French and Dutch are **translations without a native speaker** (made with the help of an AI and checked against Home Assistant's own wording). Some phrases may sound stiff. Corrections are very welcome – as an [issue](https://github.com/yan14/ha-larder/issues) or a pull request on `translations/fr.json` / `nl.json` and the text tables in `frontend/`.
+
+Since 6.33 every text exists in all four languages – also the CSV export, labels (*DDM*, *THT*), emergency-supply purchases and the blueprint list; a test checks this on every change.
+
+## Accessibility
+
+Since 6.33:
+
+- **Screen readers** (VoiceOver, TalkBack): every button and field has a name, dialogs announce their heading, **Escape** closes them (keyboard on a tablet), and the focus returns afterwards. An automatic test (axe-core) checks views and dialogs.
+- **Large font**: with the largest system font everything stays readable, nothing sticks out over the edge.
+- **Thumbs**: small buttons (tick off, strike, eaten/thrown away, chips) are at least about 36 px, text links have a larger hit area.
+- **Contrast**: hints in orange and red are darker or use dark text. The main colour (light blue) comes from your Home Assistant theme; for more contrast pick a theme with a darker primary colour there.
 
 ## Back to the community
 

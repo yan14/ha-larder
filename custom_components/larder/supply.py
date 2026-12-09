@@ -18,7 +18,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from .const import CONF_CC, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, NON_FOOD_KINDS
+from .const import CONF_CC, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, NON_FOOD_KINDS, pick
 from .entity import kind_of
 from .journal import journal_user
 
@@ -83,6 +83,21 @@ SHOP_NAMES = {
         "batteries": "Batteries", "radio": "Crank radio", "toilet_paper": "Toilet paper", "soap": "Soap",
         "first_aid": "First aid kit", "pain": "Pain relief", "thermometer": "Thermometer",
         "disinfectant": "Disinfectant",
+    },
+    # 6.33 (#331)
+    "fr": {
+        "drinks": "Eau minérale", "grain": "Pâtes", "vegetables": "Légumes en conserve", "fruit": "Fruits en conserve",
+        "dairy": "Lait UHT", "protein": "Thon en conserve", "fats": "Huile de cuisson", "light": "Bougies",
+        "batteries": "Piles", "radio": "Radio à manivelle", "toilet_paper": "Papier toilette", "soap": "Savon",
+        "first_aid": "Trousse de secours", "pain": "Antidouleur", "thermometer": "Thermomètre",
+        "disinfectant": "Désinfectant",
+    },
+    "nl": {
+        "drinks": "Mineraalwater", "grain": "Pasta", "vegetables": "Groente in blik", "fruit": "Fruit in blik",
+        "dairy": "Houdbare melk", "protein": "Tonijn in blik", "fats": "Bakolie", "light": "Kaarsen",
+        "batteries": "Batterijen", "radio": "Slingerradio", "toilet_paper": "Toiletpapier", "soap": "Zeep",
+        "first_aid": "EHBO-doos", "pain": "Pijnstillers", "thermometer": "Thermometer",
+        "disinfectant": "Desinfectiemiddel",
     },
 }
 
@@ -192,7 +207,7 @@ def supply_report(hass: HomeAssistant, persons: int, days: int, language: str = 
     # how long the drinks and the food last (the weakest group decides)
     food_share = min(g["share"] for g in groups if g["key"] != "drinks")
     drink_share = next(g["share"] for g in groups if g["key"] == "drinks")
-    names = SHOP_NAMES["de" if language.lower().startswith("de") else "en"]
+    names = pick(SHOP_NAMES, language)
     return {
         "persons": persons,
         "days": days,
@@ -228,7 +243,7 @@ async def ws_supply_shop(hass: HomeAssistant, connection: websocket_api.ActiveCo
     if not todo:
         connection.send_error(msg["id"], "no_list", "No shopping list chosen")
         return
-    name = SHOP_NAMES["de" if (hass.config.language or "en").lower().startswith("de") else "en"][key]
+    name = pick(SHOP_NAMES, hass.config.language)[key]
     added = await async_add_to_shopping_list(hass, todo, name)
     connection.send_result(msg["id"], {"added": added, "item": name, "list": todo})
 

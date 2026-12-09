@@ -163,6 +163,13 @@ _TIPS: dict[str, dict[str, str]] = {
         "fish": "Le manger le jour de l'achat ou le congeler aussitôt.",
         "dish": "Cuisiner moins ou congeler les restes en portions tout de suite.",
         "other": "Acheter plus petit ou le prévoir à temps.",
+        "coffee": "Petits paquets, conservés hermétiquement.",
+        "condiment": "Acheter de plus petits pots.",
+        "deli": "Acheter moins à l'avance ; manger d'abord les paquets entamés.",
+        "dry": "Vérifier le stock avant d'en racheter.",
+        "egg": "Petites boîtes ; utiliser d'abord les œufs pour la pâtisserie et la cuisine.",
+        "plant": "Acheter plus petit ; le tofu et autres se congèlent bien.",
+        "sweet": "Faire des réserves moins souvent.",
     },
     "nl": {
         "bread": "Kleiner kopen of de helft invriezen en per snee ontdooien.",
@@ -172,6 +179,13 @@ _TIPS: dict[str, dict[str, str]] = {
         "fish": "Op de dag van aankoop eten of meteen invriezen.",
         "dish": "Kleinere hoeveelheden koken of restjes meteen in porties invriezen.",
         "other": "Kleiner kopen of op tijd inplannen.",
+        "coffee": "Kleinere verpakkingen, luchtdicht bewaard.",
+        "condiment": "Kleinere potten kopen.",
+        "deli": "Minder op voorraad kopen; geopende verpakkingen eerst opeten.",
+        "dry": "Eerst de voorraad bekijken voordat je meer koopt.",
+        "egg": "Kleinere doosjes; eieren eerst voor bakken en koken gebruiken.",
+        "plant": "Kleiner kopen; tofu en dergelijke kun je goed invriezen.",
+        "sweet": "Minder vaak voorraad inslaan.",
     },
 }
 

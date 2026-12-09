@@ -52,6 +52,7 @@ _TEXT: dict[str, dict[str, Any]] = {
         "shopping": "Liste de courses de la semaine",
         "days": ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"],
         "date": lambda d: f"{d.day}/{d.month}",
+        "nothing": "—",
     },
     "nl": {
         "title": "Weekmenu",
@@ -61,6 +62,7 @@ _TEXT: dict[str, dict[str, Any]] = {
         "shopping": "Boodschappenlijst van de week",
         "days": ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"],
         "date": lambda d: f"{d.day}-{d.month}",
+        "nothing": "—",
     },
 }
 

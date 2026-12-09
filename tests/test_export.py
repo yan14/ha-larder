@@ -40,6 +40,17 @@ async def test_inventory_csv(hass: HomeAssistant, hass_client) -> None:
     assert (await client.get("/api/larder/export/nope")).status == 404
 
 
+async def test_inventory_csv_in_french(hass: HomeAssistant) -> None:
+    """6.33 (#331): the export speaks French and Dutch too (";" and decimal comma like Excel there)."""
+    hass.config.language = "fr"
+    await _setup(hass, "AAAA")
+    await _kitchen(hass, "AAAA")
+    await _fill(hass, "AAAA", "Salami", 2, quantity=3, unit="slices")
+    lines = inventory_csv(hass).decode("utf-8").lstrip("\ufeff").splitlines()
+    assert lines[0].startswith("Nom;ID;Zone;Compartiment;Contenu;Quantité;Unité;Rangé le")
+    assert ";3;tranches;" in lines[1] and lines[1].endswith(";expire bientôt;oui;;;;;;;;;Boîte")
+
+
 async def test_estimates_round_trip(hass: HomeAssistant, hass_client) -> None:
     await _setup(hass, "AAAA")
     estimator = await async_get_estimator(hass)
