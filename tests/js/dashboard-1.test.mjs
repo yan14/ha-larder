@@ -38,6 +38,7 @@ import {
   shortDay,
   sortRows,
   spanText,
+  callLog,
 } from "./dashboard-setup.mjs";
 
 test.beforeEach(() => {
@@ -778,7 +779,7 @@ test("selection: tap containers, fill empty ones together, filled ones for recip
 test("single scan (📷): opens known containers, adds unknown Zwilling codes", async () => {
   document.body.innerHTML = "";
   const hass = makeHass(DOSES);
-  const sent = [];
+  const sent = callLog();
   const reported = [];
   const original = () => true;
   const external = {
@@ -960,7 +961,7 @@ test("weekly plan: schedule a recipe, start page shows the plan and thawing", as
   document.body.innerHTML = "";
   const hass = makeHass(DOSES, { recipes: [{ id: "r1", title: "Lachs-Pasta", ingredients: ["Lachs", "Nudeln"], steps: [], source: "manual", created: "1" }] });
   const base = hass.callWS;
-  const sent = [];
+  const sent = callLog();
   const iso = (n) => {
     const d = new Date();
     d.setDate(d.getDate() + n);

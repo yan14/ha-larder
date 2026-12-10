@@ -38,6 +38,7 @@ import {
   shortDay,
   sortRows,
   spanText,
+  callLog,
 } from "./dashboard-setup.mjs";
 
 test.beforeEach(() => {
@@ -145,7 +146,7 @@ test("stocktaking after the series scan: filled containers not scanned, select a
   let eventCb = null;
   hass.connection = { subscribeMessage: async (cb) => ((eventCb = cb), () => {}) };
   const base = hass.callWS;
-  const emptied = [];
+  const emptied = callLog();
   hass.callWS = async (msg) => {
     if (msg.type === `${D}/empty`) {
       emptied.push(msg);
@@ -258,7 +259,7 @@ test("series scan: NFC events and the app's QR scanner select containers", async
       return () => (unsubscribed = true);
     },
   };
-  const sent = [];
+  const sent = callLog();
   const original = () => true;
   const external = {
     config: { hasBarCodeScanner: 1 },

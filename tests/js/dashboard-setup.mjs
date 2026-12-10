@@ -26,6 +26,26 @@ export function iso(n) {
 }
 
 /** doses: { id, name, area, content, days, category } */
+/** 6.34 (#333): bookings carry a request id – kept apart (`requestIds`) so the tests compare the messages as before. */
+export function callLog() {
+  const log = [];
+  const requestIds = [];
+  Object.defineProperty(log, "requestIds", { value: requestIds });
+  Object.defineProperty(log, "push", {
+    value: (...items) =>
+      Array.prototype.push.apply(
+        log,
+        items.map((msg) => {
+          if (!msg || typeof msg !== "object" || !("request_id" in msg)) return msg;
+          const { request_id: id, ...rest } = msg;
+          requestIds.push(id);
+          return rest;
+        }),
+      ),
+  });
+  return log;
+}
+
 export function makeHass(doses, { admin = true, language = "de", ai = true, recipes = [], name = "Yan" } = {}) {
   const entities = {};
   const devices = {};
@@ -65,7 +85,7 @@ export function makeHass(doses, { admin = true, language = "de", ai = true, reci
     user: { is_admin: admin, name },
     services: ai ? { ai_task: { generate_data: {} }, [D]: { suggest_recipes: {} } } : {},
     calls: [],
-    wsCalls: [],
+    wsCalls: callLog(),
     recipes: [...recipes],
     suggestions: [],
     callService: (domain, service, data) => hass.calls.push({ domain, service, data }),

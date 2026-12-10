@@ -26,6 +26,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 - **[Notifications: which blueprint for what?](#notifications-which-blueprint-for-what)**
 - **[Languages](#languages)**
 - **[Accessibility](#accessibility)**
+- **[Lost connection, restarts, old data](#lost-connection-restarts-old-data)**
 - **[Back to the community](#back-to-the-community)**
 - **[Your data](#your-data)**
 <!-- /toc -->
@@ -320,6 +321,16 @@ Since 6.33:
 - **Large font**: with the largest system font everything stays readable, nothing sticks out over the edge.
 - **Thumbs**: small buttons (tick off, strike, eaten/thrown away, chips) are at least about 36 px, text links have a larger hit area.
 - **Contrast**: hints in orange and red are darker or use dark text. The main colour (light blue) comes from your Home Assistant theme; for more contrast pick a theme with a darker primary colour there.
+
+## Lost connection, restarts, old data
+
+Since 6.34:
+
+- **No double bookings**: if the connection drops while you tap *Eaten*, *Put away*, *Tick off* or *Changed*, the dialog stays open and says *No connection to Home Assistant – please tap again in a moment*. Tap again and Larder recognises the same booking: if the first one did arrive, nothing is booked twice.
+- **Offline**: when the phone has no network, Larder says so right away instead of silently doing nothing. No answer after 20 seconds counts as *no connection* too.
+- **Plain errors**: a sentence instead of error codes – *Only administrators can do this*, *An entry does not fit*, *the details are in the Home Assistant log*.
+- **Old or broken data**: an update from an old version reads everything it knows. If a single stored entry is broken, only that one is skipped (with a warning in the log) – Larder starts anyway, everything else stays.
+- **Speed**: a measuring test with 120 packs and 150 containers runs on every change and fails when Larder would get noticeably slower.
 
 ## Back to the community
 

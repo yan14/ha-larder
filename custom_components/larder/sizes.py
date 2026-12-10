@@ -28,6 +28,7 @@ from .const import CONF_CC, DOMAIN, KIND_CONTAINER, SIGNAL_STOCK_CHANGED, larder
 from .entity import kind_of
 from .journal import journal_user
 from .singleton import async_singleton
+from .storage_guard import load_guarded
 
 STORAGE_KEY = f"{DOMAIN}.sizes"
 STORAGE_VERSION = 1
@@ -68,7 +69,10 @@ class Sizes:
         self.loose: dict[str, int] = {}  # size → count
 
     async def async_load(self) -> None:
-        data = await self._store.async_load() or {}
+        load_guarded(await self._store.async_load(), self._load_data, "sizes")  # 6.34 (#334)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        """Read the stored data (also old or broken data, see storage_guard)."""
         self.containers = {k: v for k, v in (data.get("containers") or {}).items() if isinstance(v, dict)}
         self.loose = {clean_size(k): int(v) for k, v in (data.get("loose") or {}).items() if clean_size(k) and int(v) > 0}
 

@@ -11,6 +11,7 @@ const { attachPlaceSuggestion, areaAllows, hassChanged, scopeOfKind, setAreaScop
   `./larder-panel.js${VERSION_QUERY}`
 );
 const { installItems, fmtAmount } = await import(`./larder-dashboard-items.js${VERSION_QUERY}`);
+const { wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.34 (#333)
 const { installCare } = await import(`./larder-dashboard-care.js${VERSION_QUERY}`);
 const { installCook } = await import(`./larder-dashboard-cook.js${VERSION_QUERY}`);
 const { installSupply, supplyTexts } = await import(`./larder-dashboard-supply.js${VERSION_QUERY}`);
@@ -532,9 +533,12 @@ export class LarderDashboard extends HTMLElement {
     return this._hass;
   }
 
-  set hass(hass) {
+  set hass(raw) {
     const first = !this._hass;
     const prev = this._hass;
+    // 6.34 (#333): bookings with a request id, a time limit and plain error messages
+    if (!this._requests) this._requests = { open: new Map(), onLost: (message) => this._connectionProblem(message) };
+    const hass = wrapHass(raw, this._requests);
     this._hass = hass;
     this._classic.hass = hass;
     if (!this._hassMemo) this._hassMemo = {};
@@ -589,7 +593,23 @@ export class LarderDashboard extends HTMLElement {
   }
 
   /** Short notice below the header (tapping closes it). */
+  /** 6.34 (#333): a booking without an answer – say so where the user looks (the open dialog, else the notice). */
+  _connectionProblem(message) {
+    this._connectionUntil = Date.now() + 3000;
+    const box = !this._overlay.hidden && this._form.querySelector(".error");
+    if (box) {
+      box.textContent = message;
+      box.dataset.connection = "1";
+    } else this._showNotice(message);
+  }
+
   showNotice(text, action = null) {
+    // right after "no connection" a generic "did not work" of the dialog would hide the clearer message
+    if (text && this._connectionUntil && Date.now() < this._connectionUntil && !action) return;
+    this._showNotice(text, action);
+  }
+
+  _showNotice(text, action = null) {
     this._notice.textContent = text || "";
     this._notice.hidden = !text;
     // e.g. "🖨 Label" right after filling; 6.29 (#324): several, e.g. "↩ Undo" and "🗑 It was thrown away"

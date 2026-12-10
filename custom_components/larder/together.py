@@ -23,6 +23,7 @@ from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN, PANEL_URL_PATH, pick
 from .journal import journal_user
+from .request_ids import REQUEST_ID, idempotent
 from .shopping import async_add_to_shopping_list, shopping_list_for
 from .stock import async_get_stock, product_key
 
@@ -178,7 +179,8 @@ async def ws_shopping_template_delete(hass: HomeAssistant, connection: websocket
     connection.send_result(msg["id"], {"templates": template_list(stock)})
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/shopping_template_apply", vol.Required("key"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/shopping_template_apply", vol.Optional("request_id"): REQUEST_ID, vol.Required("key"): str})
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_shopping_template_apply(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

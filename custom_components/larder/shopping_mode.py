@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, KIND_PACK, PACK_KINDS
 from .journal import journal_user
+from .request_ids import REQUEST_ID, idempotent
 from .sections import merge_order, section_of, section_order
 from .shopping import async_add_to_shopping_list, default_list, shopping_list_for
 from .stock import _known_product, async_add_known, async_find_by_code, async_get_stock, pack_entries, product_key
@@ -430,13 +431,14 @@ async def ws_shopping_mode(hass: HomeAssistant, connection: websocket_api.Active
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/shopping_check",
+        vol.Required("type"): f"{DOMAIN}/shopping_check", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("list"): vol.All(str, vol.Match(r"^todo\.")),
         vol.Required("uid"): str,
         vol.Required("summary"): vol.All(str, vol.Length(min=1, max=255)),
         vol.Optional("packs"): vol.All(vol.Coerce(int), vol.Range(min=1, max=50)),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_shopping_check(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -450,11 +452,12 @@ async def ws_shopping_check(hass: HomeAssistant, connection: websocket_api.Activ
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/shopping_add",
+        vol.Required("type"): f"{DOMAIN}/shopping_add", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("item"): vol.All(str, vol.Length(min=1, max=255)),
         vol.Optional("list"): vol.All(str, vol.Match(r"^todo\.")),  # 6.9.3: back onto the list it was struck from
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_shopping_add(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -536,10 +539,11 @@ async def ws_shopping_suggest(hass: HomeAssistant, connection: websocket_api.Act
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/shopping_add_many",
+        vol.Required("type"): f"{DOMAIN}/shopping_add_many", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("items"): vol.All([vol.All(str, vol.Length(min=1, max=255))], vol.Length(min=1, max=50)),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_shopping_add_many(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -732,13 +736,14 @@ async def async_tick_off(hass: HomeAssistant, contents: list[str]) -> list[str]:
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/receipt_add",
+        vol.Required("type"): f"{DOMAIN}/receipt_add", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("items"): vol.All([dict], vol.Length(min=1, max=30)),
         vol.Optional("area_id"): vol.Any(str, None),
         vol.Optional("compartment"): vol.All(str, vol.Length(max=60)),
         vol.Optional("store"): vol.Any(None, vol.All(str, vol.Length(max=60))),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_receipt_add(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -775,7 +780,8 @@ async def ws_shopping_lists(hass: HomeAssistant, connection: websocket_api.Activ
     connection.send_result(msg["id"], {"lists": shopping_lists(hass, stock)})
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/bought_add", vol.Required("item_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/bought_add", vol.Optional("request_id"): REQUEST_ID, vol.Required("item_id"): str})
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_bought_add(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

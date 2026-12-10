@@ -142,7 +142,8 @@ class CalendarSync:
         self._unsub_started: CALLBACK_TYPE | None = None
 
     async def async_load(self) -> None:
-        self._records = (await self._store.async_load()) or {}
+        records = await self._store.async_load()
+        self._records = {k: v for k, v in records.items() if isinstance(v, dict)} if isinstance(records, dict) else {}  # 6.34
 
     # ----- Watching -----
 

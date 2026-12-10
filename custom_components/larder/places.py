@@ -24,6 +24,7 @@ from .const import APP_URL_PREFIX, CONF_CC, DOMAIN, PANEL_URL_PATH
 from .devices import device_of
 from .journal import journal_user
 from .singleton import async_singleton
+from .storage_guard import load_guarded
 
 if TYPE_CHECKING:
     from .nfc import NfcTags
@@ -100,7 +101,10 @@ class PlaceTags:
         self._tags: dict[str, dict[str, str]] = {}
 
     async def async_load(self) -> None:
-        data = await self._store.async_load() or {}
+        load_guarded(await self._store.async_load(), self._load_data, "places")  # 6.34 (#334)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        """Read the stored data (also old or broken data, see storage_guard)."""
         self._tags = {str(k): v for k, v in data.items() if isinstance(v, dict)}
 
     def by_tag(self, tag_id: str) -> dict[str, str] | None:

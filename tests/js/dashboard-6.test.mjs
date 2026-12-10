@@ -38,6 +38,7 @@ import {
   shortDay,
   sortRows,
   spanText,
+  callLog,
 } from "./dashboard-setup.mjs";
 
 test.beforeEach(() => {
@@ -613,7 +614,7 @@ test("6.25: use-by date, thawed at a glance, refreeze warning, use-by per produc
   assert.equal(preset.bestBefore, "2026-12-08");
   assert.match(preset.content, /^Lasagne \(Rest vom .+\)$/);
   // use-by per product
-  const calls = [];
+  const calls = callLog();
   hass.callWS = (base => async (msg) => {
     if (msg.type === `${D}/product_use_by`) calls.push(msg);
     return base(msg);

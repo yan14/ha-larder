@@ -33,6 +33,7 @@ from .devices import device_of
 from .entity import kind_of
 from .journal import journal_user
 from .places import norm_compartment, place_key, place_path
+from .request_ids import REQUEST_ID, idempotent
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -397,11 +398,12 @@ async def async_check_due(hass: HomeAssistant, now: datetime | None = None, forc
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/stocktake_done",
+        vol.Required("type"): f"{DOMAIN}/stocktake_done", vol.Optional("request_id"): REQUEST_ID,
         vol.Optional("area_id"): vol.Any(None, str),
         vol.Optional("compartment", default=""): vol.All(str, vol.Length(max=80)),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_stocktake_done(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

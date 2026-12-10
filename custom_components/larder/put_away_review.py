@@ -27,6 +27,7 @@ from .const import DOMAIN, KIND_HOUSEHOLD, KIND_PACK
 from .devices import entry_of
 from .estimate import storage_context
 from .journal import journal_user
+from .request_ids import REQUEST_ID, idempotent
 from .stock import Stock, async_get_stock, async_move_packs, pack_entries, product_key
 
 RECENT_DAYS = 7
@@ -215,8 +216,9 @@ _ROW = vol.Schema(
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{DOMAIN}/put_away_save", vol.Required("rows"): vol.All([_ROW], vol.Length(max=200))}
+    {vol.Required("type"): f"{DOMAIN}/put_away_save", vol.Optional("request_id"): REQUEST_ID, vol.Required("rows"): vol.All([_ROW], vol.Length(max=200))}
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_put_away_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

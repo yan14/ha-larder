@@ -26,7 +26,9 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_CC, DOMAIN, KIND_VOUCHER, larder_id
 from .entity import kind_of
 from .journal import journal_user
+from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
+from .storage_guard import load_guarded
 
 STORAGE_KEY = f"{DOMAIN}.vouchers"
 STORAGE_VERSION = 1
@@ -42,7 +44,10 @@ class Vouchers:
         self.codes: dict[str, str] = {}
 
     async def async_load(self) -> None:
-        data = await self._store.async_load() or {}
+        load_guarded(await self._store.async_load(), self._load_data, "vouchers")  # 6.34 (#334)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        """Read the stored data (also old or broken data, see storage_guard)."""
         self.codes = {str(k): str(v) for k, v in (data.get("codes") or {}).items() if v}
 
     async def async_set_code(self, cc: str, code: str | None) -> None:
@@ -171,12 +176,13 @@ async def ws_voucher_update(hass: HomeAssistant, connection: websocket_api.Activ
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/voucher_redeem",
+        vol.Required("type"): f"{DOMAIN}/voucher_redeem", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("device_id"): str,
         vol.Optional("amount"): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=10000)),
         vol.Optional("expired", default=False): bool,
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_voucher_redeem(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

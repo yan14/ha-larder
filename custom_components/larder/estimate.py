@@ -89,6 +89,7 @@ from .const import (
 from .devices import device_of
 from .product import ALLERGEN_KEYS
 from .sections import SECTIONS, normalize_order
+from .storage_guard import load_guarded
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -384,7 +385,10 @@ class Estimator:
         self._opened: dict[str, dict[str, Any]] = {}  # AI values after opening (5.5), key as cache_key
 
     async def async_load(self) -> None:
-        data = await self._store.async_load() or {}
+        load_guarded(await self._store.async_load(), self._load_data, "estimator")  # 6.34 (#334)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        """Read the stored data (also old or broken data, see storage_guard)."""
         settings = dict(data.get("settings", {}))
         self._apply(settings)
         self._cache = data.get("cache", {})

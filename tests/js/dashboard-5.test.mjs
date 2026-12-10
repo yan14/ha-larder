@@ -38,6 +38,7 @@ import {
   shortDay,
   sortRows,
   spanText,
+  callLog,
 } from "./dashboard-setup.mjs";
 
 test.beforeEach(() => {
@@ -338,7 +339,7 @@ test("Block 53 (#195, #205): words on the Larder buttons, 'Grouped by', the comp
 
 test("Block 53 (#196): the area dialog shows the recognised storage kind and saves your choice", async () => {
   const hass = makeHass(DOSES);
-  const calls = [];
+  const calls = callLog();
   hass.callWS = (base => async (msg) => {
     if (msg.type === `${D}/area_storage`) return { areas: [{ area_id: "kitchen", name: "Küche", recognised: null, own: null }, { area_id: "cellar", name: "Keller", recognised: "pantry", own: null }] };
     if (msg.type === `${D}/area_storage_set`) {
@@ -398,7 +399,7 @@ test("6.8 (#212, #213): first start explains Larder and picks the shopping list 
   const hass = makeHass([]);
   hass.states["todo.einkaufen"] = { entity_id: "todo.einkaufen", state: "0", attributes: { friendly_name: "Einkaufsliste" } };
   const base = hass.callWS;
-  const calls = [];
+  const calls = callLog();
   hass.callWS = async (msg) => {
     if (msg.type === `${D}/settings`) return { recipe_days: 3, shopping_list: false };
     if (msg.type === `${D}/shopping_list_set`) {
@@ -486,7 +487,7 @@ test("6.8 (#216, #223): link to the areas for loose entries; put away by name", 
 test("6.9 (#237, #238): new and own store sections in the order dialog", async () => {
   const hass = makeHass(DOSES);
   let own = { own_bio: "Bio-Ecke" };
-  const calls = [];
+  const calls = callLog();
   hass.callWS = (base => async (msg) => {
     if (msg.type === `${D}/sections`) return { order: ["produce", "own_bio", "pasta", "other"], own };
     if (msg.type === `${D}/section_own`) {
@@ -533,7 +534,7 @@ test("6.9.1 (#240): move entries without filling – selection and the fill dial
   const hass = makeHass(DOSES);
   hass.entities["text.d1_fach"] = { entity_id: "text.d1_fach", device_id: "d1", platform: D, translation_key: "compartment" };
   hass.states["text.d1_fach"] = { entity_id: "text.d1_fach", state: "Schublade 2", attributes: {} };
-  const calls = [];
+  const calls = callLog();
   hass.callWS = (base => async (msg) => {
     if (msg.type === "config/device_registry/update") {
       calls.push(msg);
@@ -779,7 +780,7 @@ test("6.14 (Block 51): portions and cost in a recipe, meals, notes, week cost, w
   document.body.innerHTML = "";
   const hass = makeHass(DOSES, { recipes: [{ id: "r1", title: "Burger", servings: 4, ingredients: ["500 g Hackfleisch", "2 Eier"], steps: [], source: "manual", created: "1" }] });
   const base = hass.callWS;
-  const sent = [];
+  const sent = callLog();
   const today = new Date();
   const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   hass.callWS = async (msg) => {
@@ -854,7 +855,7 @@ test("6.15 (Block 61): recipe in a recipe, only-check ingredients, nutrition per
   document.body.innerHTML = "";
   const hass = makeHass(DOSES, { recipes: [{ id: "r1", title: "Pizza", servings: 2, ingredients: ["Pizzateig", "200 g Käse"], steps: [], source: "manual", created: "1" }] });
   const base = hass.callWS;
-  const sent = [];
+  const sent = callLog();
   let checkOnly = false;
   hass.callWS = async (msg) => {
     if (msg.type === `${D}/recipe_info`) return {

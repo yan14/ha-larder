@@ -85,11 +85,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **6.34:** **More robust** – if the connection drops while you tap, nothing is booked twice and the dialog says what is going on; old or broken stored data no longer stops the start ([more](docs/en/good-to-know.md#lost-connection-restarts-old-data)).
+>
 > **6.33:** **Usable for everyone** – French and Dutch complete (export and labels too), dialogs for screen readers, bigger buttons for thumbs, better contrast ([Accessibility](docs/en/good-to-know.md#accessibility)).
 >
 > **6.32:** **Easier to find** – complete tables of contents, more everyday questions under [Where is what?](docs/en/good-to-know.md#where-is-what), every blueprint in the notifications dialog, README and dashboard call things by the same names.
->
-> **6.31:** **Changes made visible** – water filter, descaling, smoke detector under *Batteries, rechargeables & changes*, also without stock, in weeks or months; scanning the code on the device (also the Data Matrix code of a battery) asks *Changed today?*, and a sensor can make the change due ([which codes work](docs/en/good-to-know.md#scanning-which-codes-larder-understands)).
 
 All versions are in the [changelog](CHANGELOG.md).
 

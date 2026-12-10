@@ -22,7 +22,9 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, larder_id
 from .journal import journal_user
+from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
+from .storage_guard import load_guarded
 
 DATA_HISTORY = "history"
 DATA_WS = "history_ws_registered"
@@ -41,7 +43,10 @@ class History:
         self._pending: dict[str, str | None] = {}
 
     async def async_load(self) -> None:
-        data = await self._store.async_load() or {}
+        load_guarded(await self._store.async_load(), self._load_data, "history")  # 6.34 (#334)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        """Read the stored data (also old or broken data, see storage_guard)."""
         self.records = [r for r in data.get("records", []) if isinstance(r, dict)]
         self.rescues = [r for r in data.get("rescues", []) if isinstance(r, dict)]
 
@@ -161,11 +166,12 @@ def _cc_of_device(hass: HomeAssistant, device_id: str) -> str | None:
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/empty",
+        vol.Required("type"): f"{DOMAIN}/empty", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("device_id"): str,
         vol.Optional("outcome"): vol.Any(None, vol.In(OUTCOMES)),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

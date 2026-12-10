@@ -88,10 +88,15 @@ class NfcTags:
         self._asked: dict[str, float] = {}
 
     async def async_load(self) -> None:
-        self._tags = (await self._store.async_load()) or {}
-        unknown = (await self._unknown_store.async_load()) or {}
-        self.ignored = set(unknown.get("ignored") or [])
-        self.shortcuts = {str(k): v for k, v in (unknown.get("shortcuts") or {}).items() if v in SHORTCUTS}
+        tags = await self._store.async_load()
+        # 6.34 (#334): broken entries are skipped instead of stopping the start
+        self._tags = {str(k): v for k, v in tags.items() if isinstance(v, str)} if isinstance(tags, dict) else {}
+        unknown = await self._unknown_store.async_load()
+        unknown = unknown if isinstance(unknown, dict) else {}
+        ignored = unknown.get("ignored")
+        self.ignored = {str(t) for t in ignored if isinstance(t, str)} if isinstance(ignored, list) else set()
+        shortcuts = unknown.get("shortcuts")
+        self.shortcuts = {str(k): v for k, v in shortcuts.items() if isinstance(v, str) and v in SHORTCUTS} if isinstance(shortcuts, dict) else {}
 
     async def _save_unknown(self) -> None:
         await self._unknown_store.async_save({"ignored": sorted(self.ignored), "shortcuts": self.shortcuts})

@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.34.0
+
+Block 79: robustness – nothing booked twice, old data, speed guard.
+
+- **Lost connection and restarts** (#333): bookings from the dashboard (eaten, put away, ticked off, changed, charged … 35 commands) carry a request id. Larder remembers the answers of the last bookings for ten minutes: the same booking again – after a lost connection the dashboard sends it with the same id – gets the first answer instead of a second booking. No answer within 20 seconds, a dropped connection or an offline phone show a plain message right in the open dialog, which stays open. Error codes become sentences (*only administrators*, *an entry does not fit*, *see the log*).
+- **Old and broken stored data** (#334): every store reads its file through a guard – entries of the wrong kind are skipped, and if reading still fails, only the broken part is left out (whole keys, else single entries) with a warning in the log. Before, one broken entry could stop Larder from starting. Tests feed every store with broken values and data in the style of 5.x / early 6.x.
+- **Speed guard** (#335): a pytest with 120 packs (reload, stock, data gaps) and a JS test with 150 containers (first render, views, state changes) fail with a clear message when Larder gets slower again.
+- **Doc links checked**: `scripts/check_docs.py` checks every relative link and anchor of the README and the docs; a test runs it.
+
 ## 6.33.0
 
 Block 78: languages & accessibility.

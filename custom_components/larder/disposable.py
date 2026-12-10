@@ -46,7 +46,9 @@ from .entity import kind_of
 from .estimate import async_get_estimator
 from .journal import journal_user
 from .nfc import async_get_nfc
+from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
+from .storage_guard import load_guarded
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -70,7 +72,10 @@ class Retired:
         self.tags: dict[str, str] = {}
 
     async def async_load(self) -> None:
-        data = await self._store.async_load() or {}
+        load_guarded(await self._store.async_load(), self._load_data, "retired")  # 6.34 (#334)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        """Read the stored data (also old or broken data, see storage_guard)."""
         self.codes = dict(data.get("codes") or {})
         self.tags = dict(data.get("tags") or {})
 
@@ -307,7 +312,7 @@ def _cc_of(hass: HomeAssistant, device_id: str) -> str | None:
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/create_items",
+        vol.Required("type"): f"{DOMAIN}/create_items", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("kind"): vol.In(DISPOSABLE_KINDS),
         vol.Required("items"): vol.All([_ITEM], vol.Length(min=1, max=MAX_ITEMS)),
         vol.Optional("area_id"): vol.Any(str, None),
@@ -316,6 +321,7 @@ def _cc_of(hass: HomeAssistant, device_id: str) -> str | None:
         vol.Optional("shopping_list"): vol.Any(None, vol.All(str, vol.Match(r"^todo\."))),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_create_items(
@@ -342,11 +348,12 @@ async def ws_create_items(
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/transfer",
+        vol.Required("type"): f"{DOMAIN}/transfer", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("device_id"): str,
         vol.Required("target"): str,
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_transfer(

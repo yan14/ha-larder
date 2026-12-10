@@ -19,6 +19,7 @@ from homeassistant.helpers.storage import Store
 from .const import DIETS, DOMAIN
 from .journal import journal_user
 from .singleton import async_singleton
+from .storage_guard import load_guarded
 
 STORAGE_VERSION = 1
 STORAGE_KEY = f"{DOMAIN}.recipes"
@@ -58,7 +59,10 @@ class RecipeBook:
         self._recipes: dict[str, dict[str, Any]] = {}
 
     async def async_load(self) -> None:
-        data = await self._store.async_load() or {}
+        load_guarded(await self._store.async_load(), self._load_data, "recipes")  # 6.34 (#334)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        """Read the stored data (also old or broken data, see storage_guard)."""
         self._recipes = {r["id"]: r for r in data.get("recipes", []) if isinstance(r, dict) and r.get("id")}
 
     def as_list(self) -> list[dict[str, Any]]:

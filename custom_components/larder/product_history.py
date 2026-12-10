@@ -23,6 +23,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .history import async_get_history
 from .journal import journal_user
+from .request_ids import REQUEST_ID, idempotent
 from .stock import async_add_known, async_get_stock, pack_entries, product_key
 
 RECORDS_SHOWN = 50
@@ -146,11 +147,12 @@ async def ws_recent_products(hass: HomeAssistant, connection: websocket_api.Acti
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/recent_add",
+        vol.Required("type"): f"{DOMAIN}/recent_add", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("content"): vol.All(str, vol.Length(min=1, max=255)),
         vol.Optional("packs", default=1): vol.All(int, vol.Range(min=1, max=50)),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_recent_add(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

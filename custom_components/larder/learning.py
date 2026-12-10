@@ -29,6 +29,7 @@ from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, cache_key, parse_
 from .history import async_get_history
 from .journal import journal_user
 from .singleton import async_singleton
+from .storage_guard import load_guarded
 
 MIN_RECORDS = 2  # so oft muss es passiert sein
 LOOKBACK_DAYS = 365
@@ -100,7 +101,10 @@ class Learning:
         self.ignored: dict[str, int] = {}
 
     async def async_load(self) -> None:
-        data = await self._store.async_load() or {}
+        load_guarded(await self._store.async_load(), self._load_data, "learning")  # 6.34 (#334)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        """Read the stored data (also old or broken data, see storage_guard)."""
         self.ignored = {str(k): int(v) for k, v in (data.get("ignored") or {}).items()}
 
     async def async_ignore(self, key: str, days: int) -> None:

@@ -30,6 +30,7 @@ from .devices import device_of, entry_of, larder_devices
 from .entity import kind_of
 from .estimate import storage_context
 from .journal import journal_user
+from .request_ids import REQUEST_ID, idempotent
 
 FREEZE_DAYS = 2
 
@@ -150,7 +151,8 @@ async def async_freeze(hass: HomeAssistant, cc: str) -> dict[str, Any]:
     return {"what": "FREEZE", "content": content, "area": area.name if area else None, "best_before": best.isoformat() if best else None}
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/freeze", vol.Required("device_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/freeze", vol.Optional("request_id"): REQUEST_ID, vol.Required("device_id"): str})
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_freeze(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

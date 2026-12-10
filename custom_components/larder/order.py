@@ -25,6 +25,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN, KIND_MEDICINE, PANEL_URL_PATH, pick
 from .estimate import async_get_estimator
 from .journal import journal_user
+from .request_ids import REQUEST_ID, idempotent
 from .stock import async_get_stock, async_shop_product, stock_overview
 
 SERVICE_GET_DELIVERY = "get_delivery"
@@ -135,8 +136,9 @@ async def ws_delivery_set(hass: HomeAssistant, connection: websocket_api.ActiveC
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{DOMAIN}/order_to_list", vol.Required("names"): vol.All([str], vol.Length(max=100))}
+    {vol.Required("type"): f"{DOMAIN}/order_to_list", vol.Optional("request_id"): REQUEST_ID, vol.Required("names"): vol.All([str], vol.Length(max=100))}
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_order_to_list(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

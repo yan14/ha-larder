@@ -38,6 +38,7 @@ import {
   shortDay,
   sortRows,
   spanText,
+  callLog,
 } from "./dashboard-setup.mjs";
 
 test.beforeEach(() => {
@@ -864,7 +865,7 @@ test("Put away (4.3): scan one product after another, unknown ones are added at 
     return base(msg);
   };
   // the app's barcode scanner stays open: every result is put away and confirmed in the scanner
-  const sent = [];
+  const sent = callLog();
   let handler = null;
   hass.auth = { external: { config: { hasBarCodeScanner: true }, _commandHandler: () => true, addCommandHandler(h) { handler = h; }, fireMessage: (m) => sent.push(m) } };
   const el = mount(hass);

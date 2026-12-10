@@ -33,6 +33,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PANEL_URL_PATH, pick
 from .journal import journal_scope, journal_user
+from .request_ids import REQUEST_ID, idempotent
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -514,7 +515,8 @@ async def ws_battery_device_set(hass: HomeAssistant, connection: websocket_api.A
     connection.send_result(msg["id"], await async_overview(hass))
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/battery_replaced", vol.Required("device_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/battery_replaced", vol.Optional("request_id"): REQUEST_ID, vol.Required("device_id"): str})
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_battery_replaced(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -651,7 +653,8 @@ async def ws_rechargeable_delete(hass: HomeAssistant, connection: websocket_api.
     connection.send_result(msg["id"], await async_overview(hass))
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/rechargeable_charged", vol.Required("key"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/rechargeable_charged", vol.Optional("request_id"): REQUEST_ID, vol.Required("key"): str})
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_rechargeable_charged(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -663,7 +666,8 @@ async def ws_rechargeable_charged(hass: HomeAssistant, connection: websocket_api
     connection.send_result(msg["id"], {"charged": row, **(await async_overview(hass))})
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/rechargeable_empty", vol.Required("key"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/rechargeable_empty", vol.Optional("request_id"): REQUEST_ID, vol.Required("key"): str})
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_rechargeable_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

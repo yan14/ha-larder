@@ -49,9 +49,11 @@ from .entity import kind_of
 from .estimate import async_get_estimator, storage_context
 from .journal import journal_user
 from .product_units import SIZE_UNITS, group_suggestions, parse_size, unit_price
+from .request_ids import REQUEST_ID, idempotent
 from .sections import OWN_PREFIX, SECTIONS, is_section, section_key, section_of, section_order
 from .shopping import any_list, async_add_to_shopping_list, shopping_list_for
 from .singleton import async_singleton
+from .storage_guard import load_guarded
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -162,7 +164,10 @@ class Stock:
         self._unsub_daily = None
 
     async def async_load(self) -> None:
-        data = await self._store.async_load() or {}
+        load_guarded(await self._store.async_load(), self._load_data, "stock")  # 6.34 (#334)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        """Read the stored data (also old or broken data, see storage_guard)."""
         self.minimums = {k: v for k, v in (data.get("minimums") or {}).items() if isinstance(v, dict)}
         self.tracked = {k: v for k, v in (data.get("tracked") or {}).items() if isinstance(v, dict)}
         self.bought = [b for b in data.get("bought") or [] if isinstance(b, dict)]
@@ -2042,12 +2047,13 @@ async def ws_bought_dismiss(hass: HomeAssistant, connection: websocket_api.Activ
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/pack_open",
+        vol.Required("type"): f"{DOMAIN}/pack_open", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("device_id"): str,
         vol.Optional("area_id"): vol.Any(str, None),
         vol.Optional("compartment"): vol.All(str, vol.Length(max=60)),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_pack_open(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -2063,8 +2069,9 @@ async def ws_pack_open(hass: HomeAssistant, connection: websocket_api.ActiveConn
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{DOMAIN}/stock_shop", vol.Required("content"): vol.All(str, vol.Length(min=1, max=255))}
+    {vol.Required("type"): f"{DOMAIN}/stock_shop", vol.Optional("request_id"): REQUEST_ID, vol.Required("content"): vol.All(str, vol.Length(min=1, max=255))}
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_stock_shop(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -2095,12 +2102,13 @@ async def ws_product_list(hass: HomeAssistant, connection: websocket_api.ActiveC
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/pack_take",
+        vol.Required("type"): f"{DOMAIN}/pack_take", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("device_id"): str,
         vol.Optional("outcome", default="eaten"): vol.In(("eaten", "thrown")),
         vol.Optional("amount"): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),  # 6.11: else the amount per tap
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_pack_take(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -2158,11 +2166,12 @@ async def ws_replace_interval(hass: HomeAssistant, connection: websocket_api.Act
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/replaced",
+        vol.Required("type"): f"{DOMAIN}/replaced", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("content"): vol.All(str, vol.Length(min=1, max=255)),
         vol.Optional("device_id"): str,
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_replaced(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -2260,11 +2269,12 @@ async def ws_running_low(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/running_low_action",
+        vol.Required("type"): f"{DOMAIN}/running_low_action", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("content"): vol.All(str, vol.Length(min=1, max=255)),
         vol.Required("action"): vol.In(("shop", "dismiss")),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_running_low_action(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -2291,11 +2301,12 @@ async def ws_cook_again(hass: HomeAssistant, connection: websocket_api.ActiveCon
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/cook_again_action",
+        vol.Required("type"): f"{DOMAIN}/cook_again_action", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("content"): vol.All(str, vol.Length(min=1, max=255)),
         vol.Required("action"): vol.In(("shop", "dismiss")),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_cook_again_action(
@@ -2317,13 +2328,14 @@ async def ws_cook_again_action(
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/pack_move",
+        vol.Required("type"): f"{DOMAIN}/pack_move", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("device_id"): str,
         vol.Required("count"): vol.All(vol.Coerce(int), vol.Range(min=1, max=9999)),
         vol.Optional("area_id"): vol.Any(str, None),
         vol.Optional("compartment", default=""): vol.All(str, vol.Length(max=60)),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_pack_move(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -2401,11 +2413,12 @@ async def ws_product_size(hass: HomeAssistant, connection: websocket_api.ActiveC
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/take_step",
+        vol.Required("type"): f"{DOMAIN}/take_step", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("content"): vol.All(str, vol.Length(min=1, max=255)),
         vol.Optional("step"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=10000))),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_take_step(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

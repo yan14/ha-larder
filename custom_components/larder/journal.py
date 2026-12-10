@@ -39,7 +39,9 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_CC, DISPOSABLE_KINDS, DOMAIN, larder_id
 from .devices import device_of
 from .entity import kind_of
+from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
+from .storage_guard import load_guarded
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -122,7 +124,10 @@ class Journal:
         return self._seq
 
     async def async_load(self) -> None:
-        data = await self._store.async_load() or {}
+        load_guarded(await self._store.async_load(), self._load_data, "journal")  # 6.34 (#334)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        """Read the stored data (also old or broken data, see storage_guard)."""
         self.records = [r for r in data.get("records", []) if isinstance(r, dict)]
         self._seq = max((int(r.get("seq") or 0) for r in self.records), default=0)
         self._prune()
@@ -504,7 +509,8 @@ async def ws_journal(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     )
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/journal_undo", vol.Required("record_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/journal_undo", vol.Optional("request_id"): REQUEST_ID, vol.Required("record_id"): str})
+@idempotent
 @websocket_api.require_admin
 @websocket_api.async_response
 async def ws_journal_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -521,8 +527,9 @@ UNDO_RECENT_SECONDS = 120
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{DOMAIN}/undo_recent", vol.Optional("device_id"): str, vol.Optional("redo"): vol.In(("thrown",))}
+    {vol.Required("type"): f"{DOMAIN}/undo_recent", vol.Optional("request_id"): REQUEST_ID, vol.Optional("device_id"): str, vol.Optional("redo"): vol.In(("thrown",))}
 )
+@idempotent
 @websocket_api.async_response
 async def ws_undo_recent(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """6.29 (#324): "Undo" in the toast – everybody may take back their own booking of the last two minutes."""

@@ -36,7 +36,9 @@ from .const import DATA_STOCK, DOMAIN, PANEL_URL_PATH, larder_id, pick
 from .devices import device_of
 from .estimate import storage_context
 from .journal import journal_user
+from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
+from .storage_guard import load_guarded
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -102,8 +104,12 @@ class MealPlan:
         self._listeners: list[Any] = []  # 6.21: to-do list and calendar follow every change
 
     async def async_load(self) -> None:
-        data = await self._store.async_load() or {}
-        self.plans = [p for p in data.get("plans", []) if isinstance(p, dict)]
+        load_guarded(await self._store.async_load(), self._load_data, "plan")  # 6.34 (#334)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        """Read the stored data (also old or broken data, see storage_guard)."""
+        # 6.34 (#334): a plan needs its id and day; anything else is skipped
+        self.plans = [p for p in data.get("plans", []) if isinstance(p, dict) and isinstance(p.get("id"), str) and isinstance(p.get("date"), str)]
 
     def _save(self) -> None:
         cutoff = (dt_util.now().date() - timedelta(days=KEEP_DAYS)).isoformat()
@@ -662,7 +668,8 @@ async def ws_plan_delete(hass: HomeAssistant, connection: websocket_api.ActiveCo
     connection.send_result(msg["id"], {})
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/thawed", vol.Required("device_ids"): [str]})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/thawed", vol.Optional("request_id"): REQUEST_ID, vol.Required("device_ids"): [str]})
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_thawed(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -671,7 +678,8 @@ async def ws_thawed(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     connection.send_result(msg["id"], {"thawed": await plan.async_mark_thawed(ccs)})
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_cooked", vol.Required("plan_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_cooked", vol.Optional("request_id"): REQUEST_ID, vol.Required("plan_id"): str})
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_plan_cooked(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -683,7 +691,8 @@ async def ws_plan_cooked(hass: HomeAssistant, connection: websocket_api.ActiveCo
     connection.send_result(msg["id"], result)
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_shopping", vol.Required("plan_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_shopping", vol.Optional("request_id"): REQUEST_ID, vol.Required("plan_id"): str})
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_plan_shopping(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -699,7 +708,8 @@ async def ws_plan_shopping(hass: HomeAssistant, connection: websocket_api.Active
     connection.send_result(msg["id"], result)
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_week_shopping"})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan_week_shopping", vol.Optional("request_id"): REQUEST_ID})
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_plan_week_shopping(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

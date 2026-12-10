@@ -39,6 +39,7 @@ from .product_units import (
     servings_line,
 )
 from .recipe_book import async_get_recipe_book, servings_of
+from .request_ids import REQUEST_ID, idempotent
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -434,13 +435,14 @@ async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/cook_done",
+        vol.Required("type"): f"{DOMAIN}/cook_done", vol.Optional("request_id"): REQUEST_ID,
         vol.Required("device_ids"): vol.All([str], vol.Length(max=40)),
         vol.Optional("recipe_id"): str,
         # 6.14 (#186): packs to take per device for a scaled recipe
         vol.Optional("amounts", default=dict): {str: vol.All(vol.Coerce(int), vol.Range(min=1, max=99))},
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_cook_done(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:

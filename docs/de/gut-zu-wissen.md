@@ -26,6 +26,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 - **[Benachrichtigungen: welcher Blueprint wofür?](#benachrichtigungen-welcher-blueprint-wofür)**
 - **[Sprachen](#sprachen)**
 - **[Bedienbarkeit](#bedienbarkeit)**
+- **[Verbindung weg, Neustart, alte Daten](#verbindung-weg-neustart-alte-daten)**
 - **[Zurück an die Community](#zurück-an-die-community)**
 - **[Deine Daten](#deine-daten)**
 <!-- /toc -->
@@ -318,6 +319,16 @@ Seit 6.33:
 - **Große Schrift**: Mit der größten Systemschrift bleibt alles lesbar, nichts ragt über den Rand.
 - **Daumen**: Kleine Knöpfe (Abhaken, Streichen, Gegessen/Weggeworfen, Chips) sind mindestens etwa 36 px groß, Textlinks haben eine größere Trefferfläche.
 - **Kontrast**: Hinweise in Orange und Rot sind dunkler bzw. mit dunkler Schrift. Die Hauptfarbe (Hellblau) kommt aus deinem Home-Assistant-Design; wer mehr Kontrast möchte, wählt dort ein Design mit dunklerer Hauptfarbe.
+
+## Verbindung weg, Neustart, alte Daten
+
+Seit 6.34:
+
+- **Kein doppeltes Buchen**: Reißt die Verbindung ab, während du auf *Gegessen*, *Einräumen*, *Abhaken* oder *Gewechselt* tippst, bleibt der Dialog offen und sagt *Keine Verbindung zu Home Assistant – bitte gleich erneut tippen*. Tippst du nochmal, erkennt Larder dieselbe Buchung wieder: Kam die erste doch an, wird nichts doppelt gebucht.
+- **Offline**: Ist das Handy ohne Netz, sagt Larder das sofort, statt still nichts zu tun. Kommt nach 20 Sekunden keine Antwort, gilt das ebenso als *keine Verbindung*.
+- **Verständliche Fehler**: statt Fehlercodes ein Satz – *Das dürfen nur Administratoren*, *Eine Eingabe passt nicht*, *Details stehen im Home-Assistant-Protokoll*.
+- **Alte oder kaputte Daten**: Ein Update von einer alten Version liest alles mit, was es kennt. Ist ein einzelner gespeicherter Eintrag kaputt, wird nur er übersprungen (mit einer Warnung im Protokoll) – Larder startet trotzdem, alles andere bleibt.
+- **Geschwindigkeit**: Ein Messtest mit 120 Packungen bzw. 150 Dosen läuft bei jeder Änderung mit und schlägt an, wenn Larder spürbar langsamer würde.
 
 ## Zurück an die Community
 

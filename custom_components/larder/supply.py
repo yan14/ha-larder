@@ -21,6 +21,7 @@ from homeassistant.helpers import entity_registry as er
 from .const import CONF_CC, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, NON_FOOD_KINDS, pick
 from .entity import kind_of
 from .journal import journal_user
+from .request_ids import REQUEST_ID, idempotent
 
 # per person and 10 days (BBK example supply): group → (amount, unit)
 FOOD_GROUPS: dict[str, tuple[float, str]] = {
@@ -230,7 +231,8 @@ async def ws_supply(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     connection.send_result(msg["id"], {"enabled": bool(estimator.supply_check), **report})
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/supply_shop", vol.Required("key"): vol.In([*FOOD_GROUPS, *ITEMS])})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/supply_shop", vol.Optional("request_id"): REQUEST_ID, vol.Required("key"): vol.In([*FOOD_GROUPS, *ITEMS])})
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_supply_shop(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
