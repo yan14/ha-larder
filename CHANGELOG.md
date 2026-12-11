@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.36.0
+
+Block 81: dark theme and Home Assistant themes (#341).
+
+- **Checked in five themes**: the light and dark default theme of Home Assistant and three popular community themes in the style of iOS Dark, Mushroom and Material You – contrast with axe-core in every view, the main dialogs and all 25 items under *More*. Only the primary colour of a theme itself (white text on light blue) stays as the theme sets it.
+- **Fixed**: neutral badges (*in 4 days*) were white on grey – now theme background and text colour; the badges *soon* and *expired* have fixed colours (a light error colour like in Material You made white text unreadable); red and orange text (low batteries, warnings, *Ignore*) is mixed towards the text colour; empty tiles are no longer faded (the dashed border says empty).
+- A test keeps it that way: no text in a pure error/warning colour, no white backgrounds except QR codes and product photos.
+- **Demo**: `?theme=dark|ios|mushroom|material`; screenshots in the dark theme in *Good to know*.
+
 ## 6.35.0
 
 Block 80: demo, wording, leftovers, AI and admin.

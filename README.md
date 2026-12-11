@@ -87,11 +87,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **6.36:** **Dark theme** – checked in the light and dark Home Assistant theme and with themes in the style of iOS Dark, Mushroom and Material You; badges and warnings readable everywhere ([Accessibility](docs/en/good-to-know.md#accessibility)).
+>
 > **6.35:** **Leftovers, AI clearly marked** – 🥡 store leftovers without a recipe too (container, bag or box), ✨ AI and 🔑 admin features marked and hidden for others, *opened* everywhere, a more complete demo.
 >
 > **6.34:** **More robust** – if the connection drops while you tap, nothing is booked twice and the dialog says what is going on; old or broken stored data no longer stops the start ([more](docs/en/good-to-know.md#lost-connection-restarts-old-data)).
->
-> **6.33:** **Usable for everyone** – French and Dutch complete (export and labels too), dialogs for screen readers, bigger buttons for thumbs, better contrast ([Accessibility](docs/en/good-to-know.md#accessibility)).
 
 All versions are in the [changelog](CHANGELOG.md).
 
@@ -123,4 +123,4 @@ npm test        # tests for the frontend (jsdom)
 
 The frontend lives in `custom_components/larder/frontend/`: `larder-dashboard.js` (pages, bar, More, navigation), one module per topic (`larder-dashboard-*.js`, e.g. `-items` for packs and stock, `-putaway` for putting away, `-shopping`, `-batteries`, `-safety`, `-tidy`), the texts in `larder-dashboard-strings.js`, the stylesheet in `larder-dashboard-style.js`, `larder-panel.js` (cards and the add/fill dialogs) and `larder-card.js` (Lovelace cards). The backend in `custom_components/larder/` follows the same split.
 
-The screenshots come from the real code with demo data: serve the repository (`python -m http.server`) and open `docs/demo/dashboard.html?lang=en&view=containers` (options in the file) or, for the dialogs, `docs/demo/index.html?lang=en&dialog=scan`.
+The screenshots come from the real code with demo data: serve the repository (`python -m http.server`) and open `docs/demo/dashboard.html?lang=en&view=containers` (options in the file, e.g. `&theme=dark`, `ios`, `mushroom`, `material`) or, for the dialogs, `docs/demo/index.html?lang=en&dialog=scan`.

@@ -323,6 +323,9 @@ Seit 6.33:
 - **Große Schrift**: Mit der größten Systemschrift bleibt alles lesbar, nichts ragt über den Rand.
 - **Daumen**: Kleine Knöpfe (Abhaken, Streichen, Gegessen/Weggeworfen, Chips) sind mindestens etwa 36 px groß, Textlinks haben eine größere Trefferfläche.
 - **Kontrast**: Hinweise in Orange und Rot sind dunkler bzw. mit dunkler Schrift. Die Hauptfarbe (Hellblau) kommt aus deinem Home-Assistant-Design; wer mehr Kontrast möchte, wählt dort ein Design mit dunklerer Hauptfarbe.
+- **Dunkles Design und Themes** (seit 6.36): Larder übernimmt die Farben deines Home-Assistant-Designs. Geprüft (Kontrast mit axe-core, alle Ansichten und alle Punkte unter *Mehr*) mit dem hellen und dem dunklen Standard-Design und drei beliebten Community-Themes im Stil von iOS Dark, Mushroom und Material You. Badges *bald* (Orange) und *abgelaufen* (Rot) haben feste Farben, damit sie in jedem Design lesbar sind; rote und orange Schrift wird zur Textfarbe hin gemischt. Weiß bleiben nur QR-Codes und Produktfotos.
+
+<p align="center"><img src="../images/dashboard-dark-de.png" width="250" alt="Startseite im dunklen Design"> <img src="../images/dashboard-dark-stock-de.png" width="250" alt="Vorrat im dunklen Design"></p>
 
 ## Verbindung weg, Neustart, alte Daten
 

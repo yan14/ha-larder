@@ -139,8 +139,8 @@ export const STYLE = `
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
   .tile .sub { font-size: 11px; color: var(--secondary-text-color); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile .kcal { font-size: 10px; color: var(--secondary-text-color); margin-top: 2px; }
-  .tile .allergen { font-size: 10px; color: var(--error-color, #c62828); font-weight: 600; margin-top: 2px; }
-  .tile.empty { opacity: .65; border-style: dashed; }
+  .tile .allergen { font-size: 10px; color: color-mix(in srgb, var(--error-color, #c62828) 75%, var(--primary-text-color, #000)); font-weight: 600; margin-top: 2px; }
+  .tile.empty { border-style: dashed; } /* 6.36: no fading – the dashed border says empty, the text stays readable in dark themes */
   .tile.selected, .row.selected { outline: 3px solid var(--primary-color); outline-offset: -3px; opacity: 1; }
   .tile .check, .row .check { position: absolute; top: 6px; right: 8px; font-size: 16px; color: var(--primary-color); }
   .row { position: relative; }
@@ -151,7 +151,10 @@ export const STYLE = `
     background: var(--card-background-color, #fff); color: var(--primary-text-color); border: 1px solid var(--divider-color); }
   .selbar button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
   .bar button.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
-  .badge { font-size: 11px; padding: 1px 8px; border-radius: 10px; color: #fff; white-space: nowrap; background: var(--secondary-text-color); }
+  /* 6.36 (#341): neutral badges from the theme (readable in dark themes too); orange/red in fixed colours – a light
+     error colour of a theme (Material You) would make white text unreadable */
+  .badge { font-size: 11px; padding: 1px 8px; border-radius: 10px; white-space: nowrap;
+    background: var(--secondary-background-color, #e5e5e5); color: var(--primary-text-color, #212121); }
   .boughtrow button.strike { margin-left: auto; border: 0; background: none; color: var(--secondary-text-color); font-size: 18px; padding: 4px 8px; cursor: pointer; }
   .shopchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -4px 0 12px; }
   .shopchips .hint { font-size: 12px; margin: 0 4px 0 0; }
@@ -170,8 +173,8 @@ export const STYLE = `
   details.startmore > summary .sub { display: block; font-size: 12px; color: var(--secondary-text-color); }
   .tile .badge { white-space: normal; text-align: center; line-height: 1.3; max-width: 100%; }
   /* 6.33 (#332): readable – dark text on orange, the red a little darker (WCAG AA 4.5:1) */
-  .badge.soon { background: var(--warning-color, #ffa600); color: #1a1a1a; }
-  .badge.expired { background: color-mix(in srgb, var(--error-color, #db4437) 82%, #000); }
+  .badge.soon { background: #ffa600; color: #1a1a1a; }
+  .badge.expired { background: #b3261e; color: #fff; }
   .list { display: flex; flex-direction: column; gap: 8px; }
   .row { display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--primary-text-color);
     background: var(--card-background-color, #fff); border: 1px solid var(--divider-color); border-radius: 12px; padding: 10px 12px; cursor: pointer; width: 100%; box-sizing: border-box; }
@@ -179,7 +182,7 @@ export const STYLE = `
   .row .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .row .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .sub { font-size: 12px; color: var(--secondary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row.empty { opacity: .65; }
+  .row.empty { opacity: .8; }
   .note { color: var(--secondary-text-color); font-size: 14px; margin: 8px 0; }
   .scanpanel { margin: 0 0 12px; }
   .inventory { background: var(--card-background-color, #fff); border: 1px solid var(--divider-color); border-radius: 12px; padding: 10px 14px; }
@@ -221,8 +224,8 @@ export const STYLE = `
   .recipe .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .recipe .actions button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 8px; cursor: pointer; background: none;
     color: var(--primary-color); border: 1px solid var(--primary-color); }
-  .recipe .actions button.danger { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); }
-  .error { color: var(--error-color, #db4437); font-size: 14px; margin: 8px 0; }
+  .recipe .actions button.danger { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); border-color: var(--error-color, #db4437); }
+  .error { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); font-size: 14px; margin: 8px 0; }
   .putreminder { display: block; margin: 6px 0; text-align: left; font: inherit; font-size: 14px; background: none; cursor: pointer; border: 1px solid var(--divider-color); border-radius: 14px; padding: 4px 12px; color: var(--primary-color); }
   .putnew input[data-f="pa-name"] { flex: 1 1 160px; }
   .goalline { margin: 6px 0; font-size: 14px; }
@@ -230,7 +233,7 @@ export const STYLE = `
   .goalline.miss { color: color-mix(in srgb, var(--warning-color, #ffa600) 60%, var(--primary-text-color, #000)); }
   .rank.trends .count { margin-left: 6px; font-size: 0.85em; }
   .rank.trends .sub { display: block; font-size: 0.85em; color: var(--secondary-text-color); }
-  .rank.trends .trend-up { color: var(--error-color, #db4437); }
+  .rank.trends .trend-up { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); }
   .rank.trends .trend-down { color: var(--success-color, #43a047); }
   .errorbox { border: 1px solid var(--error-color, #db4437); border-radius: 10px; padding: 4px 10px; margin: 8px 0; }
   .errorbox .error { margin: 4px 0; font-weight: 600; }
@@ -387,7 +390,7 @@ export const STYLE = `
   .boughtrow .name .sub { display: block; font-size: 12px; color: var(--secondary-text-color); }
   .boughtrow button[data-role="low-dismiss"] { border: 0; color: var(--secondary-text-color); padding: 6px 8px; }
   .stat.recall { border: 2px solid var(--error-color, #db4437); }
-  .stat.recall h3 { color: var(--error-color, #db4437); }
+  .stat.recall h3 { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); }
   .recallitem { padding: 8px 0; border-top: 1px solid var(--divider-color); }
   .recallitem:first-of-type { border-top: 0; }
   .recallitem .title { font-weight: 500; }
@@ -432,7 +435,7 @@ export const STYLE = `
   .stockhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .stockhead .name { flex: 1; font-size: 16px; min-width: 0; }
   .stockhead .count { font-size: 20px; font-weight: 500; }
-  .stockhead .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: color-mix(in srgb, var(--error-color, #c62828) 82%, #000); color: #fff; }
+  .stockhead .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #b3261e; color: #fff; }
   .stockhead label.stockmin { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary-text-color); }
   .stockhead label.stockmin input { width: 56px; font: inherit; font-size: 15px; padding: 4px 6px; border-radius: 8px;
     border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
@@ -440,7 +443,7 @@ export const STYLE = `
   .stockitem .places { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .stockitem button.place { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 12px; cursor: pointer;
     border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); }
-  p.note.warn { color: var(--error-color, #c62828); }
+  p.note.warn { color: color-mix(in srgb, var(--error-color, #c62828) 75%, var(--primary-text-color, #000)); }
   .stat { background: var(--card-background-color, #fff); border: 1px solid var(--divider-color); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
   .stat h3 { margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--secondary-text-color); }
   .stat .figs { display: flex; flex-wrap: wrap; gap: 8px 18px; }
@@ -448,8 +451,8 @@ export const STYLE = `
   .stat .fig .num { font-size: 26px; font-weight: 500; line-height: 1.1; }
   .stat .fig .lbl { font-size: 12px; color: var(--secondary-text-color); }
   .stat .fig.eaten .num { color: var(--success-color, #2e7d32); }
-  .stat .fig.soon .num { color: var(--warning-color, #f57c00); }
-  .stat .fig.expired .num { color: var(--error-color, #c62828); }
+  .stat .fig.soon .num { color: color-mix(in srgb, var(--warning-color, #f57c00) 55%, var(--primary-text-color, #000)); }
+  .stat .fig.expired .num { color: color-mix(in srgb, var(--error-color, #c62828) 75%, var(--primary-text-color, #000)); }
   .stat .lead { margin: 10px 0 0; }
   .stat .note { margin: 4px 0 0; }
   .stat ol.rank { margin: 0; padding-left: 20px; }
@@ -517,15 +520,15 @@ export const STYLE = `
   .boughtrow img.thumb { margin: 0 2px; }
   .picturebox { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
   img.productpic { width: 96px; height: 96px; object-fit: contain; border-radius: 10px; background: #fff; border: 1px solid var(--divider-color); }
-  .putrow.check { color: var(--warning-color, #b26a00); }
+  .putrow.check { color: color-mix(in srgb, var(--warning-color, #b26a00) 55%, var(--primary-text-color, #000)); }
   .batterybox { margin: 10px 0 14px; }
   .batterybox h3 { margin: 0 0 6px; font-size: 15px; }
   .batteryhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .batteryrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-bottom: 1px solid var(--divider-color); }
-  .batteryrow.low .name > span:first-child { color: var(--error-color, #c62828); font-weight: 500; }
+  .batteryrow.low .name > span:first-child { color: color-mix(in srgb, var(--error-color, #c62828) 75%, var(--primary-text-color, #000)); font-weight: 500; }
   .batteryrow .name { flex: 1 1 160px; display: flex; flex-direction: column; min-width: 0; }
   .batteryrow .sub { font-size: 12px; color: var(--secondary-text-color); }
-  .batteryrow .sub.warn { color: var(--warning-color, #b26a00); }
+  .batteryrow .sub.warn { color: color-mix(in srgb, var(--warning-color, #ffa600) 55%, var(--primary-text-color, #000)); }
   .dialog .batterycontrols button.submit { font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 10px; cursor: pointer; border: none; background: var(--primary-color); color: var(--text-primary-color, #fff); }
   .batterycontrols { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .batteryrow select, .batteryrow input.small, .batteryhead input { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: inherit; }
@@ -539,7 +542,7 @@ export const STYLE = `
   .batteryedit .sensorpart { flex: 1 1 100%; }
   .itemsdialog .everyrow, .replacefield .everyrow { display: flex; gap: 6px; align-items: center; }
   .proofimg { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; border: 1px solid var(--divider-color); margin: 6px 0; background: #fff; }
-  .note.warn { color: var(--warning-color, #b26a00); }
+  .note.warn { color: color-mix(in srgb, var(--warning-color, #b26a00) 55%, var(--primary-text-color, #000)); }
   .shopsearch { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
   .shopsearch .field { flex: 1 1 200px; }
   .shopresults { flex-basis: 100%; display: flex; flex-direction: column; gap: 4px; }

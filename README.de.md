@@ -87,11 +87,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **6.36:** **Dunkles Design** – geprüft im hellen und dunklen Home-Assistant-Design und mit Themes im Stil von iOS Dark, Mushroom und Material You; Badges und Warnungen überall lesbar ([Bedienbarkeit](docs/de/gut-zu-wissen.md#bedienbarkeit)).
+>
 > **6.35:** **Reste einlagern, KI klar markiert** – 🥡 Reste einlagern auch ohne Rezept (Dose, Beutel oder Box), ✨ KI- und 🔑 Admin-Funktionen gekennzeichnet und für andere ausgeblendet, überall *angebrochen* statt *offen/geöffnet*, eine vollständigere Demo.
 >
 > **6.34:** **Robuster** – reißt die Verbindung beim Tippen ab, wird nichts doppelt gebucht und der Dialog sagt, was los ist; alte oder kaputte gespeicherte Daten halten den Start nicht mehr auf ([mehr](docs/de/gut-zu-wissen.md#verbindung-weg-neustart-alte-daten)).
->
-> **6.33:** **Für alle bedienbar** – Französisch und Niederländisch vollständig (auch Export und Etiketten), Dialoge für Vorleser, größere Knöpfe für den Daumen, besserer Kontrast ([Bedienbarkeit](docs/de/gut-zu-wissen.md#bedienbarkeit)).
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 
@@ -123,4 +123,4 @@ npm test        # Tests für das Frontend (jsdom)
 
 Das Frontend liegt in `custom_components/larder/frontend/`: `larder-dashboard.js` (Seiten, Leiste, Mehr, Navigation), dazu ein Modul je Bereich (`larder-dashboard-*.js`, z. B. `-items` für Packungen und Bestand, `-putaway` fürs Einräumen, `-shopping`, `-batteries`, `-safety`, `-tidy`), die Texte in `larder-dashboard-strings.js`, das Stylesheet in `larder-dashboard-style.js`, `larder-panel.js` (Karten und Dialoge zum Anlegen und Befüllen) und `larder-card.js` (Lovelace-Karten). Das Backend in `custom_components/larder/` folgt derselben Aufteilung.
 
-Die Screenshots stammen aus dem echten Code mit Demo-Daten: Repository per `python -m http.server` bereitstellen und `docs/demo/dashboard.html?lang=de&view=containers` öffnen (Optionen in der Datei), für die Dialoge `docs/demo/index.html?lang=de&dialog=scan`.
+Die Screenshots stammen aus dem echten Code mit Demo-Daten: Repository per `python -m http.server` bereitstellen und `docs/demo/dashboard.html?lang=de&view=containers` öffnen (Optionen in der Datei, z. B. `&theme=dark`, `ios`, `mushroom`, `material`), für die Dialoge `docs/demo/index.html?lang=de&dialog=scan`.

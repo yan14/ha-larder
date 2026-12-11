@@ -76,7 +76,7 @@ export const STYLE = `
   .dialog input[type="text"], .dialog input[type="number"], .dialog input[type="date"], .dialog input[type="datetime-local"], .dialog select { font: inherit; color: var(--primary-text-color); background: var(--card-background-color, #fff);
     border: 1px solid var(--divider-color); border-radius: 6px; padding: 8px; box-sizing: border-box; }
   .dialog .modes { display: flex; flex-direction: column; gap: 6px; color: var(--primary-text-color); font-size: 15px; }
-  .dialog .error { color: var(--error-color, #db4437); font-size: 14px; min-height: 1em; }
+  .dialog .error { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); font-size: 14px; min-height: 1em; }
   .dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; }
   .dialog .buttons button { font: inherit; padding: 8px 14px; border-radius: 8px; cursor: pointer; border: 0; }
   .dialog .buttons button.cancel { background: none; color: var(--primary-color); }
@@ -88,7 +88,7 @@ export const STYLE = `
   .estimaterow button.estimate { align-self: flex-start; font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 6px;
     cursor: pointer; border: 1px solid var(--divider-color); background: none; color: var(--primary-color); }
   .estimaterow .tip { font-size: 13px; color: var(--secondary-text-color); }
-  .estimaterow .tip.error { color: var(--error-color, #db4437); }
+  .estimaterow .tip.error { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
   .toolbar[hidden] { display: none; }
   .toolbar input, .toolbar select { font: inherit; color: var(--primary-text-color); background: var(--card-background-color, #fff);
@@ -103,14 +103,14 @@ export const STYLE = `
   .lastrow { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: -4px; }
   .lastrow[hidden] { display: none; }
   .lastrow .lasttext { flex: 1; }
-  .allergen-warning { font-size: 13px; font-weight: 600; color: var(--error-color, #c62828); }
+  .allergen-warning { font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--error-color, #c62828) 75%, var(--primary-text-color, #000)); }
   .allergen-warning[hidden] { display: none; }
   .compchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; grid-column: 1 / -1; }
   .compchips[hidden] { display: none; }
   .compchip.clear { font-weight: 600; color: var(--secondary-text-color); } /* 6.13 (#279) */
   .compchip { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 14px; cursor: pointer;
     border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); }
-  .olderhint { font-size: 13px; color: var(--warning-color, #f57c00); font-weight: 500; }
+  .olderhint { font-size: 13px; color: color-mix(in srgb, var(--warning-color, #f57c00) 55%, var(--primary-text-color, #000)); font-weight: 500; }
   .olderhint[hidden] { display: none; }
   details.nutrition { font-size: 13px; }
   details.nutrition[hidden] { display: none; }
@@ -175,7 +175,7 @@ export const STYLE = `
   .priceline[hidden] { display: none; }
   .packline { font-size: 13px; color: var(--secondary-text-color); }
   .packline[hidden], .nutgrid label[hidden] { display: none; }
-  .recallline { font-size: 13px; color: var(--error-color, #db4437); border: 1px solid var(--error-color, #db4437); border-radius: 8px; padding: 6px 8px; }
+  .recallline { font-size: 13px; color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); border: 1px solid var(--error-color, #db4437); border-radius: 8px; padding: 6px 8px; }
   .recallline[hidden] { display: none; }
   .recallline a { color: inherit; font-weight: 500; }
   .openedline { font-size: 13px; font-weight: 500; color: var(--primary-color); }
@@ -241,7 +241,7 @@ export const STYLE = `
   .est .btns { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
   .est .btns button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; cursor: pointer; border: 0; }
   .est .btns button.save { background: var(--primary-color); color: var(--text-primary-color, #fff); }
-  .est .btns button.del { background: none; color: var(--error-color, #db4437); border: 1px solid var(--divider-color); }
+  .est .btns button.del { background: none; color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); border: 1px solid var(--divider-color); }
   .est.new { border: 1px dashed var(--divider-color); box-shadow: none; }
   .est.new h3 { grid-column: 1 / -1; margin: 0; font-size: 15px; font-weight: 500; }
   .est .check { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--primary-text-color); }

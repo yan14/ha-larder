@@ -15,8 +15,38 @@
     --primary-color: #03a9f4; --primary-background-color: #fafafa; --card-background-color: #fff;
     --primary-text-color: #212121; --secondary-text-color: #727272; --divider-color: #e0e0e0;
     --app-header-background-color: #03a9f4; --app-header-text-color: #fff; --text-primary-color: #fff;
-    --error-color: #db4437; --warning-color: #ffa600;
+    --error-color: #db4437; --warning-color: #ffa600; --success-color: #43a047; --secondary-background-color: #e5e5e5;
   }
+  /* 6.36 (#341): the dark theme of Home Assistant and three popular community themes – ?theme=dark|ios|mushroom|material */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary-color: #03a9f4; --primary-background-color: #111111; --card-background-color: #1c1c1c; --secondary-background-color: #282828;
+    --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --divider-color: rgba(225, 225, 225, .12);
+    --app-header-background-color: #101e24; --app-header-text-color: #e1e1e1; --text-primary-color: #fff;
+    --error-color: #db4437; --warning-color: #ffa600; --success-color: #43a047;
+  }
+  :root[data-theme="ios"] {
+    color-scheme: dark;
+    --primary-color: #0a84ff; --primary-background-color: #000000; --card-background-color: #1c1c1e; --secondary-background-color: #2c2c2e;
+    --primary-text-color: #ffffff; --secondary-text-color: #8e8e93; --divider-color: #38383a;
+    --app-header-background-color: #1c1c1e; --app-header-text-color: #ffffff; --text-primary-color: #fff;
+    --error-color: #ff453a; --warning-color: #ff9f0a; --success-color: #30d158;
+  }
+  :root[data-theme="mushroom"] {
+    color-scheme: dark;
+    --primary-color: #ff9800; --primary-background-color: #111318; --card-background-color: #1d1f25; --secondary-background-color: #2a2d35;
+    --primary-text-color: #e1e1e1; --secondary-text-color: #a0a4ab; --divider-color: rgba(255, 255, 255, .08);
+    --app-header-background-color: #111318; --app-header-text-color: #e1e1e1; --text-primary-color: #111318;
+    --error-color: #f44336; --warning-color: #ff9800; --success-color: #4caf50;
+  }
+  :root[data-theme="material"] {
+    color-scheme: dark;
+    --primary-color: #d0bcff; --primary-background-color: #141218; --card-background-color: #211f26; --secondary-background-color: #2b2930;
+    --primary-text-color: #e6e0e9; --secondary-text-color: #cac4d0; --divider-color: #49454f;
+    --app-header-background-color: #211f26; --app-header-text-color: #e6e0e9; --text-primary-color: #381e72;
+    --error-color: #f2b8b5; --warning-color: #ffb86c; --success-color: #9cd67d;
+  }
+  html { background: var(--primary-background-color); color: var(--primary-text-color); }
   html, body { margin: 0; height: 100%; font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
 </style>
 </head>
@@ -27,6 +57,7 @@ import "/custom_components/larder/frontend/larder-dashboard.js";
 const q = new URLSearchParams(location.search);
 const lang = q.get("lang") || "en";
 document.documentElement.lang = lang;
+if (q.get("theme")) document.documentElement.dataset.theme = q.get("theme"); // 6.36 (#341)
 const de = lang === "de";
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };

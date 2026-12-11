@@ -325,6 +325,9 @@ Since 6.33:
 - **Large font**: with the largest system font everything stays readable, nothing sticks out over the edge.
 - **Thumbs**: small buttons (tick off, strike, eaten/thrown away, chips) are at least about 36 px, text links have a larger hit area.
 - **Contrast**: hints in orange and red are darker or use dark text. The main colour (light blue) comes from your Home Assistant theme; for more contrast pick a theme with a darker primary colour there.
+- **Dark theme and themes** (since 6.36): Larder takes the colours of your Home Assistant theme. Checked (contrast with axe-core, every view and every item under *More*) with the light and dark default theme and three popular community themes in the style of iOS Dark, Mushroom and Material You. The badges *soon* (orange) and *expired* (red) have fixed colours so they are readable in every theme; red and orange text is mixed towards the text colour. Only QR codes and product photos stay white.
+
+<p align="center"><img src="../images/dashboard-dark-en.png" width="250" alt="Start page in the dark theme"> <img src="../images/dashboard-dark-stock-en.png" width="250" alt="Stock in the dark theme"></p>
 
 ## Lost connection, restarts, old data
 

@@ -709,7 +709,7 @@ export class LarderPlaceCard extends HTMLElement {
         .text { flex: 1; min-width: 0; }
         .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .sub { font-size: 12px; color: var(--secondary-text-color); }
-        .sub.expired { color: var(--error-color, #c62828); }
+        .sub.expired { color: color-mix(in srgb, var(--error-color, #c62828) 75%, var(--primary-text-color, #000)); }
         button { font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 10px; cursor: pointer; border: 0;
           background: var(--primary-color); color: var(--text-primary-color, #fff); }
         .none { color: var(--secondary-text-color); font-size: 14px; padding: 6px 0; }
