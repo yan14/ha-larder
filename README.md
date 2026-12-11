@@ -59,15 +59,17 @@ Questions like *where is what?* or *what happens when I take something out?* are
 
 ## What Larder does
 
-- 📥 **Putting away** – by barcode, receipt or PDF invoice, a photo of the shopping (AI) or by hand; each product goes to its place, price and best-before date right away, the shopping list is ticked off. [More](docs/en/good-to-know.md#putting-things-into-stock-the-same-rules-everywhere)
-- ⏰ **Seeing what expires soon** – on the start page and in the daily push; Larder estimates the best-before date from a shelf-life table (optionally with AI), how long something keeps once opened (🔓 opened items), your own shelf life per product, best-before date from a photo (AI), use-by dates for raw meat and fish, thawed – do not refreeze, *freeze instead of throwing away*, recall warnings. [Estimates](docs/en/best-before.md#best-before-estimate) · [Throwing away less](docs/en/good-to-know.md#throwing-away-less) · [Opened items](docs/en/kitchen.md#opened-items) · [Storing safely](docs/en/good-to-know.md#storing-safely-use-by-date-thawed-do-not-refreeze) · [Recalls](docs/en/containers.md#recall-warnings)
-- 🥫 **Stock at a glance** – everything added up across all places, minimum stock, *lasts about …*, prices and unit prices, groups like *milk*, stocktake (also in a weekly rhythm), a printable contents list, long untouched packs in data care, products to Open Food Facts. [Stock](docs/en/containers.md#stock) · [Stocktake](docs/en/containers.md#stocktake)
+- 📥 **Putting away** – by barcode, receipt ✨ or PDF invoice, a photo of the shopping ✨ or by hand; each product goes to its place, price and best-before date right away, the shopping list is ticked off. [More](docs/en/good-to-know.md#putting-things-into-stock-the-same-rules-everywhere)
+- ⏰ **Seeing what expires soon** – on the start page and in the daily push; Larder estimates the best-before date from a shelf-life table (optionally ✨), how long something keeps once opened (🔓 opened items), your own shelf life per product 🔑, best-before date from a photo ✨, use-by dates for raw meat and fish, thawed – do not refreeze, *freeze instead of throwing away*, recall warnings. [Estimates](docs/en/best-before.md#best-before-estimate) · [Throwing away less](docs/en/good-to-know.md#throwing-away-less) · [Opened items](docs/en/kitchen.md#opened-items) · [Storing safely](docs/en/good-to-know.md#storing-safely-use-by-date-thawed-do-not-refreeze) · [Recalls](docs/en/containers.md#recall-warnings)
+- 🥫 **Stock at a glance** – everything added up across all places, minimum stock, *lasts about …*, prices and unit prices, groups like *milk*, stocktake (also in a weekly rhythm), a printable contents list, long untouched packs in data care, products to Open Food Facts 🔑. [Stock](docs/en/containers.md#stock) · [Stocktake](docs/en/containers.md#stocktake)
 - 🛒 **Shopping** – one list in the order of your store's sections, ticking off puts it straight into stock, pasting several lines at once, prices per store, a reminder as soon as you are at the store, recurring purchases (milk every week), templates like *barbecue*, shopping together, preparing an online order, emergency supply check. [Shopping](docs/en/kitchen.md#shopping-list) · [Shopping together](docs/en/kitchen.md#shopping-together) · [Recurring](docs/en/kitchen.md#recurring-purchases)
-- 🍳 **Cooking and planning** – recipe book with *fits the stock*, recipes from a photo, PDF or link, AI ideas from leftovers, scaling portions, nutrition per serving, diets and allergens, a meal plan with shopping list, costs and thawing reminder, leftovers into a container; *Cooked* takes the ingredients out of stock. [Recipes](docs/en/kitchen.md#recipes) · [Meal plan](docs/en/kitchen.md#meal-plan)
+- 🍳 **Cooking and planning** – recipe book with *fits the stock*, recipes from a photo ✨, PDF ✨ or link, ideas from leftovers ✨, scaling portions, nutrition per serving, diets and allergens, a meal plan with shopping list, costs and thawing reminder, leftovers into a container; *Cooked* takes the ingredients out of stock. [Recipes](docs/en/kitchen.md#recipes) · [Meal plan](docs/en/kitchen.md#meal-plan)
 - 🧻 **Household, batteries, pharmacy, vouchers** – toilet paper & co. in pieces and packs, changes (water filter, descaling, smoke detector – by calendar, code scan or sensor), batteries of your Home Assistant devices, rechargeables with a charging reminder, medicines and vouchers with expiry dates. [Household](docs/en/containers.md#household-items) · [Batteries & rechargeables](docs/en/containers.md#batteries--rechargeables) · [Changes](docs/en/containers.md#changes)
 - 🥡 **Containers, bags and compartments (optional)** – your own QR codes and labels, NFC tags, the original Zwilling codes, vacuum bags from the butcher, compartment tags for drawers. [Containers and bags](docs/en/containers.md#bags-and-packs) · [Scanning](docs/en/scanning.md#scanning-in-the-app)
 - 🔔 **Notifications and automations** – blueprints for the daily summary, weekly and monthly report, medicines, fridge door; actions for your own automations, quick access for widgets and NFC tags (tag on the fridge → put away), a warning when the fridge or freezer is too warm, an own calendar, sensors and cards. [Notifications](docs/en/good-to-know.md#notifications-which-blueprint-for-what) · [For automations](docs/en/good-to-know.md#for-automations)
-- 📊 **Overview** – statistics with a goal for the share thrown away, a journal of all bookings with *Undo*, data care, export and import from Grocy. [Statistics](docs/en/dashboard.md#statistics) · [Journal](docs/en/dashboard.md#journal)
+- 📊 **Overview** – statistics with a goal for the share thrown away, a journal of all bookings with *Undo*, data care, export and import from Grocy 🔑. [Statistics](docs/en/dashboard.md#statistics) · [Journal](docs/en/dashboard.md#journal)
+
+✨ needs an [AI in Home Assistant](docs/en/best-before.md#ai-optional) (without AI these buttons are hidden) · 🔑 administrators only (hidden for others).
 
 In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (French and Dutch are translations without native speakers – corrections welcome).
 
@@ -85,11 +87,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **6.35:** **Leftovers, AI clearly marked** – 🥡 store leftovers without a recipe too (container, bag or box), ✨ AI and 🔑 admin features marked and hidden for others, *opened* everywhere, a more complete demo.
+>
 > **6.34:** **More robust** – if the connection drops while you tap, nothing is booked twice and the dialog says what is going on; old or broken stored data no longer stops the start ([more](docs/en/good-to-know.md#lost-connection-restarts-old-data)).
 >
 > **6.33:** **Usable for everyone** – French and Dutch complete (export and labels too), dialogs for screen readers, bigger buttons for thumbs, better contrast ([Accessibility](docs/en/good-to-know.md#accessibility)).
->
-> **6.32:** **Easier to find** – complete tables of contents, more everyday questions under [Where is what?](docs/en/good-to-know.md#where-is-what), every blueprint in the notifications dialog, README and dashboard call things by the same names.
 
 All versions are in the [changelog](CHANGELOG.md).
 

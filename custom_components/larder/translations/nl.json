@@ -468,7 +468,7 @@
       }
     },
     "mark_opened": {
-      "name": "Als geopend markeren",
+      "name": "Als aangebroken markeren",
       "description": "Verkort de datum tot hoogstens het opgegeven aantal dagen vanaf vandaag. Zonder datum wordt er een gezet. Zonder dagen: de houdbaarheid na openen van de inhoud (tabel van de USDA FoodKeeper, anders AI, anders de instelling „Houdbaarheid na openen”).",
       "fields": {
         "days": {

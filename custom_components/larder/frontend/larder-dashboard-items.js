@@ -103,7 +103,7 @@ const TEXT = {
     transferTitle: "In Dose umfüllen",
     transferInto: "Leere Dose",
     transferNone: "Es gibt gerade keine leere Dose.",
-    transferHint: "Inhalt und Nährwerte wandern in die Dose, das MHD wird für die geöffnete Ware neu geschätzt (höchstens wie aufgedruckt). Die Packung wird um eins weniger.",
+    transferHint: "Inhalt und Nährwerte wandern in die Dose, das MHD wird für die angebrochene Ware neu geschätzt (höchstens wie aufgedruckt). Die Packung wird um eins weniger.",
     transfer: "Umfüllen",
     transferDone: (name, left) => `Umgefüllt in ${name}.${left ? ` Noch ${left} im Vorrat.` : ""}`,
     transferFailed: "Umfüllen fehlgeschlagen.",
@@ -2764,10 +2764,11 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         o.value = key;
         unit.append(o);
       }
-      unit.value = bag ? "grams" : "pieces";
+      unit.value = values.unit && [...unit.options].some((o) => o.value === values.unit) ? values.unit : bag ? "grams" : "pieces";
       const dateText = bag ? t.bestBeforeBag : med ? t.expiry : hh ? t.expiryOptional : t.bestBefore;
       const date = input("date", "date", dateText);
       date.title = dateText;
+      if (values.date) date.value = values.date; // 6.35 (#339): leftovers prefilled
       const second = el("div", "itemsub");
       if (bag) {
         const count = input("count", "number", t.count);

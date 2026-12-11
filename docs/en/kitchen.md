@@ -51,7 +51,7 @@ The **Recipes** page is your own recipe book (stored in Home Assistant, `.storag
 **Cooking with the stock** (since 6.4):
 
 - **🍳 Cooked** on a recipe of the book shows what Larder takes from the stock – per ingredient the container or pack with the earliest date (salt, pepper, water and oil count as always there). Change a pick or choose *not from the stock*, then **Take from the stock**: a pack less, a portion of a container with several, else the container is emptied as eaten. *Cooked* in the meal plan does the same.
-- Afterwards **🥡 Store the leftovers?** offers the empty containers; one tap opens the fill dialog with the dish as contents and the date estimated.
+- Afterwards **🥡 Store the leftovers?** offers the empty containers; one tap opens the fill dialog with the dish as contents and the date estimated. Since 6.35 this works without a recipe too – **🥡 Store leftovers** on the start page and under **More**, into a container, a bag or a box without a label.
 - Sort **Fits the stock** puts the recipes first whose ingredients are there – without AI – with *✓ 3/4 there · 1 expiring soon · missing: cream*.
 
 **Servings and cost** (since 6.14): when a recipe has **servings** (add them when editing; photo and link recipes bring them along) it shows **👥 − 4 persons ＋**. The ingredients are scaled (500 g mince for 4 → 250 g for 2), *Cooked* checks the scaled amounts (*⚠ only 500 g there (1000 g needed)*) and takes as many packs (1000 g with 500 g packs = 2). Next to it **💶 about €1.40 per serving · €5.60 in total** from the prices in the stock: proportional when amount and [contents per piece](containers.md#groups-contents-and-unit-price) are known, else by the piece or one pack; *n without a price* counts what has no price.

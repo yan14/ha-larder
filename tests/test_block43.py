@@ -46,7 +46,7 @@ def test_short_summary() -> None:
         {"name": "Packung 1", "cc": "B", "content": "Mayo", "quantity": 1, "unit": "pieces", "area": "Kühlschrank", "days_left": 2, "status": "soon", "opened_days": 49},
     ]
     short = build_summary(items, "de", short=True)
-    assert short.split("\n")[1:] == ["• Chili: beste Qualität seit 3 Tagen vorbei", "• Mayo (seit 7 Wochen offen): in 2 Tagen"]
+    assert short.split("\n")[1:] == ["• Chili: beste Qualität seit 3 Tagen vorbei", "• Mayo (seit 7 Wochen angebrochen): in 2 Tagen"]
     assert "Portionen" not in short and "Kühlschrank" not in short
     assert "Dose 1" not in build_summary(items, "de")  # frozen: no "empty container 1"
     assert "Chili in the freezer is past its best quality and should be used soon." in build_speech(items, "en")

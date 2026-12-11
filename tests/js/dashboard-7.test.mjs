@@ -3,7 +3,7 @@ process.env.TZ = "Europe/Berlin";
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { $, D, dom, flush, makeHass, DOSES, mount } from "./dashboard-setup.mjs";
+import { $, D, dom, flush, go, makeHass, DOSES, mount } from "./dashboard-setup.mjs";
 
 test.beforeEach(() => {
   document.body.innerHTML = "";
@@ -168,4 +168,59 @@ test("6.33: fields without a visible label have one for screen readers", async (
   el.openItemsDialog("pack");
   form = $(el, "form.dialog");
   assert.equal(form.querySelector('[data-i="unit"]').getAttribute("aria-label"), "Einheit");
+});
+
+test("6.35: 🥡 Store leftovers without a recipe – name first, then a container, a bag or a box", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES);
+  const el = mount(hass);
+  await flush();
+  assert.ok($(el, 'main .quick [data-role="leftovers"]'));
+  $(el, 'main .quick [data-role="leftovers"]').click();
+  let form = $(el, "form.dialog");
+  assert.equal(form.querySelector("h2").textContent, "🥡 Reste einlagern");
+  // without a name nothing happens
+  form.querySelector('[data-role="leftover-bag"]').click();
+  assert.match(form.querySelector(".error").textContent, /zuerst eintragen/);
+  form.querySelector('[data-f="leftover-name"]').value = "Gulasch";
+  let filled = null;
+  el._classic.openFillDialog = (id, preset) => (filled = { id, preset });
+  form.querySelector('[data-role="leftover-container"]').click();
+  assert.equal(filled.id, "d5");
+  assert.match(filled.preset.content, /^Gulasch/);
+  assert.ok(filled.preset.bestBefore);
+  // into a bag: the add dialog with the leftovers prefilled
+  el.openLeftovers();
+  form = $(el, "form.dialog");
+  form.querySelector('[data-f="leftover-name"]').value = "Chili";
+  form.querySelector('[data-role="leftover-bag"]').click();
+  form = $(el, "form.dialog");
+  assert.match(form.querySelector('[data-i="content"]').value, /^Chili/);
+  assert.ok(form.querySelector('[data-i="date"]').value);
+  assert.equal(form.querySelector('[data-i="unit"]').value, "portions");
+});
+
+test("6.35: without AI the AI buttons are hidden, administrators get one hint how to set it up", async () => {
+  document.body.innerHTML = "";
+  let el = mount(makeHass(DOSES, { ai: false }));
+  await flush();
+  assert.equal($(el, 'main .quick [data-role="recipes"]'), null);
+  await go(el, "more");
+  assert.match($(el, '[data-role="ai-setup"]').textContent, /Mit KI kann Larder mehr/);
+  assert.match($(el, '[data-role="ai-setup"] a').href, /best-before\.md#ki-optional/);
+  await go(el, "recipes");
+  assert.equal($(el, '[data-role="ai-box"]'), null);
+  assert.ok($(el, '[data-role="ai-setup"]'));
+  // with AI: no hint; not an administrator: no hint either (nothing to set up for them)
+  document.body.innerHTML = "";
+  el = mount(makeHass(DOSES));
+  await flush();
+  await go(el, "more");
+  assert.equal($(el, '[data-role="ai-setup"]'), null);
+  document.body.innerHTML = "";
+  el = mount(makeHass(DOSES, { ai: false, admin: false }));
+  await flush();
+  await go(el, "more");
+  assert.equal($(el, '[data-role="ai-setup"]'), null);
+  for (const role of ["menu-areas", "menu-data", "menu-grocy", "menu-estimates", "menu-settings"]) assert.equal($(el, `[data-role="${role}"]`), null, role);
 });

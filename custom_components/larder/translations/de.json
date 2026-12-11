@@ -468,7 +468,7 @@
       }
     },
     "mark_opened": {
-      "name": "Als geöffnet markieren",
+      "name": "Als angebrochen markieren",
       "description": "Kürzt das MHD auf höchstens die angegebene Zahl Tage ab heute. Ohne MHD wird es gesetzt. Ohne Angabe: die Haltbarkeit des Inhalts nach dem Öffnen (Tabelle nach USDA FoodKeeper, sonst KI, sonst die Einstellung „Haltbarkeit nach dem Öffnen“).",
       "fields": {
         "days": {

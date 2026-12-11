@@ -352,7 +352,7 @@ test("Data care (4.12): monthly box on the start page, ⋮ dialog, opened since 
   assert.ok(box);
   assert.match(box.textContent, /3 Angaben fehlen/);
   // opened since on the tile of the soon-expiring pack
-  assert.match($(el, 'main .tile[data-id="p1"]').textContent, /🫙 offen seit 12\.11\./);
+  assert.match($(el, 'main .tile[data-id="p1"]').textContent, /🫙 angebrochen seit 12\.11\./);
   box.querySelector('[data-role="datacare-show"]').click();
   await flush();
   let form = $(el, "form.dialog");
@@ -768,8 +768,8 @@ test("5.6: start page box 🔓 Opened – what is open, since when, shortest fir
   assert.match(box.querySelector("h3").textContent, /Angebrochen \(2\)/);
   const lines = [...box.querySelectorAll("button.row")];
   assert.deepEqual(lines.map((l) => l.querySelector(".name").textContent), ["Reis", "Gouda"]);
-  assert.match(lines[0].textContent, /seit 2 Tagen offen/);
-  assert.match(lines[1].textContent, /seit 7 Wochen offen/);
+  assert.match(lines[0].textContent, /seit 2 Tagen angebrochen/);
+  assert.match(lines[1].textContent, /seit 7 Wochen angebrochen/);
 });
 
 test("5.7: product view – 'use within … after opening' of exactly this product", async () => {

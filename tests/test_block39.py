@@ -149,7 +149,7 @@ async def test_opened_is_remembered_and_named_in_the_reminder(hass: HomeAssistan
     freezer.tick(timedelta(days=49))
     res = await hass.services.async_call(DOMAIN, "get_expiring", {"days": 14}, blocking=True, return_response=True)
     item = next(i for i in res["items"] if i["content"] == "Mayonnaise")
-    assert item["opened_days"] == 49 and "seit 7 Wochen offen" in item["line"]
+    assert item["opened_days"] == 49 and "seit 7 Wochen angebrochen" in item["line"]
     # pressing Opened again keeps the first day
     await hass.services.async_call(DOMAIN, "mark_opened", {"entity_id": date_id}, blocking=True, return_response=True)
     assert hass.states.get(text_id).attributes["opened"] == today.isoformat()
@@ -238,5 +238,5 @@ async def test_blueprint_opened_reminder(hass: HomeAssistant, hass_ws_client, fr
     await _at(hass, freezer, "10:00:00", days=55)
     assert len(calls["mobile_app_yan"]) == 1
     message = calls["mobile_app_yan"][0]["message"]
-    assert "Mayonnaise" in message and "seit 8 Wochen offen" in message and "Senf" not in message
+    assert "Mayonnaise" in message and "seit 8 Wochen angebrochen" in message and "Senf" not in message
     shutil.rmtree(Path(hass.config.path("blueprints")), ignore_errors=True)

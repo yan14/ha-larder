@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.35.0
+
+Block 80: demo, wording, leftovers, AI and admin.
+
+- **Store leftovers without a recipe** (#339): **🥡 Store leftovers** on the start page and under *More*: type what is left, then an empty container, **🛍 into a bag** or **📦 into a box without a label** – contents (*goulash (leftover from …)*) and the short leftovers date are filled in. After *Cooked* Larder still asks by itself.
+- **AI and admin** (#340): the AI buttons (receipt, best-before and recipes from photos, ideas from leftovers) were already hidden without AI and for non-admins; now administrators without an AI get one quiet hint under *More* and on the recipe page – what an AI adds and how to set it up. README and *Good to know* mark features with ✨ (needs AI) and 🔑 (administrators only).
+- **One word for opened** (#338): an opened pack is called *angebrochen* everywhere in German (tile, start page, push, service, docs), *opened* in English, *entamé* in French, *aangebroken* in Dutch. "Open" only means open entries of a list.
+- **Demo** (#337): something opened on the start page, the product view shows the tapped product, the meal plan has instructions, *Rescue this week* has content.
+
 ## 6.34.0
 
 Block 79: robustness – nothing booked twice, old data, speed guard.

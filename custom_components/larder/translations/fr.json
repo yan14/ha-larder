@@ -468,7 +468,7 @@
       }
     },
     "mark_opened": {
-      "name": "Marquer comme ouvert",
+      "name": "Marquer comme entamé",
       "description": "Raccourcit la date à au plus le nombre de jours donné à partir d'aujourd'hui. Sans date, une date est définie. Sans jours : la conservation après ouverture du contenu (tableau de l'USDA FoodKeeper, sinon IA, sinon le paramètre « Conservation après ouverture »).",
       "fields": {
         "days": {

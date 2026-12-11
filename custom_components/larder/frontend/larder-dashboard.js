@@ -1065,6 +1065,7 @@ export class LarderDashboard extends HTMLElement {
       ["everyday", [
         ["menu-putaway", putAwayTexts(hass).choiceTitle, true, () => this.openPutAwayChoice()],
         ["menu-putaway-list", putAwayTexts(hass).menu, true, () => this.openPutAwayList()],
+        ["menu-leftovers", t.leftStore, true, () => this.openLeftovers()], // 6.35 (#339)
         ["menu-stocktake", `📋 ${this.stocktakeTitle()}`, true, () => this.setView("stocktake")],
         ["menu-batch", cook.batch, this.canBatch(), () => this.openBatchDialog()],
         ["menu-quick", togetherTexts(hass).quickMenu, true, () => this.openQuickAccess()], // 6.20 (#303)
@@ -1129,7 +1130,30 @@ export class LarderDashboard extends HTMLElement {
       }
       frag.append(box);
     }
+    const hint = this._aiSetupHint();
+    if (hint) frag.append(hint);
     this._main.replaceChildren(frag);
+  }
+
+  /**
+   * 6.35 (#340): without AI the AI buttons are hidden (they need admin rights and an AI anyway). Administrators get
+   * one quiet hint what an AI would add and how to set it up – under More and where the recipe ideas would be.
+   */
+  _aiSetupHint() {
+    const hass = this._hass;
+    if (!isAdmin(hass) || (hass.services && hass.services.ai_task)) return null;
+    const t = texts(hass);
+    const lang = String(hass.language || "en").slice(0, 2);
+    const box = el("section", "stat aisetup");
+    box.dataset.role = "ai-setup";
+    const link = el("a", "", t.aiSetupLink);
+    link.href = `https://github.com/yan14/ha-larder/blob/main/docs/${lang === "de" ? "de/best-before.md#ki-optional" : "en/best-before.md#ai-optional"}`;
+    link.target = "_blank";
+    link.rel = "noopener";
+    const p = el("p", "hint", `${t.aiSetupHint} `);
+    p.append(link);
+    box.append(el("h3", "", t.aiSetupTitle), p);
+    return box;
   }
 
   _tile(row, t, { showArea = false } = {}) {
@@ -3033,6 +3057,7 @@ export class LarderDashboard extends HTMLElement {
     };
     // 6.7 (#193): one button, three ways inside (scan, receipt/invoice, by hand)
     add("putaway", putAwayTexts(hass).choiceTitle, () => this.openPutAwayChoice());
+    add("leftovers", t.leftStore, () => this.openLeftovers()); // 6.35 (#339)
     if (this._canGenerate()) {
       add("recipes", `🍳 ${t.quickRecipe}`, () => {
         this.setView("recipes");
@@ -3595,7 +3620,7 @@ export class LarderDashboard extends HTMLElement {
       box.dataset.role = "ai-box";
       box.append(el("h3", "", t.aiBoxTitle), el("p", "hint", t.aiBoxHint), ai);
       frag.append(box);
-    }
+    } else if (this._aiSetupHint()) frag.append(this._aiSetupHint());
 
     if (this._photo === "busy") frag.append(el("p", "note", t.photoBusy));
     else if (this._photo && this._photo.error) {
@@ -3850,11 +3875,38 @@ export class LarderDashboard extends HTMLElement {
     this._overlay.hidden = false;
   }
 
-  /** 6.4 (#137): after cooking – the leftovers straight into an empty container (fill dialog prefilled). */
-  openLeftovers(title) {
+  /**
+   * 6.4 (#137): after cooking – the leftovers straight into an empty container (fill dialog prefilled).
+   * 6.35 (#339): also without a recipe (*🥡 Store leftovers* on the start page and under More): what is left is typed
+   * in, and besides an empty container a bag or a box without a label work too.
+   */
+  openLeftovers(title = null) {
     const t = texts(this._hass);
+    const free = !title;
     const empties = this._rows().filter((r) => r.kind === "container" && r.content === "");
-    const parts = [el("h2", "", t.leftTitle), el("p", "hint", empties.length ? t.leftIntro(title) : t.leftNone)];
+    const parts = [el("h2", "", free ? t.leftStore : t.leftTitle)];
+    let what = null;
+    const error = el("div", "error");
+    error.setAttribute("role", "alert");
+    if (free) {
+      what = el("input");
+      what.type = "text";
+      what.maxLength = 120;
+      what.dataset.f = "leftover-name";
+      what.placeholder = t.leftWhatPlaceholder;
+      const label = el("label", "field");
+      label.append(el("span", "", t.leftWhat), what);
+      parts.push(label, el("p", "hint", empties.length ? t.leftIntroFree : t.leftNone));
+    } else parts.push(el("p", "hint", empties.length ? t.leftIntro(title) : t.leftNone));
+    const name = () => {
+      const value = free ? what.value.trim() : title;
+      if (!value) {
+        error.textContent = t.leftNeedName;
+        what.focus();
+      }
+      return value;
+    };
+    const preset = (value) => (this.leftoverPreset ? this.leftoverPreset(value) : { content: value });
     const chips = el("div", "chips");
     for (const row of empties.slice(0, 12)) {
       const chip = el("button", "chip", row.name);
@@ -3862,14 +3914,35 @@ export class LarderDashboard extends HTMLElement {
       chip.dataset.id = row.id;
       chip.dataset.role = "leftover-container";
       chip.addEventListener("click", () => {
+        const value = name();
+        if (!value) return;
         this._closeDialog();
         // 6.25 (#191): "leftover from 27 Nov" in the contents and on the label, and the short leftovers shelf life
-        this._classic.openFillDialog(row.id, this.leftoverPreset ? this.leftoverPreset(title) : { content: title });
+        this._classic.openFillDialog(row.id, preset(value));
       });
       chips.append(chip);
     }
     if (empties.length) parts.push(chips);
-    const no = el("button", "cancel", t.leftNo);
+    if (free) {
+      // without a container: a bag, or a box without a tag (an entry like a pack)
+      const other = el("div", "chips");
+      for (const [role, label, kind] of [["leftover-bag", t.leftBag, "bag"], ["leftover-box", t.leftBox, "pack"]]) {
+        const b = el("button", "chip", label);
+        b.type = "button";
+        b.dataset.role = role;
+        b.addEventListener("click", () => {
+          const value = name();
+          if (!value) return;
+          const p = preset(value);
+          this._closeDialog();
+          this.openItemsDialog(kind, { rows: [{ content: p.content, date: p.bestBefore, unit: "portions", quantity: 1 }] });
+        });
+        other.append(b);
+      }
+      parts.push(other);
+    }
+    parts.push(error);
+    const no = el("button", "cancel", free ? t.cancel : t.leftNo);
     no.type = "button";
     no.dataset.role = "leftover-no";
     no.addEventListener("click", () => this._closeDialog());

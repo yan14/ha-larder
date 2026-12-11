@@ -33,6 +33,8 @@ Short answers to the questions that come up most, and the rules Larder follows e
 
 ## Where is what?
 
+✨ needs an [AI](best-before.md#ai-optional), 🔑 administrators only – these buttons are hidden for everyone else (since 6.35).
+
 | I want to … | There |
 |---|---|
 | see what expires soon | **Start** (tiles at the top), the [daily summary](kitchen.md#daily-summary) or the card [Larder](dashboard.md#card-for-your-dashboards) |
@@ -51,11 +53,11 @@ Short answers to the questions that come up most, and the rules Larder follows e
 | see the stock with minimum stock and prices | **More → 🗃️ Stock** |
 | count what is really there | **More → 📋 Stocktake**, or **📋 Stocktake** in a compartment |
 | link a tag or print a label for a compartment | scan a new tag right at the compartment, or **More → 🏷 Compartments & tags** |
-| see what is open and how long it still keeps | **Start → To do** (*🫙 open for … days*), the card shows *keeps … after opening*; weekly with [Opened items](kitchen.md#opened-items) |
-| photograph the best-before date instead of typing it | when putting away **Price/date → 📷** (needs [AI](best-before.md#ai-optional)) |
-| set my own shelf life for a product | **More → 🧠 Shelf lives (learned)** (administrators) or in the product view; all ways: [Remembered estimates](best-before.md#managing-remembered-estimates) |
+| see what is opened and how long it still keeps | **Start → To do** (*🫙 opened … days ago*), the card shows *keeps … after opening*; weekly with [Opened items](kitchen.md#opened-items) |
+| photograph the best-before date instead of typing it | when putting away **Price/date → 📷** ✨ |
+| set my own shelf life for a product | **More → 🧠 Shelf lives (learned)** 🔑 or in the product view; all ways: [Remembered estimates](best-before.md#managing-remembered-estimates) |
 | know what is thawed and must not be refrozen | card and start page show **thawed** ([Storing safely](#storing-safely-use-by-date-thawed-do-not-refreeze)) |
-| put leftovers into a container | after **🍳 Cooked**, **🥡 Store the leftovers?** asks; otherwise fill an empty container, content e.g. *goulash (leftovers)* ([Filling containers](containers.md#filling-containers)) |
+| store leftovers (also without a recipe) | **Start → 🥡 Store leftovers** or **More → 🥡 Store leftovers**: type what is left, then an empty container, **🛍 Into a bag** or **📦 Into a box (no label)** – contents *goulash (leftover from …)* and the short leftovers date are filled in; after **🍳 Cooked** Larder asks by itself |
 | put several things on the list at once | paste a list (one line per product) into **Onto the list …** ([in short](#shopping-list-in-short)) |
 | be reminded at the store what is missing | blueprint **Reminder at the store** under **More → 🔔 Notifications → More blueprints** ([Shopping together](kitchen.md#shopping-together)) |
 | compare prices in different stores | **🛒 Shopping → 📍 Where are you?** and **🏪 Prices per store** in the product view ([Shopping list](kitchen.md#shopping-list)) |
@@ -65,9 +67,9 @@ Short answers to the questions that come up most, and the rules Larder follows e
 | see what has been lying around untouched | **More → 🧹 Data care → Long untouched** ([Data care](dashboard.md#data-care)) |
 | put away right away with an NFC tag on the fridge | scan a new tag and assign it as **quick access** ([Quick access](#quick-access)) |
 | be warned when the fridge or freezer is too warm | assign a temperature sensor in the area settings; warning on the start page ([Settings](reference.md#settings)) |
-| contribute products to Open Food Facts | **More → 🗃️ Stock →** product → **🌍 Send to Open Food Facts** (administrators, account in the settings) ([Back to the community](#back-to-the-community)) |
+| contribute products to Open Food Facts | **More → 🗃️ Stock →** product → **🌍 Send to Open Food Facts** 🔑 (account in the settings) ([Back to the community](#back-to-the-community)) |
 | build automations (e.g. a red light when something expires) | Larder's sensors and events ([For automations](#for-automations)) |
-| change areas (with their storage kind), store sections (own ones too), sizes, export, import from Grocy, settings | **More → Setup** (administrators) |
+| change areas (with their storage kind), store sections (own ones too), sizes, export, import from Grocy, settings | **More → Setup** 🔑 |
 
 Everything that used to be in the ⋮ menu is under **More** since 5.0; on the **Larder** page **Grouped by** sorts by area, compartment or category.
 
@@ -169,7 +171,7 @@ Details: [Household items](containers.md#household-items) · [Groups, contents a
 ## Best-before dates
 
 - **Printed or estimated:** for packs you enter the printed date (or 📷 reads it from a photo); for containers and bags Larder [estimates](best-before.md#best-before-estimate) it from the contents and the storage place (table, optionally AI) – the estimate never replaces a date you entered.
-- **Opened / Thawed** shorten the date (never extend it); an opened pack shows **🫙 opened since …**, so it is clear why the date is shorter than printed.
+- **Opened / Thawed** shorten the date (never extend it); an opened pack shows **🫙 opened …**, so it is clear why the date is shorter than printed.
 - **+1 day** moves a date by hand; **Best-before +2 days** in a push does the same from the notification.
 - Days are shown in words: **tomorrow**, **in 3 days**, **in 2 months**, **expired yesterday**.
 - **Where it is stored counts:** the estimate follows the **storage kind** of the area (fridge, 0 °C compartment, freezer, pantry). **More → 📍 Edit areas** shows what Larder recognised each area as and lets you choose the kind when nothing was recognised.
@@ -308,6 +310,8 @@ Besides that, the scanning phone gets a notification after an NFC scan (setting 
 ## Languages
 
 Larder follows the language of your Home Assistant user: **English**, **German**, **French** and **Dutch** (since 6.0) – the dashboard, the cards, the settings, the notifications and speech, the reports and the shelf-life table (food names and area names like *réfrigérateur* or *koelkast* are recognised). Other languages fall back to English. Since 6.2 the dashboard sends **your own** language (your Home Assistant profile) when it estimates a date: the words of your language come first (*pommes* are apples for a French user, chips for a German one) and the tip is in your language. Notifications, sensors and automations have no user and use the system language. For German and English, French and Dutch words are not used at all.
+
+**One word for one thing** (since 6.35): an opened pack is called **opened** everywhere (*🫙 opened …*, *Opened items*, *Mark as opened*) – in German *angebrochen*, in French *entamé*, in Dutch *aangebroken*. "Open" only means open entries of a list.
 
 French and Dutch are **translations without a native speaker** (made with the help of an AI and checked against Home Assistant's own wording). Some phrases may sound stiff. Corrections are very welcome – as an [issue](https://github.com/yan14/ha-larder/issues) or a pull request on `translations/fr.json` / `nl.json` and the text tables in `frontend/`.
 

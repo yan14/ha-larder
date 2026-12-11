@@ -66,7 +66,7 @@ const TEXT = {
       rescue_list: ["Retten-Liste", "Was diese Woche weg muss, mit „In den Wochenplan“."],
       meal_today: ["Was gibt's heute?", "Das geplante Gericht am Nachmittag."],
       stock_alerts: ["Bald leer, Rückrufe, Wechsel", "Wenn etwas ausgeht, zurückgerufen wird oder gewechselt werden muss."],
-      opened_reminder: ["Angebrochenes", "Einmal pro Woche, was offen ist und bald weg muss."],
+      opened_reminder: ["Angebrochenes", "Einmal pro Woche, was angebrochen ist und bald weg muss."],
       store_reminder: ["Erinnerung im Laden", "Beim Betreten eines Ladens, was dort noch auf der Liste steht."],
       shopping_started: ["Einkauf gestartet", "„Anna ist im Laden – fehlt noch was?“, wenn jemand „Ich gehe einkaufen“ tippt."],
       delivery_day: ["Liefertag", "Am Liefertag der Online-Bestellung, mit Einräumen."],

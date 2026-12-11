@@ -120,6 +120,7 @@ doses.forEach(([name, area, content, days, category, kind = "container"], i) => 
   if (kind === "pack" || hh || med) for (const k of ["datetime", "image", "switch"]) delete ids[k]; // Packungen: nur Inhalt, Menge, MHD
   for (const e of Object.values(ids)) entities[e] = { entity_id: e, device_id: id, platform: "larder" };
   states[ids.text] = { entity_id: ids.text, state: content, attributes: { category, kind, ...(kind === "voucher" ? (/IKEA/.test(content) ? { value: 30, value_initial: 50 } : { value: 25, value_initial: 25 }) : {}), ...(hh ? { pack_size: hhData[category][1], piece: hhData[category][2] || null, ...(category === "hh_paper" ? { brand: "Zewa", min_stock: 8, price: 4.99, shopping_list: "todo.drogerie" } : {}) } : {}), ...(/Hazelnut|Haselnuss/.test(content) ? { brand: "Nutella", package: "450 g", kcal_100g: 539, nutri_score: "E", min_stock: 2, allergen_warning: [de ? "Schalenfrüchte" : "Nuts"] } : {}), ...(/Penne/.test(content) ? { brand: "Barilla", package: "500 g", ean: "8076800195057", kcal_100g: 359, kcal_portion: 449, nutri_score: "A", allergens: de ? "Gluten" : "Gluten", nutrients: de ? "Fett 2 g, Kohlenhydrate 71 g, davon Zucker 3,5 g, Eiweiß 13 g, Salz 0,01 g (pro 100 g)" : "Fat 2 g, carbohydrates 71 g, of which sugars 3.5 g, protein 13 g, salt 0.01 g (per 100 g)", source: "openfoodfacts" } : {}) } };
+  if (/^(Haselnusscreme|Hazelnut spread)$/.test(content)) states[ids.text].attributes.opened = day(-5); // 6.35 (#337): something opened on the start page
   // Behältergrößen: feste Größen, Dose 4/5 mit variablem Deckel
   const fixedSizes = { 0: "1 l", 1: "0,5 l", 2: "0,5 l", 5: "1,5 l", 6: "1,5 l", 7: "2 l", 8: "0,5 l", 9: "1 l", 14: "2 l" };
   if (kind === "container") {
@@ -178,13 +179,13 @@ const hass = {
       const iso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
       return de ? {
         plans: [
-          { id: "p0", date: iso(0), title: "Linseneintopf", meal: "Mittag", servings: 2, containers: [] },
+          { id: "p0", date: iso(0), title: "Linseneintopf", meal: "Mittag", servings: 2, containers: [], ingredients: ["250 g Linsen", "2 Karotten", "1 Zwiebel", "1 l Gemüsebrühe"], steps: ["Zwiebel und Karotten anschwitzen.", "Linsen und Brühe dazu, 25 Minuten köcheln."] },
           { id: "p1", date: iso(1), title: "Spaghetti Bolognese", meal: "Abend", servings: 4, containers: [{ device_id: "demo03", name: "Dose 4", content: "Bolognese-Sauce", frozen: true, thawed: false }] },
           { id: "p2", date: iso(3), title: "Gulasch mit Knödeln", meal: "Abend", servings: 4, containers: [{ device_id: "demo04", name: "Dose 5", content: "Gulasch", frozen: true, thawed: false }] },
         ],
         thaw: [{ cc: "X", device_id: "demo03", name: "Dose 4", content: "Bolognese-Sauce", plan: "Spaghetti Bolognese", date: iso(1), days_until: 1 }], meals: ["Mittag", "Abend"] } : {
         plans: [
-          { id: "p0", date: iso(0), title: "Lentil stew", meal: "Lunch", servings: 2, containers: [] },
+          { id: "p0", date: iso(0), title: "Lentil stew", meal: "Lunch", servings: 2, containers: [], ingredients: ["250 g lentils", "2 carrots", "1 onion", "1 l vegetable stock"], steps: ["Sweat the onion and carrots.", "Add lentils and stock, simmer for 25 minutes."] },
           { id: "p1", date: iso(1), title: "Spaghetti bolognese", meal: "Dinner", servings: 4, containers: [{ device_id: "demo03", name: "Box 4", content: "Bolognese sauce", frozen: true, thawed: false }] },
           { id: "p2", date: iso(3), title: "Goulash with dumplings", meal: "Dinner", servings: 4, containers: [{ device_id: "demo04", name: "Box 5", content: "Goulash", frozen: true, thawed: false }] },
         ],
@@ -343,6 +344,15 @@ const hass = {
         { key: "r", name: de ? "Saugroboter Filter" : "Robot vacuum filter", months: 6, last: "2026-08-10", due: "2027-02-10", days: 69, due_by: "date", stock: 1, count: 2, sensor: "sensor.robi_filter", sensor_mode: "below", sensor_value: 5, sensor_now: 22 },
         { key: "s", name: de ? "Rauchmelder testen" : "Test the smoke detectors", months: 12, last: "2026-03-01", due: "2027-03-01", days: 88, due_by: "date", stock: 0, count: 1, tag: true },
       ] };
+    if (msg.type === "larder/rescue_list") return { items: de ? [ // 6.35 (#337)
+      { device_id: "demo00", content: "Lachs", area: "Küche", best_before: day(1), freezable: true, frozen: false },
+      { device_id: "demo01", content: "Hähnchen-Curry", area: "Küche", best_before: day(2), freezable: true, frozen: false },
+      { device_id: "demo08", content: "Gekochte Eier", area: "Küche", best_before: day(4), freezable: false, frozen: false },
+    ] : [
+      { device_id: "demo00", content: "Salmon", area: "Kitchen", best_before: day(1), freezable: true, frozen: false },
+      { device_id: "demo01", content: "Chicken curry", area: "Kitchen", best_before: day(2), freezable: true, frozen: false },
+      { device_id: "demo08", content: "Boiled eggs", area: "Kitchen", best_before: day(4), freezable: false, frozen: false },
+    ] };
     if (msg.type === "larder/search_related") {
       // 6.32: generic terms like the real lookup (noodles → penne, cheese → gouda)
       const groups = { nudeln: ["Penne", "Spaghetti"], pasta: ["Penne", "Spaghetti"], noodles: ["Penne", "Spaghetti"], "käse": ["Gouda", "Bergkäse"], cheese: ["Gouda", "Bergkäse"], fisch: ["Lachs"], fish: ["Lachs", "Salmon"], wurst: ["Schinken", "Salami"] };
@@ -376,7 +386,7 @@ const hass = {
     if (msg.type === "larder/shopping_lists") return { lists: ["todo.einkaufsliste"] };
     if (msg.type === "larder/recent_products") return { items: (de ? ["Senf", "Haferflocken", "Tomaten gehackt", "Milch"] : ["Mustard", "Oats", "Chopped tomatoes", "Milk"]).map((content) => ({ content, area: de ? "Vorratskammer" : "Pantry", compartment: "" })) };
     if (msg.type === "larder/product_history") return {
-      name: de ? "Schinken" : "Ham",
+      name: msg.content || (de ? "Schinken" : "Ham"), // 6.35 (#337): the product that was tapped
       summary: { count: 6, per_year: 5, avg_days: 6, eaten: 4, thrown: 2, thrown_value: 4.98 },
       hint: { key: "thrown_often", thrown: 2, of: 6 },
       price_history: [{ price: 2.29 }, { price: 2.49 }, { price: 2.39 }],

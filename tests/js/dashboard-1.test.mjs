@@ -94,7 +94,7 @@ test("Start: greeting, only containers expiring soon, help buttons", async () =>
   assert.equal($$(el, "nav button").length, 5);
   assert.deepEqual($$(el, "nav button").map((b) => b.textContent), ["🏠Start", "🥫Vorrat", "🛒Einkaufen", "📖Rezepte", "⋯Mehr"]);
   // 5.0: quick actions at the top (put away for everyone; recipe idea with AI)
-  assert.deepEqual($$(el, "main .quick button").map((b) => b.dataset.role), ["putaway", "recipes"]);
+  assert.deepEqual($$(el, "main .quick button").map((b) => b.dataset.role), ["putaway", "leftovers", "recipes"]);
   // areas and categories are groupings of the Larder page
   await go(el, "areas");
   assert.equal($(el, 'nav button[data-view="containers"]').classList.contains("active"), true);

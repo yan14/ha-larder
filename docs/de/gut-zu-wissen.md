@@ -33,6 +33,8 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 
 ## Wo ist was?
 
+✨ braucht eine [KI](best-before.md#ki-optional), 🔑 nur Administratoren – für alle anderen sind diese Knöpfe ausgeblendet (seit 6.35).
+
 | Ich möchte … | Dort |
 |---|---|
 | sehen, was bald abläuft | **Start** (Kacheln oben), die [tägliche Zusammenfassung](kitchen.md#tägliche-zusammenfassung) oder die Karte [Larder](dashboard.md#karte-für-deine-dashboards) |
@@ -51,11 +53,11 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 | den Bestand mit Mindestbestand und Preisen sehen | **Mehr → 🗃️ Bestand** |
 | zählen, was wirklich da ist | **Mehr → 📋 Inventur** oder **📋 Inventur** in einem Fach |
 | einem Fach einen Tag geben oder ein Etikett drucken | neuen Tag direkt am Fach scannen oder **Mehr → 🏷 Fächer & Tags** |
-| sehen, was offen (angebrochen) ist und wie lange es noch hält | **Start → Zu tun** (*🫙 seit … offen*), die Karte zeigt *nach dem Öffnen … haltbar*; wöchentlich per [Angebrochenes](kitchen.md#angebrochenes) |
-| das MHD fotografieren statt tippen | beim Einräumen **Preis/MHD → 📷** (braucht [KI](best-before.md#ki-optional)) |
-| eine eigene Haltbarkeit für ein Produkt festlegen | **Mehr → 🧠 Haltbarkeiten (gelernt)** (Administratoren) oder in der Produktansicht; alle Wege: [Gemerkte Schätzungen](best-before.md#gemerkte-schätzungen-verwalten) |
+| sehen, was angebrochen (offen) ist und wie lange es noch hält | **Start → Zu tun** (*🫙 seit … angebrochen*), die Karte zeigt *nach dem Öffnen … haltbar*; wöchentlich per [Angebrochenes](kitchen.md#angebrochenes) |
+| das MHD fotografieren statt tippen | beim Einräumen **Preis/MHD → 📷** ✨ |
+| eine eigene Haltbarkeit für ein Produkt festlegen | **Mehr → 🧠 Haltbarkeiten (gelernt)** 🔑 oder in der Produktansicht; alle Wege: [Gemerkte Schätzungen](best-before.md#gemerkte-schätzungen-verwalten) |
 | wissen, was aufgetaut ist und nicht wieder eingefroren werden darf | Karte und Startseite zeigen **aufgetaut** ([Sicher lagern](#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)) |
-| Reste in eine Dose packen | nach **🍳 Gekocht** fragt **🥡 Reste einlagern?**; sonst eine leere Dose befüllen, Inhalt z. B. *Gulasch (Reste)* ([Dosen befüllen](containers.md#dosen-befüllen)) |
+| Reste einlagern (auch ohne Rezept) | **Start → 🥡 Reste einlagern** oder **Mehr → 🥡 Reste einlagern**: eintragen, was übrig ist, dann eine leere Dose, **🛍 In einen Beutel** oder **📦 In eine Box (ohne Etikett)** – Inhalt *Gulasch (Rest vom …)* und das kurze Reste-MHD sind vorbelegt; nach **🍳 Gekocht** fragt Larder von selbst |
 | mehrere Sachen auf einmal auf die Liste setzen | eine Liste (eine Zeile pro Produkt) ins Feld **Auf die Liste …** einfügen ([kurz erklärt](#einkaufsliste-kurz-erklärt)) |
 | im Laden erinnert werden, was noch fehlt | Blueprint **Erinnerung im Laden** unter **Mehr → 🔔 Benachrichtigungen → Weitere Blueprints** ([Gemeinsam einkaufen](kitchen.md#gemeinsam-einkaufen)) |
 | Preise in verschiedenen Läden vergleichen | **🛒 Einkaufen → 📍 Wo bist du?** und **🏪 Preise je Laden** in der Produktansicht ([Einkaufsliste](kitchen.md#einkaufsliste)) |
@@ -65,9 +67,9 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 | sehen, was lange unberührt herumliegt | **Mehr → 🧹 Datenpflege → Lange unberührt** ([Datenpflege](dashboard.md#datenpflege)) |
 | mit einem NFC-Tag am Kühlschrank gleich einräumen | einen neuen Tag scannen und als **Schnellzugriff** zuordnen ([Schnellzugriff](#schnellzugriff)) |
 | gewarnt werden, wenn Kühl- oder Gefrierschrank zu warm ist | Temperatursensor in den Bereichseinstellungen zuweisen; Warnung auf der Startseite ([Einstellungen](reference.md#einstellungen)) |
-| Produkte zu Open Food Facts beitragen | **Mehr → 🗃️ Bestand →** Produkt → **🌍 An Open Food Facts senden** (Administratoren, Konto in den Einstellungen) ([Zurück an die Community](#zurück-an-die-community)) |
+| Produkte zu Open Food Facts beitragen | **Mehr → 🗃️ Bestand →** Produkt → **🌍 An Open Food Facts senden** 🔑 (Konto in den Einstellungen) ([Zurück an die Community](#zurück-an-die-community)) |
 | Automationen bauen (z. B. Licht rot, wenn etwas abläuft) | Sensoren und Ereignisse von Larder ([Für Automationen](#für-automationen)) |
-| Bereiche (mit ihrer Lagerart), Abteilungen (auch eigene), Größen, Export, Import aus Grocy, Einstellungen ändern | **Mehr → Einrichtung** (Administratoren) |
+| Bereiche (mit ihrer Lagerart), Abteilungen (auch eigene), Größen, Export, Import aus Grocy, Einstellungen ändern | **Mehr → Einrichtung** 🔑 |
 
 Alles, was früher im Menü ⋮ war, steht seit 5.0 unter **Mehr**; auf der Seite **Vorrat** ordnet **Gruppiert nach** nach Bereich, Fach oder Kategorie.
 
@@ -169,7 +171,7 @@ Details: [Haushaltsartikel](containers.md#haushaltsartikel) · [Gruppen, Inhalt 
 ## MHD
 
 - **Aufgedruckt oder geschätzt:** Bei Packungen trägst du das aufgedruckte MHD ein (oder 📷 liest es vom Foto); bei Dosen und Beuteln [schätzt](best-before.md#mhd-schätzung) Larder es aus Inhalt und Lagerort (Tabelle, optional KI) – die Schätzung ersetzt nie ein Datum, das du eingetragen hast.
-- **Geöffnet / Aufgetaut** verkürzen das MHD (verlängern nie); eine angebrochene Packung zeigt **🫙 offen seit …**, damit klar ist, warum das Datum kürzer ist als aufgedruckt.
+- **Angebrochen / Aufgetaut** verkürzen das MHD (verlängern nie); eine angebrochene Packung zeigt **🫙 angebrochen seit …**, damit klar ist, warum das Datum kürzer ist als aufgedruckt.
 - **+1 Tag** verschiebt ein Datum von Hand; **MHD +2 Tage** in einer Push macht dasselbe aus der Benachrichtigung.
 - Die Tage stehen in Worten: **morgen**, **in 3 Tagen**, **in 2 Monaten**, **seit gestern abgelaufen**.
 - **Wo etwas lagert, zählt:** Die Schätzung richtet sich nach der **Lagerart** des Bereichs (Kühlschrank, 0-°C-Fach, Gefrierschrank, Vorrat). **Mehr → 📍 Bereiche bearbeiten** zeigt, als was Larder jeden Bereich erkannt hat, und lässt dich die Lagerart wählen, wenn nichts erkannt wurde.
@@ -287,7 +289,7 @@ Am schnellsten: **Mehr → Benachrichtigungen** – dort steht jeder Blueprint m
 |---|---|
 | [Tägliche Zusammenfassung](kitchen.md#tägliche-zusammenfassung) | was bald abläuft, auf Wunsch eine Push je Eintrag mit den Knöpfen **Verbraucht · Weggeworfen · MHD +2 Tage · Auf die Liste** (und **🧊 Einfrieren** für Einfrierbares), Rezeptideen, Sprachausgabe |
 | [Wochenrückblick](kitchen.md#wochenrückblick) | letzte Woche gegessen / weggeworfen (Wert), was nächste Woche abläuft, eine Rezeptidee |
-| [Angebrochenes](kitchen.md#angebrochenes) | einmal pro Woche alles Angebrochene, das bald abläuft, mit „seit … offen“ |
+| [Angebrochenes](kitchen.md#angebrochenes) | einmal pro Woche alles Angebrochene, das bald abläuft, mit „seit … angebrochen“ |
 | [Liefertag](kitchen.md#online-bestellung) | am Liefertag deiner Online-Bestellung, mit **Einräumen** |
 | [Einkauf gestartet](kitchen.md#gemeinsam-einkaufen) | *Yan ist bei Rewe – fehlt noch was?*, wenn jemand **📣 Ich gehe einkaufen** tippt (seit 6.20) |
 | [Erinnerung im Laden](kitchen.md#gemeinsam-einkaufen) | beim Betreten der Zone eines Ladens, was dort noch offen ist (seit 6.20) |
@@ -306,6 +308,8 @@ Am schnellsten: **Mehr → Benachrichtigungen** – dort steht jeder Blueprint m
 ## Sprachen
 
 Larder richtet sich nach der Sprache deines Home-Assistant-Benutzers: **Deutsch**, **Englisch**, **Französisch** und **Niederländisch** (seit 6.0) – Dashboard, Karten, Einstellungen, Benachrichtigungen und Sprachausgabe, Berichte und die Haltbarkeitstabelle (Lebensmittel und Bereichsnamen wie *réfrigérateur* oder *koelkast* werden erkannt). Andere Sprachen fallen auf Englisch zurück. Seit 6.2 schickt das Dashboard beim Schätzen **deine** Sprache mit (aus deinem Home-Assistant-Profil): die Wörter deiner Sprache zählen zuerst (*pommes* sind für Franzosen Äpfel, für Deutsche Pommes) und der Tipp kommt in deiner Sprache. Benachrichtigungen, Sensoren und Automationen haben keinen Benutzer und nutzen die Systemsprache. Bei Deutsch und Englisch werden französische und niederländische Wörter gar nicht verwendet.
+
+**Ein Wort für eine Sache** (seit 6.35): Eine geöffnete Packung heißt überall **angebrochen** (*🫙 angebrochen seit …*, *Angebrochenes*, *Als angebrochen markieren*), auf Englisch *opened*, auf Französisch *entamé*, auf Niederländisch *aangebroken*. „Offen“ steht nur noch für offene Einträge einer Liste.
 
 Französisch und Niederländisch sind **Übersetzungen ohne Muttersprachler** (mit Hilfe einer KI erstellt und mit den Begriffen von Home Assistant abgeglichen). Manches klingt vielleicht hölzern. Korrekturen sind sehr willkommen – als [Issue](https://github.com/yan14/ha-larder/issues) oder Pull Request auf `translations/fr.json` / `nl.json` und die Texttabellen in `frontend/`.
 

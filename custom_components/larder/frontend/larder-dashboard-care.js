@@ -39,7 +39,7 @@ const TEXT = {
     openTitle: "Packung anbrechen",
     openIntro: (n) => (n > 1 ? `Eine von ${n} Packungen wird als eigener Eintrag abgetrennt und als angebrochen markiert.` : "Die Packung wird als angebrochen markiert."),
     openWhere: "Wohin kommt sie?",
-    openHint: "Das MHD wird für geöffnete Ware am neuen Ort geschätzt, höchstens das aufgedruckte Datum.",
+    openHint: "Das MHD wird für angebrochene Ware am neuen Ort geschätzt, höchstens das aufgedruckte Datum.",
     open: "Anbrechen",
     opened: (date) => `Angebrochen, MHD jetzt ${date}.`,
     openFailed: "Anbrechen fehlgeschlagen.",

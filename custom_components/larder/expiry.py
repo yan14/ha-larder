@@ -83,7 +83,7 @@ _TEXT = {
         "tomorrow": "morgen",
         "in_days": lambda d: f"in {d} Tagen",
         "unnamed": "Dose",
-        "opened_for": lambda d: "seit heute offen" if d == 0 else f"seit {d} {'Tag' if d == 1 else 'Tagen'} offen" if d < 14 else f"seit {round(d / 7)} Wochen offen",
+        "opened_for": lambda d: "seit heute angebrochen" if d == 0 else f"seit {d} {'Tag' if d == 1 else 'Tagen'} angebrochen" if d < 14 else f"seit {round(d / 7)} Wochen angebrochen",
         "units": {
             "portions": lambda n: "1 Portion" if n == 1 else f"{n} Portionen",
             "pieces": lambda n: f"{n} Stück",
@@ -117,7 +117,7 @@ _TEXT = {
         "tomorrow": "tomorrow",
         "in_days": lambda d: f"in {d} days",
         "unnamed": "Container",
-        "opened_for": lambda d: "opened today" if d == 0 else f"open for {d} {'day' if d == 1 else 'days'}" if d < 14 else f"open for {round(d / 7)} weeks",
+        "opened_for": lambda d: "opened today" if d == 0 else f"opened {d} {'day' if d == 1 else 'days'} ago" if d < 14 else f"opened {round(d / 7)} weeks ago",
         "units": {
             "portions": lambda n: "1 portion" if n == 1 else f"{n} portions",
             "pieces": lambda n: "1 piece" if n == 1 else f"{n} pieces",
@@ -151,7 +151,7 @@ _TEXT = {
         "tomorrow": "demain",
         "in_days": lambda d: f"dans {d} jours",
         "unnamed": "Boîte",
-        "opened_for": lambda d: "ouvert aujourd'hui" if d == 0 else f"ouvert depuis {d} {'jour' if d == 1 else 'jours'}" if d < 14 else f"ouvert depuis {round(d / 7)} semaines",
+        "opened_for": lambda d: "entamé aujourd'hui" if d == 0 else f"entamé depuis {d} {'jour' if d == 1 else 'jours'}" if d < 14 else f"entamé depuis {round(d / 7)} semaines",
         "units": {
             "portions": lambda n: "1 portion" if n == 1 else f"{n} portions",
             "pieces": lambda n: "1 pièce" if n == 1 else f"{n} pièces",
@@ -185,7 +185,7 @@ _TEXT = {
         "tomorrow": "morgen",
         "in_days": lambda d: f"over {d} dagen",
         "unnamed": "Doos",
-        "opened_for": lambda d: "vandaag geopend" if d == 0 else f"{d} {'dag' if d == 1 else 'dagen'} open" if d < 14 else f"{round(d / 7)} weken open",
+        "opened_for": lambda d: "vandaag aangebroken" if d == 0 else f"{d} {'dag' if d == 1 else 'dagen'} aangebroken" if d < 14 else f"{round(d / 7)} weken aangebroken",
         "units": {
             "portions": lambda n: "1 portie" if n == 1 else f"{n} porties",
             "pieces": lambda n: f"{n} stuks",
