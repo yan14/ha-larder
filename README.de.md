@@ -87,11 +87,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **6.37:** **Karten wie das Dashboard** – auch die Karten auf deinen eigenen Dashboards buchen nach einem Verbindungsabbruch nicht doppelt, sagen, was los ist, und sind für Vorleser und alle Designs geprüft.
+>
 > **6.36:** **Dunkles Design** – geprüft im hellen und dunklen Home-Assistant-Design und mit Themes im Stil von iOS Dark, Mushroom und Material You; Badges und Warnungen überall lesbar ([Bedienbarkeit](docs/de/gut-zu-wissen.md#bedienbarkeit)).
 >
 > **6.35:** **Reste einlagern, KI klar markiert** – 🥡 Reste einlagern auch ohne Rezept (Dose, Beutel oder Box), ✨ KI- und 🔑 Admin-Funktionen gekennzeichnet und für andere ausgeblendet, überall *angebrochen* statt *offen/geöffnet*, eine vollständigere Demo.
->
-> **6.34:** **Robuster** – reißt die Verbindung beim Tippen ab, wird nichts doppelt gebucht und der Dialog sagt, was los ist; alte oder kaputte gespeicherte Daten halten den Start nicht mehr auf ([mehr](docs/de/gut-zu-wissen.md#verbindung-weg-neustart-alte-daten)).
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 

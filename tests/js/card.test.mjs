@@ -5,6 +5,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
 
+
+/** 6.34/6.37: bookings carry a request id – left out so the tests compare the messages as before. */
+function withoutRequestId(msg) {
+  if (!msg || typeof msg !== "object" || !("request_id" in msg)) return msg;
+  const { request_id: _id, ...rest } = msg;
+  return rest;
+}
+
 const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/", pretendToBeVisual: true });
 for (const key of ["window", "document", "HTMLElement", "customElements", "Event", "CustomEvent", "navigator"]) {
   try {
@@ -96,7 +104,7 @@ test("stock card: below minimum stock with 🛒, bought and opened", async () =>
     entities: {},
     states: {},
     callWS: async (msg) => {
-      calls.push(msg);
+      calls.push(withoutRequestId(msg));
       if (msg.type === "larder/stock") return { shopping_list: true, products: [
         { key: "ketchup", name: "Ketchup", count: 1, min: 3, low: true, opened: 1, places: [{ device_id: "p1", area: "Kühlschrank", compartment: "Tür", opened: "2026-11-10" }] },
         { key: "senf", name: "Senf", count: 2, min: 1, low: false, opened: 0, places: [] },
@@ -159,7 +167,7 @@ test("compartment card: entries of an area and compartment, −1 for packs", asy
   assert.deepEqual(placeRows(hass, { area: "keller" }).map((r) => r.id), ["q", "p"]);
   assert.deepEqual(placeRows(hass, { area: "keller", compartment: "regal" }).map((r) => [r.id, r.count]), [["p", 3]]);
   const calls = [];
-  hass.callWS = async (msg) => calls.push(msg);
+  hass.callWS = async (msg) => calls.push(withoutRequestId(msg));
   const card = new LarderPlaceCard();
   card.setConfig({ area: "keller", compartment: "Regal" });
   card.hass = hass;
@@ -194,4 +202,78 @@ test("6.0: every card has a visual editor that reports its changes", async () =>
   area.dispatchEvent(new Event("change"));
   assert.deepEqual(changed, { type: "custom:larder-card", limit: 8, area: "kitchen" });
   assert.match(editor.textContent, /Höchstens so viele Einträge/);
+});
+
+// ---------- 6.37 (#342): cards as robust and accessible as the dashboard ----------
+
+const { readFileSync } = await import("node:fs");
+const { createRequire } = await import("node:module");
+const requireAxe = createRequire(import.meta.url);
+dom.window.eval(readFileSync(requireAxe.resolve("axe-core/axe.min.js"), "utf8"));
+const AXE_RULES = ["button-name", "label", "select-name", "input-button-name", "link-name", "image-alt", "aria-allowed-attr", "aria-required-attr",
+  "aria-valid-attr-value", "aria-valid-attr", "aria-roles", "duplicate-id-aria", "nested-interactive"];
+
+function stockHass(onCall) {
+  return {
+    language: "de",
+    entities: {},
+    states: {},
+    callWS: async (msg) => {
+      if (msg.type === "larder/stock") return { shopping_list: true, products: [{ key: "ketchup", name: "Ketchup", count: 1, min: 3, low: true, opened: 0, places: [] }] };
+      if (msg.type === "larder/bought") return { items: [] };
+      return onCall(msg);
+    },
+  };
+}
+
+test("6.37: stock card – a booking carries a request id; no connection shows a message on the card", async () => {
+  const sent = [];
+  const card = new LarderStockCard();
+  card.setConfig({});
+  document.body.append(card);
+  card.hass = stockHass((msg) => {
+    sent.push(msg);
+    throw { code: 3, message: "Connection lost" };
+  });
+  await new Promise((r) => setTimeout(r, 10));
+  card.shadowRoot.querySelector("[data-shop]").click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(sent[0].request_id);
+  const msg = card.shadowRoot.querySelector(".cardmsg");
+  assert.equal(msg.getAttribute("role"), "alert");
+  assert.match(msg.textContent, /Keine Verbindung zu Home Assistant/);
+  // the same tap again: the same request id (nothing is booked twice)
+  card.shadowRoot.querySelector("[data-shop]").click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(sent[1].request_id, sent[0].request_id);
+  card.remove();
+});
+
+test("6.37: no unnamed buttons or broken ARIA in the cards", async () => {
+  const problems = [];
+  const check = async (card, what) => {
+    const res = await dom.window.axe.run(card.shadowRoot.querySelector("ha-card") || card.shadowRoot, { runOnly: AXE_RULES, resultTypes: ["violations"] });
+    problems.push(...res.violations.flatMap((v) => v.nodes.map((n) => `${what}: ${v.id} – ${n.html.slice(0, 100)}`)));
+  };
+  const expiring = new LarderCard();
+  expiring.setConfig({});
+  document.body.append(expiring);
+  expiring.hass = makeHass(DOSES);
+  await check(expiring, "expiring");
+  const stock = new LarderStockCard();
+  stock.setConfig({});
+  document.body.append(stock);
+  stock.hass = stockHass(() => ({}));
+  await new Promise((r) => setTimeout(r, 10));
+  await check(stock, "stock");
+  for (const [name, Cls, config] of [["shopping", LarderShoppingCard, {}], ["place", LarderPlaceCard, { area: "keller" }]]) {
+    const card = new Cls();
+    card.setConfig(config);
+    document.body.append(card);
+    card.hass = { ...makeHass(DOSES), callWS: async () => ({ lists: [], items: [] }) };
+    await new Promise((r) => setTimeout(r, 10));
+    await check(card, name);
+  }
+  document.body.innerHTML = "";
+  assert.deepEqual(problems, []);
 });

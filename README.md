@@ -87,11 +87,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **6.37:** **Cards like the dashboard** – the cards on your own dashboards no longer book twice after a lost connection, say what is going on and are checked for screen readers and every theme.
+>
 > **6.36:** **Dark theme** – checked in the light and dark Home Assistant theme and with themes in the style of iOS Dark, Mushroom and Material You; badges and warnings readable everywhere ([Accessibility](docs/en/good-to-know.md#accessibility)).
 >
 > **6.35:** **Leftovers, AI clearly marked** – 🥡 store leftovers without a recipe too (container, bag or box), ✨ AI and 🔑 admin features marked and hidden for others, *opened* everywhere, a more complete demo.
->
-> **6.34:** **More robust** – if the connection drops while you tap, nothing is booked twice and the dialog says what is going on; old or broken stored data no longer stops the start ([more](docs/en/good-to-know.md#lost-connection-restarts-old-data)).
 
 All versions are in the [changelog](CHANGELOG.md).
 

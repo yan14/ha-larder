@@ -16,6 +16,30 @@ const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).se
 
 const { collectDevices, daysUntil, hassChanged, soonDaysOf } = await import(`./larder-panel.js${new URL(import.meta.url).search}`);
 const { foodIcon } = await import(`./larder-icons.js${new URL(import.meta.url).search}`);
+const { friendlyError, wrapHass } = await import(`./larder-requests.js${new URL(import.meta.url).search}`); // 6.37 (#342)
+
+/** 6.37 (#342): the hass of a card – bookings with request ids, a time limit and plain errors. */
+function cardHass(card, hass) {
+  if (!card._requests) card._requests = { open: new Map() };
+  return wrapHass(hass, card._requests);
+}
+
+/** 6.37 (#342): a short message on the card (no connection, offline …) instead of failing silently. */
+function cardProblem(card, err) {
+  const root = card.shadowRoot;
+  const box = root && root.querySelector("ha-card");
+  if (!box) return;
+  let msg = root.querySelector(".cardmsg");
+  if (!msg) {
+    msg = document.createElement("div");
+    msg.className = "cardmsg";
+    msg.setAttribute("role", "alert");
+    box.append(msg);
+  }
+  msg.textContent = friendlyError(err, String((card._hass && card._hass.language) || "en")).message;
+  clearTimeout(card._msgTimer);
+  card._msgTimer = setTimeout(() => msg.remove(), 8000);
+}
 
 const TEXT = {
   de: {
@@ -119,7 +143,7 @@ function editorLabels(hass) {
  */
 export class LarderCardEditor extends HTMLElement {
   set hass(hass) {
-    this._hass = hass;
+    this._hass = hass; // the raw object: it goes to Home Assistant's own form
     this._render();
   }
 
@@ -242,7 +266,7 @@ export class LarderCard extends HTMLElement {
 
   set hass(hass) {
     const prev = this._hass;
-    this._hass = hass;
+    this._hass = cardHass(this, hass);
     if (!this._hassMemo) this._hassMemo = {};
     if (hassChanged(prev, hass, this._hassMemo)) this._render();
   }
@@ -267,6 +291,7 @@ export class LarderCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         ha-card { padding: 12px 16px 8px; }
+        .cardmsg { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); font-size: 13px; padding: 6px 0; }
         h2 { margin: 0 0 8px; font-size: 18px; font-weight: 400; }
         .row { display: flex; align-items: center; gap: 12px; padding: 6px 0; cursor: pointer; border-top: 1px solid var(--divider-color); }
         .row:first-of-type { border-top: 0; }
@@ -307,6 +332,7 @@ const STOCK_TEXT = {
     opened: "Angebrochen",
     none: "Alles da.",
     shop: "🛒",
+    shopLabel: (n) => `${n} auf die Einkaufsliste`,
     shopped: "auf der Liste",
     of: (n, min) => `${n} von ${min}`,
     description: "Vorrat aus Larder: was unter Mindestbestand ist, Eingekauftes und angebrochene Packungen.",
@@ -318,6 +344,7 @@ const STOCK_TEXT = {
     opened: "Opened",
     none: "Everything is there.",
     shop: "🛒",
+    shopLabel: (n) => `${n} onto the shopping list`,
     shopped: "on the list",
     of: (n, min) => `${n} of ${min}`,
     description: "Stock from Larder: below minimum stock, bought items and opened packs.",
@@ -329,6 +356,7 @@ const STOCK_TEXT = {
     opened: "Ouvert",
     none: "Tout est là.",
     shop: "🛒",
+    shopLabel: (n) => `${n} sur la liste de courses`,
     shopped: "sur la liste",
     of: (n, min) => `${n} sur ${min}`,
     description: "Stock de Larder : sous le minimum, achats et paquets entamés.",
@@ -340,6 +368,7 @@ const STOCK_TEXT = {
     opened: "Geopend",
     none: "Alles is er.",
     shop: "🛒",
+    shopLabel: (n) => `${n} op de boodschappenlijst`,
     shopped: "op de lijst",
     of: (n, min) => `${n} van ${min}`,
     description: "Voorraad uit Larder: onder het minimum, gekochte artikelen en geopende verpakkingen.",
@@ -369,7 +398,7 @@ export class LarderStockCard extends HTMLElement {
 
   set hass(hass) {
     const first = !this._hass;
-    this._hass = hass;
+    this._hass = cardHass(this, hass);
     // reload when contents or quantities of Larder change (debounced) or every 5 minutes at the latest
     const sig = Object.values(hass.entities || {})
       .filter((e) => e.platform === "larder" && /^(text|number)\./.test(e.entity_id))
@@ -419,7 +448,7 @@ export class LarderStockCard extends HTMLElement {
     const section = (title, rows) => (rows.length ? `<h3>${esc(title)}</h3>${rows.join("")}` : "");
     const lowRows = low.map(
       (p) => `<div class="row" data-go="/larder?view=stock"><span class="name">${esc(p.name)}</span><span class="sub">${esc(t.of(p.count, p.min))}</span>${
-        data.stock.shopping_list ? `<button data-shop="${esc(p.name)}" title="${esc(t.shop)}">${(this._shopped || new Set()).has(p.name) ? esc(t.shopped) : t.shop}</button>` : ""
+        data.stock.shopping_list ? `<button data-shop="${esc(p.name)}" title="${esc(t.shop)}" aria-label="${esc(t.shopLabel(p.name))}">${(this._shopped || new Set()).has(p.name) ? esc(t.shopped) : t.shop}</button>` : ""
       }</div>`,
     );
     const boughtRows = (data.bought || []).map((b) => `<div class="row" data-go="/larder"><span class="name">${esc(b.summary || b.content)}</span></div>`);
@@ -431,6 +460,7 @@ export class LarderStockCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         ha-card { padding: 12px 16px 8px; }
+        .cardmsg { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); font-size: 13px; padding: 6px 0; }
         h2 { margin: 0 0 4px; font-size: 18px; font-weight: 400; }
         h3 { margin: 10px 0 2px; font-size: 13px; font-weight: 500; color: var(--secondary-text-color); }
         .row { display: flex; align-items: center; gap: 10px; padding: 6px 0; cursor: pointer; border-top: 1px solid var(--divider-color); }
@@ -455,8 +485,9 @@ export class LarderStockCard extends HTMLElement {
         try {
           await this._hass.callWS({ type: "larder/stock_shop", content: btn.dataset.shop });
           this._shopped = new Set([...(this._shopped || []), btn.dataset.shop]);
-        } catch {
-          /* stays */
+        } catch (err) {
+          cardProblem(this, err);
+          return;
         }
         this._render();
       });
@@ -491,6 +522,7 @@ if (!customElements.get("larder-card")) {
 const MORE_TEXT = {
   de: {
     shopTitle: "Einkaufen",
+    takeLabel: (n) => `${n}: eins entnehmen`,
     shopOpen: (n) => (n === 1 ? "1 Eintrag offen" : `${n} Einträge offen`),
     shopNone: "Nichts auf der Liste.",
     shopGo: "🛒 Einkaufsmodus",
@@ -504,6 +536,7 @@ const MORE_TEXT = {
   },
   en: {
     shopTitle: "Shopping",
+    takeLabel: (n) => `${n}: take one out`,
     shopOpen: (n) => (n === 1 ? "1 open item" : `${n} open items`),
     shopNone: "Nothing on the list.",
     shopGo: "🛒 Shopping mode",
@@ -517,6 +550,7 @@ const MORE_TEXT = {
   },
   fr: {
     shopTitle: "Courses",
+    takeLabel: (n) => `${n} : en prendre un`,
     shopOpen: (n) => (n === 1 ? "1 article ouvert" : `${n} articles ouverts`),
     shopNone: "Rien sur la liste.",
     shopGo: "🛒 Mode courses",
@@ -530,6 +564,7 @@ const MORE_TEXT = {
   },
   nl: {
     shopTitle: "Boodschappen",
+    takeLabel: (n) => `${n}: er één uit nemen`,
     shopOpen: (n) => (n === 1 ? "1 open artikel" : `${n} open artikelen`),
     shopNone: "Niets op de lijst.",
     shopGo: "🛒 Winkelmodus",
@@ -572,7 +607,7 @@ export class LarderShoppingCard extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     const prev = this._hass;
-    this._hass = hass;
+    this._hass = cardHass(this, hass);
     if (first) this.load();
     if (!this._hassMemo) this._hassMemo = {};
     if (hassChanged(prev, hass, this._hassMemo)) this._render();
@@ -612,6 +647,7 @@ export class LarderShoppingCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         ha-card { padding: 12px 16px; }
+        .cardmsg { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); font-size: 13px; padding: 6px 0; }
         h2 { margin: 0 0 6px; font-size: 18px; font-weight: 400; display: flex; align-items: center; gap: 8px; }
         .count { font-size: 13px; padding: 1px 8px; border-radius: 10px; background: var(--error-color, #c62828); color: #fff; }
         .row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px; border-top: 1px solid var(--divider-color); }
@@ -677,7 +713,7 @@ export class LarderPlaceCard extends HTMLElement {
 
   set hass(hass) {
     const prev = this._hass;
-    this._hass = hass;
+    this._hass = cardHass(this, hass);
     if (!this._hassMemo) this._hassMemo = {};
     if (hassChanged(prev, hass, this._hassMemo)) this._render();
   }
@@ -702,6 +738,7 @@ export class LarderPlaceCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         ha-card { padding: 12px 16px 8px; }
+        .cardmsg { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); font-size: 13px; padding: 6px 0; }
         h2 { margin: 0 0 8px; font-size: 18px; font-weight: 400; }
         .row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--divider-color); cursor: pointer; }
         .row:first-of-type { border-top: 0; }
@@ -720,7 +757,7 @@ export class LarderPlaceCard extends HTMLElement {
         ${rows
           .map(
             (r) => `<div class="row" data-id="${escHtml(r.id)}"><span class="ico">${r.icon}</span><span class="text"><div class="name">${escHtml(r.content)}${r.count && r.count > 1 ? ` · ${r.count}` : ""}</div><div class="sub${r.days !== null && r.days < 0 ? " expired" : ""}">${escHtml([when(r.days), this._config.compartment ? null : r.compartment].filter(Boolean).join(" · "))}</div></span>${
-              ["pack", "household", "medicine"].includes(r.kind) ? `<button type="button" data-take="${escHtml(r.id)}">${r.step > 1 ? `−${r.step}` : t.placeTake}</button>` : ""
+              ["pack", "household", "medicine"].includes(r.kind) ? `<button type="button" data-take="${escHtml(r.id)}" aria-label="${escHtml(t.takeLabel(r.content || r.name || ""))}">${r.step > 1 ? `−${r.step}` : t.placeTake}</button>` : ""
             }</div>`,
           )
           .join("")}
@@ -736,8 +773,9 @@ export class LarderPlaceCard extends HTMLElement {
         btn.disabled = true;
         try {
           await this._hass.callWS({ type: "larder/pack_take", device_id: btn.dataset.take, outcome: "eaten" });
-        } catch {
+        } catch (err) {
           btn.disabled = false;
+          cardProblem(this, err);
         }
       });
     }

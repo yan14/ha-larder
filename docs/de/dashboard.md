@@ -115,6 +115,9 @@ Seit 6.0 hat jede Karte einen **visuellen Editor**: in der Kartenauswahl oder mi
 
 Für Automationen gibt es außerdem [Übersichts-Sensoren](reference.md#übersichts-sensoren) (abgelaufen, läuft bald ab, Bestandswert, offene Einkaufseinträge, Notvorrat).
 
+
+Seit 6.37 verhalten sich die Karten wie das Dashboard: Reißt die Verbindung beim Tippen auf 🛒 oder −1 ab, steht auf der Karte *Keine Verbindung … bitte gleich erneut tippen* – nochmal tippen bucht nicht doppelt. Vorleser nennen jeden Knopf und jedes Feld beim Namen (*Ketchup auf die Einkaufsliste*), die Dialoge der Dosen-Karten (Befüllen, Neu, Rezepte) sind echte Dialoge mit Escape. Geprüft im hellen und dunklen Design und mit den Themes aus [Bedienbarkeit](gut-zu-wissen.md#bedienbarkeit).
+
 ### Journal
 
 <p align="center"><img src="../images/dashboard-journal-de.png" width="250" alt="Journal"></p>

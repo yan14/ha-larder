@@ -271,7 +271,7 @@
             },
             "data_description": {
               "estimate_mode": "Zeigt im Dashboard den Button „MHD schätzen“, außer bei „Aus“.",
-              "opened_days": "Nur wenn weder die Tabelle (Werte nach dem Öffnen von USDA FoodKeeper) noch die KI den Inhalt am Lagerort kennt: „Geöffnet“ und „Anbrechen“ kürzen das MHD auf höchstens so viele Tage ab heute.",
+              "opened_days": "Nur wenn weder die Tabelle (Werte nach dem Öffnen von USDA FoodKeeper) noch die KI den Inhalt am Lagerort kennt: „Angebrochen“ kürzt das MHD auf höchstens so viele Tage ab heute.",
               "thawed_days": "Der Button „Aufgetaut“ im Dashboard kürzt das MHD auf höchstens so viele Tage ab heute. Aufgetautes nicht wieder einfrieren.",
               "soon_days": "Ab so vielen Resttagen gilt eine Dose als „läuft bald ab“ (Hinweis im Dashboard, Filter, Status des Sensors und Vorgabe für die Ablauf-Übersicht).",
               "long_soon_days": "Medikamente und Haushaltsartikel mit Datum (z. B. Sonnencreme) gelten so viele Tage vorher als „läuft bald ab“ und stehen dann auf der Startseite in ihrem Abschnitt. In der täglichen Zusammenfassung tauchen sie nicht auf.",

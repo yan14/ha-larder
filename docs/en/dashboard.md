@@ -115,6 +115,9 @@ Since 6.0 every card has a **visual editor**: in the card picker or with *Edit* 
 
 For automations there are also [overview sensors](reference.md#overview-sensors) (expired, expiring soon, stock value, open shopping items, emergency supply).
 
+
+Since 6.37 the cards behave like the dashboard: if the connection drops while you tap 🛒 or −1, the card says *No connection … please tap again in a moment* – tapping again does not book twice. Screen readers name every button and field (*Ketchup onto the shopping list*), the dialogs of the container cards (fill, new, recipes) are real dialogs with Escape. Checked in the light and dark theme and with the themes from [Accessibility](good-to-know.md#accessibility).
+
 ### Journal
 
 <p align="center"><img src="../images/dashboard-journal-en.png" width="250" alt="Journal"></p>

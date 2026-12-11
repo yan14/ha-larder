@@ -23,7 +23,7 @@ const TEXT = {
     convertDone: (name) => `${name}: umgewandelt.`,
     fieldPrice: "Preis pro Packung (€)",
     fieldDate: "MHD",
-    fieldOpened: "Geöffnet – haltbar bis",
+    fieldOpened: "Angebrochen – haltbar bis",
     fieldArea: "Bereich",
     fieldCompartment: "Fach",
     fieldMin: "Mindestbestand (Packungen)",

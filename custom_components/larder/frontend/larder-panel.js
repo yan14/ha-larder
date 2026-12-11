@@ -12,6 +12,8 @@ const DOMAIN = "larder";
 const VERSION_QUERY = new URL(import.meta.url).search;
 
 const { STRINGS } = await import(`./larder-panel-strings.js${VERSION_QUERY}`);
+const { friendlyError, wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.37 (#342)
+const { makeDialogAccessible } = await import(`./larder-a11y.js${VERSION_QUERY}`);
 const { SECTION_NAMES, ownSections, setOwnSections } = await import(`./larder-dashboard-supply.js${VERSION_QUERY}`);
 export { STRINGS };
 
@@ -952,9 +954,36 @@ class DoseCard {
     }
   }
 
+  /**
+   * 6.37 (#342): the labels of a card stand next to their field (not around it) – screen readers get the name of
+   * each field from its label; the unit gets its own.
+   */
+  _labelFields(t) {
+    for (const label of this.el.querySelectorAll("label[data-l]")) {
+      if (label.querySelector("input, select, textarea")) continue;
+      let next = label.nextElementSibling;
+      if (next && !next.matches("input, select, textarea")) next = next.querySelector("input, select, textarea");
+      if (next && label.textContent) next.setAttribute("aria-label", label.textContent);
+    }
+    const unit = this.q('select[data-f="unit"]');
+    if (unit) unit.setAttribute("aria-label", t.unit);
+  }
+
+  /** 6.37 (#342): a failed call (no connection, offline, not allowed) says so on the card instead of failing silently. */
   _call(domain, service, data) {
     const hass = this._panel.hass;
-    if (hass) hass.callService(domain, service, data);
+    if (!hass) return;
+    const fail = (err) => this._setTip(friendlyError(err, String(hass.language || "en")).message, true);
+    if (globalThis.navigator && globalThis.navigator.onLine === false) {
+      fail({ code: "offline" });
+      return;
+    }
+    try {
+      const done = hass.callService(domain, service, data);
+      if (done && typeof done.catch === "function") done.catch(fail);
+    } catch (err) {
+      fail(err);
+    }
   }
 
   /** Empty the container and record what happened to the content (without history: just press the button). */
@@ -1120,6 +1149,7 @@ class DoseCard {
     this.q('[data-l="sizeVariable"]').textContent = t.sizeVariable;
     this.q('[data-l="homeArea"]').textContent = t.homeArea;
     if (!this._estimating) this.q("button.estimate").textContent = t.estimate;
+    this._labelFields(t);
 
     const text = states[dev.entities.text];
     const date = states[dev.entities.date];
@@ -1403,6 +1433,7 @@ class DoseCard {
       this.q(".nfcstate").title = nfc === "waiting" && this._panel.canWriteTags ? t.nfcBlankHint : "";
       this.q("button.nfcbtn").textContent = { linked: t.nfcUnlink, none: t.nfcLink, waiting: t.cancel }[nfc];
     }
+    this.q("button.nfcbtn").hidden = nfc === null; // 6.37: no empty button while the tag state is unknown
     const nfcWrite = this.q("button.nfcwrite");
     nfcWrite.hidden = !(nfc === "none" && this._panel.canWriteTags);
     nfcWrite.textContent = t.nfcWriteNew;
@@ -1620,6 +1651,10 @@ class LarderPanel extends HTMLElement {
       this.submitFill();
     });
     this._recipeOverlay = this.shadowRoot.querySelector(".overlay.recipes");
+    // 6.37 (#342): the three dialogs of the cards for screen readers, Escape closes
+    makeDialogAccessible(this._overlay, this._form, () => this.closeAddDialog(), this.shadowRoot);
+    makeDialogAccessible(this._fillOverlay, this._fillOverlay.querySelector("form"), () => this.closeFillDialog(), this.shadowRoot);
+    makeDialogAccessible(this._recipeOverlay, this._recipeOverlay.querySelector("form"), () => this.closeRecipeDialog(), this.shadowRoot);
     this._recipeForm = this.shadowRoot.querySelector("form.recipeform");
     this._ideasBtn = this.shadowRoot.querySelector("button.ideas");
     this._ideasBtn.addEventListener("click", () => this.openRecipeDialog());
@@ -1691,9 +1726,12 @@ class LarderPanel extends HTMLElement {
     return this._hass;
   }
 
-  set hass(hass) {
+  set hass(raw) {
     const first = !this._hass;
     const prev = this._hass;
+    // 6.37 (#342): bookings with request ids and plain errors, as in the dashboard (already wrapped there)
+    if (!this._requests) this._requests = { open: new Map() };
+    const hass = wrapHass(raw, this._requests);
     this._hass = hass;
     if (!this._hassMemo) this._hassMemo = {};
     if (hassChanged(prev, hass, this._hassMemo) || this._resync) {

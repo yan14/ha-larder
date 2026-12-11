@@ -5,6 +5,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
 
+
+/** 6.34/6.37: bookings carry a request id – left out so the tests compare the messages as before. */
+function withoutRequestId(msg) {
+  if (!msg || typeof msg !== "object" || !("request_id" in msg)) return msg;
+  const { request_id: _id, ...rest } = msg;
+  return rest;
+}
+
 const dom = new JSDOM("<!doctype html><html><body></body></html>", {
   url: "http://localhost/",
   pretendToBeVisual: true,
@@ -437,7 +445,7 @@ function adminHass(doses = [{ id: "d1", name: "Dose A", area: "kitchen" }], resp
     if (msg.type === `${D}/nfc_tags`) return { by_device: hass.nfcLinks }; // background fetch, do not count
     if (msg.type === "config/label_registry/list") return []; // background fetch, do not count
     if (msg.type === `${D}/settings`) return { vacuum_default: hass.vacuumDefault ?? true, shopping_list: !!hass.shoppingList }; // dito
-    hass.wsCalls.push(msg);
+    hass.wsCalls.push(withoutRequestId(msg));
     return {};
   };
   return hass;
@@ -753,7 +761,7 @@ test("estimate best-before calls the service and shows the estimate with the tip
   hass.callWS = async (msg) => {
     if (msg.type === `${D}/nfc_tags`) return { by_device: {} };
     if (msg.type === "config/label_registry/list") return [];
-    hass.wsCalls.push(msg);
+    hass.wsCalls.push(withoutRequestId(msg));
     return {
       response: { [dateId]: { status: "estimated", days: 4, tip: "Gut verschließen", source: "table", basis: "Suppe · Kühlschrank", best_before: "2026-11-14", applied: true } },
     };
@@ -815,7 +823,7 @@ test("'Empty container' clears the estimate hint, the vacuum switch stays untouc
   await flush();
   const ws = [];
   hass.callWS = async (msg) => {
-    ws.push(msg);
+    ws.push(withoutRequestId(msg));
     return {};
   };
   $(el, "button.thrown").click();
@@ -862,11 +870,11 @@ function estimatesHass(entries = ENTRIES, suggestions = []) {
     if (msg.type === `${D}/nfc_tags`) return { by_device: {} };
     if (msg.type === `${D}/estimate_suggestions`) return { suggestions };
     if (msg.type === `${D}/estimate_suggestion`) {
-      hass.wsCalls.push(msg);
+      hass.wsCalls.push(withoutRequestId(msg));
       return { suggestions: [], entries: entries.map((e) => (e.key === msg.key ? { ...e, days: 2 } : e)) };
     }
     if (msg.type === "config/label_registry/list") return [];
-    hass.wsCalls.push(msg);
+    hass.wsCalls.push(withoutRequestId(msg));
     if (msg.type === `${D}/estimates`) return { mode: "table", entries };
     return { entries: msg.type.endsWith("delete") ? entries.slice(1) : entries };
   };
@@ -1056,7 +1064,7 @@ test("quick actions: +1 day sets the best-before date, Opened calls the service"
   const base = hass.callWS;
   hass.callWS = async (msg) => {
     if (msg.type === "call_service") {
-      hass.wsCalls.push(msg);
+      hass.wsCalls.push(withoutRequestId(msg));
       return { response: { [dateId]: { days: 180, source: "table", tip: "Nach dem Öffnen: 6 Monate (Kühlschrank, Quelle: USDA FoodKeeper)." } } };
     }
     return base(msg);
@@ -1329,12 +1337,12 @@ function nfcHass(doses, { links = {} } = {}) {
   const base = hass.callWS;
   hass.callWS = async (msg) => {
     if (msg.type === `${D}/nfc_link`) {
-      hass.wsCalls.push(msg);
+      hass.wsCalls.push(withoutRequestId(msg));
       hass.nfcLinks = { [msg.device_id || "neu"]: msg.tag_id };
       return { by_device: hass.nfcLinks };
     }
     if (msg.type === `${D}/nfc_unlink`) {
-      hass.wsCalls.push(msg);
+      hass.wsCalls.push(withoutRequestId(msg));
       hass.nfcLinks = {};
       return { by_device: {} };
     }
@@ -1453,7 +1461,7 @@ function writeHass(canWriteTag) {
   const base = hass.callWS;
   hass.callWS = async (msg) => {
     if (msg.type === "tag/create") {
-      hass.wsCalls.push(msg);
+      hass.wsCalls.push(withoutRequestId(msg));
       return {};
     }
     return base(msg);
@@ -1508,7 +1516,7 @@ function recipeHass(response, { services = true, admin = true } = {}) {
   const base = hass.callWS;
   hass.callWS = async (msg) => {
     if (msg.type === "call_service" && msg.service === "suggest_recipes") {
-      hass.wsCalls.push(msg);
+      hass.wsCalls.push(withoutRequestId(msg));
       if (response instanceof Error) throw response;
       return { response };
     }
@@ -1662,7 +1670,7 @@ function fillHass(doses, contents = ["Pizza", "Suppe"]) {
   const hass = makeHass(doses, { areas: AREAS });
   hass.wsCalls = [];
   hass.callWS = async (msg) => {
-    hass.wsCalls.push(msg);
+    hass.wsCalls.push(withoutRequestId(msg));
     if (msg.type === `${D}/contents`) return { contents };
     return {};
   };
@@ -2377,7 +2385,7 @@ test("6.8 (#217–#221): fill dialog – vacuum question once, date only, hints,
   hass.callWS = async (msg) => {
     if (msg.type === "larder/settings") return { vacuum_asked: false, vacuum_default: true };
     if (msg.type === "larder/vacuum_answer") {
-      calls.push(msg);
+      calls.push(withoutRequestId(msg));
       return { vacuum_default: msg.has_sealer, changed: 0 };
     }
     return base ? base(msg) : {};
@@ -2415,4 +2423,37 @@ test("6.11 (#257): amount per tap – −2 slices, −100 g for grams", async ()
   assert.equal(take2.textContent, "−100 g");
   take2.click();
   assert.deepEqual(grams.calls, [{ domain: "number", service: "set_value", data: { entity_id: "number.d1_portionen", value: 400 } }]);
+});
+
+// ---------- 6.37 (#342): container cards and their dialogs, as accessible as the dashboard ----------
+
+test("6.37: container cards – named buttons, real dialogs with Escape, plain message when a call fails", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { createRequire } = await import("node:module");
+  if (!dom.window.axe) dom.window.eval(readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8"));
+  const hass = makeHass([{ id: "d1", name: "Dose 1", area: "kitchen", content: "Gulasch", mhd: iso(3) }, { id: "d2", name: "Dose 2", area: "kitchen", content: "" }], { areas: AREAS });
+  const el = mount(hass);
+  const rules = ["button-name", "label", "select-name", "input-button-name", "link-name", "aria-allowed-attr", "aria-required-attr", "aria-valid-attr-value", "aria-valid-attr", "aria-roles", "nested-interactive"];
+  const run = async (node, what) => (await dom.window.axe.run(node, { runOnly: rules, resultTypes: ["violations"] })).violations.flatMap((v) => v.nodes.map((n) => `${what}: ${v.id} – ${n.html.slice(0, 100)}`));
+  const problems = [...(await run(el.shadowRoot.querySelector("main"), "cards"))];
+  // the fill dialog: a real dialog, Escape closes it
+  el.openFillDialog("d2");
+  const fill = el.shadowRoot.querySelector(".overlay.fill");
+  const form = fill.querySelector("form");
+  assert.equal(fill.hidden, false);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(form.getAttribute("role"), "dialog");
+  assert.equal(form.getAttribute("aria-labelledby"), form.querySelector("h2").id);
+  problems.push(...(await run(form, "fill dialog")));
+  form.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(fill.hidden, true);
+  assert.deepEqual(problems, []);
+  // a call that fails (no connection) shows a plain message on the card instead of failing silently
+  hass.callService = () => Promise.reject({ code: 3, message: "Connection lost" });
+  el.hass = { ...hass };
+  const input = el.shadowRoot.querySelector('[data-device="d1"] [data-f="content"]') || el.shadowRoot.querySelector('[data-f="content"]');
+  input.value = "Chili";
+  input.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 0));
+  assert.match(el.shadowRoot.querySelector(".tip.error").textContent, /Keine Verbindung zu Home Assistant/);
 });

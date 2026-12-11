@@ -35,8 +35,9 @@ export const STYLE = `
   .row button.now { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 6px; cursor: pointer;
     border: 1px solid var(--divider-color); background: none; color: var(--primary-color); }
   .badge { display: none; font-size: 12px; padding: 2px 8px; border-radius: 10px; color: #fff; white-space: nowrap; }
-  .badge.expired { display: inline-block; background: var(--error-color, #db4437); }
-  .badge.soon { display: inline-block; background: var(--warning-color, #ffa600); }
+  /* 6.37 (#342): fixed colours like the dashboard (6.36) – readable in every theme */
+  .badge.expired { display: inline-block; background: #b3261e; color: #fff; }
+  .badge.soon { display: inline-block; background: #ffa600; color: #1a1a1a; }
   .actions { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
   .actions .spacer { flex: 1; }
   button.empty { font: inherit; padding: 8px 14px; border-radius: 8px; cursor: pointer; border: 0;
@@ -69,6 +70,7 @@ export const STYLE = `
     justify-content: center; z-index: 10; padding: 16px; box-sizing: border-box; }
   .overlay[hidden] { display: none; }
   .dialog { background: var(--card-background-color, #fff); color: var(--primary-text-color); border-radius: 12px;
+  .dialog h2:focus { outline: none; } /* 6.37: the heading gets the focus when a dialog opens (screen readers) */
     padding: 20px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; }
   .dialog h2 { margin: 0; font-size: 20px; font-weight: 500; }
   .dialog .field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--secondary-text-color); }
@@ -140,7 +142,7 @@ export const STYLE = `
   .nfcrow { display: none; align-items: center; gap: 8px; font-size: 13px; color: var(--secondary-text-color); }
   .nfcrow.visible { display: flex; }
   .nfcrow .nfcstate { flex: 1; }
-  .nfcrow button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 6px; cursor: pointer;
+  .nfcrow button { font: inherit; font-size: 13px; padding: 5px 10px; min-height: 36px; border-radius: 6px; cursor: pointer;
     border: 1px solid var(--divider-color); background: none; color: var(--primary-color); }
   .card.flash { animation: zwflash 3s ease-out; }
   @keyframes zwflash { 0%, 60% { box-shadow: 0 0 0 4px var(--primary-color); } 100% { box-shadow: var(--ha-card-box-shadow, 0 1px 3px rgba(0,0,0,.2)); } }

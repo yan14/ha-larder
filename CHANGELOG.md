@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.37.0
+
+Block 82: the cards as robust and accessible as the dashboard (#342).
+
+- **No double bookings, plain messages**: the Lovelace cards (Larder: Stock, Shopping, Compartment, expiring soon) and the container cards use the request ids of 6.34 – after a lost connection the same tap again books once. A failed 🛒 or −1 shows *No connection …* on the card; the container cards say what went wrong instead of failing silently (no connection, offline, only administrators).
+- **Screen readers**: 🛒 and −1 have names (*Ketchup onto the shopping list*, *Gulasch: take one out*); the fields of a container card get the name of their label (they stood next to it, not around it) and the unit its own; the NFC button is hidden while the tag state is unknown instead of being an empty button. The fill, new and recipe dialogs are real dialogs (role, name from the heading, focus, Escape) – the same helper as in the dashboard (`larder-a11y.js`).
+- **Themes**: the badges of the container cards have the fixed colours of 6.36 (they were white on orange/light red); checked in light, dark and the three community themes.
+- **Wording**: the container card says *Angebrochen* instead of *Geöffnet* (FR *Entamé*, NL *Aangebroken*), also in data care and the settings text – the rest of #338.
+- Tests: axe-core for all four cards and the container cards with the fill dialog, a lost connection on the stock and container cards.
+
 ## 6.36.0
 
 Block 81: dark theme and Home Assistant themes (#341).
