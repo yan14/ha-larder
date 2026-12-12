@@ -14,6 +14,12 @@ Eine Integration für Home Assistant, mit eigenem Dashboard in der Seitenleiste 
 <img src="docs/images/dashboard-cards-de.png" width="250" alt="Karten mit allen Details">
 </p>
 
+### Online ausprobieren
+
+<img src="docs/images/demo-qr.png" width="110" align="right" alt="QR-Code zur Online-Demo">
+
+Noch unentschlossen? **[Larder online ausprobieren](https://yan14.github.io/ha-larder/)** – ohne Installation und ohne Home Assistant, im Browser oder per QR-Code am Handy. Die Demo ist das echte Dashboard mit Beispieldaten: alle Seiten, Dialoge und Einträge unter *Mehr* lassen sich öffnen, oben stellst du Sprache (Deutsch, Englisch, Französisch, Niederländisch) und Design (hell, dunkel und drei bekannte Themes) um. Gespeichert wird nichts; **↺ Zurücksetzen** fängt neu an. Was nur in Home Assistant geht (Dateien herunterladen, Einstellungen, Scanner, KI), sagt dir ein Hinweis.
+
 ## Installation
 
 Larder ist im Standardkatalog von HACS, das seit Home Assistant 2026.11 als **Marketplace** fest eingebaut ist.
@@ -87,11 +93,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **6.39:** **Online ausprobieren** – das echte Dashboard mit Beispieldaten unter [yan14.github.io/ha-larder](https://yan14.github.io/ha-larder/), ohne Installation; Sprache und Design oben umstellen, nichts wird gespeichert.
+>
 > **6.38:** **KI für den ganzen Haushalt** – mit der Einstellung *KI für alle im Haushalt* lesen auch Nicht-Administratoren Kassenbon, MHD und Einkaufsfotos; wer kein Administrator ist, sieht keine Admin-Knöpfe mehr und kann einen Administrator mit einer fertigen Nachricht um eine Benachrichtigung bitten ([Wer die KI nutzen darf](docs/de/best-before.md#wer-die-ki-nutzen-darf)).
 >
 > **6.37:** **Karten wie das Dashboard** – auch die Karten auf deinen eigenen Dashboards buchen nach einem Verbindungsabbruch nicht doppelt, sagen, was los ist, und sind für Vorleser und alle Designs geprüft.
->
-> **6.36:** **Dunkles Design** – geprüft im hellen und dunklen Home-Assistant-Design und mit Themes im Stil von iOS Dark, Mushroom und Material You; Badges und Warnungen überall lesbar ([Bedienbarkeit](docs/de/gut-zu-wissen.md#bedienbarkeit)).
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 
@@ -123,4 +129,4 @@ npm test        # Tests für das Frontend (jsdom)
 
 Das Frontend liegt in `custom_components/larder/frontend/`: `larder-dashboard.js` (Seiten, Leiste, Mehr, Navigation), dazu ein Modul je Bereich (`larder-dashboard-*.js`, z. B. `-items` für Packungen und Bestand, `-putaway` fürs Einräumen, `-shopping`, `-batteries`, `-safety`, `-tidy`), die Texte in `larder-dashboard-strings.js`, das Stylesheet in `larder-dashboard-style.js`, `larder-panel.js` (Karten und Dialoge zum Anlegen und Befüllen) und `larder-card.js` (Lovelace-Karten). Das Backend in `custom_components/larder/` folgt derselben Aufteilung.
 
-Die Screenshots stammen aus dem echten Code mit Demo-Daten: Repository per `python -m http.server` bereitstellen und `docs/demo/dashboard.html?lang=de&view=containers` öffnen (Optionen in der Datei, z. B. `&theme=dark`, `ios`, `mushroom`, `material`), für die Dialoge `docs/demo/index.html?lang=de&dialog=scan`.
+Die [Online-Demo](https://yan14.github.io/ha-larder/) und die Screenshots stammen aus dem echten Code mit Demo-Daten (seit 6.39 nach jedem Release automatisch veröffentlicht, Workflow `pages.yml`). Lokal: Repository per `python -m http.server` bereitstellen und `docs/demo/dashboard.html?lang=de&view=containers` öffnen (Optionen in der Datei, z. B. `&theme=dark`, `ios`, `mushroom`, `material`; mit `&width=390` oder `&bar=0` ohne Demo-Leiste für Screenshots), für die Dialoge `docs/demo/index.html?lang=de&dialog=scan`.

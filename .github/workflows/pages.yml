@@ -1,0 +1,56 @@
+name: Online demo
+
+# 6.39 (#345): publishes the demo (docs/demo) with the real frontend files to GitHub Pages
+# (https://yan14.github.io/ha-larder/) after every release, so anyone can try Larder without installing it.
+# Pages has to be set to "GitHub Actions" once in the repository settings (Settings → Pages → Source).
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Build the site
+        run: |
+          set -e
+          mkdir -p _site/docs _site/custom_components/larder _site/assets
+          cp -r docs/demo _site/docs/demo
+          cp -r custom_components/larder/frontend _site/custom_components/larder/frontend
+          cp assets/icon.svg _site/assets/icon.svg
+          cp docs/demo/start.html _site/index.html
+          version=$(jq -r .version custom_components/larder/manifest.json)
+          sed -i "s/__VERSION__/${version}/g" _site/index.html
+          touch _site/.nojekyll
+      - name: Check the site
+        run: |
+          set -e
+          test -f _site/docs/demo/dashboard.html
+          test -f _site/custom_components/larder/frontend/larder-dashboard.js
+          # the demo must not load anything from the root of the host (it lives under /ha-larder/)
+          ! grep -nE '(import|src=|href=)\s*"?/(custom_components|docs)/' _site/docs/demo/*.html _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

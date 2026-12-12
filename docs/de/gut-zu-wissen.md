@@ -272,7 +272,9 @@ Ihr braucht keine Hausapotheke oder keine Preise? Unter **Einstellungen → Lard
 | Auswahl und Serien-Scan, Umräumen, gemerkte Schätzungen, Export und Import, Einstellungen | | ✓ |
 | Lagerart der Bereiche, eigene Abteilungen, Einkaufsliste in den ersten Schritten wählen | | ✓ |
 | Journal lesen / eine Buchung rückgängig machen | ✓ | ✓ (rückgängig) |
-| KI-Funktionen (Rezeptideen, Kassenbon, MHD und Gutschein vom Foto) | | ✓ (mit *AI Task*) |
+| KI-Funktionen (Rezeptideen, Kassenbon, Einkaufsfoto, MHD, Inhalt und Gutschein vom Foto) | ✓ mit [*KI für alle im Haushalt*](best-before.md#wer-die-ki-nutzen-darf) (seit 6.38) | ✓ (mit *AI Task*) |
+| Rezepte ins Rezeptbuch (auch aus Foto, PDF oder Link), gelernte Haltbarkeiten | | ✓ |
+| Benachrichtigungen: Testnachricht, Produkt beobachten / Blueprints importieren | ✓ (📨 *Admin fragen* für den Rest) | ✓ |
 | Gutschein-Codes | | ✓ |
 
 ## Lebensmittel, Haushalt, Apotheke, Gutscheine

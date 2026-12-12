@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.39.0
+
+Block 84: try Larder online (#345).
+
+- **Online demo** at https://yan14.github.io/ha-larder/ – the real dashboard with sample data, no installation and no Home Assistant needed. A new workflow (`pages.yml`) publishes it to GitHub Pages after every release, with the frontend files of that release; it checks that nothing is loaded from the root of the host.
+- **Demo bar**: language (German, English, French, Dutch), design (light, dark, iOS Dark, Mushroom, Material You), **↺ Reset** and the note *sample data, nothing is saved*. The entry page opens the demo in the browser's language and, with a dark system setting, in the dark design.
+- **Inside the demo**: links to files of Home Assistant (exports, print pages, labels) and pages outside Larder (settings) show a note instead of a dead page; the dashboard's own links stay on the demo page and keep language and design. Checked under a sub-path like on Pages, the bar with axe-core in all five designs.
+- **README**: *Try it online* / *Online ausprobieren* with a link and a QR code for the phone. Screenshots still work without the bar (`&width=…` or `&bar=0`); the demo pages load the frontend with relative paths.
+- Docs: *Who may do what* lists the 6.38 changes (AI for everyone, recipe book, notifications).
+
 ## 6.38.0
 
 Block 83: AI and setup for the whole household (#343, #344).

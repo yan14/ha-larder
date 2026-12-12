@@ -272,7 +272,9 @@ No medicine cabinet, no prices? Under **Settings → Larder → Configure → Fe
 | Selection and serial scan, moving, remembered estimates, export and import, settings | | ✓ |
 | Storage kind of areas, own store sections, choosing the shopping list in the first steps | | ✓ |
 | Read the journal / undo a booking | ✓ | ✓ (undo) |
-| AI features (recipe ideas, receipt, date and voucher from a photo) | | ✓ (with *AI Task*) |
+| AI features (recipe ideas, receipt, shopping photo, date, contents and voucher from a photo) | ✓ with [*AI for everyone in the household*](best-before.md#who-may-use-the-ai) (since 6.38) | ✓ (with *AI Task*) |
+| Recipes into the recipe book (also from a photo, PDF or link), learned shelf lives | | ✓ |
+| Notifications: test message, watch a product / import blueprints | ✓ (📨 *Ask an admin* for the rest) | ✓ |
 | Voucher codes | | ✓ |
 
 ## Food, household, pharmacy, vouchers
