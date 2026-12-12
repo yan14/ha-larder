@@ -183,12 +183,13 @@ def test_voice_blueprint_has_every_intent_in_four_languages() -> None:
 
 
 async def test_voice_blueprint_answers_through_assist(hass: HomeAssistant, hass_ws_client) -> None:
+    # conversation (and intent) register HTTP views: before the test client starts the server
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "conversation", {})
     await _home(hass, hass_ws_client)
     target = Path(hass.config.path("blueprints/automation/larder"))
     target.mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / "blueprints/automation/larder/voice.yaml", target / "voice.yaml")
-    assert await async_setup_component(hass, "homeassistant", {})
-    assert await async_setup_component(hass, "conversation", {})
     assert await async_setup_component(
         hass, "automation", {"automation": [{"id": "voice", "alias": "voice", "use_blueprint": {"path": "larder/voice.yaml", "input": {}}}]}
     )
