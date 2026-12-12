@@ -1,0 +1,89 @@
+blueprint:
+  name: Larder – answer on a speaker (Alexa, TTS)
+  description: >
+    A script that lets a speaker say a Larder answer: what expires soon, what is running low, what to cook today
+    or what is on the shopping list. For Alexa: create an Alexa routine with your phrase ("Alexa, what expires
+    soon?") whose action starts this script (expose the script to Alexa, e.g. via Home Assistant Cloud or
+    emulated_hue, then it shows up like a scene). Works with Alexa Media Player (notify.alexa_media) and with any
+    media player through a TTS service.
+    Product names cannot be passed from an Alexa routine – for "Where is the ketchup?" use Assist.
+    Larder antwortet auf einem Lautsprecher: feste Fragen per Alexa-Routine oder TTS.
+  domain: script
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/script/larder/speaker_answer.yaml
+  input:
+    question:
+      name: Question
+      description: What the speaker answers.
+      default: expiring
+      selector:
+        select:
+          options:
+            - label: What expires soon? / Was läuft bald ab?
+              value: expiring
+            - label: What is running low? / Was geht zur Neige?
+              value: running_low
+            - label: What shall I cook today? / Was koche ich heute?
+              value: cook_today
+            - label: What is on the shopping list? / Was steht auf der Einkaufsliste?
+              value: shopping_list
+    speaker:
+      name: Speaker
+      description: The Echo (Alexa Media Player) or another media player.
+      selector:
+        entity:
+          domain: media_player
+    method:
+      name: How it speaks
+      default: alexa
+      selector:
+        select:
+          options:
+            - label: Alexa Media Player (notify.alexa_media)
+              value: alexa
+            - label: Text to speech (tts.speak)
+              value: tts
+    tts_entity:
+      name: TTS service (only for text to speech)
+      default: ""
+      selector:
+        entity:
+          domain: tts
+    language:
+      name: Language (optional)
+      description: de, en, fr or nl – empty uses the language of Home Assistant.
+      default: ""
+      selector:
+        text:
+
+mode: queued
+
+variables:
+  question: !input question
+  speaker: !input speaker
+  method: !input method
+  tts_entity: !input tts_entity
+  language: !input language
+
+sequence:
+  - action: larder.voice
+    data:
+      intent: "{{ question }}"
+      language: "{{ language }}"
+    response_variable: answer
+  - if:
+      - condition: template
+        value_template: "{{ method == 'alexa' }}"
+    then:
+      - action: notify.alexa_media
+        data:
+          message: "{{ answer.speech }}"
+          target: "{{ speaker }}"
+          data:
+            type: tts
+    else:
+      - action: tts.speak
+        target:
+          entity_id: "{{ tts_entity }}"
+        data:
+          media_player_entity_id: "{{ speaker }}"
+          message: "{{ answer.speech }}"

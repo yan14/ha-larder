@@ -274,3 +274,44 @@ get_year_review:
           min: 2000
           max: 2100
           mode: box
+voice:
+  fields:
+    intent:
+      required: true
+      example: have
+      selector:
+        select:
+          translation_key: voice_intent
+          options:
+            - have
+            - where
+            - expiring
+            - container
+            - cook_today
+            - running_low
+            - shopping_list
+            - used_up
+            - thrown_away
+            - opened
+            - add_to_list
+            - fill
+    product:
+      required: false
+      example: Milch
+      selector:
+        text:
+    container:
+      required: false
+      example: Dose 3
+      selector:
+        text:
+    content:
+      required: false
+      example: Chili
+      selector:
+        text:
+    language:
+      required: false
+      example: de
+      selector:
+        text:

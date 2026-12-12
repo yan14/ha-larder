@@ -18,6 +18,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 - **[QR-Codes und NFC-Tags](#qr-codes-und-nfc-tags)**
 - **[Scannen: welche Codes Larder versteht](#scannen-welche-codes-larder-versteht)**
 - **[Schnellzugriff](#schnellzugriff)**
+- **[Larder per Sprache](#larder-per-sprache)**
 - **[Für Automationen](#für-automationen)**
 - **[Sicher lagern: Verbrauchsdatum, aufgetaut, nicht wieder einfrieren](#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)**
 - **[Funktionen ausblenden](#funktionen-ausblenden)**
@@ -219,6 +220,35 @@ Seit 6.20 öffnen feste Links Larder direkt im richtigen Schritt – ein Tipp st
 - Ein Widget, das die Kamera **ohne** Home Assistant öffnet, gibt es nicht – Larder ist keine eigene App. Es öffnet immer Home Assistant, landet aber direkt im Scan.
 
 <p align="center"><img src="../images/dashboard-quick-de.png" width="250" alt="Schnellzugriff"></p>
+
+## Larder per Sprache
+
+Seit 7.0 fragst und buchst du per Sprache – mit Assist in der Home-Assistant-App, an der Uhr, mit Voice PE oder einem KI-Assistenten. Alles Nötige steht im Dashboard unter **Mehr → 🗣 Per Sprache**: Beispielsätze, der Import mit einem Tipp und ein Feld zum Ausprobieren.
+
+| Du sagst | Larder antwortet |
+|---|---|
+| *Haben wir noch Milch?* | *Ja, Milch: 3 – 2 in Küche, Kühlschrank und 1 in Keller. Das erste läuft in 2 Tagen ab.* |
+| *Wo ist der Ketchup?* | *Ketchup: 2 in Keller, Regal und 1 in Küche, Tür (angebrochen).* |
+| *Was läuft bald ab?* · *Was ist in Dose 3?* | dasselbe wie die tägliche Zusammenfassung · Inhalt und MHD |
+| *Was koche ich heute?* | der Wochenplan von heute, sonst ein Rezept, das zum Vorrat passt, sonst was bald weg muss |
+| *Was geht zur Neige?* · *Was steht auf der Einkaufsliste?* | unter Mindestbestand · die offenen Einträge |
+| *Ich habe den Joghurt gegessen.* · *Der Salat ist schlecht.* | *Okay, Joghurt ist ausgebucht. Noch 2 da.* (verbraucht bzw. weggeworfen) |
+| *Ich habe den Ketchup angebrochen.* | kürzt das MHD wie **Angebrochen** im Dashboard |
+| *Butter auf die Einkaufsliste.* · *Fülle Dose 3 mit Chili.* | auf die passende Liste (mit Marke) · Dose befüllt, MHD geschätzt |
+
+**Wie im Dashboard:** Larder bucht angebrochene Packungen zuerst, dann die mit dem frühesten MHD; eine Gruppe (*Milch*) zählt alle ihre Produkte. Passt ein Name zu mehreren Produkten (*Heinz Ketchup*, *Curry Ketchup*), fragt Larder nach, statt zu raten. Jede Buchung steht im [Journal](dashboard.md#journal) als *🗣 per Sprache* mit der Person und lässt sich dort rückgängig machen.
+
+**Drei Wege:**
+
+- **Assist** (eingebauter Sprachassistent): einmal den Blueprint **Larder per Sprache** importieren und eine Automatisierung daraus erstellen (Administratoren, **Mehr → 🗣 Per Sprache**). Er bringt die Sätze auf Deutsch, Englisch, Französisch und Niederländisch mit.
+
+  [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fvoice.yaml)
+- **KI-Assistent:** Ein KI-Gesprächsagent (OpenAI, Anthropic, Google, Ollama …) mit der Steuerung über *Assist* kennt Larder ohne Einrichtung und versteht auch freie Formulierungen.
+- **Alexa und andere Lautsprecher:** feste Fragen (*Was läuft bald ab?*, *Was koche ich heute?*, *Was geht zur Neige?*, *Was steht auf der Einkaufsliste?*) über den Skript-Blueprint **Larder antwortet auf einem Lautsprecher**: eine Alexa-Routine mit deinem Satz startet das Skript, das Echo sagt die Antwort (über Alexa Media Player oder jede TTS). Produktnamen kann eine Alexa-Routine nicht weitergeben – *Wo ist der Ketchup?* geht nur mit Assist oder einem eigenen Alexa-Skill.
+
+  [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flarder%2Fspeaker_answer.yaml)
+
+Für eigene Automationen: die Aktion `larder.voice` (`intent`, `product`, `container`, `content`, `language`) gibt den Satz zum Vorlesen als `speech` zurück.
 
 ## Für Automationen
 

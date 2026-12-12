@@ -118,6 +118,9 @@
     },
     "get_stocktake_due": {
       "service": "mdi:clipboard-check-outline"
+    },
+    "voice": {
+      "service": "mdi:microphone-message"
     }
   }
 }

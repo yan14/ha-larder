@@ -65,6 +65,7 @@ Fragen wie *wo ist was?* oder *was passiert beim Entnehmen?* beantwortet [Gut zu
 
 ## Was Larder kann
 
+- 🗣 **Per Sprache** (seit 7.0) – *Haben wir noch Milch?*, *Wo ist der Ketchup?*, *Was läuft bald ab?*, *Ich habe den Joghurt gegessen*, *Butter auf die Einkaufsliste* – mit Assist (Deutsch, Englisch, Französisch, Niederländisch), jedem KI-Assistenten ohne Einrichtung und feste Fragen auf Alexa; Buchungen stehen im Journal und lassen sich rückgängig machen. [Per Sprache](docs/de/gut-zu-wissen.md#larder-per-sprache)
 - 📥 **Einräumen** – per Strichcode, Kassenbon ✨ oder PDF-Rechnung, Foto vom Einkauf ✨ oder von Hand; jedes Produkt kommt an seinen Platz, Preis und MHD gleich dazu, die Einkaufsliste wird abgehakt. [Mehr](docs/de/gut-zu-wissen.md#einlagern-überall-dieselben-regeln)
 - ⏰ **Sehen, was bald abläuft** – auf der Startseite und in der täglichen Push; das MHD schätzt Larder aus einer Haltbarkeitstabelle (optional ✨), wie lange etwas nach dem Öffnen hält (🔓 Angebrochenes), eigene Haltbarkeit pro Produkt 🔑, MHD vom Foto ✨, Verbrauchsdatum für rohes Fleisch und Fisch, aufgetaut – nicht wieder einfrieren, *Einfrieren statt wegwerfen*, Rückrufwarnungen. [MHD-Schätzung](docs/de/best-before.md#mhd-schätzung) · [Weniger wegwerfen](docs/de/gut-zu-wissen.md#weniger-wegwerfen) · [Angebrochenes](docs/de/kitchen.md#angebrochenes) · [Sicher lagern](docs/de/gut-zu-wissen.md#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren) · [Rückrufe](docs/de/containers.md#rückrufwarnungen)
 - 🥫 **Vorrat im Blick** – alles zusammengezählt über alle Orte, Mindestbestand, *reicht noch …*, Preise und Grundpreis, Gruppen wie *Milch*, Inventur (auch im Wochenrhythmus), Inhaltsliste zum Ausdrucken, lange unberührte Packungen in der Datenpflege, Produkte an Open Food Facts melden 🔑. [Bestand](docs/de/containers.md#bestand) · [Inventur](docs/de/containers.md#inventur)
@@ -93,11 +94,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.0:** **Larder per Sprache** – *Haben wir noch Milch?*, *Wo ist der Ketchup?*, *Ich habe den Joghurt gegessen*: fragen und buchen mit Assist in vier Sprachen, mit jedem KI-Assistenten ohne Einrichtung und feste Fragen auf Alexa ([Larder per Sprache](docs/de/gut-zu-wissen.md#larder-per-sprache)).
+>
 > **6.39:** **Online ausprobieren** – das echte Dashboard mit Beispieldaten unter [yan14.github.io/ha-larder](https://yan14.github.io/ha-larder/), ohne Installation; Sprache und Design oben umstellen, nichts wird gespeichert.
 >
 > **6.38:** **KI für den ganzen Haushalt** – mit der Einstellung *KI für alle im Haushalt* lesen auch Nicht-Administratoren Kassenbon, MHD und Einkaufsfotos; wer kein Administrator ist, sieht keine Admin-Knöpfe mehr und kann einen Administrator mit einer fertigen Nachricht um eine Benachrichtigung bitten ([Wer die KI nutzen darf](docs/de/best-before.md#wer-die-ki-nutzen-darf)).
->
-> **6.37:** **Karten wie das Dashboard** – auch die Karten auf deinen eigenen Dashboards buchen nach einem Verbindungsabbruch nicht doppelt, sagen, was los ist, und sind für Vorleser und alle Designs geprüft.
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 

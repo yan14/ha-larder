@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.0.0
+
+Block 85: Larder by voice (#4, #348, #349, #350). A major version: Larder now listens.
+
+- **Ask by voice**: *Do we have milk?* (how many and where, the first date when it is soon), *Where is the ketchup?*, *What expires soon?*, *What is in box 3?*, *What shall I cook today?* (today's meal plan, else a recipe that fits the stock, else what has to go soon), *What is running low?*, *What is on the shopping list?* – full sentences without symbols, in German, English, French and Dutch.
+- **Book by voice**: *I ate the yoghurt*, *The salad is bad* (thrown away), *I opened the ketchup*, *Put butter on the shopping list*, *Fill box 3 with chili* (the date is estimated). The dashboard's rules apply (opened first, then the earliest date; a group counts all its products). A name that fits several products is asked back (*Which one do you mean: Curry Ketchup or Heinz Ketchup?*) instead of guessed. Every booking is one journal entry *🗣 by voice* with the person and can be undone.
+- **Three ways in**: twelve intents for every AI conversation agent with Assist control (OpenAI, Anthropic, Google, Ollama …) – no setup; the blueprint **Larder by voice** brings the sentences for Home Assistant's own Assist as conversation triggers in four languages (generated from `scripts/voice_blueprint.py`); the script blueprint **Larder answers on a speaker** lets Alexa (Alexa Media Player, started by an Alexa routine) or any TTS speaker say the fixed answers.
+- **More → 🗣 By voice**: example sentences, one-tap import of both blueprints (administrators), what AI agents and Alexa can do, and a field to try a sentence right there through Home Assistant's conversation agent.
+- **New action `larder.voice`** (`intent`, `product`, `container`, `content`, `language`) returns `speech` – the same answers for your own automations.
+- Tests: the matching of spoken names (articles, groups, close spelling, ask back), every question and booking with journal and undo, the intents as LLM tools, the blueprint end to end through Assist (CI installs the conversation requirements of the tested Home Assistant), the dialog with axe-core.
+
 ## 6.39.0
 
 Block 84: try Larder online (#345).

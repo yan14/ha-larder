@@ -680,6 +680,32 @@
     "get_stocktake_due": {
       "name": "Get due stocktake",
       "description": "Returns the compartment checked longest ago (never checked ones first; none checked within four weeks), with a link to its stocktake – for your own automations."
+    },
+    "voice": {
+      "name": "Answer by voice",
+      "description": "Answers a spoken question or carries out a spoken booking and returns the sentence to say (speech). Used by the blueprints Larder by voice (Assist) and Larder answers on a speaker (Alexa, TTS); bookings are in the journal as by voice.",
+      "fields": {
+        "intent": {
+          "name": "What",
+          "description": "Question or booking."
+        },
+        "product": {
+          "name": "Product",
+          "description": "Name as spoken (e.g. milk, the ketchup)."
+        },
+        "container": {
+          "name": "Container",
+          "description": "Name or number of a container (e.g. box 3)."
+        },
+        "content": {
+          "name": "Content",
+          "description": "What was put into the container."
+        },
+        "language": {
+          "name": "Language",
+          "description": "Language of the answer; empty = the language of Home Assistant."
+        }
+      }
     }
   },
   "selector": {
@@ -738,6 +764,22 @@
         "all": "Everything",
         "food": "Food",
         "household": "Household"
+      }
+    },
+    "voice_intent": {
+      "options": {
+        "have": "Do we have …?",
+        "where": "Where is …?",
+        "expiring": "What expires soon?",
+        "container": "What is in container …?",
+        "cook_today": "What shall I cook today?",
+        "running_low": "What is running low?",
+        "shopping_list": "What is on the shopping list?",
+        "used_up": "… used up",
+        "thrown_away": "… thrown away",
+        "opened": "… opened",
+        "add_to_list": "… onto the shopping list",
+        "fill": "Fill container … with …"
       }
     }
   },

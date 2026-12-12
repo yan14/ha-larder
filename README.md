@@ -65,6 +65,7 @@ Questions like *where is what?* or *what happens when I take something out?* are
 
 ## What Larder does
 
+- 🗣 **By voice** (since 7.0) – *Do we have milk?*, *Where is the ketchup?*, *What expires soon?*, *I ate the yoghurt*, *Put butter on the shopping list* – with Assist (English, German, French, Dutch), any AI assistant without setup and fixed questions on Alexa; bookings are in the journal and can be undone. [By voice](docs/en/good-to-know.md#larder-by-voice)
 - 📥 **Putting away** – by barcode, receipt ✨ or PDF invoice, a photo of the shopping ✨ or by hand; each product goes to its place, price and best-before date right away, the shopping list is ticked off. [More](docs/en/good-to-know.md#putting-things-into-stock-the-same-rules-everywhere)
 - ⏰ **Seeing what expires soon** – on the start page and in the daily push; Larder estimates the best-before date from a shelf-life table (optionally ✨), how long something keeps once opened (🔓 opened items), your own shelf life per product 🔑, best-before date from a photo ✨, use-by dates for raw meat and fish, thawed – do not refreeze, *freeze instead of throwing away*, recall warnings. [Estimates](docs/en/best-before.md#best-before-estimate) · [Throwing away less](docs/en/good-to-know.md#throwing-away-less) · [Opened items](docs/en/kitchen.md#opened-items) · [Storing safely](docs/en/good-to-know.md#storing-safely-use-by-date-thawed-do-not-refreeze) · [Recalls](docs/en/containers.md#recall-warnings)
 - 🥫 **Stock at a glance** – everything added up across all places, minimum stock, *lasts about …*, prices and unit prices, groups like *milk*, stocktake (also in a weekly rhythm), a printable contents list, long untouched packs in data care, products to Open Food Facts 🔑. [Stock](docs/en/containers.md#stock) · [Stocktake](docs/en/containers.md#stocktake)
@@ -93,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.0:** **Larder by voice** – *Do we have milk?*, *Where is the ketchup?*, *I ate the yoghurt*: ask and book with Assist in four languages, with any AI assistant without setup and fixed questions on Alexa ([Larder by voice](docs/en/good-to-know.md#larder-by-voice)).
+>
 > **6.39:** **Try it online** – the real dashboard with sample data at [yan14.github.io/ha-larder](https://yan14.github.io/ha-larder/), no installation; switch language and design at the top, nothing is saved.
 >
 > **6.38:** **AI for the whole household** – with the setting *AI for everyone in the household*, non-administrators read receipts, best-before dates and shopping photos too; whoever is not an administrator no longer sees admin buttons and can ask an administrator for a notification with a ready-made message ([Who may use the AI](docs/en/best-before.md#who-may-use-the-ai)).
->
-> **6.37:** **Cards like the dashboard** – the cards on your own dashboards no longer book twice after a lost connection, say what is going on and are checked for screen readers and every theme.
 
 All versions are in the [changelog](CHANGELOG.md).
 

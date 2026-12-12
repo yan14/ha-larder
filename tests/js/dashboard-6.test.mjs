@@ -849,7 +849,7 @@ test("6.28: notifications – phone, test push, blueprints with import; start pa
   assert.ok(links.some((a) => a.getAttribute("href").includes("battery_alerts.yaml")));
   // 6.32 (#330): every blueprint of the repository is in the dialog, the rarer ones behind "More blueprints"
   const { readdirSync } = await import("node:fs");
-  const files = readdirSync(new URL("../../blueprints/automation/larder/", import.meta.url)).map((f) => f.replace(".yaml", "")).sort();
+  const files = readdirSync(new URL("../../blueprints/automation/larder/", import.meta.url)).map((f) => f.replace(".yaml", "")).filter((f) => f !== "voice").sort(); // 7.0: voice is in More → 🗣 By voice
   assert.deepEqual([...form.querySelectorAll("[data-blueprint]")].map((r) => r.dataset.blueprint).sort(), files);
   assert.equal(form.querySelector(".moreblueprints summary").textContent, "Weitere Blueprints (8)");
   links[0].dispatchEvent(new dom.window.MouseEvent("click", { cancelable: true }));

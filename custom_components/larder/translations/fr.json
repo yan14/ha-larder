@@ -680,6 +680,32 @@
     "get_stocktake_due": {
       "name": "Obtenir l'inventaire dû",
       "description": "Renvoie le compartiment vérifié il y a le plus longtemps (jamais vérifiés d'abord ; aucun vérifié dans les quatre semaines), avec un lien vers son inventaire – pour vos propres automatisations."
+    },
+    "voice": {
+      "name": "Répondre à la voix",
+      "description": "Répond à une question parlée ou effectue une réservation parlée et renvoie la phrase à lire (speech). Utilisé par les blueprints Larder à la voix (Assist) et Larder répond sur une enceinte (Alexa, TTS) ; les réservations figurent dans le journal comme à la voix.",
+      "fields": {
+        "intent": {
+          "name": "Quoi",
+          "description": "Question ou réservation."
+        },
+        "product": {
+          "name": "Produit",
+          "description": "Nom tel que prononcé (p. ex. lait, le ketchup)."
+        },
+        "container": {
+          "name": "Boîte",
+          "description": "Nom ou numéro d'une boîte (p. ex. boîte 3)."
+        },
+        "content": {
+          "name": "Contenu",
+          "description": "Ce qui a été mis dans la boîte."
+        },
+        "language": {
+          "name": "Langue",
+          "description": "Langue de la réponse ; vide = la langue de Home Assistant."
+        }
+      }
     }
   },
   "selector": {
@@ -738,6 +764,22 @@
         "all": "Tout",
         "food": "Alimentation",
         "household": "Maison"
+      }
+    },
+    "voice_intent": {
+      "options": {
+        "have": "Est-ce qu'on a … ?",
+        "where": "Où est … ?",
+        "expiring": "Qu'est-ce qui périme bientôt ?",
+        "container": "Qu'y a-t-il dans la boîte … ?",
+        "cook_today": "Qu'est-ce que je cuisine aujourd'hui ?",
+        "running_low": "Qu'est-ce qui va manquer ?",
+        "shopping_list": "Qu'y a-t-il sur la liste de courses ?",
+        "used_up": "… terminé",
+        "thrown_away": "… jeté",
+        "opened": "… entamé",
+        "add_to_list": "… sur la liste de courses",
+        "fill": "Remplir la boîte … avec …"
       }
     }
   },

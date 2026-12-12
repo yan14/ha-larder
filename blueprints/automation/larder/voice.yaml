@@ -1,0 +1,310 @@
+blueprint:
+  name: Larder – by voice (Assist)
+  description: >
+    Ask Larder and book by voice with Home Assistant's own Assist (phone, watch, Voice PE): "Do we have milk?",
+    "Where is the ketchup?", "What expires soon?", "What is in box 3?", "What shall I cook today?",
+    "I ate the yoghurt", "I opened the ketchup", "Put butter on the shopping list", "Fill box 3 with chili" –
+    in German, English, French and Dutch. Bookings follow the dashboard's rules, are in the journal as by voice
+    and can be undone there. AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
+    this blueprint.
+    Larder per Sprache: Fragen und Buchungen über Assist auf Deutsch, Englisch, Französisch und Niederländisch.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/voice.yaml
+  input: {}
+
+mode: parallel
+max: 10
+
+triggers:
+  - trigger: conversation
+    id: "have|de"
+    command:
+      - "haben wir [noch] {product}"
+      - "gibt es [noch] {product}"
+      - "ist [noch] {product} da"
+      - "sind [noch] {product} da"
+      - "habe ich [noch] {product}"
+  - trigger: conversation
+    id: "have|en"
+    command:
+      - "do we [still] have [any] {product}"
+      - "have we got [any] {product}"
+      - "is there [any] {product} left"
+      - "are there [any] {product} left"
+      - "is there [any] {product}"
+  - trigger: conversation
+    id: "have|fr"
+    command:
+      - "est-ce qu'on a [encore] {product}"
+      - "on a [encore] {product}"
+      - "il reste {product}"
+      - "est-ce qu'il reste {product}"
+  - trigger: conversation
+    id: "have|nl"
+    command:
+      - "hebben we [nog] {product}"
+      - "is er [nog] {product}"
+      - "zijn er [nog] {product}"
+  - trigger: conversation
+    id: "where|de"
+    command:
+      - "wo (ist|sind|liegt|liegen|steht|stehen) {product}"
+      - "wo finde ich {product}"
+  - trigger: conversation
+    id: "where|en"
+    command:
+      - "where (is|are) {product}"
+      - "where do i find {product}"
+      - "where can i find {product}"
+  - trigger: conversation
+    id: "where|fr"
+    command:
+      - "où (est|sont) {product}"
+      - "où est-ce que je trouve {product}"
+      - "où se trouve {product}"
+  - trigger: conversation
+    id: "where|nl"
+    command:
+      - "waar (is|zijn|ligt|liggen|staat|staan) {product}"
+      - "waar vind ik {product}"
+  - trigger: conversation
+    id: "expiring|de"
+    command:
+      - "was läuft bald ab"
+      - "was muss bald weg"
+      - "was muss weg"
+      - "was ist abgelaufen"
+      - "was muss bald verbraucht werden"
+  - trigger: conversation
+    id: "expiring|en"
+    command:
+      - "what expires soon"
+      - "what is expiring [soon]"
+      - "what has expired"
+      - "what needs to be used up [soon]"
+  - trigger: conversation
+    id: "expiring|fr"
+    command:
+      - "qu'est-ce qui périme bientôt"
+      - "qu'est-ce qui est périmé"
+      - "qu'est-ce qu'il faut consommer bientôt"
+  - trigger: conversation
+    id: "expiring|nl"
+    command:
+      - "wat verloopt binnenkort"
+      - "wat is verlopen"
+      - "wat moet op"
+      - "wat moet binnenkort op"
+  - trigger: conversation
+    id: "container|de"
+    command:
+      - "was ist in [der |dem ](dose|box|behälter) {container}"
+      - "was ist in (dose|box|behälter) {container}"
+  - trigger: conversation
+    id: "container|en"
+    command:
+      - "what is in [the ](box|container) {container}"
+      - "what's in [the ](box|container) {container}"
+  - trigger: conversation
+    id: "container|fr"
+    command:
+      - "qu'est-ce qu'il y a dans la (boîte|boite|bac) {container}"
+      - "qu'y a-t-il dans la (boîte|boite|bac) {container}"
+  - trigger: conversation
+    id: "container|nl"
+    command:
+      - "wat zit er in [de ](bak|doos) {container}"
+  - trigger: conversation
+    id: "cook_today|de"
+    command:
+      - "was koche ich heute"
+      - "was kochen wir heute"
+      - "was gibt es heute [zu essen]"
+      - "was essen wir heute"
+  - trigger: conversation
+    id: "cook_today|en"
+    command:
+      - "what (shall|should) i cook today"
+      - "what's for dinner [today]"
+      - "what is for dinner [today]"
+      - "what are we eating today"
+  - trigger: conversation
+    id: "cook_today|fr"
+    command:
+      - "qu'est-ce que je cuisine aujourd'hui"
+      - "qu'est-ce qu'on mange aujourd'hui"
+      - "qu'est-ce qu'on mange ce soir"
+  - trigger: conversation
+    id: "cook_today|nl"
+    command:
+      - "wat kook ik vandaag"
+      - "wat eten we vandaag"
+      - "wat eten we vanavond"
+  - trigger: conversation
+    id: "running_low|de"
+    command:
+      - "was geht zur neige"
+      - "was ist fast leer"
+      - "was müssen wir nachkaufen"
+      - "was ist knapp"
+  - trigger: conversation
+    id: "running_low|en"
+    command:
+      - "what is running low"
+      - "what are we running low on"
+      - "what do we need to buy"
+  - trigger: conversation
+    id: "running_low|fr"
+    command:
+      - "qu'est-ce qui va manquer"
+      - "qu'est-ce qu'il faut racheter"
+  - trigger: conversation
+    id: "running_low|nl"
+    command:
+      - "wat raakt op"
+      - "wat moeten we kopen"
+      - "wat is bijna op"
+  - trigger: conversation
+    id: "shopping_list|de"
+    command:
+      - "was steht auf der einkaufsliste"
+      - "lies [mir] die einkaufsliste vor"
+  - trigger: conversation
+    id: "shopping_list|en"
+    command:
+      - "what is on the shopping list"
+      - "what's on the shopping list"
+      - "read [me] the shopping list"
+  - trigger: conversation
+    id: "shopping_list|fr"
+    command:
+      - "qu'est-ce qu'il y a sur la liste de courses"
+      - "lis[-moi] la liste de courses"
+  - trigger: conversation
+    id: "shopping_list|nl"
+    command:
+      - "wat staat er op de boodschappenlijst"
+      - "lees de boodschappenlijst voor"
+  - trigger: conversation
+    id: "used_up|de"
+    command:
+      - "ich habe {product} (gegessen|aufgebraucht|getrunken|verbraucht|aufgegessen)"
+      - "wir haben {product} (gegessen|aufgebraucht|getrunken|verbraucht|aufgegessen)"
+      - "{product} (ist|sind) (leer|aufgebraucht|alle)"
+  - trigger: conversation
+    id: "used_up|en"
+    command:
+      - "i (ate|finished|drank) {product}"
+      - "i used up {product}"
+      - "we (ate|finished|drank) {product}"
+      - "{product} (is|are) (used up|all gone)"
+  - trigger: conversation
+    id: "used_up|fr"
+    command:
+      - "j'ai (mangé|fini|terminé|bu) {product}"
+      - "on a (mangé|fini|terminé|bu) {product}"
+      - "{product} est (fini|terminé|vide)"
+  - trigger: conversation
+    id: "used_up|nl"
+    command:
+      - "ik heb {product} (opgegeten|opgemaakt|opgedronken)"
+      - "we hebben {product} (opgegeten|opgemaakt|opgedronken)"
+      - "{product} is op"
+  - trigger: conversation
+    id: "thrown_away|de"
+    command:
+      - "ich habe {product} weggeworfen"
+      - "wir haben {product} weggeworfen"
+      - "{product} (ist|sind) (schlecht|weggeworfen|verdorben)"
+  - trigger: conversation
+    id: "thrown_away|en"
+    command:
+      - "i threw away {product}"
+      - "i threw {product} away"
+      - "we threw away {product}"
+      - "{product} (is|are) (bad|spoiled|thrown away)"
+  - trigger: conversation
+    id: "thrown_away|fr"
+    command:
+      - "j'ai jeté {product}"
+      - "on a jeté {product}"
+      - "{product} est (pourri|périmé|jeté)"
+  - trigger: conversation
+    id: "thrown_away|nl"
+    command:
+      - "ik heb {product} weggegooid"
+      - "we hebben {product} weggegooid"
+      - "{product} is (bedorven|weggegooid)"
+  - trigger: conversation
+    id: "opened|de"
+    command:
+      - "ich habe {product} (geöffnet|angebrochen|aufgemacht)"
+      - "{product} ist angebrochen"
+  - trigger: conversation
+    id: "opened|en"
+    command:
+      - "i opened {product}"
+      - "we opened {product}"
+  - trigger: conversation
+    id: "opened|fr"
+    command:
+      - "j'ai (ouvert|entamé) {product}"
+      - "{product} est entamé"
+  - trigger: conversation
+    id: "opened|nl"
+    command:
+      - "ik heb {product} (geopend|aangebroken|opengemaakt)"
+      - "{product} is aangebroken"
+  - trigger: conversation
+    id: "add_to_list|de"
+    command:
+      - "(setz|schreib|pack) {product} auf die einkaufsliste"
+      - "{product} auf die einkaufsliste"
+      - "wir brauchen {product}"
+  - trigger: conversation
+    id: "add_to_list|en"
+    command:
+      - "(add|put) {product} (on|to|onto) the shopping list"
+      - "{product} on the shopping list"
+      - "we need {product}"
+  - trigger: conversation
+    id: "add_to_list|fr"
+    command:
+      - "(ajoute|mets) {product} sur la liste de courses"
+      - "il faut acheter {product}"
+  - trigger: conversation
+    id: "add_to_list|nl"
+    command:
+      - "zet {product} op de boodschappenlijst"
+      - "we hebben {product} nodig"
+  - trigger: conversation
+    id: "fill|de"
+    command:
+      - "(fülle|füll) [die ](dose|box|behälter) {container} mit {content}"
+      - "in [die ](dose|box|behälter) {container} kommt {content}"
+  - trigger: conversation
+    id: "fill|en"
+    command:
+      - "fill [the ](box|container) {container} with {content}"
+  - trigger: conversation
+    id: "fill|fr"
+    command:
+      - "remplis la (boîte|boite|bac) {container} avec {content}"
+  - trigger: conversation
+    id: "fill|nl"
+    command:
+      - "vul [de ](bak|doos) {container} met {content}"
+
+actions:
+  - variables:
+      what: "{{ trigger.id.split('|')[0] }}"
+      lang: "{{ trigger.id.split('|')[1] }}"
+  - action: larder.voice
+    data:
+      intent: "{{ what }}"
+      language: "{{ lang }}"
+      product: "{{ trigger.slots.product | default('') }}"
+      container: "{{ trigger.slots.container | default('') }}"
+      content: "{{ trigger.slots.content | default('') }}"
+    response_variable: answer
+  - set_conversation_response: "{{ answer.speech }}"

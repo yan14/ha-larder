@@ -80,6 +80,7 @@ from .table_rows import async_setup_table_rows_websocket
 from .temperature import async_get_temperature_watch
 from .tidy import async_setup_tidy, async_start_tidy, async_stop_tidy
 from .together import async_setup_together
+from .voice import async_setup_voice
 from .voucher_photo import async_setup_voucher_photo
 from .vouchers import async_get_vouchers, async_setup_voucher_websocket
 from .websocket import async_setup_websocket
@@ -116,6 +117,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_community(hass)  # 6.19 (Block 65)
     async_setup_together(hass)  # 6.20 (Block 59)
     async_setup_automation_services(hass)  # 6.21 (#304)
+    async_setup_voice(hass)  # 7.0 (#4, #348–#350)
     async_setup_batteries(hass)  # 6.22 (Block 70)
     async_setup_changes(hass)  # 6.31 (Block 74)
     await async_setup_pictures(hass)  # 6.24 (#309)

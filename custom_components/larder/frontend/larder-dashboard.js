@@ -31,6 +31,7 @@ const { installPictures } = await import(`./larder-dashboard-pictures.js${VERSIO
 const { installSafety } = await import(`./larder-dashboard-safety.js${VERSION_QUERY}`);
 const { installTidy, tidyTexts } = await import(`./larder-dashboard-tidy.js${VERSION_QUERY}`);
 const { installSimple, simpleTexts } = await import(`./larder-dashboard-simple.js${VERSION_QUERY}`);
+const { installVoice, voiceTexts } = await import(`./larder-dashboard-voice.js${VERSION_QUERY}`); // 7.0 (#348)
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -1077,6 +1078,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-batch", cook.batch, this.canBatch(), () => this.openBatchDialog()],
         ["menu-quick", togetherTexts(hass).quickMenu, true, () => this.openQuickAccess()], // 6.20 (#303)
         ["menu-notify", simpleTexts(hass).menu, true, () => this.openNotifySetup()], // 6.28 (#321)
+        ["menu-voice", voiceTexts(hass).menu, true, () => this.openVoiceSetup()], // 7.0 (#348)
       ]],
       // 6.29 (#328): everything on paper together, the household on its own
       ["print", [
@@ -5002,6 +5004,7 @@ installPictures(LarderDashboard, { el, DOMAIN });
 installSafety(LarderDashboard, { el, DOMAIN, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy), texts });
 installTidy(LarderDashboard, { el, DOMAIN });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });
+installVoice(LarderDashboard, { el, isAdmin });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS, iconOf });

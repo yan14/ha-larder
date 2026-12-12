@@ -53,3 +53,12 @@ test("6.38 (#344): the notifications dialog of a household member is accessible 
   await flush();
   assert.deepEqual(await check(el, "notifications (household member)"), []);
 });
+
+test("7.0 (#348): the voice dialog is accessible", async () => {
+  document.body.innerHTML = "";
+  const el = mount(makeHass(DOSES, { admin: true }));
+  await flush();
+  el.openVoiceSetup();
+  await flush();
+  assert.deepEqual(await check(el, "voice"), []);
+});

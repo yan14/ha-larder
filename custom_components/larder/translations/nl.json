@@ -680,6 +680,32 @@
     "get_stocktake_due": {
       "name": "Openstaande inventarisatie ophalen",
       "description": "Geeft het vak dat het langst niet is gecontroleerd (nooit gecontroleerde eerst; niet binnen vier weken gecontroleerd), met een link naar de inventarisatie – voor eigen automatiseringen."
+    },
+    "voice": {
+      "name": "Met spraak antwoorden",
+      "description": "Beantwoordt een gesproken vraag of voert een gesproken boeking uit en geeft de zin terug om voor te lezen (speech). Voor de blueprints Larder met spraak (Assist) en Larder antwoordt op een speaker (Alexa, TTS); boekingen staan in het journaal als met spraak.",
+      "fields": {
+        "intent": {
+          "name": "Wat",
+          "description": "Vraag of boeking."
+        },
+        "product": {
+          "name": "Product",
+          "description": "Naam zoals gezegd (bijv. melk, de ketchup)."
+        },
+        "container": {
+          "name": "Bak",
+          "description": "Naam of nummer van een bak (bijv. bak 3)."
+        },
+        "content": {
+          "name": "Inhoud",
+          "description": "Wat er in de bak ging."
+        },
+        "language": {
+          "name": "Taal",
+          "description": "Taal van het antwoord; leeg = de taal van Home Assistant."
+        }
+      }
     }
   },
   "selector": {
@@ -738,6 +764,22 @@
         "all": "Alles",
         "food": "Voeding",
         "household": "Huishouden"
+      }
+    },
+    "voice_intent": {
+      "options": {
+        "have": "Hebben we nog …?",
+        "where": "Waar is …?",
+        "expiring": "Wat verloopt binnenkort?",
+        "container": "Wat zit er in bak …?",
+        "cook_today": "Wat kook ik vandaag?",
+        "running_low": "Wat raakt op?",
+        "shopping_list": "Wat staat er op de boodschappenlijst?",
+        "used_up": "… op",
+        "thrown_away": "… weggegooid",
+        "opened": "… aangebroken",
+        "add_to_list": "… op de boodschappenlijst",
+        "fill": "Bak … vullen met …"
       }
     }
   },

@@ -18,6 +18,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 - **[QR codes and NFC tags](#qr-codes-and-nfc-tags)**
 - **[Scanning: which codes Larder understands](#scanning-which-codes-larder-understands)**
 - **[Quick access](#quick-access)**
+- **[Larder by voice](#larder-by-voice)**
 - **[For automations](#for-automations)**
 - **[Storing safely: use-by date, thawed, do not refreeze](#storing-safely-use-by-date-thawed-do-not-refreeze)**
 - **[Hiding features](#hiding-features)**
@@ -219,6 +220,35 @@ Since 6.20 fixed links open Larder right at the step – one tap instead of four
 - A widget that opens the camera **without** Home Assistant does not exist – Larder is not an app of its own. It always opens Home Assistant, but lands right in the scan.
 
 <p align="center"><img src="../images/dashboard-quick-en.png" width="250" alt="Quick access"></p>
+
+## Larder by voice
+
+Since 7.0 you ask and book by voice – with Assist in the Home Assistant app, on the watch, with Voice PE or an AI assistant. Everything you need is in the dashboard under **More → 🗣 By voice**: example sentences, one-tap import and a field to try it out.
+
+| You say | Larder answers |
+|---|---|
+| *Do we have milk?* | *Yes, Milk: 3 – 2 in Kitchen, Fridge and 1 in Basement. The first one expires in 2 days.* |
+| *Where is the ketchup?* | *Ketchup: 2 in Basement, Shelf and 1 in Kitchen, Door (opened).* |
+| *What expires soon?* · *What is in box 3?* | the same as the daily summary · contents and best-before date |
+| *What shall I cook today?* | today's meal plan, else a recipe that fits the stock, else what has to go soon |
+| *What is running low?* · *What is on the shopping list?* | below the minimum stock · the open items |
+| *I ate the yoghurt.* · *The salad is bad.* | *Okay, Yoghurt is booked out. 2 left.* (used up or thrown away) |
+| *I opened the ketchup.* | shortens the date like **Opened** in the dashboard |
+| *Put butter on the shopping list.* · *Fill box 3 with chili.* | onto the right list (with the brand) · container filled, date estimated |
+
+**Like the dashboard:** Larder books opened packs first, then the earliest best-before date; a group (*Milk*) counts all its products. If a name fits several products (*Heinz Ketchup*, *Curry Ketchup*), Larder asks back instead of guessing. Every booking is in the [journal](dashboard.md#journal) as *🗣 by voice* with the person and can be undone there.
+
+**Three ways:**
+
+- **Assist** (built-in voice assistant): import the blueprint **Larder by voice** once and create an automation from it (administrators, **More → 🗣 By voice**). It brings the sentences in English, German, French and Dutch.
+
+  [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fvoice.yaml)
+- **AI assistant:** an AI conversation agent (OpenAI, Anthropic, Google, Ollama …) with *Assist* control knows Larder without any setup and understands free phrasing too.
+- **Alexa and other speakers:** fixed questions (*What expires soon?*, *What shall I cook today?*, *What is running low?*, *What is on the shopping list?*) through the script blueprint **Larder answers on a speaker**: an Alexa routine with your phrase starts the script, the Echo says the answer (via Alexa Media Player or any TTS). An Alexa routine cannot pass product names – *Where is the ketchup?* only works with Assist or a custom Alexa skill.
+
+  [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flarder%2Fspeaker_answer.yaml)
+
+For your own automations: the action `larder.voice` (`intent`, `product`, `container`, `content`, `language`) returns the sentence to say as `speech`.
 
 ## For automations
 

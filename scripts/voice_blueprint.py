@@ -1,0 +1,120 @@
+"""Generates blueprints/automation/larder/voice.yaml (sentences per intent and language): python scripts/voice_blueprint.py blueprints/automation/larder/voice.yaml"""
+import sys
+
+C = {"de": "(dose|box|behälter)", "en": "(box|container)", "fr": "(boîte|boite|bac)", "nl": "(bak|doos)"}
+S = {
+ "have": {
+  "de": ["haben wir [noch] {product}", "gibt es [noch] {product}", "ist [noch] {product} da", "sind [noch] {product} da", "habe ich [noch] {product}"],
+  "en": ["do we [still] have [any] {product}", "have we got [any] {product}", "is there [any] {product} left", "are there [any] {product} left", "is there [any] {product}"],
+  "fr": ["est-ce qu'on a [encore] {product}", "on a [encore] {product}", "il reste {product}", "est-ce qu'il reste {product}"],
+  "nl": ["hebben we [nog] {product}", "is er [nog] {product}", "zijn er [nog] {product}"],
+ },
+ "where": {
+  "de": ["wo (ist|sind|liegt|liegen|steht|stehen) {product}", "wo finde ich {product}"],
+  "en": ["where (is|are) {product}", "where do i find {product}", "where can i find {product}"],
+  "fr": ["où (est|sont) {product}", "où est-ce que je trouve {product}", "où se trouve {product}"],
+  "nl": ["waar (is|zijn|ligt|liggen|staat|staan) {product}", "waar vind ik {product}"],
+ },
+ "expiring": {
+  "de": ["was läuft bald ab", "was muss bald weg", "was muss weg", "was ist abgelaufen", "was muss bald verbraucht werden"],
+  "en": ["what expires soon", "what is expiring [soon]", "what has expired", "what needs to be used up [soon]"],
+  "fr": ["qu'est-ce qui périme bientôt", "qu'est-ce qui est périmé", "qu'est-ce qu'il faut consommer bientôt"],
+  "nl": ["wat verloopt binnenkort", "wat is verlopen", "wat moet op", "wat moet binnenkort op"],
+ },
+ "container": {
+  "de": ["was ist in [der |dem ]" + C["de"] + " {container}", "was ist in " + C["de"] + " {container}"],
+  "en": ["what is in [the ]" + C["en"] + " {container}", "what's in [the ]" + C["en"] + " {container}"],
+  "fr": ["qu'est-ce qu'il y a dans la " + C["fr"] + " {container}", "qu'y a-t-il dans la " + C["fr"] + " {container}"],
+  "nl": ["wat zit er in [de ]" + C["nl"] + " {container}"],
+ },
+ "cook_today": {
+  "de": ["was koche ich heute", "was kochen wir heute", "was gibt es heute [zu essen]", "was essen wir heute"],
+  "en": ["what (shall|should) i cook today", "what's for dinner [today]", "what is for dinner [today]", "what are we eating today"],
+  "fr": ["qu'est-ce que je cuisine aujourd'hui", "qu'est-ce qu'on mange aujourd'hui", "qu'est-ce qu'on mange ce soir"],
+  "nl": ["wat kook ik vandaag", "wat eten we vandaag", "wat eten we vanavond"],
+ },
+ "running_low": {
+  "de": ["was geht zur neige", "was ist fast leer", "was müssen wir nachkaufen", "was ist knapp"],
+  "en": ["what is running low", "what are we running low on", "what do we need to buy"],
+  "fr": ["qu'est-ce qui va manquer", "qu'est-ce qu'il faut racheter"],
+  "nl": ["wat raakt op", "wat moeten we kopen", "wat is bijna op"],
+ },
+ "shopping_list": {
+  "de": ["was steht auf der einkaufsliste", "lies [mir] die einkaufsliste vor"],
+  "en": ["what is on the shopping list", "what's on the shopping list", "read [me] the shopping list"],
+  "fr": ["qu'est-ce qu'il y a sur la liste de courses", "lis[-moi] la liste de courses"],
+  "nl": ["wat staat er op de boodschappenlijst", "lees de boodschappenlijst voor"],
+ },
+ "used_up": {
+  "de": ["ich habe {product} (gegessen|aufgebraucht|getrunken|verbraucht|aufgegessen)", "wir haben {product} (gegessen|aufgebraucht|getrunken|verbraucht|aufgegessen)", "{product} (ist|sind) (leer|aufgebraucht|alle)"],
+  "en": ["i (ate|finished|drank) {product}", "i used up {product}", "we (ate|finished|drank) {product}", "{product} (is|are) (used up|all gone)"],
+  "fr": ["j'ai (mangé|fini|terminé|bu) {product}", "on a (mangé|fini|terminé|bu) {product}", "{product} est (fini|terminé|vide)"],
+  "nl": ["ik heb {product} (opgegeten|opgemaakt|opgedronken)", "we hebben {product} (opgegeten|opgemaakt|opgedronken)", "{product} is op"],
+ },
+ "thrown_away": {
+  "de": ["ich habe {product} weggeworfen", "wir haben {product} weggeworfen", "{product} (ist|sind) (schlecht|weggeworfen|verdorben)"],
+  "en": ["i threw away {product}", "i threw {product} away", "we threw away {product}", "{product} (is|are) (bad|spoiled|thrown away)"],
+  "fr": ["j'ai jeté {product}", "on a jeté {product}", "{product} est (pourri|périmé|jeté)"],
+  "nl": ["ik heb {product} weggegooid", "we hebben {product} weggegooid", "{product} is (bedorven|weggegooid)"],
+ },
+ "opened": {
+  "de": ["ich habe {product} (geöffnet|angebrochen|aufgemacht)", "{product} ist angebrochen"],
+  "en": ["i opened {product}", "we opened {product}"],
+  "fr": ["j'ai (ouvert|entamé) {product}", "{product} est entamé"],
+  "nl": ["ik heb {product} (geopend|aangebroken|opengemaakt)", "{product} is aangebroken"],
+ },
+ "add_to_list": {
+  "de": ["(setz|schreib|pack) {product} auf die einkaufsliste", "{product} auf die einkaufsliste", "wir brauchen {product}"],
+  "en": ["(add|put) {product} (on|to|onto) the shopping list", "{product} on the shopping list", "we need {product}"],
+  "fr": ["(ajoute|mets) {product} sur la liste de courses", "il faut acheter {product}"],
+  "nl": ["zet {product} op de boodschappenlijst", "we hebben {product} nodig"],
+ },
+ "fill": {
+  "de": ["(fülle|füll) [die ]" + C["de"] + " {container} mit {content}", "in [die ]" + C["de"] + " {container} kommt {content}"],
+  "en": ["fill [the ]" + C["en"] + " {container} with {content}"],
+  "fr": ["remplis la " + C["fr"] + " {container} avec {content}"],
+  "nl": ["vul [de ]" + C["nl"] + " {container} met {content}"],
+ },
+}
+HEAD = """blueprint:
+  name: Larder – by voice (Assist)
+  description: >
+    Ask Larder and book by voice with Home Assistant's own Assist (phone, watch, Voice PE): "Do we have milk?",
+    "Where is the ketchup?", "What expires soon?", "What is in box 3?", "What shall I cook today?",
+    "I ate the yoghurt", "I opened the ketchup", "Put butter on the shopping list", "Fill box 3 with chili" –
+    in German, English, French and Dutch. Bookings follow the dashboard's rules, are in the journal as by voice
+    and can be undone there. AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
+    this blueprint.
+    Larder per Sprache: Fragen und Buchungen über Assist auf Deutsch, Englisch, Französisch und Niederländisch.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/voice.yaml
+  input: {}
+
+mode: parallel
+max: 10
+
+triggers:
+"""
+TAIL = """
+actions:
+  - variables:
+      what: "{{ trigger.id.split('|')[0] }}"
+      lang: "{{ trigger.id.split('|')[1] }}"
+  - action: larder.voice
+    data:
+      intent: "{{ what }}"
+      language: "{{ lang }}"
+      product: "{{ trigger.slots.product | default('') }}"
+      container: "{{ trigger.slots.container | default('') }}"
+      content: "{{ trigger.slots.content | default('') }}"
+    response_variable: answer
+  - set_conversation_response: "{{ answer.speech }}"
+"""
+out = [HEAD]
+for what, langs in S.items():
+    for lang, sentences in langs.items():
+        out.append(f"  - trigger: conversation\n    id: \"{what}|{lang}\"\n    command:\n")
+        for s in sentences:
+            out.append(f"      - \"{s}\"\n")
+out.append(TAIL)
+open(sys.argv[1], "w").write("".join(out))

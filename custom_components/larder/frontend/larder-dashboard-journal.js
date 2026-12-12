@@ -23,6 +23,7 @@ const TEXT = {
     kinds: { added: "Eingeräumt", taken: "Entnommen", eaten: "Gegessen", thrown: "Weggeworfen", cooked: "Gekocht", moved: "Umgeräumt", opened: "Angebrochen", transfer: "Umgefüllt" },
     usedUp: "Verbraucht",
     nobody: "Automatik",
+    byVoice: "🗣 per Sprache",
     noArea: "ohne Bereich",
     none: "Keine Buchungen.",
     loading: "Lade …",
@@ -45,6 +46,7 @@ const TEXT = {
     kinds: { added: "Put away", taken: "Taken out", eaten: "Eaten", thrown: "Thrown away", cooked: "Cooked", moved: "Moved", opened: "Opened", transfer: "Transferred" },
     usedUp: "Used up",
     nobody: "Automation",
+    byVoice: "🗣 by voice",
     noArea: "no area",
     none: "No bookings.",
     loading: "Loading …",
@@ -67,6 +69,7 @@ const TEXT = {
     kinds: { added: "Rangé", taken: "Retiré", eaten: "Mangé", thrown: "Jeté", cooked: "Cuisiné", moved: "Déplacé", opened: "Entamé", transfer: "Transvasé" },
     usedUp: "Utilisé",
     nobody: "Automatisation",
+    byVoice: "🗣 à la voix",
     noArea: "sans pièce",
     none: "Aucune opération.",
     loading: "Chargement …",
@@ -89,6 +92,7 @@ const TEXT = {
     kinds: { added: "Opgeborgen", taken: "Uitgenomen", eaten: "Gegeten", thrown: "Weggegooid", cooked: "Gekookt", moved: "Verplaatst", opened: "Geopend", transfer: "Overgeschept" },
     usedUp: "Opgebruikt",
     nobody: "Automatisering",
+    byVoice: "🗣 met spraak",
     noArea: "geen ruimte",
     none: "Geen boekingen.",
     loading: "Laden …",
@@ -129,7 +133,8 @@ export function journalLine(r, t, lang = "en") {
   return {
     icon: JOURNAL_ICONS[r.kind] || "•",
     title: `${r.content}${r.n ? ` ${sign}${r.n}` : ""}`,
-    sub: [label, where, r.user || t.nobody, journalWhen(r.ts, t, lang)].filter(Boolean).join(" · "),
+    // 7.0 (#349): bookings by voice name the person and say "by voice"
+    sub: [label, where, r.user || (r.via === "voice" ? "" : t.nobody), r.via === "voice" ? t.byVoice : "", journalWhen(r.ts, t, lang)].filter(Boolean).join(" · "),
   };
 }
 

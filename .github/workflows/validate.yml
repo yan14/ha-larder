@@ -36,6 +36,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements_test.txt
+      # 7.0 (#348): Assist (conversation) for the voice tests, in the versions this Home Assistant pins
+      - run: pip install $(python scripts/conversation_requirements.py)
       - run: pytest -q
 
   panel:

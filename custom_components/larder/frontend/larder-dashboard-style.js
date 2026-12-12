@@ -16,6 +16,16 @@ export const STYLE = `
   .dialog .notifyself { margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--secondary-background-color, #f5f5f5); }
   .dialog .notifyself h3 { margin: 0 0 4px; font-size: 15px; }
   .dialog .notifyself p { margin: 0 0 8px; }
+  /* 7.0 (#348): Larder by voice */
+  .dialog .voiceexamples h3, .dialog .voicesection h3 { margin: 12px 0 4px; font-size: 15px; }
+  .dialog .voiceexamples ul { margin: 0; padding-left: 20px; }
+  .dialog .voiceexamples li { margin: 2px 0; }
+  .dialog .voicesection { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: var(--secondary-background-color, #f5f5f5); }
+  .dialog .voicesection p { margin: 0 0 8px; }
+  .dialog .voicesection a.pdf { display: inline-block; padding: 6px 14px; font-size: 14px; }
+  .dialog .voicetry { display: flex; gap: 8px; }
+  .dialog .voicetry input { flex: 1 1 auto; min-width: 0; }
+  .dialog .voiceanswer { min-height: 1.4em; font-weight: 500; }
   .dialog .notifylist .moreblueprints summary { cursor: pointer; padding: 10px 0; color: var(--primary-color); font-weight: 500; }
   .stat.todo > .putreminder, .stat.todo > div, .stat.todo > p, .stat.todo > button { margin: 4px 0; }
   .putreminder > button.link + button.link { margin-left: 12px; color: var(--secondary-text-color); }

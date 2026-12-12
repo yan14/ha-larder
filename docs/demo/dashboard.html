@@ -313,6 +313,12 @@ const hass = {
   callWS: async (msg) => {
     if (msg.type === "config/label_registry/list") return demoLabels;
     if (msg.type === "auth/sign_path") return { path: msg.path }; // the demo shows a note instead of the file
+    // 7.0 (#348): More → 🗣 By voice – a sample answer like Assist gives it
+    if (msg.type === "conversation/process") return { response: { response_type: "action_done", speech: { plain: { speech: ({
+      de: "Ja, Ketchup: 3 – 2 in Vorratskammer, Schrank und 1 in Küche, Tür (angebrochen).",
+      fr: "Oui, Ketchup : 3 – 2 dans Pantry, Cupboard et 1 dans Kitchen, Door (entamé).",
+      nl: "Ja, Ketchup: 3 – 2 in Pantry, Cupboard en 1 in Kitchen, Door (aangebroken).",
+    })[lang] || "Yes, Ketchup: 3 – 2 in Pantry, Cupboard and 1 in Kitchen, Door (opened)." } } } };
     if (msg.type === "larder/plan_list") {
       const iso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
       return de ? {
@@ -647,6 +653,7 @@ if (q.get("dialog") === "batch") {
 if (q.get("dialog") === "week") await el.openWeekSuggest();
 if (q.get("tab") === "week") { el._recipeTab = "week"; el._sig = ""; el._update(); await new Promise((r) => setTimeout(r, 100)); }
 if (q.get("dialog") === "journal") await el.openJournal();
+if (q.get("dialog") === "voice") el.openVoiceSetup();
 if (q.get("dialog") === "batteries") { await el.openBatteries(); document.activeElement && document.activeElement.blur(); }
 if (q.get("dialog") === "quick") { await el.openQuickAccess(); document.activeElement && document.activeElement.blur(); }
 if (q.get("year") === "1") { el._statsDays = "year"; await el.loadYear(); }

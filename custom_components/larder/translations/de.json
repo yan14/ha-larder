@@ -680,6 +680,32 @@
     "get_stocktake_due": {
       "name": "Fällige Inventur abrufen",
       "description": "Gibt das Fach zurück, das am längsten nicht geprüft wurde (nie geprüfte zuerst; innerhalb von vier Wochen geprüfte nie), mit Link zur Inventur – für eigene Automationen."
+    },
+    "voice": {
+      "name": "Per Sprache antworten",
+      "description": "Beantwortet eine gesprochene Frage oder führt eine gesprochene Buchung aus und gibt den Satz zum Vorlesen zurück (speech). Für die Blueprints Larder per Sprache (Assist) und Larder antwortet auf einem Lautsprecher (Alexa, TTS); Buchungen stehen im Journal als per Sprache.",
+      "fields": {
+        "intent": {
+          "name": "Was",
+          "description": "Frage oder Buchung."
+        },
+        "product": {
+          "name": "Produkt",
+          "description": "Name wie gesprochen (z. B. Milch, den Ketchup)."
+        },
+        "container": {
+          "name": "Dose",
+          "description": "Name oder Nummer einer Dose (z. B. Dose 3)."
+        },
+        "content": {
+          "name": "Inhalt",
+          "description": "Was in die Dose kam."
+        },
+        "language": {
+          "name": "Sprache",
+          "description": "Sprache der Antwort; leer = Sprache von Home Assistant."
+        }
+      }
     }
   },
   "selector": {
@@ -738,6 +764,22 @@
         "all": "Alles",
         "food": "Lebensmittel",
         "household": "Haushalt"
+      }
+    },
+    "voice_intent": {
+      "options": {
+        "have": "Haben wir noch …?",
+        "where": "Wo ist …?",
+        "expiring": "Was läuft bald ab?",
+        "container": "Was ist in Dose …?",
+        "cook_today": "Was koche ich heute?",
+        "running_low": "Was geht zur Neige?",
+        "shopping_list": "Was steht auf der Einkaufsliste?",
+        "used_up": "… aufgebraucht",
+        "thrown_away": "… weggeworfen",
+        "opened": "… angebrochen",
+        "add_to_list": "… auf die Einkaufsliste",
+        "fill": "Dose … mit … füllen"
       }
     }
   },
