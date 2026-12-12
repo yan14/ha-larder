@@ -362,10 +362,12 @@
           "advanced": {
             "name": "Advanced",
             "data": {
-              "ai_task_entity": "AI task (empty = Home Assistant default)"
+              "ai_task_entity": "AI task (empty = Home Assistant default)",
+              "ai_everyone": "AI for everyone in the household"
             },
             "data_description": {
-              "ai_task_entity": "Only needed if you have set up more than one AI service and an AI option is chosen."
+              "ai_task_entity": "Only needed if you have set up more than one AI service and an AI option is chosen.",
+              "ai_everyone": "Off: receipt, best-before from a photo, shopping photo, recipe ideas and the other AI buttons are for administrators only. On: for everyone who uses Larder (AI may cost money). Settings and learned shelf lives stay with the administrators."
             }
           },
           "features": {

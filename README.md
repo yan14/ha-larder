@@ -69,7 +69,7 @@ Questions like *where is what?* or *what happens when I take something out?* are
 - 🔔 **Notifications and automations** – blueprints for the daily summary, weekly and monthly report, medicines, fridge door; actions for your own automations, quick access for widgets and NFC tags (tag on the fridge → put away), a warning when the fridge or freezer is too warm, an own calendar, sensors and cards. [Notifications](docs/en/good-to-know.md#notifications-which-blueprint-for-what) · [For automations](docs/en/good-to-know.md#for-automations)
 - 📊 **Overview** – statistics with a goal for the share thrown away, a journal of all bookings with *Undo*, data care, export and import from Grocy 🔑. [Statistics](docs/en/dashboard.md#statistics) · [Journal](docs/en/dashboard.md#journal)
 
-✨ needs an [AI in Home Assistant](docs/en/best-before.md#ai-optional) (without AI these buttons are hidden) · 🔑 administrators only (hidden for others).
+✨ needs an [AI in Home Assistant](docs/en/best-before.md#ai-optional) (without AI these buttons are hidden; for non-administrators since 6.38 with the setting [*AI for everyone in the household*](docs/en/best-before.md#who-may-use-the-ai)) · 🔑 administrators only (hidden for others).
 
 In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (French and Dutch are translations without native speakers – corrections welcome).
 
@@ -87,11 +87,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **6.38:** **AI for the whole household** – with the setting *AI for everyone in the household*, non-administrators read receipts, best-before dates and shopping photos too; whoever is not an administrator no longer sees admin buttons and can ask an administrator for a notification with a ready-made message ([Who may use the AI](docs/en/best-before.md#who-may-use-the-ai)).
+>
 > **6.37:** **Cards like the dashboard** – the cards on your own dashboards no longer book twice after a lost connection, say what is going on and are checked for screen readers and every theme.
 >
 > **6.36:** **Dark theme** – checked in the light and dark Home Assistant theme and with themes in the style of iOS Dark, Mushroom and Material You; badges and warnings readable everywhere ([Accessibility](docs/en/good-to-know.md#accessibility)).
->
-> **6.35:** **Leftovers, AI clearly marked** – 🥡 store leftovers without a recipe too (container, bag or box), ✨ AI and 🔑 admin features marked and hidden for others, *opened* everywhere, a more complete demo.
 
 All versions are in the [changelog](CHANGELOG.md).
 

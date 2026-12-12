@@ -323,6 +323,7 @@ export class LarderDashboard extends HTMLElement {
     this._selecting = false; // selection mode in the storage view
     this._recipeTab = "recipes"; // 5.5: Recipes · Week
     this._features = {}; // 6.16 (#263): features switched off in the settings (false); missing = on
+    this._aiEveryone = false; // 6.38 (#343): "AI for everyone in the household" (from the settings)
     this._selected = new Set(); // device IDs
     this._scan = null; // running series scan
     this._chosenFor = null; // device IDs the current suggestions come from
@@ -828,9 +829,15 @@ export class LarderDashboard extends HTMLElement {
     return String((this._hass && this._hass.language) || "en").toLowerCase();
   }
 
+  /** 6.38 (#343): may this user use the AI? Administrators always, everyone else with "AI for everyone in the household". */
+  _aiAllowed() {
+    const hass = this._hass;
+    return !!(hass && hass.services && hass.services.ai_task && (isAdmin(hass) || this._aiEveryone));
+  }
+
   _canGenerate() {
     const hass = this._hass;
-    return !!(isAdmin(hass) && hass.services && hass.services.ai_task && hass.services[DOMAIN] && hass.services[DOMAIN].suggest_recipes);
+    return !!(this._aiAllowed() && hass.services[DOMAIN] && hass.services[DOMAIN].suggest_recipes);
   }
 
   // ----- Darstellung -----
@@ -3104,6 +3111,12 @@ export class LarderDashboard extends HTMLElement {
         this._update();
       }
       this.applyFeatures((res && res.features) || {});
+      const everyone = !!(res && res.ai_everyone); // 6.38 (#343)
+      if (everyone !== !!this._aiEveryone) {
+        this._aiEveryone = everyone;
+        this._sig = "";
+        this._update();
+      }
       const days = Number(res && res.recipe_days);
       if (Number.isInteger(days) && days >= 0 && days !== this._recipeDays) {
         this._recipeDays = days;
@@ -3548,7 +3561,8 @@ export class LarderDashboard extends HTMLElement {
       pick.addEventListener("click", () => this.startSelecting());
       bar.append(pick);
     }
-    if (this._canGenerate() && this._hass.fetchWithAuth) {
+    if (isAdmin(this._hass) && this._canGenerate() && this._hass.fetchWithAuth) {
+      // a recipe from a photo goes into the recipe book – that stays with the administrators
       const photo = el("button", "", `📷 ${t.photoShort}`);
       photo.type = "button";
       photo.dataset.role = "photo";

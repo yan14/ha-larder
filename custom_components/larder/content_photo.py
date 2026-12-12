@@ -19,6 +19,7 @@ from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
+from .ai_access import refuse_ai
 from .const import DOMAIN
 from .estimate import EstimateError, async_get_estimator
 from .recipe_photo import MAX_FILE_BYTES, SUBDIR, TYPES, _media_dir
@@ -155,6 +156,8 @@ class ContentPhotoView(HomeAssistantView):
 
     async def post(self, request: web.Request) -> web.Response:
         hass = request.app[KEY_HASS]
+        if (refused := await refuse_ai(self, request)) is not None:  # 6.38 (#343)
+            return refused
         photo = await read_photo(self, request)
         if isinstance(photo, web.Response):
             return photo

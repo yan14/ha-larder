@@ -4,7 +4,7 @@
 
 <!-- toc -->
 - **[The table](#the-table)**: [Which row counts](#which-row-counts)
-- **[AI (optional)](#ai-optional)**
+- **[AI (optional)](#ai-optional)**: [Who may use the AI](#who-may-use-the-ai)
 - **[Using it](#using-it)**
 - **[Managing remembered estimates](#managing-remembered-estimates)**
 <!-- /toc -->
@@ -57,6 +57,15 @@ The AI receives the area name, so it understands "0 °C compartment" or "Freezer
 - **Label with description:** assign a label to the area and write a hint in its description, for example "about -18 °C, meat and fish", or use the [template](containers.md#template-for-the-area-label). Name and description are passed on.
 
 Only the contents text, the area name with its hints, vacuum yes/no and the filling date are sent, to the AI service you chose. Depending on the provider this may cost a small amount. Nothing is sent in the table-only mode.
+
+### Who may use the AI
+
+Since 6.38 you decide who in the household gets the ✨ buttons: Settings → Devices & services → **Larder** → **Configure** → *Advanced* → **AI for everyone in the household**.
+
+- **Off** (default, because AI may cost money): receipt and PDF invoice, shopping photo, best-before from a photo, contents from a photo, voucher from a photo, ✨ ideas from leftovers and AI in the week plan suggestion are for administrators only.
+- **On:** the same buttons for everyone who uses Larder – for example for the person who does most of the shopping but is not an administrator.
+
+Whatever changes the recipe book, the settings or the learned shelf lives (recipe from photo, PDF or link, 🧠 shelf lives) stays with the administrators 🔑 either way. The best-before estimate when filling applies to everyone as configured. Automations and scripts (e.g. `larder.suggest_recipes`) may always use the AI. Larder checks the setting in the background too, not only in the dashboard: without it Home Assistant refuses AI requests from non-administrators.
 
 ## Using it
 

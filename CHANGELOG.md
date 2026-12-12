@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 6.38.0
+
+Block 83: AI and setup for the whole household (#343, #344).
+
+- **AI for everyone in the household** (#343): new setting under *Configure → Advanced* (off by default – AI may cost money). When on, household members without admin rights get the AI buttons too: receipt and PDF invoice, shopping photo, best-before and contents from a photo, voucher from a photo, ✨ ideas from leftovers and AI in the week plan suggestion. Recipe book, settings and learned shelf lives stay with the administrators.
+- **One rule in the backend**: every AI endpoint asks the same check (`ai_access.py`) – the photo readers answer 403 `ai_admin_only`, `larder.suggest_recipes` raises *Unauthorized* for household members without the setting (automations and scripts may always), the week plan suggestion falls back to the recipe book. **Changed:** the best-before, contents and voucher photo readers were open to every user before; without the setting they are now for administrators only, like the receipt.
+- **Household members get a clear way** (#344): *More → 🔔 Notifications* shows what they can do themselves (test message, 👁 watch a product) and **📨 Ask an admin** next to each blueprint – shares (phone share menu) or copies a ready-made message with the import link and their phone.
+- **Audit**: a new test opens every view, every entry under *More* and taps every button in the dialogs as a household member – none may send one of the 30 admin-only commands (a backend test keeps that list complete). Dashboard, container page and cards were clean; the dialogs now prove it.
+- Docs: *Who may use the AI*, what household members can do, the ✨ legend.
+
 ## 6.37.0
 
 Block 82: the cards as robust and accessible as the dashboard (#342).

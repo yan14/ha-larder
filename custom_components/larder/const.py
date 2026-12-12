@@ -60,6 +60,7 @@ ESTIMATE_TABLE_AI = "table_ai"
 ESTIMATE_AI = "ai"
 ESTIMATE_MODES = [ESTIMATE_OFF, ESTIMATE_TABLE, ESTIMATE_TABLE_AI, ESTIMATE_AI]
 CONF_AI_TASK_ENTITY = "ai_task_entity"
+CONF_AI_EVERYONE = "ai_everyone"  # 6.38 (#343): AI buttons for every household member, not only administrators
 CONF_OPENED_DAYS = "opened_days"
 CONF_THAWED_DAYS = "thawed_days"
 CONF_CALENDAR_ENTITY = "calendar_entity"

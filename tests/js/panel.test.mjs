@@ -1534,6 +1534,17 @@ test("recipe ideas: button only for administrators and only with AI integration 
   assert.equal($(mount(recipeHass({}, { admin: false })), "button.ideas").classList.contains("visible"), false);
 });
 
+test("recipe ideas: household members with “AI for everyone in the household” (6.38, #343)", async () => {
+  document.body.innerHTML = "";
+  const hass = recipeHass({}, { admin: false });
+  const base = hass.callWS;
+  hass.callWS = async (msg) => (msg.type === `${D}/settings` ? { ai_everyone: true } : base(msg));
+  const el = mount(hass);
+  await flush();
+  await flush();
+  assert.equal($(el, "button.ideas").classList.contains("visible"), true);
+});
+
 test("recipe ideas: dialog calls the service with days and persons and shows the recipes", async () => {
   const hass = recipeHass({
     recipes: [
@@ -1693,7 +1704,7 @@ test("'Fill' only appears for an empty container and opens the dialog with sugge
   assert.equal(overlay.hidden, false);
   assert.match($(el, "form.fillform h2").textContent, /Leer/);
   assert.deepEqual($$(el, "datalist option").map((o) => o.value), ["Pizza", "Suppe"]);
-  assert.deepEqual(hass.wsCalls.filter((m) => m.type !== `${D}/nfc_tags`), [{ type: `${D}/contents` }]);
+  assert.deepEqual(hass.wsCalls.filter((m) => m.type !== `${D}/nfc_tags` && m.type !== `${D}/settings`), [{ type: `${D}/contents` }]);
   assert.equal($(el, 'form.fillform [data-f="vacuum"]').checked, true);
   assert.ok($(el, 'form.fillform [data-f="filledAt"]').value.length > 0);
 

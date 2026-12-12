@@ -9,7 +9,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
 
 from .const import DIETS, DOMAIN, MAX_RECIPE_DAYS, SERVICE_SUGGEST_RECIPES, larder_ids
@@ -307,6 +307,10 @@ def async_setup_recipe_service(hass: HomeAssistant) -> None:
         return
 
     async def handle(call: ServiceCall) -> dict[str, Any]:
+        from .ai_access import async_ai_allowed_for_id  # noqa: PLC0415 - avoids an import cycle
+
+        if not await async_ai_allowed_for_id(hass, call.context.user_id):  # 6.38 (#343)
+            raise Unauthorized(context=call.context, permission="ai")
         return await async_suggest_recipes(
             hass,
             days=call.data.get("days"),

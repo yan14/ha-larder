@@ -120,7 +120,7 @@ async def test_only_admins_may_upload(hass: HomeAssistant, hass_client, hass_adm
     hass_admin_user.groups = []  # no longer an administrator
     client = await hass_client()
     resp = await client.post(URL, data=_form(("a.jpg", "image/jpeg", b"x")))
-    assert resp.status == HTTPStatus.UNAUTHORIZED and calls == []
+    assert resp.status == HTTPStatus.FORBIDDEN and calls == []  # 6.38 (#343): only with "AI for everyone"
 
 
 def test_parse_recipe_is_strict_about_empty_answers() -> None:

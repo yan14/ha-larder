@@ -19,7 +19,7 @@ All recipe features use the Home Assistant **AI Task** integration (the same one
 
 The AI suggests dishes that use up what expires soon.
 
-**In the dashboard** (administrators): on the **Recipes** page press **✨ From leftovers**. Next to it choose the period (the default comes from **Configure** → *Period for recipe ideas*, 3 days out of the box; a fixed number of days; or **All containers**, which also includes containers without a best-before date) and optionally the number of people. You get up to three recipes with the containers they use, extra ingredients (only common staples), time and short steps, and you can **save** the ones you like to the [recipe book](#recipe-book). Expired containers and containers without contents are never used.
+**In the dashboard** (administrators; everyone with [*AI for everyone in the household*](best-before.md#who-may-use-the-ai)): on the **Recipes** page press **✨ From leftovers**. Next to it choose the period (the default comes from **Configure** → *Period for recipe ideas*, 3 days out of the box; a fixed number of days; or **All containers**, which also includes containers without a best-before date) and optionally the number of people. You get up to three recipes with the containers they use, extra ingredients (only common staples), time and short steps, and you can **save** the ones you like to the [recipe book](#recipe-book). Expired containers and containers without contents are never used.
 
 **In automations:** the service `larder.suggest_recipes` returns the same.
 
@@ -83,7 +83,7 @@ The included blueprint sends a **daily summary** of what expires soon. Nothing i
 | **Time** and **motion sensors** | Without motion sensors the summary is sent at the time. With motion sensors (for example the kitchen) it is sent at the **first motion after that time**, once per day, and at the **latest time** at the latest if nobody came by. |
 | **Days ahead**, **include expired**, **add recipe ideas** | How many days ahead, whether expired items are included, and whether the AI adds recipe ideas. Recipe ideas need the *AI Task* integration; if the AI fails, the message is still sent. |
 
-**Easiest:** **More → 🔔 Notifications** in the dashboard shows the name of your phone to enter (`notify.mobile_app_…`), sends a test message and imports every blueprint with one tap.
+**Easiest:** **More → 🔔 Notifications** in the dashboard shows the name of your phone to enter (`notify.mobile_app_…`), sends a test message and imports every blueprint with one tap. Only administrators can import blueprints; since 6.38 everyone else sees at the top what they can do themselves (test message, 👁 watch a product) and **📨 Ask an admin** next to each blueprint – it shares (the phone's share menu) or copies a ready-made message with the import link and their own phone.
 
 **Without the blueprint:** the service `larder.get_expiring` returns the same data for your own automations:
 

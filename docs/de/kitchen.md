@@ -19,7 +19,7 @@ Alle Rezeptfunktionen nutzen die Home-Assistant-Integration **AI Task** (dieselb
 
 Die KI schlägt Gerichte vor, die aufbrauchen, was bald abläuft.
 
-**Im Dashboard** (Administratoren): auf der Seite **Rezepte** auf **✨ Aus Resten** tippen. Darüber wählst du den Zeitraum (die Vorgabe kommt aus **Konfigurieren** → *Zeitraum für Rezeptideen*, ab Werk 3 Tage; eine feste Zahl von Tagen; oder **Alle Dosen**, dann zählen auch Dosen ohne MHD) und optional die Zahl der Personen. Du bekommst bis zu drei Rezepte mit den verwendeten Dosen, zusätzlichen Zutaten (nur gängige Vorräte), Dauer und kurzen Schritten und kannst gelungene ins [Rezeptbuch](#rezeptbuch) **speichern**. Abgelaufene Dosen und Dosen ohne Inhalt werden nie verwendet.
+**Im Dashboard** (Administratoren, mit [*KI für alle im Haushalt*](best-before.md#wer-die-ki-nutzen-darf) alle): auf der Seite **Rezepte** auf **✨ Aus Resten** tippen. Darüber wählst du den Zeitraum (die Vorgabe kommt aus **Konfigurieren** → *Zeitraum für Rezeptideen*, ab Werk 3 Tage; eine feste Zahl von Tagen; oder **Alle Dosen**, dann zählen auch Dosen ohne MHD) und optional die Zahl der Personen. Du bekommst bis zu drei Rezepte mit den verwendeten Dosen, zusätzlichen Zutaten (nur gängige Vorräte), Dauer und kurzen Schritten und kannst gelungene ins [Rezeptbuch](#rezeptbuch) **speichern**. Abgelaufene Dosen und Dosen ohne Inhalt werden nie verwendet.
 
 **In Automationen:** Der Service `larder.suggest_recipes` liefert dasselbe.
 
@@ -83,7 +83,7 @@ Das mitgelieferte Blueprint schickt eine **tägliche Zusammenfassung** dessen, w
 | **Time** und **Motion sensors** | Ohne Bewegungsmelder kommt die Zusammenfassung zur Uhrzeit. Mit Bewegungsmeldern (z. B. Küche) kommt sie bei der **ersten Bewegung nach dieser Uhrzeit**, einmal am Tag, und spätestens zur **Latest time**, falls niemand vorbeikam. |
 | **Days ahead**, **Include expired**, **Add recipe ideas** | Wie viele Tage im Voraus, ob schon Abgelaufenes mitkommt, und ob die KI Rezeptideen dazuschreibt. Rezeptideen brauchen die Integration *AI Task*; fällt die KI aus, kommt die Nachricht trotzdem. |
 
-**Am einfachsten:** **Mehr → 🔔 Benachrichtigungen** im Dashboard zeigt den Namen deines Handys zum Eintragen (`notify.mobile_app_…`), schickt eine Testnachricht und importiert jeden Blueprint mit einem Tipp. Die Namen der Optionen sind englisch (mit deutschem Zusatz bei den wichtigsten), die Nachrichten kommen in der Sprache von Home Assistant.
+**Am einfachsten:** **Mehr → 🔔 Benachrichtigungen** im Dashboard zeigt den Namen deines Handys zum Eintragen (`notify.mobile_app_…`), schickt eine Testnachricht und importiert jeden Blueprint mit einem Tipp. Blueprints importieren dürfen nur Administratoren; alle anderen sehen seit 6.38 oben, was sie selbst tun können (Testnachricht, 👁 Produkt beobachten), und neben jedem Blueprint **📨 Admin fragen** – das schickt (Teilen-Menü des Handys) oder kopiert eine fertige Nachricht mit Import-Link und dem eigenen Handy. Die Namen der Optionen sind englisch (mit deutschem Zusatz bei den wichtigsten), die Nachrichten kommen in der Sprache von Home Assistant.
 
 **Ohne Blueprint:** Der Service `larder.get_expiring` liefert dieselben Daten für eigene Automationen:
 

@@ -274,7 +274,7 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
     return items;
   };
 
-  /** Whether the AI can read a date from a photo (like the receipt: administrators with an AI Task). */
+  /** Whether the AI can read a date from a photo (like the receipt: AI Task and, since 6.38, "AI for everyone" or an administrator). */
   proto.canReadDate = function canReadDate() {
     return !!(this.canReadReceipt && this.canReadReceipt());
   };

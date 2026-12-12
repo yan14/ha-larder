@@ -22,6 +22,7 @@ from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
+from .ai_access import refuse_ai
 from .const import DOMAIN
 from .estimate import EstimateError, async_get_estimator
 from .recipes import MAX_LINE, MAX_LINES, MAX_TITLE, _as_list
@@ -189,9 +190,8 @@ class RecipePhotoView(HomeAssistantView):
 
     async def post(self, request: web.Request) -> web.Response:
         hass = request.app[KEY_HASS]
-        user = request.get("hass_user")
-        if user is None or not user.is_admin:
-            return self.json_message("admin required", HTTPStatus.UNAUTHORIZED)
+        if (refused := await refuse_ai(self, request)) is not None:  # 6.38 (#343): like every AI reader
+            return refused
         request._client_max_size = MAX_TOTAL_BYTES + 1024 * 1024  # noqa: SLF001 - like image_upload
         try:
             form = await request.post()

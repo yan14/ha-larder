@@ -55,7 +55,13 @@ const TEXT = {
     testSent: "Testnachricht geschickt.",
     testFailed: "Die Testnachricht ging nicht raus.",
     import: "Importieren",
-    adminOnly: "Blueprints importieren dürfen nur Administratoren.",
+    adminOnly: "Blueprints importieren dürfen nur Administratoren. Mit „📨 Admin fragen“ schickst du einem eine fertige Nachricht.",
+    selfTitle: "Das kannst du selbst",
+    selfHint: "Eine Testnachricht schicken und Produkte beobachten geht ohne Administrator. Die Erinnerungen richtet ein Administrator einmal ein.",
+    askAdmin: "📨 Admin fragen",
+    askLabel: "einen Administrator bitten",
+    askCopied: "Nachricht kopiert – schick sie einem Administrator.",
+    askMessage: (title, url, action) => `Kannst du bitte in Home Assistant den Larder-Blueprint „${title}“ importieren und eine Automatisierung daraus erstellen${action ? ` – mit meinem Handy ${action}` : ""}? Import: ${url}`,
     steps: "So geht's: Importieren antippen → Home Assistant öffnet den Import → „Blueprint importieren“ → „Automatisierung erstellen“ → Handy eintragen → Speichern.",
     blueprints: {
       expiry_notification: ["Tägliche Zusammenfassung", "Was bald abläuft, mit Knöpfen Verbraucht, Einfrieren, +2 Tage – der wichtigste."],
@@ -123,7 +129,13 @@ const TEXT = {
     testSent: "Test message sent.",
     testFailed: "The test message could not be sent.",
     import: "Import",
-    adminOnly: "Only administrators can import blueprints.",
+    adminOnly: "Only administrators can import blueprints. “📨 Ask an admin” sends one a ready-made message.",
+    selfTitle: "What you can do yourself",
+    selfHint: "Sending a test message and watching products works without an administrator. An administrator sets up the reminders once.",
+    askAdmin: "📨 Ask an admin",
+    askLabel: "ask an administrator",
+    askCopied: "Message copied – send it to an administrator.",
+    askMessage: (title, url, action) => `Could you import the Larder blueprint “${title}” in Home Assistant and create an automation from it${action ? ` – with my phone ${action}` : ""}? Import: ${url}`,
     steps: "How: tap Import → Home Assistant opens the import → “Import blueprint” → “Create automation” → enter your phone → Save.",
     blueprints: {
       expiry_notification: ["Daily summary", "What expires soon, with buttons Used, Freeze, +2 days – the most important one."],
@@ -187,7 +199,13 @@ const TEXT = {
     testSent: "Message test envoyé.",
     testFailed: "Le message test n'a pas pu être envoyé.",
     import: "Importer",
-    adminOnly: "Seuls les administrateurs peuvent importer des blueprints.",
+    adminOnly: "Seuls les administrateurs peuvent importer des blueprints. « 📨 Demander à un admin » lui envoie un message tout prêt.",
+    selfTitle: "Ce que tu peux faire toi-même",
+    selfHint: "Envoyer un message de test et surveiller des produits fonctionne sans administrateur. Un administrateur configure les rappels une fois.",
+    askAdmin: "📨 Demander à un admin",
+    askLabel: "demander à un administrateur",
+    askCopied: "Message copié – envoie-le à un administrateur.",
+    askMessage: (title, url, action) => `Peux-tu importer le blueprint Larder « ${title} » dans Home Assistant et en créer une automatisation${action ? ` – avec mon téléphone ${action}` : ""} ? Import : ${url}`,
     watch: "👁 Surveiller un produit",
     watchTitle: "Surveiller un produit",
     watchName: "Produit",
@@ -261,7 +279,13 @@ const TEXT = {
     testMessage: "Zo ziet een herinnering van Larder eruit. 🥫",
     testSent: "Testbericht verstuurd.",
     testFailed: "Het testbericht kon niet worden verstuurd.",
-    adminOnly: "Alleen beheerders kunnen blueprints importeren.",
+    adminOnly: "Alleen beheerders kunnen blueprints importeren. Met „📨 Beheerder vragen” stuur je er een kant-en-klaar bericht.",
+    selfTitle: "Dit kun je zelf",
+    selfHint: "Een testbericht sturen en producten volgen lukt zonder beheerder. Een beheerder stelt de herinneringen één keer in.",
+    askAdmin: "📨 Beheerder vragen",
+    askLabel: "een beheerder vragen",
+    askCopied: "Bericht gekopieerd – stuur het naar een beheerder.",
+    askMessage: (title, url, action) => `Kun je in Home Assistant de Larder-blueprint „${title}” importeren en er een automatisering van maken${action ? ` – met mijn telefoon ${action}` : ""}? Import: ${url}`,
     rethrown: "Geboekt als weggegooid.",
     undoFailed: "Ongedaan maken kan niet meer – het logboek (Meer → 📒 Logboek) wel.",
     freeDay: (label) => `＋ ${label}`,
@@ -536,7 +560,16 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
       row.append(action, copy, test);
       parts.push(label, el("p", "hint", t.copyHint), row, status);
     } else {
-      parts.push(el("p", "hint warn", t.noPhone));
+      parts.push(el("p", "hint warn", t.noPhone), status);
+    }
+    if (!admin) {
+      // 6.38 (#344): what a household member can do without an administrator
+      const self = el("div", "notifyself");
+      self.dataset.role = "notify-self";
+      const watch = button("", t.watch, () => this.openWatchProduct());
+      watch.dataset.role = "notify-watch";
+      self.append(el("h3", "", t.selfTitle), el("p", "hint", t.selfHint), watch);
+      parts.push(self);
     }
     const list = el("div", "notifylist");
     const more = el("details", "moreblueprints");
@@ -548,6 +581,13 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
       const text = el("span", "name");
       text.append(el("span", "", title), el("span", "sub", sub));
       row.append(text);
+      if (!admin) {
+        // 6.38 (#344): household members ask an administrator – with a ready-made message
+        const ask = button("", t.askAdmin, () => this._askAdmin(title, name, current, status));
+        ask.dataset.role = "notify-ask";
+        ask.setAttribute("aria-label", `${title}: ${t.askLabel}`);
+        row.append(ask);
+      }
       if (admin) {
         const link = el("a", "pdf", t.import);
         link.href = blueprintImportUrl(name);
@@ -567,6 +607,26 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
     this._form.replaceChildren(...parts);
     this._submit = null;
     this._overlay.hidden = false;
+  };
+
+  /** 6.38 (#344): the message for an administrator – shared (phone) or copied; shown when neither works. */
+  proto._askAdmin = async function _askAdmin(title, name, phone, status) {
+    const t = simpleTexts(this._hass);
+    const message = t.askMessage(title, blueprintImportUrl(name), phone ? phone.action : "");
+    try {
+      if (navigator.share) {
+        await navigator.share({ text: message });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(message);
+      status.textContent = t.askCopied;
+    } catch {
+      status.textContent = message;
+    }
   };
 
   proto.watchLabel = function watchLabel() {

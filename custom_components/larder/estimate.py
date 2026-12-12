@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
 from . import shelf_life
 from .area_storage import own_hint
 from .const import (
+    CONF_AI_EVERYONE,
     CONF_AI_TASK_ENTITY,
     CONF_CALENDAR_ENTITY,
     CONF_DIETS,
@@ -337,6 +338,7 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_FREEZER_FIRST_WEEKS: ("freezer_first_weeks", DEFAULT_FREEZER_FIRST_WEEKS, _number(0, 26)),
     CONF_RECALL_STATE: ("recall_state", None, lambda value, default: value if value in RECALL_STATES else None),
     CONF_AI_TASK_ENTITY: ("ai_task_entity", None, _entity),
+    CONF_AI_EVERYONE: ("ai_everyone", False, _flag),  # 6.38 (#343)
     CONF_SECTION_ORDER: ("section_order", list(SECTIONS), normalize_order),
     CONF_SUPPLY_CHECK: ("supply_check", True, _flag),
     CONF_SUPPLY_PERSONS: ("supply_persons", 2, _number(1, 20)),

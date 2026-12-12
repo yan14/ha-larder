@@ -49,7 +49,7 @@ Eine Leiste unten wechselt zwischen fünf Seiten: **Start · Vorrat · Einkaufen
 <img src="../images/dashboard-estimates-de.png" width="250" alt="Gemerkte Schätzungen">
 </p>
 
-Das Dashboard ist für alle Nutzer sichtbar; nur **Administratoren** können Dosen hinzufügen, Bereiche ändern, die Auswahl nutzen und die Schätzungen sehen (dieselbe Einschränkung wie in den Einstellungen). Es ist kein klassisches Lovelace-Dashboard und lässt sich nicht mit dem Karten-Editor bearbeiten.
+Das Dashboard ist für alle Nutzer sichtbar; nur **Administratoren** können Dosen hinzufügen, Bereiche ändern, die Auswahl nutzen und die Schätzungen sehen (dieselbe Einschränkung wie in den Einstellungen). Alle anderen sehen solche Knöpfe gar nicht, statt erst nach dem Tippen zu erfahren, dass sie nicht dürfen (seit 6.38 automatisch geprüft): Sie buchen, kaufen ein, legen Packungen, Beutel und Haushaltsartikel an, kochen nach Rezept und beobachten Produkte; die ✨-Knöpfe bekommen sie mit [*KI für alle im Haushalt*](best-before.md#wer-die-ki-nutzen-darf). Es ist kein klassisches Lovelace-Dashboard und lässt sich nicht mit dem Karten-Editor bearbeiten.
 
 **Links ins Dashboard** (für Scans und Benachrichtigungen, auch für eigene Automationen): `/larder?open=<Geräte-ID>` öffnet eine Dose (eine leere mit dem Befüll-Dialog), `/larder?cc=<ID der Dose>` macht dasselbe über die ID der Dose und zählt als Scan, `/larder?add=<Code>` öffnet den Hinzufügen-Dialog mit dem Code, `/larder?view=recipes` (oder `start`, `containers`, `areas`, `categories`) öffnet eine Seite.
 

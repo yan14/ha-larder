@@ -362,10 +362,12 @@
           "advanced": {
             "name": "Geavanceerd",
             "data": {
-              "ai_task_entity": "AI-taak (leeg = standaard van Home Assistant)"
+              "ai_task_entity": "AI-taak (leeg = standaard van Home Assistant)",
+              "ai_everyone": "AI voor iedereen in het huishouden"
             },
             "data_description": {
-              "ai_task_entity": "Alleen nodig als er meer dan één AI-dienst is ingesteld en een AI-optie is gekozen."
+              "ai_task_entity": "Alleen nodig als er meer dan één AI-dienst is ingesteld en een AI-optie is gekozen.",
+              "ai_everyone": "Uit: kassabon, THT van een foto, boodschappenfoto, receptideeën en de andere AI-knoppen zijn alleen voor beheerders. Aan: voor iedereen die Larder gebruikt (AI kan geld kosten). Instellingen en geleerde houdbaarheid blijven bij de beheerders."
             }
           },
           "features": {

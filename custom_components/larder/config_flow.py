@@ -36,6 +36,7 @@ from .calendar import own_calendar_on
 from .calendar_sync import async_get_calendar_sync
 from .community import CONF_OFF_PASSWORD, CONF_OFF_TEST, CONF_OFF_USER
 from .const import (
+    CONF_AI_EVERYONE,
     CONF_AI_TASK_ENTITY,
     CONF_AREA,
     CONF_CALENDAR_ENTITY,
@@ -291,7 +292,7 @@ OPTION_SECTIONS: dict[str, tuple[str, ...]] = {
     "supply": (CONF_SUPPLY_CHECK, CONF_SUPPLY_PERSONS, CONF_SUPPLY_DAYS),
     "features": CONF_FEATURES,  # 6.16 (#263)
     "community": (CONF_OFF_USER, CONF_OFF_PASSWORD, CONF_OFF_TEST),  # 6.19 (Block 65)
-    "advanced": (CONF_AI_TASK_ENTITY,),
+    "advanced": (CONF_AI_TASK_ENTITY, CONF_AI_EVERYONE),
 }
 
 
@@ -491,6 +492,7 @@ class LarderOptionsFlow(OptionsFlow):
                         vol.Optional(CONF_AI_TASK_ENTITY): EntitySelector(
                             EntitySelectorConfig(domain="ai_task")
                         ),
+                        vol.Optional(CONF_AI_EVERYONE, default=False): BooleanSelector(),
                         }
                     ),
                     {"collapsed": True},

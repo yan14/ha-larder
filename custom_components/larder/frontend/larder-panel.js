@@ -368,6 +368,14 @@ export function arrangeDevices(hass, devices, { query = "", filter = "all", sort
   return rows.map((r) => r.dev);
 }
 
+// 6.38 (#343): "AI for everyone in the household" (from the settings; the same for every card of this page)
+let aiEveryone = false;
+
+/** May this user use the AI? AI Task and administrator, or "AI for everyone in the household". */
+function aiAllowed(hass) {
+  return !!(hass && hass.services && hass.services.ai_task && (isAdmin(hass) || aiEveryone));
+}
+
 function isAdmin(hass) {
   return !!(hass && hass.user && hass.user.is_admin);
 }
@@ -1218,7 +1226,7 @@ class DoseCard {
     historyBtn.hidden = !(this._panel.hasAttribute("embedded") && hasContentNow);
     historyBtn.textContent = t.productHistory(isValidState(text) ? text.state.trim() : "");
     const datePhoto = this.q("button.datephoto");
-    datePhoto.hidden = !(admin && ok(date) && hasContentNow && hass.fetchWithAuth && hass.services && hass.services.ai_task);
+    datePhoto.hidden = !(aiAllowed(hass) && ok(date) && hasContentNow && hass.fetchWithAuth);
     datePhoto.title = t.datePhoto;
     datePhoto.setAttribute("aria-label", t.datePhoto);
     const nonFoodKind = kind === "household" || kind === "medicine";
@@ -1740,11 +1748,33 @@ class LarderPanel extends HTMLElement {
     }
     if (first) {
       this.loadAreaLabel();
+      this.loadAiEveryone();
       // a value skipped while typing is taken over after leaving the field, not only on the next change
       this.shadowRoot.addEventListener("focusout", () => {
         if (this._resync) setTimeout(() => this._resync && ((this._resync = false), this._update()), 0);
       });
     }
+  }
+
+  /** 6.38 (#343): "AI for everyone in the household" – household members get the AI buttons too. */
+  async loadAiEveryone() {
+    const hass = this._hass;
+    aiEveryone = false;
+    if (!hass || !hass.callWS || isAdmin(hass)) return;
+    try {
+      const res = await hass.callWS({ type: `${DOMAIN}/settings` });
+      aiEveryone = !!(res && res.ai_everyone);
+    } catch {
+      aiEveryone = false;
+    }
+    if (aiEveryone) {
+      this._updateIdeasButton();
+      this._update();
+    }
+  }
+
+  _aiAllowed() {
+    return aiAllowed(this._hass);
   }
 
   /**
@@ -2136,7 +2166,7 @@ class LarderPanel extends HTMLElement {
     barcode.title = t.barcode;
     barcode.setAttribute("aria-label", t.barcode);
     const photo = this._fillForm.querySelector("button.photo");
-    photo.hidden = !(hass.fetchWithAuth && hass.services && hass.services.ai_task);
+    photo.hidden = !(hass.fetchWithAuth && aiAllowed(hass)); // 6.38 (#343)
     photo.title = t.contentPhoto;
     photo.setAttribute("aria-label", t.contentPhoto);
     const barcodeStatus = this._fillForm.querySelector(".barcodestatus");
@@ -2517,19 +2547,16 @@ class LarderPanel extends HTMLElement {
     }
   }
 
-  /** Show "Recipe ideas" only to administrators if the AI integration and the service exist. */
+  /** Show "Recipe ideas" if the AI integration and the service exist and the user may use the AI (6.38, #343). */
   _updateIdeasButton() {
     const hass = this._hass;
     const services = (hass && hass.services) || {};
-    const available = !!(services.ai_task && services[DOMAIN] && services[DOMAIN].suggest_recipes);
-    this._ideasBtn.classList.toggle(
-      "visible",
-      !!hass && isAdmin(hass) && this._view === "containers" && available && this._devices.length > 0,
-    );
+    const available = !!(this._aiAllowed() && services[DOMAIN] && services[DOMAIN].suggest_recipes);
+    this._ideasBtn.classList.toggle("visible", !!hass && this._view === "containers" && available && this._devices.length > 0);
   }
 
   openRecipeDialog() {
-    if (!this._hass || !isAdmin(this._hass)) return;
+    if (!this._hass || !this._aiAllowed()) return;
     this._recipeForm.querySelector(".error").textContent = "";
     this._recipeForm.querySelector(".recipelist").replaceChildren();
     this._recipeOverlay.hidden = false;

@@ -298,7 +298,7 @@ export function installVouchers(Dashboard, { el, isAdmin, listAreas, DOMAIN, att
     error.setAttribute("role", "alert");
     // 4.9: read shop, value, date and code from a photo (AI Task); the code comes back for administrators only
     const extras = [];
-    if (!row && hass.services && hass.services.ai_task && hass.fetchWithAuth) {
+    if (!row && this._aiAllowed() && hass.fetchWithAuth) {
       const file = el("input");
       file.type = "file";
       file.accept = "image/*";

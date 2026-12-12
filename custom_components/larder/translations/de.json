@@ -362,10 +362,12 @@
           "advanced": {
             "name": "Erweitert",
             "data": {
-              "ai_task_entity": "KI-Aufgabe (leer = Standard von Home Assistant)"
+              "ai_task_entity": "KI-Aufgabe (leer = Standard von Home Assistant)",
+              "ai_everyone": "KI für alle im Haushalt"
             },
             "data_description": {
-              "ai_task_entity": "Nur nötig, wenn du mehrere KI-Dienste eingerichtet hast und eine KI-Stufe gewählt ist."
+              "ai_task_entity": "Nur nötig, wenn du mehrere KI-Dienste eingerichtet hast und eine KI-Stufe gewählt ist.",
+              "ai_everyone": "Aus: Kassenbon, MHD vom Foto, Einkaufsfoto, Rezeptideen und andere KI-Knöpfe sehen nur Administratoren. An: alle, die Larder nutzen (KI kann Geld kosten). Einstellungen und gelernte Haltbarkeiten bleiben bei den Administratoren."
             }
           },
           "features": {

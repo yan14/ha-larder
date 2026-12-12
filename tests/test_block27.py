@@ -108,6 +108,13 @@ async def test_voucher_photo(hass: HomeAssistant, hass_client, hass_admin_user, 
     assert "voucher" in calls[0]["instructions"]
     # the code only for administrators
     hass_admin_user.groups = []
+    # 6.38 (#343): household members only with "AI for everyone"
+    resp = await client.post(URL, data=_form(("gutschein.jpg", "image/jpeg", b"\xff\xd8x")))
+    assert resp.status == HTTPStatus.FORBIDDEN
+    assert (await resp.json())["error"] == "ai_admin_only"
+    from custom_components.larder.estimate import async_get_estimator  # noqa: PLC0415
+
+    await (await async_get_estimator(hass)).async_update_settings({"ai_everyone": True})
     resp = await client.post(URL, data=_form(("gutschein.jpg", "image/jpeg", b"\xff\xd8x")))
     assert "code" not in await resp.json()
     _fake_ai(hass, {"found": False})

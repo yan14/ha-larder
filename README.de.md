@@ -69,7 +69,7 @@ Fragen wie *wo ist was?* oder *was passiert beim Entnehmen?* beantwortet [Gut zu
 - 🔔 **Benachrichtigungen und Automationen** – Blueprints für tägliche Zusammenfassung, Wochen- und Monatsbericht, Medikamente, Kühlschranktür; Aktionen für eigene Automationen, Schnellzugriff für Widgets und NFC-Tags (Tag am Kühlschrank → Einräumen), Warnung, wenn Kühl- oder Gefrierschrank zu warm ist, eigener Kalender, Sensoren und Karten. [Benachrichtigungen](docs/de/gut-zu-wissen.md#benachrichtigungen-welcher-blueprint-wofür) · [Für Automationen](docs/de/gut-zu-wissen.md#für-automationen)
 - 📊 **Überblick** – Statistik mit Ziel für den Wegwerf-Anteil, Journal aller Buchungen mit *Rückgängig*, Datenpflege, Export und Import aus Grocy 🔑. [Statistik](docs/de/dashboard.md#statistik) · [Journal](docs/de/dashboard.md#journal)
 
-✨ braucht eine [KI in Home Assistant](docs/de/best-before.md#ki-optional) (ohne KI sind diese Knöpfe ausgeblendet) · 🔑 nur für Administratoren (für andere ausgeblendet).
+✨ braucht eine [KI in Home Assistant](docs/de/best-before.md#ki-optional) (ohne KI sind diese Knöpfe ausgeblendet; für Nicht-Administratoren seit 6.38 mit der Einstellung [*KI für alle im Haushalt*](docs/de/best-before.md#wer-die-ki-nutzen-darf)) · 🔑 nur für Administratoren (für andere ausgeblendet).
 
 In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.md#sprachen) (Französisch und Niederländisch ohne Muttersprachler übersetzt – Korrekturen willkommen).
 
@@ -87,11 +87,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **6.38:** **KI für den ganzen Haushalt** – mit der Einstellung *KI für alle im Haushalt* lesen auch Nicht-Administratoren Kassenbon, MHD und Einkaufsfotos; wer kein Administrator ist, sieht keine Admin-Knöpfe mehr und kann einen Administrator mit einer fertigen Nachricht um eine Benachrichtigung bitten ([Wer die KI nutzen darf](docs/de/best-before.md#wer-die-ki-nutzen-darf)).
+>
 > **6.37:** **Karten wie das Dashboard** – auch die Karten auf deinen eigenen Dashboards buchen nach einem Verbindungsabbruch nicht doppelt, sagen, was los ist, und sind für Vorleser und alle Designs geprüft.
 >
 > **6.36:** **Dunkles Design** – geprüft im hellen und dunklen Home-Assistant-Design und mit Themes im Stil von iOS Dark, Mushroom und Material You; Badges und Warnungen überall lesbar ([Bedienbarkeit](docs/de/gut-zu-wissen.md#bedienbarkeit)).
->
-> **6.35:** **Reste einlagern, KI klar markiert** – 🥡 Reste einlagern auch ohne Rezept (Dose, Beutel oder Box), ✨ KI- und 🔑 Admin-Funktionen gekennzeichnet und für andere ausgeblendet, überall *angebrochen* statt *offen/geöffnet*, eine vollständigere Demo.
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 

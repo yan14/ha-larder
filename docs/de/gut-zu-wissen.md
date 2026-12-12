@@ -33,7 +33,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 
 ## Wo ist was?
 
-✨ braucht eine [KI](best-before.md#ki-optional), 🔑 nur Administratoren – für alle anderen sind diese Knöpfe ausgeblendet (seit 6.35).
+✨ braucht eine [KI](best-before.md#ki-optional) (für Nicht-Administratoren seit 6.38 mit [*KI für alle im Haushalt*](best-before.md#wer-die-ki-nutzen-darf)), 🔑 nur Administratoren – für alle anderen sind diese Knöpfe ausgeblendet (seit 6.35).
 
 | Ich möchte … | Dort |
 |---|---|

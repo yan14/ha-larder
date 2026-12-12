@@ -12,6 +12,10 @@ export const STYLE = `
   .dialog .notifyrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .dialog code.notifyaction { font-size: 13px; padding: 4px 8px; border-radius: 6px; background: var(--secondary-background-color, #f0f0f0); word-break: break-all; }
   .dialog .notifylist .boughtrow a.pdf { flex: 0 0 auto; align-self: center; padding: 6px 14px; font-size: 14px; }
+  .dialog .notifylist .boughtrow button[data-role="notify-ask"] { flex: 0 0 auto; align-self: center; white-space: nowrap; }
+  .dialog .notifyself { margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--secondary-background-color, #f5f5f5); }
+  .dialog .notifyself h3 { margin: 0 0 4px; font-size: 15px; }
+  .dialog .notifyself p { margin: 0 0 8px; }
   .dialog .notifylist .moreblueprints summary { cursor: pointer; padding: 10px 0; color: var(--primary-color); font-weight: 500; }
   .stat.todo > .putreminder, .stat.todo > div, .stat.todo > p, .stat.todo > button { margin: 4px 0; }
   .putreminder > button.link + button.link { margin-left: 12px; color: var(--secondary-text-color); }

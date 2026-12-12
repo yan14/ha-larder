@@ -19,6 +19,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
+from .ai_access import refuse_ai
 from .const import DOMAIN
 from .content_photo import async_ask_photo, read_photo
 from .estimate import EstimateError
@@ -112,6 +113,8 @@ class DatePhotoView(HomeAssistantView):
 
     async def post(self, request: web.Request) -> web.Response:
         hass = request.app[KEY_HASS]
+        if (refused := await refuse_ai(self, request)) is not None:  # 6.38 (#343)
+            return refused
         photo = await read_photo(self, request)
         if isinstance(photo, web.Response):
             return photo

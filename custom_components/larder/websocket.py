@@ -247,6 +247,8 @@ async def ws_settings(
             "own_sections": dict((await async_get_stock(hass)).own_sections),
             # 6.16 (#263): features in use (what is off disappears from the dashboard)
             "features": features(hass),
+            # 6.38 (#343): the AI buttons for everyone, not only administrators
+            "ai_everyone": bool(getattr(estimator, "ai_everyone", False)),
         },
     )
 

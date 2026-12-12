@@ -4,7 +4,7 @@
 
 <!-- toc -->
 - **[Die Tabelle](#die-tabelle)**: [Welche Zeile zählt](#welche-zeile-zählt)
-- **[KI (optional)](#ki-optional)**
+- **[KI (optional)](#ki-optional)**: [Wer die KI nutzen darf](#wer-die-ki-nutzen-darf)
 - **[Benutzen](#benutzen)**
 - **[Gemerkte Schätzungen verwalten](#gemerkte-schätzungen-verwalten)**
 <!-- /toc -->
@@ -57,6 +57,15 @@ Die KI bekommt den Bereichsnamen und versteht deshalb „0-Grad-Fach“ oder „
 - **Label mit Beschreibung:** Weise dem Bereich ein Label zu und schreibe einen Hinweis in seine Beschreibung, z. B. „ca. -18 °C, Fleisch und Fisch“, oder nutze die [Vorlage](containers.md#vorlage-für-das-bereichs-label). Name und Beschreibung werden mitgegeben.
 
 Gesendet werden nur der Inhaltstext, der Bereichsname mit seinen Hinweisen, Vakuum Ja/Nein und das Befüll-Datum, und zwar an den KI-Dienst, den du gewählt hast. Je nach Anbieter kann das einen kleinen Betrag kosten. Im Modus „Nur Tabelle“ wird nichts gesendet.
+
+### Wer die KI nutzen darf
+
+Seit 6.38 entscheidest du, wer im Haushalt die ✨-Knöpfe bekommt: Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** → *Erweitert* → **KI für alle im Haushalt**.
+
+- **Aus** (Standard, weil KI Geld kosten kann): Kassenbon und PDF-Rechnung, Foto vom Einkauf, MHD vom Foto, Inhalt vom Foto, Gutschein vom Foto, ✨ Ideen aus Resten und KI im Wochenplan-Vorschlag gibt es nur für Administratoren.
+- **An:** dieselben Knöpfe für alle, die Larder nutzen – zum Beispiel für die Person, die meistens einkauft, aber kein Administrator ist.
+
+Was das Rezeptbuch, die Einstellungen oder die gelernten Haltbarkeiten ändert (Rezept aus Foto, PDF oder Link, 🧠 Haltbarkeiten), bleibt in beiden Fällen bei den Administratoren 🔑. Die MHD-Schätzung beim Befüllen gilt für alle, wie sie eingestellt ist. Automationen und Skripte (etwa `larder.suggest_recipes`) dürfen die KI immer. Larder prüft die Einstellung auch im Hintergrund, nicht nur im Dashboard: Ohne sie lehnt Home Assistant die KI-Anfragen von Nicht-Administratoren ab.
 
 ## Benutzen
 

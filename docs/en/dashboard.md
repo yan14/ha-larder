@@ -49,7 +49,7 @@ A bar at the bottom switches between five pages: **Start · Larder · Shopping �
 <img src="../images/dashboard-estimates-en.png" width="250" alt="Remembered estimates">
 </p>
 
-The dashboard is visible to all users; only **administrators** can add containers, change areas, use the selection and see the estimates (the same restriction as in the settings). It is not a classic Lovelace dashboard and cannot be edited with the card editor.
+The dashboard is visible to all users; only **administrators** can add containers, change areas, use the selection and see the estimates (the same restriction as in the settings). Everyone else does not see such buttons at all instead of learning after a tap that they may not (checked automatically since 6.38): they book, shop, add packs, bags and household items, cook from recipes and watch products; they get the ✨ buttons with [*AI for everyone in the household*](best-before.md#who-may-use-the-ai). It is not a classic Lovelace dashboard and cannot be edited with the card editor.
 
 **Links into the dashboard** (used by scans and notifications, also for your own automations): `/larder?open=<device id>` opens a container (an empty one with the fill dialog), `/larder?cc=<container id>` does the same by container ID and counts as a scan, `/larder?add=<code>` opens the add dialog with the code, `/larder?view=recipes` (or `start`, `containers`, `areas`, `categories`) opens a page.
 

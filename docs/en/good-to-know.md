@@ -33,7 +33,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 
 ## Where is what?
 
-✨ needs an [AI](best-before.md#ai-optional), 🔑 administrators only – these buttons are hidden for everyone else (since 6.35).
+✨ needs an [AI](best-before.md#ai-optional) (for non-administrators since 6.38 with [*AI for everyone in the household*](best-before.md#who-may-use-the-ai)), 🔑 administrators only – these buttons are hidden for everyone else (since 6.35).
 
 | I want to … | There |
 |---|---|

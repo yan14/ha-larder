@@ -42,3 +42,14 @@ test("6.33: no unnamed buttons, unlabeled fields or broken ARIA in views and dia
   }
   assert.deepEqual(problems, []);
 });
+
+test("6.38 (#344): the notifications dialog of a household member is accessible too", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES, { admin: false });
+  hass.services = { ...hass.services, notify: { mobile_app_annas_phone: {} } };
+  const el = mount(hass);
+  await flush();
+  el.openNotifySetup();
+  await flush();
+  assert.deepEqual(await check(el, "notifications (household member)"), []);
+});

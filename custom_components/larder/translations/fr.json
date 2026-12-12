@@ -362,10 +362,12 @@
           "advanced": {
             "name": "Avancé",
             "data": {
-              "ai_task_entity": "Tâche IA (vide = celle par défaut de Home Assistant)"
+              "ai_task_entity": "Tâche IA (vide = celle par défaut de Home Assistant)",
+              "ai_everyone": "IA pour tout le foyer"
             },
             "data_description": {
-              "ai_task_entity": "Nécessaire seulement si plusieurs services d'IA sont configurés et qu'une option IA est choisie."
+              "ai_task_entity": "Nécessaire seulement si plusieurs services d'IA sont configurés et qu'une option IA est choisie.",
+              "ai_everyone": "Désactivé : ticket, DLC par photo, photo des courses, idées de recettes et les autres boutons IA sont réservés aux administrateurs. Activé : pour tous ceux qui utilisent Larder (l'IA peut coûter de l'argent). Les réglages et les durées apprises restent aux administrateurs."
             }
           },
           "features": {

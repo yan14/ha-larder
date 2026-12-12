@@ -124,9 +124,13 @@ def _ai_candidates(recipes: list[dict[str, Any]], items: list[dict[str, Any]]) -
     return out
 
 
-async def async_suggest_week(hass: HomeAssistant, days: int | None = None, source: str | None = None) -> dict[str, Any]:
+async def async_suggest_week(
+    hass: HomeAssistant, days: int | None = None, source: str | None = None, *, ai_allowed: bool = True
+) -> dict[str, Any]:
     estimator = await async_get_estimator(hass)
     source = source if source in PLAN_SOURCES else getattr(estimator, "plan_source", DEFAULT_PLAN_SOURCE)
+    if not ai_allowed:
+        source = "book"  # 6.38 (#343): without AI for everyone, household members get the recipe book only
     count = max(1, min(MAX_PLAN_DAYS, int(days or getattr(estimator, "plan_days", DEFAULT_PLAN_DAYS))))
     plan = await async_get_plan(hass)
     today = dt_util.now().date()
@@ -211,7 +215,10 @@ def _public(hass: HomeAssistant, result: dict[str, Any], items: list[dict[str, A
 @websocket_api.async_response
 @journal_user
 async def ws_plan_suggest(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    connection.send_result(msg["id"], await async_suggest_week(hass, msg.get("days"), msg.get("source")))
+    from .ai_access import async_ai_allowed  # noqa: PLC0415 - avoids an import cycle
+
+    allowed = await async_ai_allowed(hass, connection.user)
+    connection.send_result(msg["id"], await async_suggest_week(hass, msg.get("days"), msg.get("source"), ai_allowed=allowed))
 
 
 @callback
