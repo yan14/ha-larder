@@ -57,6 +57,7 @@ from .place_suggest import async_setup_place_suggest_websocket
 from .places import async_get_places, async_setup_place_websocket
 from .plan import async_get_plan, async_setup_meal_today_service, async_setup_plan_websocket
 from .plan_print import async_setup_week_print
+from .plan_rules import async_setup_plan_rules_websocket
 from .product import async_setup_product_websocket
 from .product_history import async_setup_product_history_websocket
 from .put_away_review import async_setup_put_away_websocket
@@ -70,6 +71,7 @@ from .repair_hints import async_get_repairs
 from .rescue import async_setup_rescue_service
 from .safety import async_setup_safety
 from .scan import async_setup_webhook, async_teardown_webhook
+from .season import async_setup_season_websocket
 from .shopping_mode import async_setup_shopping_mode_websocket
 from .shopping_photo import async_setup_shopping_photo
 from .simple import async_setup_simple
@@ -155,6 +157,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_recipe_link_websocket(hass)
     async_setup_voucher_websocket(hass)
     async_setup_checkout_websocket(hass)  # 7.3 (Block 88)
+    async_setup_plan_rules_websocket(hass)  # 7.4 (#353)
+    async_setup_season_websocket(hass)  # 7.4 (#354)
     async_setup_notify_actions(hass)
     await async_get_sizes(hass)
     async_setup_learning_websocket(hass)

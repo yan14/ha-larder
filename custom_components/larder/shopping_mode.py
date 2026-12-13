@@ -104,12 +104,14 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> 
     when no store is known for it), and the store's own order of sections applies if it has one.
     """
     from .checkout import async_get_checkout, expected_total  # noqa: PLC0415
+    from .season import async_get_season  # noqa: PLC0415
     from .stock import store_key  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     checkout = await async_get_checkout(hass)
     today = dt_util.now().date()
     checkout.tidy(today)
+    season = await async_get_season(hass)  # 7.4 (#354)
     order = section_order(hass)
     skey = store_key(store)
     if skey and (own := (stock.stores.get(skey) or {}).get("order")):
@@ -161,6 +163,8 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> 
                 entry["prefer"] = stock.store_name(prefer)
             if checkout.kept_today(content, today):
                 entry["kept"] = True
+            if season.match(content, today.month):
+                entry["seasonal"] = True
             if skey:
                 if prefer:
                     entry["here"] = prefer == skey

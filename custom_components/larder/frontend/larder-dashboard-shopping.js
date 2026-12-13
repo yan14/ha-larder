@@ -9,6 +9,7 @@
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 const { checkoutTexts } = await import(`./larder-dashboard-checkout.js${new URL(import.meta.url).search}`); // 7.3 (Block 88)
+const { seasonTexts } = await import(`./larder-dashboard-season.js${new URL(import.meta.url).search}`); // 7.4 (#354)
 
 /** "→ Pantry · Shelf" for the notice after ticking off. */
 function shoppingTextsAdded(lang, r) {
@@ -1136,7 +1137,8 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       const desc = item.description || "";
       const where = item.prefer ? ct.prefer(item.prefer) : !data.store && item.stores && item.stores.length ? `💶 ${item.stores[0]}` : null; // cheapest store
       const often = item.often_missing ? ct.often(item.often_missing.count, item.often_missing.try) : null; // 7.3 (#360)
-      const sub = [desc ? `📝 ${desc}` : null, done && done.text, where, often, lists.size > 1 ? item.list_name : null].filter(Boolean).join(" · ");
+      const inSeason = item.seasonal ? seasonTexts(hass).inSeason : null; // 7.4 (#354)
+      const sub = [desc ? `📝 ${desc}` : null, done && done.text, inSeason, where, often, lists.size > 1 ? item.list_name : null].filter(Boolean).join(" · ");
       if (!done) {
         text.classList.add("editable");
         text.dataset.role = "shop-note";

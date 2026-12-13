@@ -34,6 +34,7 @@ const { installSimple, simpleTexts } = await import(`./larder-dashboard-simple.j
 const { installVoice, voiceTexts } = await import(`./larder-dashboard-voice.js${VERSION_QUERY}`); // 7.0 (#348)
 const { installKitchen, kitchenTexts } = await import(`./larder-dashboard-kitchen.js${VERSION_QUERY}`); // 7.1 (#351, #55)
 const { installCheckout, checkoutTexts } = await import(`./larder-dashboard-checkout.js${VERSION_QUERY}`); // 7.3 (Block 88)
+const { installSeason, seasonTexts } = await import(`./larder-dashboard-season.js${VERSION_QUERY}`); // 7.4 (Block 89)
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -1095,6 +1096,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-voice", voiceTexts(hass).menu, true, () => this.openVoiceSetup()], // 7.0 (#348)
         ["menu-kitchen", kitchenTexts(hass).menuKitchen, true, () => this.setView("kitchen")], // 7.1 (#55)
         ["menu-cards", checkoutTexts(hass).menuCards, true, () => this.openLoyaltyCards()], // 7.3 (#352)
+        ["menu-season", seasonTexts(hass).menu, true, () => this.openSeason()], // 7.4 (#354)
       ]],
       // 6.29 (#328): everything on paper together, the household on its own
       ["print", [
@@ -3370,6 +3372,14 @@ export class LarderDashboard extends HTMLElement {
       tags.dataset.role = "recipe-diets";
       node.append(tags);
     }
+    if ((recipe.tags || []).length || (recipe.seasonal || []).length) {
+      // 7.4 (#353, #354): own tags and what is in season now
+      const st = seasonTexts(this._hass);
+      const parts = [...(recipe.tags || []).map((g) => `#${g}`), ...((recipe.seasonal || []).length ? [st.seasonal(recipe.seasonal.join(", "))] : [])];
+      const extra = el("div", "tag", parts.join(" · "));
+      extra.dataset.role = "recipe-tags";
+      node.append(extra);
+    }
     if (suggestion === null) {
       h.addEventListener("click", () => {
         this._openRecipe = this._openRecipe === recipe.id ? null : recipe.id;
@@ -3550,6 +3560,7 @@ export class LarderDashboard extends HTMLElement {
     else frag.append(el("p", "note", t.weekNone));
     const week = el("div", "bar week");
     week.append(this._weekButton());
+    week.append(this._planFillButton()); // 7.4 (#353): without AI, by rules
     // 6.17 (#295): the plan on paper
     const print = el("button", "", `🖨 ${balanceTexts(this._hass).printShort}`);
     print.type = "button";
@@ -4131,6 +4142,12 @@ export class LarderDashboard extends HTMLElement {
       dietBox.append(wrap);
     }
     this._dietBox = dietBox;
+    // 7.4 (#353): own tags for the plan rules
+    const tagsInput = el("input");
+    tagsInput.type = "text";
+    tagsInput.maxLength = 200;
+    tagsInput.dataset.f = "recipe-tags";
+    tagsInput.value = recipe && recipe.tags ? recipe.tags.join(", ") : "";
     const ingredients = el("textarea");
     ingredients.dataset.f = "ingredients";
     ingredients.value = recipe ? (recipe.ingredients || []).join("\n") : "";
@@ -4153,6 +4170,7 @@ export class LarderDashboard extends HTMLElement {
       field(t.recipeMinutes, minutes),
       field(t.recipeServings, servings),
       field(t.recipeDiets, dietBox),
+      field(seasonTexts(this._hass).tagsLabel, tagsInput),
       field(t.recipeIngredients, ingredients),
       field(t.recipeSteps, steps),
       error,
@@ -4613,6 +4631,12 @@ export class LarderDashboard extends HTMLElement {
     if (st.waste_percent !== null && st.waste_percent !== undefined) summary.push(el("p", "lead", t.statsWaste(st.waste_percent)));
     if (st.avg_days_stored !== null && st.avg_days_stored !== undefined) summary.push(el("p", "note", t.statsAvg(st.avg_days_stored)));
     if (st.thrown_value) summary.push(el("p", "note", t.statsThrownValue(st.thrown_value, st.thrown_priced)));
+    if (st.thrown_co2 && st.thrown_co2.kg) {
+      // 7.4 (#355): an estimate, said so
+      const co2 = el("p", "note", seasonTexts(this._hass).co2(new Intl.NumberFormat(this._hass.language || "de").format(st.thrown_co2.kg), st.thrown_co2.count, st.thrown_co2.assumed));
+      co2.dataset.role = "stats-co2";
+      summary.push(co2);
+    }
     frag.append(
       box(
         `${t.statsEmptied}: ${st.emptied}`,
@@ -5034,6 +5058,11 @@ export class LarderDashboard extends HTMLElement {
       const diets = [...this._dietBox.querySelectorAll("input:checked")].map((b) => b.value);
       if (diets.length || dietsOf(this._editing).length) payload.diets = diets; // empty clears them
     }
+    const tagsField = form.querySelector('[data-f="recipe-tags"]');
+    if (tagsField) {
+      const tags = tagsField.value.split(",").map((g) => g.trim()).filter(Boolean).slice(0, 20);
+      if (tags.length || (this._editing && (this._editing.tags || []).length)) payload.tags = tags; // empty clears them
+    }
     if (this._editing && this._editing.id) payload.recipe_id = this._editing.id;
     else if (this._editing && this._editing.source === "photo") payload.source = "photo";
     else if (this._editing && this._editing.source === "link") {
@@ -5074,6 +5103,7 @@ installVoice(LarderDashboard, { el, isAdmin });
 installKitchen(LarderDashboard, { el, DOMAIN, texts, scopeOfKind, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy) });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installCheckout(LarderDashboard, { el, DOMAIN, isAdmin, sectionNames });
+installSeason(LarderDashboard, { el, DOMAIN });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS, iconOf });
 

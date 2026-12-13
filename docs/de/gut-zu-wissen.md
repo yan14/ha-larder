@@ -63,6 +63,8 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 | im Laden erinnert werden, was noch fehlt | Blueprint **Erinnerung im Laden** unter **Mehr → 🔔 Benachrichtigungen → Weitere Blueprints** ([Gemeinsam einkaufen](kitchen.md#gemeinsam-einkaufen)) |
 | Preise in verschiedenen Läden vergleichen | **🛒 Einkaufen → 📍 Wo bist du?** und **🏪 Preise je Laden** in der Produktansicht ([Einkaufsliste](kitchen.md#einkaufsliste)) |
 | jede Woche Milch auf die Liste | **🛒 Einkaufen → ⋯ Mehr → 🔁 Wiederkehrend** ([Wiederkehrende Einkäufe](kitchen.md#wiederkehrende-einkäufe)) |
+| die Woche ohne KI nach Regeln füllen (Montag vegetarisch, Freitag Fisch) | **Rezepte → Wochenplan → 🧩 Woche füllen** ([Woche füllen nach Regeln](kitchen.md#woche-füllen-nach-regeln)) |
+| sehen, was gerade Saison hat | **Mehr → 🌱 Saisonkalender**; 🌱 in Einkaufsliste und Rezeptbuch ([Saisonkalender](kitchen.md#saisonkalender)) |
 | Kundenkarte und Gutscheine an der Kasse zeigen | **🛒 Einkaufen → 💳 Kasse**; Karten unter **Mehr → 💳 Kundenkarten** ([An der Kasse](kitchen.md#an-der-kasse)) |
 | etwas nicht bekommen | im Einkaufsmodus **⏭** neben dem Eintrag: nächstes Mal oder anderer Laden ([An der Kasse](kitchen.md#an-der-kasse)) |
 | die Einkaufsliste an jemanden ohne Home Assistant schicken | **🛒 Einkaufen → ⋯ Mehr → 📤 Liste teilen** ([An der Kasse](kitchen.md#an-der-kasse)) |

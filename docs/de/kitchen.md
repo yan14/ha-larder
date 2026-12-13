@@ -5,7 +5,7 @@
 <!-- toc -->
 - **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
 - **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Monatsbericht](#monatsbericht) · [Jahresrückblick](#jahresrückblick) · [Wochenrückblick](#wochenrückblick) · [Angebrochenes](#angebrochenes) · [Retten-Liste der Woche](#retten-liste-der-woche) · [Ablaufende Medikamente](#ablaufende-medikamente) · [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) · [Bald leer und Rückrufe](#bald-leer-und-rückrufe)
-- **[Wochenplan](#wochenplan)**: [Wochenvorschlag](#wochenvorschlag)
+- **[Wochenplan](#wochenplan)**: [Wochenvorschlag](#wochenvorschlag) · [Woche füllen nach Regeln](#woche-füllen-nach-regeln) · [Saisonkalender](#saisonkalender)
 - **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [An der Kasse](#an-der-kasse) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
 - **[Notvorrat](#notvorrat)**
 - **[MHD im Kalender](#mhd-im-kalender)**
@@ -224,6 +224,21 @@ Ein Gericht für einen Tag einplanen: **📅 Einplanen** an einer Rezeptidee ode
 **🪄 Woche vorschlagen** auf der Rezeptseite schlägt Gerichte für die nächsten Tage vor (Einstellung *Wochenplan-Vorschlag: Tage*, Standard 5), die zuerst die Dosen verbrauchen, die bald ablaufen. Tage, für die schon etwas geplant ist, werden übersprungen, schon eingeplante Dosen bleiben außen vor. Woher die Gerichte kommen, ist eine Einstellung wie bei der MHD-Schätzung: *nur Rezeptbuch*, *nur KI*, *Rezeptbuch, sonst KI* (Standard) oder *Rezeptbuch und KI zusammen*. Ein Rezept aus dem Buch passt, wenn eine seiner Zutatenzeilen den Inhalt einer Dose nennt. Je Tag siehst du das Gericht und die Dosen, die es verbraucht; **↻ Anderes** tauscht das Gericht, **Entfernen** nimmt den Tag heraus, **Übernehmen** schreibt alles in den Wochenplan (mit Auftau-Erinnerung und fehlenden Zutaten wie gewohnt).
 
 **Tiefkühl zuerst** (seit 6.2): Eingefrorenes bleibt sicher, aber seine beste Qualität endet. Dosen im Gefrierschrank in den letzten Wochen ihrer besten Qualität (Einstellung *Tiefkühl vorziehen: Wochen vor Ende der besten Qualität*, Standard 6, 0 = aus) werden mit eingeplant – nach dem, was im Kühlschrank innerhalb einer Woche abläuft, vor lange Haltbarem – und mit 🧊 gezeigt. Eingefrorenes, das noch lange gut ist, wird nicht vorgeschlagen, damit nichts wahllos aufgetaut wird. Die Rezeptideen bekommen dieselben Dosen, markiert als *eingefroren, bald verwenden*. Übernimmst du einen Tag, kommt am Vortag die gewohnte Auftau-Erinnerung.
+
+### Woche füllen nach Regeln
+
+Seit 7.4 (Block 89) füllt **🧩 Woche füllen** (Rezepte → Wochenplan) die freien Tage der nächsten Woche **aus deinen eigenen Rezepten – ganz ohne KI**. Regeln je Wochentag: **🥕 vegetarisch**, **🌱 vegan**, **🐟 Fisch**, **🥩 Fleisch**, **⚡ schnell** (höchstens 30 Minuten) oder ein eigener **#Tag**. Fisch und Fleisch erkennt Larder an den Zutaten (*Rinderhack*, *Lachsfilet*; *Fleischtomaten* oder ein Schuss *Fischsauce* zählen nicht), ein Rezept ohne beides gilt als vegetarisch; die Häkchen bei *Ernährung* gelten auch. **Eigene Tags** (*Pasta*, *Kinder*, *Gäste*) gibst du einem Rezept beim Bearbeiten im Feld **Tags**. Dazu:
+
+- **Zuerst aufbrauchen, was abläuft:** Rezepte, die bald Ablaufendes verbrauchen, kommen an einen Tag, an dem es noch gut ist.
+- **Keine Wiederholung innerhalb von … Tagen** (Standard 14, 0 = aus) – auch Gerichte, die schon im Plan stehen oder kürzlich dran waren, zählen.
+- **Saisonales bevorzugen** – Rezepte mit Zutaten aus dem [Saisonkalender](#saisonkalender).
+- **Mahlzeit**, wenn du mehrere hast (Standard die letzte, meist Abendessen).
+
+Tage mit Regel werden zuerst gefüllt (*Freitag Fisch* bekommt das Fischrezept, auch wenn es am Dienstag auch gepasst hätte). Die **Vorschau** zeigt je Tag das Gericht mit Auswahl (bis zu fünf Alternativen oder *frei lassen*), was es verbraucht und was davon Saison hat; Tage ohne passendes Rezept stehen mit Grund darunter. **n Tage übernehmen** plant sie ein. Die Regeln werden gespeichert.
+
+### Saisonkalender
+
+Seit 7.4 kennt Larder, wann Obst und Gemüse aus der Region (**Deutschland, Österreich, Schweiz**) Saison hat – frisch vom Feld oder aus dem Lager, angelehnt an die Saisonkalender der Verbraucherzentralen und des BZfE. **Mehr → 🌱 Saisonkalender** zeigt *Jetzt im Dezember: Grünkohl, Rosenkohl, …* und die ganze Liste; **Monate** ändert sie, **＋ Eigener Eintrag** fügt etwas hinzu (z. B. *Topinambur*), **Entfernen** nimmt etwas heraus, und alles lässt sich auf die Liste von Larder zurücksetzen. Was gerade Saison hat, steht in der **Einkaufsliste** mit *🌱 Saison*, im **Rezeptbuch** mit *🌱 Saison: Kürbis*, die **KI-Rezeptideen** bekommen die Liste als Vorschlag für frische Zutaten, und **Woche füllen** bevorzugt solche Rezepte. Verarbeitetes zählt nicht (*Apfelsaft*, *Tomatenmark*).
 
 ## Einkaufsliste
 

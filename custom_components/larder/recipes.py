@@ -11,6 +11,7 @@ import voluptuous as vol
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
+from homeassistant.util import dt as dt_util
 
 from .const import DIETS, DOMAIN, MAX_RECIPE_DAYS, SERVICE_SUGGEST_RECIPES, larder_ids
 from .estimate import EstimateError, async_get_estimator
@@ -86,6 +87,7 @@ def build_instructions(
     chosen: bool = False,
     avoid: list[str] | None = None,
     diets: list[str] | None = None,
+    seasonal: list[str] | None = None,
 ) -> str:
     lines = [
         "You suggest simple home-cooking ideas that use up food before it spoils.",
@@ -124,6 +126,12 @@ def build_instructions(
                 "not fit and add no extra ingredient that breaks it."
             ]
             if diets
+            else []
+        ),
+        *(
+            # 7.4 (#354): regional fruit and vegetables in season now
+            [f"In season here now (prefer these for fresh extra ingredients): {', '.join(seasonal[:25])}."]
+            if seasonal
             else []
         ),
         "For `diets` list which of vegan, vegetarian, gluten_free, lactose_free, kosher, halal the recipe meets.",
@@ -259,6 +267,8 @@ async def async_suggest_recipes(
     if not hass.services.has_service("ai_task", "generate_data"):
         raise EstimateError("ai_unavailable")
 
+    from .season import async_get_season  # noqa: PLC0415
+
     language = hass.config.language
     data: dict[str, Any] = {
         "task_name": "Larder: recipe ideas",
@@ -271,6 +281,7 @@ async def async_suggest_recipes(
             chosen=chosen is not None,
             avoid=[allergen_name(key, "en") for key in estimator.watch_allergens],
             diets=list(getattr(estimator, "diets", []) or []),
+            seasonal=(await async_get_season(hass)).now(dt_util.now().month, language),
         ),
         "structure": STRUCTURE,
     }

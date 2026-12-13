@@ -97,6 +97,7 @@ def build_statistics(
     hass: HomeAssistant, records: list[dict[str, Any]], days: int | None = None, rescues: list[dict[str, Any]] | None = None
 ) -> dict[str, Any]:
     from .balance import category_trends, goal_progress, rescued, waste_goal  # noqa: PLC0415
+    from .co2 import co2_of  # noqa: PLC0415
 
     today = dt_util.now().date()
     since = today - timedelta(days=days) if days else None
@@ -158,6 +159,7 @@ def build_statistics(
         "avg_days_stored": round(sum(stored) / len(stored), 1) if stored else None,
         "thrown_value": thrown_value,
         "thrown_priced": thrown_priced,
+        "thrown_co2": co2_of(wasted),  # 7.4 (#355): an estimate
         "top_thrown": top(wasted),
         "waste_top": waste_top(hass, wasted),
         "top_eaten": top(eaten),

@@ -5,7 +5,7 @@
 <!-- toc -->
 - **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
 - **[Daily summary](#daily-summary)**: [Monthly report](#monthly-report) · [Year review](#year-review) · [Weekly review](#weekly-review) · [Opened items](#opened-items) · [Rescue list of the week](#rescue-list-of-the-week) · [Medicines expiring](#medicines-expiring) · [At the fridge and the compartments](#at-the-fridge-and-the-compartments) · [Running low and recalls](#running-low-and-recalls)
-- **[Meal plan](#meal-plan)**: [Week suggestion](#week-suggestion)
+- **[Meal plan](#meal-plan)**: [Week suggestion](#week-suggestion) · [Fill the week by rules](#fill-the-week-by-rules) · [Seasonal calendar](#seasonal-calendar)
 - **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [At the checkout](#at-the-checkout) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
 - **[Emergency supply](#emergency-supply)**
 - **[Best-before dates in your calendar](#best-before-dates-in-your-calendar)**
@@ -224,6 +224,21 @@ Plan a dish for a day: **📅 Plan** on a recipe idea or a recipe from the book 
 **🪄 Suggest week** on the recipe page proposes dishes for the next days (setting *Week plan suggestion: days*, 5 by default) that use up the containers expiring first. Days that already have a plan are skipped, containers already planned are left out. Where the dishes come from is a setting, like the best-before estimate: *recipe book only*, *AI only*, *recipe book, otherwise AI* (default) or *recipe book and AI together*. A recipe from the book fits when one of its ingredient lines names the contents of a container. Per day you see the dish and the containers it uses; **↻ Other** swaps in another dish, **Remove** drops the day, **Accept** puts everything into the meal plan (with thaw reminders and missing ingredients as usual).
 
 **Freezer first** (since 6.2): frozen food keeps safely, but its best quality ends. Frozen containers within the last weeks of their best quality (setting *Freezer first: weeks before the end of best quality*, 6 by default, 0 = off) are planned too – after what expires within a week in the fridge, before long-life food – and shown with 🧊. Frozen food far from that date is not suggested, so nothing is thawed at random. Recipe ideas get the same containers, marked *frozen, use soon*. Accepting a day brings the usual thaw reminder the day before.
+
+### Fill the week by rules
+
+Since 7.4 (Block 89) **🧩 Fill the week** (Recipes → Week plan) fills the free days of the next week **from your own recipes – without any AI**. Rules per weekday: **🥕 vegetarian**, **🌱 vegan**, **🐟 fish**, **🥩 meat**, **⚡ quick** (at most 30 minutes) or an own **#tag**. Larder recognises fish and meat from the ingredients (*minced beef*, *salmon fillet*; a dash of *fish sauce* does not count), a recipe with neither counts as vegetarian; the *Diet* ticks count too. **Own tags** (*Pasta*, *Kids*, *Guests*) are given to a recipe when editing it, in the field **Tags**. Also:
+
+- **Use what expires first:** recipes that use up something expiring soon go to a day on which it is still good.
+- **No repeat within … days** (default 14, 0 = off) – dishes already in the plan or on recently count too.
+- **Prefer seasonal** – recipes with ingredients from the [seasonal calendar](#seasonal-calendar).
+- **Meal**, if you have several (default the last one, usually dinner).
+
+Days with a rule are filled first (*Friday fish* gets the fish recipe, even if Tuesday would also have fitted). The **preview** shows the dish per day with a choice (up to five alternatives or *leave free*), what it uses up and what is in season; days without a fitting recipe are listed below with the reason. **Take over n days** plans them. The rules are saved.
+
+### Seasonal calendar
+
+Since 7.4 Larder knows when regional fruit and vegetables (**Germany, Austria, Switzerland**) are in season – fresh from the field or from storage, following the seasonal calendars of the German consumer advice centres and the BZfE. **More → 🌱 Seasonal calendar** shows *Now in December: kale, Brussels sprouts, …* and the whole list; **Months** changes it, **＋ Own entry** adds something (e.g. *Jerusalem artichoke*), **Remove** takes something out, and everything can be reset to Larder's list. What is in season now is marked on the **shopping list** with *🌱 in season*, in the **recipe book** with *🌱 in season: pumpkin*, the **AI recipe ideas** get the list as a suggestion for fresh ingredients, and **Fill the week** prefers such recipes. Processed food does not count (*apple juice*, *tomato paste*).
 
 ## Shopping list
 

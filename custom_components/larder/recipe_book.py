@@ -47,6 +47,19 @@ def servings_of(recipe: dict[str, Any]) -> int | None:
     return next((n for line in recipe.get("ingredients") or [] if (n := servings_line(line))), None)
 
 
+MAX_TAGS = 10
+
+
+def clean_tags(tags: list[str] | None) -> list[str]:
+    """7.4 (#353): tags of a recipe, each once (case ignored), short."""
+    out: dict[str, str] = {}
+    for tag in tags or []:
+        text = " ".join(str(tag).split())[:30]
+        if text and text.casefold() not in out:
+            out[text.casefold()] = text
+    return list(out.values())[:MAX_TAGS]
+
+
 def _clean(lines: list[str]) -> list[str]:
     return [line.strip() for line in lines if line.strip()]
 
@@ -80,6 +93,7 @@ class RecipeBook:
         url: str | None = None,
         servings: int | None = None,
         diets: list[str] | None = None,
+        tags: list[str] | None = None,
     ) -> dict[str, Any]:
         """Create a recipe or (with `recipe_id`) replace it."""
         existing = self._recipes.get(recipe_id) if recipe_id else None
@@ -95,6 +109,8 @@ class RecipeBook:
             "minutes": minutes,
             **({"servings": int(servings)} if servings else {}),  # 6.14 (#186): for scaling portions
             **({"diets": [d for d in DIETS if d in diets]} if diets else {}),  # 6.15.1 (#291)
+            # 7.4 (#353): own tags for the plan rules ("Fisch", "schnell", "Pasta"); without tags the old ones stay
+            **({"tags": clean_tags(tags)} if tags else ({"tags": existing["tags"]} if tags is None and existing and existing.get("tags") else {})),
             "source": existing["source"] if existing else source,
             **({"url": url or existing.get("url")} if (url or (existing and existing.get("url"))) else {}),
             "created": existing["created"] if existing else datetime.now(UTC).isoformat(),
@@ -136,7 +152,18 @@ def async_setup_recipe_book_websocket(hass: HomeAssistant) -> None:
 @websocket_api.async_response
 @journal_user
 async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    connection.send_result(msg["id"], {"recipes": (await async_get_recipe_book(hass)).as_list()})
+    from homeassistant.util import dt as dt_util  # noqa: PLC0415
+
+    from .season import async_get_season  # noqa: PLC0415
+
+    # 7.4 (#354): which ingredients are in season now
+    season = await async_get_season(hass)
+    month = dt_util.now().month
+    recipes = []
+    for recipe in (await async_get_recipe_book(hass)).as_list():
+        names = list(dict.fromkeys(e["name"] for line in recipe.get("ingredients") or [] if (e := season.match(line, month))))
+        recipes.append({**recipe, "seasonal": names} if names else recipe)
+    connection.send_result(msg["id"], {"recipes": recipes})
 
 
 @websocket_api.websocket_command(
@@ -149,6 +176,7 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         vol.Optional("minutes"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=1440))),
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
         vol.Optional("diets"): [vol.In(DIETS)],
+        vol.Optional("tags"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=20)),
         vol.Optional("source", default="manual"): vol.In(["manual", "ai", "photo", "link"]),
         vol.Optional("url"): vol.Any(None, vol.All(str, vol.Length(max=500), vol.Match(r"^https?://"))),
     }
@@ -172,6 +200,7 @@ async def ws_recipe_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
             url=msg.get("url"),
             servings=msg.get("servings"),
             diets=msg.get("diets"),
+            tags=msg.get("tags"),
         )
     except KeyError:
         connection.send_error(msg["id"], "not_found", "recipe not found")

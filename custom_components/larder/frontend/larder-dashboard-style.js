@@ -240,6 +240,11 @@ export const STYLE = `
   .cardrow { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--divider-color, #ddd); }
   .cardrow .name { flex: 1; display: flex; flex-direction: column; }
   .cardsource[hidden] { display: none; }
+  /* 7.4 (Block 89): plan rules, seasonal calendar */
+  .planrules { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; margin: 8px 0; }
+  .planrules label { display: flex; flex-direction: column; }
+  .cardrow.seasonnow .name > span:first-child { font-weight: 600; }
+  .chips.months { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
   .soontile { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .soontile > .tile { flex: 1; }
   .tileacts { display: flex; flex-direction: column; gap: 4px; }

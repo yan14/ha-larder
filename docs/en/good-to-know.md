@@ -63,6 +63,8 @@ Short answers to the questions that come up most, and the rules Larder follows e
 | be reminded at the store what is missing | blueprint **Reminder at the store** under **More → 🔔 Notifications → More blueprints** ([Shopping together](kitchen.md#shopping-together)) |
 | compare prices in different stores | **🛒 Shopping → 📍 Where are you?** and **🏪 Prices per store** in the product view ([Shopping list](kitchen.md#shopping-list)) |
 | milk on the list every week | **🛒 Shopping → ⋯ More → 🔁 Recurring** ([Recurring purchases](kitchen.md#recurring-purchases)) |
+| fill the week by rules without AI (Monday vegetarian, Friday fish) | **Recipes → Week plan → 🧩 Fill the week** ([Fill the week by rules](kitchen.md#fill-the-week-by-rules)) |
+| see what is in season | **More → 🌱 Seasonal calendar**; 🌱 on the shopping list and in the recipe book ([Seasonal calendar](kitchen.md#seasonal-calendar)) |
 | show the loyalty card and vouchers at the checkout | **🛒 Shopping → 💳 Checkout**; cards under **More → 💳 Loyalty cards** ([At the checkout](kitchen.md#at-the-checkout)) |
 | didn't get something | in the shopping mode **⏭** next to the item: next time or another shop ([At the checkout](kitchen.md#at-the-checkout)) |
 | send the shopping list to someone without Home Assistant | **🛒 Shopping → ⋯ More → 📤 Share the list** ([At the checkout](kitchen.md#at-the-checkout)) |

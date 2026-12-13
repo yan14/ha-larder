@@ -94,11 +94,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.4:** **Planen mit Regeln** – *Woche füllen* ohne KI (Montag vegetarisch, Freitag Fisch, zuerst aufbrauchen, keine Wiederholung), ein Saisonkalender für die Region mit 🌱 in Einkaufsliste und Rezeptbuch und das CO₂ des Weggeworfenen in der Statistik ([Woche füllen](docs/de/kitchen.md#woche-füllen-nach-regeln)).
+>
 > **7.3:** **An der Kasse** – Kundenkarten als Strichcode (oder als Bild aus ha-lidl/ha-rewe), Gutscheine des Ladens zum Wischen, *Nicht bekommen* mit nächstem Mal oder anderem Laden, erwartete Summe gegen den Kassenbon und die Liste als Text teilen ([An der Kasse](docs/de/kitchen.md#an-der-kasse)).
 >
 > **7.2:** **Sprache versteht mehr** – Mengen (*2 Joghurts*, *die Hälfte*), *Ich habe Milch gekauft*, *Was haben wir im Kühlschrank?*, Einfrieren und Auftauen, *Wie lange hält offene Sahne?* und *Mach das rückgängig* ([Larder per Sprache](docs/de/gut-zu-wissen.md#larder-per-sprache)).
->
-> **7.1:** **Kochen in der Küche** – Kochmodus Schritt für Schritt mit Timern, auch per Sprache (*Nächster Schritt*, *Kochtimer 10 Minuten*), Ersatz aus dem Vorrat, Cups und °F in g und °C, Küchen-Ansicht fürs Wandtablet ([Kochmodus](docs/de/kitchen.md#kochmodus)).
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 

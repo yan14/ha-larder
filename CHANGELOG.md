@@ -3,6 +3,14 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.4.0
+
+Block 89: plan rules, seasonal calendar, CO₂ (#353, #354, #355).
+
+- **Fill the week by rules – without AI** (#353): 🧩 Fill the week in the week plan. Rules per weekday (vegetarian, vegan, fish, meat, quick or an own #tag), use what expires first (only on a day it is still good), no repeat within n days (planned and recent dishes count), prefer seasonal, the meal. Days with a rule are filled first. Preview with up to five alternatives per day or *leave free*, days without a fitting recipe with the reason; nothing is saved before *Take over*. Fish and meat are recognised from the ingredients; recipes get **own tags** in the editor.
+- **Seasonal calendar** (#354): regional fruit and vegetables for Germany, Austria and Switzerland, months of the main season (field or storage). More → 🌱 Seasonal calendar: what is in season now, change months, own entries, remove, reset. 🌱 on the shopping list and in the recipe book; the AI recipe ideas get the list; Fill the week prefers seasonal recipes. Processed food (apple juice, tomato paste) does not count.
+- **CO₂ of thrown-away food** (#355): the statistics show an estimate of kg CO₂ next to the money value – values per food or group after ifeu (2020), weight from the pack size or the container, a typical weight otherwise (counted and said). Clearly marked as an estimate.
+
 ## 7.3.0
 
 Block 88: in the shop and at the checkout (#352, #359, #360, #361, #362).
