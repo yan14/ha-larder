@@ -111,6 +111,43 @@ S = {
   "fr": ["combien de temps reste-t-il sur le minuteur cuisine"],
   "nl": ["hoe lang loopt de kooktimer nog"],
  },
+ "put_away": {
+  "de": ["(ich habe|wir haben) {product} (gekauft|eingeräumt|eingekauft)", "(leg|lege|pack|packe|räum|räume|bring|bringe) {product} (in|ins|in den|in die|in das) {place}",
+         "(ich habe|wir haben) {product} (in|ins|in den|in die|in das) {place} (gelegt|gestellt|geräumt|eingeräumt)"],
+  "en": ["(i|we) bought {product}", "(i|we) put away {product}", "put {product} (in|into) [the ]{place}"],
+  "fr": ["(j'ai|on a) acheté {product}", "(j'ai|on a) rangé {product}", "(range|mets) {product} dans {place}"],
+  "nl": ["(ik heb|we hebben) {product} (gekocht|opgeborgen)", "(zet|leg) {product} in [de |het ]{place}"],
+ },
+ "in_place": {
+  "de": ["was (liegt|lagert) (im|in der|in dem|auf dem|auf der) {place}", "was haben wir (im|in der|in dem) {place}", "was ist (im|in der|in dem) {place} drin"],
+  "en": ["what (is|'s) (stored|kept) in the {place}", "what do we have in the {place}"],
+  "fr": ["qu'est-ce qu'on a dans {place}", "qu'est-ce qui est rangé dans {place}"],
+  "nl": ["wat ligt er in [de |het ]{place}", "wat hebben we in [de |het ]{place}"],
+ },
+ "freeze": {
+  "de": ["(ich habe|wir haben) {product} eingefroren", "friere {product} ein", "frier {product} ein"],
+  "en": ["(i|we) froze {product}", "(i|we) put {product} in the freezer", "freeze {product}"],
+  "fr": ["(j'ai|on a) congelé {product}", "congèle {product}"],
+  "nl": ["(ik heb|we hebben) {product} ingevroren", "vries {product} in"],
+ },
+ "thaw": {
+  "de": ["(ich habe|wir haben) {product} zum auftauen (rausgenommen|herausgenommen|rausgelegt)", "(ich taue|wir tauen) {product} auf", "{product} taut auf", "(ich habe|wir haben) {product} aufgetaut"],
+  "en": ["(i|we) took {product} out to thaw", "(i'm|i am|we're|we are) thawing {product}", "{product} is thawing", "(i|we) thawed {product}"],
+  "fr": ["(j'ai|on a) sorti {product} pour [le |la |les ]décongeler", "(je décongèle|on décongèle) {product}", "{product} décongèle"],
+  "nl": ["(ik heb|we hebben) {product} uit de vriezer gehaald", "(ik ontdooi|we ontdooien) {product}", "{product} ontdooit"],
+ },
+ "shelf_life": {
+  "de": ["wie lange hält [sich ]{product}", "wie lange (ist|sind) {product} haltbar", "wie lange kann ich {product} (aufheben|aufbewahren|lagern)"],
+  "en": ["how long does {product} (keep|last)", "how long (is|are) {product} good [for]", "how long can i keep {product}"],
+  "fr": ["combien de temps se conserve[nt] {product}", "combien de temps (garder|conserver) {product}"],
+  "nl": ["hoe lang (is|blijft|zijn|blijven) {product} houdbaar", "hoe lang kan ik {product} bewaren"],
+ },
+ "undo": {
+  "de": ["(mach|mache) das rückgängig", "rückgängig [machen]"],
+  "en": ["undo that", "undo [the ]last booking"],
+  "fr": ["annule ça", "annule la dernière réservation"],
+  "nl": ["maak dat ongedaan", "ongedaan maken"],
+ },
 }
 HEAD = """blueprint:
   name: Larder – by voice (Assist)
@@ -120,7 +157,8 @@ HEAD = """blueprint:
     "I ate the yoghurt", "I opened the ketchup", "Put butter on the shopping list", "Fill box 3 with chili" –
     in German, English, French and Dutch. Bookings follow the dashboard's rules, are in the journal as by voice
     and can be undone there. While cooking (cooking mode): "Next step", "How much flour do I need?",
-    "Cooking timer 10 minutes for pasta". AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
+    "Cooking timer 10 minutes for pasta". Since 7.2: "I ate 2 yoghurts", "I bought milk", "What do we have in
+    the fridge?", "I froze the chili", "How long does opened cream keep?", "Undo that". AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
     this blueprint.
     Larder per Sprache: Fragen und Buchungen über Assist auf Deutsch, Englisch, Französisch und Niederländisch.
   domain: automation
@@ -146,6 +184,7 @@ actions:
       content: "{{ trigger.slots.content | default('') }}"
       minutes: "{{ trigger.slots.minutes | default('') }}"
       name: "{{ trigger.slots.name | default('') }}"
+      place: "{{ trigger.slots.place | default('') }}"
     response_variable: answer
   - set_conversation_response: "{{ answer.speech }}"
 """

@@ -94,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.2:** **Voice understands more** – amounts (*2 yoghurts*, *half*), *I bought milk*, *What do we have in the fridge?*, freeze and thaw, *How long does opened cream keep?* and *Undo that* ([Larder by voice](docs/en/good-to-know.md#larder-by-voice)).
+>
 > **7.1:** **Cooking in the kitchen** – a cooking mode step by step with timers, also by voice (*Next step*, *Cooking timer 10 minutes*), substitutes from the stock, cups and °F in g and °C, a kitchen view for a wall tablet ([Cooking mode](docs/en/kitchen.md#cooking-mode)).
 >
 > **7.0:** **Larder by voice** – *Do we have milk?*, *Where is the ketchup?*, *I ate the yoghurt*: ask and book with Assist in four languages, with any AI assistant without setup and fixed questions on Alexa ([Larder by voice](docs/en/good-to-know.md#larder-by-voice)).
->
-> **6.39:** **Try it online** – the real dashboard with sample data at [yan14.github.io/ha-larder](https://yan14.github.io/ha-larder/), no installation; switch language and design at the top, nothing is saved.
 
 All versions are in the [changelog](CHANGELOG.md).
 

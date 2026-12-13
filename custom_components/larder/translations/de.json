@@ -701,6 +701,10 @@
           "name": "Inhalt",
           "description": "Was in die Dose kam."
         },
+        "place": {
+          "name": "Ort",
+          "description": "Bereich oder Fach (z. B. Keller, Kühlschrank Tür)."
+        },
         "minutes": {
           "name": "Minuten",
           "description": "Für den Kochtimer (Zahl oder Zahlwort)."
@@ -793,7 +797,13 @@
         "cook_repeat": "Kochmodus: Schritt wiederholen",
         "cook_amount": "Kochmodus: wie viel … brauche ich?",
         "cook_timer": "Kochmodus: Kochtimer",
-        "cook_timer_left": "Kochmodus: wie lange laufen die Timer?"
+        "cook_timer_left": "Kochmodus: wie lange laufen die Timer?",
+        "put_away": "… gekauft / eingeräumt",
+        "in_place": "Was ist im …?",
+        "freeze": "… eingefroren",
+        "thaw": "… zum Auftauen rausgenommen",
+        "shelf_life": "Wie lange hält …?",
+        "undo": "Mach das rückgängig"
       }
     }
   },

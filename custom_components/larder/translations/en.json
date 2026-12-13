@@ -701,6 +701,10 @@
           "name": "Content",
           "description": "What was put into the container."
         },
+        "place": {
+          "name": "Place",
+          "description": "Area or compartment (e.g. basement, fridge door)."
+        },
         "minutes": {
           "name": "Minutes",
           "description": "For the cooking timer (number or number word)."
@@ -793,7 +797,13 @@
         "cook_repeat": "Cooking mode: repeat the step",
         "cook_amount": "Cooking mode: how much … do I need?",
         "cook_timer": "Cooking mode: cooking timer",
-        "cook_timer_left": "Cooking mode: how long are the timers?"
+        "cook_timer_left": "Cooking mode: how long are the timers?",
+        "put_away": "… bought / put away",
+        "in_place": "What is in the …?",
+        "freeze": "… frozen",
+        "thaw": "… taken out to thaw",
+        "shelf_life": "How long does … keep?",
+        "undo": "Undo that"
       }
     }
   },

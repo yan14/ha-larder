@@ -86,6 +86,7 @@ async def async_add_stock(
     area_id: str | None,
     compartment: str | None,
     user_id: str | None = None,
+    via: str = VIA,
 ) -> dict[str, Any]:
     from .disposable import async_create_items  # noqa: PLC0415
     from .shopping_mode import async_shopping_details, async_tick_off  # noqa: PLC0415
@@ -93,7 +94,7 @@ async def async_add_stock(
 
     found = await async_find_by_code(hass, code or "", None if code else product)
     known = found.get("known")
-    with journal_scope("added", user_id, via=VIA):
+    with journal_scope("added", user_id, via=via):
         if known is not None:
             if area_id:
                 known = {**known, "area_id": area_id, "compartment": compartment or ""}

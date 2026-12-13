@@ -301,6 +301,12 @@ voice:
             - cook_amount
             - cook_timer
             - cook_timer_left
+            - put_away
+            - in_place
+            - freeze
+            - thaw
+            - shelf_life
+            - undo
     product:
       required: false
       example: Milch
@@ -314,6 +320,11 @@ voice:
     content:
       required: false
       example: Chili
+      selector:
+        text:
+    place:
+      required: false
+      example: Keller
       selector:
         text:
     minutes:

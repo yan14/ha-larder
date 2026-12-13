@@ -236,6 +236,14 @@ Since 7.0 you ask and book by voice – with Assist in the Home Assistant app, o
 | *I opened the ketchup.* | shortens the date like **Opened** in the dashboard |
 | *Put butter on the shopping list.* · *Fill box 3 with chili.* | onto the right list (with the brand) · container filled, date estimated |
 | *Next step* · *How much flour do I need?* · *Cooking timer 10 minutes for pasta* | in the [cooking mode](kitchen.md#cooking-mode) (since 7.1) |
+| *I ate 2 yoghurts* · *200 grams of flour used up* · *half of the chili* | amounts and number words (*two*, *box three*); half a container stays as it is (since 7.2) |
+| *I bought milk* · *Put 2 packs of pasta in the basement* | put away like **📥 Put away** – at the usual place or the one said, ticks off the shopping list; new things are under *Recently put away* (since 7.2) |
+| *What do we have in the fridge?* · *What is stored in the basement shelf?* | the contents of an area or compartment, what expires first first (since 7.2) |
+| *I froze the chili* · *I took the minced meat out to thaw* | like **🧊 Freeze** or **Thawed** in the dashboard (since 7.2) |
+| *How long does opened cream keep?* · *How long does minced meat keep in the fridge?* | from the shelf-life table, without AI (since 7.2) |
+| *Undo that* | takes back your last booking by voice of the last 10 minutes – only your own (since 7.2) |
+
+After an update with new sentences, import the blueprint **Larder by voice** again (choose *Overwrite* on import – the automation stays).
 
 **Like the dashboard:** Larder books opened packs first, then the earliest best-before date; a group (*Milk*) counts all its products. If a name fits several products (*Heinz Ketchup*, *Curry Ketchup*), Larder asks back instead of guessing. Every booking is in the [journal](dashboard.md#journal) as *🗣 by voice* with the person and can be undone there.
 

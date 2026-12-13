@@ -89,7 +89,7 @@ const TEXT = {
     allPeople: "Iedereen",
     allAreas: "Alle ruimtes",
     allKinds: "Alles",
-    kinds: { added: "Opgeborgen", taken: "Uitgenomen", eaten: "Gegeten", thrown: "Weggegooid", cooked: "Gekookt", moved: "Verplaatst", opened: "Geopend", transfer: "Overgeschept" },
+    kinds: { added: "Opgeborgen", taken: "Uitgenomen", eaten: "Gegeten", thrown: "Weggegooid", cooked: "Gekookt", moved: "Verplaatst", opened: "Aangebroken", transfer: "Overgeschept" },
     usedUp: "Opgebruikt",
     nobody: "Automatisering",
     byVoice: "🗣 met spraak",

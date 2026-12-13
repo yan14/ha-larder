@@ -701,6 +701,10 @@
           "name": "Inhoud",
           "description": "Wat er in de bak ging."
         },
+        "place": {
+          "name": "Plek",
+          "description": "Ruimte of vak (bijv. kelder, koelkastdeur)."
+        },
         "minutes": {
           "name": "Minuten",
           "description": "Voor de kooktimer (getal of telwoord)."
@@ -793,7 +797,13 @@
         "cook_repeat": "Kookmodus: stap herhalen",
         "cook_amount": "Kookmodus: hoeveel … heb ik nodig?",
         "cook_timer": "Kookmodus: kooktimer",
-        "cook_timer_left": "Kookmodus: hoe lang lopen de timers nog?"
+        "cook_timer_left": "Kookmodus: hoe lang lopen de timers nog?",
+        "put_away": "… gekocht / opgeborgen",
+        "in_place": "Wat hebben we in de …?",
+        "freeze": "… ingevroren",
+        "thaw": "… uit de vriezer gehaald",
+        "shelf_life": "Hoe lang is … houdbaar?",
+        "undo": "Maak dat ongedaan"
       }
     }
   },

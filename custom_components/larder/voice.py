@@ -26,7 +26,7 @@ import voluptuous as vol
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_validation as cv, entity_registry as er, intent
+from homeassistant.helpers import area_registry as ar, config_validation as cv, entity_registry as er, intent
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_CC, DATA_STOCK, DOMAIN, KIND_CONTAINER, KIND_VOUCHER, PACK_KINDS, pick
@@ -45,15 +45,20 @@ HAVE, WHERE, EXPIRING, CONTAINER, COOK_TODAY, RUNNING_LOW, SHOPPING_LIST = (
     "LarderHave", "LarderWhere", "LarderExpiring", "LarderContainer", "LarderCookToday", "LarderRunningLow", "LarderShoppingList",
 )
 USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL = "LarderUsedUp", "LarderThrownAway", "LarderOpened", "LarderAddToShoppingList", "LarderFill"
-QUESTIONS = (HAVE, WHERE, EXPIRING, CONTAINER, COOK_TODAY, RUNNING_LOW, SHOPPING_LIST)
-BOOKINGS = (USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL)
+# 7.2 (#363–#368): understand more
+PUT_AWAY, IN_PLACE, FREEZE, THAW, SHELF_LIFE, UNDO = (
+    "LarderPutAway", "LarderInPlace", "LarderFreeze", "LarderThaw", "LarderShelfLife", "LarderUndo",
+)
+QUESTIONS = (HAVE, WHERE, EXPIRING, CONTAINER, COOK_TODAY, RUNNING_LOW, SHOPPING_LIST, IN_PLACE, SHELF_LIFE)
+BOOKINGS = (USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL, PUT_AWAY, FREEZE, THAW)
 # 7.1 (#356): the cooking mode by voice
 COOK_NEXT, COOK_BACK, COOK_REPEAT, COOK_AMOUNT, COOK_TIMER, COOK_TIMER_LEFT = (
     "LarderCookNext", "LarderCookBack", "LarderCookRepeat", "LarderCookAmount", "LarderCookTimer", "LarderCookTimerLeft",
 )
 COOKING = (COOK_NEXT, COOK_BACK, COOK_REPEAT, COOK_AMOUNT, COOK_TIMER, COOK_TIMER_LEFT)
-ALL_INTENTS = QUESTIONS + BOOKINGS + COOKING
+ALL_INTENTS = QUESTIONS + BOOKINGS + COOKING + (UNDO,)
 _SHORT = {  # names for the action and the blueprints
+    "put_away": PUT_AWAY, "in_place": IN_PLACE, "freeze": FREEZE, "thaw": THAW, "shelf_life": SHELF_LIFE, "undo": UNDO,
     "cook_next": COOK_NEXT, "cook_back": COOK_BACK, "cook_repeat": COOK_REPEAT, "cook_amount": COOK_AMOUNT,
     "cook_timer": COOK_TIMER, "cook_timer_left": COOK_TIMER_LEFT,
     "have": HAVE, "where": WHERE, "expiring": EXPIRING, "container": CONTAINER, "cook_today": COOK_TODAY,
@@ -61,12 +66,19 @@ _SHORT = {  # names for the action and the blueprints
     "opened": OPENED, "add_to_list": ADD_TO_LIST, "fill": FILL,
 }
 _NEEDS = {
+    PUT_AWAY: ("product",), IN_PLACE: ("place",), FREEZE: ("product",), THAW: ("product",), SHELF_LIFE: ("product",),
     COOK_AMOUNT: ("product",), COOK_TIMER: ("minutes",),
     HAVE: ("product",), WHERE: ("product",), CONTAINER: ("container",), USED_UP: ("product",), THROWN_AWAY: ("product",),
     OPENED: ("product",), ADD_TO_LIST: ("product",), FILL: ("container", "content"),
 }
 
 _DESCRIPTIONS = {
+    PUT_AWAY: "Larder: products were bought or put away – add them to the stock (at their usual place, or the place said). Slot product: name, may start with an amount ('2 packs of pasta'); optional slot place: area or compartment.",
+    IN_PLACE: "Larder: what is kept in an area or compartment (fridge, basement shelf). Slot place: its name.",
+    FREEZE: "Larder: a product was put into the freezer – move it there with the freezer date. Slot product: its name.",
+    THAW: "Larder: a frozen product was taken out to thaw – shortens its date, moves it to the fridge. Slot product: its name.",
+    SHELF_LIFE: "Larder: how long a food keeps (fridge, freezer, pantry, after opening), from Larder's shelf-life table, without AI. Slot product: the food, may say 'opened' or a place.",
+    UNDO: "Larder: undo the last booking the same person made by voice in the last 10 minutes.",
     COOK_NEXT: "Larder cooking mode: go to the next step of the recipe being cooked and read it.",
     COOK_BACK: "Larder cooking mode: go back one step of the recipe being cooked and read it.",
     COOK_REPEAT: "Larder cooking mode: read the current step of the recipe being cooked again.",
@@ -80,8 +92,8 @@ _DESCRIPTIONS = {
     COOK_TODAY: "Larder: what is planned to cook today; otherwise a recipe that fits the stock or what has to be used up.",
     RUNNING_LOW: "Larder: which products are below their minimum stock.",
     SHOPPING_LIST: "Larder: read the open items of the shopping list.",
-    USED_UP: "Larder: one pack or container of a product was used up or eaten – book it out of the stock. Slot product: its name.",
-    THROWN_AWAY: "Larder: one pack or container of a product was thrown away – book it out as waste. Slot product: its name.",
+    USED_UP: "Larder: a product was used up or eaten – book it out of the stock. Slot product: its name, may start with an amount ('2 yoghurts', '200 g flour', 'half of the chili').",
+    THROWN_AWAY: "Larder: a product was thrown away – book it out as waste. Slot product: its name, may start with an amount.",
     OPENED: "Larder: a pack of a product was opened (shortens its best-before date). Slot product: its name.",
     ADD_TO_LIST: "Larder: put a product onto the shopping list. Slot product: its name.",
     FILL: "Larder: fill an empty storage container with something. Slots container (name or number) and content (what was put in).",
@@ -133,6 +145,30 @@ _TEXT: dict[str, dict[str, Any]] = {
         "filled": lambda name, content, until: f"Okay, {name} ist mit {content} gefüllt" + (f", haltbar bis {until}." if until else "."),
         "missing_slot": "Das habe ich nicht verstanden. Sag bitte den Namen dazu.",
         "failed": "Das hat leider nicht geklappt.",
+        "used_up_n": lambda n, name, left: f"Okay, {n} {name} ausgebucht." + (f" Noch {left} da." if left else " Das waren die letzten."),
+        "thrown_n": lambda n, name, left: f"Okay, {n} {name} als weggeworfen gebucht." + (f" Noch {left} da." if left else ""),
+        "half_container": lambda name, title: f"Okay, der Rest vom {name} bleibt in {title}.",
+        "put_away": lambda n, name, place: f"Okay, {n + ' ' if n else ''}{name} eingeräumt" + (f" – {place}." if place else "."),
+        "put_new": "Neu angelegt, Preis und MHD kannst du unter Zuletzt eingeräumt ergänzen.",
+        "ticked": "Von der Einkaufsliste abgehakt.",
+        "no_place": lambda q: f"Einen Ort {q} kenne ich nicht.",
+        "in_place": lambda place, items: f"{place}: {items}.",
+        "in_place_empty": lambda place: f"{place}: Dort ist nichts eingetragen.",
+        "frozen": lambda name, until: f"Okay, {name} ist eingefroren" + (f", haltbar bis {until}." if until else "."),
+        "no_freezer": "Es gibt keinen Bereich für den Gefrierschrank.",
+        "not_frozen": lambda q: f"{q} ist nicht eingefroren.",
+        "already_frozen": lambda name: f"{name} ist schon im Gefrierschrank.",
+        "thawed": lambda name, until: f"Okay, {name} taut auf" + (f", verbrauchen bis {until}." if until else "."),
+        "shelf": lambda food, parts: f"{food}: {parts}.",
+        "shelf_unknown": lambda q: f"Wie lange {q} hält, steht nicht in meiner Tabelle.",
+        "shelf_fridge": lambda d: f"im Kühlschrank {d}", "shelf_freezer": lambda d: f"eingefroren {d}", "shelf_pantry": lambda d: f"im Vorrat {d}",
+        "shelf_opened": lambda d: f"angebrochen {d}", "shelf_no": "nicht zum Aufbewahren dort",
+        "span_days": lambda n: "1 Tag" if n == 1 else f"{n} Tage", "span_weeks": lambda n: "1 Woche" if n == 1 else f"{n} Wochen",
+        "span_months": lambda n: "1 Monat" if n == 1 else f"{n} Monate", "span_years": lambda n: "1 Jahr" if n == 1 else f"etwa {n} Jahre",
+        "about": "etwa",
+        "undone": lambda what: f"Okay, rückgängig gemacht: {what}.",
+        "undo_none": "In den letzten 10 Minuten hast du nichts per Sprache gebucht.",
+        "kinds": {"added": "eingeräumt", "eaten": "gegessen", "thrown": "weggeworfen", "opened": "angebrochen", "moved": "umgeräumt", "taken": "entnommen"},
         "no_session": "Gerade läuft kein Kochmodus. Starte ihn bei einem Rezept mit Kochen starten.",
         "step": lambda n, total, text: f"Schritt {n} von {total}: {text}",
         "last": "Das war der letzte Schritt. Guten Appetit!",
@@ -178,6 +214,30 @@ _TEXT: dict[str, dict[str, Any]] = {
         "filled": lambda name, content, until: f"Okay, {name} is filled with {content}" + (f", good until {until}." if until else "."),
         "missing_slot": "I did not get that. Please say the name too.",
         "failed": "Sorry, that did not work.",
+        "used_up_n": lambda n, name, left: f"Okay, {n} {name} booked out." + (f" {left} left." if left else " Those were the last ones."),
+        "thrown_n": lambda n, name, left: f"Okay, {n} {name} booked as thrown away." + (f" {left} left." if left else ""),
+        "half_container": lambda name, title: f"Okay, the rest of the {name} stays in {title}.",
+        "put_away": lambda n, name, place: f"Okay, {n + ' ' if n else ''}{name} put away" + (f" – {place}." if place else "."),
+        "put_new": "Created new – add price and date under Recently put away.",
+        "ticked": "Ticked off the shopping list.",
+        "no_place": lambda q: f"I don't know a place {q}.",
+        "in_place": lambda place, items: f"{place}: {items}.",
+        "in_place_empty": lambda place: f"{place}: nothing is recorded there.",
+        "frozen": lambda name, until: f"Okay, {name} is frozen" + (f", good until {until}." if until else "."),
+        "no_freezer": "There is no area for the freezer.",
+        "not_frozen": lambda q: f"{q} is not frozen.",
+        "already_frozen": lambda name: f"{name} is in the freezer already.",
+        "thawed": lambda name, until: f"Okay, {name} is thawing" + (f", use by {until}." if until else "."),
+        "shelf": lambda food, parts: f"{food}: {parts}.",
+        "shelf_unknown": lambda q: f"How long {q} keeps is not in my table.",
+        "shelf_fridge": lambda d: f"in the fridge {d}", "shelf_freezer": lambda d: f"frozen {d}", "shelf_pantry": lambda d: f"in the pantry {d}",
+        "shelf_opened": lambda d: f"once opened {d}", "shelf_no": "not to be kept there",
+        "span_days": lambda n: "1 day" if n == 1 else f"{n} days", "span_weeks": lambda n: "1 week" if n == 1 else f"{n} weeks",
+        "span_months": lambda n: "1 month" if n == 1 else f"{n} months", "span_years": lambda n: "1 year" if n == 1 else f"about {n} years",
+        "about": "about",
+        "undone": lambda what: f"Okay, undone: {what}.",
+        "undo_none": "You have not booked anything by voice in the last 10 minutes.",
+        "kinds": {"added": "put away", "eaten": "eaten", "thrown": "thrown away", "opened": "opened", "moved": "moved", "taken": "taken out"},
         "no_session": "No cooking mode is running. Start it on a recipe with Start cooking.",
         "step": lambda n, total, text: f"Step {n} of {total}: {text}",
         "last": "That was the last step. Enjoy your meal!",
@@ -223,6 +283,30 @@ _TEXT: dict[str, dict[str, Any]] = {
         "filled": lambda name, content, until: f"D'accord, {name} est rempli de {content}" + (f", à consommer avant le {until}." if until else "."),
         "missing_slot": "Je n'ai pas compris. Dis aussi le nom, s'il te plaît.",
         "failed": "Désolé, cela n'a pas marché.",
+        "used_up_n": lambda n, name, left: f"D'accord, {n} {name} sortis du stock." + (f" Il en reste {left}." if left else " C'étaient les derniers."),
+        "thrown_n": lambda n, name, left: f"D'accord, {n} {name} notés comme jetés." + (f" Il en reste {left}." if left else ""),
+        "half_container": lambda name, title: f"D'accord, le reste de {name} reste dans {title}.",
+        "put_away": lambda n, name, place: f"D'accord, {n + ' ' if n else ''}{name} rangé" + (f" – {place}." if place else "."),
+        "put_new": "Créé – ajoute prix et date sous Rangé récemment.",
+        "ticked": "Coché sur la liste de courses.",
+        "no_place": lambda q: f"Je ne connais pas d'endroit {q}.",
+        "in_place": lambda place, items: f"{place} : {items}.",
+        "in_place_empty": lambda place: f"{place} : rien n'y est noté.",
+        "frozen": lambda name, until: f"D'accord, {name} est congelé" + (f", à consommer avant le {until}." if until else "."),
+        "no_freezer": "Il n'y a pas de zone pour le congélateur.",
+        "not_frozen": lambda q: f"{q} n'est pas congelé.",
+        "already_frozen": lambda name: f"{name} est déjà au congélateur.",
+        "thawed": lambda name, until: f"D'accord, {name} décongèle" + (f", à consommer avant le {until}." if until else "."),
+        "shelf": lambda food, parts: f"{food} : {parts}.",
+        "shelf_unknown": lambda q: f"Combien de temps se conserve {q} n'est pas dans mon tableau.",
+        "shelf_fridge": lambda d: f"au frigo {d}", "shelf_freezer": lambda d: f"congelé {d}", "shelf_pantry": lambda d: f"au placard {d}",
+        "shelf_opened": lambda d: f"une fois entamé {d}", "shelf_no": "à ne pas conserver là",
+        "span_days": lambda n: "1 jour" if n == 1 else f"{n} jours", "span_weeks": lambda n: "1 semaine" if n == 1 else f"{n} semaines",
+        "span_months": lambda n: f"{n} mois", "span_years": lambda n: "1 an" if n == 1 else f"environ {n} ans",
+        "about": "environ",
+        "undone": lambda what: f"D'accord, annulé : {what}.",
+        "undo_none": "Tu n'as rien réservé à la voix ces 10 dernières minutes.",
+        "kinds": {"added": "rangé", "eaten": "mangé", "thrown": "jeté", "opened": "entamé", "moved": "déplacé", "taken": "retiré"},
         "no_session": "Aucun mode cuisine n'est en cours. Lance-le sur une recette avec Commencer à cuisiner.",
         "step": lambda n, total, text: f"Étape {n} sur {total} : {text}",
         "last": "C'était la dernière étape. Bon appétit !",
@@ -268,6 +352,30 @@ _TEXT: dict[str, dict[str, Any]] = {
         "filled": lambda name, content, until: f"Oké, {name} is gevuld met {content}" + (f", houdbaar tot {until}." if until else "."),
         "missing_slot": "Dat heb ik niet begrepen. Zeg alsjeblieft ook de naam.",
         "failed": "Sorry, dat is niet gelukt.",
+        "used_up_n": lambda n, name, left: f"Oké, {n} {name} uitgeboekt." + (f" Nog {left} over." if left else " Dat waren de laatste."),
+        "thrown_n": lambda n, name, left: f"Oké, {n} {name} als weggegooid geboekt." + (f" Nog {left} over." if left else ""),
+        "half_container": lambda name, title: f"Oké, de rest van de {name} blijft in {title}.",
+        "put_away": lambda n, name, place: f"Oké, {n + ' ' if n else ''}{name} opgeborgen" + (f" – {place}." if place else "."),
+        "put_new": "Nieuw aangemaakt – vul prijs en datum aan onder Onlangs opgeborgen.",
+        "ticked": "Afgevinkt op de boodschappenlijst.",
+        "no_place": lambda q: f"Een plek {q} ken ik niet.",
+        "in_place": lambda place, items: f"{place}: {items}.",
+        "in_place_empty": lambda place: f"{place}: daar staat niets.",
+        "frozen": lambda name, until: f"Oké, {name} is ingevroren" + (f", houdbaar tot {until}." if until else "."),
+        "no_freezer": "Er is geen ruimte voor de vriezer.",
+        "not_frozen": lambda q: f"{q} is niet ingevroren.",
+        "already_frozen": lambda name: f"{name} zit al in de vriezer.",
+        "thawed": lambda name, until: f"Oké, {name} ontdooit" + (f", opmaken tot {until}." if until else "."),
+        "shelf": lambda food, parts: f"{food}: {parts}.",
+        "shelf_unknown": lambda q: f"Hoe lang {q} houdbaar is, staat niet in mijn tabel.",
+        "shelf_fridge": lambda d: f"in de koelkast {d}", "shelf_freezer": lambda d: f"ingevroren {d}", "shelf_pantry": lambda d: f"in de voorraadkast {d}",
+        "shelf_opened": lambda d: f"aangebroken {d}", "shelf_no": "daar niet te bewaren",
+        "span_days": lambda n: "1 dag" if n == 1 else f"{n} dagen", "span_weeks": lambda n: "1 week" if n == 1 else f"{n} weken",
+        "span_months": lambda n: "1 maand" if n == 1 else f"{n} maanden", "span_years": lambda n: "1 jaar" if n == 1 else f"ongeveer {n} jaar",
+        "about": "ongeveer",
+        "undone": lambda what: f"Oké, ongedaan gemaakt: {what}.",
+        "undo_none": "Je hebt de laatste 10 minuten niets met spraak geboekt.",
+        "kinds": {"added": "opgeborgen", "eaten": "gegeten", "thrown": "weggegooid", "opened": "aangebroken", "moved": "verplaatst", "taken": "uitgenomen"},
         "no_session": "Er loopt geen kookmodus. Start die bij een recept met Beginnen met koken.",
         "step": lambda n, total, text: f"Stap {n} van {total}: {text}",
         "last": "Dat was de laatste stap. Eet smakelijk!",
@@ -312,6 +420,50 @@ def clean_name(spoken: str | None) -> str:
     """The product name as spoken without articles, quotes and punctuation at the end."""
     text = " ".join(str(spoken or "").replace("“", "").replace("”", "").replace('"', "").split()).strip(" .,!?;:")
     return _ARTICLES.sub("", text).strip()
+
+
+def _is_number(text: str) -> bool:
+    try:
+        float(text)
+    except (TypeError, ValueError):
+        return False
+    return True
+
+
+_HALF = re.compile(
+    r"^(?:die\s+|eine\s+|ein\s+)?(?:hälfte|halbe|halbes|half|la\s+moitié|de\s+helft)\b\s*(?:von\s+der|von\s+dem|vom|von|der|des|of\s+the|of|the|du|de\s+la|des|de|l'|van\s+de|van\s+het|van)?\s*",
+    re.IGNORECASE,
+)
+_UNIT_WORDS = {
+    "g": ("g", "gramm", "gram", "grams", "grammes", "gr"),
+    "ml": ("ml", "milliliter", "millilitre", "millilitres", "milliliters"),
+    "pcs": ("stück", "stk", "piece", "pieces", "pcs", "stuks", "stuk", "morceaux", "morceau", "packungen", "packung", "packs",
+            "pack", "packets", "packet", "pakjes", "pakje", "paquets", "paquet", "dosen", "gläser", "flaschen", "bottles",
+            "cans", "jars", "boîtes", "bouteilles", "flessen", "blikken", "potten"),
+}
+
+
+def split_amount(spoken: str | None) -> tuple[float | None, bool, str | None, str]:
+    """7.2 (#363): '2 Joghurts' → (2, False, None, 'Joghurts'), '200 Gramm Mehl' → (200, False, 'g', 'Mehl'),
+    'die Hälfte vom Chili' → (None, True, None, 'Chili'), 'zwei Packungen Nudeln' → (2, False, 'pcs', 'Nudeln')."""
+    text = " ".join(str(spoken or "").split())
+    if half := _HALF.match(text):
+        return None, True, None, text[half.end():].strip() or text
+    words = text.split(" ")
+    if len(words) < 2:
+        return None, False, None, text
+    value = spoken_number(words[0])
+    if value is None:
+        return None, False, None, text
+    rest = words[1:]
+    unit = None
+    for key, names in _UNIT_WORDS.items():
+        if rest and rest[0].casefold().rstrip(".") in names:
+            unit, rest = key, rest[1:]
+            break
+    if rest and rest[0].casefold() in ("of", "de", "d'", "van"):
+        rest = rest[1:]
+    return (value, False, unit, " ".join(rest)) if rest else (None, False, None, text)
 
 
 def _key(text: str | None) -> str:
@@ -364,6 +516,10 @@ def entries(hass: HomeAssistant) -> list[dict[str, Any]]:
         st = hass.states.get(entity_id) if entity_id else None
         return None if st is None or st.state in (STATE_UNKNOWN, STATE_UNAVAILABLE) else st
 
+    from .freezing import _storage_of_area  # noqa: PLC0415
+    from .shelf_life import FREEZER  # noqa: PLC0415
+
+    freezers = {a.id for a in ar.async_get(hass).async_list_areas() if _storage_of_area(hass, a) == FREEZER}
     out: list[dict[str, Any]] = []
     today = dt_util.now().date()
     for entry in hass.config_entries.async_entries(DOMAIN):
@@ -374,6 +530,7 @@ def entries(hass: HomeAssistant) -> list[dict[str, Any]]:
         content_state = state("text", cc, "content")
         content = (content_state.state if content_state else "").strip()
         count = 1
+        unit = None
         if kind in PACK_KINDS:
             portions = state("number", cc, "portions")
             unit = state("select", cc, "unit")
@@ -390,6 +547,7 @@ def entries(hass: HomeAssistant) -> list[dict[str, Any]]:
             best_before = None
         comp = state("text", cc, "compartment")
         device = device_of(hass, cc, entry)
+        area_id = device.area_id if device else None
         out.append(
             {
                 "cc": cc,
@@ -404,6 +562,10 @@ def entries(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "days_left": (best_before - today).days if best_before else None,
                 "opened": bool(content_state and content_state.attributes.get("opened")),
                 "group": stock.group_of(content) if stock is not None and content else None,
+                "area_id": area_id,
+                "frozen": area_id in freezers,
+                "unit": unit.state if unit else None,
+                "amount": float(portions.state) if kind in PACK_KINDS and portions and _is_number(portions.state) else None,
             }
         )
     return out
@@ -453,6 +615,9 @@ def find_container(rows: list[dict[str, Any]], spoken: str) -> dict[str, Any] | 
             return row
     number = re.fullmatch(rf"(?:{_CONTAINER_WORDS}\s*)?(?:nr\.?|nummer|number|numéro|nummer)?\s*(\w+)", query)
     wanted = number.group(1) if number else query
+    as_number = spoken_number(wanted)  # 7.2 (#363): "Dose drei"
+    if as_number is not None and as_number == int(as_number):
+        wanted = str(int(as_number))
     for row in containers:
         title = _key(row["title"])
         last = re.search(r"(\w+)$", title)
@@ -513,19 +678,20 @@ async def async_answer(
     intent_type = _SHORT.get(intent_type, intent_type)
     lang = _lang(language or hass.config.language)
     text = pick(_TEXT, lang)
-    slots = {
-        k: clean_name(v) if k not in ("content", "minutes", "name") else " ".join(str(v or "").split()).strip(" .,!?")
-        for k, v in (slots or {}).items()
-        if v
-    }
+    raw = {k: " ".join(str(v or "").split()).strip(" .,!?") for k, v in (slots or {}).items() if v}
+    slots = {k: clean_name(v) if k not in ("content", "minutes", "name", "place") else v for k, v in raw.items()}
+    if "product" in raw:
+        slots["_raw"] = raw["product"]
     if intent_type not in ALL_INTENTS:
         return Answer(text["failed"], ok=False)
     if any(not slots.get(name) for name in _NEEDS.get(intent_type, ())):
         return Answer(text["missing_slot"], ok=False)
+    if intent_type == UNDO:
+        return await _undo(hass, slots, lang, text, user_id)
     try:
         handler = _HANDLERS[intent_type]
         if intent_type in BOOKINGS:
-            kind = {USED_UP: "eaten", THROWN_AWAY: "thrown", OPENED: "opened", FILL: "added"}.get(intent_type)
+            kind = {USED_UP: "eaten", THROWN_AWAY: "thrown", OPENED: "opened", FILL: "added", PUT_AWAY: "added", FREEZE: "moved", THAW: "moved"}.get(intent_type)
             with journal_scope(kind, user_id, via=VIA):
                 return await handler(hass, slots, lang, text)
         return await handler(hass, slots, lang, text)
@@ -617,17 +783,57 @@ async def _shopping_list(hass, slots, lang, text) -> Answer:
 
 async def _take(hass, slots, lang, text, outcome: str) -> Answer:
     from .notify_actions import async_run_action  # noqa: PLC0415
+    from .stock import async_take_one  # noqa: PLC0415
 
-    rows, names = match(entries(hass), slots["product"])
+    amount, half, unit, name = split_amount(slots.get("_raw") or slots["product"])
+    rows, names = match(entries(hass), name)
     if names:
         return Answer(text["ask"](_join(names[:MAX_NAMED], _OR[lang])), ok=False, choices=names[:MAX_NAMED])
     if not rows:
-        return Answer(text["not_found"](slots["product"]), ok=False)
+        return Answer(text["not_found"](clean_name(name)), ok=False)
     row = _pick(rows)
-    await async_run_action(hass, "EATEN" if outcome == "eaten" else "THROWN", row["cc"])
-    left = sum(r["count"] for r in entries(hass) if _key(r["content"]) == _key(row["content"]))
+    content = row["content"]
+    same = lambda: [r for r in entries(hass) if _key(r["content"]) == _key(content)]  # noqa: E731
+    if row["kind"] not in PACK_KINDS:
+        if half:
+            # 7.2 (#363): half of a container – the rest stays, nothing is booked
+            return Answer(text["half_container"](content, row["title"]), data={"product": content})
+        await async_run_action(hass, "EATEN" if outcome == "eaten" else "THROWN", row["cc"])
+        left = sum(r["count"] for r in same())
+        say = text["used_up"] if outcome == "eaten" else text["thrown"]
+        return Answer(say(content, left), booked=True, data={"product": content, "left": left})
+    # packs: an amount (2 yoghurts, 200 g, half) across packs, opened and earliest first
+    if amount and unit in ("g", "ml") and row.get("unit") == unit and row.get("amount"):
+        # an amount of a pack in g or ml: taken from the pack chosen like in the dashboard
+        await async_take_one(hass, row["cc"], outcome, int(round(amount)))
+        rest = sum(r.get("amount") or 0 for r in same() if r.get("unit") == unit)
+        say_n = text["used_up_n"] if outcome == "eaten" else text["thrown_n"]
+        return Answer(say_n(f"{amount:g} {unit}", content, f"{rest:g} {unit}" if rest else 0), booked=True, data={"product": content})
+    total = sum(r["count"] for r in rows if _key(r["content"]) == _key(content))
+    if half:
+        wanted = max(1, round(total / 2))
+    elif amount and (unit is None or unit == "pcs" or row.get("unit") == unit):
+        wanted = int(round(amount))
+    else:
+        wanted = None
+    taken = 0
+    if wanted is None:
+        await async_take_one(hass, row["cc"], outcome)
+        taken = 1
+    else:
+        while taken < wanted:
+            candidates = [r for r in same() if r["kind"] in PACK_KINDS]
+            if not candidates:
+                break
+            step = min(wanted - taken, _pick(candidates)["count"])
+            await async_take_one(hass, _pick(candidates)["cc"], outcome, step)
+            taken += step
+    left = sum(r["count"] for r in same())
+    if taken > 1:
+        say_n = text["used_up_n"] if outcome == "eaten" else text["thrown_n"]
+        return Answer(say_n(taken, content, left), booked=True, data={"product": content, "left": left, "taken": taken})
     say = text["used_up"] if outcome == "eaten" else text["thrown"]
-    return Answer(say(row["content"], left), booked=True, data={"product": row["content"], "left": left})
+    return Answer(say(content, left), booked=True, data={"product": content, "left": left, "taken": taken})
 
 
 _OR = {"de": "oder", "en": "or", "fr": "ou", "nl": "of"}
@@ -710,6 +916,209 @@ async def _fill(hass, slots, lang, text) -> Answer:
         except HomeAssistantError:
             until = None  # estimate switched off or nothing found: filled without a date, like in the dashboard
     return Answer(text["filled"](row["title"], content, spoken_date(until, lang)), booked=True, data={"container": row["title"]})
+
+
+# ----- 7.2 (#363–#368): understand more -----
+
+_PLACE_WORDS = re.compile(
+    r"^(?:(?:im|in\s+der|in\s+dem|in\s+den|in\s+die|ins|in|auf\s+dem|auf\s+der|aufs|am|zum|zur|the|in\s+the|into\s+the|into|on\s+the|"
+    r"dans\s+le|dans\s+la|dans\s+les|dans\s+l'|dans|au|à\s+la|sur\s+le|sur\s+la|in\s+de|in\s+het|op\s+de|naar\s+de|de|het|le|la|les|l')\s+)+",
+    re.IGNORECASE,
+)
+
+
+def find_place(hass: HomeAssistant, rows: list[dict[str, Any]], spoken: str) -> tuple[str, str | None, str | None] | None:
+    """An area (and maybe a compartment) as spoken: 'im Kühlschrank', 'Keller Regal', 'the basement shelf'.
+
+    Returns (area name, area id, compartment) – the area may be None when only a compartment name fits."""
+    query = _key(_PLACE_WORDS.sub("", " ".join(str(spoken or "").split())).strip(" .,!?"))
+    if not query:
+        return None
+    areas = {_key(a.name): a for a in ar.async_get(hass).async_list_areas()}
+    comps = {_key(r["compartment"]): r["compartment"] for r in rows if r["compartment"]}
+    if query in areas:
+        return areas[query].name, areas[query].id, None
+    for name, area in sorted(areas.items(), key=lambda kv: -len(kv[0])):
+        if query.startswith(name + " ") or query.startswith(name + "-"):
+            rest = query[len(name):].strip(" -")
+            comp = comps.get(rest) or next((c for k, c in comps.items() if k.startswith(rest)), rest)
+            return area.name, area.id, comp
+    if query in comps:
+        return "", None, comps[query]
+    close = difflib.get_close_matches(query, list(areas), n=1, cutoff=0.8)
+    if close:
+        return areas[close[0]].name, areas[close[0]].id, None
+    return None
+
+
+async def _put_away(hass, slots, lang, text) -> Answer:
+    from .automation import async_add_stock  # noqa: PLC0415
+
+    amount, _half, _unit, name = split_amount(slots.get("_raw") or slots["product"])
+    name = clean_name(name)
+    area_id = compartment = None
+    if slots.get("place"):
+        place = find_place(hass, entries(hass), slots["place"])
+        if place is None or place[1] is None:
+            return Answer(text["no_place"](slots["place"]), ok=False)
+        _area, area_id, compartment = place
+    # the known spelling when it is in stock (Heinz Ketchup for "ketchup" only if unique)
+    rows, names = match(entries(hass), name)
+    if names:
+        return Answer(text["ask"](_join(names[:MAX_NAMED], _OR[lang])), ok=False, choices=names[:MAX_NAMED])
+    product = rows[0]["content"] if rows else name[:1].upper() + name[1:]
+    packs = max(1, min(50, int(round(amount)))) if amount else 1
+    try:
+        result = await async_add_stock(hass, product, None, packs, None, area_id, compartment, None, via=VIA)
+    except HomeAssistantError:
+        return Answer(text["failed"], ok=False)
+    after = next((r for r in entries(hass) if r["device_id"] == result.get("device_id")), None)
+    where = text["in"](_place(after)) if after and (after["area"] or after["compartment"]) else None
+    speech = text["put_away"](str(packs) if packs > 1 else "", result["product"], where)
+    if result.get("new"):
+        speech += " " + text["put_new"]
+    if result.get("ticked"):
+        speech += " " + text["ticked"]
+    return Answer(speech, booked=True, data={"product": result["product"], "added": result.get("added")})
+
+
+async def _in_place(hass, slots, lang, text) -> Answer:
+    rows = entries(hass)
+    place = find_place(hass, rows, slots["place"])
+    if place is None:
+        return Answer(text["no_place"](slots["place"]), ok=False)
+    area, _area_id, comp = place
+    inside = [
+        r for r in rows
+        if r["content"] and (not area or _key(r["area"]) == _key(area)) and (not comp or _key(r["compartment"]) == _key(comp))
+    ]
+    label = ", ".join(x for x in (area, comp) if x)
+    if not inside:
+        return Answer(text["in_place_empty"](label))
+    counts: dict[str, int] = {}
+    first: dict[str, int] = {}
+    for r in inside:
+        counts[r["content"]] = counts.get(r["content"], 0) + r["count"]
+        if r["days_left"] is not None:
+            first[r["content"]] = min(first.get(r["content"], 9999), r["days_left"])
+    names = sorted(counts, key=lambda n: (first.get(n, 9999), n.casefold()))
+    items = [f"{n} ({counts[n]})" if counts[n] > 1 else n for n in names]
+    return Answer(text["in_place"](label, _named(items, text)), data={"count": len(names)})
+
+
+async def _freeze(hass, slots, lang, text) -> Answer:
+    from .freezing import async_freeze, freezer_area  # noqa: PLC0415
+
+    if freezer_area(hass) is None:
+        return Answer(text["no_freezer"], ok=False)
+    rows, names = match(entries(hass), slots["product"])
+    if names:
+        return Answer(text["ask"](_join(names[:MAX_NAMED], _OR[lang])), ok=False, choices=names[:MAX_NAMED])
+    if not rows:
+        return Answer(text["not_found"](slots["product"]), ok=False)
+    fresh = [r for r in rows if not r["frozen"]]
+    if not fresh:
+        return Answer(text["already_frozen"](rows[0]["content"]), ok=False)
+    row = _pick(fresh)
+    try:
+        result = await async_freeze(hass, row["cc"])
+    except HomeAssistantError:
+        return Answer(text["failed"], ok=False)
+    return Answer(text["frozen"](row["content"], spoken_date(result.get("best_before"), lang)), booked=True, data={"product": row["content"]})
+
+
+async def _thaw(hass, slots, lang, text) -> Answer:
+    from .plan import async_get_plan  # noqa: PLC0415
+
+    rows, names = match([r for r in entries(hass) if r["frozen"]], slots["product"])
+    if names:
+        return Answer(text["ask"](_join(names[:MAX_NAMED], _OR[lang])), ok=False, choices=names[:MAX_NAMED])
+    if not rows:
+        return Answer(text["not_frozen"](slots["product"]), ok=False)
+    row = sorted(rows, key=lambda r: (r["best_before"] or "9999", r["area"].casefold()))[0]
+    await (await async_get_plan(hass)).async_mark_thawed([row["cc"]])
+    after = next((r for r in entries(hass) if r["cc"] == row["cc"]), row)
+    return Answer(text["thawed"](row["content"], spoken_date(after["best_before"], lang)), booked=True, data={"product": row["content"]})
+
+
+_OPENED_WORDS = re.compile(r"\b(?:offene[nmrs]?|offen|angebrochene[nmrs]?|angebrochen|geöffnete[nmrs]?|geöffnet|opened|open|ouverte?s?|entamée?s?|geopende?|aangebroken|open)\b", re.IGNORECASE)
+_STORAGE_WORDS = (
+    ("freezer", re.compile(r"\b(?:eingefroren|gefrierschrank|gefrierfach|tiefkühl\w*|frozen|freezer|congelée?s?|congélateur|ingevroren|vriezer|diepvries)\b", re.IGNORECASE)),
+    ("fridge", re.compile(r"\b(?:kühlschrank|fridge|frigo|réfrigérateur|koelkast)\b", re.IGNORECASE)),
+    ("pantry", re.compile(r"\b(?:vorrat|vorratsschrank|keller|schrank|pantry|cupboard|placard|cave|voorraadkast|kast|kelder)\b", re.IGNORECASE)),
+)
+_FILLER = re.compile(r"\b(?:im|in|in der|in dem|in the|the|au|dans le|dans la|in de|sich|noch|wenn|when|once|une fois|als)\b", re.IGNORECASE)
+
+
+def _span(text: dict[str, Any], days: int) -> str:
+    if days < 14:
+        return text["span_days"](days)
+    if days < 60:
+        return f"{text['about']} {text['span_weeks'](round(days / 7))}"
+    if days < 365:
+        return f"{text['about']} {text['span_months'](round(days / 30))}"
+    return text["span_years"](max(1, round(days / 365)))
+
+
+async def _shelf_life(hass, slots, lang, text) -> Answer:
+    from . import shelf_life  # noqa: PLC0415
+
+    spoken = slots.get("_raw") or slots["product"]
+    opened = bool(_OPENED_WORDS.search(spoken))
+    storage = next((key for key, pattern in _STORAGE_WORDS if pattern.search(spoken)), None)
+    food = spoken
+    for pattern in (_OPENED_WORDS, *(p for _, p in _STORAGE_WORDS)):
+        food = pattern.sub(" ", food)
+    food = clean_name(" ".join(_FILLER.sub(" ", food).split()))
+    entry = shelf_life.find_entry(food, lang) if food else None
+    if entry is None:
+        return Answer(text["shelf_unknown"](food or spoken), ok=False)
+    name = shelf_life.food_name(entry, lang)
+    keys = {"fridge": shelf_life.FRIDGE, "freezer": shelf_life.FREEZER, "pantry": shelf_life.PANTRY}
+    parts: list[str] = []
+    if opened:
+        try:
+            result = shelf_life.lookup(food, area_name=None, temperature_c=None, label_texts=(), vacuum=False, language=lang,
+                                       storage_hint=keys.get(storage or "fridge"), opened=True)
+            parts.append(text["shelf_opened"](_span(text, result.days)))
+        except (shelf_life.TableNoMatch, shelf_life.TableUnknownStorage, shelf_life.TableUnsuitable):
+            pass
+    for key in ([storage] if storage and not opened else [] if opened and parts else ["fridge", "freezer", "pantry"]):
+        days = entry.days.get(keys[key])
+        if days:
+            parts.append(text[f"shelf_{key}"](_span(text, days)))
+        elif storage:
+            parts.append(text[f"shelf_{key}"](text["shelf_no"]))
+    if not parts:
+        return Answer(text["shelf_unknown"](food), ok=False)
+    return Answer(text["shelf"](name, _join(parts, text["and"])), data={"food": name})
+
+
+UNDO_SECONDS = 600
+
+
+async def _undo(hass, slots, lang, text, user_id: str | None = None) -> Answer:
+    from datetime import timedelta  # noqa: PLC0415
+
+    from .journal import async_get_journal  # noqa: PLC0415
+
+    journal = await async_get_journal(hass)
+    await journal.async_flush()
+    cutoff = dt_util.now() - timedelta(seconds=UNDO_SECONDS)
+    mine = [
+        r for r in journal.records
+        if r.get("via") == VIA and not r.get("undone") and r.get("kind") != "undo" and r.get("user_id") == user_id
+        and (dt_util.parse_datetime(r.get("ts") or "") or cutoff) > cutoff
+    ]
+    if not mine:
+        return Answer(text["undo_none"], ok=False)
+    record = max(mine, key=lambda r: (r.get("ts") or "", r.get("seq") or 0))
+    try:
+        await journal.async_undo(record["id"])
+    except HomeAssistantError:
+        return Answer(text["failed"], ok=False)
+    what = f"{record.get('content') or ''} {text['kinds'].get(record.get('kind'), '')}".strip()
+    return Answer(text["undone"](what), booked=True, data={"record": record["id"]})
 
 
 # ----- 7.1 (#356): the cooking mode -----
@@ -812,6 +1221,7 @@ async def _cook_timer_left(hass, slots, lang, text) -> Answer:
 
 
 _HANDLERS = {
+    PUT_AWAY: _put_away, IN_PLACE: _in_place, FREEZE: _freeze, THAW: _thaw, SHELF_LIFE: _shelf_life,
     COOK_NEXT: _cook_next, COOK_BACK: _cook_back, COOK_REPEAT: _cook_repeat, COOK_AMOUNT: _cook_amount,
     COOK_TIMER: _cook_timer, COOK_TIMER_LEFT: _cook_timer_left,
     HAVE: _have, WHERE: _where, EXPIRING: _expiring, CONTAINER: _container, COOK_TODAY: _cook_today,
@@ -836,10 +1246,12 @@ class LarderIntent(intent.IntentHandler):
         schema = {vol.Required(name): cv.string for name in self._slots}
         if self.intent_type == COOK_TIMER:
             schema[vol.Optional("name")] = cv.string
+        if self.intent_type == PUT_AWAY:
+            schema[vol.Optional("place")] = cv.string
         return schema or None
 
     async def async_handle(self, intent_obj: intent.Intent) -> intent.IntentResponse:
-        names = (*self._slots, "name") if self.intent_type == COOK_TIMER else self._slots
+        names = (*self._slots, "name") if self.intent_type == COOK_TIMER else (*self._slots, "place") if self.intent_type == PUT_AWAY else self._slots
         slots = {name: (intent_obj.slots.get(name) or {}).get("value") for name in names}
         user_id = intent_obj.context.user_id if intent_obj.context else None
         answer = await async_answer(intent_obj.hass, self.intent_type, slots, intent_obj.language, user_id)
@@ -862,7 +1274,7 @@ def async_setup_voice(hass: HomeAssistant) -> None:
         answer = await async_answer(
             hass,
             call.data["intent"],
-            {k: call.data.get(k) for k in ("product", "container", "content", "minutes", "name")},
+            {k: call.data.get(k) for k in ("product", "container", "content", "minutes", "name", "place")},
             call.data.get("language"),
             call.context.user_id,
         )
@@ -879,6 +1291,7 @@ def async_setup_voice(hass: HomeAssistant) -> None:
                 vol.Optional("product"): text,
                 vol.Optional("container"): text,
                 vol.Optional("content"): text,
+                vol.Optional("place"): text,
                 vol.Optional("minutes"): vol.All(vol.Coerce(str), vol.Length(max=20)),
                 vol.Optional("name"): vol.All(cv.string, vol.Length(max=40)),
                 vol.Optional("language"): vol.All(cv.string, vol.Length(max=10)),

@@ -701,6 +701,10 @@
           "name": "Contenu",
           "description": "Ce qui a été mis dans la boîte."
         },
+        "place": {
+          "name": "Endroit",
+          "description": "Zone ou compartiment (p. ex. cave, porte du frigo)."
+        },
         "minutes": {
           "name": "Minutes",
           "description": "Pour le minuteur cuisine (nombre ou en toutes lettres)."
@@ -793,7 +797,13 @@
         "cook_repeat": "Mode cuisine : répéter l'étape",
         "cook_amount": "Mode cuisine : combien de … ?",
         "cook_timer": "Mode cuisine : minuteur cuisine",
-        "cook_timer_left": "Mode cuisine : combien de temps restent les minuteurs ?"
+        "cook_timer_left": "Mode cuisine : combien de temps restent les minuteurs ?",
+        "put_away": "… acheté / rangé",
+        "in_place": "Qu'est-ce qu'on a dans … ?",
+        "freeze": "… congelé",
+        "thaw": "… sorti pour décongeler",
+        "shelf_life": "Combien de temps se conserve … ?",
+        "undo": "Annule ça"
       }
     }
   },

@@ -236,6 +236,14 @@ Seit 7.0 fragst und buchst du per Sprache – mit Assist in der Home-Assistant-A
 | *Ich habe den Ketchup angebrochen.* | kürzt das MHD wie **Angebrochen** im Dashboard |
 | *Butter auf die Einkaufsliste.* · *Fülle Dose 3 mit Chili.* | auf die passende Liste (mit Marke) · Dose befüllt, MHD geschätzt |
 | *Nächster Schritt* · *Wie viel Mehl brauche ich?* · *Kochtimer 10 Minuten für Nudeln* | im [Kochmodus](kitchen.md#kochmodus) (seit 7.1) |
+| *Ich habe 2 Joghurts gegessen* · *200 Gramm Mehl verbraucht* · *die Hälfte vom Chili* | Mengen und Zahlwörter (*zwei*, *Dose drei*); die halbe Dose bleibt, wie sie ist (seit 7.2) |
+| *Ich habe Milch gekauft* · *Pack 2 Packungen Nudeln in den Keller* | eingeräumt wie mit **📥 Einräumen** – am üblichen Platz oder dem genannten, hakt die Einkaufsliste ab; Neues steht unter *Zuletzt eingeräumt* (seit 7.2) |
+| *Was haben wir im Kühlschrank?* · *Was liegt im Keller Regal?* | Inhalt eines Bereichs oder Fachs, was zuerst abläuft zuerst (seit 7.2) |
+| *Ich habe das Chili eingefroren* · *Ich habe das Hackfleisch zum Auftauen rausgenommen* | wie **🧊 Einfrieren** bzw. **Aufgetaut** im Dashboard (seit 7.2) |
+| *Wie lange hält offene Sahne?* · *Wie lange hält Hackfleisch im Kühlschrank?* | aus der Haltbarkeitstabelle, ohne KI (seit 7.2) |
+| *Mach das rückgängig* | nimmt deine letzte Buchung per Sprache der letzten 10 Minuten zurück – nur deine eigene (seit 7.2) |
+
+Nach einem Update mit neuen Sätzen den Blueprint **Larder per Sprache** neu importieren (beim Import *Überschreiben* wählen – die Automatisierung bleibt).
 
 **Wie im Dashboard:** Larder bucht angebrochene Packungen zuerst, dann die mit dem frühesten MHD; eine Gruppe (*Milch*) zählt alle ihre Produkte. Passt ein Name zu mehreren Produkten (*Heinz Ketchup*, *Curry Ketchup*), fragt Larder nach, statt zu raten. Jede Buchung steht im [Journal](dashboard.md#journal) als *🗣 per Sprache* mit der Person und lässt sich dort rückgängig machen.
 

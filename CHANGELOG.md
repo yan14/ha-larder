@@ -3,6 +3,19 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.2.0
+
+Block 87: Larder by voice understands more (#363, #364, #365, #366, #367, #368).
+
+- **Amounts and number words** (#363): *I ate 2 yoghurts*, *zwei Heinz Ketchup weggeworfen*, *200 grams of flour* (packs in g/ml), *half of the chili* (packs: half of them; a container: the rest stays, nothing is booked), *Dose drei*. Several packs are taken in the dashboard's order (opened first, then the earliest date).
+- **Put away by voice** (#364): *I bought milk*, *Put 2 packs of pasta in the basement* – like `larder.add_stock`: the usual place or the one said (area, also *area + compartment*), the shopping list item is ticked off, unknown products are created and listed under *Recently put away*. A place Larder does not know is said instead of guessed.
+- **What is where** (#365): *What do we have in the fridge?*, *Was liegt im Keller Regal?* – the contents of an area or compartment, earliest dates first, at most five named plus the count.
+- **Freeze and thaw** (#366): *I froze the chili* (like 🧊 Freeze: freezer, freezer date), *I took the minced meat out to thaw* (like *Thawed*: thawed date, flexible containers to the fridge); the journal shows them as moved.
+- **Shelf-life questions** (#367): *How long does opened cream keep?*, *Wie lange hält Hackfleisch im Kühlschrank?* – from the built-in table (fridge, freezer, pantry, after opening), without AI.
+- **Undo** (#368): *Undo that* / *Mach das rückgängig* takes back the last booking by voice of the same person within 10 minutes – never someone else's.
+- Six more intents for AI agents and the sentences in four languages; checked against Home Assistant's own sentences (calendar, rooms, time, timers).
+- Fix: the Dutch journal said *Geopend* for opened packs – now *Aangebroken* like everywhere else.
+
 ## 7.1.0
 
 Block 86: cooking in the kitchen (#351, #356, #357, #358, #55).

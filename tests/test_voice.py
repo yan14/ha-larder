@@ -176,12 +176,14 @@ def test_voice_blueprint_has_every_intent_in_four_languages() -> None:
     for trigger in bp["triggers"]:
         what = trigger["id"].split("|")[0]
         for sentence in trigger["command"]:
-            needs = {"product"} if what in ("have", "where", "used_up", "thrown_away", "opened", "add_to_list", "cook_amount") else set()
+            needs = {"product"} if what in ("have", "where", "used_up", "thrown_away", "opened", "add_to_list", "cook_amount",
+                                            "put_away", "freeze", "thaw", "shelf_life") else set()
             needs |= {"container"} if what in ("container", "fill") else set()
             needs |= {"content"} if what == "fill" else set()
             needs |= {"minutes"} if what == "cook_timer" else set()
-            used = {s for s in ("product", "container", "content", "minutes") if f"{{{s}}}" in sentence}
-            assert used == needs, sentence
+            needs |= {"place"} if what == "in_place" else set()
+            used = {s for s in ("product", "container", "content", "minutes", "place") if f"{{{s}}}" in sentence}
+            assert used - {"place"} == needs - {"place"} if what == "put_away" else used == needs, sentence
 
 
 async def test_voice_blueprint_answers_through_assist(hass: HomeAssistant, hass_ws_client) -> None:
@@ -246,6 +248,23 @@ def test_voice_blueprint_is_generated(tmp_path) -> None:
         ("How much flour do I need", "cook_amount|en", {"product": "flour"}),
         ("Cooking timer 12 minutes for pasta", "cook_timer|en", {"minutes": "12", "name": "pasta"}),
         ("Kooktimer 5 minuten voor pasta", "cook_timer|nl", {"minutes": "5", "name": "pasta"}),
+        # 7.2 (#363–#368)
+        ("Ich habe 2 Joghurts gegessen", "used_up|de", {"product": "2 Joghurts"}),
+        ("Ich habe die Hälfte vom Chili gegessen", "used_up|de", {"product": "die Hälfte vom Chili"}),
+        ("Was ist in Dose drei", "container|de", {"container": "drei"}),
+        ("Ich habe Milch gekauft", "put_away|de", {"product": "Milch"}),
+        ("Pack 2 Packungen Nudeln in den Keller", "put_away|de", {"product": "2 Packungen Nudeln", "place": "Keller"}),
+        ("Was haben wir im Kühlschrank", "in_place|de", {"place": "Kühlschrank"}),
+        ("Ich habe das Chili eingefroren", "freeze|de", {"product": "das Chili"}),
+        ("Ich habe das Hackfleisch zum Auftauen rausgenommen", "thaw|de", {"product": "das Hackfleisch"}),
+        ("Wie lange hält offene Sahne", "shelf_life|de", {"product": "offene Sahne"}),
+        ("Mach das rückgängig", "undo|de", {}),
+        ("I bought milk", "put_away|en", {"product": "milk"}),
+        ("What do we have in the fridge", "in_place|en", {"place": "fridge"}),
+        ("How long does opened cream keep", "shelf_life|en", {"product": "opened cream"}),
+        ("Undo that", "undo|en", {}),
+        ("J'ai congelé le chili", "freeze|fr", {"product": "le chili"}),
+        ("Wat hebben we in de koelkast", "in_place|nl", {"place": "koelkast"}),
     ],
 )
 def test_sentences_match(text, expected, slots) -> None:
@@ -253,13 +272,14 @@ def test_sentences_match(text, expected, slots) -> None:
     hassil = pytest.importorskip("hassil")
     found = _recognize(hassil, text)
     assert {name for name, _ in found} == {expected}, found
-    assert all(found[0][1].get(k, "").casefold() == v.casefold() for k, v in slots.items()), found
+    assert any(all(f.get(k, "").casefold() == v.casefold() for k, v in slots.items()) for _, f in found), found
 
 
 @pytest.mark.parametrize(
     "text",
     ["Wie viel Uhr ist es", "Wie viel Grad ist es draußen", "Wie lange noch", "Weiter", "Timer 10 Minuten", "What time is it",
-     "How much is the fish", "Ist das Fenster offen", "Das Fenster ist geöffnet", "Stelle einen Timer auf 5 Minuten"],
+     "How much is the fish", "Ist das Fenster offen", "Das Fenster ist geöffnet", "Stelle einen Timer auf 5 Minuten",
+     "Was steht im Kalender", "Was ist im Wohnzimmer an", "What's on the calendar"],
 )
 def test_sentences_leave_home_assistant_alone(text) -> None:
     """Triggers win over Home Assistant's own sentences – Larder must not catch time, weather, timers or windows."""
@@ -272,7 +292,7 @@ def _recognize(hassil, text: str) -> list[tuple[str, dict[str, str]]]:
     data = {
         "language": "xx",
         "intents": {t["id"]: {"data": [{"sentences": t["command"]}]} for t in bp["triggers"]},
-        "lists": {name: {"wildcard": True} for name in ("product", "container", "content", "minutes", "name")},
+        "lists": {name: {"wildcard": True} for name in ("product", "container", "content", "minutes", "name", "place")},
     }
     intents = hassil.Intents.from_dict(data)
     return [

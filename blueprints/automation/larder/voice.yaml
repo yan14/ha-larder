@@ -6,7 +6,8 @@ blueprint:
     "I ate the yoghurt", "I opened the ketchup", "Put butter on the shopping list", "Fill box 3 with chili" –
     in German, English, French and Dutch. Bookings follow the dashboard's rules, are in the journal as by voice
     and can be undone there. While cooking (cooking mode): "Next step", "How much flour do I need?",
-    "Cooking timer 10 minutes for pasta". AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
+    "Cooking timer 10 minutes for pasta". Since 7.2: "I ate 2 yoghurts", "I bought milk", "What do we have in
+    the fridge?", "I froze the chili", "How long does opened cream keep?", "Undo that". AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
     this blueprint.
     Larder per Sprache: Fragen und Buchungen über Assist auf Deutsch, Englisch, Französisch und Niederländisch.
   domain: automation
@@ -423,6 +424,140 @@ triggers:
     id: "cook_timer_left|nl"
     command:
       - "hoe lang loopt de kooktimer nog"
+  - trigger: conversation
+    id: "put_away|de"
+    command:
+      - "(ich habe|wir haben) {product} (gekauft|eingeräumt|eingekauft)"
+      - "(leg|lege|pack|packe|räum|räume|bring|bringe) {product} (in|ins|in den|in die|in das) {place}"
+      - "(ich habe|wir haben) {product} (in|ins|in den|in die|in das) {place} (gelegt|gestellt|geräumt|eingeräumt)"
+  - trigger: conversation
+    id: "put_away|en"
+    command:
+      - "(i|we) bought {product}"
+      - "(i|we) put away {product}"
+      - "put {product} (in|into) [the ]{place}"
+  - trigger: conversation
+    id: "put_away|fr"
+    command:
+      - "(j'ai|on a) acheté {product}"
+      - "(j'ai|on a) rangé {product}"
+      - "(range|mets) {product} dans {place}"
+  - trigger: conversation
+    id: "put_away|nl"
+    command:
+      - "(ik heb|we hebben) {product} (gekocht|opgeborgen)"
+      - "(zet|leg) {product} in [de |het ]{place}"
+  - trigger: conversation
+    id: "in_place|de"
+    command:
+      - "was (liegt|lagert) (im|in der|in dem|auf dem|auf der) {place}"
+      - "was haben wir (im|in der|in dem) {place}"
+      - "was ist (im|in der|in dem) {place} drin"
+  - trigger: conversation
+    id: "in_place|en"
+    command:
+      - "what (is|'s) (stored|kept) in the {place}"
+      - "what do we have in the {place}"
+  - trigger: conversation
+    id: "in_place|fr"
+    command:
+      - "qu'est-ce qu'on a dans {place}"
+      - "qu'est-ce qui est rangé dans {place}"
+  - trigger: conversation
+    id: "in_place|nl"
+    command:
+      - "wat ligt er in [de |het ]{place}"
+      - "wat hebben we in [de |het ]{place}"
+  - trigger: conversation
+    id: "freeze|de"
+    command:
+      - "(ich habe|wir haben) {product} eingefroren"
+      - "friere {product} ein"
+      - "frier {product} ein"
+  - trigger: conversation
+    id: "freeze|en"
+    command:
+      - "(i|we) froze {product}"
+      - "(i|we) put {product} in the freezer"
+      - "freeze {product}"
+  - trigger: conversation
+    id: "freeze|fr"
+    command:
+      - "(j'ai|on a) congelé {product}"
+      - "congèle {product}"
+  - trigger: conversation
+    id: "freeze|nl"
+    command:
+      - "(ik heb|we hebben) {product} ingevroren"
+      - "vries {product} in"
+  - trigger: conversation
+    id: "thaw|de"
+    command:
+      - "(ich habe|wir haben) {product} zum auftauen (rausgenommen|herausgenommen|rausgelegt)"
+      - "(ich taue|wir tauen) {product} auf"
+      - "{product} taut auf"
+      - "(ich habe|wir haben) {product} aufgetaut"
+  - trigger: conversation
+    id: "thaw|en"
+    command:
+      - "(i|we) took {product} out to thaw"
+      - "(i'm|i am|we're|we are) thawing {product}"
+      - "{product} is thawing"
+      - "(i|we) thawed {product}"
+  - trigger: conversation
+    id: "thaw|fr"
+    command:
+      - "(j'ai|on a) sorti {product} pour [le |la |les ]décongeler"
+      - "(je décongèle|on décongèle) {product}"
+      - "{product} décongèle"
+  - trigger: conversation
+    id: "thaw|nl"
+    command:
+      - "(ik heb|we hebben) {product} uit de vriezer gehaald"
+      - "(ik ontdooi|we ontdooien) {product}"
+      - "{product} ontdooit"
+  - trigger: conversation
+    id: "shelf_life|de"
+    command:
+      - "wie lange hält [sich ]{product}"
+      - "wie lange (ist|sind) {product} haltbar"
+      - "wie lange kann ich {product} (aufheben|aufbewahren|lagern)"
+  - trigger: conversation
+    id: "shelf_life|en"
+    command:
+      - "how long does {product} (keep|last)"
+      - "how long (is|are) {product} good [for]"
+      - "how long can i keep {product}"
+  - trigger: conversation
+    id: "shelf_life|fr"
+    command:
+      - "combien de temps se conserve[nt] {product}"
+      - "combien de temps (garder|conserver) {product}"
+  - trigger: conversation
+    id: "shelf_life|nl"
+    command:
+      - "hoe lang (is|blijft|zijn|blijven) {product} houdbaar"
+      - "hoe lang kan ik {product} bewaren"
+  - trigger: conversation
+    id: "undo|de"
+    command:
+      - "(mach|mache) das rückgängig"
+      - "rückgängig [machen]"
+  - trigger: conversation
+    id: "undo|en"
+    command:
+      - "undo that"
+      - "undo [the ]last booking"
+  - trigger: conversation
+    id: "undo|fr"
+    command:
+      - "annule ça"
+      - "annule la dernière réservation"
+  - trigger: conversation
+    id: "undo|nl"
+    command:
+      - "maak dat ongedaan"
+      - "ongedaan maken"
 
 actions:
   - variables:
@@ -437,5 +572,6 @@ actions:
       content: "{{ trigger.slots.content | default('') }}"
       minutes: "{{ trigger.slots.minutes | default('') }}"
       name: "{{ trigger.slots.name | default('') }}"
+      place: "{{ trigger.slots.place | default('') }}"
     response_variable: answer
   - set_conversation_response: "{{ answer.speech }}"
