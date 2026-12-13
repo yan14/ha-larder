@@ -29,6 +29,7 @@ from .devices import device_of, entry_of
 from .entity import kind_of
 from .expiry import collect_expiring
 from .journal import journal_user
+from .kitchen import celsius_in, substitutes_for, to_metric
 from .product_units import (
     base_name,
     container_amount,
@@ -90,7 +91,7 @@ def stock_items(hass: HomeAssistant) -> list[dict[str, Any]]:
 
 
 def match_ingredients(
-    ingredients: list[str], items: list[dict[str, Any]], check_only: list[bool] | None = None
+    ingredients: list[str], items: list[dict[str, Any]], check_only: list[bool] | None = None, lang: str = "en"
 ) -> list[dict[str, Any]]:
     """Per ingredient line the entries in stock it names (earliest date first) and the one chosen first.
 
@@ -123,6 +124,12 @@ def match_ingredients(
             **({"check_only": True} if only_check else {}),
         }
         # 6.11 (#255): "500 g Mehl" with only 300 g there – only when every match has a known amount
+        if not staple and not matches and not only_check:
+            # 7.1 (#357): missing – what in stock can stand in, what expires first first (chosen in the dialog)
+            subs = substitutes_for(base_name(line), items, used, lang)
+            if subs:
+                row["substitutes"] = [{**_public(s["item"]), **({"note": s["note"]} if s["note"] else {})} for s in subs]
+                row["_subs"] = [s["item"] for s in subs]
         if matches and (need := line_amount(line)) and all(m.get("amount") and m["amount"][1] == need[1] for m in matches):
             have = round(sum(m["amount"][0] for m in matches), 1)
             if have < need[0]:
@@ -163,7 +170,8 @@ def line_key(line: str) -> str:
 
 
 def expand_recipe(
-    recipe: dict[str, Any], book: list[dict[str, Any]], factor: float = 1.0, comma: bool = True, _depth: int = 0, _seen: tuple[str, ...] = ()
+    recipe: dict[str, Any], book: list[dict[str, Any]], factor: float = 1.0, comma: bool = True, _depth: int = 0, _seen: tuple[str, ...] = (),
+    originals: dict[str, str] | None = None,
 ) -> list[tuple[str, bool, str | None]]:
     """6.15 (#258/#259): the ingredient lines of a recipe as (line, only check, from recipe).
 
@@ -176,11 +184,14 @@ def expand_recipe(
     for line in recipe.get("ingredients") or []:
         if servings_line(line):
             continue
-        scaled = scale_line(line, factor, comma)
+        metric, original = to_metric(line, comma)  # 7.1 (#358): cups, oz, lb → g / ml
+        scaled = scale_line(metric, factor, comma)
+        if original and originals is not None:
+            originals[scaled] = scale_line(original, factor, comma)
         sub = by_title.get(line_key(scaled))
         if sub is not None and sub.get("id") != recipe.get("id") and sub.get("id") not in _seen and _depth < 3:
             times = line_count(scaled) or 1
-            for sub_line, sub_check, _ in expand_recipe(sub, book, times, comma, _depth + 1, (*_seen, str(recipe.get("id")))):
+            for sub_line, sub_check, _ in expand_recipe(sub, book, times, comma, _depth + 1, (*_seen, str(recipe.get("id"))), originals):
                 out.append((sub_line, sub_check, sub["title"]))
             continue
         out.append((scaled, line_key(scaled) in checks, None))
@@ -326,13 +337,14 @@ async def async_recipe_info(hass: HomeAssistant, recipe: dict[str, Any], serving
     want = servings or base
     factor = (want / base) if base and want else 1.0
     comma = (hass.config.language or "en")[:2] in ("de", "fr", "nl")
-    expanded = expand_recipe(recipe, (await async_get_recipe_book(hass)).as_list(), factor, comma)
+    originals: dict[str, str] = {}
+    expanded = expand_recipe(recipe, (await async_get_recipe_book(hass)).as_list(), factor, comma, originals=originals)
     lines = [line for line, _, _ in expanded]
     checks = [check for _, check, _ in expanded]
     items = stock_items(hass)
     cost = recipe_cost(hass, lines, items)
     per = round(cost["total"] / want, 2) if cost["total"] is not None and want else None
-    ingredients = match_ingredients(lines, items, checks)
+    ingredients = match_ingredients(lines, items, checks, (hass.config.language or "en")[:2])
     for row, (_, _, source) in zip(ingredients, expanded, strict=False):
         if source:
             row["from"] = source  # 6.15 (#259): a line of a recipe in the recipe
@@ -341,7 +353,17 @@ async def async_recipe_info(hass: HomeAssistant, recipe: dict[str, Any], serving
         "for": want,
         "factor": round(factor, 3),
         "lines": lines,
-        "parts": [{"line": line, **({"check_only": True} if check else {}), **({"from": source} if source else {})} for line, check, source in expanded],
+        "parts": [
+            {
+                "line": line,
+                **({"check_only": True} if check else {}),
+                **({"from": source} if source else {}),
+                **({"original": originals[line]} if line in originals else {}),  # 7.1 (#358): before converting
+            }
+            for line, check, source in expanded
+        ],
+        # 7.1 (#351/#358): the steps for the cooking mode, °F as °C
+        "steps": [celsius_in(step) for step in recipe.get("steps") or []],
         "ingredients": ingredients,
         "cost": {**cost, "per_serving": per},
         "nutrition": recipe_nutrition(ingredients, want or 1),
@@ -410,7 +432,7 @@ async def ws_cook_check(hass: HomeAssistant, connection: websocket_api.ActiveCon
         connection.send_error(msg["id"], "not_found", "recipe not found")
         return
     info = await async_recipe_info(hass, recipe, msg.get("servings"))
-    info["ingredients"] = [{k: v for k, v in row.items() if k != "_items"} for row in info["ingredients"]]
+    info["ingredients"] = [{k: v for k, v in row.items() if not k.startswith("_")} for row in info["ingredients"]]
     connection.send_result(msg["id"], {"title": recipe["title"], **info})
 
 
@@ -430,7 +452,7 @@ async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveCo
         connection.send_error(msg["id"], "not_found", "recipe not found")
         return
     info = await async_recipe_info(hass, recipe, msg.get("servings"))
-    connection.send_result(msg["id"], {k: info[k] for k in ("servings", "for", "factor", "lines", "parts", "cost", "nutrition")})
+    connection.send_result(msg["id"], {k: info[k] for k in ("servings", "for", "factor", "lines", "parts", "cost", "nutrition", "steps")})
 
 
 @websocket_api.websocket_command(

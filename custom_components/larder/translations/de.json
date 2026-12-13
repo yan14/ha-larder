@@ -701,6 +701,14 @@
           "name": "Inhalt",
           "description": "Was in die Dose kam."
         },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Für den Kochtimer (Zahl oder Zahlwort)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Wofür der Kochtimer ist (z. B. Nudeln)."
+        },
         "language": {
           "name": "Sprache",
           "description": "Sprache der Antwort; leer = Sprache von Home Assistant."
@@ -779,7 +787,13 @@
         "thrown_away": "… weggeworfen",
         "opened": "… angebrochen",
         "add_to_list": "… auf die Einkaufsliste",
-        "fill": "Dose … mit … füllen"
+        "fill": "Dose … mit … füllen",
+        "cook_next": "Kochmodus: nächster Schritt",
+        "cook_back": "Kochmodus: Schritt zurück",
+        "cook_repeat": "Kochmodus: Schritt wiederholen",
+        "cook_amount": "Kochmodus: wie viel … brauche ich?",
+        "cook_timer": "Kochmodus: Kochtimer",
+        "cook_timer_left": "Kochmodus: wie lange laufen die Timer?"
       }
     }
   },

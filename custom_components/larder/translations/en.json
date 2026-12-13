@@ -701,6 +701,14 @@
           "name": "Content",
           "description": "What was put into the container."
         },
+        "minutes": {
+          "name": "Minutes",
+          "description": "For the cooking timer (number or number word)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "What the cooking timer is for (e.g. pasta)."
+        },
         "language": {
           "name": "Language",
           "description": "Language of the answer; empty = the language of Home Assistant."
@@ -779,7 +787,13 @@
         "thrown_away": "… thrown away",
         "opened": "… opened",
         "add_to_list": "… onto the shopping list",
-        "fill": "Fill container … with …"
+        "fill": "Fill container … with …",
+        "cook_next": "Cooking mode: next step",
+        "cook_back": "Cooking mode: previous step",
+        "cook_repeat": "Cooking mode: repeat the step",
+        "cook_amount": "Cooking mode: how much … do I need?",
+        "cook_timer": "Cooking mode: cooking timer",
+        "cook_timer_left": "Cooking mode: how long are the timers?"
       }
     }
   },

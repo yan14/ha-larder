@@ -158,8 +158,17 @@ def scale_line(line: str, factor: float, comma: bool = True) -> str:
     """#186: the leading amount of an ingredient line times `factor` ("500 g Hack" × 0.5 → "250 g Hack")."""
     if factor == 1 or not (match := _LEAD.match(line or "")):
         return line
+    from .kitchen import fmt, nice  # noqa: PLC0415
+
     value = _lead_value(match.group(1)) * factor
-    return f"{_fmt(value, comma)}{line[match.end(1):]}"
+    rest = line[match.end(1):]
+    # 7.1 (#358): rounded like a cook would – 1.33 eggs → 1 egg, 237 ml → 250 ml, spoons to halves
+    unit = re.match(r"\s*(kg|g|ml|l|el|tl|tbsp|tsp)\.?(?=\s|$)", rest, re.IGNORECASE)
+    if unit:
+        return f"{fmt(nice(value, unit.group(1)), comma)}{rest}"
+    if _COUNT_UNIT.match(line) and line_amount(line) is None:
+        return f"{fmt(nice(value, 'pcs'), comma)}{rest}"
+    return f"{_fmt(value, comma)}{rest}"
 
 
 def servings_line(line: str) -> int | None:

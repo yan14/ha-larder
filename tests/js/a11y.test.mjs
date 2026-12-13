@@ -62,3 +62,27 @@ test("7.0 (#348): the voice dialog is accessible", async () => {
   await flush();
   assert.deepEqual(await check(el, "voice"), []);
 });
+
+test("7.1 (#351/#55): the cooking mode and the kitchen view are accessible", async () => {
+  document.body.innerHTML = "";
+  const hass = makeHass(DOSES, { recipes: [{ id: "r1", title: "Nudeln", ingredients: ["400 g Nudeln"], steps: ["Wasser aufsetzen", "10 Minuten kochen"] }] });
+  const base = hass.callWS;
+  hass.callWS = async (msg) =>
+    msg.type === "larder/cooking_start"
+      ? { recipe_id: "r1", title: "Nudeln", servings: 2, lines: ["200 g Nudeln"], parts: [{ line: "200 g Nudeln" }],
+          steps: [{ text: "Wasser aufsetzen", timers: [] }, { text: "10 Minuten kochen", timers: [{ seconds: 600, label: "10 Minuten" }] }],
+          step: 1, timers: [{ id: "t1", name: "Nudeln", seconds: 600, left: 300 }, { id: "t2", name: "Soße", seconds: 60, left: 0, done: true }] }
+      : base(msg);
+  const el = mount(hass);
+  await flush();
+  await el.openCooking({ id: "r1", title: "Nudeln" });
+  await flush();
+  const view = el.shadowRoot.querySelector(".cookmode");
+  const result = await dom.window.axe.run(view, { runOnly: RULES, resultTypes: ["violations"] });
+  assert.deepEqual(result.violations.flatMap((v) => v.nodes.map((n) => `${v.id} – ${n.html.slice(0, 120)}`)), []);
+  el.hideCooking();
+  el.setView("kitchen");
+  await flush();
+  assert.deepEqual(await check(el, "kitchen"), []);
+  el.remove();
+});

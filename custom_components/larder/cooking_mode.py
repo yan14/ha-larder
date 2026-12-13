@@ -1,0 +1,281 @@
+"""7.1 (Block 86, #351/#356): the cooking mode – one recipe, step by step, with named timers.
+
+The session lives in Home Assistant, not in one browser: the phone, the kitchen tablet and the voice assistant
+see and move the same step. A step's times (*20 Minuten köcheln*) become timer buttons; timers run in Home
+Assistant, several at once and with names (*Nudeln*), and fire `larder_cooking_timer` when they are done – the
+blueprint *Larder – cooking timer* says it on a speaker. *Cooked* at the end uses the dialog of 6.4.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from functools import partial
+import re
+import time
+from typing import Any
+import uuid
+
+import voluptuous as vol
+
+from homeassistant.components import websocket_api
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.event import async_call_later
+
+from .const import DOMAIN
+from .journal import journal_user
+
+DATA_COOKING = "cooking_mode"
+EVENT_TIMER = f"{DOMAIN}_cooking_timer"
+MAX_TIMERS = 6
+MAX_SECONDS = 6 * 3600
+
+# "20 Minuten", "10–12 min", "1 Stunde", "1 1/2 hours", "45 mins", "2 heures", "30 minuten", "1 uur"
+_DURATION = re.compile(
+    r"(\d+(?:[.,]\d+)?)(?:\s*(?:-|–|bis|to|à|tot)\s*(\d+(?:[.,]\d+)?))?\s*"
+    r"(stunden?|std\.?|hours?|hrs?|h|heures?|uur|minuten|minutes?|mins?|min\.?|sekunden|seconds?|secs?|sec\.?)(?![a-zäöü])",
+    re.IGNORECASE,
+)
+
+
+def step_timers(step: str) -> list[dict[str, Any]]:
+    """The times in a step as timer suggestions (the lower value of a range – check early)."""
+    out = []
+    for match in _DURATION.finditer(step or ""):
+        value = float(match.group(1).replace(",", "."))
+        unit = match.group(3).casefold()
+        factor = 1 if unit.startswith(("sek", "sec")) else 60 if unit.startswith("min") else 3600
+        seconds = int(value * factor)
+        if 10 <= seconds <= MAX_SECONDS and all(t["seconds"] != seconds for t in out):
+            out.append({"seconds": seconds, "label": match.group(0).strip()})
+    return out[:3]
+
+
+class CookingMode:
+    """The one cooking session of the household (a new start replaces it)."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
+        self.session: dict[str, Any] | None = None
+        self._listeners: list[Callable[[dict[str, Any] | None], None]] = []
+        self._cancel: dict[str, Callable[[], None]] = {}
+
+    # ----- state -----
+
+    def state(self) -> dict[str, Any] | None:
+        if self.session is None:
+            return None
+        now = time.time()
+        return {
+            **{k: v for k, v in self.session.items() if k != "timers"},
+            "timers": [
+                {**t, "left": max(0, round(t["ends"] - now)) if not t.get("done") else 0} for t in self.session["timers"]
+            ],
+        }
+
+    @callback
+    def subscribe(self, listener: Callable[[dict[str, Any] | None], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+
+        @callback
+        def remove() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return remove
+
+    @callback
+    def _changed(self) -> None:
+        state = self.state()
+        for listener in list(self._listeners):
+            listener(state)
+
+    # ----- session -----
+
+    async def async_start(self, recipe: dict[str, Any], servings: int | None, user: str | None) -> dict[str, Any]:
+        from .cooking import async_recipe_info  # noqa: PLC0415 - avoids an import cycle
+
+        info = await async_recipe_info(self.hass, recipe, servings)
+        self.stop(notify=False)
+        steps = info.get("steps") or []
+        self.session = {
+            "recipe_id": recipe.get("id"),
+            "title": recipe.get("title") or "",
+            "servings": info.get("for"),
+            "lines": info.get("lines") or [],
+            "parts": info.get("parts") or [],
+            "steps": [{"text": step, "timers": step_timers(step)} for step in steps],
+            "step": 0,
+            "timers": [],
+            "user": user,
+            "started": time.time(),
+        }
+        self._changed()
+        return self.state()
+
+    @callback
+    def stop(self, notify: bool = True) -> None:
+        for cancel in self._cancel.values():
+            cancel()
+        self._cancel.clear()
+        self.session = None
+        if notify:
+            self._changed()
+
+    @callback
+    def go(self, step: int | None = None, move: int = 0) -> dict[str, Any] | None:
+        if self.session is None:
+            return None
+        last = max(0, len(self.session["steps"]) - 1)
+        target = self.session["step"] + move if step is None else step
+        self.session["step"] = min(max(0, target), last)
+        self._changed()
+        return self.state()
+
+    # ----- timers -----
+
+    @callback
+    def start_timer(self, seconds: int, name: str | None = None) -> dict[str, Any] | None:
+        if self.session is None:
+            return None
+        timers = self.session["timers"]
+        running = [t for t in timers if not t.get("done")]
+        if len(running) >= MAX_TIMERS:
+            return None
+        seconds = max(10, min(MAX_SECONDS, int(seconds)))
+        timer = {
+            "id": uuid.uuid4().hex[:8],
+            "name": (name or "").strip()[:40] or self.session["title"],
+            "seconds": seconds,
+            "ends": time.time() + seconds,
+            "step": self.session["step"],
+        }
+        # finished timers make room
+        self.session["timers"] = [t for t in timers if not t.get("done")] + [timer]
+        self._cancel[timer["id"]] = async_call_later(self.hass, seconds, partial(self._finished_at, timer["id"]))
+        self._changed()
+        return timer
+
+    @callback
+    def cancel_timer(self, timer_id: str) -> bool:
+        if self.session is None:
+            return False
+        before = len(self.session["timers"])
+        self.session["timers"] = [t for t in self.session["timers"] if t["id"] != timer_id]
+        if cancel := self._cancel.pop(timer_id, None):
+            cancel()
+        self._changed()
+        return len(self.session["timers"]) != before
+
+    @callback
+    def _finished_at(self, timer_id: str, _now: Any) -> None:
+        self._finish(timer_id)
+
+    @callback
+    def _finish(self, timer_id: str) -> None:
+        self._cancel.pop(timer_id, None)
+        if self.session is None:
+            return
+        timer = next((t for t in self.session["timers"] if t["id"] == timer_id), None)
+        if timer is None:
+            return
+        timer["done"] = True
+        from .voice import timer_done_text  # noqa: PLC0415
+
+        self.hass.bus.async_fire(
+            EVENT_TIMER,
+            {"name": timer["name"], "recipe": self.session["title"], "message": timer_done_text(self.hass, timer["name"])},
+        )
+        self._changed()
+
+    def timers_left(self) -> list[tuple[str, int]]:
+        state = self.state() or {"timers": []}
+        return [(t["name"], t["left"]) for t in state["timers"] if not t.get("done")]
+
+
+def get_cooking(hass: HomeAssistant) -> CookingMode:
+    data = hass.data.setdefault(DOMAIN, {})
+    if DATA_COOKING not in data:
+        data[DATA_COOKING] = CookingMode(hass)
+    return data[DATA_COOKING]
+
+
+# ----- WebSocket -----
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/cooking_start",
+        vol.Required("recipe_id"): str,
+        vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
+    }
+)
+@websocket_api.async_response
+@journal_user
+async def ws_cooking_start(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    from .recipe_book import async_get_recipe_book  # noqa: PLC0415
+
+    recipe = next((r for r in (await async_get_recipe_book(hass)).as_list() if r.get("id") == msg["recipe_id"]), None)
+    if recipe is None:
+        connection.send_error(msg["id"], "not_found", "recipe not found")
+        return
+    user = connection.user.name if connection.user else None
+    connection.send_result(msg["id"], await get_cooking(hass).async_start(recipe, msg.get("servings"), user))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/cooking_step",
+        vol.Optional("step"): vol.All(vol.Coerce(int), vol.Range(min=0, max=500)),
+        vol.Optional("move", default=0): vol.All(vol.Coerce(int), vol.Range(min=-1, max=1)),
+    }
+)
+@callback
+def ws_cooking_step(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    connection.send_result(msg["id"], get_cooking(hass).go(msg.get("step"), msg["move"]))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/cooking_timer",
+        vol.Optional("seconds"): vol.All(vol.Coerce(int), vol.Range(min=10, max=MAX_SECONDS)),
+        vol.Optional("name"): vol.All(str, vol.Length(max=40)),
+        vol.Optional("cancel"): str,
+    }
+)
+@callback
+def ws_cooking_timer(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    mode = get_cooking(hass)
+    if msg.get("cancel"):
+        connection.send_result(msg["id"], {"cancelled": mode.cancel_timer(msg["cancel"])})
+        return
+    if not msg.get("seconds"):
+        connection.send_error(msg["id"], "invalid", "seconds or cancel")
+        return
+    connection.send_result(msg["id"], {"timer": mode.start_timer(msg["seconds"], msg.get("name"))})
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/cooking_stop"})
+@callback
+def ws_cooking_stop(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    get_cooking(hass).stop()
+    connection.send_result(msg["id"], None)
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/cooking_subscribe"})
+@callback
+def ws_cooking_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The session now and after every change (step, timer, voice) – for every open cooking view."""
+    mode = get_cooking(hass)
+
+    @callback
+    def send(state: dict[str, Any] | None) -> None:
+        connection.send_message(websocket_api.event_message(msg["id"], {"session": state}))
+
+    connection.subscriptions[msg["id"]] = mode.subscribe(send)
+    connection.send_result(msg["id"])
+    send(mode.state())
+
+
+def async_setup_cooking_mode(hass: HomeAssistant) -> None:
+    for command in (ws_cooking_start, ws_cooking_step, ws_cooking_timer, ws_cooking_stop, ws_cooking_subscribe):
+        websocket_api.async_register_command(hass, command)

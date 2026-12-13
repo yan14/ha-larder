@@ -851,7 +851,7 @@ test("6.28: notifications – phone, test push, blueprints with import; start pa
   const { readdirSync } = await import("node:fs");
   const files = readdirSync(new URL("../../blueprints/automation/larder/", import.meta.url)).map((f) => f.replace(".yaml", "")).filter((f) => f !== "voice").sort(); // 7.0: voice is in More → 🗣 By voice
   assert.deepEqual([...form.querySelectorAll("[data-blueprint]")].map((r) => r.dataset.blueprint).sort(), files);
-  assert.equal(form.querySelector(".moreblueprints summary").textContent, "Weitere Blueprints (8)");
+  assert.equal(form.querySelector(".moreblueprints summary").textContent, "Weitere Blueprints (9)");
   links[0].dispatchEvent(new dom.window.MouseEvent("click", { cancelable: true }));
   el._closeDialog();
   el._sig = "";

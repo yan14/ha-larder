@@ -176,10 +176,12 @@ def test_voice_blueprint_has_every_intent_in_four_languages() -> None:
     for trigger in bp["triggers"]:
         what = trigger["id"].split("|")[0]
         for sentence in trigger["command"]:
-            needs = {"product"} if what in ("have", "where", "used_up", "thrown_away", "opened", "add_to_list") else set()
+            needs = {"product"} if what in ("have", "where", "used_up", "thrown_away", "opened", "add_to_list", "cook_amount") else set()
             needs |= {"container"} if what in ("container", "fill") else set()
             needs |= {"content"} if what == "fill" else set()
-            assert {s for s in ("product", "container", "content") if f"{{{s}}}" in sentence} == needs, sentence
+            needs |= {"minutes"} if what == "cook_timer" else set()
+            used = {s for s in ("product", "container", "content", "minutes") if f"{{{s}}}" in sentence}
+            assert used == needs, sentence
 
 
 async def test_voice_blueprint_answers_through_assist(hass: HomeAssistant, hass_ws_client) -> None:
@@ -223,3 +225,57 @@ def test_voice_blueprint_is_generated(tmp_path) -> None:
     out = tmp_path / "voice.yaml"
     subprocess.run([sys.executable, str(ROOT / "scripts/voice_blueprint.py"), str(out)], check=True)  # noqa: S603
     assert out.read_text(encoding="utf-8") == (ROOT / "blueprints/automation/larder/voice.yaml").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected", "slots"),
+    [
+        ("Haben wir noch Milch", "have|de", {"product": "Milch"}),
+        ("Was ist in Dose 3", "container|de", {"container": "3"}),
+        ("Fülle Dose 3 mit Chili con Carne", "fill|de", {"container": "3", "content": "Chili con Carne"}),
+        ("Is there any milk left", "have|en", {"product": "milk"}),
+        ("J'ai entamé le ketchup", "opened|fr", {"product": "le ketchup"}),
+        ("Zet boter op de boodschappenlijst", "add_to_list|nl", {"product": "boter"}),
+        # 7.1 (#356): the cooking mode
+        ("Nächster Schritt", "cook_next|de", {}),
+        ("Einen Schritt zurück", "cook_back|de", {}),
+        ("Lies den Schritt noch mal vor", "cook_repeat|de", {}),
+        ("Wie viel Mehl brauche ich", "cook_amount|de", {"product": "Mehl"}),
+        ("Kochtimer 10 Minuten für Nudeln", "cook_timer|de", {"minutes": "10", "name": "Nudeln"}),
+        ("Kochtimer zehn Minuten", "cook_timer|de", {"minutes": "zehn"}),
+        ("How much flour do I need", "cook_amount|en", {"product": "flour"}),
+        ("Cooking timer 12 minutes for pasta", "cook_timer|en", {"minutes": "12", "name": "pasta"}),
+        ("Kooktimer 5 minuten voor pasta", "cook_timer|nl", {"minutes": "5", "name": "pasta"}),
+    ],
+)
+def test_sentences_match(text, expected, slots) -> None:
+    """The blueprint's sentences as Assist reads them (hassil, the library of Home Assistant's conversation agent)."""
+    hassil = pytest.importorskip("hassil")
+    found = _recognize(hassil, text)
+    assert {name for name, _ in found} == {expected}, found
+    assert all(found[0][1].get(k, "").casefold() == v.casefold() for k, v in slots.items()), found
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Wie viel Uhr ist es", "Wie viel Grad ist es draußen", "Wie lange noch", "Weiter", "Timer 10 Minuten", "What time is it",
+     "How much is the fish", "Ist das Fenster offen", "Das Fenster ist geöffnet", "Stelle einen Timer auf 5 Minuten"],
+)
+def test_sentences_leave_home_assistant_alone(text) -> None:
+    """Triggers win over Home Assistant's own sentences – Larder must not catch time, weather, timers or windows."""
+    hassil = pytest.importorskip("hassil")
+    assert _recognize(hassil, text) == []
+
+
+def _recognize(hassil, text: str) -> list[tuple[str, dict[str, str]]]:
+    bp = _blueprint(ROOT / "blueprints/automation/larder/voice.yaml")
+    data = {
+        "language": "xx",
+        "intents": {t["id"]: {"data": [{"sentences": t["command"]}]} for t in bp["triggers"]},
+        "lists": {name: {"wildcard": True} for name in ("product", "container", "content", "minutes", "name")},
+    }
+    intents = hassil.Intents.from_dict(data)
+    return [
+        (r.intent.name, {k: str(v.value).strip() for k, v in r.entities.items()})
+        for r in hassil.recognize_all(text, intents)
+    ]

@@ -47,18 +47,32 @@ HAVE, WHERE, EXPIRING, CONTAINER, COOK_TODAY, RUNNING_LOW, SHOPPING_LIST = (
 USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL = "LarderUsedUp", "LarderThrownAway", "LarderOpened", "LarderAddToShoppingList", "LarderFill"
 QUESTIONS = (HAVE, WHERE, EXPIRING, CONTAINER, COOK_TODAY, RUNNING_LOW, SHOPPING_LIST)
 BOOKINGS = (USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL)
-ALL_INTENTS = QUESTIONS + BOOKINGS
+# 7.1 (#356): the cooking mode by voice
+COOK_NEXT, COOK_BACK, COOK_REPEAT, COOK_AMOUNT, COOK_TIMER, COOK_TIMER_LEFT = (
+    "LarderCookNext", "LarderCookBack", "LarderCookRepeat", "LarderCookAmount", "LarderCookTimer", "LarderCookTimerLeft",
+)
+COOKING = (COOK_NEXT, COOK_BACK, COOK_REPEAT, COOK_AMOUNT, COOK_TIMER, COOK_TIMER_LEFT)
+ALL_INTENTS = QUESTIONS + BOOKINGS + COOKING
 _SHORT = {  # names for the action and the blueprints
+    "cook_next": COOK_NEXT, "cook_back": COOK_BACK, "cook_repeat": COOK_REPEAT, "cook_amount": COOK_AMOUNT,
+    "cook_timer": COOK_TIMER, "cook_timer_left": COOK_TIMER_LEFT,
     "have": HAVE, "where": WHERE, "expiring": EXPIRING, "container": CONTAINER, "cook_today": COOK_TODAY,
     "running_low": RUNNING_LOW, "shopping_list": SHOPPING_LIST, "used_up": USED_UP, "thrown_away": THROWN_AWAY,
     "opened": OPENED, "add_to_list": ADD_TO_LIST, "fill": FILL,
 }
 _NEEDS = {
+    COOK_AMOUNT: ("product",), COOK_TIMER: ("minutes",),
     HAVE: ("product",), WHERE: ("product",), CONTAINER: ("container",), USED_UP: ("product",), THROWN_AWAY: ("product",),
     OPENED: ("product",), ADD_TO_LIST: ("product",), FILL: ("container", "content"),
 }
 
 _DESCRIPTIONS = {
+    COOK_NEXT: "Larder cooking mode: go to the next step of the recipe being cooked and read it.",
+    COOK_BACK: "Larder cooking mode: go back one step of the recipe being cooked and read it.",
+    COOK_REPEAT: "Larder cooking mode: read the current step of the recipe being cooked again.",
+    COOK_AMOUNT: "Larder cooking mode: how much of an ingredient the recipe being cooked needs (for the chosen servings). Slot product: the ingredient.",
+    COOK_TIMER: "Larder cooking mode: start a named kitchen timer. Slot minutes: the minutes (number); optional slot name: what it is for.",
+    COOK_TIMER_LEFT: "Larder cooking mode: how long the running kitchen timers still take.",
     HAVE: "Larder (household stock): is a food, household item or medicine in stock, how many and where. Slot product: its name as spoken.",
     WHERE: "Larder: where a product is kept (area and compartment). Slot product: its name as spoken.",
     EXPIRING: "Larder: what expires soon or has expired (food in containers, bags and packs).",
@@ -119,6 +133,19 @@ _TEXT: dict[str, dict[str, Any]] = {
         "filled": lambda name, content, until: f"Okay, {name} ist mit {content} gefüllt" + (f", haltbar bis {until}." if until else "."),
         "missing_slot": "Das habe ich nicht verstanden. Sag bitte den Namen dazu.",
         "failed": "Das hat leider nicht geklappt.",
+        "no_session": "Gerade läuft kein Kochmodus. Starte ihn bei einem Rezept mit Kochen starten.",
+        "step": lambda n, total, text: f"Schritt {n} von {total}: {text}",
+        "last": "Das war der letzte Schritt. Guten Appetit!",
+        "cook_amount": lambda line: f"{line}.",
+        "cook_amount_none": lambda q: f"{q} steht nicht im Rezept.",
+        "timer_set": lambda name, dur: f"Timer {name}: {dur}.",
+        "timer_full": "Es laufen schon sechs Timer.",
+        "timer_left": lambda items: f"Noch {items}.",
+        "timer_none": "Es läuft kein Timer.",
+        "timer_item": lambda name, dur: f"{name} {dur}",
+        "timer_done": lambda name: f"Der Timer {name} ist abgelaufen.",
+        "minutes": lambda n: "1 Minute" if n == 1 else f"{n} Minuten",
+        "seconds": lambda n: f"{n} Sekunden",
     },
     "en": {
         "and": "and", "more": lambda n: f"and {n} more",
@@ -151,6 +178,19 @@ _TEXT: dict[str, dict[str, Any]] = {
         "filled": lambda name, content, until: f"Okay, {name} is filled with {content}" + (f", good until {until}." if until else "."),
         "missing_slot": "I did not get that. Please say the name too.",
         "failed": "Sorry, that did not work.",
+        "no_session": "No cooking mode is running. Start it on a recipe with Start cooking.",
+        "step": lambda n, total, text: f"Step {n} of {total}: {text}",
+        "last": "That was the last step. Enjoy your meal!",
+        "cook_amount": lambda line: f"{line}.",
+        "cook_amount_none": lambda q: f"{q} is not in the recipe.",
+        "timer_set": lambda name, dur: f"Timer {name}: {dur}.",
+        "timer_full": "Six timers are running already.",
+        "timer_left": lambda items: f"Still {items}.",
+        "timer_none": "No timer is running.",
+        "timer_item": lambda name, dur: f"{name} {dur}",
+        "timer_done": lambda name: f"The timer {name} is done.",
+        "minutes": lambda n: "1 minute" if n == 1 else f"{n} minutes",
+        "seconds": lambda n: f"{n} seconds",
     },
     "fr": {
         "and": "et", "more": lambda n: f"et {n} autres",
@@ -183,6 +223,19 @@ _TEXT: dict[str, dict[str, Any]] = {
         "filled": lambda name, content, until: f"D'accord, {name} est rempli de {content}" + (f", à consommer avant le {until}." if until else "."),
         "missing_slot": "Je n'ai pas compris. Dis aussi le nom, s'il te plaît.",
         "failed": "Désolé, cela n'a pas marché.",
+        "no_session": "Aucun mode cuisine n'est en cours. Lance-le sur une recette avec Commencer à cuisiner.",
+        "step": lambda n, total, text: f"Étape {n} sur {total} : {text}",
+        "last": "C'était la dernière étape. Bon appétit !",
+        "cook_amount": lambda line: f"{line}.",
+        "cook_amount_none": lambda q: f"{q} n'est pas dans la recette.",
+        "timer_set": lambda name, dur: f"Minuteur {name} : {dur}.",
+        "timer_full": "Six minuteurs tournent déjà.",
+        "timer_left": lambda items: f"Encore {items}.",
+        "timer_none": "Aucun minuteur ne tourne.",
+        "timer_item": lambda name, dur: f"{name} {dur}",
+        "timer_done": lambda name: f"Le minuteur {name} est terminé.",
+        "minutes": lambda n: "1 minute" if n == 1 else f"{n} minutes",
+        "seconds": lambda n: f"{n} secondes",
     },
     "nl": {
         "and": "en", "more": lambda n: f"en nog {n}",
@@ -215,6 +268,19 @@ _TEXT: dict[str, dict[str, Any]] = {
         "filled": lambda name, content, until: f"Oké, {name} is gevuld met {content}" + (f", houdbaar tot {until}." if until else "."),
         "missing_slot": "Dat heb ik niet begrepen. Zeg alsjeblieft ook de naam.",
         "failed": "Sorry, dat is niet gelukt.",
+        "no_session": "Er loopt geen kookmodus. Start die bij een recept met Beginnen met koken.",
+        "step": lambda n, total, text: f"Stap {n} van {total}: {text}",
+        "last": "Dat was de laatste stap. Eet smakelijk!",
+        "cook_amount": lambda line: f"{line}.",
+        "cook_amount_none": lambda q: f"{q} staat niet in het recept.",
+        "timer_set": lambda name, dur: f"Timer {name}: {dur}.",
+        "timer_full": "Er lopen al zes timers.",
+        "timer_left": lambda items: f"Nog {items}.",
+        "timer_none": "Er loopt geen timer.",
+        "timer_item": lambda name, dur: f"{name} {dur}",
+        "timer_done": lambda name: f"De timer {name} is klaar.",
+        "minutes": lambda n: "1 minuut" if n == 1 else f"{n} minuten",
+        "seconds": lambda n: f"{n} seconden",
     },
 }
 
@@ -447,7 +513,11 @@ async def async_answer(
     intent_type = _SHORT.get(intent_type, intent_type)
     lang = _lang(language or hass.config.language)
     text = pick(_TEXT, lang)
-    slots = {k: clean_name(v) if k != "content" else " ".join(str(v or "").split()).strip(" .,!?") for k, v in (slots or {}).items() if v}
+    slots = {
+        k: clean_name(v) if k not in ("content", "minutes", "name") else " ".join(str(v or "").split()).strip(" .,!?")
+        for k, v in (slots or {}).items()
+        if v
+    }
     if intent_type not in ALL_INTENTS:
         return Answer(text["failed"], ok=False)
     if any(not slots.get(name) for name in _NEEDS.get(intent_type, ())):
@@ -642,7 +712,108 @@ async def _fill(hass, slots, lang, text) -> Answer:
     return Answer(text["filled"](row["title"], content, spoken_date(until, lang)), booked=True, data={"container": row["title"]})
 
 
+# ----- 7.1 (#356): the cooking mode -----
+
+_NUMBER_WORDS = {
+    **dict.fromkeys(("ein", "eine", "einen", "one", "un", "une", "een"), 1), **dict.fromkeys(("zwei", "two", "deux", "twee"), 2),
+    **dict.fromkeys(("drei", "three", "trois", "drie"), 3), **dict.fromkeys(("vier", "four", "quatre"), 4),
+    **dict.fromkeys(("fünf", "five", "cinq", "vijf"), 5), **dict.fromkeys(("sechs", "six", "zes"), 6),
+    **dict.fromkeys(("sieben", "seven", "sept", "zeven"), 7), **dict.fromkeys(("acht", "eight", "huit"), 8),
+    **dict.fromkeys(("neun", "nine", "neuf", "negen"), 9), **dict.fromkeys(("zehn", "ten", "dix", "tien"), 10),
+    **dict.fromkeys(("elf", "eleven", "onze"), 11), **dict.fromkeys(("zwölf", "twelve", "douze", "twaalf"), 12),
+    **dict.fromkeys(("fünfzehn", "fifteen", "quinze", "vijftien"), 15), **dict.fromkeys(("zwanzig", "twenty", "vingt", "twintig"), 20),
+    **dict.fromkeys(("dreißig", "dreissig", "thirty", "trente", "dertig"), 30), **dict.fromkeys(("vierzig", "forty", "quarante", "veertig"), 40),
+    **dict.fromkeys(("fünfundvierzig", "forty-five", "forty five", "quarante-cinq", "vijfenveertig"), 45),
+    **dict.fromkeys(("sechzig", "sixty", "soixante", "zestig"), 60),
+}
+
+
+def spoken_number(text: str | None) -> float | None:
+    """'10', '1,5', 'zehn', 'twenty' → the number (None if it is none)."""
+    value = " ".join(str(text or "").casefold().split())
+    if re.fullmatch(r"\d+(?:[.,]\d+)?", value):
+        return float(value.replace(",", "."))
+    return float(_NUMBER_WORDS[value]) if value in _NUMBER_WORDS else None
+
+
+def _duration(text: dict[str, Any], seconds: int) -> str:
+    return text["seconds"](seconds) if seconds < 60 else text["minutes"](max(1, round(seconds / 60)))
+
+
+def timer_done_text(hass: HomeAssistant, name: str) -> str:
+    return pick(_TEXT, _lang(hass.config.language))["timer_done"](name)
+
+
+def _cooking(hass: HomeAssistant):
+    from .cooking_mode import get_cooking  # noqa: PLC0415
+
+    return get_cooking(hass)
+
+
+def _read_step(state: dict[str, Any], text: dict[str, Any]) -> str:
+    steps = state["steps"]
+    if not steps:
+        return text["last"]
+    return text["step"](state["step"] + 1, len(steps), steps[state["step"]]["text"])
+
+
+async def _cook_move(hass, slots, lang, text, move: int) -> Answer:
+    mode = _cooking(hass)
+    if mode.session is None:
+        return Answer(text["no_session"], ok=False)
+    at_end = move > 0 and mode.session["step"] >= len(mode.session["steps"]) - 1
+    state = mode.go(move=move) if move else mode.state()
+    return Answer(text["last"] if at_end else _read_step(state, text), data={"step": state["step"]})
+
+
+async def _cook_next(hass, slots, lang, text) -> Answer:
+    return await _cook_move(hass, slots, lang, text, 1)
+
+
+async def _cook_back(hass, slots, lang, text) -> Answer:
+    return await _cook_move(hass, slots, lang, text, -1)
+
+
+async def _cook_repeat(hass, slots, lang, text) -> Answer:
+    return await _cook_move(hass, slots, lang, text, 0)
+
+
+async def _cook_amount(hass, slots, lang, text) -> Answer:
+    mode = _cooking(hass)
+    if mode.session is None:
+        return Answer(text["no_session"], ok=False)
+    query = _key(slots["product"])
+    word = re.compile(rf"(?<!\w){re.escape(query)}")
+    lines = [line for line in mode.session["lines"] if word.search(_key(line))]
+    if not lines:
+        return Answer(text["cook_amount_none"](slots["product"]), ok=False)
+    return Answer(text["cook_amount"](_join(lines, text["and"])), data={"lines": lines})
+
+
+async def _cook_timer(hass, slots, lang, text) -> Answer:
+    mode = _cooking(hass)
+    if mode.session is None:
+        return Answer(text["no_session"], ok=False)
+    minutes = spoken_number(slots.get("minutes"))
+    if not minutes or minutes <= 0:
+        return Answer(text["missing_slot"], ok=False)
+    name = (slots.get("name") or "").strip() or mode.session["title"]
+    timer = mode.start_timer(int(minutes * 60), name)
+    if timer is None:
+        return Answer(text["timer_full"], ok=False)
+    return Answer(text["timer_set"](timer["name"], _duration(text, timer["seconds"])), booked=True, data={"timer": timer["id"]})
+
+
+async def _cook_timer_left(hass, slots, lang, text) -> Answer:
+    left = _cooking(hass).timers_left()
+    if not left:
+        return Answer(text["timer_none"])
+    return Answer(text["timer_left"](_join([text["timer_item"](n, _duration(text, s)) for n, s in left], text["and"])))
+
+
 _HANDLERS = {
+    COOK_NEXT: _cook_next, COOK_BACK: _cook_back, COOK_REPEAT: _cook_repeat, COOK_AMOUNT: _cook_amount,
+    COOK_TIMER: _cook_timer, COOK_TIMER_LEFT: _cook_timer_left,
     HAVE: _have, WHERE: _where, EXPIRING: _expiring, CONTAINER: _container, COOK_TODAY: _cook_today,
     RUNNING_LOW: _running_low, SHOPPING_LIST: _shopping_list, USED_UP: _used_up, THROWN_AWAY: _thrown,
     OPENED: _opened, ADD_TO_LIST: _add_to_list, FILL: _fill,
@@ -662,10 +833,14 @@ class LarderIntent(intent.IntentHandler):
 
     @property
     def slot_schema(self) -> dict | None:
-        return {vol.Required(name): cv.string for name in self._slots} or None
+        schema = {vol.Required(name): cv.string for name in self._slots}
+        if self.intent_type == COOK_TIMER:
+            schema[vol.Optional("name")] = cv.string
+        return schema or None
 
     async def async_handle(self, intent_obj: intent.Intent) -> intent.IntentResponse:
-        slots = {name: (intent_obj.slots.get(name) or {}).get("value") for name in self._slots}
+        names = (*self._slots, "name") if self.intent_type == COOK_TIMER else self._slots
+        slots = {name: (intent_obj.slots.get(name) or {}).get("value") for name in names}
         user_id = intent_obj.context.user_id if intent_obj.context else None
         answer = await async_answer(intent_obj.hass, self.intent_type, slots, intent_obj.language, user_id)
         response = intent_obj.create_response()
@@ -687,7 +862,7 @@ def async_setup_voice(hass: HomeAssistant) -> None:
         answer = await async_answer(
             hass,
             call.data["intent"],
-            {k: call.data.get(k) for k in ("product", "container", "content")},
+            {k: call.data.get(k) for k in ("product", "container", "content", "minutes", "name")},
             call.data.get("language"),
             call.context.user_id,
         )
@@ -704,6 +879,8 @@ def async_setup_voice(hass: HomeAssistant) -> None:
                 vol.Optional("product"): text,
                 vol.Optional("container"): text,
                 vol.Optional("content"): text,
+                vol.Optional("minutes"): vol.All(vol.Coerce(str), vol.Length(max=20)),
+                vol.Optional("name"): vol.All(cv.string, vol.Length(max=40)),
                 vol.Optional("language"): vol.All(cv.string, vol.Length(max=10)),
             }
         ),

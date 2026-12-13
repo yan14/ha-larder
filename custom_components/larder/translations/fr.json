@@ -701,6 +701,14 @@
           "name": "Contenu",
           "description": "Ce qui a été mis dans la boîte."
         },
+        "minutes": {
+          "name": "Minutes",
+          "description": "Pour le minuteur cuisine (nombre ou en toutes lettres)."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "À quoi sert le minuteur (p. ex. pâtes)."
+        },
         "language": {
           "name": "Langue",
           "description": "Langue de la réponse ; vide = la langue de Home Assistant."
@@ -779,7 +787,13 @@
         "thrown_away": "… jeté",
         "opened": "… entamé",
         "add_to_list": "… sur la liste de courses",
-        "fill": "Remplir la boîte … avec …"
+        "fill": "Remplir la boîte … avec …",
+        "cook_next": "Mode cuisine : étape suivante",
+        "cook_back": "Mode cuisine : étape précédente",
+        "cook_repeat": "Mode cuisine : répéter l'étape",
+        "cook_amount": "Mode cuisine : combien de … ?",
+        "cook_timer": "Mode cuisine : minuteur cuisine",
+        "cook_timer_left": "Mode cuisine : combien de temps restent les minuteurs ?"
       }
     }
   },

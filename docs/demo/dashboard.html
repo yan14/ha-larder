@@ -286,10 +286,10 @@ doses.forEach(([name, area, content, days, category, kind = "container"], i) => 
   states[home] = { entity_id: home, state: area === "kitchen" ? areas.pantry : "none", attributes: { options: ["none", ...areaNames] } };
 });
 const recipes = de ? [
-  { id: "r1", title: "Mac'n Cheese", minutes: 30, ingredients: ["250 g Makkaroni", "200 g Käse", "Milch"], steps: ["Nudeln kochen.", "Käsesauce rühren und alles überbacken."], source: "manual", created: "2" },
+  { id: "r1", title: "Mac'n Cheese", minutes: 30, ingredients: ["250 g Makkaroni", "200 g Käse", "Milch"], steps: ["Nudeln 10 Minuten in Salzwasser kochen.", "Käsesauce rühren: Butter schmelzen, Milch und Käse dazu, 5 Minuten köcheln.", "Alles mischen und 15 Minuten bei 200 °C überbacken."], source: "manual", created: "2" },
   { id: "r2", title: "Lasagne", minutes: 60, ingredients: ["Lasagneplatten", "Bolognese-Sauce", "Béchamel"], steps: ["Schichten und 40 Minuten backen."], source: "ai", created: "1" },
 ] : [
-  { id: "r1", title: "Mac'n Cheese", minutes: 30, ingredients: ["250 g macaroni", "200 g cheese", "Milk"], steps: ["Cook the pasta.", "Stir the cheese sauce and bake everything."], source: "manual", created: "2" },
+  { id: "r1", title: "Mac'n Cheese", minutes: 30, ingredients: ["250 g macaroni", "200 g cheese", "1 cup milk"], steps: ["Cook the pasta in salted water for 10 minutes.", "Stir the cheese sauce: melt butter, add milk and cheese, simmer 5 minutes.", "Mix everything and bake at 400°F for 15 minutes."], source: "manual", created: "2" },
   { id: "r2", title: "Lasagne", minutes: 60, ingredients: ["Lasagne sheets", "Bolognese sauce", "Béchamel"], steps: ["Layer and bake for 40 minutes."], source: "ai", created: "1" },
 ];
 const suggestions = de ? [
@@ -301,6 +301,7 @@ const suggestions = de ? [
 for (const [id, name] of [["todo.einkaufsliste", de ? "Einkaufsliste" : "Shopping list"], ["todo.drogerie", de ? "Drogerie" : "Drugstore"], ["todo.metzger", de ? "Metzger" : "Butcher"]]) {
   states[id] = { entity_id: id, state: id === "todo.einkaufsliste" ? "4" : "0", attributes: { friendly_name: name } };
 }
+let demoCooking = null;
 const hass = {
   entities, devices, states, language: lang, user: { is_admin: true, name: "Yan" },
   areas: Object.fromEntries(Object.entries(areas).map(([k, v]) => [k, { area_id: k, name: v, labels: areaLabels[k] || [] }])),
@@ -313,6 +314,26 @@ const hass = {
   callWS: async (msg) => {
     if (msg.type === "config/label_registry/list") return demoLabels;
     if (msg.type === "auth/sign_path") return { path: msg.path }; // the demo shows a note instead of the file
+    // 7.1 (#351): the cooking mode – one session, kept in the page
+    if (msg.type === "larder/cooking_start") {
+      const r = recipes.find((x) => x.id === msg.recipe_id) || recipes[0];
+      const timersOf = (text) => [...text.matchAll(/(\d+)\s*(Minuten|minutes)/g)].map((m) => ({ seconds: Number(m[1]) * 60, label: m[0] }));
+      const steps = r.steps.map((text) => ({ text: text.replace(/400°F/, "200 °C (400 °F)"), timers: timersOf(text) }));
+      const lines = r.ingredients.map((l) => l.replace("1 cup milk", "250 ml milk"));
+      demoCooking = { recipe_id: r.id, title: r.title, servings: 2, lines, parts: lines.map((line, i) => ({ line, ...(line !== r.ingredients[i] ? { original: r.ingredients[i] } : {}) })), steps, step: 0, timers: [] };
+      return demoCooking;
+    }
+    if (msg.type === "larder/cooking_step" && demoCooking) {
+      demoCooking = { ...demoCooking, step: Math.max(0, Math.min(demoCooking.steps.length - 1, demoCooking.step + (msg.move || 0))) };
+      return demoCooking;
+    }
+    if (msg.type === "larder/cooking_timer" && demoCooking) {
+      demoCooking = { ...demoCooking, timers: msg.cancel ? demoCooking.timers.filter((t) => t.id !== msg.cancel) : [...demoCooking.timers, { id: String(Date.now()), name: msg.name, seconds: msg.seconds, left: msg.seconds }] };
+      const el = document.querySelector("larder-dashboard");
+      setTimeout(() => el && el._setCooking(demoCooking), 0);
+      return { timer: demoCooking.timers.at(-1) || null, cancelled: !!msg.cancel };
+    }
+    if (msg.type === "larder/cooking_stop") { demoCooking = null; return null; }
     // 7.0 (#348): More → 🗣 By voice – a sample answer like Assist gives it
     if (msg.type === "conversation/process") return { response: { response_type: "action_done", speech: { plain: { speech: ({
       de: "Ja, Ketchup: 3 – 2 in Vorratskammer, Schrank und 1 in Küche, Tür (angebrochen).",
@@ -654,6 +675,7 @@ if (q.get("dialog") === "week") await el.openWeekSuggest();
 if (q.get("tab") === "week") { el._recipeTab = "week"; el._sig = ""; el._update(); await new Promise((r) => setTimeout(r, 100)); }
 if (q.get("dialog") === "journal") await el.openJournal();
 if (q.get("dialog") === "voice") el.openVoiceSetup();
+if (q.get("dialog") === "cooking") { await el.openCooking(recipes[0], 2); if (q.get("step")) for (let i = 0; i < Number(q.get("step")); i++) await el._cookMove(1); if (q.get("timer")) await el._cookTimer(600, de ? "Nudeln" : "Pasta"); }
 if (q.get("dialog") === "batteries") { await el.openBatteries(); document.activeElement && document.activeElement.blur(); }
 if (q.get("dialog") === "quick") { await el.openQuickAccess(); document.activeElement && document.activeElement.blur(); }
 if (q.get("year") === "1") { el._statsDays = "year"; await el.loadYear(); }

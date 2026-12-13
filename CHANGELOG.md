@@ -3,6 +3,18 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.1.0
+
+Block 86: cooking in the kitchen (#351, #356, #357, #358, #55).
+
+- **Cooking mode** (#351): **👩‍🍳 Start cooking** on a recipe – one step at a time in large type, back and next (also arrow keys), the screen stays on (Wake Lock), the ingredients for the chosen servings fold out. The times of a step (*10 Minuten kochen*, *10–12 min*, *1 hour*, *2 heures*) become timer buttons; **＋ Timer** sets an own one. **✓ Cooked** on the last step opens the *Cooked* dialog.
+- **One session in Home Assistant** (#351/#356): `larder/cooking_start|step|timer|stop|subscribe` – phone, kitchen tablet and voice show and move the same step live; *Hide* keeps it running (*👩‍🍳 Continue cooking* on the start page). Named timers run in Home Assistant, up to six at once; a finished one rings and vibrates in the browser and fires `larder_cooking_timer` (name, recipe, message). New blueprint **Larder – cooking timer** says it on a speaker and/or sends a push.
+- **Cooking by voice** (#356): six more intents for AI agents and sentences in the voice blueprint (four languages): *Next step*, *Go back a step*, *Read the step again*, *How much flour do I need?* (for the chosen servings), *Cooking timer 10 minutes for pasta* (number words too), *How long are the cooking timers?*. Phrased so that Home Assistant's own sentences (time, weather, timers) stay untouched – a test checks it.
+- **Substitutes from the stock** (#357): the *Cooked* dialog offers what can stand in for a missing ingredient (`kitchen.py`: cream ↔ crème fraîche / sour cream, butter ↔ margarine, fresh ↔ dry yeast with the amount note, onion ↔ shallot, cheeses, stocks, pasta, rice …), what expires first first; only what you choose is booked.
+- **Units and rounding** (#358): cups (per ingredient: flour 125 g, sugar 200 g, butter 227 g … liquids in ml), oz, lb, sticks, pints become g/ml, °F in the steps °C (`175 °C (350 °F)`); the recipe and the cooking mode show the original. Scaling rounds like a cook: whole pieces (at least one), g in 5 g steps (25 g from 200 g), ml in 10/50 ml steps, spoons to halves.
+- **Kitchen view** (#55): **More → 🖥 Kitchen view** or `?view=kitchen&kiosk=1` (kiosk: without header and bar) – large tiles for a wall tablet: today and tomorrow from the meal plan (with *Start cooking* and what is missing), expires soon (food), thaw, the running cooking mode with its timers, the open shopping list. Refreshes itself.
+- Demo: the cooking mode works (*Mac'n Cheese*), the English recipe has *1 cup milk* and *400°F* to show the conversion.
+
 ## 7.0.0
 
 Block 85: Larder by voice (#4, #348, #349, #350). A major version: Larder now listens.

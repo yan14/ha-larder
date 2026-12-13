@@ -701,6 +701,14 @@
           "name": "Inhoud",
           "description": "Wat er in de bak ging."
         },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Voor de kooktimer (getal of telwoord)."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Waarvoor de kooktimer is (bijv. pasta)."
+        },
         "language": {
           "name": "Taal",
           "description": "Taal van het antwoord; leeg = de taal van Home Assistant."
@@ -779,7 +787,13 @@
         "thrown_away": "… weggegooid",
         "opened": "… aangebroken",
         "add_to_list": "… op de boodschappenlijst",
-        "fill": "Bak … vullen met …"
+        "fill": "Bak … vullen met …",
+        "cook_next": "Kookmodus: volgende stap",
+        "cook_back": "Kookmodus: vorige stap",
+        "cook_repeat": "Kookmodus: stap herhalen",
+        "cook_amount": "Kookmodus: hoeveel … heb ik nodig?",
+        "cook_timer": "Kookmodus: kooktimer",
+        "cook_timer_left": "Kookmodus: hoe lang lopen de timers nog?"
       }
     }
   },

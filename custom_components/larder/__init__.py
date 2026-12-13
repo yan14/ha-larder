@@ -31,6 +31,7 @@ from .const import (
 )
 from .content_photo import async_setup_content_photo
 from .cooking import async_setup_cooking_websocket
+from .cooking_mode import async_setup_cooking_mode
 from .datacare import async_setup_datacare_websocket
 from .date_photo import async_setup_date_photo
 from .devices import async_invalidate_entries, device_of
@@ -145,6 +146,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_area_storage_websocket(hass)
     async_setup_table_rows_websocket(hass)
     async_setup_cooking_websocket(hass)
+    async_setup_cooking_mode(hass)  # 7.1 (#351)
     async_setup_freezing_websocket(hass)
     async_setup_rescue_service(hass)
     async_setup_meal_today_service(hass)  # 6.14 (#187)

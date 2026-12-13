@@ -5,7 +5,8 @@ blueprint:
     "Where is the ketchup?", "What expires soon?", "What is in box 3?", "What shall I cook today?",
     "I ate the yoghurt", "I opened the ketchup", "Put butter on the shopping list", "Fill box 3 with chili" –
     in German, English, French and Dutch. Bookings follow the dashboard's rules, are in the journal as by voice
-    and can be undone there. AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
+    and can be undone there. While cooking (cooking mode): "Next step", "How much flour do I need?",
+    "Cooking timer 10 minutes for pasta". AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
     this blueprint.
     Larder per Sprache: Fragen und Buchungen über Assist auf Deutsch, Englisch, Französisch und Niederländisch.
   domain: automation
@@ -294,6 +295,134 @@ triggers:
     id: "fill|nl"
     command:
       - "vul [de ](bak|doos) {container} met {content}"
+  - trigger: conversation
+    id: "cook_next|de"
+    command:
+      - "nächster schritt"
+      - "weiter im rezept"
+      - "wie geht es weiter"
+      - "wie geht's weiter"
+  - trigger: conversation
+    id: "cook_next|en"
+    command:
+      - "next step"
+      - "what's the next step"
+      - "what is the next step"
+  - trigger: conversation
+    id: "cook_next|fr"
+    command:
+      - "étape suivante"
+      - "quelle est l'étape suivante"
+  - trigger: conversation
+    id: "cook_next|nl"
+    command:
+      - "volgende stap"
+      - "wat is de volgende stap"
+  - trigger: conversation
+    id: "cook_back|de"
+    command:
+      - "vorheriger schritt"
+      - "[einen ]schritt zurück"
+  - trigger: conversation
+    id: "cook_back|en"
+    command:
+      - "previous step"
+      - "go back [a|one] step"
+      - "one step back"
+  - trigger: conversation
+    id: "cook_back|fr"
+    command:
+      - "étape précédente"
+      - "reviens à l'étape précédente"
+  - trigger: conversation
+    id: "cook_back|nl"
+    command:
+      - "vorige stap"
+      - "[een ]stap terug"
+  - trigger: conversation
+    id: "cook_repeat|de"
+    command:
+      - "wiederhole den schritt"
+      - "was ist der aktuelle schritt"
+      - "lies den schritt [noch mal |nochmal ]vor"
+  - trigger: conversation
+    id: "cook_repeat|en"
+    command:
+      - "repeat the step"
+      - "read the step [again]"
+      - "what is the current step"
+  - trigger: conversation
+    id: "cook_repeat|fr"
+    command:
+      - "répète l'étape"
+      - "relis l'étape"
+      - "quelle est l'étape actuelle"
+  - trigger: conversation
+    id: "cook_repeat|nl"
+    command:
+      - "herhaal de stap"
+      - "lees de stap [nog eens ]voor"
+      - "wat is de huidige stap"
+  - trigger: conversation
+    id: "cook_amount|de"
+    command:
+      - "wie viel {product} (brauche ich|braucht das rezept|kommt rein|kommt dazu)"
+      - "wie viele {product} (brauche ich|braucht das rezept|kommen rein)"
+  - trigger: conversation
+    id: "cook_amount|en"
+    command:
+      - "how (much|many) {product} do i need"
+      - "how (much|many) {product} does the recipe need"
+  - trigger: conversation
+    id: "cook_amount|fr"
+    command:
+      - "combien de {product} (faut-il|il faut|dans la recette)"
+  - trigger: conversation
+    id: "cook_amount|nl"
+    command:
+      - "hoeveel {product} heb ik nodig"
+      - "hoeveel {product} moet erin"
+  - trigger: conversation
+    id: "cook_timer|de"
+    command:
+      - "kochtimer {minutes} minuten"
+      - "kochtimer {minutes} minuten für {name}"
+      - "kochtimer für {name} {minutes} minuten"
+      - "(stelle|starte|stell|start) [einen ]kochtimer (für|auf) {minutes} minuten"
+  - trigger: conversation
+    id: "cook_timer|en"
+    command:
+      - "cooking timer [for ]{minutes} minutes"
+      - "cooking timer [for ]{minutes} minutes for {name}"
+      - "set a cooking timer for {minutes} minutes"
+  - trigger: conversation
+    id: "cook_timer|fr"
+    command:
+      - "minuteur cuisine [de ]{minutes} minutes"
+      - "minuteur cuisine [de ]{minutes} minutes pour {name}"
+  - trigger: conversation
+    id: "cook_timer|nl"
+    command:
+      - "kooktimer [van ]{minutes} minuten"
+      - "kooktimer [van ]{minutes} minuten voor {name}"
+  - trigger: conversation
+    id: "cook_timer_left|de"
+    command:
+      - "wie lange laufen die kochtimer [noch]"
+      - "wie lange läuft der kochtimer [noch]"
+  - trigger: conversation
+    id: "cook_timer_left|en"
+    command:
+      - "how long (are|is) the cooking timer[s] [still running]"
+      - "cooking timer status"
+  - trigger: conversation
+    id: "cook_timer_left|fr"
+    command:
+      - "combien de temps reste-t-il sur le minuteur cuisine"
+  - trigger: conversation
+    id: "cook_timer_left|nl"
+    command:
+      - "hoe lang loopt de kooktimer nog"
 
 actions:
   - variables:
@@ -306,5 +435,7 @@ actions:
       product: "{{ trigger.slots.product | default('') }}"
       container: "{{ trigger.slots.container | default('') }}"
       content: "{{ trigger.slots.content | default('') }}"
+      minutes: "{{ trigger.slots.minutes | default('') }}"
+      name: "{{ trigger.slots.name | default('') }}"
     response_variable: answer
   - set_conversation_response: "{{ answer.speech }}"

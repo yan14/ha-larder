@@ -235,6 +235,7 @@ Seit 7.0 fragst und buchst du per Sprache – mit Assist in der Home-Assistant-A
 | *Ich habe den Joghurt gegessen.* · *Der Salat ist schlecht.* | *Okay, Joghurt ist ausgebucht. Noch 2 da.* (verbraucht bzw. weggeworfen) |
 | *Ich habe den Ketchup angebrochen.* | kürzt das MHD wie **Angebrochen** im Dashboard |
 | *Butter auf die Einkaufsliste.* · *Fülle Dose 3 mit Chili.* | auf die passende Liste (mit Marke) · Dose befüllt, MHD geschätzt |
+| *Nächster Schritt* · *Wie viel Mehl brauche ich?* · *Kochtimer 10 Minuten für Nudeln* | im [Kochmodus](kitchen.md#kochmodus) (seit 7.1) |
 
 **Wie im Dashboard:** Larder bucht angebrochene Packungen zuerst, dann die mit dem frühesten MHD; eine Gruppe (*Milch*) zählt alle ihre Produkte. Passt ein Name zu mehreren Produkten (*Heinz Ketchup*, *Curry Ketchup*), fragt Larder nach, statt zu raten. Jede Buchung steht im [Journal](dashboard.md#journal) als *🗣 per Sprache* mit der Person und lässt sich dort rückgängig machen.
 

@@ -16,6 +16,58 @@ export const STYLE = `
   .dialog .notifyself { margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--secondary-background-color, #f5f5f5); }
   .dialog .notifyself h3 { margin: 0 0 4px; font-size: 15px; }
   .dialog .notifyself p { margin: 0 0 8px; }
+  /* 7.1 (#351/#356): the cooking mode – full screen, large type */
+  .cookmode { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    overflow-y: auto; background: var(--primary-background-color); color: var(--primary-text-color); }
+  .cookmode[hidden] { display: none; }
+  .cookhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .cookhead h2 { flex: 1 1 auto; margin: 0; font-size: 22px; font-weight: 600; color: var(--primary-text-color); text-transform: none; letter-spacing: normal; }
+  .cookhead h2:focus { outline: none; }
+  .cookhead button, .cooknav button, .cookstarts button, .cookown button { min-height: 44px; padding: 6px 14px; border-radius: 10px; font-size: 16px;
+    border: 1px solid var(--divider-color); background: var(--secondary-background-color, #f5f5f5); color: var(--primary-text-color); cursor: pointer; }
+  .cooktimers { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cooktimer { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; background: var(--secondary-background-color, #f5f5f5); font-size: 18px; }
+  .cooktimer .left { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .cooktimer.done { background: #ffa600; color: #1a1a1a; animation: cookpulse 1s ease-in-out infinite alternate; }
+  @keyframes cookpulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .cooktimer.done { animation: none; } }
+  .cooktimer .timerx { min-width: 36px; min-height: 36px; border: none; background: none; font-size: 16px; color: inherit; cursor: pointer; }
+  .cookbody { flex: 1 1 auto; }
+  .cookcount { margin: 8px 0 4px; color: var(--secondary-text-color); font-size: 16px; }
+  .cookstep { margin: 0 0 16px; font-size: clamp(24px, 5vw, 40px); line-height: 1.35; font-weight: 500; }
+  .cookstarts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .cookown, .cookings { margin: 10px 0; }
+  .cookown summary, .cookings summary { min-height: 36px; font-size: 16px; cursor: pointer; }
+  .cookown input { min-height: 40px; margin: 6px 6px 6px 0; font-size: 16px; }
+  .cookown input[type=number] { width: 80px; }
+  .cookings ul { margin: 6px 0; padding-left: 22px; font-size: 18px; }
+  .cookings li { margin: 4px 0; }
+  .cooknav { display: flex; gap: 10px; position: sticky; bottom: 0; padding-top: 8px; background: var(--primary-background-color); }
+  .cooknav button { flex: 1 1 0; min-height: 56px; font-size: 20px; }
+  .cooknav button.submit { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+  .cooknav button:disabled { opacity: .5; }
+  .original { font-size: .85em; }
+  button.chip.resume { display: block; margin: 0 0 10px; }
+  /* 7.1 (#55): the kitchen view for a wall tablet */
+  :host([kiosk]) header, :host([kiosk]) nav { display: none; }
+  .kitchen { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-items: start; }
+  .ktile { padding: 14px 16px; border-radius: 14px; background: var(--card-background-color); box-shadow: var(--ha-card-box-shadow, 0 1px 3px rgba(0, 0, 0, .12)); }
+  .ktile h3 { margin: 0 0 8px; font-size: 20px; color: var(--primary-text-color); text-transform: none; letter-spacing: normal; }
+  .ktile .empty { margin: 0; color: var(--secondary-text-color); font-size: 18px; }
+  .ktile .big { margin: 0; font-size: 26px; font-weight: 600; }
+  .kplan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; }
+  .kplan .dish { flex: 1 1 auto; font-size: 20px; }
+  .kplan button, .ktile > button { min-height: 44px; padding: 6px 14px; border-radius: 10px; font-size: 16px; border: 1px solid var(--divider-color);
+    background: var(--secondary-background-color, #f5f5f5); color: var(--primary-text-color); cursor: pointer; }
+  .ktile > button.submit { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); margin-top: 8px; }
+  .klist { margin: 0; padding: 0; list-style: none; }
+  .klist li { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 6px 0; border-bottom: 1px solid var(--divider-color); font-size: 18px; }
+  .klist li:last-child { border-bottom: none; }
+  .klist .what { flex: 1 1 auto; font-weight: 500; }
+  .klist .when { font-variant-numeric: tabular-nums; }
+  .klist li.today .when, .klist li.past .when { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); font-weight: 600; }
+  .klist .sub { flex-basis: 100%; font-size: 14px; }
+  .kfoot { margin-top: 10px; }
   /* 7.0 (#348): Larder by voice */
   .dialog .voiceexamples h3, .dialog .voicesection h3 { margin: 12px 0 4px; font-size: 15px; }
   .dialog .voiceexamples ul { margin: 0; padding-left: 20px; }

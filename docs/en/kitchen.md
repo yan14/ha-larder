@@ -3,7 +3,7 @@
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/kitchen.md)
 
 <!-- toc -->
-- **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book)
+- **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
 - **[Daily summary](#daily-summary)**: [Monthly report](#monthly-report) · [Year review](#year-review) · [Weekly review](#weekly-review) · [Opened items](#opened-items) · [Rescue list of the week](#rescue-list-of-the-week) · [Medicines expiring](#medicines-expiring) · [At the fridge and the compartments](#at-the-fridge-and-the-compartments) · [Running low and recalls](#running-low-and-recalls)
 - **[Meal plan](#meal-plan)**: [Week suggestion](#week-suggestion)
 - **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
@@ -65,6 +65,24 @@ The **Recipes** page is your own recipe book (stored in Home Assistant, `.storag
 **Diets** (since 6.15.1): when editing, recipes get ticks for **🌱 vegan, 🥕 vegetarian, 🌾 gluten-free, 🥛 lactose-free, ✡️ kosher, ☪️ halal**; chips above the recipe book filter by them (vegan also counts as vegetarian and lactose-free). With **Diets in the household** in the [settings](reference.md#settings) the AI's recipe ideas and week suggestion keep to them; recipes of the book are then only suggested when they are tagged accordingly.
 
 **Recipe from a link** (🔗, administrators, since 6.0): paste the address of a recipe page. Most recipe sites embed the recipe in a machine-readable form (schema.org *Recipe*); Larder reads title, servings, time, ingredients and steps from it – no AI needed – and opens it to check, with the source link kept. Ingredients you have in stock get a ✓. Since 6.16.1 Larder also reads recipe data as *microdata* and recipe data written with small errors. When a page has no recipe data at all and an [AI task](best-before.md#ai-optional) is set up, the AI reads the recipe from the visible text of the page (*Read by the AI – please check*); without AI nothing is guessed. Some sites do not let automatic visitors in (bot protection) – Larder then says so; use 📷 with a screenshot in that case.
+
+### Cooking mode
+
+Since 7.1 you cook a recipe of the book step by step: **👩‍🍳 Start cooking** on the recipe (with the chosen persons).
+
+- **Large and awake:** one step at a time in large type, **‹ Back** / **Next ›** (or the arrow keys), the screen stays on while the cooking mode is open. The ingredients for your servings fold out below.
+- **Timers from the steps:** *Cook the pasta for 10 minutes* gets **⏱ 10 minutes**; **＋ Timer** sets your own (*4 minutes · sauce*). Several run at once, with names and the time left at the top. When one is done, the device rings and vibrates; the blueprint **Cooking timer** says it on a speaker or sends a push (under **More → 🔔 Notifications → More blueprints**).
+- **The same everywhere:** the cooking mode and its timers run in Home Assistant, not in the browser. Phone, kitchen tablet and voice assistant show and move the same step; **Hide** keeps it running (*👩‍🍳 Continue cooking* on the start page), **⏹ Stop** ends it with its timers.
+- **By voice** (with the blueprint [Larder by voice](good-to-know.md#larder-by-voice)): *Next step*, *Go back a step*, *Read the step again*, *How much flour do I need?* (the amount for your servings), *Cooking timer 10 minutes for pasta*, *How long are the cooking timers?*. Home Assistant's own timers ("timer 10 minutes") are not affected.
+- **✓ Cooked** on the last step opens the usual *Cooked* dialog.
+
+**Substitutes from the stock** (since 7.1): if an ingredient is missing in the *Cooked* dialog, Larder offers what is there instead – what expires first first: *Missing – there instead: crème fraîche*. It uses its own table (cream ↔ crème fraîche, sour cream · butter ↔ margarine · fresh ↔ dry yeast with *1 cube = 2 sachets* · onion ↔ shallot · parmesan ↔ grana padano · stocks · pasta, rice …), without AI. Only what you choose is booked.
+
+**Units** (since 7.1): recipes with cups, ounces, pounds, sticks or °F (often from English recipe links) are shown in g, ml and °C – flour, sugar, butter and co. with their weight per cup, liquids in ml; the original stays next to it in brackets (*125 g flour (1 cup flour)*, *175 °C (350 °F)*). Scaling the persons rounds like a cook: 1.33 eggs → 1 egg, 237 ml → 250 ml, spoons to halves.
+
+### Kitchen view
+
+For a tablet on the wall (since 7.1): **More → 🖥 Kitchen view** or the dashboard's address with `?view=kitchen&kiosk=1` (without header and bar – e.g. in Fully Kiosk Browser). Large tiles: **Today** and **Tomorrow** from the meal plan (with *👩‍🍳 Start cooking* and what is missing), **Expires soon**, **Thaw**, the running **cooking mode** with its timers and the open items of the **shopping list**. The view refreshes itself (data live, the meal plan every 5 minutes, the new day after midnight).
 
 ## Daily summary
 

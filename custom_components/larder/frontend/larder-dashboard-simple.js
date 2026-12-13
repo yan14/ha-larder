@@ -12,7 +12,7 @@ const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).se
 const REPO = "https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/";
 export const BLUEPRINTS = ["expiry_notification", "battery_alerts", "stocktake_due", "medicine_reminder", "weekly_review", "rescue_list", "meal_today", "stock_alerts"];
 /** 6.32 (#330): the other blueprints, behind "More blueprints" – so the dialog really has every one. */
-export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce"];
+export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce", "cooking_timer"];
 
 /** my.home-assistant.io link that opens the import dialog of a Larder blueprint. */
 export function blueprintImportUrl(name) {
@@ -80,6 +80,7 @@ const TEXT = {
       year_review: ["Jahresrückblick", "Am 1. Januar das Vorjahr."],
       fridge_door: ["Ansage am Kühlschrank", "Wenn die Kühlschranktür aufgeht und heute etwas weg muss."],
       compartment_announce: ["Ansage an den Fächern", "Was in einem Fach bald abläuft, wenn es geöffnet wird."],
+      cooking_timer: ["Kochtimer", "Ansage oder Push, wenn ein Timer im Kochmodus abgelaufen ist."],
     },
     moreBlueprints: (n) => `Weitere Blueprints (${n})`,
     watch: "👁 Produkt beobachten",
@@ -154,6 +155,7 @@ const TEXT = {
       year_review: ["Year review", "On 1 January the previous year."],
       fridge_door: ["Announcement at the fridge", "When the fridge door opens and something must go today."],
       compartment_announce: ["Announcement at the compartments", "What expires soon in a compartment when it is opened."],
+      cooking_timer: ["Cooking timer", "An announcement or push when a timer of the cooking mode is done."],
     },
     moreBlueprints: (n) => `More blueprints (${n})`,
     watch: "👁 Watch a product",
@@ -238,6 +240,7 @@ const TEXT = {
       year_review: ["Bilan de l'année", "Le 1er janvier, l'année précédente."],
       fridge_door: ["Annonce au réfrigérateur", "Quand la porte du réfrigérateur s'ouvre et que quelque chose doit partir aujourd'hui."],
       compartment_announce: ["Annonce aux compartiments", "Ce qui expire bientôt dans un compartiment quand on l'ouvre."],
+      cooking_timer: ["Minuteur cuisine", "Une annonce ou un push quand un minuteur du mode cuisine est terminé."],
     },
     cancel: "Annuler",
     close: "Fermer",
@@ -312,6 +315,7 @@ const TEXT = {
       year_review: ["Jaaroverzicht", "Op 1 januari het vorige jaar."],
       fridge_door: ["Melding bij de koelkast", "Als de koelkastdeur opengaat en er vandaag iets op moet."],
       compartment_announce: ["Melding bij de vakken", "Wat binnenkort verloopt in een vak als het wordt geopend."],
+      cooking_timer: ["Kooktimer", "Een melding of push als een timer van de kookmodus klaar is."],
     },
     cancel: "Annuleren",
     close: "Sluiten",

@@ -1,0 +1,70 @@
+blueprint:
+  name: Larder – cooking timer
+  description: >
+    When a timer of the Larder cooking mode is done ("Pasta"), a speaker says it and/or a phone gets a push.
+    Timers start from the steps of a recipe (tap ⏱ in the cooking mode) or by voice ("Cooking timer
+    10 minutes for pasta"). Uses the event larder_cooking_timer (name, recipe, message).
+    Kochtimer von Larder abgelaufen: Ansage auf einem Lautsprecher und/oder Push.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/cooking_timer.yaml
+  input:
+    voice_action:
+      name: Voice output (optional)
+      description: >
+        Notify action(s) that speak, for example notify.alexa_media_kitchen. Several are separated by commas.
+        Empty = no announcement.
+      default: ""
+      selector:
+        text:
+    voice_data:
+      name: Voice options
+      description: Extra data for the voice action, e.g. type announce for Alexa Media Player.
+      default: {}
+      selector:
+        object:
+    notify_action:
+      name: Push notification (optional)
+      description: >
+        Notify action(s) of the phones, for example notify.mobile_app_annas_phone. Several are separated by commas.
+        Empty = no push.
+      default: ""
+      selector:
+        text:
+
+mode: queued
+max: 10
+
+variables:
+  voice_action: !input voice_action
+  voice_data: !input voice_data
+  notify_action: !input notify_action
+  voice_targets: "{{ (voice_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+
+triggers:
+  - trigger: event
+    event_type: larder_cooking_timer
+
+actions:
+  - variables:
+      message: "{{ trigger.event.data.message }}"
+  - repeat:
+      for_each: "{{ voice_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            message: "{{ message }}"
+            data: "{{ voice_data }}"
+          continue_on_error: true
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: "⏱ {{ trigger.event.data.name }}"
+            message: "{{ message }}"
+            data:
+              tag: "larder-cooking-timer"
+              push:
+                interruption-level: time-sensitive
+          continue_on_error: true

@@ -235,6 +235,7 @@ Since 7.0 you ask and book by voice – with Assist in the Home Assistant app, o
 | *I ate the yoghurt.* · *The salad is bad.* | *Okay, Yoghurt is booked out. 2 left.* (used up or thrown away) |
 | *I opened the ketchup.* | shortens the date like **Opened** in the dashboard |
 | *Put butter on the shopping list.* · *Fill box 3 with chili.* | onto the right list (with the brand) · container filled, date estimated |
+| *Next step* · *How much flour do I need?* · *Cooking timer 10 minutes for pasta* | in the [cooking mode](kitchen.md#cooking-mode) (since 7.1) |
 
 **Like the dashboard:** Larder books opened packs first, then the earliest best-before date; a group (*Milk*) counts all its products. If a name fits several products (*Heinz Ketchup*, *Curry Ketchup*), Larder asks back instead of guessing. Every booking is in the [journal](dashboard.md#journal) as *🗣 by voice* with the person and can be undone there.
 

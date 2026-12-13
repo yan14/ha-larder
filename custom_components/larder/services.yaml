@@ -295,6 +295,12 @@ voice:
             - opened
             - add_to_list
             - fill
+            - cook_next
+            - cook_back
+            - cook_repeat
+            - cook_amount
+            - cook_timer
+            - cook_timer_left
     product:
       required: false
       example: Milch
@@ -308,6 +314,16 @@ voice:
     content:
       required: false
       example: Chili
+      selector:
+        text:
+    minutes:
+      required: false
+      example: "10"
+      selector:
+        text:
+    name:
+      required: false
+      example: Nudeln
       selector:
         text:
     language:

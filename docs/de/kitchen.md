@@ -3,7 +3,7 @@
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/kitchen.md)
 
 <!-- toc -->
-- **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch)
+- **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
 - **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Monatsbericht](#monatsbericht) · [Jahresrückblick](#jahresrückblick) · [Wochenrückblick](#wochenrückblick) · [Angebrochenes](#angebrochenes) · [Retten-Liste der Woche](#retten-liste-der-woche) · [Ablaufende Medikamente](#ablaufende-medikamente) · [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) · [Bald leer und Rückrufe](#bald-leer-und-rückrufe)
 - **[Wochenplan](#wochenplan)**: [Wochenvorschlag](#wochenvorschlag)
 - **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
@@ -65,6 +65,24 @@ Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter
 **Ernährung** (seit 6.15.1): Rezepte bekommen beim Bearbeiten Häkchen für **🌱 vegan, 🥕 vegetarisch, 🌾 glutenfrei, 🥛 laktosefrei, ✡️ koscher, ☪️ halal**; über dem Rezeptbuch filtern Chips danach (vegan zählt auch als vegetarisch und laktosefrei). Mit **Ernährung im Haushalt** in den [Einstellungen](reference.md#einstellungen) halten sich Rezeptideen und Wochenvorschlag der KI daran; Rezepte aus dem Buch werden dann nur vorgeschlagen, wenn sie passend markiert sind.
 
 **Rezept aus einem Link** (🔗, Administratoren, seit 6.0): Füge die Adresse einer Rezeptseite ein. Die meisten Rezeptseiten enthalten das Rezept maschinenlesbar (schema.org *Recipe*); Larder liest daraus Titel, Portionen, Zeit, Zutaten und Schritte – ganz ohne KI – und öffnet es zum Prüfen, der Link zur Quelle bleibt erhalten. Zutaten, die du im Bestand hast, bekommen ein ✓. Seit 6.16.1 liest Larder auch Rezeptdaten als *Microdata* und fehlerhaft geschriebene Rezeptdaten. Hat eine Seite gar keine Rezeptdaten und ist eine [KI-Aufgabe](best-before.md#ki-optional) eingerichtet, liest die KI das Rezept aus dem sichtbaren Text der Seite (*Von der KI gelesen – bitte prüfen*); ohne KI wird nichts erraten. Manche Seiten lassen keine automatischen Besucher herein (Schutz vor Bots) – das sagt Larder dann so; nimm in dem Fall 📷 mit einem Screenshot.
+
+### Kochmodus
+
+Seit 7.1 kochst du ein Rezept aus dem Buch Schritt für Schritt: **👩‍🍳 Kochen starten** am Rezept (mit den gewählten Personen).
+
+- **Groß und wach:** ein Schritt auf einmal in großer Schrift, **‹ Zurück** / **Weiter ›** (oder die Pfeiltasten), der Bildschirm bleibt an, solange der Kochmodus offen ist. Die Zutaten für deine Portionen klappen darunter auf.
+- **Timer aus den Schritten:** *Nudeln 10 Minuten kochen* bekommt **⏱ 10 Minuten**; **＋ Timer** stellt einen eigenen ein (*4 Minuten · Soße*). Mehrere laufen gleichzeitig, mit Namen und Restzeit oben. Ist einer fertig, klingelt und vibriert das Gerät; der Blueprint **Kochtimer** sagt es auf einem Lautsprecher an oder schickt einen Push (unter **Mehr → 🔔 Benachrichtigungen → Weitere Blueprints**).
+- **Überall derselbe Stand:** Kochmodus und Timer laufen in Home Assistant, nicht im Browser. Handy, Küchentablet und Sprachassistent zeigen und bewegen denselben Schritt; **Ausblenden** lässt ihn weiterlaufen (*👩‍🍳 Weiter kochen* auf der Startseite), **⏹ Beenden** stoppt ihn mit den Timern.
+- **Per Sprache** (mit dem Blueprint [Larder per Sprache](gut-zu-wissen.md#larder-per-sprache)): *Nächster Schritt*, *Einen Schritt zurück*, *Lies den Schritt noch mal vor*, *Wie viel Mehl brauche ich?* (die Menge für deine Portionen), *Kochtimer 10 Minuten für Nudeln*, *Wie lange laufen die Kochtimer?*. Home Assistants eigene Timer („Timer 10 Minuten“) bleiben davon unberührt.
+- **✓ Gekocht** am letzten Schritt öffnet den gewohnten *Gekocht*-Dialog.
+
+**Ersatz aus dem Vorrat** (seit 7.1): Fehlt im *Gekocht*-Dialog eine Zutat, bietet Larder an, was stattdessen da ist – zuerst das, was bald abläuft: *Fehlt – stattdessen da: Crème fraîche*. Grundlage ist eine eigene Tabelle (Sahne ↔ Crème fraîche, Schmand, saure Sahne · Butter ↔ Margarine · frische ↔ Trockenhefe mit *1 Würfel = 2 Päckchen* · Zwiebel ↔ Schalotte · Parmesan ↔ Grana Padano · Brühen · Nudeln, Reis …), ohne KI. Gebucht wird nur, was du auswählst.
+
+**Einheiten** (seit 7.1): Rezepte mit Cups, Unzen, Pfund, Sticks oder °F (oft aus englischen Rezept-Links) zeigt Larder in g, ml und °C – Mehl, Zucker, Butter und Co. mit ihrem Gewicht pro Cup, Flüssigkeiten in ml; das Original steht in Klammern daneben (*125 g Mehl (1 cup flour)*, *175 °C (350 °F)*). Beim Umrechnen der Personen wird gerundet wie beim Kochen: 1,33 Eier → 1 Ei, 237 ml → 250 ml, Löffel auf halbe.
+
+### Küchen-Ansicht
+
+Für ein Tablet an der Wand (seit 7.1): **Mehr → 🖥 Küchen-Ansicht** oder die Adresse des Dashboards mit `?view=kitchen&kiosk=1` (ohne Kopfzeile und Leiste – z. B. im Fully Kiosk Browser). Große Kacheln: **Heute** und **Morgen** aus dem Wochenplan (mit *👩‍🍳 Kochen starten* und was fehlt), **Läuft bald ab**, **Auftauen**, der laufende **Kochmodus** mit seinen Timern und die offenen Einträge der **Einkaufsliste**. Die Ansicht aktualisiert sich selbst (Daten live, Wochenplan alle 5 Minuten, nach Mitternacht der neue Tag).
 
 ## Tägliche Zusammenfassung
 

@@ -75,6 +75,42 @@ S = {
   "fr": ["remplis la " + C["fr"] + " {container} avec {content}"],
   "nl": ["vul [de ]" + C["nl"] + " {container} met {content}"],
  },
+ "cook_next": {
+  "de": ["nächster schritt", "weiter im rezept", "wie geht es weiter", "wie geht's weiter"],
+  "en": ["next step", "what's the next step", "what is the next step"],
+  "fr": ["étape suivante", "quelle est l'étape suivante"],
+  "nl": ["volgende stap", "wat is de volgende stap"],
+ },
+ "cook_back": {
+  "de": ["vorheriger schritt", "[einen ]schritt zurück"],
+  "en": ["previous step", "go back [a|one] step", "one step back"],
+  "fr": ["étape précédente", "reviens à l'étape précédente"],
+  "nl": ["vorige stap", "[een ]stap terug"],
+ },
+ "cook_repeat": {
+  "de": ["wiederhole den schritt", "was ist der aktuelle schritt", "lies den schritt [noch mal |nochmal ]vor"],
+  "en": ["repeat the step", "read the step [again]", "what is the current step"],
+  "fr": ["répète l'étape", "relis l'étape", "quelle est l'étape actuelle"],
+  "nl": ["herhaal de stap", "lees de stap [nog eens ]voor", "wat is de huidige stap"],
+ },
+ "cook_amount": {
+  "de": ["wie viel {product} (brauche ich|braucht das rezept|kommt rein|kommt dazu)", "wie viele {product} (brauche ich|braucht das rezept|kommen rein)"],
+  "en": ["how (much|many) {product} do i need", "how (much|many) {product} does the recipe need"],
+  "fr": ["combien de {product} (faut-il|il faut|dans la recette)"],
+  "nl": ["hoeveel {product} heb ik nodig", "hoeveel {product} moet erin"],
+ },
+ "cook_timer": {
+  "de": ["kochtimer {minutes} minuten", "kochtimer {minutes} minuten für {name}", "kochtimer für {name} {minutes} minuten", "(stelle|starte|stell|start) [einen ]kochtimer (für|auf) {minutes} minuten"],
+  "en": ["cooking timer [for ]{minutes} minutes", "cooking timer [for ]{minutes} minutes for {name}", "set a cooking timer for {minutes} minutes"],
+  "fr": ["minuteur cuisine [de ]{minutes} minutes", "minuteur cuisine [de ]{minutes} minutes pour {name}"],
+  "nl": ["kooktimer [van ]{minutes} minuten", "kooktimer [van ]{minutes} minuten voor {name}"],
+ },
+ "cook_timer_left": {
+  "de": ["wie lange laufen die kochtimer [noch]", "wie lange läuft der kochtimer [noch]"],
+  "en": ["how long (are|is) the cooking timer[s] [still running]", "cooking timer status"],
+  "fr": ["combien de temps reste-t-il sur le minuteur cuisine"],
+  "nl": ["hoe lang loopt de kooktimer nog"],
+ },
 }
 HEAD = """blueprint:
   name: Larder – by voice (Assist)
@@ -83,7 +119,8 @@ HEAD = """blueprint:
     "Where is the ketchup?", "What expires soon?", "What is in box 3?", "What shall I cook today?",
     "I ate the yoghurt", "I opened the ketchup", "Put butter on the shopping list", "Fill box 3 with chili" –
     in German, English, French and Dutch. Bookings follow the dashboard's rules, are in the journal as by voice
-    and can be undone there. AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
+    and can be undone there. While cooking (cooking mode): "Next step", "How much flour do I need?",
+    "Cooking timer 10 minutes for pasta". AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
     this blueprint.
     Larder per Sprache: Fragen und Buchungen über Assist auf Deutsch, Englisch, Französisch und Niederländisch.
   domain: automation
@@ -107,6 +144,8 @@ actions:
       product: "{{ trigger.slots.product | default('') }}"
       container: "{{ trigger.slots.container | default('') }}"
       content: "{{ trigger.slots.content | default('') }}"
+      minutes: "{{ trigger.slots.minutes | default('') }}"
+      name: "{{ trigger.slots.name | default('') }}"
     response_variable: answer
   - set_conversation_response: "{{ answer.speech }}"
 """
