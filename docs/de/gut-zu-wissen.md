@@ -63,6 +63,9 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 | im Laden erinnert werden, was noch fehlt | Blueprint **Erinnerung im Laden** unter **Mehr → 🔔 Benachrichtigungen → Weitere Blueprints** ([Gemeinsam einkaufen](kitchen.md#gemeinsam-einkaufen)) |
 | Preise in verschiedenen Läden vergleichen | **🛒 Einkaufen → 📍 Wo bist du?** und **🏪 Preise je Laden** in der Produktansicht ([Einkaufsliste](kitchen.md#einkaufsliste)) |
 | jede Woche Milch auf die Liste | **🛒 Einkaufen → ⋯ Mehr → 🔁 Wiederkehrend** ([Wiederkehrende Einkäufe](kitchen.md#wiederkehrende-einkäufe)) |
+| Kundenkarte und Gutscheine an der Kasse zeigen | **🛒 Einkaufen → 💳 Kasse**; Karten unter **Mehr → 💳 Kundenkarten** ([An der Kasse](kitchen.md#an-der-kasse)) |
+| etwas nicht bekommen | im Einkaufsmodus **⏭** neben dem Eintrag: nächstes Mal oder anderer Laden ([An der Kasse](kitchen.md#an-der-kasse)) |
+| die Einkaufsliste an jemanden ohne Home Assistant schicken | **🛒 Einkaufen → ⋯ Mehr → 📤 Liste teilen** ([An der Kasse](kitchen.md#an-der-kasse)) |
 | Portionen umrechnen, Nährwerte pro Portion, Ernährung und Allergene | im Rezept **👥 − 4 Personen +**; Ernährung beim Bearbeiten, Allergene in den Einstellungen ([Rezeptbuch](kitchen.md#rezeptbuch), [Allergene](containers.md#allergene-im-haushalt)) |
 | bei Rückrufen gewarnt werden | automatisch auf der Startseite; Push über **Bald leer, Rückrufe, Wechsel** ([Rückrufwarnungen](containers.md#rückrufwarnungen)) |
 | sehen, was lange unberührt herumliegt | **Mehr → 🧹 Datenpflege → Lange unberührt** ([Datenpflege](dashboard.md#datenpflege)) |

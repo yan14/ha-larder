@@ -55,6 +55,7 @@ const TEXT = {
     compartmentHint: "z. B. Schublade 2",
     placedOpen: (n) => (n === 1 ? "📍 Neues einräumen" : `📍 ${n} neue einräumen`),
     placedTitle: "📍 Wohin damit?",
+    receiptCompare: (total, expected, diff) => `🧾 Bon: ${total}${expected ? ` · erwartet ca. ${expected} (${diff})` : ""}`,
     placedHint: "Jedes Produkt bekommt seinen eigenen Platz – vorgeschlagen aus Gruppe, Produkt oder Tabelle. Alles änderbar, nichts wird zusammengelegt.",
     placedName: "Name",
     placedCount: "Anzahl",
@@ -291,6 +292,7 @@ const TEXT = {
     compartmentHint: "e.g. drawer 2",
     placedOpen: (n) => (n === 1 ? "📍 Put away the new one" : `📍 Put away ${n} new ones`),
     placedTitle: "📍 Where does it go?",
+    receiptCompare: (total, expected, diff) => `🧾 Receipt: ${total}${expected ? ` · expected about ${expected} (${diff})` : ""}`,
     placedHint: "Every product gets its own place – suggested from its group, the product or the table. Everything can be changed, nothing is merged.",
     placedName: "Name",
     placedCount: "Count",
@@ -527,6 +529,7 @@ const TEXT = {
     compartmentHint: "par ex. tiroir 2",
     placedOpen: (n) => (n === 1 ? "📍 Ranger le nouveau" : `📍 Ranger ${n} nouveaux`),
     placedTitle: "📍 Où le ranger ?",
+    receiptCompare: (total, expected, diff) => `🧾 Ticket : ${total}${expected ? ` · prévu env. ${expected} (${diff})` : ""}`,
     placedHint: "Chaque produit a sa propre place – suggérée par son groupe, le produit ou le tableau. Tout est modifiable, rien n'est fusionné.",
     placedName: "Nom",
     placedCount: "Nombre",
@@ -763,6 +766,7 @@ const TEXT = {
     compartmentHint: "bijv. lade 2",
     placedOpen: (n) => (n === 1 ? "📍 Nieuwe opbergen" : `📍 ${n} nieuwe opbergen`),
     placedTitle: "📍 Waar moet het heen?",
+    receiptCompare: (total, expected, diff) => `🧾 Bon: ${total}${expected ? ` · verwacht ca. ${expected} (${diff})` : ""}`,
     placedHint: "Elk product krijgt een eigen plek – voorgesteld vanuit de groep, het product of de tabel. Alles is aan te passen, niets wordt samengevoegd.",
     placedName: "Naam",
     placedCount: "Aantal",
@@ -1321,7 +1325,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
    * line can be changed. One tap puts everything away (one call per kind and place), then the list to finish
    * price and date. `items`: [{name|content, code?, count?, product?, product_type?, kind?, price?}].
    */
-  proto.openPlacedCreate = async function openPlacedCreate(items, { title = null, extraIds = [], store = null, receipt = false, auto = false } = {}) {
+  proto.openPlacedCreate = async function openPlacedCreate(items, { title = null, extraIds = [], store = null, receipt = false, auto = false, total = null, expected = null } = {}) {
     const hass = this._hass;
     const t = itemTexts(hass);
     const form = this._form;
@@ -1452,8 +1456,18 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       storeInput.placeholder = t.receiptStore;
       storeInput.dataset.f = "placed-store";
     }
+    // 7.3 (#361): the receipt's total next to what the list was expected to cost at this shop
+    let compare = null;
+    if (receipt && total) {
+      const fmt = (v) => new Intl.NumberFormat(hass.language || "de", { style: "currency", currency: "EUR" }).format(v);
+      const exp = expected && expected.total ? Number(expected.total) : null;
+      const diff = exp ? `${total - exp >= 0 ? "+" : "−"}${fmt(Math.abs(total - exp))}` : null;
+      compare = el("p", "note", t.receiptCompare(fmt(total), exp ? fmt(exp) : null, diff));
+      compare.dataset.role = "placed-compare";
+    }
     form.replaceChildren(
       el("h2", "", title || t.placedTitle),
+      ...(compare ? [compare] : []),
       el("p", "hint", t.placedHint),
       ...(storeInput ? [field(t.receiptStore, storeInput)] : []),
       list,
@@ -2912,7 +2926,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           // 6.19 (#276): a photo of the receipt can later be the proof for Open Prices (never a PDF invoice)
           this._receiptProof = /^image\//.test(photo.type || "") ? { file: photo, store: data.store || "", date: data.date || null } : null;
           if (this.openPlacedCreate) {
-            this.openPlacedCreate(data.items, { title: t.receiptTitle, store: data.store || null, receipt: true });
+            this.openPlacedCreate(data.items, { title: t.receiptTitle, store: data.store || null, receipt: true, total: data.total || null, expected: data.expected || null });
             return;
           }
           for (const item of data.items) {

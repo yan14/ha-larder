@@ -5,8 +5,8 @@ import test from "node:test";
 
 const DIR = new URL("../../custom_components/larder/frontend/", import.meta.url);
 const STYLES = ["larder-dashboard-style.js", "larder-panel-style.js", "larder-card.js"];
-// white on purpose: QR codes and product photos need a white background
-const WHITE_OK = /^\s*(\.qr|img\.thumb|img\.productpic|\.proofimg)\b/;
+// white on purpose: QR codes, barcodes at the checkout (7.3) and product photos need a white background
+const WHITE_OK = /^\s*(\.qr|img\.thumb|img\.productpic|\.proofimg|\.checkoutslide img)\b/;
 
 test("6.36: text in error/warning colours is mixed with the text colour, no white backgrounds by accident", () => {
   const problems = [];

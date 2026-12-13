@@ -6,7 +6,7 @@
 - **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
 - **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Monatsbericht](#monatsbericht) · [Jahresrückblick](#jahresrückblick) · [Wochenrückblick](#wochenrückblick) · [Angebrochenes](#angebrochenes) · [Retten-Liste der Woche](#retten-liste-der-woche) · [Ablaufende Medikamente](#ablaufende-medikamente) · [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) · [Bald leer und Rückrufe](#bald-leer-und-rückrufe)
 - **[Wochenplan](#wochenplan)**: [Wochenvorschlag](#wochenvorschlag)
-- **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
+- **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [An der Kasse](#an-der-kasse) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
 - **[Notvorrat](#notvorrat)**
 - **[MHD im Kalender](#mhd-im-kalender)**
 <!-- /toc -->
@@ -264,6 +264,20 @@ Die Seite **🛒 Einkaufen** *ist* der Einkaufsmodus – es gibt keinen eigenen 
 - **📷 Scannen** (Home-Assistant-App): den Strichcode im Laden scannen. Der passende Eintrag auf der Liste wird abgehakt und kommt in den Vorrat; ein bekanntes Produkt, das nicht auf der Liste steht, kommt trotzdem in den Vorrat (*Gescannt, nicht auf der Liste*); ein unbekanntes wird mit seinem Namen aus Open Food Facts gesammelt.
 - **€ / MHD** neben einem abgehakten Eintrag: **Preis** (kommt in den Preisverlauf) und **MHD** eintragen. Ist die Packung zu einem Eintrag mit weiteren Packungen dazugekommen, bekommt sie einen eigenen, damit die anderen ihr Datum behalten.
 - **📥 Einräumen** öffnet die drei Wege zum Einräumen, darunter **🧾 Kassenbon oder Rechnung**; liest stattdessen einen Kassenbon (siehe [Packungen](containers.md#beutel-und-packungen)).
+
+### An der Kasse
+
+Seit 7.3 (Block 88) hilft Larder auch im Laden selbst.
+
+**💳 Kundenkarten** (**Mehr → 💳 Kundenkarten** oder im Einkaufsmodus unter **⋯ Mehr**): Name, Laden, Nummer und Strichcode-Art – **EAN-13** (13 Ziffern; fehlt die Prüfziffer, rechnet Larder sie aus), **Code 128** (Ziffern und Buchstaben) oder **QR-Code**. Den Strichcode zeichnet Larder selbst, kein fremder Dienst sieht die Nummer. Statt einer Nummer geht auch das **Bild einer anderen Integration**: Liefert z. B. [ha-lidl](https://github.com/FaserF/ha-lidl) oder [ha-rewe](https://github.com/FaserF/ha-rewe) den QR-Code deiner Kundenkarte als Bild-Entität, wählst du sie aus – die Karte ist dann immer aktuell. Optional die **Zone** des Ladens: Bist du dort, zeigt die Kasse diese Karte. Die Karten gelten für den ganzen Haushalt. Online-Kundenprogramme (Kaufland Card, Lidl Plus, Payback …) haben keine offizielle Schnittstelle; Larder liest deshalb nur, was eine solche Integration in Home Assistant bereitstellt.
+
+**💳 Kasse** in der Leiste des Einkaufsmodus öffnet die **Kassen-Ansicht**: die Karte des gewählten Ladens groß als Strichcode und alle **gültigen Gutscheine** dieses Ladens, der zuerst ablaufende vorne – zum Wischen. **✓ Eingelöst** oder ein **Teilbetrag** bucht den Gutschein direkt dort. Den Code eines Gutscheins sehen nur Administratoren (wie bisher), dann auch als Strichcode. Tipp: Bildschirm hell stellen.
+
+**⏭ Nicht bekommen** neben einem Eintrag: **Beim nächsten Einkauf** lässt ihn auf der Liste und blendet ihn für heute aus (*Nicht bekommen – nächstes Mal*, mit **Zurückholen**); **In einem anderen Laden holen** merkt sich den Laden – dort steht er auf der Liste, anderswo unter *Woanders*. Fehlt ein Produkt in einem Laden öfter (zweimal in 90 Tagen), steht dabei *⚠ fehlt hier oft (2×) – dm?*.
+
+**Summe und Kassenbon:** Die Summe oben nennt jetzt auch, **was keinen Preis hat** (antippen). Larder merkt sich die erwartete Summe des Ladens für den Tag; liest du danach den [Kassenbon](gut-zu-wissen.md#einlagern-überall-dieselben-regeln), steht oben *🧾 Bon: 23,40 € · erwartet ca. 21,80 € (+1,60 €)*.
+
+**📤 Liste teilen** (**⋯ Mehr**): die offenen Einträge nach Abteilungen, mit Menge und Notiz, als Text – über **📤 Teilen** an WhatsApp, Nachrichten oder Mail, oder **📋 Kopieren**. Für jemanden ohne Home Assistant.
 
 ### Online-Bestellung
 

@@ -63,6 +63,9 @@ Short answers to the questions that come up most, and the rules Larder follows e
 | be reminded at the store what is missing | blueprint **Reminder at the store** under **More → 🔔 Notifications → More blueprints** ([Shopping together](kitchen.md#shopping-together)) |
 | compare prices in different stores | **🛒 Shopping → 📍 Where are you?** and **🏪 Prices per store** in the product view ([Shopping list](kitchen.md#shopping-list)) |
 | milk on the list every week | **🛒 Shopping → ⋯ More → 🔁 Recurring** ([Recurring purchases](kitchen.md#recurring-purchases)) |
+| show the loyalty card and vouchers at the checkout | **🛒 Shopping → 💳 Checkout**; cards under **More → 💳 Loyalty cards** ([At the checkout](kitchen.md#at-the-checkout)) |
+| didn't get something | in the shopping mode **⏭** next to the item: next time or another shop ([At the checkout](kitchen.md#at-the-checkout)) |
+| send the shopping list to someone without Home Assistant | **🛒 Shopping → ⋯ More → 📤 Share the list** ([At the checkout](kitchen.md#at-the-checkout)) |
 | scale portions, nutrition per serving, diets and allergens | in the recipe **👥 − 4 people +**; diets when editing, allergens in the settings ([Recipe book](kitchen.md#recipe-book), [Allergens](containers.md#allergens-in-the-household)) |
 | be warned about recalls | automatically on the start page; push with **Running low, recalls, changes** ([Recall warnings](containers.md#recall-warnings)) |
 | see what has been lying around untouched | **More → 🧹 Data care → Long untouched** ([Data care](dashboard.md#data-care)) |

@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.3.0
+
+Block 88: in the shop and at the checkout (#352, #359, #360, #361, #362).
+
+- **Loyalty cards** (#352): More → 💳 Loyalty cards – name, shop, number and barcode type (EAN-13 with the check digit added if missing, Code 128, QR). Larder draws the barcode itself (SVG, no outside service). Instead of a number, a card can show the picture of an **image entity** of another integration (e.g. the loyalty card QR code of ha-lidl or ha-rewe) – always up to date. Optional zone of the shop: being there picks the card. Shared for the household.
+- **Checkout view** (#359): 💳 Checkout in the shopping mode shows the card of the chosen shop as a large barcode and all valid vouchers of the shop, closest expiry first, to swipe through; *✓ Used* or a part of the value books them right there. Voucher codes (and their barcode) for administrators only, as before.
+- **Didn't get it** (#360): ⏭ next to an item – keep it for the next trip (hidden for today, *Bring back*) or get it at another shop (listed there, under *Elsewhere* everywhere else). Missing twice in 90 days at a shop: *⚠ often missing here (2×) – dm?*.
+- **Expected total** (#361): the total names the items without a price; the expected total at a shop is remembered for the day and the receipt reader shows *🧾 Receipt: €23.40 · expected about €21.80 (+€1.60)* (the AI now also reads the total of the receipt).
+- **Share the list** (#362): ⋯ More → 📤 Share the list – the open items by section with amount and note as text, via the share sheet or copied.
+- Online loyalty programmes and offer sites (Kaufland Card, Lidl Plus, kaufDA …) have no official interface – Larder only reads what other integrations provide in Home Assistant.
+
 ## 7.2.0
 
 Block 87: Larder by voice understands more (#363, #364, #365, #366, #367, #368).

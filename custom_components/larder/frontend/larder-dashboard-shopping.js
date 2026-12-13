@@ -8,6 +8,7 @@
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
+const { checkoutTexts } = await import(`./larder-dashboard-checkout.js${new URL(import.meta.url).search}`); // 7.3 (Block 88)
 
 /** "→ Pantry · Shelf" for the notice after ticking off. */
 function shoppingTextsAdded(lang, r) {
@@ -596,6 +597,8 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       item("shop-order", t.order, () => this.openOrder()),
       item("shop-recurring", t.recurring, () => this.openRecurringDialog()),
       item("shop-templates", togetherTexts(this._hass).templatesMenu, () => this.openTemplates()),
+      item("shop-share", checkoutTexts(this._hass).share, () => this.openShopShare()), // 7.3 (#362)
+      item("shop-cards", checkoutTexts(this._hass).menuCards, () => this.openLoyaltyCards()), // 7.3 (#352)
       item("shop-reload", t.reload, () => this.loadShopping()),
     );
     const buttons = el("div", "buttons");
@@ -844,9 +847,11 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     let open = 0;
     let basket = 0;
     let missing = 0;
+    const names = []; // 7.3 (#361): named, not only counted
     for (const item of items) {
       if (!item.price) {
         missing += 1;
+        names.push(baseNameShown(item.summary));
         continue;
       }
       const sum = item.price * packsOf(item);
@@ -856,8 +861,15 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     }
     if (!open && !basket) return null;
     const fmt = (v) => new Intl.NumberFormat(this._hass.language || "de", { style: "currency", currency: "EUR" }).format(v);
-    const line = el("p", "note shoptotal", t.totalLine(fmt(open), basket ? fmt(basket) : null, missing));
+    const text = t.totalLine(fmt(open), basket ? fmt(basket) : null, missing);
+    if (!names.length) {
+      const line = el("p", "note shoptotal", text);
+      line.dataset.role = "shop-total";
+      return line;
+    }
+    const line = el("details", "note shoptotal");
     line.dataset.role = "shop-total";
+    line.append(el("summary", "", text), el("p", "hint", checkoutTexts(this._hass).missingPrices(names)));
     return line;
   };
 
@@ -1031,6 +1043,12 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     const putAway = button("", t.putAway, () => this.openPutAwayChoice());
     putAway.dataset.role = "shop-putaway";
     bar.append(putAway);
+    // 7.3 (#359): at the checkout – loyalty card and vouchers of the shop
+    const ct = checkoutTexts(hass);
+    const checkout = button("", ct.checkout, () => this.openCheckout((this._shopping && this._shopping.store) || null));
+    checkout.dataset.role = "shop-checkout";
+    checkout.setAttribute("aria-label", ct.checkoutLabel);
+    bar.append(checkout);
     // 6.9 (#224): order, recurring and refresh under "⋯" – the page refreshes itself
     const more = button("", `⋯ ${t.moreButton}`, () => this.openShopMore());
     more.dataset.role = "shop-more";
@@ -1067,9 +1085,10 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       if (data.configured !== false && this._togetherBar) extras.append(this._togetherBar(data));
       frag.append(extras);
     }
-    const total = data.items ? this._shopTotal(data.items, t) : null;
+    const all = (data.items || []).filter((i) => !i.kept);
+    const kept = (data.items || []).filter((i) => i.kept); // 7.3 (#360): not got today – next time
+    const total = data.items ? this._shopTotal(data.store ? all.filter((i) => i.here !== false) : all, t) : null;
     if (total) frag.append(total);
-    const all = data.items || [];
     // 5.9: at a store, what is only bought elsewhere goes to the end (folded)
     const items = data.store ? all.filter((i) => i.here !== false) : all;
     const elsewhere = data.store ? all.filter((i) => i.here === false) : [];
@@ -1115,8 +1134,9 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       text.append(el("span", "", item.summary));
       // 6.10 (#244): amount and note; tapping the name edits them
       const desc = item.description || "";
-      const where = !data.store && item.stores && item.stores.length ? `💶 ${item.stores[0]}` : null; // cheapest store
-      const sub = [desc ? `📝 ${desc}` : null, done && done.text, where, lists.size > 1 ? item.list_name : null].filter(Boolean).join(" · ");
+      const where = item.prefer ? ct.prefer(item.prefer) : !data.store && item.stores && item.stores.length ? `💶 ${item.stores[0]}` : null; // cheapest store
+      const often = item.often_missing ? ct.often(item.often_missing.count, item.often_missing.try) : null; // 7.3 (#360)
+      const sub = [desc ? `📝 ${desc}` : null, done && done.text, where, often, lists.size > 1 ? item.list_name : null].filter(Boolean).join(" · ");
       if (!done) {
         text.classList.add("editable");
         text.dataset.role = "shop-note";
@@ -1128,6 +1148,14 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       const thumb = this._thumb ? this._thumb(item.image) : null; // 6.24 (#309)
       if (thumb) row.append(thumb);
       row.append(text);
+      // 7.3 (#360): not got it here – next trip or another shop
+      if (!done) {
+        const missed = button("strike", "⏭", () => this.openShopMissed(item));
+        missed.dataset.role = "shop-missed";
+        missed.title = ct.missed;
+        missed.setAttribute("aria-label", `${ct.missed}: ${item.summary}`);
+        row.append(missed);
+      }
       // 6.9.3 (#242): strike it off – not needed any more, nothing goes into stock
       if (!done) {
         const strike = button("strike", "✕", () => this._shopRemove(item));
@@ -1161,6 +1189,23 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
         other.append(row);
       }
       frag.append(other);
+    }
+    if (kept.length) {
+      const box = el("details", "stat shop elsewhere");
+      box.dataset.role = "shop-kept";
+      box.append(el("summary", "", ct.keptTitle(kept.length)));
+      for (const item of kept) {
+        const row = el("div", "boughtrow");
+        row.dataset.uid = item.uid;
+        const text = el("span", "name");
+        text.append(el("span", "", item.summary));
+        if (item.prefer) text.append(el("span", "sub", ct.prefer(item.prefer)));
+        const back = button("link", ct.keptBack, () => this._shopKeptBack(item));
+        back.dataset.role = "shop-kept-back";
+        row.append(text, back);
+        box.append(row);
+      }
+      frag.append(box);
     }
     if (this._shopExtra.length) {
       const extra = el("section", "stat shop");

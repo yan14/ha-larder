@@ -6,7 +6,7 @@
 - **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
 - **[Daily summary](#daily-summary)**: [Monthly report](#monthly-report) · [Year review](#year-review) · [Weekly review](#weekly-review) · [Opened items](#opened-items) · [Rescue list of the week](#rescue-list-of-the-week) · [Medicines expiring](#medicines-expiring) · [At the fridge and the compartments](#at-the-fridge-and-the-compartments) · [Running low and recalls](#running-low-and-recalls)
 - **[Meal plan](#meal-plan)**: [Week suggestion](#week-suggestion)
-- **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
+- **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [At the checkout](#at-the-checkout) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
 - **[Emergency supply](#emergency-supply)**
 - **[Best-before dates in your calendar](#best-before-dates-in-your-calendar)**
 <!-- /toc -->
@@ -264,6 +264,20 @@ The **🛒 Shopping** page *is* the shopping mode – there is no separate switc
 - **📷 Scan** (Home Assistant app): scan the barcode in the store. The matching item on the list is ticked off and put into stock; a known product that is not on the list goes into stock anyway (*Scanned, not on the list*); an unknown one is collected with its name from Open Food Facts.
 - **€ / date** next to a ticked-off item: enter the **price** (goes into the price history) and the **best-before date**. If the pack joined an entry with more packs, it gets an entry of its own, so the others keep their date.
 - **📥 Put away** opens the three ways to put things away, among them **🧾 Receipt or invoice**; reads a receipt instead (see [Packs](containers.md#bags-and-packs)).
+
+### At the checkout
+
+Since 7.3 (Block 88) Larder also helps in the shop itself.
+
+**💳 Loyalty cards** (**More → 💳 Loyalty cards** or in the shopping mode under **⋯ More**): name, shop, number and barcode type – **EAN-13** (13 digits; without the check digit Larder adds it), **Code 128** (digits and letters) or **QR code**. Larder draws the barcode itself, no outside service sees the number. Instead of a number you can pick the **picture of another integration**: if e.g. [ha-lidl](https://github.com/FaserF/ha-lidl) or [ha-rewe](https://github.com/FaserF/ha-rewe) provides your loyalty card QR code as an image entity, choose it – the card is then always up to date. Optional: the **zone** of the shop; when you are there, the checkout shows this card. The cards are for the whole household. Online loyalty programmes (Kaufland Card, Lidl Plus, Payback …) have no official interface; Larder therefore only reads what such an integration provides in Home Assistant.
+
+**💳 Checkout** in the bar of the shopping mode opens the **checkout view**: the card of the chosen shop as a large barcode and all **valid vouchers** of this shop, the one expiring first in front – swipe between them. **✓ Used** or a **part of it** books the voucher right there. Only administrators see the code of a voucher (as before), then also as a barcode. Tip: turn the screen brightness up.
+
+**⏭ Didn't get it** next to an item: **On the next trip** keeps it on the list and hides it for today (*Didn't get it – next time*, with **Bring back**); **Get it at another shop** remembers the shop – it is on the list there and under *Elsewhere* anywhere else. If a product is missing at a shop more often (twice in 90 days), it says *⚠ often missing here (2×) – dm?*.
+
+**Total and receipt:** the total at the top now also names **what has no price** (tap it). Larder remembers the expected total of the shop for the day; when you read the [receipt](good-to-know.md#putting-things-into-stock-the-same-rules-everywhere) afterwards, it says *🧾 Receipt: €23.40 · expected about €21.80 (+€1.60)*.
+
+**📤 Share the list** (**⋯ More**): the open items by section, with amount and note, as text – via **📤 Share** to WhatsApp, Messages or mail, or **📋 Copy**. For someone without Home Assistant.
 
 ### Online order
 

@@ -228,6 +228,18 @@ export const STYLE = `
     padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; }
   .boughtrow .name.editable { cursor: pointer; }
   .shoptotal { margin: 0 0 10px; }
+  details.shoptotal > summary { cursor: pointer; }
+  /* 7.3 (Block 88): checkout view, loyalty cards */
+  .checkoutslides { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .checkoutslide { flex: 0 0 100%; scroll-snap-align: center; text-align: center; box-sizing: border-box; }
+  .checkoutslide.done { opacity: 0.5; }
+  .checkoutslide img, .barcode img { display: block; margin: 8px auto; width: 100%; max-width: 420px; background: #fff; padding: 8px; border-radius: 8px; box-sizing: border-box; image-rendering: pixelated; }
+  .cardnumber { font-family: monospace; font-size: 1.1em; letter-spacing: 0.05em; margin: 4px 0; }
+  .voucherredeem { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .voucherredeem input { width: 7em; }
+  .cardrow { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--divider-color, #ddd); }
+  .cardrow .name { flex: 1; display: flex; flex-direction: column; }
+  .cardsource[hidden] { display: none; }
   .soontile { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .soontile > .tile { flex: 1; }
   .tileacts { display: flex; flex-direction: column; gap: 4px; }

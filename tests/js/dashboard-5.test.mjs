@@ -523,7 +523,7 @@ test("6.9 (#224, #227, #230, #231): shopping ⋯ menu, AI box, reason for step 1
   await flush();
   assert.equal($(el, '[data-role="shop-reload"]'), null);
   $(el, '[data-role="shop-more"]').click();
-  assert.deepEqual([...$(el, "form.dialog").querySelectorAll(".moreitem")].map((b) => b.dataset.role), ["shop-order", "shop-recurring", "shop-templates", "shop-reload"]);
+  assert.deepEqual([...$(el, "form.dialog").querySelectorAll(".moreitem")].map((b) => b.dataset.role), ["shop-order", "shop-recurring", "shop-templates", "shop-share", "shop-cards", "shop-reload"]);
   el._closeDialog();
   const { TEXTS } = await import("../../custom_components/larder/frontend/larder-dashboard-strings.js");
   assert.equal(TEXTS.de.startAreasFound(8), "8 Bereiche gefunden – fertig, ändern geht jederzeit.");

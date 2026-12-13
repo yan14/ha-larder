@@ -94,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.3:** **At the checkout** – loyalty cards as a barcode (or as a picture from ha-lidl/ha-rewe), the shop's vouchers to swipe through, *Didn't get it* with next time or another shop, the expected total against the receipt and sharing the list as text ([At the checkout](docs/en/kitchen.md#at-the-checkout)).
+>
 > **7.2:** **Voice understands more** – amounts (*2 yoghurts*, *half*), *I bought milk*, *What do we have in the fridge?*, freeze and thaw, *How long does opened cream keep?* and *Undo that* ([Larder by voice](docs/en/good-to-know.md#larder-by-voice)).
 >
 > **7.1:** **Cooking in the kitchen** – a cooking mode step by step with timers, also by voice (*Next step*, *Cooking timer 10 minutes*), substitutes from the stock, cups and °F in g and °C, a kitchen view for a wall tablet ([Cooking mode](docs/en/kitchen.md#cooking-mode)).
->
-> **7.0:** **Larder by voice** – *Do we have milk?*, *Where is the ketchup?*, *I ate the yoghurt*: ask and book with Assist in four languages, with any AI assistant without setup and fixed questions on Alexa ([Larder by voice](docs/en/good-to-know.md#larder-by-voice)).
 
 All versions are in the [changelog](CHANGELOG.md).
 

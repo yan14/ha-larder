@@ -103,9 +103,13 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> 
     5.9 (#140): with `store` ("I am at Rewe") every item says whether it is bought there (`here`: True, False, or None
     when no store is known for it), and the store's own order of sections applies if it has one.
     """
+    from .checkout import async_get_checkout, expected_total  # noqa: PLC0415
     from .stock import store_key  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
+    checkout = await async_get_checkout(hass)
+    today = dt_util.now().date()
+    checkout.tidy(today)
     order = section_order(hass)
     skey = store_key(store)
     if skey and (own := (stock.stores.get(skey) or {}).get("order")):
@@ -151,13 +155,31 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> 
                 "description": str(item.get("description") or ""),
                 "price": stock.item_price(content, skey or None),
             }
+            # 7.3 (#360): get it at another shop / not got today / often missing here
+            prefer = (checkout.prefer.get(product_key(content)) or {}).get("store")
+            if prefer:
+                entry["prefer"] = stock.store_name(prefer)
+            if checkout.kept_today(content, today):
+                entry["kept"] = True
             if skey:
-                entry["here"] = (skey in (stock.store_prices.get(product_key(content)) or {})) if stores else None
+                if prefer:
+                    entry["here"] = prefer == skey
+                else:
+                    entry["here"] = (skey in (stock.store_prices.get(product_key(content)) or {})) if stores else None
+                if not prefer and (missing := checkout.missing_count(content, skey, today)) >= 2:
+                    other = next((s for s in stores if store_key(s) != skey), None)
+                    entry["often_missing"] = {"count": missing, "try": other}
             items.append(entry)
     rank = {s: n for n, s in enumerate(order)}
     items.sort(key=lambda i: rank.get(i["section"], len(order)))
     chosen = default_list(hass)
     from .stock import stores_overview  # noqa: PLC0415
+
+    # 7.3 (#361): what the list costs here, remembered for the day (a receipt read later is compared with it)
+    shown = [i for i in items if i.get("here") is not False and not i.get("kept")] if skey else items
+    total, missing_prices = expected_total(shown)
+    if skey:
+        checkout.remember_expected(stock.store_name(skey), total, missing_prices, today)
 
     return {
         "order": order,
@@ -166,6 +188,7 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> 
         "store": stock.store_name(skey) if skey else None,
         "stores": stores_overview(stock),
         "configured": bool(chosen),
+        "missing_prices": missing_prices,  # 7.3 (#361): named, not only counted
         # chosen in the settings but not there (renamed, integration not loaded)
         "missing": chosen if chosen and hass.states.get(str(chosen)) is None else None,
     }

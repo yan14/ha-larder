@@ -17,6 +17,7 @@ from .balance import async_setup_balance
 from .batteries import async_setup_batteries, async_start_batteries, async_stop_batteries
 from .calendar_sync import async_get_calendar_sync, async_setup_calendar_service
 from .changes import async_setup_changes, async_stop_sensors, async_watch_sensors
+from .checkout import async_setup_checkout_websocket
 from .community import async_setup_community
 from .const import (
     CONF_AREA,
@@ -153,6 +154,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_order(hass)
     async_setup_recipe_link_websocket(hass)
     async_setup_voucher_websocket(hass)
+    async_setup_checkout_websocket(hass)  # 7.3 (Block 88)
     async_setup_notify_actions(hass)
     await async_get_sizes(hass)
     async_setup_learning_websocket(hass)

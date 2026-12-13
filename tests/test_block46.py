@@ -87,7 +87,7 @@ async def test_receipt_takes_an_invoice_as_pdf(hass: HomeAssistant, hass_client,
     client = await hass_client()
     resp = await client.post(RECEIPT_URL, data=_form(("rechnung.pdf", "application/pdf", b"%PDF-1.4 x")))
     assert resp.status == HTTPStatus.OK
-    assert (await resp.json()) == {"items": [{"name": "Milch", "count": 2, "price": 1.19}], "store": "REWE"}
+    assert (await resp.json()) == {"items": [{"name": "Milch", "count": 2, "price": 1.19}], "store": "REWE", "total": None, "expected": None}
     assert calls[0]["attachments"][0]["media_content_type"] == "application/pdf"
     text = build_instructions("de")
     assert "invoice" in text and "delivery" in text and "several pages" in text
