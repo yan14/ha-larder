@@ -342,6 +342,11 @@ voice:
       example: de
       selector:
         text:
+    day:
+      required: false
+      example: Freitag
+      selector:
+        text:
     satellite:
       required: false
       selector:

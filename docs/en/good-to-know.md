@@ -248,6 +248,14 @@ Since 7.0 you ask and book by voice – with Assist in the Home Assistant app, o
 | *How long does opened cream keep?* · *How long does minced meat keep in the fridge?* | from the shelf-life table, without AI (since 7.2) |
 | *Undo that* | takes back your last booking by voice of the last 10 minutes – only your own (since 7.2) |
 | *What is here?* · *What expires here?* · *Put the butter here* | "here" is the speaker's area (Voice PE or a satellite with an area); bookings prefer what is in that area (since 7.5) |
+| *What's for dinner tomorrow?* · *What are we eating on Friday?* · *What is planned this week?* | from the [meal plan](kitchen.md#meal-plan) (since 7.6) |
+| *Plan lasagne for Friday* · *Move the curry to tomorrow* | a recipe of the book (or just the name) for the day; if the day is taken it is added and the satellite asks *Drop pizza?* (since 7.6) |
+| *We cooked* · *I cooked the lasagne* | like **✓ Cooked** on today's dish (since 7.6) |
+| *Fill the week* | like [Fill the week](kitchen.md#fill-the-week-by-rules) with your rules, without the preview (since 7.6) |
+| *What do we need at Aldi?* · *What do I need for Friday?* | the shopping list for one shop in its order; what the day's dishes need and is not in stock – onto the shopping list on request (since 7.6) |
+| *Milk is in the cart* | like *I bought milk*: ticked off and put away (since 7.6) |
+| *Water filter changed* · *Batteries of the remote replaced* · *Drill battery charged* | like the dialog [Batteries, rechargeables & changes](containers.md#batteries--rechargeables) – the batteries come out of the stock (since 7.6) |
+| *Which batteries does the smoke detector need?* · *How many AA batteries do we have?* | type, number and stock; which devices need them (since 7.6) |
 
 **Follow-up questions on Voice PE and other satellites** (since 7.5): if the satellite can start a conversation (Voice PE, ESPHome satellites …), Larder asks right after its answer and listens for *yes*/*no* or a name:
 

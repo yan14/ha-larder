@@ -724,6 +724,10 @@
         "device_id": {
           "name": "Appareil",
           "description": "L'appareil qui l'a entendu : « ici » est sa pièce."
+        },
+        "day": {
+          "name": "Jour",
+          "description": "Pour le planning : aujourd'hui, demain, un jour de la semaine ou « cette semaine » (depuis 7.6)."
         }
       }
     }

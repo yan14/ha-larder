@@ -141,7 +141,7 @@ Seit 6.21 außerdem: `todo.larder_meal_plan` (der Wochenplan als To-do-Liste, ab
 | `larder.rebuild_calendar` | [Kalender](kitchen.md#mhd-im-kalender) aufräumen |
 | `larder.take` / `larder.add_stock` | Entnehmen und einlagern aus Automationen (seit 6.21), siehe [Für Automationen](gut-zu-wissen.md#für-automationen) |
 | `larder.cooked` | Ein Rezept gekocht – Zutaten entnehmen (seit 6.21) |
-| `larder.voice` | Eine gesprochene Frage beantworten oder Buchung ausführen, gibt `speech` zurück (seit 7.0); mit `satellite`/`device_id` Rückfragen auf dem Satelliten und „hier“ (seit 7.5, Rückfrage auch als `ask`), siehe [Larder per Sprache](gut-zu-wissen.md#larder-per-sprache) |
+| `larder.voice` | Eine gesprochene Frage beantworten oder Buchung ausführen, gibt `speech` zurück (seit 7.0); mit `satellite`/`device_id` Rückfragen auf dem Satelliten und „hier“ (seit 7.5, Rückfrage auch als `ask`); `day` für den Wochenplan (seit 7.6), siehe [Larder per Sprache](gut-zu-wissen.md#larder-per-sprache) |
 | `larder.add_missing_to_shopping_list` | Alles unter Mindestbestand auf die Einkaufsliste (seit 6.21) |
 | `larder.battery_replaced` / `larder.charged` | Batterien eines Geräts gewechselt / Akku geladen (seit 6.22), siehe [Batterien & Akkus](containers.md#batterien--akkus) |
 

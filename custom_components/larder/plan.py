@@ -325,7 +325,7 @@ class MealPlan:
             "week_cost": {"total": round(total, 2) if counted else None, "unpriced": unpriced},
         }
 
-    async def async_week_needs(self, days: int = WEEK_DAYS) -> list[tuple[str, str]]:
+    async def async_week_needs(self, days: int = WEEK_DAYS, start: date | None = None) -> list[tuple[str, str]]:
         """6.14 (#185): what the planned dishes of the next days still need – merged, without what is in stock.
 
         A line that the stock covers is left out; one with too little puts the rest on the list. The same
@@ -337,10 +337,11 @@ class MealPlan:
         from .stock import product_key  # noqa: PLC0415
 
         today = dt_util.now().date()
-        until = (today + timedelta(days=days)).isoformat()
+        start = max(start or today, today)  # 7.6 (#373): from a day on ("What do I need for Friday?")
+        until = (start + timedelta(days=days)).isoformat()
         items = stock_items(self.hass)
         wanted: dict[str, dict[str, Any]] = {}
-        for plan in self.list(today):
+        for plan in self.list(start):
             if plan["date"] >= until:
                 continue
             for row in match_ingredients(await self.async_plan_lines(plan), items):

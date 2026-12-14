@@ -112,11 +112,77 @@ S = {
   "nl": ["hoe lang loopt de kooktimer nog"],
  },
  "put_away": {
-  "de": ["(ich habe|wir haben) {product} (gekauft|eingeräumt|eingekauft)", "(leg|lege|pack|packe|räum|räume|bring|bringe) {product} (in|ins|in den|in die|in das) {place}",
+  "de": ["(ich habe|wir haben) {product} (gekauft|eingeräumt|eingekauft)", "{product} (ist|sind) im (wagen|korb|einkaufswagen|einkaufskorb)", "(leg|lege|pack|packe|räum|räume|bring|bringe) {product} (in|ins|in den|in die|in das) {place}",
          "(ich habe|wir haben) {product} (in|ins|in den|in die|in das) {place} (gelegt|gestellt|geräumt|eingeräumt)"],
-  "en": ["(i|we) bought {product}", "(i|we) put away {product}", "put {product} (in|into) [the ]{place}"],
-  "fr": ["(j'ai|on a) acheté {product}", "(j'ai|on a) rangé {product}", "(range|mets) {product} dans {place}"],
-  "nl": ["(ik heb|we hebben) {product} (gekocht|opgeborgen)", "(zet|leg) {product} in [de |het ]{place}"],
+  "en": ["(i|we) bought {product}", "{product} (is|are) in the (cart|basket|trolley)", "(i|we) put away {product}", "put {product} (in|into) [the ]{place}"],
+  "fr": ["(j'ai|on a) acheté {product}", "{product} (est|sont) dans le (caddie|chariot|panier)", "(j'ai|on a) rangé {product}", "(range|mets) {product} dans {place}"],
+  "nl": ["(ik heb|we hebben) {product} (gekocht|opgeborgen)", "{product} (zit|zitten|ligt|liggen) in de (kar|winkelwagen|mand)", "(zet|leg) {product} in [de |het ]{place}"],
+ },
+ "plan_show": {
+  "de": ["was gibt es (morgen|übermorgen|heute abend|[am |nächsten ](montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|am wochenende)", "was (essen|kochen) wir (morgen|übermorgen|heute abend|[am |nächsten ](montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|am wochenende)", "was ist (morgen|übermorgen|heute abend|[am |nächsten ](montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|am wochenende) geplant", "was ist diese woche geplant", "was steht diese woche auf dem (plan|wochenplan|speiseplan)", "was gibt es diese woche"],
+  "en": ["what's for dinner (tomorrow|the day after tomorrow|tonight|[on |next ](monday|tuesday|wednesday|thursday|friday|saturday|sunday)|at the weekend|on the weekend)", "what is for dinner (tomorrow|the day after tomorrow|tonight|[on |next ](monday|tuesday|wednesday|thursday|friday|saturday|sunday)|at the weekend|on the weekend)", "what are we eating (tomorrow|the day after tomorrow|tonight|[on |next ](monday|tuesday|wednesday|thursday|friday|saturday|sunday)|at the weekend|on the weekend)", "what is planned (tomorrow|the day after tomorrow|tonight|[on |next ](monday|tuesday|wednesday|thursday|friday|saturday|sunday)|at the weekend|on the weekend)", "what is planned this week", "what's on the (meal|week) plan [this week]"],
+  "fr": ["qu'est-ce qu'on mange (demain|après demain|ce soir|[le |ce ](lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)|ce week end)", "qu'est-ce qui est prévu (demain|après demain|ce soir|[le |ce ](lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)|ce week end)", "qu'est-ce qui est prévu cette semaine", "qu'est-ce qu'on mange cette semaine"],
+  "nl": ["wat eten we (morgen|overmorgen|vanavond|[op |volgende ](maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)|in het weekend)", "wat staat er (morgen|overmorgen|vanavond|[op |volgende ](maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)|in het weekend) gepland", "wat staat er deze week gepland", "wat eten we deze week"],
+ },
+ "plan_add": {
+  "de": ["(plane|plan) {product} (für|am) {day}", "(trag|trage) {product} (für|am) {day} ein", "(setz|setze) {product} (für|am) {day} auf den (plan|wochenplan|speiseplan)"],
+  "en": ["plan {product} (for|on) {day}", "put {product} on the (meal|week) plan (for|on) {day}"],
+  "fr": ["(prévois|planifie) {product} pour {day}", "(prévois|planifie) {product} le {day}"],
+  "nl": ["plan {product} (voor|op) {day}", "zet {product} (voor|op) {day} op het (menu|weekmenu)"],
+ },
+ "plan_move": {
+  "de": ["(schieb|schiebe|verschieb|verschiebe|leg|lege) {product} (auf|nach) {day}"],
+  "en": ["(move|push) {product} to {day}"],
+  "fr": ["(décale|déplace|repousse) {product} (à|au|pour) {day}"],
+  "nl": ["(verschuif|verzet) {product} naar {day}"],
+ },
+ "cooked": {
+  "de": ["(wir haben|ich habe) gekocht", "(ich habe|wir haben) {product} gekocht", "das essen ist fertig"],
+  "en": ["(we|i) (cooked|have cooked)", "(i|we) (cooked|made) {product}", "dinner is ready"],
+  "fr": ["(on a|j'ai) cuisiné", "(j'ai|on a) (cuisiné|préparé) {product}", "le repas est prêt"],
+  "nl": ["(we hebben|ik heb) gekookt", "(ik heb|we hebben) {product} gekookt", "het eten is klaar"],
+ },
+ "plan_fill": {
+  "de": ["(füll|fülle) die woche", "(plane|plan) die woche", "mach (einen|den) wochenplan"],
+  "en": ["fill the week", "plan the week", "make a (meal|week) plan"],
+  "fr": ["remplis la semaine", "planifie la semaine", "fais le planning de la semaine"],
+  "nl": ["vul de week", "plan de week", "maak een weekmenu"],
+ },
+ "shop_list": {
+  "de": ["was fehlt noch (bei|im|beim) {place}", "was (brauche ich|brauchen wir|muss ich holen|hole ich) (bei|im|beim) {place}", "was steht (bei|für) {place} auf der [einkaufs]liste"],
+  "en": ["what is still missing at {place}", "what (do i|do we) need (at|from) {place}", "what's (left|missing) at {place}"],
+  "fr": ["qu'est-ce qu'il (faut|manque) (chez|à) {place}", "qu'est-ce que je dois acheter chez {place}"],
+  "nl": ["wat (moet ik halen|hebben we nodig) bij {place}", "wat ontbreekt nog bij {place}"],
+ },
+ "shop_for": {
+  "de": ["was brauche ich (für|am) {day}", "was (fehlt|brauchen wir) noch (für|am) {day}", "was (fehlt|brauchen wir) (für|am) {day}"],
+  "en": ["what (do i|do we) need for {day}", "what is [still ]missing for {day}"],
+  "fr": ["qu'est-ce qu'il (me|nous) faut pour {day}", "qu'est-ce qui manque pour {day}"],
+  "nl": ["wat heb ik nodig voor {day}", "wat hebben we nodig voor {day}", "wat ontbreekt [nog ]voor {day}"],
+ },
+ "changed": {
+  "de": ["(ich habe|wir haben) {product} (gewechselt|getauscht|ausgetauscht|erneuert)", "{product} (gewechselt|getauscht|ausgetauscht|erneuert)"],
+  "en": ["(i|we) (changed|replaced) {product}", "{product} (changed|replaced)"],
+  "fr": ["(j'ai|on a) (changé|remplacé) {product}", "{product} (changé|changée|changées|changés|remplacé|remplacées)"],
+  "nl": ["(ik heb|we hebben) {product} (vervangen|verwisseld)", "{product} (vervangen|verwisseld)"],
+ },
+ "charged": {
+  "de": ["(ich habe|wir haben) {product} (geladen|aufgeladen)", "{product} (geladen|aufgeladen)"],
+  "en": ["(i|we) (charged|recharged) {product}", "{product} (charged|recharged)"],
+  "fr": ["(j'ai|on a) (chargé|rechargé) {product}", "{product} (chargé|chargée|rechargé|rechargée)"],
+  "nl": ["(ik heb|we hebben) {product} opgeladen", "{product} opgeladen"],
+ },
+ "battery_type": {
+  "de": ["welche (batterien|batterie|knopfzelle) (braucht|hat|nimmt) {product}", "was für (batterien|eine batterie) (braucht|hat) {product}"],
+  "en": ["(which|what) (batteries|battery) does {product} (need|take|use)"],
+  "fr": ["quelles piles (faut il pour|pour|prend) {product}"],
+  "nl": ["welke (batterijen|batterij) (heeft|gebruikt|neemt) {product} [nodig]"],
+ },
+ "battery_stock": {
+  "de": ["wie viele {product} (batterien|akkus) haben wir [noch]", "wie viele batterien {product} haben wir [noch]"],
+  "en": ["how many {product} batteries (do we have|are left)"],
+  "fr": ["combien de piles {product} (avons nous|on a|reste t il)"],
+  "nl": ["hoeveel {product} batterijen hebben we [nog]"],
  },
  "in_place|here": {
   "de": ["was (ist|liegt|haben wir) hier", "was ist hier drin", "was steht hier"],
@@ -178,7 +244,10 @@ HEAD = """blueprint:
     "Cooking timer 10 minutes for pasta". Since 7.2: "I ate 2 yoghurts", "I bought milk", "What do we have in
     the fridge?", "I froze the chili", "How long does opened cream keep?", "Undo that". Since 7.5 on Voice PE
     and other satellites: follow-up questions ("Onto the shopping list?" – "Yes") and "here" for the speaker's
-    area ("What is here?", "What expires here?", "Put the butter here"). AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
+    area ("What is here?", "What expires here?", "Put the butter here"). Since 7.6: "What's for dinner
+    tomorrow?", "Plan lasagne for Friday", "Move the curry to tomorrow", "We cooked", "Fill the week", "What do I
+    need at dm?", "What do I need for Friday?", "Milk is in the cart", "Water filter changed", "Drill battery
+    charged", "Which batteries does the smoke detector need?", "How many AA batteries do we have?". AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
     this blueprint.
     Larder per Sprache: Fragen und Buchungen über Assist auf Deutsch, Englisch, Französisch und Niederländisch.
   domain: automation
@@ -206,6 +275,7 @@ actions:
       minutes: "{{ trigger.slots.minutes | default('') }}"
       name: "{{ trigger.slots.name | default('') }}"
       place: "{{ 'here' if here else trigger.slots.place | default('') }}"
+      day: "{{ trigger.slots.day | default(trigger.sentence) }}"
       satellite: "{{ trigger.satellite_id or '' }}"
       device_id: "{{ trigger.device_id or '' }}"
     response_variable: answer

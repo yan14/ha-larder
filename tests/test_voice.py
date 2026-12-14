@@ -181,12 +181,18 @@ def test_voice_blueprint_has_every_intent_in_four_languages() -> None:
             continue
         for sentence in trigger["command"]:
             needs = {"product"} if what in ("have", "where", "used_up", "thrown_away", "opened", "add_to_list", "cook_amount",
-                                            "put_away", "freeze", "thaw", "shelf_life") else set()
+                                            "put_away", "freeze", "thaw", "shelf_life", "plan_add", "plan_move", "changed",
+                                            "charged", "battery_type", "battery_stock") else set()
+            needs |= {"day"} if what in ("plan_add", "plan_move", "shop_for") else set()
+            needs |= {"place"} if what == "shop_list" else set()
             needs |= {"container"} if what in ("container", "fill") else set()
             needs |= {"content"} if what == "fill" else set()
             needs |= {"minutes"} if what == "cook_timer" else set()
             needs |= {"place"} if what == "in_place" else set()
-            used = {s for s in ("product", "container", "content", "minutes", "place") if f"{{{s}}}" in sentence}
+            used = {s for s in ("product", "container", "content", "minutes", "place", "day") if f"{{{s}}}" in sentence}
+            if what == "cooked":  # the dish is optional
+                assert used <= {"product"}, sentence
+                continue
             assert used - {"place"} == needs - {"place"} if what == "put_away" else used == needs, sentence
 
 
@@ -269,6 +275,32 @@ def test_voice_blueprint_is_generated(tmp_path) -> None:
         ("Undo that", "undo|en", {}),
         ("J'ai congelé le chili", "freeze|fr", {"product": "le chili"}),
         ("Wat hebben we in de koelkast", "in_place|nl", {"place": "koelkast"}),
+        # 7.6 (#371–#373)
+        ("Was gibt es morgen", "plan_show|de", {}),
+        ("Was essen wir am Freitag", "plan_show|de", {}),
+        ("Was ist diese Woche geplant", "plan_show|de", {}),
+        ("What's for dinner tomorrow", "plan_show|en", {}),
+        ("Plane Lasagne für Freitag", "plan_add|de", {"product": "Lasagne", "day": "Freitag"}),
+        ("Plan lasagne for Friday", "plan_add|en", {"product": "lasagne", "day": "Friday"}),
+        ("Schieb das Curry auf morgen", "plan_move|de", {"product": "das Curry", "day": "morgen"}),
+        ("Wir haben gekocht", "cooked|de", {}),
+        ("Ich habe die Lasagne gekocht", "cooked|de", {"product": "die Lasagne"}),
+        ("Füll die Woche", "plan_fill|de", {}),
+        ("Fill the week", "plan_fill|en", {}),
+        ("Was fehlt noch bei dm", "shop_list|de", {"place": "dm"}),
+        ("What do we need at Aldi", "shop_list|en", {"place": "Aldi"}),
+        ("Was brauche ich für Freitag", "shop_for|de", {"day": "Freitag"}),
+        ("Milch ist im Wagen", "put_away|de", {"product": "Milch"}),
+        ("Milk is in the cart", "put_away|en", {"product": "Milk"}),
+        ("Wasserfilter gewechselt", "changed|de", {"product": "Wasserfilter"}),
+        ("Ich habe die Batterien der Fernbedienung getauscht", "changed|de", {"product": "die Batterien der Fernbedienung"}),
+        ("Bohrer-Akku geladen", "charged|de", {"product": "Bohrer-Akku"}),
+        ("Welche Batterien braucht der Rauchmelder", "battery_type|de", {"product": "der Rauchmelder"}),
+        ("Wie viele AA Batterien haben wir", "battery_stock|de", {"product": "AA"}),
+        ("Haben wir noch AA-Batterien", "have|de", {"product": "AA-Batterien"}),
+        ("Which batteries does the smoke detector need", "battery_type|en", {"product": "the smoke detector"}),
+        ("Qu'est-ce qu'on mange demain", "plan_show|fr", {}),
+        ("Wat eten we morgen", "plan_show|nl", {}),
     ],
 )
 def test_sentences_match(text, expected, slots) -> None:
@@ -283,7 +315,8 @@ def test_sentences_match(text, expected, slots) -> None:
     "text",
     ["Wie viel Uhr ist es", "Wie viel Grad ist es draußen", "Wie lange noch", "Weiter", "Timer 10 Minuten", "What time is it",
      "How much is the fish", "Ist das Fenster offen", "Das Fenster ist geöffnet", "Stelle einen Timer auf 5 Minuten",
-     "Was steht im Kalender", "Was ist im Wohnzimmer an", "What's on the calendar"],
+     "Was steht im Kalender", "Was ist im Wohnzimmer an", "What's on the calendar",
+     "Wie wird das Wetter morgen", "What's the weather tomorrow", "Was steht diese Woche im Kalender", "Wie spät ist es morgen in Tokio"],
 )
 def test_sentences_leave_home_assistant_alone(text) -> None:
     """Triggers win over Home Assistant's own sentences – Larder must not catch time, weather, timers or windows."""
@@ -296,7 +329,7 @@ def _recognize(hassil, text: str) -> list[tuple[str, dict[str, str]]]:
     data = {
         "language": "xx",
         "intents": {t["id"]: {"data": [{"sentences": t["command"]}]} for t in bp["triggers"]},
-        "lists": {name: {"wildcard": True} for name in ("product", "container", "content", "minutes", "name", "place")},
+        "lists": {name: {"wildcard": True} for name in ("product", "container", "content", "minutes", "name", "place", "day")},
     }
     intents = hassil.Intents.from_dict(data)
     return [

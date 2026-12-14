@@ -49,8 +49,16 @@ USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL = "LarderUsedUp", "LarderThrownA
 PUT_AWAY, IN_PLACE, FREEZE, THAW, SHELF_LIFE, UNDO = (
     "LarderPutAway", "LarderInPlace", "LarderFreeze", "LarderThaw", "LarderShelfLife", "LarderUndo",
 )
-QUESTIONS = (HAVE, WHERE, EXPIRING, CONTAINER, COOK_TODAY, RUNNING_LOW, SHOPPING_LIST, IN_PLACE, SHELF_LIFE)
-BOOKINGS = (USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL, PUT_AWAY, FREEZE, THAW)
+# 7.6 (#371–#373): household and planning
+PLAN_SHOW, PLAN_ADD, PLAN_MOVE, COOKED, PLAN_FILL, SHOP_LIST, SHOP_FOR = (
+    "LarderPlanShow", "LarderPlanAdd", "LarderPlanMove", "LarderCooked", "LarderPlanFill", "LarderShopList", "LarderShopFor",
+)
+CHANGED, CHARGED, BATTERY_TYPE, BATTERY_STOCK = "LarderChanged", "LarderCharged", "LarderBatteryType", "LarderBatteryStock"
+QUESTIONS = (
+    HAVE, WHERE, EXPIRING, CONTAINER, COOK_TODAY, RUNNING_LOW, SHOPPING_LIST, IN_PLACE, SHELF_LIFE,
+    PLAN_SHOW, SHOP_LIST, SHOP_FOR, BATTERY_TYPE, BATTERY_STOCK,
+)
+BOOKINGS = (USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL, PUT_AWAY, FREEZE, THAW, PLAN_ADD, PLAN_MOVE, COOKED, PLAN_FILL, CHANGED, CHARGED)
 # 7.1 (#356): the cooking mode by voice
 COOK_NEXT, COOK_BACK, COOK_REPEAT, COOK_AMOUNT, COOK_TIMER, COOK_TIMER_LEFT = (
     "LarderCookNext", "LarderCookBack", "LarderCookRepeat", "LarderCookAmount", "LarderCookTimer", "LarderCookTimerLeft",
@@ -64,12 +72,22 @@ _SHORT = {  # names for the action and the blueprints
     "have": HAVE, "where": WHERE, "expiring": EXPIRING, "container": CONTAINER, "cook_today": COOK_TODAY,
     "running_low": RUNNING_LOW, "shopping_list": SHOPPING_LIST, "used_up": USED_UP, "thrown_away": THROWN_AWAY,
     "opened": OPENED, "add_to_list": ADD_TO_LIST, "fill": FILL,
+    "plan_show": PLAN_SHOW, "plan_add": PLAN_ADD, "plan_move": PLAN_MOVE, "cooked": COOKED, "plan_fill": PLAN_FILL,
+    "shop_list": SHOP_LIST, "shop_for": SHOP_FOR, "changed": CHANGED, "charged": CHARGED, "battery_type": BATTERY_TYPE,
+    "battery_stock": BATTERY_STOCK,
 }
 _NEEDS = {
     PUT_AWAY: ("product",), IN_PLACE: ("place",), FREEZE: ("product",), THAW: ("product",), SHELF_LIFE: ("product",),
     COOK_AMOUNT: ("product",), COOK_TIMER: ("minutes",),
     HAVE: ("product",), WHERE: ("product",), CONTAINER: ("container",), USED_UP: ("product",), THROWN_AWAY: ("product",),
     OPENED: ("product",), ADD_TO_LIST: ("product",), FILL: ("container", "content"),
+    PLAN_ADD: ("product",), PLAN_MOVE: ("product",), SHOP_LIST: ("place",), CHANGED: ("product",), CHARGED: ("product",),
+    BATTERY_TYPE: ("product",), BATTERY_STOCK: ("product",),
+}
+# optional slots
+_OPTIONAL = {
+    COOK_TIMER: ("name",), PUT_AWAY: ("place",), EXPIRING: ("place",), PLAN_SHOW: ("day",), PLAN_ADD: ("day",),
+    PLAN_MOVE: ("day",), COOKED: ("product",), SHOP_FOR: ("day",),
 }
 
 _DESCRIPTIONS = {
@@ -97,6 +115,17 @@ _DESCRIPTIONS = {
     OPENED: "Larder: a pack of a product was opened (shortens its best-before date). Slot product: its name.",
     ADD_TO_LIST: "Larder: put a product onto the shopping list. Slot product: its name.",
     FILL: "Larder: fill an empty storage container with something. Slots container (name or number) and content (what was put in).",
+    PLAN_SHOW: "Larder week plan: what is planned on a day or this week. Optional slot day: 'today', 'tomorrow', a weekday or 'this week'.",
+    PLAN_ADD: "Larder week plan: plan a dish (a recipe of the book or any title) on a day. Slot product: the dish; optional slot day: 'today', 'tomorrow' or a weekday.",
+    PLAN_MOVE: "Larder week plan: move a planned dish to another day. Slot product: the dish; optional slot day: the new day (default the next day).",
+    COOKED: "Larder week plan: today's planned dish was cooked – book its ingredients out. Optional slot product: the dish if there are several.",
+    PLAN_FILL: "Larder week plan: fill the free days of the next week from the household's recipes by its plan rules, without AI.",
+    SHOP_LIST: "Larder: what is still on the shopping list for one shop. Slot place: the shop.",
+    SHOP_FOR: "Larder: which ingredients of the dishes planned on a day (or this week) are not in stock. Optional slot day.",
+    CHANGED: "Larder: something with a change interval was changed (water filter, toothbrush head), or the batteries of a device were replaced ('batteries of the remote'). Slot product: what was changed.",
+    CHARGED: "Larder: a rechargeable (drill battery, camera battery) was charged. Slot product: its name.",
+    BATTERY_TYPE: "Larder: which batteries a device needs and how many are in stock. Slot product: the device.",
+    BATTERY_STOCK: "Larder: how many batteries of a type (AA, AAA, CR2032 …) are in stock and which devices need them. Slot product: the type.",
 }
 
 # leading words a spoken name may carry ("the ketchup", "den Joghurt", "le beurre", "de melk")
@@ -730,7 +759,7 @@ async def async_answer(
     lang = _lang(language or hass.config.language)
     text = pick(_TEXT, lang)
     raw = {k: " ".join(str(v or "").split()).strip(" .,!?") for k, v in (slots or {}).items() if v}
-    slots = {k: clean_name(v) if k not in ("content", "minutes", "name", "place") else v for k, v in raw.items()}
+    slots = {k: clean_name(v) if k not in ("content", "minutes", "name", "place", "day") else v for k, v in raw.items()}
     if "product" in raw:
         slots["_raw"] = raw["product"]
     if area_id:
@@ -744,7 +773,10 @@ async def async_answer(
     try:
         handler = _HANDLERS[intent_type]
         if intent_type in BOOKINGS:
-            kind = {USED_UP: "eaten", THROWN_AWAY: "thrown", OPENED: "opened", FILL: "added", PUT_AWAY: "added", FREEZE: "moved", THAW: "moved"}.get(intent_type)
+            kind = {
+                USED_UP: "eaten", THROWN_AWAY: "thrown", OPENED: "opened", FILL: "added", PUT_AWAY: "added", FREEZE: "moved", THAW: "moved",
+                COOKED: "cooked", CHANGED: "eaten",
+            }.get(intent_type)
             with journal_scope(kind, user_id, via=VIA):
                 answer = await handler(hass, slots, lang, text)
         else:
@@ -766,6 +798,12 @@ async def async_answer(
 
 
 async def _have(hass, slots, lang, text, where: bool = False) -> Answer:
+    # 7.6 (#371): "Haben wir AA-Batterien?" – the batteries of that type and the devices that need them
+    if not where and re.search(r"(?i)batter|\bpiles?\b", slots.get("_raw") or ""):
+        from .voice_household import _battery_stock, spoken_battery_type  # noqa: PLC0415
+
+        if spoken_battery_type(slots["_raw"]):
+            return await _battery_stock(hass, slots, lang, text)
     rows, names = match(entries(hass), slots["product"])
     if not rows:
         return Answer(text["have_no"](slots["product"]), ok=False)
@@ -1335,17 +1373,15 @@ class LarderIntent(intent.IntentHandler):
     @property
     def slot_schema(self) -> dict | None:
         schema = {vol.Required(name): cv.string for name in self._slots}
-        if self.intent_type == COOK_TIMER:
-            schema[vol.Optional("name")] = cv.string
-        if self.intent_type in (PUT_AWAY, EXPIRING):
-            schema[vol.Optional("place")] = cv.string
+        for name in _OPTIONAL.get(self.intent_type, ()):
+            schema[vol.Optional(name)] = cv.string
         return schema or None
 
     async def async_handle(self, intent_obj: intent.Intent) -> intent.IntentResponse:
         from .voice_dialog import area_of, async_start_question, satellite_of  # noqa: PLC0415
 
         hass = intent_obj.hass
-        names = (*self._slots, "name") if self.intent_type == COOK_TIMER else (*self._slots, "place") if self.intent_type in (PUT_AWAY, EXPIRING) else self._slots
+        names = (*self._slots, *_OPTIONAL.get(self.intent_type, ()))
         slots = {name: (intent_obj.slots.get(name) or {}).get("value") for name in names}
         user_id = intent_obj.context.user_id if intent_obj.context else None
         satellite = satellite_of(hass, getattr(intent_obj, "satellite_id", None), getattr(intent_obj, "device_id", None))
@@ -1383,7 +1419,7 @@ def async_setup_voice(hass: HomeAssistant) -> None:
         answer = await async_answer(
             hass,
             call.data["intent"],
-            {k: call.data.get(k) for k in ("product", "container", "content", "minutes", "name", "place")},
+            {k: call.data.get(k) for k in ("product", "container", "content", "minutes", "name", "place", "day")},
             call.data.get("language"),
             call.context.user_id,
             area_id,
@@ -1409,9 +1445,16 @@ def async_setup_voice(hass: HomeAssistant) -> None:
                 vol.Optional("minutes"): vol.All(vol.Coerce(str), vol.Length(max=20)),
                 vol.Optional("name"): vol.All(cv.string, vol.Length(max=40)),
                 vol.Optional("language"): vol.All(cv.string, vol.Length(max=10)),
+                vol.Optional("day"): vol.Any(None, vol.All(cv.string, vol.Length(max=60))),
                 vol.Optional("satellite"): vol.Any(None, vol.All(cv.string, vol.Length(max=255))),
                 vol.Optional("device_id"): vol.Any(None, vol.All(cv.string, vol.Length(max=64))),
             }
         ),
         supports_response=SupportsResponse.OPTIONAL,
     )
+
+
+# 7.6 (#371–#373): the handlers of household and planning live in their own module
+from .voice_household import HANDLERS as _HOUSEHOLD_HANDLERS  # noqa: E402
+
+_HANDLERS.update(_HOUSEHOLD_HANDLERS)

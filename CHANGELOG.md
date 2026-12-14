@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.6.0
+
+Block 91: household and planning by voice (#371, #372, #373).
+
+- **Changes, rechargeables, batteries** (#371): *Water filter changed*, *Batteries of the remote replaced* (the batteries come out of the stock, missing ones go onto the list), *Drill battery charged*, *Which batteries does the smoke detector need?*, *How many AA batteries do we have?* / *Do we have AA batteries?* (with the devices that need them).
+- **The week plan** (#372): *What's for dinner tomorrow?*, *What is planned this week?*, *Plan lasagne for Friday* (a recipe of the book or any title; a taken day gets it as well and a satellite asks *Drop pizza?*), *Move the curry to tomorrow*, *We cooked* (like ✓ Cooked; which one if there are several), *Fill the week* (the plan rules of 7.4).
+- **In the shop** (#373): *What do we need at dm?* (the list of one shop in its order, the rest counted), *What do I need for Friday?* / *… this week* (what the planned dishes need and is not in stock – onto the list on a *yes*), *Milk is in the cart* (ticked off and put away).
+- Eleven more intents for AI agents; `larder.voice` has the field `day`. Import the blueprint **Larder by voice** again after updating.
+
 ## 7.5.0
 
 Block 90: voice conversations (#369, #370).

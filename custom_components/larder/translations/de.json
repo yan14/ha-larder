@@ -724,6 +724,10 @@
         "device_id": {
           "name": "Gerät",
           "description": "Das Gerät, das es gehört hat: „hier“ ist sein Bereich."
+        },
+        "day": {
+          "name": "Tag",
+          "description": "Für den Wochenplan: heute, morgen, ein Wochentag oder „diese Woche“ (seit 7.6)."
         }
       }
     }

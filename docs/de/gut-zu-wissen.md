@@ -248,6 +248,14 @@ Seit 7.0 fragst und buchst du per Sprache – mit Assist in der Home-Assistant-A
 | *Wie lange hält offene Sahne?* · *Wie lange hält Hackfleisch im Kühlschrank?* | aus der Haltbarkeitstabelle, ohne KI (seit 7.2) |
 | *Mach das rückgängig* | nimmt deine letzte Buchung per Sprache der letzten 10 Minuten zurück – nur deine eigene (seit 7.2) |
 | *Was ist hier?* · *Was läuft hier ab?* · *Leg die Butter hierher* | „hier“ ist der Bereich des Lautsprechers (Voice PE oder Satellit mit Bereich); Buchungen nehmen bevorzugt, was in diesem Bereich liegt (seit 7.5) |
+| *Was gibt es morgen?* · *Was essen wir am Freitag?* · *Was ist diese Woche geplant?* | aus dem [Wochenplan](kitchen.md#wochenplan) (seit 7.6) |
+| *Plane Lasagne für Freitag* · *Schieb das Curry auf morgen* | ein Rezept aus dem Rezeptbuch (oder einfach der Name) für den Tag; ist der Tag schon belegt, kommt es dazu und der Satellit fragt *Pizza streichen?* (seit 7.6) |
+| *Wir haben gekocht* · *Ich habe die Lasagne gekocht* | wie **✓ Gekocht** am heutigen Gericht (seit 7.6) |
+| *Füll die Woche* | wie [Woche füllen](kitchen.md#woche-füllen-nach-regeln) mit deinen Regeln, ohne Vorschau (seit 7.6) |
+| *Was fehlt noch bei dm?* · *Was brauche ich für Freitag?* | die Einkaufsliste für einen Laden in seiner Reihenfolge; was die Gerichte des Tags brauchen und nicht da ist – auf Nachfrage auf die Einkaufsliste (seit 7.6) |
+| *Milch ist im Wagen* | wie *Ich habe Milch gekauft*: abgehakt und eingeräumt (seit 7.6) |
+| *Wasserfilter gewechselt* · *Batterien der Fernbedienung getauscht* · *Bohrer-Akku geladen* | wie im Dialog [Batterien, Akkus & Wechsel](containers.md#batterien--akkus) – die Batterien kommen aus dem Vorrat (seit 7.6) |
+| *Welche Batterien braucht der Rauchmelder?* · *Haben wir AA-Batterien?* | Art, Anzahl und Vorrat; welche Geräte die Batterien brauchen (seit 7.6) |
 
 **Rückfragen auf Voice PE und anderen Satelliten** (seit 7.5): Kann der Satellit ein Gespräch beginnen (Voice PE, ESPHome-Satelliten …), fragt Larder nach der Antwort direkt nach und hört auf *ja*/*nein* oder einen Namen:
 

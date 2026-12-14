@@ -724,6 +724,10 @@
         "device_id": {
           "name": "Apparaat",
           "description": "Het apparaat dat het hoorde: „hier” is zijn ruimte."
+        },
+        "day": {
+          "name": "Dag",
+          "description": "Voor de weekplanning: vandaag, morgen, een weekdag of „deze week” (sinds 7.6)."
         }
       }
     }

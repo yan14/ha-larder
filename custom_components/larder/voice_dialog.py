@@ -103,6 +103,10 @@ async def async_follow_up(hass: HomeAssistant, ask: dict[str, Any], answer_id: s
         return await voice.async_answer(hass, then["intent"], {**(then.get("slots") or {}), "product": product}, lang, user_id, area_id)
     if then.get("intent"):
         return await voice.async_answer(hass, then["intent"], then.get("slots") or {}, lang, user_id, area_id)
+    if then.get("action") in ("plan_delete", "shop_add"):
+        from .voice_household import async_follow_up_action  # noqa: PLC0415
+
+        return await async_follow_up_action(hass, then, lang)
     if then.get("action") == "plan_today":
         from homeassistant.util import dt as dt_util  # noqa: PLC0415
 

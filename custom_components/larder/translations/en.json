@@ -724,6 +724,10 @@
         "device_id": {
           "name": "Device",
           "description": "The device that heard it: \"here\" is its area."
+        },
+        "day": {
+          "name": "Day",
+          "description": "For the week plan: today, tomorrow, a weekday or \"this week\" (since 7.6)."
         }
       }
     }
