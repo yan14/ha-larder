@@ -716,6 +716,14 @@
         "language": {
           "name": "Langue",
           "description": "Langue de la réponse ; vide = la langue de Home Assistant."
+        },
+        "satellite": {
+          "name": "Satellite",
+          "description": "Le satellite Assist qui l'a entendu : il pose les questions de suivi, « ici » est sa pièce (depuis 7.5)."
+        },
+        "device_id": {
+          "name": "Appareil",
+          "description": "L'appareil qui l'a entendu : « ici » est sa pièce."
         }
       }
     }

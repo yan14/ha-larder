@@ -3,6 +3,13 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.5.0
+
+Block 90: voice conversations (#369, #370).
+
+- **Follow-up questions on Assist satellites** (#369): on satellites that can start a conversation (Voice PE, ESPHome …) Larder asks right after its answer with Home Assistant's `assist_satellite.ask_question` and acts on *yes*/*no* or a name: *That was the last one. Onto the shopping list?*, *Which one: Curry Ketchup or Heinz Ketchup?* (the amount said is kept), *Lasagne fits. Plan it for today?*. The result is spoken with `assist_satellite.announce`. Phones, watches and Alexa keep the one-sentence answer; AI agents get the question at the end of the answer, which keeps their conversation open. `larder.voice` returns the question as `ask` for own automations.
+- **The speaker's area** (#370): *What is here?*, *What expires here?*, *Put the butter here* use the area of the satellite (entity or device); bookings by voice prefer entries in that area. `larder.voice` has the new fields `satellite` and `device_id`; the blueprint passes them on – import it again after updating.
+
 ## 7.4.0
 
 Block 89: plan rules, seasonal calendar, CO₂ (#353, #354, #355).

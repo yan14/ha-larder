@@ -172,9 +172,13 @@ def test_voice_blueprint_has_every_intent_in_four_languages() -> None:
 
     bp = _blueprint(ROOT / "blueprints/automation/larder/voice.yaml")
     ids = {t["id"] for t in bp["triggers"]}
-    assert ids == {f"{what}|{lang}" for what in _SHORT for lang in ("de", "en", "fr", "nl")}
+    here = {f"{what}|here|{lang}" for what in ("in_place", "expiring", "put_away") for lang in ("de", "en", "fr", "nl")}
+    assert ids == {f"{what}|{lang}" for what in _SHORT for lang in ("de", "en", "fr", "nl")} | here
     for trigger in bp["triggers"]:
         what = trigger["id"].split("|")[0]
+        if "|here|" in trigger["id"]:  # 7.5 (#370): the place is the speaker's area, never spoken
+            assert all("{place}" not in s for s in trigger["command"])
+            continue
         for sentence in trigger["command"]:
             needs = {"product"} if what in ("have", "where", "used_up", "thrown_away", "opened", "add_to_list", "cook_amount",
                                             "put_away", "freeze", "thaw", "shelf_life") else set()

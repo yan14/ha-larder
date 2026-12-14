@@ -115,6 +115,14 @@ _MONTHS = {
 
 _TEXT: dict[str, dict[str, Any]] = {
     "de": {
+        "q_list": "Auf die Einkaufsliste?",
+        "q_which": lambda names: f"Welches: {names}?",
+        "several": lambda name: f"Ich habe mehrere {name}.",
+        "q_plan": "Für heute planen?",
+        "planned": lambda title: f"Okay, {title} ist für heute geplant.",
+        "no_here": "Ich weiß nicht, wo dieser Lautsprecher steht. Gib ihm in Home Assistant einen Bereich.",
+        "yes": ["ja", "ja bitte", "gerne", "okay", "ok", "mach das", "bitte", "klar", "jawohl"],
+        "no": ["nein", "nein danke", "lass mal", "nicht nötig", "nö", "später"],
         "and": "und", "more": lambda n: f"und {n} weitere",
         "in": lambda place: f"in {place}", "opened": "angebrochen",
         "today": "läuft heute ab", "tomorrow": "läuft morgen ab", "days": lambda n: f"läuft in {n} Tagen ab", "expired": "ist abgelaufen",
@@ -184,6 +192,14 @@ _TEXT: dict[str, dict[str, Any]] = {
         "seconds": lambda n: f"{n} Sekunden",
     },
     "en": {
+        "q_list": "Onto the shopping list?",
+        "q_which": lambda names: f"Which one: {names}?",
+        "several": lambda name: f"There are several {name}.",
+        "q_plan": "Plan it for today?",
+        "planned": lambda title: f"Okay, {title} is planned for today.",
+        "no_here": "I don't know where this speaker is. Give it an area in Home Assistant.",
+        "yes": ["yes", "yes please", "sure", "okay", "ok", "please", "yeah", "do it"],
+        "no": ["no", "no thanks", "not now", "nope", "later"],
         "and": "and", "more": lambda n: f"and {n} more",
         "in": lambda place: f"in the {place}" if place and not place[:1].isupper() else f"in {place}", "opened": "opened",
         "today": "expires today", "tomorrow": "expires tomorrow", "days": lambda n: f"expires in {n} days", "expired": "has expired",
@@ -253,6 +269,14 @@ _TEXT: dict[str, dict[str, Any]] = {
         "seconds": lambda n: f"{n} seconds",
     },
     "fr": {
+        "q_list": "Sur la liste de courses ?",
+        "q_which": lambda names: f"Lequel : {names} ?",
+        "several": lambda name: f"Il y a plusieurs {name}.",
+        "q_plan": "Je le prévois pour aujourd'hui ?",
+        "planned": lambda title: f"D'accord, {title} est prévu pour aujourd'hui.",
+        "no_here": "Je ne sais pas où se trouve cette enceinte. Donne-lui une pièce dans Home Assistant.",
+        "yes": ["oui", "oui merci", "volontiers", "ok", "bien sûr", "vas y"],
+        "no": ["non", "non merci", "pas maintenant", "plus tard"],
         "and": "et", "more": lambda n: f"et {n} autres",
         "in": lambda place: f"dans {place}", "opened": "entamé",
         "today": "périme aujourd'hui", "tomorrow": "périme demain", "days": lambda n: f"périme dans {n} jours", "expired": "est périmé",
@@ -322,6 +346,14 @@ _TEXT: dict[str, dict[str, Any]] = {
         "seconds": lambda n: f"{n} secondes",
     },
     "nl": {
+        "q_list": "Op de boodschappenlijst?",
+        "q_which": lambda names: f"Welke: {names}?",
+        "several": lambda name: f"Er zijn meerdere {name}.",
+        "q_plan": "Voor vandaag plannen?",
+        "planned": lambda title: f"Oké, {title} staat voor vandaag gepland.",
+        "no_here": "Ik weet niet waar deze speaker staat. Geef hem een ruimte in Home Assistant.",
+        "yes": ["ja", "ja graag", "graag", "oké", "ok", "prima", "doe maar"],
+        "no": ["nee", "nee dank je", "niet nodig", "laat maar", "later"],
         "and": "en", "more": lambda n: f"en nog {n}",
         "in": lambda place: f"in {place}", "opened": "aangebroken",
         "today": "verloopt vandaag", "tomorrow": "verloopt morgen", "days": lambda n: f"verloopt over {n} dagen", "expired": "is verlopen",
@@ -490,6 +522,8 @@ class Answer:
     booked: bool = False
     choices: list[str] | None = None
     data: dict[str, Any] | None = None
+    # 7.5 (#369): a follow-up question – {"kind": "yes_no"|"choice", "question", "options"?, "then": {...}}
+    ask: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -497,6 +531,7 @@ class Answer:
             "ok": self.ok,
             "booked": self.booked,
             **({"choices": self.choices} if self.choices else {}),
+            **({"ask": self.ask} if self.ask else {}),
             **(self.data or {}),
         }
 
@@ -659,9 +694,22 @@ def _places_text(rows: list[dict[str, Any]], text: dict[str, Any], with_count: b
     return _named(parts, text)
 
 
-def _pick(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """The entry to book: opened first, then the earliest date, then the area name (like the dashboard)."""
-    return sorted(rows, key=lambda r: (not r["opened"], r["best_before"] or "9999", r["area"].casefold()))[0]
+def _pick(rows: list[dict[str, Any]], area_id: str | None = None) -> dict[str, Any]:
+    """The entry to book: (7.5, #370: in the speaker's area first,) opened first, then the earliest date, then the area name."""
+    return sorted(rows, key=lambda r: (bool(area_id) and r.get("area_id") != area_id, not r["opened"], r["best_before"] or "9999", r["area"].casefold()))[0]
+
+
+_HERE = {"hier", "hierher", "hierhin", "hier hin", "da", "here", "over here", "ici", "là"}
+
+
+def is_here(spoken: str | None) -> bool:
+    """7.5 (#370): "hier", "here", "ici" – the area of the speaker."""
+    return _key(_PLACE_WORDS.sub("", " ".join(str(spoken or "").split())).strip(" .,!?")) in _HERE or _key(spoken) in _HERE
+
+
+def _here_place(hass: HomeAssistant, area_id: str | None) -> tuple[str, str | None, str | None] | None:
+    area = ar.async_get(hass).async_get_area(area_id) if area_id else None
+    return (area.name, area.id, None) if area else None
 
 
 # ----- answers -----
@@ -673,8 +721,11 @@ async def async_answer(
     slots: dict[str, Any] | None = None,
     language: str | None = None,
     user_id: str | None = None,
+    area_id: str | None = None,
 ) -> Answer:
-    """Answer a question or carry out a booking; never raises for things a person may say."""
+    """Answer a question or carry out a booking; never raises for things a person may say.
+
+    `area_id` (7.5, #370): the area of the speaker – "here", and bookings prefer entries there."""
     intent_type = _SHORT.get(intent_type, intent_type)
     lang = _lang(language or hass.config.language)
     text = pick(_TEXT, lang)
@@ -682,6 +733,8 @@ async def async_answer(
     slots = {k: clean_name(v) if k not in ("content", "minutes", "name", "place") else v for k, v in raw.items()}
     if "product" in raw:
         slots["_raw"] = raw["product"]
+    if area_id:
+        slots["_area"] = area_id
     if intent_type not in ALL_INTENTS:
         return Answer(text["failed"], ok=False)
     if any(not slots.get(name) for name in _NEEDS.get(intent_type, ())):
@@ -693,10 +746,23 @@ async def async_answer(
         if intent_type in BOOKINGS:
             kind = {USED_UP: "eaten", THROWN_AWAY: "thrown", OPENED: "opened", FILL: "added", PUT_AWAY: "added", FREEZE: "moved", THAW: "moved"}.get(intent_type)
             with journal_scope(kind, user_id, via=VIA):
-                return await handler(hass, slots, lang, text)
-        return await handler(hass, slots, lang, text)
+                answer = await handler(hass, slots, lang, text)
+        else:
+            answer = await handler(hass, slots, lang, text)
     except HomeAssistantError:
         return Answer(text["failed"], ok=False)
+    if answer.choices and not answer.ask:
+        # 7.5 (#369): "Which one: Heinz Ketchup or Curry Ketchup?" – answered with a name, the same request again
+        _amount, _half, _unit, name = split_amount(raw.get("product") or "")
+        keep = {k: v for k, v in raw.items() if k != "product"}
+        answer.ask = {
+            "kind": "choice",
+            "question": text["q_which"](_join(answer.choices, _OR[lang])),
+            "options": answer.choices,
+            "several": text["several"](clean_name(name) or raw.get("product") or ""),
+            "then": {"intent": intent_type, "slots": keep, "raw": raw.get("product") or "", "name": name},
+        }
+    return answer
 
 
 async def _have(hass, slots, lang, text, where: bool = False) -> Answer:
@@ -726,6 +792,12 @@ async def _expiring(hass, slots, lang, text) -> Answer:
     from .expiry import build_speech, collect_expiring, soon_days  # noqa: PLC0415
 
     items = collect_expiring(hass, soon_days(hass), True)
+    if slots.get("place"):
+        # 7.5 (#370): "What expires here?" – the speaker's area (or a named one)
+        place = _here_place(hass, slots.get("_area")) if is_here(slots["place"]) else find_place(hass, entries(hass), slots["place"])
+        if place is None:
+            return Answer(text["no_here"] if is_here(slots["place"]) else text["no_place"](slots["place"]), ok=False)
+        items = [i for i in items if _key(i.get("area") or "") == _key(place[0])]
     return Answer(build_speech(items, lang), data={"count": len(items)})
 
 
@@ -759,7 +831,8 @@ async def _cook_today(hass, slots, lang, text) -> Answer:
     ranked = rank_recipes((await async_get_recipe_book(hass)).as_list(), stock_items(hass), soon_days(hass))
     if ranked and ranked[0]["have"] / ranked[0]["total"] >= 0.5:
         best = ranked[0]
-        return Answer(text["fits"](best["title"], best["have"], best["total"]), data={"recipe": best["title"]})
+        ask = {"kind": "yes_no", "question": text["q_plan"], "then": {"action": "plan_today", "title": best["title"], "recipe_id": best.get("recipe_id")}}
+        return Answer(text["fits"](best["title"], best["have"], best["total"]), data={"recipe": best["title"]}, ask=ask)
     rescue = await async_rescue_list(hass)
     if rescue["items"]:
         return Answer(text["rescue"](_named([i["content"] for i in rescue["items"]], text)))
@@ -791,7 +864,7 @@ async def _take(hass, slots, lang, text, outcome: str) -> Answer:
         return Answer(text["ask"](_join(names[:MAX_NAMED], _OR[lang])), ok=False, choices=names[:MAX_NAMED])
     if not rows:
         return Answer(text["not_found"](clean_name(name)), ok=False)
-    row = _pick(rows)
+    row = _pick(rows, slots.get("_area"))
     content = row["content"]
     same = lambda: [r for r in entries(hass) if _key(r["content"]) == _key(content)]  # noqa: E731
     if row["kind"] not in PACK_KINDS:
@@ -801,7 +874,7 @@ async def _take(hass, slots, lang, text, outcome: str) -> Answer:
         await async_run_action(hass, "EATEN" if outcome == "eaten" else "THROWN", row["cc"])
         left = sum(r["count"] for r in same())
         say = text["used_up"] if outcome == "eaten" else text["thrown"]
-        return Answer(say(content, left), booked=True, data={"product": content, "left": left})
+        return Answer(say(content, left), booked=True, data={"product": content, "left": left}, ask=_ask_list(text, content, left) if row["kind"] in PACK_KINDS else None)
     # packs: an amount (2 yoghurts, 200 g, half) across packs, opened and earliest first
     if amount and unit in ("g", "ml") and row.get("unit") == unit and row.get("amount"):
         # an amount of a pack in g or ml: taken from the pack chosen like in the dashboard
@@ -825,15 +898,22 @@ async def _take(hass, slots, lang, text, outcome: str) -> Answer:
             candidates = [r for r in same() if r["kind"] in PACK_KINDS]
             if not candidates:
                 break
-            step = min(wanted - taken, _pick(candidates)["count"])
-            await async_take_one(hass, _pick(candidates)["cc"], outcome, step)
+            step = min(wanted - taken, _pick(candidates, slots.get("_area"))["count"])
+            await async_take_one(hass, _pick(candidates, slots.get("_area"))["cc"], outcome, step)
             taken += step
     left = sum(r["count"] for r in same())
     if taken > 1:
         say_n = text["used_up_n"] if outcome == "eaten" else text["thrown_n"]
-        return Answer(say_n(taken, content, left), booked=True, data={"product": content, "left": left, "taken": taken})
+        return Answer(say_n(taken, content, left), booked=True, data={"product": content, "left": left, "taken": taken}, ask=_ask_list(text, content, left))
     say = text["used_up"] if outcome == "eaten" else text["thrown"]
-    return Answer(say(content, left), booked=True, data={"product": content, "left": left, "taken": taken})
+    return Answer(say(content, left), booked=True, data={"product": content, "left": left, "taken": taken}, ask=_ask_list(text, content, left))
+
+
+def _ask_list(text: dict[str, Any], content: str, left: int) -> dict[str, Any] | None:
+    """7.5 (#369): the last one is gone – onto the shopping list?"""
+    if left:
+        return None
+    return {"kind": "yes_no", "question": text["q_list"], "then": {"intent": ADD_TO_LIST, "slots": {"product": content}}}
 
 
 _OR = {"de": "oder", "en": "or", "fr": "ou", "nl": "of"}
@@ -854,7 +934,8 @@ async def _opened(hass, slots, lang, text) -> Answer:
     if not rows:
         return Answer(text["not_found"](slots["product"]), ok=False)
     closed = [r for r in rows if not r["opened"]]
-    row = sorted(closed or rows, key=lambda r: (r["best_before"] or "9999", r["area"].casefold()))[0]
+    area_id = slots.get("_area")
+    row = sorted(closed or rows, key=lambda r: (bool(area_id) and r.get("area_id") != area_id, r["best_before"] or "9999", r["area"].casefold()))[0]
     if closed:
         date_id = er.async_get(hass).async_get_entity_id("date", DOMAIN, f"{row['cc']}_best_before")
         if not date_id:
@@ -958,7 +1039,12 @@ async def _put_away(hass, slots, lang, text) -> Answer:
     name = clean_name(name)
     area_id = compartment = None
     if slots.get("place"):
-        place = find_place(hass, entries(hass), slots["place"])
+        if is_here(slots["place"]):
+            place = _here_place(hass, slots.get("_area"))
+            if place is None:
+                return Answer(text["no_here"], ok=False)
+        else:
+            place = find_place(hass, entries(hass), slots["place"])
         if place is None or place[1] is None:
             return Answer(text["no_place"](slots["place"]), ok=False)
         _area, area_id, compartment = place
@@ -984,7 +1070,12 @@ async def _put_away(hass, slots, lang, text) -> Answer:
 
 async def _in_place(hass, slots, lang, text) -> Answer:
     rows = entries(hass)
-    place = find_place(hass, rows, slots["place"])
+    if is_here(slots["place"]):
+        place = _here_place(hass, slots.get("_area"))
+        if place is None:
+            return Answer(text["no_here"], ok=False)
+    else:
+        place = find_place(hass, rows, slots["place"])
     if place is None:
         return Answer(text["no_place"](slots["place"]), ok=False)
     area, _area_id, comp = place
@@ -1246,17 +1337,30 @@ class LarderIntent(intent.IntentHandler):
         schema = {vol.Required(name): cv.string for name in self._slots}
         if self.intent_type == COOK_TIMER:
             schema[vol.Optional("name")] = cv.string
-        if self.intent_type == PUT_AWAY:
+        if self.intent_type in (PUT_AWAY, EXPIRING):
             schema[vol.Optional("place")] = cv.string
         return schema or None
 
     async def async_handle(self, intent_obj: intent.Intent) -> intent.IntentResponse:
-        names = (*self._slots, "name") if self.intent_type == COOK_TIMER else (*self._slots, "place") if self.intent_type == PUT_AWAY else self._slots
+        from .voice_dialog import area_of, async_start_question, satellite_of  # noqa: PLC0415
+
+        hass = intent_obj.hass
+        names = (*self._slots, "name") if self.intent_type == COOK_TIMER else (*self._slots, "place") if self.intent_type in (PUT_AWAY, EXPIRING) else self._slots
         slots = {name: (intent_obj.slots.get(name) or {}).get("value") for name in names}
         user_id = intent_obj.context.user_id if intent_obj.context else None
-        answer = await async_answer(intent_obj.hass, self.intent_type, slots, intent_obj.language, user_id)
+        satellite = satellite_of(hass, getattr(intent_obj, "satellite_id", None), getattr(intent_obj, "device_id", None))
+        area_id = area_of(hass, getattr(intent_obj, "device_id", None), satellite)
+        answer = await async_answer(hass, self.intent_type, slots, intent_obj.language, user_id, area_id)
+        speech = answer.speech
+        if answer.ask:
+            if intent_obj.platform == "conversation" and satellite:
+                # the built-in agent on a satellite: the satellite asks once the answer is spoken
+                speech = async_start_question(hass, satellite, answer, intent_obj.language, user_id, area_id)
+            elif answer.ask["kind"] == "yes_no":
+                # an AI agent: a question at the end keeps the conversation open, the agent acts on the answer
+                speech = f"{speech} {answer.ask['question']}"
         response = intent_obj.create_response()
-        response.async_set_speech(answer.speech)
+        response.async_set_speech(speech)
         response.async_set_speech_slots(answer.as_dict())
         return response
 
@@ -1271,14 +1375,24 @@ def async_setup_voice(hass: HomeAssistant) -> None:
         intent.async_register(hass, LarderIntent(intent_type))
 
     async def handle(call: ServiceCall) -> dict[str, Any]:
+        from .voice_dialog import area_of, async_start_question, satellite_of  # noqa: PLC0415
+
+        # 7.5 (#369, #370): the satellite (or device) that heard it – its area, and follow-up questions on it
+        satellite = satellite_of(hass, call.data.get("satellite"), call.data.get("device_id"))
+        area_id = area_of(hass, call.data.get("device_id"), satellite)
         answer = await async_answer(
             hass,
             call.data["intent"],
             {k: call.data.get(k) for k in ("product", "container", "content", "minutes", "name", "place")},
             call.data.get("language"),
             call.context.user_id,
+            area_id,
         )
-        return answer.as_dict()
+        result = answer.as_dict()
+        if answer.ask and satellite:
+            result["speech"] = async_start_question(hass, satellite, answer, call.data.get("language"), call.context.user_id, area_id)
+            result["asking"] = True
+        return result
 
     text = vol.All(cv.string, vol.Length(max=120))
     hass.services.async_register(
@@ -1295,6 +1409,8 @@ def async_setup_voice(hass: HomeAssistant) -> None:
                 vol.Optional("minutes"): vol.All(vol.Coerce(str), vol.Length(max=20)),
                 vol.Optional("name"): vol.All(cv.string, vol.Length(max=40)),
                 vol.Optional("language"): vol.All(cv.string, vol.Length(max=10)),
+                vol.Optional("satellite"): vol.Any(None, vol.All(cv.string, vol.Length(max=255))),
+                vol.Optional("device_id"): vol.Any(None, vol.All(cv.string, vol.Length(max=64))),
             }
         ),
         supports_response=SupportsResponse.OPTIONAL,

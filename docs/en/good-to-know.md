@@ -247,6 +247,15 @@ Since 7.0 you ask and book by voice – with Assist in the Home Assistant app, o
 | *I froze the chili* · *I took the minced meat out to thaw* | like **🧊 Freeze** or **Thawed** in the dashboard (since 7.2) |
 | *How long does opened cream keep?* · *How long does minced meat keep in the fridge?* | from the shelf-life table, without AI (since 7.2) |
 | *Undo that* | takes back your last booking by voice of the last 10 minutes – only your own (since 7.2) |
+| *What is here?* · *What expires here?* · *Put the butter here* | "here" is the speaker's area (Voice PE or a satellite with an area); bookings prefer what is in that area (since 7.5) |
+
+**Follow-up questions on Voice PE and other satellites** (since 7.5): if the satellite can start a conversation (Voice PE, ESPHome satellites …), Larder asks right after its answer and listens for *yes*/*no* or a name:
+
+- *That was the last one.* → **Onto the shopping list?** – *Yes* puts it there.
+- *There are several ketchup.* → **Which one: Curry Ketchup or Heinz Ketchup?** – *Heinz* books it (with the amount said).
+- *From the stock, lasagne fits …* → **Plan it for today?** – *Yes* plans it for today.
+
+On the phone, the watch and Alexa it stays one sentence. AI assistants get the question at the end of the answer and simply carry on. After the update import the blueprint **Larder by voice** again (*Overwrite*).
 
 After an update with new sentences, import the blueprint **Larder by voice** again (choose *Overwrite* on import – the automation stays).
 

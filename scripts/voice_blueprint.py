@@ -118,6 +118,24 @@ S = {
   "fr": ["(j'ai|on a) acheté {product}", "(j'ai|on a) rangé {product}", "(range|mets) {product} dans {place}"],
   "nl": ["(ik heb|we hebben) {product} (gekocht|opgeborgen)", "(zet|leg) {product} in [de |het ]{place}"],
  },
+ "in_place|here": {
+  "de": ["was (ist|liegt|haben wir) hier", "was ist hier drin", "was steht hier"],
+  "en": ["what is (in )here", "what do we have (in )here", "what's (in )here"],
+  "fr": ["qu'est-ce qu'il y a ici", "qu'est-ce qu'on a ici"],
+  "nl": ["wat (ligt|staat|is) hier", "wat hebben we hier"],
+ },
+ "expiring|here": {
+  "de": ["was läuft hier [bald] ab", "was muss hier [bald] weg"],
+  "en": ["what expires (here|in here) [soon]", "what (here|in here) expires [soon]"],
+  "fr": ["qu'est-ce qui périme ici"],
+  "nl": ["wat verloopt hier [binnenkort]"],
+ },
+ "put_away|here": {
+  "de": ["(leg|lege|pack|packe|stell|stelle|räum|räume) {product} (hierher|hierhin|hier hin|hier rein)"],
+  "en": ["put {product} (here|in here)"],
+  "fr": ["(range|mets) {product} ici"],
+  "nl": ["(zet|leg) {product} hier"],
+ },
  "in_place": {
   "de": ["was (liegt|lagert) (im|in der|in dem|auf dem|auf der) {place}", "was haben wir (im|in der|in dem) {place}", "was ist (im|in der|in dem) {place} drin"],
   "en": ["what (is|'s) (stored|kept) in the {place}", "what do we have in the {place}"],
@@ -158,7 +176,9 @@ HEAD = """blueprint:
     in German, English, French and Dutch. Bookings follow the dashboard's rules, are in the journal as by voice
     and can be undone there. While cooking (cooking mode): "Next step", "How much flour do I need?",
     "Cooking timer 10 minutes for pasta". Since 7.2: "I ate 2 yoghurts", "I bought milk", "What do we have in
-    the fridge?", "I froze the chili", "How long does opened cream keep?", "Undo that". AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
+    the fridge?", "I froze the chili", "How long does opened cream keep?", "Undo that". Since 7.5 on Voice PE
+    and other satellites: follow-up questions ("Onto the shopping list?" – "Yes") and "here" for the speaker's
+    area ("What is here?", "What expires here?", "Put the butter here"). AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
     this blueprint.
     Larder per Sprache: Fragen und Buchungen über Assist auf Deutsch, Englisch, Französisch und Niederländisch.
   domain: automation
@@ -174,7 +194,8 @@ TAIL = """
 actions:
   - variables:
       what: "{{ trigger.id.split('|')[0] }}"
-      lang: "{{ trigger.id.split('|')[1] }}"
+      lang: "{{ trigger.id.split('|')[-1] }}"
+      here: "{{ trigger.id.split('|') | length > 2 }}"
   - action: larder.voice
     data:
       intent: "{{ what }}"
@@ -184,13 +205,16 @@ actions:
       content: "{{ trigger.slots.content | default('') }}"
       minutes: "{{ trigger.slots.minutes | default('') }}"
       name: "{{ trigger.slots.name | default('') }}"
-      place: "{{ trigger.slots.place | default('') }}"
+      place: "{{ 'here' if here else trigger.slots.place | default('') }}"
+      satellite: "{{ trigger.satellite_id or '' }}"
+      device_id: "{{ trigger.device_id or '' }}"
     response_variable: answer
   - set_conversation_response: "{{ answer.speech }}"
 """
 out = [HEAD]
 for what, langs in S.items():
     for lang, sentences in langs.items():
+        # "in_place|here" → id "in_place|here|de": the place is the speaker's area
         out.append(f"  - trigger: conversation\n    id: \"{what}|{lang}\"\n    command:\n")
         for s in sentences:
             out.append(f"      - \"{s}\"\n")

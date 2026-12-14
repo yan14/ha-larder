@@ -716,6 +716,14 @@
         "language": {
           "name": "Sprache",
           "description": "Sprache der Antwort; leer = Sprache von Home Assistant."
+        },
+        "satellite": {
+          "name": "Satellit",
+          "description": "Der Assist-Satellit, der es gehört hat: Rückfragen stellt er, „hier“ ist sein Bereich (seit 7.5)."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Das Gerät, das es gehört hat: „hier“ ist sein Bereich."
         }
       }
     }

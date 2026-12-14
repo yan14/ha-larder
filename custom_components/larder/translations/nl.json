@@ -716,6 +716,14 @@
         "language": {
           "name": "Taal",
           "description": "Taal van het antwoord; leeg = de taal van Home Assistant."
+        },
+        "satellite": {
+          "name": "Satelliet",
+          "description": "De Assist-satelliet die het hoorde: hij stelt vervolgvragen, „hier” is zijn ruimte (sinds 7.5)."
+        },
+        "device_id": {
+          "name": "Apparaat",
+          "description": "Het apparaat dat het hoorde: „hier” is zijn ruimte."
         }
       }
     }

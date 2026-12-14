@@ -716,6 +716,14 @@
         "language": {
           "name": "Language",
           "description": "Language of the answer; empty = the language of Home Assistant."
+        },
+        "satellite": {
+          "name": "Satellite",
+          "description": "The Assist satellite that heard it: it asks follow-up questions, \"here\" is its area (since 7.5)."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The device that heard it: \"here\" is its area."
         }
       }
     }

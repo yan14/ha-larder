@@ -342,3 +342,12 @@ voice:
       example: de
       selector:
         text:
+    satellite:
+      required: false
+      selector:
+        entity:
+          domain: assist_satellite
+    device_id:
+      required: false
+      selector:
+        device:

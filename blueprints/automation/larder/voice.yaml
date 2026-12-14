@@ -7,7 +7,9 @@ blueprint:
     in German, English, French and Dutch. Bookings follow the dashboard's rules, are in the journal as by voice
     and can be undone there. While cooking (cooking mode): "Next step", "How much flour do I need?",
     "Cooking timer 10 minutes for pasta". Since 7.2: "I ate 2 yoghurts", "I bought milk", "What do we have in
-    the fridge?", "I froze the chili", "How long does opened cream keep?", "Undo that". AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
+    the fridge?", "I froze the chili", "How long does opened cream keep?", "Undo that". Since 7.5 on Voice PE
+    and other satellites: follow-up questions ("Onto the shopping list?" – "Yes") and "here" for the speaker's
+    area ("What is here?", "What expires here?", "Put the butter here"). AI conversation agents (OpenAI, Anthropic, Google, Ollama …) know Larder without
     this blueprint.
     Larder per Sprache: Fragen und Buchungen über Assist auf Deutsch, Englisch, Französisch und Niederländisch.
   domain: automation
@@ -448,6 +450,62 @@ triggers:
       - "(ik heb|we hebben) {product} (gekocht|opgeborgen)"
       - "(zet|leg) {product} in [de |het ]{place}"
   - trigger: conversation
+    id: "in_place|here|de"
+    command:
+      - "was (ist|liegt|haben wir) hier"
+      - "was ist hier drin"
+      - "was steht hier"
+  - trigger: conversation
+    id: "in_place|here|en"
+    command:
+      - "what is (in )here"
+      - "what do we have (in )here"
+      - "what's (in )here"
+  - trigger: conversation
+    id: "in_place|here|fr"
+    command:
+      - "qu'est-ce qu'il y a ici"
+      - "qu'est-ce qu'on a ici"
+  - trigger: conversation
+    id: "in_place|here|nl"
+    command:
+      - "wat (ligt|staat|is) hier"
+      - "wat hebben we hier"
+  - trigger: conversation
+    id: "expiring|here|de"
+    command:
+      - "was läuft hier [bald] ab"
+      - "was muss hier [bald] weg"
+  - trigger: conversation
+    id: "expiring|here|en"
+    command:
+      - "what expires (here|in here) [soon]"
+      - "what (here|in here) expires [soon]"
+  - trigger: conversation
+    id: "expiring|here|fr"
+    command:
+      - "qu'est-ce qui périme ici"
+  - trigger: conversation
+    id: "expiring|here|nl"
+    command:
+      - "wat verloopt hier [binnenkort]"
+  - trigger: conversation
+    id: "put_away|here|de"
+    command:
+      - "(leg|lege|pack|packe|stell|stelle|räum|räume) {product} (hierher|hierhin|hier hin|hier rein)"
+  - trigger: conversation
+    id: "put_away|here|en"
+    command:
+      - "put {product} (here|in here)"
+  - trigger: conversation
+    id: "put_away|here|fr"
+    command:
+      - "(range|mets) {product} ici"
+  - trigger: conversation
+    id: "put_away|here|nl"
+    command:
+      - "(zet|leg) {product} hier"
+  - trigger: conversation
     id: "in_place|de"
     command:
       - "was (liegt|lagert) (im|in der|in dem|auf dem|auf der) {place}"
@@ -562,7 +620,8 @@ triggers:
 actions:
   - variables:
       what: "{{ trigger.id.split('|')[0] }}"
-      lang: "{{ trigger.id.split('|')[1] }}"
+      lang: "{{ trigger.id.split('|')[-1] }}"
+      here: "{{ trigger.id.split('|') | length > 2 }}"
   - action: larder.voice
     data:
       intent: "{{ what }}"
@@ -572,6 +631,8 @@ actions:
       content: "{{ trigger.slots.content | default('') }}"
       minutes: "{{ trigger.slots.minutes | default('') }}"
       name: "{{ trigger.slots.name | default('') }}"
-      place: "{{ trigger.slots.place | default('') }}"
+      place: "{{ 'here' if here else trigger.slots.place | default('') }}"
+      satellite: "{{ trigger.satellite_id or '' }}"
+      device_id: "{{ trigger.device_id or '' }}"
     response_variable: answer
   - set_conversation_response: "{{ answer.speech }}"

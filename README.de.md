@@ -94,11 +94,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.5:** **Sprache im Gespräch** – auf Voice PE fragt Larder zurück (*Auf die Einkaufsliste?* – *Ja*; *Heinz oder Curry?*; *Für heute planen?*), und *Was ist hier?* kennt den Raum des Lautsprechers ([Larder per Sprache](docs/de/gut-zu-wissen.md#larder-per-sprache)).
+>
 > **7.4:** **Planen mit Regeln** – *Woche füllen* ohne KI (Montag vegetarisch, Freitag Fisch, zuerst aufbrauchen, keine Wiederholung), ein Saisonkalender für die Region mit 🌱 in Einkaufsliste und Rezeptbuch und das CO₂ des Weggeworfenen in der Statistik ([Woche füllen](docs/de/kitchen.md#woche-füllen-nach-regeln)).
 >
 > **7.3:** **An der Kasse** – Kundenkarten als Strichcode (oder als Bild aus ha-lidl/ha-rewe), Gutscheine des Ladens zum Wischen, *Nicht bekommen* mit nächstem Mal oder anderem Laden, erwartete Summe gegen den Kassenbon und die Liste als Text teilen ([An der Kasse](docs/de/kitchen.md#an-der-kasse)).
->
-> **7.2:** **Sprache versteht mehr** – Mengen (*2 Joghurts*, *die Hälfte*), *Ich habe Milch gekauft*, *Was haben wir im Kühlschrank?*, Einfrieren und Auftauen, *Wie lange hält offene Sahne?* und *Mach das rückgängig* ([Larder per Sprache](docs/de/gut-zu-wissen.md#larder-per-sprache)).
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 

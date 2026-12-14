@@ -247,6 +247,15 @@ Seit 7.0 fragst und buchst du per Sprache – mit Assist in der Home-Assistant-A
 | *Ich habe das Chili eingefroren* · *Ich habe das Hackfleisch zum Auftauen rausgenommen* | wie **🧊 Einfrieren** bzw. **Aufgetaut** im Dashboard (seit 7.2) |
 | *Wie lange hält offene Sahne?* · *Wie lange hält Hackfleisch im Kühlschrank?* | aus der Haltbarkeitstabelle, ohne KI (seit 7.2) |
 | *Mach das rückgängig* | nimmt deine letzte Buchung per Sprache der letzten 10 Minuten zurück – nur deine eigene (seit 7.2) |
+| *Was ist hier?* · *Was läuft hier ab?* · *Leg die Butter hierher* | „hier“ ist der Bereich des Lautsprechers (Voice PE oder Satellit mit Bereich); Buchungen nehmen bevorzugt, was in diesem Bereich liegt (seit 7.5) |
+
+**Rückfragen auf Voice PE und anderen Satelliten** (seit 7.5): Kann der Satellit ein Gespräch beginnen (Voice PE, ESPHome-Satelliten …), fragt Larder nach der Antwort direkt nach und hört auf *ja*/*nein* oder einen Namen:
+
+- *Das war das letzte.* → **Auf die Einkaufsliste?** – *Ja* setzt es drauf.
+- *Ich habe mehrere Ketchup.* → **Welches: Curry Ketchup oder Heinz Ketchup?** – *Heinz* bucht ihn (mit der genannten Menge).
+- *Aus dem Vorrat passt Lasagne …* → **Für heute planen?** – *Ja* plant sie für heute.
+
+Am Handy, an der Uhr und bei Alexa bleibt es bei einem Satz. KI-Assistenten bekommen die Frage ans Ende der Antwort und reden einfach weiter. Dafür den Blueprint **Larder per Sprache** nach dem Update neu importieren (*Überschreiben*).
 
 Nach einem Update mit neuen Sätzen den Blueprint **Larder per Sprache** neu importieren (beim Import *Überschreiben* wählen – die Automatisierung bleibt).
 
