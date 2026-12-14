@@ -521,8 +521,10 @@ test("6.24: put away by photo – sure products are put away, unsure ones marked
   globalThis.FormData = dom.window.FormData;
   const hass = makeHass(DOSES);
   hass.services.ai_task = { generate_data: {} };
-  hass.fetchWithAuth = async (url) => {
+  hass.fetchWithAuth = async (url, opts) => {
     assert.equal(url, "/api/larder/shopping_photo");
+    // 7.6.1: the server reads the field "file" (it was "photo": every photo failed)
+    assert.ok(opts.body.get("file"), "photo sent as file");
     return { ok: true, json: async () => ({ items: [{ name: "Milch", count: 2 }, { name: "Äpfel", count: 1 }, { name: "Etwas Blaues", count: 1, check: true }] }) };
   };
   hass.callWS = (base => async (msg) => {
@@ -544,6 +546,39 @@ test("6.24: put away by photo – sure products are put away, unsure ones marked
   assert.match(form.textContent, /Milch \+2/);
   assert.match(form.textContent, /Etwas Blaues · ⚠️ bitte prüfen/);
   assert.match(form.querySelector('[data-role="putaway-status"]').textContent, /3 Produkte erkannt, 1 bitte prüfen · 4 gescannt/);
+});
+
+test("7.6.1: put away by photo – barcodes read from the photo, the reason when it fails", async () => {
+  globalThis.File = dom.window.File;
+  globalThis.FormData = dom.window.FormData;
+  const hass = makeHass(DOSES, { admin: false });
+  hass.services.ai_task = { generate_data: {} };
+  let answer = { ok: true, status: 200, json: async () => ({ items: [{ name: "Milch", count: 2, barcode: "4006381333931" }] }) };
+  hass.fetchWithAuth = async () => answer;
+  hass.callWS = (base => async (msg) => {
+    if (msg.type === `${D}/put_away`) {
+      hass.wsCalls.push(msg);
+      return { status: "added", device_id: "m1", content: "Milch", kind: "pack", area: "Kühlschrank", count: 3 };
+    }
+    return base(msg);
+  })(hass.callWS);
+  const el = mount(hass);
+  await flush();
+  el.openPutAway({ noScan: true });
+  const form = $(el, "form.dialog");
+  await el._putAwayPhotos([new File(["x"], "einkauf.jpg", { type: "image/jpeg" })]);
+  await flush();
+  assert.deepEqual(hass.wsCalls.filter((m) => m.type === `${D}/put_away`).map((m) => m.code), ["4006381333931", "4006381333931"]);
+  // refused: the reason, not "nothing recognised"
+  answer = { ok: false, status: 403, json: async () => ({ error: "ai_admin_only" }) };
+  await el._putAwayPhotos([new File(["x"], "einkauf.jpg", { type: "image/jpeg" })]);
+  assert.match(form.querySelector('[data-role="putaway-status"]').textContent, /nur Administratoren/);
+  answer = { ok: false, status: 422, json: async () => ({ error: "recipe_photo_failed", message: "timeout" }) };
+  await el._putAwayPhotos([new File(["x"], "einkauf.jpg", { type: "image/jpeg" })]);
+  assert.equal(form.querySelector('[data-role="putaway-status"]').textContent, "Die KI konnte das Foto nicht lesen: timeout.");
+  answer = { ok: false, status: 422, json: async () => ({ error: "shopping_photo_none" }) };
+  await el._putAwayPhotos([new File(["x"], "einkauf.jpg", { type: "image/jpeg" })]);
+  assert.equal(form.querySelector('[data-role="putaway-status"]').textContent, "Auf dem Foto war nichts zu erkennen.");
 });
 
 test("6.24: product pictures – thumbnail in the stock and the product view, own photo; nothing while switched off", async () => {

@@ -121,6 +121,8 @@ async def read_photo(view: HomeAssistantView, request: web.Request, *, pdf: bool
         return view.json_message("too large", HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
     field = form.get("file")
     if not isinstance(field, web.FileField):
+        field = form.get("photo")  # 7.6.1: the put-away photo of 6.24–7.6 sent its file under this name
+    if not isinstance(field, web.FileField):
         return view.json({"error": "file_count"}, HTTPStatus.BAD_REQUEST)
     mime = (field.content_type or "").split(";")[0].strip().lower()
     content = await hass.async_add_executor_job(field.file.read, MAX_FILE_BYTES + 1)

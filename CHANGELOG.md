@@ -3,6 +3,12 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.6.1
+
+- **Fix: put away by photo never worked** (6.24–7.6): the dashboard sent the photo under the field name `photo`, the server only read `file` – every photo ended with *Nothing could be recognised*. The server now accepts both, the dashboard sends `file`.
+- Put away by photo: the reason is shown when it fails (only administrators may use the AI, photo too large, format, the AI's own message) instead of *nothing recognised*; photos (and receipt photos) are scaled down to 2000 px before the upload.
+- Put away by photo: if the digits under a barcode are fully readable, the AI returns them and Larder books exactly that product like a scan – only with a valid EAN check digit.
+
 ## 7.6.0
 
 Block 91: household and planning by voice (#371, #372, #373).

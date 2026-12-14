@@ -160,6 +160,16 @@ const TEXT = {
     putAwayPhotoReading: (n) => `📸 Lese ${n} ${n === 1 ? "Foto" : "Fotos"} …`,
     putAwayPhotoDone: (n, c) => `📸 ${n} Produkte erkannt${c ? `, ${c} bitte prüfen` : ""}`,
     putAwayPhotoFailed: "Auf dem Foto war nichts zu erkennen.",
+    putAwayPhotoProblem: (status, d) =>
+      d.error === "ai_admin_only"
+        ? "Die KI dürfen hier nur Administratoren nutzen – ein Admin kann das in den Einstellungen für alle freigeben."
+        : d.error === "shopping_photo_none"
+          ? "Auf dem Foto war nichts zu erkennen."
+          : status === 413
+            ? "Das Foto ist zu groß."
+            : d.error === "unsupported_type"
+              ? `Dieses Bildformat geht nicht (${d.type || "?"}).`
+              : `Die KI konnte das Foto nicht lesen${d.message ? `: ${d.message}` : status ? ` (HTTP ${status})` : ""}.`,
     putAwayCheck: "⚠️ bitte prüfen",
     putAwayCode: "Strichcode eingeben",
     putAwayAddCode: "Hinzufügen",
@@ -397,6 +407,16 @@ const TEXT = {
     putAwayPhotoReading: (n) => `📸 Reading ${n} photo${n === 1 ? "" : "s"} …`,
     putAwayPhotoDone: (n, c) => `📸 ${n} products recognised${c ? `, ${c} please check` : ""}`,
     putAwayPhotoFailed: "Nothing could be recognised on the photo.",
+    putAwayPhotoProblem: (status, d) =>
+      d.error === "ai_admin_only"
+        ? "Only administrators may use the AI here – an admin can allow it for everyone in the settings."
+        : d.error === "shopping_photo_none"
+          ? "Nothing could be recognised on the photo."
+          : status === 413
+            ? "The photo is too large."
+            : d.error === "unsupported_type"
+              ? `This picture format does not work (${d.type || "?"}).`
+              : `The AI could not read the photo${d.message ? `: ${d.message}` : status ? ` (HTTP ${status})` : ""}.`,
     putAwayCheck: "⚠️ please check",
     putAwayCode: "Enter barcode",
     putAwayAddCode: "Add",
@@ -634,6 +654,16 @@ const TEXT = {
     putAwayPhotoReading: (n) => `📸 Lecture de ${n} photo${n === 1 ? "" : "s"} …`,
     putAwayPhotoDone: (n, c) => `📸 ${n} produits reconnus${c ? `, ${c} à vérifier` : ""}`,
     putAwayPhotoFailed: "Rien n'a été reconnu sur la photo.",
+    putAwayPhotoProblem: (status, d) =>
+      d.error === "ai_admin_only"
+        ? "Seuls les administrateurs peuvent utiliser l'IA ici – un admin peut l'ouvrir à tous dans les réglages."
+        : d.error === "shopping_photo_none"
+          ? "Rien n'a été reconnu sur la photo."
+          : status === 413
+            ? "La photo est trop grande."
+            : d.error === "unsupported_type"
+              ? `Ce format d'image ne marche pas (${d.type || "?"}).`
+              : `L'IA n'a pas pu lire la photo${d.message ? ` : ${d.message}` : status ? ` (HTTP ${status})` : ""}.`,
     putAwayCheck: "⚠️ à vérifier",
     putAwayCode: "Saisir le code-barres",
     putAwayAddCode: "Ajouter",
@@ -871,6 +901,16 @@ const TEXT = {
     putAwayPhotoReading: (n) => `📸 ${n} foto${n === 1 ? "" : "'s"} lezen …`,
     putAwayPhotoDone: (n, c) => `📸 ${n} producten herkend${c ? `, ${c} graag controleren` : ""}`,
     putAwayPhotoFailed: "Op de foto was niets te herkennen.",
+    putAwayPhotoProblem: (status, d) =>
+      d.error === "ai_admin_only"
+        ? "Alleen beheerders mogen de AI hier gebruiken – een beheerder kan dit in de instellingen voor iedereen openzetten."
+        : d.error === "shopping_photo_none"
+          ? "Op de foto was niets te herkennen."
+          : status === 413
+            ? "De foto is te groot."
+            : d.error === "unsupported_type"
+              ? `Dit beeldformaat werkt niet (${d.type || "?"}).`
+              : `De AI kon de foto niet lezen${d.message ? `: ${d.message}` : status ? ` (HTTP ${status})` : ""}.`,
     putAwayCheck: "⚠️ graag controleren",
     putAwayCode: "Barcode invoeren",
     putAwayAddCode: "Toevoegen",
@@ -1059,7 +1099,7 @@ export function buildItems(kind, rows, vacuum = true) {
   return items;
 }
 
-export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion = null }) {
+export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion = null, preparePhoto = async (f) => f }) {
   const proto = Dashboard.prototype;
 
   const fmtDate = (hass, iso) => {
@@ -1727,19 +1767,31 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       status.textContent = t.putAwayPhotoReading(files.length);
       let found = 0;
       let unsure = 0;
-      for (const file of files) {
+      let problem = null;
+      for (const original of files) {
         let data = null;
         try {
+          // 7.6.1: the field the server reads is "file" (it was "photo": every photo failed); scaled down first
+          const file = await preparePhoto(original);
           const body = new FormData();
-          body.append("photo", file, file.name || "photo.jpg");
+          body.append("file", file, file.name || "photo.jpg");
           const res = await hass.fetchWithAuth(`/api/${DOMAIN}/shopping_photo`, { method: "POST", body });
           data = await res.json().catch(() => null);
-          if (!res.ok) data = null;
-        } catch {
+          if (!res.ok) {
+            problem = t.putAwayPhotoProblem(res.status, data || {});
+            data = null;
+          }
+        } catch (err) {
+          problem = t.putAwayPhotoProblem(0, { message: (err && err.message) || "" });
           data = null;
         }
         for (const item of (data && data.items) || []) {
           found += 1;
+          if (item.barcode && !item.check) {
+            // 7.6.1: the digits of the barcode were readable – the exact product, like a scan
+            for (let i = 0; i < item.count; i += 1) await handle(item.barcode, null);
+            continue;
+          }
           if (item.check) {
             // not sure what it is: into the list of new ones, marked – not put away on a guess
             unsure += 1;
@@ -1752,7 +1804,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           for (let i = 0; i < item.count; i += 1) await handle(null, item.name);
         }
       }
-      status.textContent = found ? `${t.putAwayPhotoDone(found, unsure)} · ${t.putAwayCounter(state.scanned)}` : t.putAwayPhotoFailed;
+      status.textContent = found ? `${t.putAwayPhotoDone(found, unsure)} · ${t.putAwayCounter(state.scanned)}` : problem || t.putAwayPhotoFailed;
       render();
     };
     this._putAwayPhotos = readPhotos;
@@ -2912,7 +2964,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         receipt.disabled = true;
         try {
           const body = new FormData();
-          body.append("file", photo, photo.name || "receipt.jpg");
+          const upload = /^image\//.test(photo.type || "") ? await preparePhoto(photo) : photo;
+          body.append("file", upload, upload.name || "receipt.jpg");
           const res = await hass.fetchWithAuth(`/api/${DOMAIN}/receipt_photo`, { method: "POST", body });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !Array.isArray(data.items) || !data.items.length) {

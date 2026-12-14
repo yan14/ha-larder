@@ -80,3 +80,31 @@ async def test_rechargeable_date_and_state(hass: HomeAssistant, hass_ws_client) 
     assert (row["last"], row["state"]) == ("2026-11-01", "empty")
     res = (await _ws(hass, hass_ws_client, type="larder/rechargeable_save", key=row["id"], name="Kamera", interval=30, state="charged"))["result"]
     assert res["rechargeables"][0]["state"] == "charged" and res["rechargeables"][0]["last"] == "2026-11-01"
+
+
+async def test_photo_field_name_and_barcodes(hass: HomeAssistant, hass_client, ready) -> None:  # noqa: F811
+    """7.6.1: the dashboard sent the photo as "photo" – the server read only "file", so every photo failed."""
+    from aiohttp import FormData  # noqa: PLC0415
+
+    from custom_components.larder.shopping_photo import valid_ean  # noqa: PLC0415
+
+    _fake_ai(
+        hass,
+        {"found": True, "items": [
+            {"name": "Milch", "count": 2, "barcode": "4006381333931"},
+            {"name": "Senf", "barcode": "4006381333932"},  # wrong check digit: no barcode
+            {"name": "Joghurt", "barcode": "40 0638 1333 931 "},
+        ]},
+    )
+    client = await hass_client()
+    form = FormData()
+    form.add_field("photo", JPEG, filename="einkauf.jpg", content_type="image/jpeg")
+    resp = await client.post(PHOTO_URL, data=form)
+    assert resp.status == HTTPStatus.OK
+    assert (await resp.json())["items"] == [
+        {"name": "Milch", "count": 2, "barcode": "4006381333931"},
+        {"name": "Senf", "count": 1},
+        {"name": "Joghurt", "count": 1, "barcode": "4006381333931"},
+    ]
+    assert "digits printed under a product's barcode" in build_instructions("de")
+    assert valid_ean("96385074") and valid_ean("036000291452") and not valid_ean("1234")
