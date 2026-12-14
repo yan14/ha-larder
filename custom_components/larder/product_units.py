@@ -177,6 +177,21 @@ def servings_line(line: str) -> int | None:
     return int(match.group(2)) if match and 0 < int(match.group(2)) <= 100 else None
 
 
+def section_line(line: str) -> str | None:
+    """7.7 (#393): "Für den Teig:", "For the sauce:" – a heading among the ingredients, no ingredient.
+
+    A short line ending with a colon, without digits; returns the heading without the colon."""
+    text = " ".join(str(line or "").split())
+    if not text.endswith(":") or len(text) > 60 or len(text) < 3 or re.search(r"\d", text):
+        return None
+    return text[:-1].strip() or None
+
+
+def ingredient_lines(lines: list[str] | None) -> list[str]:
+    """The real ingredient lines: without headings (#393) and "Portionen: 4"."""
+    return [line for line in lines or [] if not section_line(line) and not servings_line(line)]
+
+
 def line_count(line: str) -> float | None:
     """A leading count without a unit ("2 Eier", "3 Stück Zwiebeln") – None with a unit like g or ml."""
     if line_amount(line) is not None or not (match := _LEAD.match(line or "")):

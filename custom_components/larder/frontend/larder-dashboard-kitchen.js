@@ -421,6 +421,11 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     }, "cook-stop"));
 
     const body = el("div", "cookbody");
+    // 7.7 (#388): the photo of the recipe, small beside the step
+    const cookRecipe = this._cookRecipe && this._cookRecipe.id === session.recipe_id ? this._cookRecipe : (this._recipes || []).find((r) => r.id === session.recipe_id);
+    const fresh = cookRecipe && (this._recipes || []).find((r) => r.id === cookRecipe.id);
+    const cookPic = this.recipeImage ? this.recipeImage(fresh || cookRecipe, "cookpic") : null;
+    if (cookPic) body.append(cookPic);
     if (step) {
       const counter = el("p", "cookcount", t.step(at + 1, steps.length));
       counter.dataset.role = "cook-count";
@@ -546,6 +551,8 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
         const line = el("div", "kplan");
         line.append(el("span", "dish", `${plan.meal ? `${plan.meal}: ` : ""}${plan.title}`));
         const recipe = plan.recipe_id && (this._recipes || []).find((r) => r.id === plan.recipe_id);
+        const kpic = recipe && this.recipeImage ? this.recipeImage(recipe, "kpic") : null; // 7.7 (#388)
+        if (kpic) line.prepend(kpic);
         if (recipe && role === "kitchen-today") {
           const go = button("", t.start, () => this.openCooking(recipe, plan.servings || null), "kitchen-cook");
           go.setAttribute("aria-label", t.startLabel(recipe.title));

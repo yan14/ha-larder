@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.7.0
+
+Block 92: recipe book 2 – photos, rating, order (#388, #390, #391, #392, #393).
+
+- **Photos on recipes** (#388): an own photo per recipe (administrators), shrunk in the browser and kept in Home Assistant (`larder_recipe_photos`, served through a signed address – nothing goes online); a link import keeps the picture of the recipe page (schema.org `image`, else `og:image`; only the https address, loaded without a referrer); a photo import makes its first photo the recipe photo. Shown in the recipe book, the cooking mode and the kitchen view. Independent of the *Product pictures* switch; deleting a recipe deletes its photo.
+- **⭐ Rating and ♥ favourites** (#390): 1–5 stars and ♥ for everyone in the household (`larder/recipe_rate`), kept when a recipe is edited; sort **Best first**.
+- **Cookbooks** (#391): chips above the book – *All*, *♥ Favourites* and own cookbooks, hand-picked or a saved filter (tags, ingredient, minimum stars, favourites, diet) that fills itself.
+- **Manage tags** (#392): all tags with counts, rename (an existing name merges), delete, give several recipes a tag at once; cookbook filters follow.
+- **Ingredient sections** (#393): *For the dough:* is a heading – not checked against the stock, not on the shopping list, not in cost or nutrition, kept in place when scaling; link and photo imports keep such headings.
+
 ## 7.6.1
 
 - **Fix: put away by photo never worked** (6.24–7.6): the dashboard sent the photo under the field name `photo`, the server only read `file` – every photo ended with *Nothing could be recognised*. The server now accepts both, the dashboard sends `file`.

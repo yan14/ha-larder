@@ -135,7 +135,7 @@ def _microdata(page: str) -> dict[str, Any] | None:
         "name": titles[0],
         "recipeIngredient": ingredients,
         "recipeInstructions": [{"text": v} for v in props.get("recipeInstructions", [])],
-        **{k: props[k][0] for k in ("totalTime", "cookTime", "prepTime") if props.get(k)},
+        **{k: props[k][0] for k in ("totalTime", "cookTime", "prepTime", "image") if props.get(k)},
     }
 
 
@@ -147,7 +147,18 @@ def _shape(recipe: dict[str, Any]) -> dict[str, Any] | None:
     steps = [t[:300] for t in _steps(recipe.get("recipeInstructions"))][:100]
     if not title or not ingredients:
         return None
-    return {"title": title, "ingredients": ingredients, "steps": steps, "minutes": _minutes(recipe)}
+    image = recipe_image(recipe.get("image"))
+    return {"title": title, "ingredients": ingredients, "steps": steps, "minutes": _minutes(recipe), **({"image_url": image} if image else {})}
+
+
+def recipe_image(value: Any) -> str | None:
+    """7.7 (#388): the picture of the recipe page (schema.org `image`: text, list or ImageObject) – https only."""
+    if isinstance(value, list):
+        return next((url for v in value if (url := recipe_image(v))), None)
+    if isinstance(value, dict):
+        value = value.get("url") or value.get("contentUrl")
+    url = html.unescape(str(value or "")).strip()
+    return url if url.startswith("https://") and len(url) <= 1000 and " " not in url else None
 
 
 def parse_recipe(page: str) -> dict[str, Any]:
@@ -191,6 +202,7 @@ async def async_recipe_by_ai(hass: HomeAssistant, text: str) -> dict[str, Any]:
             "Read the recipe from the text of a web page below.",
             "Transcribe it faithfully; do not invent ingredients, amounts or steps that are not there.",
             "ingredients: one entry per ingredient, with amount and unit as written (e.g. '200 g flour').",
+            "If the ingredients are grouped ('For the dough', 'Sauce'), keep each group heading as its own entry ending with ':'.",
             "steps: the preparation steps in order, one short entry each.",
             "minutes: total time if it is stated, otherwise leave it out. servings: number of servings if stated.",
             f"Write title, ingredients and steps in the language with code '{language}' (translate if needed).",
@@ -240,7 +252,20 @@ async def async_recipe_from_url(hass: HomeAssistant, url: str) -> dict[str, Any]
         if not hass.services.has_service("ai_task", "generate_data") or not (text := page_text(page)):
             raise
         recipe = await async_recipe_by_ai(hass, text)
+    if not recipe.get("image_url") and (image := og_image(page)):
+        recipe = {**recipe, "image_url": image}  # 7.7 (#388): the share picture of the page
     return {**recipe, "url": url, "source": "link"}
+
+
+_OG_RE = re.compile(r"<meta\b[^>]*?(?:property|name)=[\"']og:image(?::url)?[\"'][^>]*>", re.IGNORECASE)
+
+
+def og_image(page: str) -> str | None:
+    """The `og:image` of a page – used when the recipe data has no picture."""
+    for tag in _OG_RE.findall(page[:200000]):
+        if (content := _CONTENT_RE.search(tag)) and (url := recipe_image(content.group(1))):
+            return url
+    return None
 
 
 @websocket_api.websocket_command(

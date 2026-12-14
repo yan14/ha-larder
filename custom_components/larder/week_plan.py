@@ -29,6 +29,7 @@ from .estimate import EstimateError, async_get_estimator
 from .expiry import collect_expiring
 from .journal import journal_user
 from .plan import async_get_plan
+from .product_units import ingredient_lines
 from .recipe_book import async_get_recipe_book, fits_diets
 from .recipes import _allergen_warning, async_suggest_recipes, freezer_window
 
@@ -92,7 +93,7 @@ def choose(
 def _book_candidates(recipes: list[dict[str, Any]], items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
     for recipe in recipes:
-        ccs = [i["cc"] for i in items if any(uses_content(line, i["content"]) for line in recipe.get("ingredients") or [])]
+        ccs = [i["cc"] for i in items if any(uses_content(line, i["content"]) for line in ingredient_lines(recipe.get("ingredients")))]
         if ccs:
             out.append(
                 {

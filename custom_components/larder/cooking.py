@@ -37,6 +37,7 @@ from .product_units import (
     line_count,
     parse_nutrients,
     scale_line,
+    section_line,
     servings_line,
 )
 from .recipe_book import async_get_recipe_book, servings_of
@@ -102,8 +103,8 @@ def match_ingredients(
     used: set[str] = set()
     out = []
     for index, line in enumerate(ingredients):
-        if servings_line(line):
-            continue  # "Portionen: 4" is no ingredient
+        if servings_line(line) or section_line(line):
+            continue  # "Portionen: 4" and "Für den Teig:" are no ingredients
         only_check = bool(check_only and index < len(check_only) and check_only[index])
         staple = _staple(line)
         matches = [] if staple else [i for i in items if uses_content(line, i["content"])]
@@ -172,6 +173,7 @@ def line_key(line: str) -> str:
 def expand_recipe(
     recipe: dict[str, Any], book: list[dict[str, Any]], factor: float = 1.0, comma: bool = True, _depth: int = 0, _seen: tuple[str, ...] = (),
     originals: dict[str, str] | None = None,
+    sections: dict[int, list[str]] | None = None,
 ) -> list[tuple[str, bool, str | None]]:
     """6.15 (#258/#259): the ingredient lines of a recipe as (line, only check, from recipe).
 
@@ -183,6 +185,11 @@ def expand_recipe(
     out: list[tuple[str, bool, str | None]] = []
     for line in recipe.get("ingredients") or []:
         if servings_line(line):
+            continue
+        if (heading := section_line(line)) is not None:
+            # 7.7 (#393): a heading – no ingredient; where it stands is kept for the display
+            if sections is not None and _depth == 0:
+                sections.setdefault(len(out), []).append(heading)
             continue
         metric, original = to_metric(line, comma)  # 7.1 (#358): cups, oz, lb → g / ml
         scaled = scale_line(metric, factor, comma)
@@ -338,7 +345,8 @@ async def async_recipe_info(hass: HomeAssistant, recipe: dict[str, Any], serving
     factor = (want / base) if base and want else 1.0
     comma = (hass.config.language or "en")[:2] in ("de", "fr", "nl")
     originals: dict[str, str] = {}
-    expanded = expand_recipe(recipe, (await async_get_recipe_book(hass)).as_list(), factor, comma, originals=originals)
+    sections: dict[int, list[str]] = {}
+    expanded = expand_recipe(recipe, (await async_get_recipe_book(hass)).as_list(), factor, comma, originals=originals, sections=sections)
     lines = [line for line, _, _ in expanded]
     checks = [check for _, check, _ in expanded]
     items = stock_items(hass)
@@ -353,21 +361,34 @@ async def async_recipe_info(hass: HomeAssistant, recipe: dict[str, Any], serving
         "for": want,
         "factor": round(factor, 3),
         "lines": lines,
-        "parts": [
-            {
-                "line": line,
-                **({"check_only": True} if check else {}),
-                **({"from": source} if source else {}),
-                **({"original": originals[line]} if line in originals else {}),  # 7.1 (#358): before converting
-            }
-            for line, check, source in expanded
-        ],
+        "parts": _with_sections(
+            [
+                {
+                    "line": line,
+                    **({"check_only": True} if check else {}),
+                    **({"from": source} if source else {}),
+                    **({"original": originals[line]} if line in originals else {}),  # 7.1 (#358): before converting
+                }
+                for line, check, source in expanded
+            ],
+            sections,
+        ),
         # 7.1 (#351/#358): the steps for the cooking mode, °F as °C
         "steps": [celsius_in(step) for step in recipe.get("steps") or []],
         "ingredients": ingredients,
         "cost": {**cost, "per_serving": per},
         "nutrition": recipe_nutrition(ingredients, want or 1),
     }
+
+
+def _with_sections(parts: list[dict[str, Any]], sections: dict[int, list[str]]) -> list[dict[str, Any]]:
+    """7.7 (#393): the headings back in their place, as parts with `section`."""
+    out: list[dict[str, Any]] = []
+    for index in range(len(parts) + 1):
+        out.extend({"line": heading, "section": True} for heading in sections.get(index, []))
+        if index < len(parts):
+            out.append(parts[index])
+    return out
 
 
 def recipe_nutrition(rows: list[dict[str, Any]], servings: int) -> dict[str, Any] | None:

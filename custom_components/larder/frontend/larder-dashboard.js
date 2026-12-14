@@ -27,7 +27,7 @@ const { installBalance, balanceTexts } = await import(`./larder-dashboard-balanc
 const { installCommunity } = await import(`./larder-dashboard-community.js${VERSION_QUERY}`);
 const { installTogether, togetherTexts } = await import(`./larder-dashboard-together.js${VERSION_QUERY}`);
 const { installBatteries, batteryTexts } = await import(`./larder-dashboard-batteries.js${VERSION_QUERY}`);
-const { installPictures } = await import(`./larder-dashboard-pictures.js${VERSION_QUERY}`);
+const { installPictures, shrinkPicture } = await import(`./larder-dashboard-pictures.js${VERSION_QUERY}`);
 const { installSafety } = await import(`./larder-dashboard-safety.js${VERSION_QUERY}`);
 const { installTidy, tidyTexts } = await import(`./larder-dashboard-tidy.js${VERSION_QUERY}`);
 const { installSimple, simpleTexts } = await import(`./larder-dashboard-simple.js${VERSION_QUERY}`);
@@ -35,6 +35,7 @@ const { installVoice, voiceTexts } = await import(`./larder-dashboard-voice.js${
 const { installKitchen, kitchenTexts } = await import(`./larder-dashboard-kitchen.js${VERSION_QUERY}`); // 7.1 (#351, #55)
 const { installCheckout, checkoutTexts } = await import(`./larder-dashboard-checkout.js${VERSION_QUERY}`); // 7.3 (Block 88)
 const { installSeason, seasonTexts } = await import(`./larder-dashboard-season.js${VERSION_QUERY}`); // 7.4 (Block 89)
+const { installRecipeBook, recipeBookTexts, sectionOf } = await import(`./larder-dashboard-recipebook.js${VERSION_QUERY}`); // 7.7 (Block 92)
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -269,7 +270,7 @@ function loadOptions() {
       mode: MODES.includes(raw.mode) ? raw.mode : "grid",
       sort: ["date", "area", "place", "name", "category"].includes(raw.sort) ? raw.sort : "date",
       areaSort: ["name", "count", "soon"].includes(raw.areaSort) ? raw.areaSort : "name",
-      recipeSort: ["newest", "name", "fit"].includes(raw.recipeSort) ? raw.recipeSort : "newest",
+      recipeSort: ["newest", "name", "fit", "rating"].includes(raw.recipeSort) ? raw.recipeSort : "newest",
       recipePeriod: RECIPE_PERIODS.includes(raw.recipePeriod) ? raw.recipePeriod : "default",
       recipeServings: Number.isInteger(raw.recipeServings) && raw.recipeServings >= 0 && raw.recipeServings <= 12 ? raw.recipeServings : 0,
       labelLayout: LABEL_LAYOUTS[raw.labelLayout] ? raw.labelLayout : "3x8",
@@ -3112,6 +3113,7 @@ export class LarderDashboard extends HTMLElement {
     try {
       const res = await hass.callWS({ type: `${DOMAIN}/recipes` });
       this._recipes = Array.isArray(res && res.recipes) ? res.recipes : [];
+      this._cookbooks = Array.isArray(res && res.cookbooks) ? res.cookbooks : []; // 7.7 (#391)
     } catch {
       this._recipes = this._recipes || [];
     } finally {
@@ -3237,6 +3239,8 @@ export class LarderDashboard extends HTMLElement {
     this._update();
     try {
       const form = new FormData();
+      // 7.7 (#388): the first photo (no PDF) can become the recipe's photo
+      this._recipePhotoFile = files[0] && String(files[0].type || "").startsWith("image/") ? files[0] : null;
       for (const file of await Promise.all(files.map(preparePhoto))) form.append("file", file, file.name || "recipe");
       const res = await hass.fetchWithAuth(`/api/${DOMAIN}/recipe_photo`, { method: "POST", body: form });
       let body = {};
@@ -3292,8 +3296,12 @@ export class LarderDashboard extends HTMLElement {
 
   async _saveRecipe(payload) {
     const res = await this._hass.callWS({ type: `${DOMAIN}/recipe_save`, ...payload });
-    const recipe = res && res.recipe;
+    let recipe = res && res.recipe;
     if (recipe) {
+      // 7.7 (#388): the photo address comes with the list – keep it after editing
+      const old = (this._recipes || []).find((r) => r.id === recipe.id);
+      if (old && old.image && old.own_image) recipe = { ...recipe, image: old.image, own_image: true };
+      else if (recipe.image_url) recipe = { ...recipe, image: recipe.image_url };
       const others = (this._recipes || []).filter((r) => r.id !== recipe.id);
       this._recipes = payload.recipe_id
         ? (this._recipes || []).map((r) => (r.id === recipe.id ? recipe : r))
@@ -3343,6 +3351,13 @@ export class LarderDashboard extends HTMLElement {
     node.dataset.id = recipe.id || "";
     const h = el("h3", "", recipe.title);
     if (recipe.minutes) h.append(el("span", "meta", t.minutes(recipe.minutes)));
+    const mark = suggestion === null ? this.recipeRatingMark(recipe) : null; // 7.7 (#390)
+    if (mark) h.append(mark);
+    const pic = suggestion === null ? this.recipeImage(recipe) : null; // 7.7 (#388)
+    if (pic) {
+      node.classList.add("withpic");
+      node.append(pic);
+    }
     node.append(h);
     const fit = suggestion === null && this._opts.recipeSort === "fit" && this._cookRanking && this._cookRanking.get(recipe.id);
     if (fit) {
@@ -3389,6 +3404,7 @@ export class LarderDashboard extends HTMLElement {
     }
     if (expanded) {
       const body = el("div", "body");
+      if (suggestion === null && recipe.id) body.append(this.recipeRatingRow(recipe)); // 7.7 (#390): the household rates
       // 6.14 (#186/#260): portions for n persons and the cost, for recipes of the book
       let shown = ingredients;
       let parts = null; // 6.15 (#258/#259): lines with "only check" and the recipe they come from
@@ -3442,8 +3458,16 @@ export class LarderDashboard extends HTMLElement {
         // 6.0 (#165): ✓ for what is in stock (a word of a container's or pack's content in the ingredient)
         const have = this._stockWords();
         let from = null;
-        for (const part of parts || shown.map((line) => ({ line }))) {
+        for (const part of parts || shown.map((line) => (sectionOf(line) ? { line: sectionOf(line), section: true } : { line }))) {
           const item = part.line;
+          if (part.section) {
+            // 7.7 (#393): "Für den Teig:" – a heading, no ingredient
+            const head = el("li", "section", item);
+            head.dataset.role = "recipe-section";
+            ul.append(head);
+            from = null;
+            continue;
+          }
           if ((part.from || null) !== from) {
             from = part.from || null;
             if (from) {
@@ -3521,7 +3545,7 @@ export class LarderDashboard extends HTMLElement {
         del.type = "button";
         del.dataset.role = "delete";
         del.addEventListener("click", () => this.deleteRecipe(recipe));
-        actions.append(edit, del);
+        actions.append(edit, ...this.recipePhotoButtons(recipe), del); // 7.7 (#388)
       }
       node.append(actions);
     }
@@ -3595,7 +3619,7 @@ export class LarderDashboard extends HTMLElement {
     const bar = el("div", "bar");
     bar.append(
       this._select(
-        [["newest", t.sortNewest], ["name", t.sortName], ["fit", t.sortFit]],
+        [["newest", t.sortNewest], ["name", t.sortName], ["fit", t.sortFit], ["rating", recipeBookTexts(this._hass).sortRating]],
         this._opts.recipeSort,
         (value) => {
           this._opts.recipeSort = value;
@@ -3712,6 +3736,7 @@ export class LarderDashboard extends HTMLElement {
     const lang = this._lang();
     let list = [...(this._recipes || [])];
     if (this._opts.recipeSort === "name") list.sort((a, b) => a.title.localeCompare(b.title, lang, { sensitivity: "base" }));
+    if (this._opts.recipeSort === "rating") list = this.sortByRating(list); // 7.7 (#390)
     if (this._opts.recipeSort === "fit") {
       // 6.4 (#138): what can be cooked from the stock, without AI – fitting ones first, the rest after
       if (!this._cookRanking) this.loadCookRanking();
@@ -3720,6 +3745,9 @@ export class LarderDashboard extends HTMLElement {
       list.sort((a, b) => (rank.has(a.id) ? order.indexOf(a.id) : 1e6) - (rank.has(b.id) ? order.indexOf(b.id) : 1e6));
       if (this._cookRanking && !rank.size && list.length) frag.append(el("p", "note", t.fitNone));
     }
+    // 7.7 (#391): cookbooks and favourites as chips above the book
+    if ((this._recipes || []).length) frag.append(this.cookbookBar());
+    list = this.applyCookbook(list);
     // 6.15.1 (#291): filter by diet (only the diets some recipe carries)
     const tagged = DIET_KEYS.filter((d) => list.some((r) => dietsOf(r).includes(d)));
     if (tagged.length) {
@@ -3739,7 +3767,7 @@ export class LarderDashboard extends HTMLElement {
       frag.append(chips);
     }
     if (this._recipeDiet) list = list.filter((r) => dietsOf(r).includes(this._recipeDiet));
-    if (!list.length) frag.append(el("p", "note", t.recipesEmpty));
+    if (!list.length) frag.append(el("p", "note", this._cookbook && (this._recipes || []).length ? recipeBookTexts(this._hass).cookbookEmpty : t.recipesEmpty));
     for (const recipe of list) frag.append(this._recipeNode(recipe, t));
     this._main.replaceChildren(frag);
   }
@@ -5068,11 +5096,16 @@ export class LarderDashboard extends HTMLElement {
     else if (this._editing && this._editing.source === "link") {
       payload.source = "link"; // 6.0 (#165)
       if (this._editing.url) payload.url = this._editing.url;
+      if (this._editing.image_url) payload.image_url = this._editing.image_url; // 7.7 (#388): the picture of the page
     }
+    const firstPhoto = !payload.recipe_id && this._editing && this._editing.source === "photo" ? this._recipePhotoFile : null;
     form.querySelector("button.submit").disabled = true;
     try {
-      await this._saveRecipe(payload);
+      const saved = await this._saveRecipe(payload);
       this._closeDialog();
+      // 7.7 (#388): the first photo of a photo import becomes the recipe's photo
+      this._recipePhotoFile = null;
+      if (firstPhoto && saved && saved.id) await this.uploadRecipePhoto(saved.id, firstPhoto, { quiet: true });
     } catch {
       error.textContent = t.recipeSaveFailed;
     } finally {
@@ -5104,6 +5137,7 @@ installKitchen(LarderDashboard, { el, DOMAIN, texts, scopeOfKind, daysLabel: (t,
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installCheckout(LarderDashboard, { el, DOMAIN, isAdmin, sectionNames });
 installSeason(LarderDashboard, { el, DOMAIN });
+installRecipeBook(LarderDashboard, { el, DOMAIN, isAdmin, shrinkPicture, DIET_KEYS, DIET_ICONS, dietName: (hass, key) => texts(hass).diets[key] || key });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS, iconOf });
 

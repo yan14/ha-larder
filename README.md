@@ -94,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.7:** **Recipe book with photos and order** – an own photo or the picture of the recipe page, ⭐ and ♥ for the whole household, cookbooks as chips, managing tags and sections like *For the dough:* ([Photos, stars and order](docs/en/kitchen.md#photos-stars-and-order)).
+>
 > **7.6:** **Household and plan by voice** – *What's for dinner tomorrow?*, *Plan lasagne for Friday*, *We cooked*, *Fill the week*, *What do we need at dm?*, *Milk is in the cart*, *Water filter changed*, *Which batteries does the smoke detector need?* ([Larder by voice](docs/en/good-to-know.md#larder-by-voice)).
 >
 > **7.5:** **Voice conversations** – on Voice PE Larder asks back (*Onto the shopping list?* – *Yes*; *Heinz or Curry?*; *Plan it for today?*), and *What is here?* knows the speaker's room ([Larder by voice](docs/en/good-to-know.md#larder-by-voice)).
->
-> **7.4:** **Planning by rules** – *Fill the week* without AI (Monday vegetarian, Friday fish, use up first, no repeat), a regional seasonal calendar with 🌱 on the shopping list and in the recipe book, and the CO₂ of thrown-away food in the statistics ([Fill the week](docs/en/kitchen.md#fill-the-week-by-rules)).
 
 All versions are in the [changelog](CHANGELOG.md).
 

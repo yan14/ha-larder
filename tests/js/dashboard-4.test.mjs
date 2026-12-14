@@ -985,6 +985,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-kitchen.js", "kitchenTexts"],
     ["larder-dashboard-checkout.js", "checkoutTexts"],
     ["larder-dashboard-season.js", "seasonTexts"],
+    ["larder-dashboard-recipebook.js", "recipeBookTexts"],
   ];
   const shape = (o) => JSON.stringify(Object.keys(o).sort());
   for (const [file, fn] of tables) {

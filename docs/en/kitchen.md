@@ -3,7 +3,7 @@
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/kitchen.md)
 
 <!-- toc -->
-- **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
+- **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Photos, stars and order](#photos-stars-and-order) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
 - **[Daily summary](#daily-summary)**: [Monthly report](#monthly-report) · [Year review](#year-review) · [Weekly review](#weekly-review) · [Opened items](#opened-items) · [Rescue list of the week](#rescue-list-of-the-week) · [Medicines expiring](#medicines-expiring) · [At the fridge and the compartments](#at-the-fridge-and-the-compartments) · [Running low and recalls](#running-low-and-recalls)
 - **[Meal plan](#meal-plan)**: [Week suggestion](#week-suggestion) · [Fill the week by rules](#fill-the-week-by-rules) · [Seasonal calendar](#seasonal-calendar)
 - **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [At the checkout](#at-the-checkout) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
@@ -65,6 +65,16 @@ The **Recipes** page is your own recipe book (stored in Home Assistant, `.storag
 **Diets** (since 6.15.1): when editing, recipes get ticks for **🌱 vegan, 🥕 vegetarian, 🌾 gluten-free, 🥛 lactose-free, ✡️ kosher, ☪️ halal**; chips above the recipe book filter by them (vegan also counts as vegetarian and lactose-free). With **Diets in the household** in the [settings](reference.md#settings) the AI's recipe ideas and week suggestion keep to them; recipes of the book are then only suggested when they are tagged accordingly.
 
 **Recipe from a link** (🔗, administrators, since 6.0): paste the address of a recipe page. Most recipe sites embed the recipe in a machine-readable form (schema.org *Recipe*); Larder reads title, servings, time, ingredients and steps from it – no AI needed – and opens it to check, with the source link kept. Ingredients you have in stock get a ✓. Since 6.16.1 Larder also reads recipe data as *microdata* and recipe data written with small errors. When a page has no recipe data at all and an [AI task](best-before.md#ai-optional) is set up, the AI reads the recipe from the visible text of the page (*Read by the AI – please check*); without AI nothing is guessed. Some sites do not let automatic visitors in (bot protection) – Larder then says so; use 📷 with a screenshot in that case.
+
+### Photos, stars and order
+
+Since 7.7 the recipe book has more order:
+
+- **📷 Photo on a recipe** (administrators, under *Edit*): an own photo is shrunk in the browser and kept in Home Assistant (`larder_recipe_photos`) – it does not go online. A recipe from a link brings the picture of the recipe page (only its address; your browser loads it from there without telling from where). With a photo import the first photo becomes the recipe photo. The photo shows in the recipe book, the cooking mode and the kitchen view; *Remove photo* takes both away. The *Product pictures* switch does not touch recipe photos.
+- **⭐ Rating and ♥ favourite:** in an open recipe everyone in the household gives 1–5 stars (tapping the same star again takes them back) and ♥. Sort **Best first** shows favourites, then the most stars.
+- **📚 Cookbooks:** chips above the recipe book – *All*, *♥ Favourites* and your cookbooks. **＋ Cookbook** (administrators) adds one: **Pick them myself** (ticks on recipes) or **By a filter** that fills itself (tags, an ingredient, at least n stars, favourites only, diet). *✎ Edit cookbook* appears when one is chosen. Deleted recipes leave the cookbooks; deleting a cookbook keeps the recipes.
+- **🏷 Manage tags** (administrators): all tags with their count; **Rename** (an existing name merges both, e.g. *noodles* → *pasta*), **Delete** and **Give several recipes a tag**. Cookbooks with the tag in their filter follow.
+- **Sections in the ingredients:** a short line with a colon and no number (*For the dough:*, *Topping:*) is a heading – bold in the recipe, not in the stock check, not on the shopping list, not in cost and nutrition; when the servings are scaled it stays in its place. Link and photo imports keep such sections.
 
 ### Cooking mode
 

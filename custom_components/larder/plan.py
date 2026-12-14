@@ -272,7 +272,9 @@ class MealPlan:
             recipe = next((r for r in (await async_get_recipe_book(self.hass)).as_list() if r.get("id") == plan["recipe_id"]), None)
             if recipe is not None:
                 return (await async_recipe_info(self.hass, recipe, plan.get("servings")))["lines"]
-        return list(plan.get("ingredients") or [])
+        from .product_units import ingredient_lines  # noqa: PLC0415
+
+        return ingredient_lines(plan.get("ingredients"))  # 7.7 (#393): without headings
 
     async def async_cost(self, plan: dict[str, Any], items: list[dict[str, Any]]) -> dict[str, Any] | None:
         """6.14 (#253): roughly what a plan costs – the dish from its ingredients, products by their price per piece."""

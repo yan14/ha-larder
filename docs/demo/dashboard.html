@@ -287,10 +287,10 @@ doses.forEach(([name, area, content, days, category, kind = "container"], i) => 
 });
 const recipes = de ? [
   { id: "r1", title: "Mac'n Cheese", minutes: 30, ingredients: ["250 g Makkaroni", "200 g Käse", "Milch"], steps: ["Nudeln 10 Minuten in Salzwasser kochen.", "Käsesauce rühren: Butter schmelzen, Milch und Käse dazu, 5 Minuten köcheln.", "Alles mischen und 15 Minuten bei 200 °C überbacken."], source: "manual", created: "2" },
-  { id: "r2", title: "Lasagne", minutes: 60, ingredients: ["Lasagneplatten", "Bolognese-Sauce", "Béchamel"], steps: ["Schichten und 40 Minuten backen."], source: "ai", created: "1" },
+  { id: "r2", title: "Lasagne", minutes: 60, ingredients: ["Lasagneplatten", "Bolognese-Sauce", "Béchamel"], steps: ["Schichten und 40 Minuten backen."], source: "ai", created: "1", rating: 5, favorite: true, tags: ["Sonntag"] },
 ] : [
   { id: "r1", title: "Mac'n Cheese", minutes: 30, ingredients: ["250 g macaroni", "200 g cheese", "1 cup milk"], steps: ["Cook the pasta in salted water for 10 minutes.", "Stir the cheese sauce: melt butter, add milk and cheese, simmer 5 minutes.", "Mix everything and bake at 400°F for 15 minutes."], source: "manual", created: "2" },
-  { id: "r2", title: "Lasagne", minutes: 60, ingredients: ["Lasagne sheets", "Bolognese sauce", "Béchamel"], steps: ["Layer and bake for 40 minutes."], source: "ai", created: "1" },
+  { id: "r2", title: "Lasagne", minutes: 60, ingredients: ["Lasagne sheets", "Bolognese sauce", "Béchamel"], steps: ["Layer and bake for 40 minutes."], source: "ai", created: "1", rating: 5, favorite: true, tags: ["Sunday"] },
 ];
 const suggestions = de ? [
   { title: "Lachs-Pasta", minutes: 20, uses: ["Lachs", "Penne"], extra_ingredients: ["Sahne", "Zitrone"], steps: ["Penne kochen.", "Lachs in Sahne garen und untermischen."] },
@@ -432,7 +432,14 @@ const hass = {
         ],
         cost_per_month: 8.88, complete: false };
     }
-    if (msg.type === "larder/recipes") return { recipes };
+    if (msg.type === "larder/recipes") return { recipes, cookbooks: [{ id: "c1", name: de ? "Sonntag" : "Sunday", kind: "filter", filter: { tags: [de ? "Sonntag" : "Sunday"] }, recipe_ids: ["r2"] }] };
+    // 7.7 (Block 92): stars and ♥ are kept in the page only
+    if (msg.type === "larder/recipe_rate") {
+      const r = recipes.find((x) => x.id === msg.recipe_id);
+      if (r && msg.rating !== undefined) r.rating = msg.rating || undefined;
+      if (r && msg.favorite !== undefined) r.favorite = msg.favorite;
+      return { rating: (r && r.rating) || null, favorite: !!(r && r.favorite) };
+    }
     // 7.4 (Block 89): plan rules, fill the week, seasonal calendar
     if (msg.type === "larder/plan_rules") return { rules: { weekdays: { 4: "fish", 0: "vegetarian" }, use_expiring: true, no_repeat_days: 14, prefer_seasonal: true, meal: "" }, kinds: ["vegetarian", "vegan", "fish", "meat", "quick"], tags: [], meals: de ? ["Frühstück", "Mittag", "Abend"] : ["Breakfast", "Lunch", "Dinner"] };
     if (msg.type === "larder/plan_rules_save") return { rules: {} };

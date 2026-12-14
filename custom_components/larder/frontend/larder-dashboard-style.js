@@ -301,6 +301,22 @@ export const STYLE = `
   .recipe h3 { margin: 0; font-size: 16px; font-weight: 500; display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
   .recipe h3 .meta { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); }
   .recipe .tag { font-size: 11px; color: var(--secondary-text-color); }
+  /* 7.7 (Block 92): photo, stars, sections, cookbooks, tags */
+  .recipe .recipepic { float: right; width: 72px; height: 72px; object-fit: cover; border-radius: 10px; margin: 0 0 6px 10px; }
+  .recipe.withpic::after { content: ""; display: block; clear: both; }
+  .recipe h3 .rating { color: color-mix(in srgb, var(--warning-color, #ffa600) 60%, var(--primary-text-color, #000)); letter-spacing: .05em; }
+  .ratingrow { display: flex; gap: 2px; align-items: center; margin-bottom: 6px; }
+  .ratingrow button { background: none; border: none; font-size: 22px; line-height: 1; min-width: 36px; min-height: 36px; cursor: pointer; color: var(--secondary-text-color); }
+  .ratingrow button.on { color: color-mix(in srgb, var(--warning-color, #ffa600) 60%, var(--primary-text-color, #000)); }
+  .ratingrow button.heart.on { color: color-mix(in srgb, var(--error-color, #db4437) 70%, var(--primary-text-color, #000)); }
+  .recipe li.section { list-style: none; margin: 8px 0 2px -20px; font-weight: 600; }
+  .cookbooks .link { font-size: 13px; }
+  .recipepicks { max-height: 220px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+  .taglist { list-style: none; padding: 0; margin: 0 0 10px; }
+  .taglist li { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--divider-color); }
+  .taglist .tagname { font-weight: 500; }
+  .cookpic { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; float: right; margin: 0 0 8px 12px; }
+  .kplan .kpic { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; margin-right: 8px; vertical-align: middle; }
   .recipe .body { margin-top: 8px; font-size: 14px; }
   .recipe .body h4 { margin: 10px 0 4px; font-size: 13px; color: var(--secondary-text-color); text-transform: uppercase; letter-spacing: .04em; }
   .recipe ul, .recipe ol { margin: 0; padding-left: 20px; }

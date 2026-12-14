@@ -73,7 +73,9 @@ def _names(lines: list[str], words: tuple[str, ...]) -> bool:
 
 def recipe_kinds(recipe: dict[str, Any]) -> set[str]:
     """Diets, fish/meat, quick and the own tags (lower case) of a recipe."""
-    lines = [recipe.get("title") or "", *(recipe.get("ingredients") or [])]
+    from .product_units import ingredient_lines  # noqa: PLC0415
+
+    lines = [recipe.get("title") or "", *ingredient_lines(recipe.get("ingredients"))]
     kinds = set(recipe.get("diets") or [])
     fish, meat = _names(lines, _FISH), _names(lines, _MEAT)
     if "vegan" in kinds or "vegetarian" in kinds:
@@ -149,6 +151,7 @@ async def async_fill_week(hass: HomeAssistant, days: int = 7, start: date | None
     from .estimate import async_get_estimator  # noqa: PLC0415
     from .expiry import collect_expiring  # noqa: PLC0415
     from .plan import async_get_plan, meals_of  # noqa: PLC0415
+    from .product_units import ingredient_lines  # noqa: PLC0415
     from .recipe_book import async_get_recipe_book, fits_diets  # noqa: PLC0415
     from .recipes import _allergen_warning  # noqa: PLC0415
     from .season import async_get_season  # noqa: PLC0415
@@ -206,7 +209,7 @@ async def async_fill_week(hass: HomeAssistant, days: int = 7, start: date | None
             continue
         scored = []
         for recipe in candidates:
-            lines = recipe.get("ingredients") or []
+            lines = ingredient_lines(recipe.get("ingredients"))
             # only what is still good on that day
             uses = [
                 i for i in items

@@ -3,7 +3,7 @@
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/kitchen.md)
 
 <!-- toc -->
-- **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
+- **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Fotos, Sterne und Ordnung](#fotos-sterne-und-ordnung) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
 - **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Monatsbericht](#monatsbericht) · [Jahresrückblick](#jahresrückblick) · [Wochenrückblick](#wochenrückblick) · [Angebrochenes](#angebrochenes) · [Retten-Liste der Woche](#retten-liste-der-woche) · [Ablaufende Medikamente](#ablaufende-medikamente) · [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) · [Bald leer und Rückrufe](#bald-leer-und-rückrufe)
 - **[Wochenplan](#wochenplan)**: [Wochenvorschlag](#wochenvorschlag) · [Woche füllen nach Regeln](#woche-füllen-nach-regeln) · [Saisonkalender](#saisonkalender)
 - **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [An der Kasse](#an-der-kasse) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
@@ -65,6 +65,16 @@ Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter
 **Ernährung** (seit 6.15.1): Rezepte bekommen beim Bearbeiten Häkchen für **🌱 vegan, 🥕 vegetarisch, 🌾 glutenfrei, 🥛 laktosefrei, ✡️ koscher, ☪️ halal**; über dem Rezeptbuch filtern Chips danach (vegan zählt auch als vegetarisch und laktosefrei). Mit **Ernährung im Haushalt** in den [Einstellungen](reference.md#einstellungen) halten sich Rezeptideen und Wochenvorschlag der KI daran; Rezepte aus dem Buch werden dann nur vorgeschlagen, wenn sie passend markiert sind.
 
 **Rezept aus einem Link** (🔗, Administratoren, seit 6.0): Füge die Adresse einer Rezeptseite ein. Die meisten Rezeptseiten enthalten das Rezept maschinenlesbar (schema.org *Recipe*); Larder liest daraus Titel, Portionen, Zeit, Zutaten und Schritte – ganz ohne KI – und öffnet es zum Prüfen, der Link zur Quelle bleibt erhalten. Zutaten, die du im Bestand hast, bekommen ein ✓. Seit 6.16.1 liest Larder auch Rezeptdaten als *Microdata* und fehlerhaft geschriebene Rezeptdaten. Hat eine Seite gar keine Rezeptdaten und ist eine [KI-Aufgabe](best-before.md#ki-optional) eingerichtet, liest die KI das Rezept aus dem sichtbaren Text der Seite (*Von der KI gelesen – bitte prüfen*); ohne KI wird nichts erraten. Manche Seiten lassen keine automatischen Besucher herein (Schutz vor Bots) – das sagt Larder dann so; nimm in dem Fall 📷 mit einem Screenshot.
+
+### Fotos, Sterne und Ordnung
+
+Seit 7.7 hat das Rezeptbuch mehr Ordnung:
+
+- **📷 Foto am Rezept** (Administratoren, unter *Bearbeiten*): Ein eigenes Foto wird im Browser verkleinert und in Home Assistant gespeichert (`larder_recipe_photos`) – es geht nicht ins Internet. Ein Rezept aus einem Link bringt das Bild der Rezeptseite mit (nur die Adresse; dein Browser lädt es von dort, ohne zu verraten, von wo). Beim Foto-Import wird das erste Foto zum Rezeptfoto. Das Foto steht im Rezeptbuch, im Kochmodus und in der Küchen-Ansicht; *Foto entfernen* nimmt beides weg. Der Schalter *Produktbilder* betrifft Rezeptfotos nicht.
+- **⭐ Bewertung und ♥ Favorit:** Im geöffneten Rezept vergibt jeder im Haushalt 1–5 Sterne (noch einmal auf denselben Stern nimmt sie zurück) und ♥. Die Sortierung **Beste zuerst** zeigt Favoriten, dann die meisten Sterne.
+- **📚 Kochbücher:** Chips über dem Rezeptbuch – *Alle*, *♥ Favoriten* und deine Kochbücher. **＋ Kochbuch** (Administratoren) legt eines an: **Selbst auswählen** (Häkchen an Rezepten) oder **Nach Filter**, das sich selbst füllt (Tags, eine Zutat, mindestens n Sterne, nur Favoriten, Ernährung). *✎ Kochbuch bearbeiten* erscheint, wenn eines gewählt ist. Gelöschte Rezepte verschwinden aus den Kochbüchern; die Rezepte selbst bleiben beim Löschen eines Kochbuchs.
+- **🏷 Tags verwalten** (Administratoren): alle Tags mit Anzahl; **Umbenennen** (ein vorhandener Name führt beide zusammen, z. B. *Nudeln* → *Pasta*), **Löschen** und **Tag mehreren Rezepten geben**. Kochbücher mit dem Tag im Filter ziehen mit.
+- **Abschnitte bei den Zutaten:** Eine kurze Zeile mit Doppelpunkt ohne Zahl (*Für den Teig:*, *Belag:*) ist eine Überschrift – fett im Rezept, nicht im Vorrats-Check, nicht auf der Einkaufsliste, nicht in Kosten und Nährwerten; beim Umrechnen der Portionen bleibt sie an ihrem Platz. Link- und Foto-Import übernehmen solche Abschnitte.
 
 ### Kochmodus
 

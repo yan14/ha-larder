@@ -69,6 +69,7 @@ def build_instructions(language: str, count: int, hint: str = "") -> str:
         "Transcribe it faithfully; do not invent ingredients, amounts or steps that are not there.",
         "If something is unreadable, leave it out instead of guessing.",
         "ingredients: one entry per ingredient, with amount and unit as written (e.g. '200 g flour').",
+        "If the ingredients are grouped ('For the dough', 'Sauce'), keep each group heading as its own entry ending with ':'.",
         "steps: the preparation steps in order, one short entry each.",
         "minutes: total time if it is stated or clearly derivable, otherwise leave it out.",
         "servings: number of servings if stated.",
