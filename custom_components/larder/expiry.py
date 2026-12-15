@@ -436,13 +436,20 @@ def collect_expiring(
     include_undated: bool = False,
     medicines: bool = False,
     vouchers: bool = True,
+    leisure: bool = False,
 ) -> list[dict[str, Any]]:
     """All containers with a date within the next `days` days (and expired ones if wanted), earliest first.
 
     `days=None` means no time limit; with `include_undated` containers without a date are added too
     (then with `best_before` and `days_left` = None, sorted last). With `medicines` only medicines and household
     items (with a date) are listed instead, and `days=None` means their own warning period.
+
+    7.8.1 (#419): what lies in a "Genuss / Hobby" area is left out (no reminders, recipes, overviews) unless `leisure`.
     """
+    from .devices import device_of  # noqa: PLC0415
+    from .household import leisure_area_ids  # noqa: PLC0415
+
+    hidden = set() if leisure else leisure_area_ids(hass)
     registry = er.async_get(hass)
     soon = soon_days(hass, "medicine" if medicines else None)
     if medicines and days is None:
@@ -458,6 +465,8 @@ def collect_expiring(
             continue
         if not feature_on(hass, _FEATURE_OF.get(kind_of(entry), "")):
             continue  # 6.16 (#263): switched off – no reminders either
+        if hidden and (device := device_of(hass, cc, entry)) is not None and device.area_id in hidden:
+            continue
         date_id = registry.async_get_entity_id("date", DOMAIN, f"{cc}_best_before")
         state = hass.states.get(date_id) if date_id else None
         best: date | None = None

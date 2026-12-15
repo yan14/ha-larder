@@ -3,6 +3,10 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.8.1
+
+- **Use "Genuss / Hobby"** (#419): a fourth use of an area (label `Larder: Genuss` / `Larder: Hobby` / `Larder: Leisure`, set under Areas → ✏️ → For) for tobacco, a wine cellar, spirits. Such an area takes every kind and is hidden by default – left out of the stock, overviews, reminders, calendar, cards, recipes and voice answers; those allowed see it on its own tab 🍷. Who may: administrators only (default) or everyone in the household (`larder/leisure_set`; only then voice answers about it). Hiding works per area – the same product elsewhere stays normal. Wine cellars and humidors are suggested by name.
+
 ## 7.8.0
 
 Block 93: cooking 2 (#394, #395, #396, #397, #398) and pictures of areas and compartments (#403).

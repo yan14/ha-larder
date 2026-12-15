@@ -1099,7 +1099,7 @@ export function buildItems(kind, rows, vacuum = true) {
   return items;
 }
 
-export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion = null, preparePhoto = async (f) => f }) {
+export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, scopeOfKind, isLeisureArea = () => false, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion = null, preparePhoto = async (f) => f }) {
   const proto = Dashboard.prototype;
 
   const fmtDate = (hass, iso) => {
@@ -2521,7 +2521,9 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const hass = this._hass;
     if (!hass || !hass.callWS) return;
     try {
-      this._stock = await hass.callWS({ type: `${DOMAIN}/stock` });
+      // 7.8.1 (#419): "Genuss / Hobby" only on its tab
+      this._stockLeisure = this._opts.scope === "leisure";
+      this._stock = await hass.callWS({ type: `${DOMAIN}/stock`, ...(this._stockLeisure ? { leisure: true } : {}) });
     } catch {
       this._stock = { products: [], error: true };
     }
@@ -2561,7 +2563,10 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       frag.append(bar);
     }
     frag.prepend(this._scopeSwitch());
-    const products = data.products.filter((p) => scopeOfKind(p.kind) === this._opts.scope);
+    const leisureArea = (p) => (p.places || []).some((place) => isLeisureArea(place.area_id));
+    const products = data.products.filter((p) =>
+      this._opts.scope === "leisure" ? leisureArea(p) : scopeOfKind(p.kind) === this._opts.scope, // #419
+    );
     const valued = products.filter((p) => p.value);
     const value = Math.round(valued.reduce((sum, p) => sum + p.value, 0) * 100) / 100;
     frag.append(el("p", "note", t.stockIntro));

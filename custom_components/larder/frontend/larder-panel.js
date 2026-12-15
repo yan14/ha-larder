@@ -243,7 +243,42 @@ function hasShoppingList(state) {
 }
 
 /** All devices of the integration, sorted by area (without area last) and name. */
-export function collectDevices(hass) {
+// 7.8.1 (#419): "Genuss / Hobby" areas and whether this user may see them (loaded once, see loadLeisure)
+const LEISURE = { areas: new Set(), allowed: false, everyone: false, loaded: null };
+
+/** #419: load the "Genuss / Hobby" areas once per page; resolves with {areas, allowed, everyone}. */
+export function loadLeisure(hass, again = false) {
+  if (!hass || !hass.callWS) return Promise.resolve(LEISURE);
+  if (LEISURE.loaded && !again) return LEISURE.loaded;
+  LEISURE.loaded = hass
+    .callWS({ type: `${DOMAIN}/leisure` })
+    .then((res) => {
+      LEISURE.areas = new Set((res && res.areas) || []);
+      LEISURE.allowed = !!(res && res.allowed);
+      LEISURE.everyone = !!(res && res.everyone);
+      return LEISURE;
+    })
+    .catch(() => LEISURE);
+  return LEISURE.loaded;
+}
+
+export function leisureInfo() {
+  return LEISURE;
+}
+
+/** Is this area a "Genuss / Hobby" area? */
+export function isLeisureArea(areaId) {
+  return !!areaId && LEISURE.areas.has(areaId);
+}
+
+/** `hideLeisure`: true = always leave "Genuss / Hobby" out (cards), default = only for those not allowed. */
+export function collectDevices(hass, { hideLeisure = null } = {}) {
+  const devices = collectAllDevices(hass);
+  const hide = hideLeisure === null ? !LEISURE.allowed : hideLeisure;
+  return hide && LEISURE.areas.size ? devices.filter((d) => !LEISURE.areas.has(d.areaId)) : devices;
+}
+
+function collectAllDevices(hass) {
   const byDevice = new Map();
   for (const ent of Object.values(hass.entities || {})) {
     if (ent.platform !== DOMAIN || !ent.device_id) continue;
@@ -422,6 +457,7 @@ export function setAreaScopes(scopes) {
 /** May this area hold entries of this scope ("food", "household" or "pharmacy")? Unknown or unlabelled areas may. */
 export function areaAllows(areaId, scope) {
   const s = AREA_SCOPES && AREA_SCOPES[areaId];
+  if (s === "leisure") return LEISURE.allowed || !LEISURE.loaded; // 7.8.1 (#419): every kind, for those allowed
   return !scope || scope === "voucher" || !s || s === "both" || s === scope; // vouchers may lie anywhere
 }
 
@@ -499,6 +535,7 @@ export function listAreas(hass, labelIds = null, keep = null, scope = null) {
   const tagged = (a) => Array.isArray(a.labels) && a.labels.some((l) => ids.includes(l));
   if (ids.length && areas.some(tagged)) areas = areas.filter((a) => tagged(a) || a.area_id === keep);
   if (scope) areas = areas.filter((a) => areaAllows(a.area_id, scope) || a.area_id === keep);
+  else if (!LEISURE.allowed) areas = areas.filter((a) => !LEISURE.areas.has(a.area_id) || a.area_id === keep); // #419
   return areas
     .map((a) => ({ id: a.area_id, name: a.name }))
     .sort((a, b) => a.name.localeCompare(b.name, lang, { numeric: true, sensitivity: "base" }));

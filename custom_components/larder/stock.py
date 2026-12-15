@@ -1577,7 +1577,7 @@ def present_products(hass: HomeAssistant) -> set[str]:
     from .shelf_life import split_items  # noqa: PLC0415
 
     keys: set[str] = set()
-    for item in collect_expiring(hass, days=None, include_expired=True, include_undated=True):
+    for item in collect_expiring(hass, days=None, include_expired=True, include_undated=True, leisure=True):
         for part in split_items(item.get("content") or ""):
             keys.add(product_key(part))
     return keys
@@ -1835,13 +1835,33 @@ def _cc_of(hass: HomeAssistant, device_id: str) -> str | None:
     return larder_id(device)
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/stock"})
+def _without_areas(products: list[dict[str, Any]], hidden: set[str]) -> list[dict[str, Any]]:
+    """The products without their places in these areas; a product that lay only there is left out."""
+    out = []
+    for product in products:
+        places = product.get("places") or []
+        kept = [p for p in places if p.get("area_id") not in hidden]
+        if places and not kept:
+            continue
+        if len(kept) != len(places):
+            product = {**product, "places": kept, "count": sum(int(p.get("count") or 0) for p in kept)}
+            product.pop("value", None)
+        out.append(product)
+    return out
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/stock", vol.Optional("leisure"): bool})
 @websocket_api.async_response
 @journal_user
 async def ws_stock(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    from .household import hidden_areas  # noqa: PLC0415
+
     stock = await async_get_stock(hass)
     estimator = await async_get_estimator(hass)
     products = stock_overview(hass, stock.minimums, stock)
+    # 7.8.1 (#419): "Genuss / Hobby" only for those allowed and when asked for
+    if hidden := hidden_areas(hass, connection.user, bool(msg.get("leisure"))):
+        products = _without_areas(products, hidden)
     valued = [p["value"] for p in products if p.get("value")]
     connection.send_result(
         msg["id"],

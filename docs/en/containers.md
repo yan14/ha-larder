@@ -300,6 +300,9 @@ An area can be used for food, for household items or for both. This is set with 
 | additionally `Larder: Household` (or `Larder: Haushalt`) | household only |
 | additionally `Larder: Food` (or `Larder: Lebensmittel`) | food only |
 | additionally `Larder: Pharmacy` (or `Larder: Apotheke`), since 4.4 | medicines only |
+| additionally `Larder: Leisure` (or `Larder: Genuss`, `Larder: Hobby`), since 7.8.1 | everything, but **hidden** (leisure / hobby) |
+
+**Leisure / hobby** (since 7.8.1) is for special stock such as tobacco (shisha, cigars), the wine cellar or spirits (rum, whisky, craft beer). What lies in such an area is **hidden by default**: not in the stock, overviews, *expires soon*, reminders, calendar, cards, recipes and voice answers. Whoever may see it finds it on its own tab **🍷 Leisure** (storage, areas, compartments, stock). Who may is set at the area under **Who sees leisure / hobby**: **administrators only** (default) or **everyone in the household** – only then voice control answers about it too (satellites do not know who speaks). Hiding works per area: red wine for cooking in the pantry stays normal and counts for recipes. Note: Home Assistant has no rights per entity – in the developer tools the entities stay readable for everyone; Larder only hides them in its own views. An own shopping list works like for any product via **List** in the product view.
 
 The scope labels carry no description; temperature and max. storage time stay in the storage-kind label (template below). Set the use in the dashboard: **Areas → ✏️ →** tap an area **→ For**. Larder creates the label when it is needed.
 

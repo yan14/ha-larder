@@ -7,7 +7,7 @@
  */
 // Load with the same version query as this module, so an older copy from the cache is never used.
 const VERSION_QUERY = new URL(import.meta.url).search;
-const { attachPlaceSuggestion, areaAllows, hassChanged, scopeOfKind, setAreaScopes, setCompartmentPictures, todoLists, attachCompartmentChips, collectDevices, daysUntil, isLarderLabel, knownCompartments, listAreas, rememberCompartment, soonDaysOf, SOON_DAYS } = await import(
+const { attachPlaceSuggestion, areaAllows, hassChanged, isLeisureArea, leisureInfo, loadLeisure, scopeOfKind, setAreaScopes, setCompartmentPictures, todoLists, attachCompartmentChips, collectDevices, daysUntil, isLarderLabel, knownCompartments, listAreas, rememberCompartment, soonDaysOf, SOON_DAYS } = await import(
   `./larder-panel.js${VERSION_QUERY}`
 );
 const { installItems, fmtAmount } = await import(`./larder-dashboard-items.js${VERSION_QUERY}`);
@@ -564,6 +564,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadDataGaps();
       this.loadSettings();
       this.loadPlacePictures(); // 7.8 (#403): photos of the compartments (tiles, chips)
+      this.loadLeisureInfo(); // 7.8.1 (#419)
       if (this.watchCooking) this.watchCooking(); // 7.1 (#351): a cooking mode started elsewhere
       this.loadShopLists();
       this.loadMonth();
@@ -836,7 +837,25 @@ export class LarderDashboard extends HTMLElement {
       this._regs = [hass.entities, hass.devices, hass.areas];
       this._devicesCache = collectDevices(hass);
     }
-    return describeDevices(hass, this._devicesCache);
+    const rows = describeDevices(hass, this._devicesCache);
+    // 7.8.1 (#419): "Genuss / Hobby" only on its own tab (and only for those allowed, see collectDevices)
+    if (!leisureInfo().areas.size) return rows;
+    for (const r of rows) if (isLeisureArea(r.areaId)) r.leisure = true;
+    return this._opts.scope === "leisure" ? rows : rows.filter((r) => !r.leisure);
+  }
+
+  /** #419: may this user see "Genuss / Hobby", and is there such an area? */
+  leisureShown() {
+    const info = leisureInfo();
+    return info.allowed && info.areas.size > 0;
+  }
+
+  async loadLeisureInfo(again = false) {
+    await loadLeisure(this._hass, again);
+    this._devicesCache = null; // the devices are collected again
+    if (this._opts.scope === "leisure" && !this.leisureShown()) this._opts.scope = "food";
+    this._sig = "";
+    this._update();
   }
 
   _lang() {
@@ -899,7 +918,8 @@ export class LarderDashboard extends HTMLElement {
 
     // storage, areas and categories show either food or household items (the switch is remembered)
     const everything = this._rows();
-    const rows = SCOPED_VIEWS.includes(this._view) ? everything.filter((r) => scopeOfKind(r.kind) === this._opts.scope) : everything;
+    const inScope = (r) => (this._opts.scope === "leisure" ? !!r.leisure : !r.leisure && scopeOfKind(r.kind) === this._opts.scope); // #419
+    const rows = SCOPED_VIEWS.includes(this._view) ? everything.filter(inScope) : everything;
     const sig = JSON.stringify([
       this._scopes,
       this._scopePlan,
@@ -1941,6 +1961,7 @@ export class LarderDashboard extends HTMLElement {
     const scopes = [["food", "🍎"], ["household", "🧻"], ["pharmacy", "💊"]].filter(([scope]) => this.scopesInUse().includes(scope)); // 6.16 (#263)
     // vouchers (4.8): only once there is one (not in the stock view and the statistics: no stock)
     if (this.feature("vouchers") && !["stock", "stats"].includes(this._view) && (this._opts.scope === "voucher" || this._rows().some((r) => r.kind === "voucher"))) scopes.push(["voucher", "🎟️"]);
+    if (this.leisureShown() && this._view !== "stats") scopes.push(["leisure", "🍷"]); // 7.8.1 (#419): hidden until tapped
     if (scopes.length > 3) box.classList.add("compact");
     for (const [scope, icon] of scopes) {
       // four sides do not fit on a phone: the others show their symbol only
@@ -1959,12 +1980,14 @@ export class LarderDashboard extends HTMLElement {
   }
 
   setScope(scope) {
-    const next = ["household", "pharmacy", "voucher"].includes(scope) ? scope : "food";
+    const next = ["household", "pharmacy", "voucher"].includes(scope) || (scope === "leisure" && this.leisureShown()) ? scope : "food";
     if (next === "voucher") this.loadVoucherStats();
     if (next === this._opts.scope) return;
     this._opts.scope = next;
     saveOptions(this._opts);
     if (this._view === "stats" && next === "household") this.loadHouseholdStats();
+    this._devicesCache = null; // #419: rows with or without "Genuss / Hobby"
+    if (this._view === "stock" && (next === "leisure") !== !!this._stockLeisure) this.loadStock();
     // filters belong to the other scope (its areas and categories)
     this._filter = { area: null, category: null, state: null, problem: null };
     this._sig = "";
@@ -2473,8 +2496,17 @@ export class LarderDashboard extends HTMLElement {
     buttons.append(cancel, submit);
     const scope = el("select");
     scope.dataset.f = "scope";
-    for (const key of ["both", "food", "household", "pharmacy"]) scope.append(option(key, t.scopeNames[key]));
+    for (const key of ["both", "food", "household", "pharmacy", "leisure"]) scope.append(option(key, t.scopeNames[key]));
     scope.value = (area && (this._scopes || {})[area.area_id]) || "both";
+    // 7.8.1 (#419): who sees "Genuss / Hobby"
+    const who = el("select");
+    who.dataset.f = "leisure-who";
+    who.append(option("admins", t.leisureWho.admins), option("everyone", t.leisureWho.everyone));
+    who.value = leisureInfo().everyone ? "everyone" : "admins";
+    const whoField = field(t.leisureWho.label, who);
+    const showWho = () => (whoField.hidden = scope.value !== "leisure");
+    scope.addEventListener("change", showWho);
+    showWho();
     // 6.7 (#196): what Larder recognised, with a choice when nothing (or the wrong thing) was recognised
     const storageInfo = area ? ((this._areaStorage || (await this.loadAreaStorage())) || {})[area.area_id] || {} : {};
     const storage = el("select");
@@ -2490,6 +2522,7 @@ export class LarderDashboard extends HTMLElement {
       field(t.areaKind, kind),
       newWrap,
       field(t.areaScope, scope),
+      whoField,
       el("p", "hint", t.areaKindHint),
       ...(link ? [link] : []),
       error,
@@ -2539,6 +2572,11 @@ export class LarderDashboard extends HTMLElement {
       if (id && scope !== before && (labelId || scope !== "both")) {
         await hass.callWS({ type: `${DOMAIN}/area_scope_set`, area_id: id, scope });
       }
+      // 7.8.1 (#419): who sees "Genuss / Hobby"
+      const who = form.querySelector('[data-f="leisure-who"]');
+      if (scope === "leisure" && who && (who.value === "everyone") !== leisureInfo().everyone) {
+        await hass.callWS({ type: `${DOMAIN}/leisure_set`, everyone: who.value === "everyone" });
+      }
       const storage = form.querySelector('[data-f="storage"]').value || null;
       const storageBefore = ((area && (this._areaStorage || {})[area.area_id]) || {}).own || null;
       if (id && storage !== storageBefore) {
@@ -2550,6 +2588,7 @@ export class LarderDashboard extends HTMLElement {
       await this._loadLabels();
       if (this._classic.loadAreaLabel) await this._classic.loadAreaLabel();
       await this.loadScopes();
+      await this.loadLeisureInfo(true);
     } catch (err) {
       error.textContent = t.areaSaveFailed((err && err.message) || String(err));
     } finally {
@@ -3187,7 +3226,11 @@ export class LarderDashboard extends HTMLElement {
 
   /** Scopes of the storage that are in use (food always). */
   scopesInUse() {
-    return ["food", ...[["household", "household"], ["pharmacy", "medicines"], ["voucher", "vouchers"]].filter(([, f]) => this.feature(f)).map(([s]) => s)];
+    return [
+      "food",
+      ...[["household", "household"], ["pharmacy", "medicines"], ["voucher", "vouchers"]].filter(([, f]) => this.feature(f)).map(([s]) => s),
+      ...(this.leisureShown() ? ["leisure"] : []), // 7.8.1 (#419)
+    ];
   }
 
   applyFeatures(features) {
@@ -5159,7 +5202,7 @@ export class LarderDashboard extends HTMLElement {
   }
 }
 
-installItems(LarderDashboard, { el, isAdmin, listAreas, todoLists, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion, preparePhoto });
+installItems(LarderDashboard, { el, isAdmin, listAreas, todoLists, scopeOfKind, isLeisureArea, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion, preparePhoto });
 installCook(LarderDashboard, { el, isAdmin, DOMAIN });
 installSupply(LarderDashboard, { el, DOMAIN });
 installDataCare(LarderDashboard, { el, DOMAIN, listAreas });

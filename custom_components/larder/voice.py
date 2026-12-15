@@ -584,6 +584,10 @@ def entries(hass: HomeAssistant) -> list[dict[str, Any]]:
     from .shelf_life import FREEZER  # noqa: PLC0415
 
     freezers = {a.id for a in ar.async_get(hass).async_list_areas() if _storage_of_area(hass, a) == FREEZER}
+    from .household import leisure_area_ids, leisure_everyone  # noqa: PLC0415
+
+    # 7.8.1 (#419): satellites have no user – "Genuss / Hobby" only when everyone may see it
+    hidden = set() if leisure_everyone(hass) else leisure_area_ids(hass)
     out: list[dict[str, Any]] = []
     today = dt_util.now().date()
     for entry in hass.config_entries.async_entries(DOMAIN):
@@ -612,6 +616,8 @@ def entries(hass: HomeAssistant) -> list[dict[str, Any]]:
         comp = state("text", cc, "compartment")
         device = device_of(hass, cc, entry)
         area_id = device.area_id if device else None
+        if area_id in hidden:
+            continue
         out.append(
             {
                 "cc": cc,
@@ -828,8 +834,9 @@ async def _where(hass, slots, lang, text) -> Answer:
 
 async def _expiring(hass, slots, lang, text) -> Answer:
     from .expiry import build_speech, collect_expiring, soon_days  # noqa: PLC0415
+    from .household import leisure_everyone  # noqa: PLC0415
 
-    items = collect_expiring(hass, soon_days(hass), True)
+    items = collect_expiring(hass, soon_days(hass), True, leisure=leisure_everyone(hass))
     if slots.get("place"):
         # 7.5 (#370): "What expires here?" – the speaker's area (or a named one)
         place = _here_place(hass, slots.get("_area")) if is_here(slots["place"]) else find_place(hass, entries(hass), slots["place"])

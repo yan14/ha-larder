@@ -38,6 +38,7 @@ from .const import (
     CONF_ESTIMATE_MODE,
     CONF_FEATURES,
     CONF_FREEZER_FIRST_WEEKS,
+    CONF_LEISURE_EVERYONE,
     CONF_LONG_SOON_DAYS,
     CONF_MEAL_CALENDAR,
     CONF_MEALS,
@@ -339,6 +340,7 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_RECALL_STATE: ("recall_state", None, lambda value, default: value if value in RECALL_STATES else None),
     CONF_AI_TASK_ENTITY: ("ai_task_entity", None, _entity),
     CONF_AI_EVERYONE: ("ai_everyone", False, _flag),  # 6.38 (#343)
+    CONF_LEISURE_EVERYONE: ("leisure_everyone", False, _flag),  # 7.8.1 (#419)
     CONF_SECTION_ORDER: ("section_order", list(SECTIONS), normalize_order),
     CONF_SUPPLY_CHECK: ("supply_check", True, _flag),
     CONF_SUPPLY_PERSONS: ("supply_persons", 2, _number(1, 20)),

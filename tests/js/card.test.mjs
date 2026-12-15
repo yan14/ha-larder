@@ -176,7 +176,7 @@ test("compartment card: entries of an area and compartment, −1 for packs", asy
   assert.match(root.querySelector(".row").textContent, /Senf · 3/);
   root.querySelector("[data-take]").click();
   await new Promise((r) => setTimeout(r, 0));
-  assert.deepEqual(calls, [{ type: "larder/pack_take", device_id: "p", outcome: "eaten" }]);
+  assert.deepEqual(calls.filter((c) => c.type !== "larder/leisure"), [{ type: "larder/pack_take", device_id: "p", outcome: "eaten" }]);
   const empty = new LarderPlaceCard();
   empty.setConfig({});
   empty.hass = hass;

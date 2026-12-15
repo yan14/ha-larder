@@ -14,7 +14,7 @@
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
-const { collectDevices, daysUntil, hassChanged, soonDaysOf } = await import(`./larder-panel.js${new URL(import.meta.url).search}`);
+const { collectDevices, daysUntil, hassChanged, loadLeisure, soonDaysOf } = await import(`./larder-panel.js${new URL(import.meta.url).search}`);
 const { foodIcon } = await import(`./larder-icons.js${new URL(import.meta.url).search}`);
 const { friendlyError, wrapHass } = await import(`./larder-requests.js${new URL(import.meta.url).search}`); // 6.37 (#342)
 
@@ -225,7 +225,7 @@ function editorFor(type) {
 export function expiringRows(hass, config = {}, now = new Date()) {
   const states = (hass && hass.states) || {};
   const rows = [];
-  for (const dev of collectDevices(hass)) {
+  for (const dev of collectDevices(hass, { hideLeisure: true })) { // 7.8.1 (#419): never "Genuss / Hobby"
     const text = states[dev.entities.text];
     const date = states[dev.entities.date];
     if (!valid(text) || !text.state.trim() || !valid(date)) continue;
@@ -267,6 +267,10 @@ export class LarderCard extends HTMLElement {
   set hass(hass) {
     const prev = this._hass;
     this._hass = cardHass(this, hass);
+    if (!this._leisureAsked) {
+      this._leisureAsked = true; // 7.8.1 (#419): which areas to leave out
+      loadLeisure(hass).then(() => this._render());
+    }
     if (!this._hassMemo) this._hassMemo = {};
     if (hassChanged(prev, hass, this._hassMemo)) this._render();
   }
@@ -669,7 +673,7 @@ export function placeRows(hass, config = {}, now = new Date()) {
   const states = (hass && hass.states) || {};
   const wanted = String(config.compartment || "").trim().toLowerCase();
   const rows = [];
-  for (const dev of collectDevices(hass)) {
+  for (const dev of collectDevices(hass, { hideLeisure: true })) { // 7.8.1 (#419)
     if (!config.area || dev.areaId !== config.area) continue;
     const text = states[dev.entities.text];
     if (!valid(text) || !text.state.trim()) continue;
@@ -714,6 +718,10 @@ export class LarderPlaceCard extends HTMLElement {
   set hass(hass) {
     const prev = this._hass;
     this._hass = cardHass(this, hass);
+    if (!this._leisureAsked) {
+      this._leisureAsked = true; // 7.8.1 (#419): which areas to leave out
+      loadLeisure(hass).then(() => this._render());
+    }
     if (!this._hassMemo) this._hassMemo = {};
     if (hassChanged(prev, hass, this._hassMemo)) this._render();
   }

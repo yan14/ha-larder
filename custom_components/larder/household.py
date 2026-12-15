@@ -7,6 +7,9 @@
   `Larder: Household` / `Larder: Haushalt` → household only, `Larder: Food` / `Larder: Lebensmittel` → food only,
   any other Larder label (or both scope labels) → both. Scope labels are *additional*: storage kind labels such as
   `Larder: Freezer` keep their description template for the best-before estimate.
+* **Genuss / Hobby** (7.8.1, #419): `Larder: Genuss` / `Larder: Leisure` for special products (tobacco, a wine
+  cellar, spirits). Such an area takes every kind, is hidden by default and only administrators see it – unless
+  *everyone* is set. It is left out of reminders, overviews, recipes and voice answers.
 * **Automatic assignment** (upgrade to 4.0): unambiguous places get a scope label – freezer, fridge and 0 °C
   drawer food, bathroom / utility room / laundry household. Labels are only added, nothing is moved or deleted.
 """
@@ -33,24 +36,28 @@ from .journal import journal_user
 SCOPE_FOOD = "food"
 SCOPE_HOUSEHOLD = "household"
 SCOPE_PHARMACY = "pharmacy"  # medicines (4.4)
+SCOPE_LEISURE = "leisure"  # Genuss / Hobby (7.8.1, #419)
 SCOPE_BOTH = "both"  # every use (the name stays from 4.0, when there were two)
-SINGLE_SCOPES = (SCOPE_FOOD, SCOPE_HOUSEHOLD, SCOPE_PHARMACY)
+SINGLE_SCOPES = (SCOPE_FOOD, SCOPE_HOUSEHOLD, SCOPE_PHARMACY, SCOPE_LEISURE)
 SCOPES = (*SINGLE_SCOPES, SCOPE_BOTH)
 # label names per scope (either language); new labels are created as _SCOPE_LABEL (German, English)
 _SCOPE_NAMES = {
     SCOPE_FOOD: ("larder: lebensmittel", "larder: food"),
     SCOPE_HOUSEHOLD: ("larder: haushalt", "larder: household"),
     SCOPE_PHARMACY: ("larder: apotheke", "larder: pharmacy", "larder: hausapotheke", "larder: medicine"),
+    SCOPE_LEISURE: ("larder: genuss", "larder: hobby", "larder: genuss / hobby", "larder: genuss/hobby", "larder: leisure", "larder: genuss & hobby"),
 }
 _SCOPE_LABEL = {
     SCOPE_FOOD: ("Larder: Lebensmittel", "Larder: Food"),
     SCOPE_HOUSEHOLD: ("Larder: Haushalt", "Larder: Household"),
     SCOPE_PHARMACY: ("Larder: Apotheke", "Larder: Pharmacy"),
+    SCOPE_LEISURE: ("Larder: Genuss", "Larder: Leisure"),
 }
 _PHARMACY_AREA = re.compile(
     r"(arznei|apotheke|medikament|medizin|verbandskasten|erste[- ]hilfe|medicine|first[- ]aid|pharmacy)",
     re.IGNORECASE,
 )
+_LEISURE_AREA = re.compile(r"(weinkeller|weinklimaschrank|humidor|hausbar|wine cellar|wine fridge|cigar)", re.IGNORECASE)
 _HOUSEHOLD_AREA = re.compile(
     r"\b(bad|badezimmer|gäste-?wc|wc|bath(room)?|hauswirtschaftsraum|hwr|utility( room)?|waschküche|waschkeller|waschraum|laundry( room)?|putzkammer|putzraum)\b",
     re.IGNORECASE,
@@ -205,6 +212,8 @@ def plan_area_scopes(hass: HomeAssistant) -> list[dict[str, Any]]:
             # without any Larder labels every area is offered; only label places that are used or already labelled
             if scope is not None or not any_larder or area.id in _areas_in_use(hass):
                 plan.append({"area_id": area.id, "name": area.name, "scope": SCOPE_FOOD})
+        elif _LEISURE_AREA.search(area.name):
+            plan.append({"area_id": area.id, "name": area.name, "scope": SCOPE_LEISURE})
         elif _PHARMACY_AREA.search(area.name):
             plan.append({"area_id": area.id, "name": area.name, "scope": SCOPE_PHARMACY})
         elif _HOUSEHOLD_AREA.search(area.name):
@@ -229,6 +238,28 @@ def async_assign_area_scopes(hass: HomeAssistant) -> list[dict[str, Any]]:
     return plan
 
 
+def leisure_area_ids(hass: HomeAssistant) -> set[str]:
+    """#419: the areas used for "Genuss / Hobby"."""
+    return {area.id for area in ar.async_get(hass).async_list_areas() if area_scope(hass, area) == SCOPE_LEISURE}
+
+
+def leisure_everyone(hass: HomeAssistant) -> bool:
+    """#419: does everyone in the household see "Genuss / Hobby" (else administrators only)?"""
+    estimator = hass.data.get(DOMAIN, {}).get("estimator")
+    return bool(getattr(estimator, "leisure_everyone", False))
+
+
+def leisure_allowed(hass: HomeAssistant, user: Any) -> bool:
+    return bool(user is not None and getattr(user, "is_admin", False)) or leisure_everyone(hass)
+
+
+def hidden_areas(hass: HomeAssistant, user: Any = None, shown: bool = False) -> set[str]:
+    """Areas to leave out for this user: all "Genuss / Hobby" areas unless allowed and asked for."""
+    if shown and leisure_allowed(hass, user):
+        return set()
+    return leisure_area_ids(hass)
+
+
 def scopes_assigned(hass: HomeAssistant) -> bool:
     return any(area_scope(hass, area) in SINGLE_SCOPES for area in ar.async_get(hass).async_list_areas())
 
@@ -244,6 +275,29 @@ def ws_area_scopes(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
         msg["id"],
         {"scopes": {area.id: area_scope(hass, area) for area in areas}, "plan": plan_area_scopes(hass)},
     )
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/leisure"})
+@callback
+def ws_leisure(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """#419: the "Genuss / Hobby" areas, whether this user may see them and whether everyone may."""
+    allowed = leisure_allowed(hass, connection.user)
+    connection.send_result(
+        msg["id"],
+        {"areas": sorted(leisure_area_ids(hass)), "allowed": allowed, "everyone": leisure_everyone(hass)},
+    )
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/leisure_set", vol.Required("everyone"): bool})
+@websocket_api.require_admin
+@websocket_api.async_response
+@journal_user
+async def ws_leisure_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    from .const import CONF_LEISURE_EVERYONE  # noqa: PLC0415
+    from .estimate import async_get_estimator  # noqa: PLC0415
+
+    await (await async_get_estimator(hass)).async_update_settings({CONF_LEISURE_EVERYONE: msg["everyone"]})
+    connection.send_result(msg["id"], {"everyone": msg["everyone"]})
 
 
 @websocket_api.websocket_command(
@@ -317,5 +371,5 @@ def async_setup_household_websocket(hass: HomeAssistant) -> None:
     if hass.data.setdefault(DOMAIN, {}).get("household_ws"):
         return
     hass.data[DOMAIN]["household_ws"] = True
-    for command in (ws_area_scopes, ws_area_scope_set, ws_area_scopes_auto, ws_convert_kind):
+    for command in (ws_area_scopes, ws_area_scope_set, ws_area_scopes_auto, ws_convert_kind, ws_leisure, ws_leisure_set):
         websocket_api.async_register_command(hass, command)
