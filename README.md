@@ -94,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.8:** **Cooking 2 and pictures** – *cooked 7× · last 3 weeks ago* with a photo of the plate, kitchen equipment, ingredients in the cooking step, ½ instead of 0.5, favourites in *Fill the week*, and photos of areas and compartments like the freezer drawers ([Cooked, equipment and amounts](docs/en/kitchen.md#cooked-equipment-and-amounts), [Pictures of areas and compartments](docs/en/containers.md#pictures-of-areas-and-compartments)).
+>
 > **7.7:** **Recipe book with photos and order** – an own photo or the picture of the recipe page, ⭐ and ♥ for the whole household, cookbooks as chips, managing tags and sections like *For the dough:* ([Photos, stars and order](docs/en/kitchen.md#photos-stars-and-order)).
 >
 > **7.6:** **Household and plan by voice** – *What's for dinner tomorrow?*, *Plan lasagne for Friday*, *We cooked*, *Fill the week*, *What do we need at dm?*, *Milk is in the cart*, *Water filter changed*, *Which batteries does the smoke detector need?* ([Larder by voice](docs/en/good-to-know.md#larder-by-voice)).
->
-> **7.5:** **Voice conversations** – on Voice PE Larder asks back (*Onto the shopping list?* – *Yes*; *Heinz or Curry?*; *Plan it for today?*), and *What is here?* knows the speaker's room ([Larder by voice](docs/en/good-to-know.md#larder-by-voice)).
 
 All versions are in the [changelog](CHANGELOG.md).
 

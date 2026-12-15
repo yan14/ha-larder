@@ -88,6 +88,8 @@ def build_instructions(
     avoid: list[str] | None = None,
     diets: list[str] | None = None,
     seasonal: list[str] | None = None,
+    equipment: list[str] | None = None,
+    favorites: list[str] | None = None,
 ) -> str:
     lines = [
         "You suggest simple home-cooking ideas that use up food before it spoils.",
@@ -132,6 +134,21 @@ def build_instructions(
             # 7.4 (#354): regional fruit and vegetables in season now
             [f"In season here now (prefer these for fresh extra ingredients): {', '.join(seasonal[:25])}."]
             if seasonal
+            else []
+        ),
+        *(
+            # 7.8 (#395): what the kitchen has
+            [
+                f"Kitchen equipment of the household besides a stove: {', '.join(equipment)}. Suggest only recipes "
+                "that need no other appliances."
+            ]
+            if equipment
+            else []
+        ),
+        *(
+            # 7.8 (#398): dishes the household likes – a hint for taste, not a list to repeat
+            [f"Dishes the household likes (for its taste): {', '.join(favorites[:10])}."]
+            if favorites
             else []
         ),
         "For `diets` list which of vegan, vegetarian, gluten_free, lactose_free, kosher, halal the recipe meets.",
@@ -267,8 +284,11 @@ async def async_suggest_recipes(
     if not hass.services.has_service("ai_task", "generate_data"):
         raise EstimateError("ai_unavailable")
 
+    from .equipment import equipment_names  # noqa: PLC0415
+    from .recipe_book import async_get_recipe_book  # noqa: PLC0415
     from .season import async_get_season  # noqa: PLC0415
 
+    book = await async_get_recipe_book(hass)
     language = hass.config.language
     data: dict[str, Any] = {
         "task_name": "Larder: recipe ideas",
@@ -282,6 +302,8 @@ async def async_suggest_recipes(
             avoid=[allergen_name(key, "en") for key in estimator.watch_allergens],
             diets=list(getattr(estimator, "diets", []) or []),
             seasonal=(await async_get_season(hass)).now(dt_util.now().month, language),
+            equipment=equipment_names(book.equipment),
+            favorites=[r["title"] for r in book.as_list() if r.get("favorite") or int(r.get("rating") or 0) >= 4],
         ),
         "structure": STRUCTURE,
     }

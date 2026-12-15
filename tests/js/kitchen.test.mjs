@@ -173,7 +173,7 @@ test("cooked dialog: a missing ingredient offers a substitute from the stock (#3
   el._classic.openFillDialog = () => {};
   form.querySelector('[data-role="cook-take"]').click();
   await flush();
-  assert.deepEqual(hass.wsCalls.at(-1), { type: `${D}/cook_done`, device_ids: ["d7"], recipe_id: "r1" });
+  assert.deepEqual(hass.wsCalls.filter((m) => m.type === `${D}/cook_done`).at(-1), { type: `${D}/cook_done`, device_ids: ["d7"], recipe_id: "r1" });
   el.remove();
 });
 

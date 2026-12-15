@@ -866,7 +866,11 @@ async def _cook_today(hass, slots, lang, text) -> Answer:
         if thaw:
             speech += " " + text["today_thaw"](_named(thaw, text))
         return Answer(speech, data={"plans": [p["title"] for p in today["plans"]]})
-    ranked = rank_recipes((await async_get_recipe_book(hass)).as_list(), stock_items(hass), soon_days(hass))
+    from .equipment import missing as equipment_missing  # noqa: PLC0415
+
+    book = await async_get_recipe_book(hass)
+    lacking = {r["id"] for r in book.as_list() if equipment_missing(r, book.equipment)}  # 7.8 (#395)
+    ranked = [r for r in rank_recipes(book.as_list(), stock_items(hass), soon_days(hass)) if r["recipe_id"] not in lacking]
     if ranked and ranked[0]["have"] / ranked[0]["total"] >= 0.5:
         best = ranked[0]
         ask = {"kind": "yes_no", "question": text["q_plan"], "then": {"action": "plan_today", "title": best["title"], "recipe_id": best.get("recipe_id")}}

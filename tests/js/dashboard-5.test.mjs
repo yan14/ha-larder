@@ -205,7 +205,7 @@ test("6.4: cooked from the recipe book – check the picks, take them, then left
   el._classic.openFillDialog = (id, preset) => (filled = [id, preset]);
   form.querySelector('[data-role="cook-take"]').click();
   await flush();
-  assert.deepEqual(hass.wsCalls.at(-1), { type: `${D}/cook_done`, device_ids: ["d1"], recipe_id: "r1" });
+  assert.deepEqual(hass.wsCalls.filter((m) => m.type === `${D}/cook_done`).at(-1), { type: `${D}/cook_done`, device_ids: ["d1"], recipe_id: "r1" });
   form = $(el, "form.dialog");
   assert.equal(form.querySelector("h2").textContent, "🥡 Reste einlagern?");
   const chip = form.querySelector('[data-role="leftover-container"]');
@@ -820,7 +820,7 @@ test("6.14 (Block 51): portions and cost in a recipe, meals, notes, week cost, w
   await flush();
   await flush();
   assert.deepEqual(sent.at(-1), { type: `${D}/recipe_info`, recipe_id: "r1", servings: 3 });
-  assert.deepEqual([...recipe().querySelectorAll("li")].map((li) => li.textContent.replace("✓ ", "")), ["375 g Hackfleisch", "1.5 Eier"]);
+  assert.deepEqual([...recipe().querySelectorAll("li")].map((li) => li.textContent.replace("✓ ", "")), ["375 g Hackfleisch", "1½ Eier"]); // 7.8 (#397): as a fraction
   assert.match(recipe().querySelector('[data-role="recipe-persons"]').textContent, /3 Personen.*\(Rezept für 4\)/);
   // the week tab: meals, a note, the cost and one shopping list for the week
   $(el, '[data-role="recipe-tabs"] [data-tab="week"]').click();

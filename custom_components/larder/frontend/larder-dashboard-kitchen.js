@@ -433,6 +433,8 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
       text.dataset.role = "cook-step";
       text.setAttribute("aria-live", "polite");
       body.append(counter, text);
+      const stepIngredients = this.stepIngredientsNode ? this.stepIngredientsNode(step) : null; // 7.8 (#396)
+      if (stepIngredients) body.append(stepIngredients);
       const timers = el("div", "cookstarts");
       for (const timer of step.timers || []) {
         const b = button("", t.timerStart(timer.label), () => this._cookTimer(timer.seconds, session.title), "cook-timer-start");

@@ -1,7 +1,11 @@
 """Fill the week plan by rules – without AI (7.4, #353).
 
 Rules per weekday ("Monday vegetarian", "Friday fish"), "use what expires first", "no repeat within n days" and
-"prefer seasonal recipes" (#354). *Fill the week* chooses from the household's own recipe book for the free days
+"prefer seasonal recipes" (#354).
+
+7.8 (#398): favourites and well-rated recipes come first, recipes not cooked for a long time get a bonus, badly rated
+ones (1–2 stars) come last; the rule "Favourite" per weekday. Recipes needing kitchen equipment the household lacks
+(#395) are left out. *Fill the week* chooses from the household's own recipe book for the free days
 of one meal and returns a preview with alternatives; nothing is saved until the dashboard plans what was kept.
 
 Kinds of a recipe: its diet ticks (vegan, vegetarian …), **fish** and **meat** from the ingredients, **quick**
@@ -31,11 +35,14 @@ STORAGE_KEY = f"{DOMAIN}.plan_rules"
 STORAGE_VERSION = 1
 DATA_PLAN_RULES = "plan_rules"
 
-KINDS = ("vegetarian", "vegan", "fish", "meat", "quick")
+KINDS = ("vegetarian", "vegan", "fish", "meat", "quick", "favorite")
+FAVORITE_STARS = 4  # 7.8 (#398): ♥ or at least 4 stars counts for the rule "Favourite"
+BAD_STARS = 2  # 1–2 stars: only when nothing else fits
 DEFAULT_RULES: dict[str, Any] = {"weekdays": {}, "use_expiring": True, "no_repeat_days": 14, "prefer_seasonal": True, "meal": ""}
 MAX_FILL_DAYS = 14
 QUICK_MINUTES = 30
 ALTERNATIVES = 5
+LONG_AGO = 120  # days: "not cooked for a long time" counts fully from here
 
 _FISH = (
     "fisch", "lachs", "thunfisch", "forelle", "kabeljau", "seelachs", "hering", "makrele", "zander", "dorsch", "garnele",
@@ -91,7 +98,25 @@ def recipe_kinds(recipe: dict[str, Any]) -> set[str]:
     if recipe.get("minutes") and int(recipe["minutes"]) <= QUICK_MINUTES:
         kinds.add("quick")
     kinds |= {f"#{t.casefold()}" for t in recipe.get("tags") or []}
+    if recipe.get("favorite") or int(recipe.get("rating") or 0) >= FAVORITE_STARS:
+        kinds.add("favorite")
     return kinds
+
+
+def last_cooked(recipe: dict[str, Any]) -> date | None:
+    """7.8 (#394): the day it was cooked last (history)."""
+    for entry in recipe.get("cooked") or []:
+        try:
+            return date.fromisoformat(str(entry["at"])[:10])
+        except (KeyError, ValueError):
+            continue
+    return None
+
+
+def liking(recipe: dict[str, Any]) -> float:
+    """7.8 (#398): ♥ and the stars – a favourite +1, 5 stars +0.6 … 1 star −0.6 (no stars 0)."""
+    stars = int(recipe.get("rating") or 0)
+    return (1.0 if recipe.get("favorite") else 0.0) + (0.3 * (stars - 3) if stars else 0.0)
 
 
 def fits_rule(recipe: dict[str, Any], rule: str | None) -> bool:
@@ -160,7 +185,13 @@ async def async_fill_week(hass: HomeAssistant, days: int = 7, start: date | None
     rules = (await async_get_plan_rules(hass)).rules
     estimator = await async_get_estimator(hass)
     diets = list(getattr(estimator, "diets", []) or [])
-    book = [r for r in (await async_get_recipe_book(hass)).as_list() if fits_diets(r.get("diets"), diets)]
+    from .equipment import missing as equipment_missing  # noqa: PLC0415
+
+    recipe_book = await async_get_recipe_book(hass)
+    book = [
+        r for r in recipe_book.as_list()
+        if fits_diets(r.get("diets"), diets) and not equipment_missing(r, recipe_book.equipment)  # 7.8 (#395)
+    ]
     plan = await async_get_plan(hass)
     meals = meals_of(hass)
     meal = rules["meal"] if rules["meal"] and rules["meal"].casefold() in {m.casefold() for m in meals} else meals[-1]
@@ -220,8 +251,15 @@ async def async_fill_week(hass: HomeAssistant, days: int = 7, start: date | None
             if season is not None:
                 seasonal = list(dict.fromkeys(e["name"] for line in lines if (e := season.match(line, day.month))))
             used_days = last_used.get(recipe["id"], [])
+            if (cooked := last_cooked(recipe)) is not None:
+                used_days = [*used_days, cooked]
             since = min((abs((day - u).days) for u in used_days), default=999)
-            score = 10 * sum(_weight(i) for i in uses) + 0.5 * len(seasonal) + min(since, 365) / 1000
+            # 7.8 (#398): liked recipes, then those not cooked for a long time; badly rated ones last
+            bad = 0 < int(recipe.get("rating") or 0) <= BAD_STARS
+            score = (
+                10 * sum(_weight(i) for i in uses) + 0.5 * len(seasonal) + liking(recipe)
+                + 0.8 * min(since, LONG_AGO) / LONG_AGO - (20 if bad else 0)
+            )
             scored.append((score, recipe, uses, seasonal))
         scored.sort(key=lambda s: (-s[0], s[1]["title"].casefold()))
         _score, best, uses, seasonal = scored[0]

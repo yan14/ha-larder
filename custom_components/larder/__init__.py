@@ -53,6 +53,7 @@ from .notify_actions import async_setup_notify_actions
 from .order import async_setup_order
 from .panel import async_setup_panel, async_teardown_panel
 from .pictures import async_setup_pictures
+from .place_pictures import async_setup_place_pictures
 from .place_suggest import async_setup_place_suggest_websocket
 from .places import async_get_places, async_setup_place_websocket
 from .plan import async_get_plan, async_setup_meal_today_service, async_setup_plan_websocket
@@ -159,6 +160,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_checkout_websocket(hass)  # 7.3 (Block 88)
     async_setup_plan_rules_websocket(hass)  # 7.4 (#353)
     async_setup_season_websocket(hass)  # 7.4 (#354)
+    async_setup_place_pictures(hass)  # 7.8 (#403)
     async_setup_notify_actions(hass)
     await async_get_sizes(hass)
     async_setup_learning_websocket(hass)

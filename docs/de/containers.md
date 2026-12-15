@@ -8,7 +8,7 @@
 - **[Haushaltsartikel](#haushaltsartikel)**: [Batterien & Akkus](#batterien--akkus) · [Wechsel](#wechsel)
 - **[Medikamente (Apotheke)](#medikamente-apotheke)**
 - **[Gutscheine](#gutscheine)**
-- **[Bereiche und Labels](#bereiche-und-labels)**: [Lebensmittel, Haushalt oder Apotheke](#lebensmittel-haushalt-oder-apotheke) · [Vorlage für das Bereichs-Label](#vorlage-für-das-bereichs-label)
+- **[Bereiche und Labels](#bereiche-und-labels)**: [Bilder von Bereichen und Fächern](#bilder-von-bereichen-und-fächern) · [Lebensmittel, Haushalt oder Apotheke](#lebensmittel-haushalt-oder-apotheke) · [Vorlage für das Bereichs-Label](#vorlage-für-das-bereichs-label)
 - **[Dosen befüllen](#dosen-befüllen)**: [Behältergrößen](#behältergrößen) · [Vorkochen](#vorkochen) · [Nährwerte](#nährwerte) · [Allergene im Haushalt](#allergene-im-haushalt) · [Mehrere Inhalte in einer Dose](#mehrere-inhalte-in-einer-dose)
 <!-- /toc -->
 
@@ -282,6 +282,12 @@ Jede Dose gehört zu einem **Bereich** von Home Assistant (dem Bereich ihres Ger
 **Welche Bereiche das Dashboard anbietet.** Bei vielen Bereichen wird die Auswahl lang. Gib den Bereichen, die du für Vorräte nutzt, eine **Beschriftung** (ein Label), deren Name `Larder` ist oder mit `Larder:` beginnt (Einstellungen → Bereiche, Beschriftungen & Zonen → Bereich öffnen → Beschriftungen). Das Dashboard bietet dann nur diese Bereiche an, im Auswahlfeld und im Hinzufügen-Dialog. Der aktuelle Bereich einer Dose bleibt immer in ihrer Liste. Hat kein Bereich ein solches Label, werden alle Bereiche gezeigt.
 
 **Empfohlen:** ein Label pro Art von Lagerort, benannt z. B. `Larder: Gefrierschrank`, `Larder: Kühlschrank`, `Larder: 0 °C`, `Larder: Vorrat` (die Lagerart steht zusätzlich in der Vorlage unten), mit der Vorlage unten in der Beschreibung. Ein Label pro Bereich reicht. In ein einfaches Label `Larder` gehören keine Grenzen: Das teilen sich alle Vorrats-Bereiche.
+
+### Bilder von Bereichen und Fächern
+
+Seit 7.8 zeigt Larder das **Bild eines Bereichs** aus Home Assistant (Einstellungen → Bereiche → Bereich bearbeiten → Bild) auf der Bereichs-Kachel, in der Zeile und neben dem Bereichs-Filter – z. B. deinen Gefrierschrank als Foto. Larder speichert dafür nichts selbst.
+
+**Fächer** gibt es nur in Larder, deshalb haben sie ein eigenes Foto: Fach öffnen (Seite **Fächer** oder 🏷 an einer Fach-Überschrift) → **📷 Foto vom Fach** (Administratoren). Das Foto wird im Browser verkleinert und in Home Assistant gespeichert (`larder_place_photos`) – es geht nicht ins Internet und hängt nicht am Schalter *Produktbilder*. Es steht auf der Fach-Kachel, im Fach-Dialog und klein auf den Fach-Vorschlägen beim Einräumen, Befüllen und Verschieben – so siehst du auf einen Blick, welche Schublade gemeint ist. *Foto entfernen* nimmt es wieder weg.
 
 ### Lebensmittel, Haushalt oder Apotheke
 

@@ -145,6 +145,9 @@ async def async_cooked(hass: HomeAssistant, recipe_name: str, servings: int | No
     by_cc = {cc: n for device_id, n in amounts.items() for cc in _ccs_of(hass, [device_id])}
     with journal_scope("cooked", user_id, via=VIA):
         result = await async_use_up(hass, ccs, by_cc) if ccs else {"emptied": 0, "taken": 0}
+        from .recipe_book import async_note_cooked  # noqa: PLC0415
+
+        await async_note_cooked(hass, recipe["id"], info.get("for") or servings, user_id)  # 7.8 (#394)
     return {"recipe": recipe["title"], "servings": info.get("servings"), **result, "missing": missing}
 
 

@@ -124,7 +124,7 @@ async def test_cooking_session_steps_and_live_updates(hass: HomeAssistant, hass_
     started = (await client.receive_json())["result"]
     assert started["title"] == "Nudeln mit Soße" and started["servings"] == 2
     assert started["lines"] == ["200 g Nudeln", "100 ml Sahne"]
-    assert started["steps"][1] == {"text": "Nudeln 10 Minuten kochen", "timers": [{"seconds": 600, "label": "10 Minuten"}]}
+    assert started["steps"][1] == {"text": "Nudeln 10 Minuten kochen", "timers": [{"seconds": 600, "label": "10 Minuten"}], "ingredients": ["200 g Nudeln"]}
     assert event["step"] == 0
     await client.send_json({"id": 3, "type": "larder/cooking_step", "move": 1})
     assert (await client.receive_json())["event"]["session"]["step"] == 1

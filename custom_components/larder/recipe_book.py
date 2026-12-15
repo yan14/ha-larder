@@ -6,6 +6,9 @@ administrators may change (WebSocket commands `larder/recipes`, `larder/recipe_s
 7.7 (Block 92): a photo per recipe (own, see recipe_pictures.py, or the picture of a recipe page), ⭐ rating and
 ♥ favourite (everyone may rate), cookbooks (hand-picked or a saved filter) and managing tags (rename, merge,
 delete, give several recipes a tag).
+
+7.8 (Block 93): when a recipe was cooked (`cooked`: date, who, servings, a photo of the plate; `cooked_count`) and
+the household's kitchen equipment (`equipment`, see equipment.py).
 """
 
 from __future__ import annotations
@@ -19,8 +22,10 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 
 from .const import DIETS, DOMAIN
+from .equipment import clean_equipment, missing as equipment_missing, needs as equipment_needs, recognise
 from .journal import journal_user
 from .singleton import async_singleton
 from .storage_guard import load_guarded
@@ -65,6 +70,7 @@ def clean_tags(tags: list[str] | None) -> list[str]:
 
 
 MAX_COOKBOOKS = 30
+MAX_HISTORY = 30
 
 
 def clean_filter(filt: dict[str, Any]) -> dict[str, Any]:
@@ -106,9 +112,11 @@ class RecipeBook:
     """List of the saved recipes."""
 
     def __init__(self, hass: HomeAssistant) -> None:
+        self._hass = hass
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self._recipes: dict[str, dict[str, Any]] = {}
         self.cookbooks: list[dict[str, Any]] = []  # 7.7 (#391)
+        self.equipment: list[str] | None = None  # 7.8 (#395): None = not ticked yet
 
     async def async_load(self) -> None:
         load_guarded(await self._store.async_load(), self._load_data, "recipes")  # 6.34 (#334)
@@ -117,9 +125,17 @@ class RecipeBook:
         """Read the stored data (also old or broken data, see storage_guard)."""
         self._recipes = {r["id"]: r for r in data.get("recipes", []) if isinstance(r, dict) and r.get("id")}
         self.cookbooks = [c for c in data.get("cookbooks") or [] if isinstance(c, dict) and c.get("id") and c.get("name")]
+        equipment = data.get("equipment")
+        self.equipment = clean_equipment(equipment) if isinstance(equipment, list) else None
 
     async def _async_write(self) -> None:
-        await self._store.async_save({"recipes": list(self._recipes.values()), "cookbooks": self.cookbooks})
+        await self._store.async_save(
+            {
+                "recipes": list(self._recipes.values()),
+                "cookbooks": self.cookbooks,
+                **({"equipment": self.equipment} if self.equipment is not None else {}),
+            }
+        )
 
     def get(self, recipe_id: str | None) -> dict[str, Any] | None:
         return self._recipes.get(recipe_id) if recipe_id else None
@@ -141,6 +157,7 @@ class RecipeBook:
         diets: list[str] | None = None,
         tags: list[str] | None = None,
         image_url: str | None = None,
+        equipment: list[str] | None = None,
     ) -> dict[str, Any]:
         """Create a recipe or (with `recipe_id`) replace it."""
         existing = self._recipes.get(recipe_id) if recipe_id else None
@@ -165,7 +182,16 @@ class RecipeBook:
             # 7.7 (#388, #390): the picture of the recipe page, rating and favourite stay when it is edited
             **({"image_url": image_url or existing.get("image_url")} if (image_url or (existing and existing.get("image_url"))) else {}),
             **{k: existing[k] for k in ("rating", "favorite") if existing and existing.get(k)},
+            # 7.8 (#394): the history stays when it is edited
+            **{k: existing[k] for k in ("cooked", "cooked_count") if existing and existing.get(k)},
         }
+        # 7.8 (#395): chosen by hand – kept only when it differs from what is recognised
+        if equipment is not None:
+            chosen = clean_equipment(equipment)
+            if [c.casefold() for c in chosen] != [c.casefold() for c in recognise(recipe, self.equipment)]:
+                recipe["equipment"] = chosen
+        elif existing and isinstance(existing.get("equipment"), list):
+            recipe["equipment"] = existing["equipment"]
         self._recipes[recipe["id"]] = recipe
         await self._async_write()
         return recipe
@@ -185,6 +211,46 @@ class RecipeBook:
                 recipe.pop("favorite", None)
         await self._async_write()
         return recipe
+
+    # 7.8 (#394): history
+
+    async def async_note_cooked(self, recipe_id: str | None, by: str | None, servings: int | None) -> dict[str, Any] | None:
+        """One more "cooked" (newest first, the last MAX_HISTORY kept; the count goes on)."""
+        recipe = self._recipes.get(recipe_id) if recipe_id else None
+        if recipe is None:
+            return None
+        entry = {"at": dt_util.now().isoformat(timespec="seconds"), **({"by": by} if by else {}), **({"servings": int(servings)} if servings else {})}
+        history = [entry, *(recipe.get("cooked") or [])]
+        dropped = history[MAX_HISTORY:]
+        recipe["cooked"] = history[:MAX_HISTORY]
+        recipe["cooked_count"] = int(recipe.get("cooked_count") or len(history) - 1) + 1
+        await self._async_write()
+        if plates := [e["plate"] for e in dropped if e.get("plate")]:
+            from .recipe_pictures import async_get_recipe_pictures  # noqa: PLC0415
+
+            pictures = await async_get_recipe_pictures(self._hass)
+            for name in plates:
+                await pictures.async_save(name, None)
+        return entry
+
+    async def async_set_plate(self, recipe_id: str, at: str | None, key: str | None) -> dict[str, Any] | None:
+        """The photo of the plate to a cooked entry (the newest without `at`); returns the entry."""
+        recipe = self._recipes[recipe_id]
+        history = recipe.get("cooked") or []
+        entry = next((e for e in history if e["at"] == at), None) if at else (history[0] if history else None)
+        if entry is None:
+            return None
+        if key:
+            entry["plate"] = key
+        else:
+            entry.pop("plate", None)
+        await self._async_write()
+        return entry
+
+    async def async_set_equipment(self, equipment: list[str]) -> list[str]:
+        self.equipment = clean_equipment(equipment)
+        await self._async_write()
+        return self.equipment
 
     async def async_set_image_url(self, recipe_id: str, url: str | None) -> None:
         recipe = self._recipes[recipe_id]
@@ -265,6 +331,17 @@ class RecipeBook:
         return True
 
 
+async def async_note_cooked(hass: HomeAssistant, recipe_id: str | None, servings: int | None = None, user_id: str | None = None) -> None:
+    """7.8 (#394): a recipe was cooked (by the person of the current booking unless named) – into its history."""
+    if not recipe_id:
+        return
+    from .journal import scope_user_id  # noqa: PLC0415
+
+    user_id = user_id or scope_user_id()
+    user = await hass.auth.async_get_user(user_id) if user_id else None
+    await (await async_get_recipe_book(hass)).async_note_cooked(recipe_id, user.name if user else None, servings)
+
+
 async def async_get_recipe_book(hass: HomeAssistant) -> RecipeBook:
     async def create() -> RecipeBook:
         book = RecipeBook(hass)
@@ -283,7 +360,7 @@ def async_setup_recipe_book_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_recipe_save)
     websocket_api.async_register_command(hass, ws_recipe_delete)
     websocket_api.async_register_command(hass, ws_recipe_check_only)
-    for command in (ws_recipe_rate, ws_recipe_tags, ws_cookbook_save, ws_cookbook_delete):  # 7.7 (Block 92)
+    for command in (ws_recipe_rate, ws_recipe_tags, ws_cookbook_save, ws_cookbook_delete, ws_equipment_save):  # 7.7/7.8
         websocket_api.async_register_command(hass, command)
     from .recipe_pictures import async_setup_recipe_pictures  # noqa: PLC0415
 
@@ -311,9 +388,23 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         names = list(dict.fromkeys(e["name"] for line in ingredient_lines(recipe.get("ingredients")) if (e := season.match(line, month))))
         # 7.7 (#388): the own photo before the picture of the recipe page
         image = pictures.url(recipe["id"]) or recipe.get("image_url")
-        recipes.append({**recipe, **({"seasonal": names} if names else {}), **({"image": image, "own_image": bool(pictures.url(recipe["id"]))} if image else {})})
+        extra: dict[str, Any] = {}
+        if needs := equipment_needs(recipe, book.equipment):  # 7.8 (#395)
+            extra["needs"] = needs
+        if lacking := equipment_missing(recipe, book.equipment):
+            extra["missing_equipment"] = lacking
+        if recipe.get("cooked"):  # 7.8 (#394): the photos of the plates
+            extra["cooked"] = [{**e, **({"plate_url": url} if e.get("plate") and (url := pictures.url(e["plate"])) else {})} for e in recipe["cooked"]]
+        recipes.append(
+            {
+                **recipe,
+                **extra,
+                **({"seasonal": names} if names else {}),
+                **({"image": image, "own_image": bool(pictures.url(recipe["id"]))} if image else {}),
+            }
+        )
     cookbooks = [{**c, "recipe_ids": book.cookbook_recipes(c), "kind": "picked" if "recipe_ids" in c else "filter"} for c in book.cookbooks]
-    connection.send_result(msg["id"], {"recipes": recipes, "cookbooks": cookbooks})
+    connection.send_result(msg["id"], {"recipes": recipes, "cookbooks": cookbooks, "equipment": book.equipment})
 
 
 @websocket_api.websocket_command(
@@ -330,6 +421,7 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         vol.Optional("source", default="manual"): vol.In(["manual", "ai", "photo", "link"]),
         vol.Optional("url"): vol.Any(None, vol.All(str, vol.Length(max=500), vol.Match(r"^https?://"))),
         vol.Optional("image_url"): vol.Any(None, vol.All(str, vol.Length(max=1000), vol.Match(r"^https://"))),
+        vol.Optional("equipment"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=30)),
     }
 )
 @websocket_api.require_admin
@@ -353,6 +445,7 @@ async def ws_recipe_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
             diets=msg.get("diets"),
             tags=msg.get("tags"),
             image_url=msg.get("image_url"),
+            equipment=msg.get("equipment"),
         )
     except KeyError:
         connection.send_error(msg["id"], "not_found", "recipe not found")
@@ -399,10 +492,14 @@ async def ws_recipe_check_only(hass: HomeAssistant, connection: websocket_api.Ac
 @websocket_api.async_response
 @journal_user
 async def ws_recipe_delete(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    if await (await async_get_recipe_book(hass)).async_delete(msg["recipe_id"]):
+    book = await async_get_recipe_book(hass)
+    plates = [e["plate"] for e in (book.get(msg["recipe_id"]) or {}).get("cooked") or [] if e.get("plate")]
+    if await book.async_delete(msg["recipe_id"]):
         from .recipe_pictures import async_get_recipe_pictures  # noqa: PLC0415
 
         await (await async_get_recipe_pictures(hass)).async_save(msg["recipe_id"], None)  # 7.7: its photo too
+        for plate in plates:  # 7.8 (#394): and the photos of its plates
+            await (await async_get_recipe_pictures(hass)).async_save(plate, None)
         connection.send_result(msg["id"], {"deleted": True})
     else:
         connection.send_error(msg["id"], "not_found", "recipe not found")
@@ -495,3 +592,17 @@ async def ws_cookbook_save(hass: HomeAssistant, connection: websocket_api.Active
 async def ws_cookbook_delete(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     await (await async_get_recipe_book(hass)).async_delete_cookbook(msg["cookbook_id"])
     connection.send_result(msg["id"], {"deleted": True})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/equipment_save",
+        vol.Required("equipment"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=40)),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+@journal_user
+async def ws_equipment_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """7.8 (#395): what the household has in the kitchen."""
+    connection.send_result(msg["id"], {"equipment": await (await async_get_recipe_book(hass)).async_set_equipment(msg["equipment"])})

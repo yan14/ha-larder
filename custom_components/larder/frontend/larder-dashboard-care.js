@@ -609,8 +609,11 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
       classic.cancelCapture("place");
       this._closeDialog();
     });
+    // 7.8 (#403): the photo of the compartment (or the area's picture from Home Assistant)
+    const photo = this.placePhotoNodes ? this.placePhotoNodes(areaId, compartment, () => this.openPlace(areaId, compartment)) : [];
     this._form.replaceChildren(
       el("h2", "", this._placeName(areaId, compartment)),
+      ...photo,
       tagRow,
       status,
       list,

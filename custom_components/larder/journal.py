@@ -83,6 +83,11 @@ def journal_scope(kind: str | None = None, user_id: str | None = None, via: str 
         _SCOPE.reset(token)
 
 
+def scope_user_id() -> str | None:
+    """7.8: the person of the booking going on (WebSocket user, Assist, action) – None outside a scope."""
+    return (_SCOPE.get() or {}).get("user_id")
+
+
 def journal_user(
     func: Callable[[HomeAssistant, websocket_api.ActiveConnection, dict[str, Any]], Awaitable[None]],
 ) -> Callable[[HomeAssistant, websocket_api.ActiveConnection, dict[str, Any]], Awaitable[None]]:

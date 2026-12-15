@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.8.0
+
+Block 93: cooking 2 (#394, #395, #396, #397, #398) and pictures of areas and compartments (#403).
+
+- **Cooked history** (#394): a recipe shows *cooked 7× · last 3 weeks ago* and the list with date, who and servings. Every *Cooked* counts – recipe book (also with nothing taken), week plan, voice, `larder.cooked`. After cooking the leftovers dialog asks *How was it?* with stars, ♥ and a photo of the plate (whole household, `larder/recipe_plate`, kept locally). Sorting *Most cooked* and *Not cooked for long*.
+- **Kitchen equipment** (#395): the household ticks its equipment (`larder/equipment_save`); a recipe's needs are recognised from title and steps or chosen in the editor. Recipes needing something missing get a hint and are left out of *Fill the week*, the ideas from the book and the voice answer; the AI recipe ideas get the list. Nothing is left out while nothing is ticked.
+- **Ingredients of a step** (#396): the cooking mode shows the ingredients a step names, with the scaled amount.
+- **Fractions** (#397): ½, ¼, 1½ for pieces, spoons and cups, decimals for g and ml; a switch *½ fractions / 0.5 decimals* above the recipe book.
+- **Liked and long-ago recipes** (#398): *Fill the week* and the ideas prefer favourites and well-rated recipes, give a bonus to recipes not cooked for a long time and put 1–2-star recipes last; new weekday rule *Favourite*. The AI ideas know the household's favourite dishes.
+- **Pictures of areas and compartments** (#403): the area picture from Home Assistant on area tiles, rows and the area filter; an own photo per compartment (e.g. each freezer drawer, administrators, kept locally) on tiles, in the compartment dialog and on the compartment chips.
+
 ## 7.7.0
 
 Block 92: recipe book 2 – photos, rating, order (#388, #390, #391, #392, #393).

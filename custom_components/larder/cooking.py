@@ -227,7 +227,23 @@ def rank_recipes(recipes: list[dict[str, Any]], items: list[dict[str, Any]], soo
                 "short": [m["line"] for m in lines if m.get("short")][:8],  # 6.11 (#255): there, but too little
             }
         )
-    ranked.sort(key=lambda r: (-(r["have"] / r["total"]), -r["soon"], -r["have"], r["title"].casefold()))
+    # 7.8 (#398): with the same share in stock the liked ones first, badly rated (1–2 ⭐) last
+    from .plan_rules import BAD_STARS, liking  # noqa: PLC0415
+
+    by_id = {r["id"]: r for r in recipes}
+    for entry in ranked:
+        recipe = by_id[entry["recipe_id"]]
+        entry["liking"] = liking(recipe)
+        if recipe.get("favorite"):
+            entry["favorite"] = True
+        if recipe.get("rating"):
+            entry["rating"] = recipe["rating"]
+    ranked.sort(
+        key=lambda r: (
+            0 < int(r.get("rating") or 0) <= BAD_STARS,
+            -(r["have"] / r["total"]), -r["soon"], -r["liking"], -r["have"], r["title"].casefold(),
+        )
+    )
     return [r for r in ranked if r["have"]]
 
 
@@ -483,6 +499,7 @@ async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveCo
         vol.Optional("recipe_id"): str,
         # 6.14 (#186): packs to take per device for a scaled recipe
         vol.Optional("amounts", default=dict): {str: vol.All(vol.Coerce(int), vol.Range(min=1, max=99))},
+        vol.Optional("servings"): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
     }
 )
 @idempotent
@@ -490,7 +507,11 @@ async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveCo
 @journal_user
 async def ws_cook_done(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     amounts = {cc: n for device_id, n in msg["amounts"].items() if (ccs := _ccs_of(hass, [device_id])) for cc in ccs}
-    result = await async_use_up(hass, _ccs_of(hass, msg["device_ids"]), amounts)
+    ccs = _ccs_of(hass, msg["device_ids"])
+    result = await async_use_up(hass, ccs, amounts) if ccs else {"emptied": 0, "taken": 0}
+    from .recipe_book import async_note_cooked  # noqa: PLC0415
+
+    await async_note_cooked(hass, msg.get("recipe_id"), msg.get("servings"))  # 7.8 (#394): also with nothing taken
     connection.send_result(msg["id"], result)
 
 
@@ -498,10 +519,14 @@ async def ws_cook_done(hass: HomeAssistant, connection: websocket_api.ActiveConn
 @websocket_api.async_response
 @journal_user
 async def ws_cook_ranking(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    from .equipment import missing as equipment_missing  # noqa: PLC0415
     from .expiry import soon_days  # noqa: PLC0415
 
-    recipes = (await async_get_recipe_book(hass)).as_list()
-    connection.send_result(msg["id"], {"recipes": rank_recipes(recipes, stock_items(hass), soon_days(hass))})
+    book = await async_get_recipe_book(hass)
+    recipes = book.as_list()
+    lacking = {r["id"] for r in recipes if equipment_missing(r, book.equipment)}  # 7.8 (#395): left out
+    ranked = [r for r in rank_recipes(recipes, stock_items(hass), soon_days(hass)) if r["recipe_id"] not in lacking]
+    connection.send_result(msg["id"], {"recipes": ranked})
 
 
 def async_setup_cooking_websocket(hass: HomeAssistant) -> None:

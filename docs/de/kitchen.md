@@ -3,7 +3,7 @@
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/kitchen.md)
 
 <!-- toc -->
-- **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Fotos, Sterne und Ordnung](#fotos-sterne-und-ordnung) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
+- **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Fotos, Sterne und Ordnung](#fotos-sterne-und-ordnung) · [Gekocht, Küchengeräte und Mengen](#gekocht-küchengeräte-und-mengen) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
 - **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Monatsbericht](#monatsbericht) · [Jahresrückblick](#jahresrückblick) · [Wochenrückblick](#wochenrückblick) · [Angebrochenes](#angebrochenes) · [Retten-Liste der Woche](#retten-liste-der-woche) · [Ablaufende Medikamente](#ablaufende-medikamente) · [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) · [Bald leer und Rückrufe](#bald-leer-und-rückrufe)
 - **[Wochenplan](#wochenplan)**: [Wochenvorschlag](#wochenvorschlag) · [Woche füllen nach Regeln](#woche-füllen-nach-regeln) · [Saisonkalender](#saisonkalender)
 - **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [An der Kasse](#an-der-kasse) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
@@ -75,6 +75,16 @@ Seit 7.7 hat das Rezeptbuch mehr Ordnung:
 - **📚 Kochbücher:** Chips über dem Rezeptbuch – *Alle*, *♥ Favoriten* und deine Kochbücher. **＋ Kochbuch** (Administratoren) legt eines an: **Selbst auswählen** (Häkchen an Rezepten) oder **Nach Filter**, das sich selbst füllt (Tags, eine Zutat, mindestens n Sterne, nur Favoriten, Ernährung). *✎ Kochbuch bearbeiten* erscheint, wenn eines gewählt ist. Gelöschte Rezepte verschwinden aus den Kochbüchern; die Rezepte selbst bleiben beim Löschen eines Kochbuchs.
 - **🏷 Tags verwalten** (Administratoren): alle Tags mit Anzahl; **Umbenennen** (ein vorhandener Name führt beide zusammen, z. B. *Nudeln* → *Pasta*), **Löschen** und **Tag mehreren Rezepten geben**. Kochbücher mit dem Tag im Filter ziehen mit.
 - **Abschnitte bei den Zutaten:** Eine kurze Zeile mit Doppelpunkt ohne Zahl (*Für den Teig:*, *Belag:*) ist eine Überschrift – fett im Rezept, nicht im Vorrats-Check, nicht auf der Einkaufsliste, nicht in Kosten und Nährwerten; beim Umrechnen der Portionen bleibt sie an ihrem Platz. Link- und Foto-Import übernehmen solche Abschnitte.
+
+### Gekocht, Küchengeräte und Mengen
+
+Seit 7.8:
+
+- **Wie oft gekocht:** Das Rezept zeigt *🍳 7× gekocht · zuletzt vor 3 Wochen*, geöffnet die Liste **Gekocht** mit Datum, wer und Portionen. Es zählt jedes *🍳 Gekocht* im Rezeptbuch (auch ohne genommene Zutaten), *✓ Gekocht* im Wochenplan, *Wir haben gekocht* per Sprache und die Aktion `larder.cooked`. Danach fragt der Reste-Dialog **Wie war's?** – Sterne, ♥ und **📷 Foto vom Teller** (jeder im Haushalt); die Teller-Fotos stehen in der Liste. Sortierung **Am häufigsten gekocht** und **Lange nicht gekocht**.
+- **🔌 Küchengeräte** (Administratoren, über dem Rezeptbuch): Haken an Backofen, Heißluftfritteuse, Thermomix, Schnellkochtopf, Mikrowelle, Grill, Slow Cooker, Mixer, Küchenmaschine, Sous-vide und eigene Geräte. Was ein Rezept braucht, erkennt Larder aus den Schritten (*Im Backofen bei 180 °C* → Backofen); im Bearbeiten-Dialog lässt es sich ändern. Fehlt etwas, steht *⚠ Fehlt: Thermomix* am Rezept, und es fällt aus **Woche füllen** und den Ideen aus dem Rezeptbuch; die KI bekommt die Liste. Solange nichts angehakt ist, fällt nichts weg.
+- **Zutaten im Schritt:** Der Kochmodus zeigt unter jedem Schritt die Zutaten, die er nennt, mit der umgerechneten Menge (*Mehl und Eier verrühren* → *200 g Mehl*, *2 Eier*).
+- **Brüche:** Stück, Löffel und Tassen als *½*, *¼*, *1½*, Gramm und Milliliter als Dezimalzahl – auch nach dem Umrechnen und im Kochmodus. Der Knopf **½ Brüche / 0,5 Dezimal** über dem Rezeptbuch schaltet um (merkt sich das Gerät).
+- **Woche füllen und Ideen** nehmen Favoriten und gut bewertete Rezepte zuerst, Rezepte, die lange nicht gekocht wurden, bekommen einen Bonus, mit 1–2 Sternen bewertete kommen zuletzt. Neue Regel pro Wochentag: **♥ Favorit** (♥ oder ab 4 Sternen).
 
 ### Kochmodus
 

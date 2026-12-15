@@ -1,4 +1,4 @@
-"""Recipe photos (7.7, #388).
+"""Recipe photos (7.7, #388) and photos of the plate (7.8, #394).
 
 A photo per recipe: an own photo (made small in the browser, about 640 px, kept in
 `<config>/larder_recipe_photos/<recipe id>.jpg` and served by `/api/larder/recipe_picture/…` through a signed
@@ -23,6 +23,7 @@ from homeassistant.components import websocket_api
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .journal import journal_user
@@ -36,16 +37,17 @@ _SAFE = re.compile(r"[^a-z0-9_-]+")
 
 
 def _file_name(recipe_id: str) -> str:
-    name = _SAFE.sub("_", str(recipe_id).casefold()).strip("_")[:40]
+    name = _SAFE.sub("_", str(recipe_id).casefold()).strip("_")[:60]
     return f"{name or 'recipe'}.jpg"
 
 
-class RecipePictures:
-    """The own recipe photos on disk; which recipes have one is kept in memory (read once)."""
+class PictureFolder:
+    """Small JPEGs on disk by key (a recipe, a plate, a compartment); which keys have one is kept in memory."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, folder: str = FOLDER, url: str = URL) -> None:
         self.hass = hass
-        self.folder = Path(hass.config.path(FOLDER))
+        self.folder = Path(hass.config.path(folder))
+        self.base_url = url
         self.keys: dict[str, int] = {}
 
     async def async_load(self) -> None:
@@ -61,7 +63,7 @@ class RecipePictures:
         version = self.keys.get(name)
         if version is None:
             return None
-        return async_sign_path(self.hass, f"{URL}/{name}", SIGNED_FOR) + f"&v={version}"
+        return async_sign_path(self.hass, f"{self.base_url}/{name}", SIGNED_FOR) + f"&v={version}"
 
     async def async_save(self, recipe_id: str, data: bytes | None) -> str | None:
         name = _file_name(recipe_id)
@@ -85,11 +87,14 @@ class RecipePictures:
         return self.url(recipe_id)
 
 
-async def async_get_recipe_pictures(hass: HomeAssistant) -> RecipePictures:
+RecipePictures = PictureFolder
+
+
+async def async_get_recipe_pictures(hass: HomeAssistant) -> PictureFolder:
     domain_data = hass.data.setdefault(DOMAIN, {})
     pictures = domain_data.get(DATA_RECIPE_PICTURES)
     if pictures is None:
-        pictures = RecipePictures(hass)
+        pictures = PictureFolder(hass)
         await pictures.async_load()
         domain_data[DATA_RECIPE_PICTURES] = pictures
     return pictures
@@ -152,8 +157,43 @@ async def ws_recipe_picture(hass: HomeAssistant, connection: websocket_api.Activ
     connection.send_result(msg["id"], {"image": url or recipe.get("image_url"), "own_image": bool(url)})
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/recipe_plate",
+        vol.Required("recipe_id"): vol.All(str, vol.Length(min=1, max=40)),
+        vol.Optional("at"): vol.All(str, vol.Length(max=40)),
+        vol.Required("data"): vol.Any(None, vol.All(str, vol.Length(max=MAX_BYTES * 2))),
+    }
+)
+@websocket_api.async_response
+@journal_user
+async def ws_recipe_plate(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """7.8 (#394): a photo of the plate to a "cooked" of the history (the newest without `at`) – the whole household."""
+    from .recipe_book import async_get_recipe_book  # noqa: PLC0415
+
+    book = await async_get_recipe_book(hass)
+    recipe = book.get(msg["recipe_id"])
+    history = (recipe or {}).get("cooked") or []
+    entry = next((e for e in history if e["at"] == msg["at"]), None) if msg.get("at") else (history[0] if history else None)
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "nothing cooked")
+        return
+    data = None
+    if msg["data"]:
+        data = decode_jpeg(msg["data"])
+        if data is None:
+            connection.send_error(msg["id"], "invalid", "not a small JPEG")
+            return
+    pictures = await async_get_recipe_pictures(hass)
+    key = entry.get("plate") or f"{msg['recipe_id']}-plate-{int(dt_util.utcnow().timestamp())}"
+    url = await pictures.async_save(key, data)
+    await book.async_set_plate(msg["recipe_id"], entry["at"], key if data else None)
+    connection.send_result(msg["id"], {"at": entry["at"], "plate_url": url})
+
+
 @callback
 def async_setup_recipe_pictures(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_recipe_picture)
+    websocket_api.async_register_command(hass, ws_recipe_plate)
     if getattr(hass, "http", None) is not None:
         hass.http.register_view(RecipePictureView())

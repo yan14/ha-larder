@@ -68,13 +68,22 @@ export function knownCompartments(hass, devices, areaId) {
   const memory = loadCompartmentMemory();
   const remembered = areaId ? memory[areaId] || [] : Object.values(memory).flat();
   remembered.forEach((value, i) => add(value, 0.5 + (remembered.length - i) / 100));
-  return [...counts.values()].sort((a, b) => b.n - a.n || a.text.localeCompare(b.text)).map((e) => e.text);
+  const out = [...counts.values()].sort((a, b) => b.n - a.n || a.text.localeCompare(b.text)).map((e) => e.text);
+  out.areaId = areaId || ""; // 7.8 (#403): for the photos on the chips
+  return out;
 }
 
 /**
  * Suggestions as tappable chips below a compartment field. `getList` returns the compartments (e.g. depending on the area);
  * `refresh()` redraws them, for instance when the area was changed. Typing filters the chips.
  */
+let compartmentPictureOf = null;
+
+/** 7.8 (#403): the dashboard tells the chips where the photos of the compartments are ((areaId, name) → url). */
+export function setCompartmentPictures(lookup) {
+  compartmentPictureOf = lookup;
+}
+
 export function attachCompartmentChips(input, getList, onPick = null) {
   let box = input.nextElementSibling;
   if (!box || !box.classList || !box.classList.contains("compchips")) {
@@ -90,7 +99,9 @@ export function attachCompartmentChips(input, getList, onPick = null) {
       if (!known.includes(input.value.trim().toLowerCase())) input.value = "";
     }
     const typed = input.value.trim().toLowerCase();
-    const list = getList().filter((v) => v.toLowerCase() !== typed && (!typed || v.toLowerCase().includes(typed)));
+    const all = getList();
+    const areaOf = all.areaId; // set by knownCompartments
+    const list = all.filter((v) => v.toLowerCase() !== typed && (!typed || v.toLowerCase().includes(typed)));
     // 6.13 (#279): ✕ empties the field in one tap (then all compartments show again); nothing is saved
     // until a new one is typed or tapped
     const clear = [];
@@ -118,6 +129,16 @@ export function attachCompartmentChips(input, getList, onPick = null) {
         chip.type = "button";
         chip.className = "compchip";
         chip.textContent = value;
+        const url = compartmentPictureOf && areaOf !== undefined ? compartmentPictureOf(areaOf, value) : null;
+        if (url) {
+          // 7.8 (#403): which drawer is meant, at a glance
+          const img = document.createElement("img");
+          img.className = "chippic";
+          img.src = url;
+          img.alt = "";
+          img.addEventListener("error", () => img.remove());
+          chip.prepend(img);
+        }
         chip.addEventListener("click", () => {
           input.value = value;
           refresh();

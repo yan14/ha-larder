@@ -37,6 +37,29 @@ _DURATION = re.compile(
 )
 
 
+_WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
+
+
+def _stem(word: str) -> str:
+    return word[: max(4, len(word) - 2)]
+
+
+def step_ingredients(step: str, lines: list[str]) -> list[str]:
+    """7.8 (#396): the ingredient lines a step names ("Mehl und Eier verrühren" → "200 g Mehl", "2 Eier").
+
+    A word of the ingredient (4+ letters) counts when a word of the step starts with its stem and is not much
+    longer – "Zwiebel" finds "Zwiebeln", "Tomatenmark" does not find "Tomaten"."""
+    from .product_units import base_name  # noqa: PLC0415
+
+    words = [w.casefold() for w in _WORD.findall(step or "")]
+    out = []
+    for line in lines:
+        names = [w.casefold() for w in _WORD.findall(base_name(line)) if len(w) >= 4]
+        if any(any(t.startswith(_stem(n)) and len(t) - len(n) <= 3 for t in words) for n in names):
+            out.append(line)
+    return out
+
+
 def step_timers(step: str) -> list[dict[str, Any]]:
     """The times in a step as timer suggestions (the lower value of a range – check early)."""
     out = []
@@ -103,7 +126,8 @@ class CookingMode:
             "servings": info.get("for"),
             "lines": info.get("lines") or [],
             "parts": info.get("parts") or [],
-            "steps": [{"text": step, "timers": step_timers(step)} for step in steps],
+            # 7.8 (#396): the ingredients a step names, with the scaled amount
+            "steps": [{"text": step, "timers": step_timers(step), "ingredients": step_ingredients(step, info.get("lines") or [])} for step in steps],
             "step": 0,
             "timers": [],
             "user": user,

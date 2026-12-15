@@ -8,7 +8,7 @@
 - **[Household items](#household-items)**: [Batteries & rechargeables](#batteries--rechargeables) · [Changes](#changes)
 - **[Medicines (pharmacy)](#medicines-pharmacy)**
 - **[Vouchers](#vouchers)**
-- **[Areas and labels](#areas-and-labels)**: [Food, household or pharmacy](#food-household-or-pharmacy) · [Template for the area label](#template-for-the-area-label)
+- **[Areas and labels](#areas-and-labels)**: [Pictures of areas and compartments](#pictures-of-areas-and-compartments) · [Food, household or pharmacy](#food-household-or-pharmacy) · [Template for the area label](#template-for-the-area-label)
 - **[Filling containers](#filling-containers)**: [Container sizes](#container-sizes) · [Batch cooking](#batch-cooking) · [Nutrition](#nutrition) · [Allergens in the household](#allergens-in-the-household) · [Several contents in one container](#several-contents-in-one-container)
 <!-- /toc -->
 
@@ -282,6 +282,12 @@ Every container belongs to an **area** of Home Assistant (the area of its device
 **Which areas the dashboard offers.** With many areas the dropdown gets long. Give the areas you use for food storage a **label** whose name is `Larder` or starts with `Larder:` (Settings → Areas, labels & zones → open an area → Labels). The dashboard then offers only these areas, in the dropdown and in the add dialog. The current area of a container always stays in its list. If no area has such a label, all areas are shown.
 
 **Recommended:** one label per kind of storage place, named `Larder: Freezer`, `Larder: Fridge`, `Larder: 0 °C`, `Larder: Pantry` …, with the template below in its description. One label per area is enough. Do not put limits into a plain `Larder` label: it is shared by all your storage areas.
+
+### Pictures of areas and compartments
+
+Since 7.8 Larder shows an **area's picture** from Home Assistant (Settings → Areas → edit the area → picture) on the area tile, in its row and next to the area filter – e.g. your freezer as a photo. Larder keeps nothing of its own for it.
+
+**Compartments** exist only in Larder, so they get an own photo: open the compartment (page **Compartments** or 🏷 at a compartment heading) → **📷 Photo of the compartment** (administrators). The photo is shrunk in the browser and kept in Home Assistant (`larder_place_photos`) – it does not go online and does not depend on the *Product pictures* switch. It shows on the compartment tile, in the compartment dialog and small on the compartment suggestions when putting away, filling and moving – so you see at a glance which drawer is meant. *Remove photo* takes it away again.
 
 ### Food, household or pharmacy
 

@@ -3,7 +3,7 @@
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/kitchen.md)
 
 <!-- toc -->
-- **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Photos, stars and order](#photos-stars-and-order) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
+- **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Photos, stars and order](#photos-stars-and-order) · [Cooked, equipment and amounts](#cooked-equipment-and-amounts) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
 - **[Daily summary](#daily-summary)**: [Monthly report](#monthly-report) · [Year review](#year-review) · [Weekly review](#weekly-review) · [Opened items](#opened-items) · [Rescue list of the week](#rescue-list-of-the-week) · [Medicines expiring](#medicines-expiring) · [At the fridge and the compartments](#at-the-fridge-and-the-compartments) · [Running low and recalls](#running-low-and-recalls)
 - **[Meal plan](#meal-plan)**: [Week suggestion](#week-suggestion) · [Fill the week by rules](#fill-the-week-by-rules) · [Seasonal calendar](#seasonal-calendar)
 - **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [At the checkout](#at-the-checkout) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
@@ -75,6 +75,16 @@ Since 7.7 the recipe book has more order:
 - **📚 Cookbooks:** chips above the recipe book – *All*, *♥ Favourites* and your cookbooks. **＋ Cookbook** (administrators) adds one: **Pick them myself** (ticks on recipes) or **By a filter** that fills itself (tags, an ingredient, at least n stars, favourites only, diet). *✎ Edit cookbook* appears when one is chosen. Deleted recipes leave the cookbooks; deleting a cookbook keeps the recipes.
 - **🏷 Manage tags** (administrators): all tags with their count; **Rename** (an existing name merges both, e.g. *noodles* → *pasta*), **Delete** and **Give several recipes a tag**. Cookbooks with the tag in their filter follow.
 - **Sections in the ingredients:** a short line with a colon and no number (*For the dough:*, *Topping:*) is a heading – bold in the recipe, not in the stock check, not on the shopping list, not in cost and nutrition; when the servings are scaled it stays in its place. Link and photo imports keep such sections.
+
+### Cooked, equipment and amounts
+
+Since 7.8:
+
+- **How often cooked:** the recipe shows *🍳 cooked 7× · last 3 weeks ago*, and when open the list **Cooked** with date, who and servings. Every *🍳 Cooked* in the recipe book counts (also with nothing taken), *✓ Cooked* in the week plan, *We cooked* by voice and the action `larder.cooked`. Afterwards the leftovers dialog asks **How was it?** – stars, ♥ and **📷 Photo of the plate** (everyone in the household); the plate photos show in the list. Sorting **Most cooked** and **Not cooked for long**.
+- **🔌 Equipment** (administrators, above the recipe book): tick oven, air fryer, Thermomix, pressure cooker, microwave, grill, slow cooker, blender, food processor, sous-vide and own ones. What a recipe needs Larder recognises from its steps (*bake in the oven at 180 °C* → oven); the edit dialog can change it. When something is missing, the recipe shows *⚠ Missing: Thermomix* and is left out of **Fill the week** and the ideas from the recipe book; the AI gets the list. As long as nothing is ticked, nothing is left out.
+- **Ingredients in the step:** the cooking mode shows below each step the ingredients it names, with the scaled amount (*mix flour and eggs* → *200 g flour*, *2 eggs*).
+- **Fractions:** pieces, spoons and cups as *½*, *¼*, *1½*, grams and millilitres as decimals – also after scaling and in the cooking mode. The button **½ fractions / 0.5 decimals** above the recipe book switches (remembered per device).
+- **Fill the week and the ideas** take favourites and well-rated recipes first, recipes not cooked for a long time get a bonus, those rated 1–2 stars come last. New rule per weekday: **♥ Favourite** (♥ or 4 stars and more).
 
 ### Cooking mode
 

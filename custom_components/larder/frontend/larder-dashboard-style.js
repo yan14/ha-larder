@@ -316,6 +316,21 @@ export const STYLE = `
   .taglist li { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--divider-color); }
   .taglist .tagname { font-weight: 500; }
   .cookpic { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; float: right; margin: 0 0 8px 12px; }
+  /* 7.8 (Block 93): history, equipment, step ingredients, place pictures */
+  .recipe .tag.cooked { color: var(--secondary-text-color); }
+  .recipe .tag.equipment.warn { color: color-mix(in srgb, var(--warning-color, #ffa600) 55%, var(--primary-text-color, #000)); }
+  .cookedhistory { margin: 4px 0 8px; }
+  .cookedhistory ul { list-style: none; padding: 0; margin: 4px 0; }
+  .cookedhistory li { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
+  .cookedhistory img.plate { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+  .cookedfeedback { border: 1px solid var(--divider-color); border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; }
+  .equipmentpick { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .stepingredients { margin: 0 0 10px; padding-left: 20px; font-size: 1.05em; }
+  .tile.withpic .tilepic { width: 100%; height: 64px; object-fit: cover; border-radius: 10px; }
+  .row .rowpic { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; flex: none; }
+  .chip .chippic, .compchip .chippic { width: 20px; height: 20px; object-fit: cover; border-radius: 4px; margin-right: 4px; vertical-align: middle; }
+  .placephoto { display: block; max-width: 100%; max-height: 200px; object-fit: cover; border-radius: 12px; margin: 0 0 8px; }
+  .placephotobuttons { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .kplan .kpic { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; margin-right: 8px; vertical-align: middle; }
   .recipe .body { margin-top: 8px; font-size: 14px; }
   .recipe .body h4 { margin: 10px 0 4px; font-size: 13px; color: var(--secondary-text-color); text-transform: uppercase; letter-spacing: .04em; }
