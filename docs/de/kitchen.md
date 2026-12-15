@@ -3,7 +3,7 @@
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/kitchen.md)
 
 <!-- toc -->
-- **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Fotos, Sterne und Ordnung](#fotos-sterne-und-ordnung) · [Gekocht, Küchengeräte und Mengen](#gekocht-küchengeräte-und-mengen) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
+- **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Fotos, Sterne und Ordnung](#fotos-sterne-und-ordnung) · [Suchen, Text, teilen und drucken](#suchen-text-teilen-und-drucken) · [Gekocht, Küchengeräte und Mengen](#gekocht-küchengeräte-und-mengen) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
 - **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Monatsbericht](#monatsbericht) · [Jahresrückblick](#jahresrückblick) · [Wochenrückblick](#wochenrückblick) · [Angebrochenes](#angebrochenes) · [Retten-Liste der Woche](#retten-liste-der-woche) · [Ablaufende Medikamente](#ablaufende-medikamente) · [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) · [Bald leer und Rückrufe](#bald-leer-und-rückrufe)
 - **[Wochenplan](#wochenplan)**: [Wochenvorschlag](#wochenvorschlag) · [Woche füllen nach Regeln](#woche-füllen-nach-regeln) · [Saisonkalender](#saisonkalender)
 - **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [An der Kasse](#an-der-kasse) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
@@ -75,6 +75,15 @@ Seit 7.7 hat das Rezeptbuch mehr Ordnung:
 - **📚 Kochbücher:** Chips über dem Rezeptbuch – *Alle*, *♥ Favoriten* und deine Kochbücher. **＋ Kochbuch** (Administratoren) legt eines an: **Selbst auswählen** (Häkchen an Rezepten) oder **Nach Filter**, das sich selbst füllt (Tags, eine Zutat, mindestens n Sterne, nur Favoriten, Ernährung). *✎ Kochbuch bearbeiten* erscheint, wenn eines gewählt ist. Gelöschte Rezepte verschwinden aus den Kochbüchern; die Rezepte selbst bleiben beim Löschen eines Kochbuchs.
 - **🏷 Tags verwalten** (Administratoren): alle Tags mit Anzahl; **Umbenennen** (ein vorhandener Name führt beide zusammen, z. B. *Nudeln* → *Pasta*), **Löschen** und **Tag mehreren Rezepten geben**. Kochbücher mit dem Tag im Filter ziehen mit.
 - **Abschnitte bei den Zutaten:** Eine kurze Zeile mit Doppelpunkt ohne Zahl (*Für den Teig:*, *Belag:*) ist eine Überschrift – fett im Rezept, nicht im Vorrats-Check, nicht auf der Einkaufsliste, nicht in Kosten und Nährwerten; beim Umrechnen der Portionen bleibt sie an ihrem Platz. Link- und Foto-Import übernehmen solche Abschnitte.
+
+### Suchen, Text, teilen und drucken
+
+Seit 7.9:
+
+- **🔍 Rezepte suchen:** Das Feld über dem Rezeptbuch filtert nach Titel, Zutaten, Tags und Zubereitung – es verzeiht Tippfehler und Endungen (*Lasange* findet *Lasagne*, *Kartoffel* findet *Kartoffeln*) und wirkt zusammen mit Kochbuch, Ernährung und Sortierung. Die 🔍-Suche oben findet Rezepte auch (unter **📖 Rezepte**); ein Tipp öffnet das Rezept.
+- **📋 Rezept aus Text** (Administratoren): Text aus WhatsApp, einer Mail oder einer Webseite einfügen → **Aufteilen**. Larder erkennt den Titel (erste Zeile), *Zutaten* / *Zubereitung*, Aufzählungen, nummerierte Schritte, *Für 4 Personen* und *30 Min.*, auch ohne Überschriften; Abschnitte wie *Für den Teig:* bleiben. Danach öffnet sich das Rezept zum Prüfen. Mit eingerichteter KI räumt **✨ Mit KI aufräumen** unordentlichen Text auf.
+- **📤 Teilen:** im geöffneten Rezept – Titel, Personen (so wie gerade umgerechnet), Zutaten, Schritte und Quelle als Text, über das Teilen-Menü oder zum Kopieren; für alle, auch ohne Home Assistant.
+- **🖨 Drucken:** im geöffneten Rezept eine saubere Druckseite (Foto, Zutaten in der gewählten Personenzahl, Schritte) – dort **Drucken** oder **Als PDF sichern**; optional ein **QR-Code**, der das Rezept in Larder öffnet. Ist ein Kochbuch gewählt, druckt **🖨 „Name“ drucken** das ganze Kochbuch, ein Rezept pro Seite.
 
 ### Gekocht, Küchengeräte und Mengen
 

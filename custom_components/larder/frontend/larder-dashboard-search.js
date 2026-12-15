@@ -92,6 +92,8 @@ export function searchTexts(hass) {
 
 const PACK_KINDS = ["pack", "household", "medicine"];
 
+const recipes2Head = (hass) => pickLang({ de: { h: "📖 Rezepte" }, en: { h: "📖 Recipes" }, fr: { h: "📖 Recettes" }, nl: { h: "📖 Recepten" } }, hass).h;
+
 export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
   const proto = Dashboard.prototype;
   const button = (cls, label, onClick) => {
@@ -192,6 +194,18 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
         item.dataset.role = "search-item";
         item.append(el("span", "name", match.name), el("span", "sub", sub));
         parts.push(item);
+      }
+      // 7.9 (#389): recipes too (title, ingredients, tags – tolerant)
+      if (q.length >= 2 && this.recipeSearchRows) {
+        if (!Array.isArray(this._recipes) && this.loadRecipes && !this._recipesAsked) {
+          this._recipesAsked = true;
+          Promise.resolve(this.loadRecipes()).then(() => input.isConnected && draw());
+        }
+        const recipes = this.recipeSearchRows(q);
+        if (recipes.length) {
+          if (parts.length) parts.push(el("h3", "searchhead", recipes2Head(hass)));
+          parts.push(...recipes);
+        }
       }
       if (!parts.length) {
         parts.push(el("p", "hint", q.length < 2 ? t.hint : t.none(q)));

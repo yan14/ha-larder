@@ -141,6 +141,7 @@ Since 6.21 also: `todo.larder_meal_plan` (the meal plan as a to-do list, ticking
 | `larder.rebuild_calendar` | Clean up the [calendar](kitchen.md#best-before-dates-in-your-calendar) |
 | `larder.take` / `larder.add_stock` | Take out and put away from automations (since 6.21), see [For automations](good-to-know.md#for-automations) |
 | `larder.cooked` | A recipe was cooked – take out the ingredients (since 6.21) |
+| `larder.get_stock` | Stock of the *leisure / hobby* areas with brand, grams and the amount per area, administrators only (since 7.9), see [For automations](good-to-know.md#for-automations) |
 | `larder.voice` | Answer a spoken question or carry out a spoken booking, returns `speech` (since 7.0); with `satellite`/`device_id` follow-up questions on the satellite and "here" (since 7.5, the question also as `ask`); `day` for the week plan (since 7.6), see [Larder by voice](good-to-know.md#larder-by-voice) |
 | `larder.add_missing_to_shopping_list` | Everything below its minimum stock onto the shopping list (since 6.21) |
 | `larder.battery_replaced` / `larder.charged` | Batteries of a device replaced / rechargeable charged (since 6.22), see [batteries & rechargeables](containers.md#batteries--rechargeables) |

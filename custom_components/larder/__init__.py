@@ -48,6 +48,7 @@ from .household import async_setup_household_websocket
 from .journal import async_get_journal, async_setup_journal_websocket
 from .labels import async_setup_labels
 from .learning import async_setup_learning_websocket
+from .leisure_stock import async_setup_get_stock
 from .nfc import async_get_nfc
 from .notify_actions import async_setup_notify_actions
 from .order import async_setup_order
@@ -67,6 +68,7 @@ from .receipt_photo import async_setup_receipt_photo
 from .recipe_book import async_setup_recipe_book_websocket
 from .recipe_link import async_setup_recipe_link_websocket
 from .recipe_photo import async_setup_recipe_photo
+from .recipe_print import async_setup_recipe_print
 from .recipes import async_setup_recipe_service
 from .repair_hints import async_get_repairs
 from .rescue import async_setup_rescue_service
@@ -161,6 +163,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_plan_rules_websocket(hass)  # 7.4 (#353)
     async_setup_season_websocket(hass)  # 7.4 (#354)
     async_setup_place_pictures(hass)  # 7.8 (#403)
+    async_setup_get_stock(hass)  # 7.9 (#421)
+    async_setup_recipe_print(hass)  # 7.9 (#401)
     async_setup_notify_actions(hass)
     await async_get_sizes(hass)
     async_setup_learning_websocket(hass)

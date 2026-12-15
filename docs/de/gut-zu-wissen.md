@@ -304,6 +304,19 @@ actions:
       product: Milch
 ```
 
+
+**🍷 Für Erweiterungen (seit 7.9):** `larder.get_stock` liefert den Vorrat der Bereiche *Genuss / Hobby* (z. B. für einen Shisha-Mix-Planer): pro Produkt und Marke die Packungen, Gramm (ml bei Flüssigem: Packungen × Größe pro Stück, Dosen ihre Menge) und unter `areas` die Menge je Bereich mit Bereichsname, Fächern und Geräte-IDs. Optional `product` (unscharf wie die Suche) und `area_id`. Nur für Administratoren – Automationen und andere Integrationen (ohne Person) dürfen; andere Bereiche kommen nie vor, gebucht wird nichts.
+
+```yaml
+actions:
+  - action: larder.get_stock
+    data:
+      product: Al Fakher
+    response_variable: lager
+  # lager.products[0] → {"product": "Al Fakher Mint", "brand": "Al Fakher", "packs": 3, "grams": 600,
+  #   "areas": [{"name": "Bar", "packs": 1, "grams": 200, …}, {"name": "Humidor", "packs": 2, "grams": 400, …}]}
+```
+
 **📅 Wochenplan als To-do-Liste:** `todo.larder_meal_plan` zeigt die geplanten Mahlzeiten ab heute (fällig: ihr Tag). **Abhaken = gekocht** – die Zutaten werden entnommen; Umbenennen, Verschieben auf einen anderen Tag und Löschen gehen auch, ein neuer Eintrag ist eine Notiz (*Mittag: Reste*). Damit steht der Plan in der Home-Assistant-App, in Widgets und bei Assist.
 
 **🗓 Eigener Kalender:** `calendar.larder` zeigt MHD, Auftauen und den Wochenplan – ohne Einrichtung, live aus Larder. Er ist da, solange unter *Hinweise & Benachrichtigungen* kein Kalender gewählt ist; der Schalter **Eigener Larder-Kalender** dort schaltet ihn dauerhaft an oder aus. Ein gewählter Kalender bekommt seine Termine weiter wie bisher ([MHD im Kalender](kitchen.md#mhd-im-kalender)).

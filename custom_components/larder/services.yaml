@@ -147,6 +147,17 @@ get_weekly_review:
 get_rescue_list:
 get_meal_today:
 get_delivery:
+get_stock:
+  fields:
+    product:
+      required: false
+      example: Al Fakher Mint
+      selector:
+        text:
+    area_id:
+      required: false
+      selector:
+        area:
 take:
   fields:
     product:

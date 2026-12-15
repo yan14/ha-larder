@@ -730,6 +730,20 @@
           "description": "Für den Wochenplan: heute, morgen, ein Wochentag oder „diese Woche“ (seit 7.6)."
         }
       }
+    },
+    "get_stock": {
+      "name": "Genuss-Vorrat abrufen",
+      "description": "Liefert den Vorrat der Bereiche „Genuss / Hobby“ für Erweiterungen: pro Produkt und Marke die Packungen, Gramm (ml bei Flüssigem) und die Menge je Bereich. Nur für Administratoren.",
+      "fields": {
+        "product": {
+          "name": "Produkt",
+          "description": "Nur Produkte wie dieses (unscharf, wie die Suche)."
+        },
+        "area_id": {
+          "name": "Bereich",
+          "description": "Nur dieser Bereich „Genuss / Hobby“."
+        }
+      }
     }
   },
   "selector": {

@@ -730,6 +730,20 @@
           "description": "Pour le planning : aujourd'hui, demain, un jour de la semaine ou « cette semaine » (depuis 7.6)."
         }
       }
+    },
+    "get_stock": {
+      "name": "Obtenir le stock plaisir",
+      "description": "Renvoie le stock des pièces « Plaisir / loisir » pour les extensions : par produit et marque les paquets, grammes (ml pour les liquides) et la quantité par pièce. Administrateurs uniquement.",
+      "fields": {
+        "product": {
+          "name": "Produit",
+          "description": "Seulement les produits comme celui-ci (approximatif)."
+        },
+        "area_id": {
+          "name": "Pièce",
+          "description": "Seulement cette pièce « Plaisir / loisir »."
+        }
+      }
     }
   },
   "selector": {

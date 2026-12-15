@@ -37,6 +37,7 @@ const { installCheckout, checkoutTexts } = await import(`./larder-dashboard-chec
 const { installSeason, seasonTexts } = await import(`./larder-dashboard-season.js${VERSION_QUERY}`); // 7.4 (Block 89)
 const { installRecipeBook, recipeBookTexts, sectionOf } = await import(`./larder-dashboard-recipebook.js${VERSION_QUERY}`); // 7.7 (Block 92)
 const { installCooking2, cooking2Texts } = await import(`./larder-dashboard-cooking2.js${VERSION_QUERY}`); // 7.8 (Block 93)
+const { installRecipes2, recipes2Texts } = await import(`./larder-dashboard-recipes2.js${VERSION_QUERY}`); // 7.9 (Block 94)
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -717,6 +718,8 @@ export class LarderDashboard extends HTMLElement {
     }
     if (!view && !open && !add && !cc && !problem && !place && !assignTag && !params.has("recipes")) return;
     window.history.replaceState(null, "", window.location.pathname);
+    const openRecipe = view === "recipes" ? params.get("recipe") : null; // 7.9 (#401): the QR code of a printed recipe
+    if (openRecipe) this._recipeTab = "recipes";
     if (params.has("recipes")) this.setView("recipes");
     else if (view === "recipes" && params.get("week") === "1") {
       // 6.5 (#180): "Into the meal plan" of the rescue list – the week tab with the suggestion
@@ -726,6 +729,11 @@ export class LarderDashboard extends HTMLElement {
     }
     else if (problem && ["noarea", "nodate", "longexpired"].includes(problem)) this.setView("containers", { problem });
     else if (view && ALL_VIEWS.includes(view)) this.setView(view);
+    if (openRecipe) {
+      this._openRecipe = openRecipe;
+      this._sig = "";
+      this._update();
+    }
     if (assignTag) {
       // 5.3 (#133): a new NFC tag was scanned – what is it?
       this.openAssignTag(assignTag);
@@ -3587,6 +3595,7 @@ export class LarderDashboard extends HTMLElement {
         cook.addEventListener("click", () => this.openCookDialog(recipe));
         actions.append(cook);
       }
+      if (suggestion === null && recipe.id) actions.append(...this.recipeOutButtons(recipe)); // 7.9 (#400, #401)
       if (!isAdmin(this._hass)) {
         node.append(actions);
         return node;
@@ -3727,6 +3736,8 @@ export class LarderDashboard extends HTMLElement {
       link.title = t.linkTitle;
       link.addEventListener("click", () => this.openRecipeLink());
       bar.append(link);
+      const text = this.recipeTextButton(); // 7.9 (#399): from pasted text
+      if (text) bar.append(text);
       const add = el("button", "", `＋ ${t.recipeShort}`);
       add.type = "button";
       add.dataset.role = "add-recipe";
@@ -3824,9 +3835,20 @@ export class LarderDashboard extends HTMLElement {
         eq.addEventListener("click", () => this.openEquipmentDialog());
         cookbooks.append(eq);
       }
+      // 7.9 (#401): print the chosen cookbook
+      const chosen = (this._cookbooks || []).find((b) => b.id === this._cookbook);
+      if (chosen) {
+        const print = el("button", "link", recipes2Texts(this._hass).printBook(chosen.name));
+        print.type = "button";
+        print.dataset.role = "cookbook-print";
+        print.addEventListener("click", () => this.openRecipePrint({ cookbook: chosen }));
+        cookbooks.append(print);
+      }
       frag.append(cookbooks);
+      frag.append(this.recipeFilterField()); // 7.9 (#389)
     }
     list = this.applyCookbook(list);
+    list = this.filterRecipes(list); // 7.9 (#389): the filter field
     // 6.15.1 (#291): filter by diet (only the diets some recipe carries)
     const tagged = DIET_KEYS.filter((d) => list.some((r) => dietsOf(r).includes(d)));
     if (tagged.length) {
@@ -5179,6 +5201,7 @@ export class LarderDashboard extends HTMLElement {
     if (this._equipmentField && this._equipmentField.changed()) payload.equipment = this._equipmentField.value(); // 7.8 (#395)
     if (this._editing && this._editing.id) payload.recipe_id = this._editing.id;
     else if (this._editing && this._editing.source === "photo") payload.source = "photo";
+    else if (this._editing && this._editing.source === "text") payload.source = "text"; // 7.9 (#399)
     else if (this._editing && this._editing.source === "link") {
       payload.source = "link"; // 6.0 (#165)
       if (this._editing.url) payload.url = this._editing.url;
@@ -5223,6 +5246,7 @@ installKitchen(LarderDashboard, { el, DOMAIN, texts, scopeOfKind, daysLabel: (t,
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installCheckout(LarderDashboard, { el, DOMAIN, isAdmin, sectionNames });
 installSeason(LarderDashboard, { el, DOMAIN });
+installRecipes2(LarderDashboard, { el, DOMAIN, isAdmin });
 installCooking2(LarderDashboard, { el, DOMAIN, isAdmin, shrinkPicture, saveOptions, setCompartmentPictures });
 installRecipeBook(LarderDashboard, { el, DOMAIN, isAdmin, shrinkPicture, DIET_KEYS, DIET_ICONS, dietName: (hass, key) => texts(hass).diets[key] || key });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });

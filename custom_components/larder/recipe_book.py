@@ -362,6 +362,10 @@ def async_setup_recipe_book_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_recipe_check_only)
     for command in (ws_recipe_rate, ws_recipe_tags, ws_cookbook_save, ws_cookbook_delete, ws_equipment_save):  # 7.7/7.8
         websocket_api.async_register_command(hass, command)
+    from .recipe_text import ws_recipe_from_text  # noqa: PLC0415
+
+    for command in (ws_recipe_from_text,):  # 7.9 (#399)
+        websocket_api.async_register_command(hass, command)
     from .recipe_pictures import async_setup_recipe_pictures  # noqa: PLC0415
 
     async_setup_recipe_pictures(hass)
@@ -418,7 +422,7 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
         vol.Optional("diets"): [vol.In(DIETS)],
         vol.Optional("tags"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=20)),
-        vol.Optional("source", default="manual"): vol.In(["manual", "ai", "photo", "link"]),
+        vol.Optional("source", default="manual"): vol.In(["manual", "ai", "photo", "link", "text"]),
         vol.Optional("url"): vol.Any(None, vol.All(str, vol.Length(max=500), vol.Match(r"^https?://"))),
         vol.Optional("image_url"): vol.Any(None, vol.All(str, vol.Length(max=1000), vol.Match(r"^https://"))),
         vol.Optional("equipment"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=30)),

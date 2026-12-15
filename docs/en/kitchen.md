@@ -3,7 +3,7 @@
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/kitchen.md)
 
 <!-- toc -->
-- **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Photos, stars and order](#photos-stars-and-order) · [Cooked, equipment and amounts](#cooked-equipment-and-amounts) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
+- **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Photos, stars and order](#photos-stars-and-order) · [Search, text, share and print](#search-text-share-and-print) · [Cooked, equipment and amounts](#cooked-equipment-and-amounts) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
 - **[Daily summary](#daily-summary)**: [Monthly report](#monthly-report) · [Year review](#year-review) · [Weekly review](#weekly-review) · [Opened items](#opened-items) · [Rescue list of the week](#rescue-list-of-the-week) · [Medicines expiring](#medicines-expiring) · [At the fridge and the compartments](#at-the-fridge-and-the-compartments) · [Running low and recalls](#running-low-and-recalls)
 - **[Meal plan](#meal-plan)**: [Week suggestion](#week-suggestion) · [Fill the week by rules](#fill-the-week-by-rules) · [Seasonal calendar](#seasonal-calendar)
 - **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [At the checkout](#at-the-checkout) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
@@ -75,6 +75,15 @@ Since 7.7 the recipe book has more order:
 - **📚 Cookbooks:** chips above the recipe book – *All*, *♥ Favourites* and your cookbooks. **＋ Cookbook** (administrators) adds one: **Pick them myself** (ticks on recipes) or **By a filter** that fills itself (tags, an ingredient, at least n stars, favourites only, diet). *✎ Edit cookbook* appears when one is chosen. Deleted recipes leave the cookbooks; deleting a cookbook keeps the recipes.
 - **🏷 Manage tags** (administrators): all tags with their count; **Rename** (an existing name merges both, e.g. *noodles* → *pasta*), **Delete** and **Give several recipes a tag**. Cookbooks with the tag in their filter follow.
 - **Sections in the ingredients:** a short line with a colon and no number (*For the dough:*, *Topping:*) is a heading – bold in the recipe, not in the stock check, not on the shopping list, not in cost and nutrition; when the servings are scaled it stays in its place. Link and photo imports keep such sections.
+
+### Search, text, share and print
+
+Since 7.9:
+
+- **🔍 Search recipes:** the field above the recipe book filters by title, ingredients, tags and method – tolerant of typos and endings (*Lasange* finds *Lasagne*, *potato* finds *potatoes*) and together with cookbook, diet and sort order. The 🔍 search at the top finds recipes too (under **📖 Recipes**); a tap opens the recipe.
+- **📋 Recipe from text** (administrators): paste text from WhatsApp, a mail or a web page → **Split**. Larder recognises the title (first line), *Ingredients* / *Method*, bullets, numbered steps, *Serves 4* and *30 min*, also without headings; sections like *For the dough:* stay. Then the recipe opens to check. With an AI set up, **✨ Tidy up with AI** sorts out messy text.
+- **📤 Share:** in an open recipe – title, servings (as scaled right now), ingredients, steps and source as text, via the share sheet or to copy; for everyone, also without Home Assistant.
+- **🖨 Print:** in an open recipe a clean print page (photo, ingredients for the chosen servings, steps) – there **Print** or **Save as PDF**; optionally a **QR code** that opens the recipe in Larder. With a cookbook chosen, **🖨 Print "name"** prints the whole cookbook, one recipe per page.
 
 ### Cooked, equipment and amounts
 

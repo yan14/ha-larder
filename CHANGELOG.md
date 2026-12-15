@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.9.0
+
+Block 94: recipes in and out, search (#389, #399, #400, #401) and `larder.get_stock` (#421).
+
+- **Recipe search** (#389): a filter field above the recipe book (title, ingredients, tags, method; tolerant of typos and endings, Damerau distance, stems) together with cookbook, diet and sort; the 🔍 search at the top lists recipes under *📖 Recipes*.
+- **Recipe from pasted text** (#399, administrators): `larder/recipe_from_text` splits title, servings, time, ingredients (with sections) and steps by rules, with or without headings; optionally the AI task tidies it up; opens in the editor, saved with source `text`.
+- **Share a recipe as text** (#400): 📤 in an open recipe – scaled servings, sections, steps and source; share sheet or copy.
+- **Print view** (#401): 🖨 in an open recipe or for a whole cookbook – `/api/larder/recipe.html` (signed link) with photo, scaled ingredients, steps and an optional QR code that opens the recipe (`?view=recipes&recipe=…`).
+- **`larder.get_stock`** (#421): the stock of the "Genuss / Hobby" areas for add-ons – per product and brand packs, grams / ml and the amount per area (name, compartments, device ids); filters `product`, `area_id`; administrators only (calls without a user allowed); read only.
+
 ## 7.8.1
 
 - **Use "Genuss / Hobby"** (#419): a fourth use of an area (label `Larder: Genuss` / `Larder: Hobby` / `Larder: Leisure`, set under Areas → ✏️ → For) for tobacco, a wine cellar, spirits. Such an area takes every kind and is hidden by default – left out of the stock, overviews, reminders, calendar, cards, recipes and voice answers; those allowed see it on its own tab 🍷. Who may: administrators only (default) or everyone in the household (`larder/leisure_set`; only then voice answers about it). Hiding works per area – the same product elsewhere stays normal. Wine cellars and humidors are suggested by name.

@@ -730,6 +730,20 @@
           "description": "Voor de weekplanning: vandaag, morgen, een weekdag of „deze week” (sinds 7.6)."
         }
       }
+    },
+    "get_stock": {
+      "name": "Genotvoorraad ophalen",
+      "description": "Geeft de voorraad van de ruimtes „Genot / hobby” voor uitbreidingen: per product en merk de verpakkingen, grammen (ml bij vloeistof) en de hoeveelheid per ruimte. Alleen voor beheerders.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Alleen producten zoals dit (vaag, zoals het zoeken)."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "Alleen deze ruimte „Genot / hobby”."
+        }
+      }
     }
   },
   "selector": {

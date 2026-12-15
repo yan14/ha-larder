@@ -730,6 +730,20 @@
           "description": "For the week plan: today, tomorrow, a weekday or \"this week\" (since 7.6)."
         }
       }
+    },
+    "get_stock": {
+      "name": "Get leisure stock",
+      "description": "Returns the stock of the \"Genuss / Hobby\" areas for add-ons: per product and brand the packs, grams (ml for liquids) and the amount per area. Administrators only.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Only products like this (fuzzy, like the search)."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "Only this \"Genuss / Hobby\" area."
+        }
+      }
     }
   },
   "selector": {

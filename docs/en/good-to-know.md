@@ -304,6 +304,19 @@ actions:
       product: Milk
 ```
 
+
+**🍷 For add-ons (since 7.9):** `larder.get_stock` returns the stock of the *leisure / hobby* areas (e.g. for a shisha mix planner): per product and brand the packs, grams (ml for liquids: packs × size per piece, containers their amount) and under `areas` the amount per area with area name, compartments and device ids. Optional `product` (fuzzy like the search) and `area_id`. Administrators only – automations and other integrations (without a person) may; other areas never appear, nothing is booked.
+
+```yaml
+actions:
+  - action: larder.get_stock
+    data:
+      product: Al Fakher
+    response_variable: stock
+  # stock.products[0] → {"product": "Al Fakher Mint", "brand": "Al Fakher", "packs": 3, "grams": 600,
+  #   "areas": [{"name": "Bar", "packs": 1, "grams": 200, …}, {"name": "Humidor", "packs": 2, "grams": 400, …}]}
+```
+
 **📅 Meal plan as a to-do list:** `todo.larder_meal_plan` shows the planned meals from today on (due: their day). **Ticking off = cooked** – the ingredients are taken out; renaming, moving to another day and deleting work too, a new item is a note (*Lunch: leftovers*). So the plan is in the Home Assistant app, in widgets and with Assist.
 
 **🗓 Own calendar:** `calendar.larder` shows best-before dates, thawing and the meal plan – no setup, live from Larder. It is there as long as no calendar is chosen under *Hints & notifications*; the switch **Larder's own calendar** there turns it on or off for good. A chosen calendar keeps getting its entries as before ([best-before dates in your calendar](kitchen.md#best-before-dates-in-your-calendar)).
