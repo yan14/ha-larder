@@ -236,6 +236,7 @@ Seit 7.0 fragst und buchst du per Sprache – mit Assist in der Home-Assistant-A
 | *Wo ist der Ketchup?* | *Ketchup: 2 in Keller, Regal und 1 in Küche, Tür (angebrochen).* |
 | *Was läuft bald ab?* · *Was ist in Dose 3?* | dasselbe wie die tägliche Zusammenfassung · Inhalt und MHD |
 | *Was koche ich heute?* | der Wochenplan von heute, sonst ein Rezept, das zum Vorrat passt, sonst was bald weg muss |
+| *Was kann ich aus Mealie kochen?* | das Mealie-Rezept, das am meisten von dem verbraucht, was bald abläuft (seit 7.10, mit der Mealie-Integration) |
 | *Was geht zur Neige?* · *Was steht auf der Einkaufsliste?* | unter Mindestbestand · die offenen Einträge |
 | *Ich habe den Joghurt gegessen.* · *Der Salat ist schlecht.* | *Okay, Joghurt ist ausgebucht. Noch 2 da.* (verbraucht bzw. weggeworfen) |
 | *Ich habe den Ketchup angebrochen.* | kürzt das MHD wie **Angebrochen** im Dashboard |

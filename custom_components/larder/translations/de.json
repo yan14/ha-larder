@@ -308,7 +308,8 @@
               "thaw_days": "Auftauen: Tage vorher",
               "freezer_first_weeks": "Tiefkühl vorziehen: Wochen vor Ende der besten Qualität",
               "meals": "Mahlzeiten im Wochenplan",
-              "diets": "Ernährung im Haushalt"
+              "diets": "Ernährung im Haushalt",
+              "mealie_plan": "Mealie-Essensplan im Wochenplan"
             },
             "data_description": {
               "recipe_days": "Rezeptideen „aus Resten“ berücksichtigen Dosen, die in so vielen Tagen ablaufen (0 = nur heute). Im Dashboard lässt sich der Zeitraum für einen einzelnen Aufruf ändern oder ganz abschalten.",
@@ -318,7 +319,8 @@
               "thaw_days": "Wie viele Tage vor dem geplanten Tag die Zusammenfassung an Dosen aus dem Gefrierschrank erinnert (0 = am Tag selbst).",
               "freezer_first_weeks": "Eingefrorenes, dessen beste Qualität in so vielen Wochen endet, kommt in Wochenvorschlag und Rezeptideen nach vorne – nach dem, was im Kühlschrank bald abläuft. 0 = aus.",
               "meals": "Mahlzeiten eines Tages, mit Komma getrennt (z. B. Frühstück, Mittag, Abend). Leer = Frühstück, Mittag, Abend.",
-              "diets": "KI-Rezeptideen und der Wochenvorschlag halten sich daran; Rezepte aus dem Buch werden nur vorgeschlagen, wenn sie so gekennzeichnet sind (vegan zählt auch als vegetarisch und laktosefrei)."
+              "diets": "KI-Rezeptideen und der Wochenvorschlag halten sich daran; Rezepte aus dem Buch werden nur vorgeschlagen, wenn sie so gekennzeichnet sind (vegan zählt auch als vegetarisch und laktosefrei).",
+              "mealie_plan": "Mit der Home-Assistant-Integration Mealie: Der Mealie-Essensplan der nächsten zwei Wochen erscheint im Wochenplan (mit Vorratscheck und „Gekocht“), und was du in Larder planst, kommt auch in den Mealie-Essensplan. Aus = nichts wird zwischen den Plänen übertragen."
             }
           },
           "notifications": {
@@ -744,6 +746,16 @@
           "description": "Nur dieser Bereich „Genuss / Hobby“."
         }
       }
+    },
+    "mealie_ideas": {
+      "name": "Rezeptideen aus Mealie",
+      "description": "Mealie-Rezepte (über die Mealie-Integration von Home Assistant), sortiert danach, wie viele Zutaten bald ablaufen – ohne KI. Liefert recipes, summary und speech, z. B. für die tägliche Zusammenfassung. Ohne Mealie: leer.",
+      "fields": {
+        "max_recipes": {
+          "name": "Anzahl Rezepte",
+          "description": "Höchstens so viele Ideen."
+        }
+      }
     }
   },
   "selector": {
@@ -829,7 +841,8 @@
         "freeze": "… eingefroren",
         "thaw": "… zum Auftauen rausgenommen",
         "shelf_life": "Wie lange hält …?",
-        "undo": "Mach das rückgängig"
+        "undo": "Mach das rückgängig",
+        "cook_mealie": "Was kann ich aus Mealie kochen?"
       }
     }
   },

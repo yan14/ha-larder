@@ -100,6 +100,7 @@ class MealPlan:
         self.hass = hass
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.plans: list[dict[str, Any]] = []
+        self.mealie_skip: list[str] = []  # 7.10 (#375): Mealie entries deleted in Larder stay away
         self._unsub = None
         self._listeners: list[Any] = []  # 6.21: to-do list and calendar follow every change
 
@@ -110,11 +111,12 @@ class MealPlan:
         """Read the stored data (also old or broken data, see storage_guard)."""
         # 6.34 (#334): a plan needs its id and day; anything else is skipped
         self.plans = [p for p in data.get("plans", []) if isinstance(p, dict) and isinstance(p.get("id"), str) and isinstance(p.get("date"), str)]
+        self.mealie_skip = [str(s) for s in data.get("mealie_skip", []) if isinstance(s, (str, int))][-200:]
 
     def _save(self) -> None:
         cutoff = (dt_util.now().date() - timedelta(days=KEEP_DAYS)).isoformat()
         self.plans = [p for p in self.plans if p.get("date", "") >= cutoff]
-        self._store.async_delay_save(lambda: {"plans": self.plans}, 1)
+        self._store.async_delay_save(lambda: {"plans": self.plans, **({"mealie_skip": self.mealie_skip[-200:]} if self.mealie_skip else {})}, 1)
         for listener in list(self._listeners):
             listener()
 
@@ -216,6 +218,7 @@ class MealPlan:
         meal: str | None = None,
         servings: int | None = None,
         steps: list[str] | None = None,
+        extra: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         plan = {
             "id": uuid.uuid4().hex[:12],
@@ -235,19 +238,33 @@ class MealPlan:
             plan["recipe_id"] = recipe_id
         if ingredients:
             plan["ingredients"] = [str(i).strip()[:120] for i in ingredients if str(i).strip()][:40]
+        if extra:  # 7.10 (#375): from Mealie (source, mealie_plan_id, url, note)
+            plan.update({k: v for k, v in extra.items() if k in ("source", "mealie_plan_id", "url", "note") and v})
         self.plans.append(plan)
         self._save()
         await self._async_calendar_add(plan)
         return plan
 
-    async def async_delete(self, plan_id: str) -> bool:
+    async def async_delete(self, plan_id: str, remote: bool = True) -> bool:
         plan = next((p for p in self.plans if p["id"] == plan_id), None)
         if plan is None:
             return False
         self.plans.remove(plan)
+        if plan.get("mealie_plan_id") and remote:
+            # 7.10 (#375): deleted here – it does not come back from Mealie, and goes there too
+            self.mealie_skip.append(plan["mealie_plan_id"])
+            from .mealie import async_unplan_in_mealie  # noqa: PLC0415
+
+            await async_unplan_in_mealie(self.hass, plan["mealie_plan_id"])
         self._save()
         await self._async_calendar_delete(plan)
         return True
+
+    async def async_mark_mealie(self, plan_id: str, mealie_plan_id: str) -> None:
+        """7.10 (#375): planned in Mealie too – remember its id, so it does not come back as a second entry."""
+        if (plan := self.get(plan_id)) is not None:
+            plan["mealie_plan_id"] = mealie_plan_id
+            self._save()
 
     def get(self, plan_id: str) -> dict[str, Any] | None:
         return next((p for p in self.plans if p["id"] == plan_id), None)
@@ -304,7 +321,9 @@ class MealPlan:
     async def async_overview(self) -> dict[str, Any]:
         """The plans with their cost, the meals and what the next 7 days cost (#251/#253)."""
         from .cooking import stock_items  # noqa: PLC0415 - avoids an import cycle
+        from .mealie import async_sync_plan  # noqa: PLC0415
 
+        await async_sync_plan(self.hass, self)  # 7.10 (#375): the Mealie meal plan, when switched on
         items = stock_items(self.hass)
         today = dt_util.now().date()
         until = (today + timedelta(days=WEEK_DAYS)).isoformat()
@@ -660,6 +679,9 @@ async def ws_plan_add(hass: HomeAssistant, connection: websocket_api.ActiveConne
     ccs = [cc for d in msg["device_ids"] if (cc := _cc_of_device(hass, d))]
     plan = await async_get_plan(hass)
     added = await plan.async_add(day, msg["title"], ccs, msg.get("recipe_id"), msg["ingredients"], msg.get("meal"), msg.get("servings"), msg["steps"])
+    from .mealie import async_plan_in_mealie  # noqa: PLC0415
+
+    await async_plan_in_mealie(hass, plan, added)  # 7.10 (#375): into the Mealie meal plan too
     connection.send_result(msg["id"], {"plan": plan._public(added)})  # noqa: SLF001
 
 

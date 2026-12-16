@@ -158,6 +158,7 @@ class RecipeBook:
         tags: list[str] | None = None,
         image_url: str | None = None,
         equipment: list[str] | None = None,
+        mealie_id: str | None = None,
     ) -> dict[str, Any]:
         """Create a recipe or (with `recipe_id`) replace it."""
         existing = self._recipes.get(recipe_id) if recipe_id else None
@@ -184,6 +185,8 @@ class RecipeBook:
             **{k: existing[k] for k in ("rating", "favorite") if existing and existing.get(k)},
             # 7.8 (#394): the history stays when it is edited
             **{k: existing[k] for k in ("cooked", "cooked_count") if existing and existing.get(k)},
+            # 7.10 (#374): the recipe in Mealie it came from
+            **({"mealie_id": mealie_id or existing.get("mealie_id")} if (mealie_id or (existing and existing.get("mealie_id"))) else {}),
         }
         # 7.8 (#395): chosen by hand – kept only when it differs from what is recognised
         if equipment is not None:
@@ -422,7 +425,7 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
         vol.Optional("diets"): [vol.In(DIETS)],
         vol.Optional("tags"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=20)),
-        vol.Optional("source", default="manual"): vol.In(["manual", "ai", "photo", "link", "text"]),
+        vol.Optional("source", default="manual"): vol.In(["manual", "ai", "photo", "link", "text", "mealie", "import"]),
         vol.Optional("url"): vol.Any(None, vol.All(str, vol.Length(max=500), vol.Match(r"^https?://"))),
         vol.Optional("image_url"): vol.Any(None, vol.All(str, vol.Length(max=1000), vol.Match(r"^https://"))),
         vol.Optional("equipment"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=30)),

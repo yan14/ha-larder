@@ -3,7 +3,7 @@
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/kitchen.md)
 
 <!-- toc -->
-- **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Photos, stars and order](#photos-stars-and-order) · [Search, text, share and print](#search-text-share-and-print) · [Cooked, equipment and amounts](#cooked-equipment-and-amounts) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
+- **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Photos, stars and order](#photos-stars-and-order) · [Search, text, share and print](#search-text-share-and-print) · [Mealie and recipes from other apps](#mealie-and-recipes-from-other-apps) · [Cooked, equipment and amounts](#cooked-equipment-and-amounts) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
 - **[Daily summary](#daily-summary)**: [Monthly report](#monthly-report) · [Year review](#year-review) · [Weekly review](#weekly-review) · [Opened items](#opened-items) · [Rescue list of the week](#rescue-list-of-the-week) · [Medicines expiring](#medicines-expiring) · [At the fridge and the compartments](#at-the-fridge-and-the-compartments) · [Running low and recalls](#running-low-and-recalls)
 - **[Meal plan](#meal-plan)**: [Week suggestion](#week-suggestion) · [Fill the week by rules](#fill-the-week-by-rules) · [Seasonal calendar](#seasonal-calendar)
 - **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [At the checkout](#at-the-checkout) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
@@ -84,6 +84,15 @@ Since 7.9:
 - **📋 Recipe from text** (administrators): paste text from WhatsApp, a mail or a web page → **Split**. Larder recognises the title (first line), *Ingredients* / *Method*, bullets, numbered steps, *Serves 4* and *30 min*, also without headings; sections like *For the dough:* stay. Then the recipe opens to check. With an AI set up, **✨ Tidy up with AI** sorts out messy text.
 - **📤 Share:** in an open recipe – title, servings (as scaled right now), ingredients, steps and source as text, via the share sheet or to copy; for everyone, also without Home Assistant.
 - **🖨 Print:** in an open recipe a clean print page (photo, ingredients for the chosen servings, steps) – there **Print** or **Save as PDF**; optionally a **QR code** that opens the recipe in Larder. With a cookbook chosen, **🖨 Print "name"** prints the whole cookbook, one recipe per page.
+
+### Mealie and recipes from other apps
+
+Since 7.10. Larder never talks to Mealie itself, only through Home Assistant's official [Mealie integration](https://www.home-assistant.io/integrations/mealie/). Without it, everything here stays hidden.
+
+- **🥘 Mealie** in the recipe book (administrators): searches Mealie (empty = all) and shows the stock check for every hit: *✓ 3/5 in stock*, *⚠ missing: cream*, *⏳ expiring: rice*. **Take over** puts the recipe with ingredients, steps, servings, time, tags and a link to the original page into the recipe book (source *Mealie*). A second time it opens the recipe already taken over.
+- **🥘 Ideas from Mealie** (everyone, on the recipes page): **Load ideas** shows Mealie recipes that use what expires soon – the one that saves the most first, without AI. By voice: *What can I cook from Mealie?* In the [daily summary](#daily-summary), *Add recipe ideas from Mealie* adds them (action `larder.mealie_ideas`).
+- **Mealie meal plan in the week plan** (setting under *Recipes & week plan*, off by default): the Mealie meal plan of the next two weeks shows in the [week plan](#meal-plan) with the mark *Mealie*, with missing ingredients, thaw reminder and **✓ Cooked** like any dish. What you plan in Larder also goes to the Mealie meal plan (a recipe from Mealie as the recipe, anything else as a note). Deleting an entry in Larder deletes it in Mealie too, and it does not come back. An entry deleted in Mealie disappears from Larder while it is not cooked.
+- **📚 Import recipes** (**More → Setup**, administrators): export files from **Paprika** (`.paprikarecipes`), **Mealie** and **Tandoor** (export `.zip` or `.json`) and **Cooklang** (`.cook`, also several in a `.zip`). The preview shows how many recipes are in it and which are already there (same title). **Skip recipes that are already there** is on. Once, like the Grocy import: nothing goes online, nothing is merged, pictures stay out. Paprika stars come along.
 
 ### Cooked, equipment and amounts
 

@@ -33,6 +33,12 @@ S = {
   "fr": ["qu'est-ce que je cuisine aujourd'hui", "qu'est-ce qu'on mange aujourd'hui", "qu'est-ce qu'on mange ce soir"],
   "nl": ["wat kook ik vandaag", "wat eten we vandaag", "wat eten we vanavond"],
  },
+ "cook_mealie": {
+  "de": ["was kann ich aus mealie kochen", "was koche ich aus mealie", "welches mealie rezept passt [heute]"],
+  "en": ["what can i cook from mealie", "which mealie recipe fits [today]"],
+  "fr": ["qu'est-ce que je peux cuisiner avec mealie", "quelle recette mealie convient"],
+  "nl": ["wat kan ik uit mealie koken", "welk mealie recept past [vandaag]"],
+ },
  "running_low": {
   "de": ["was geht zur neige", "was ist fast leer", "was müssen wir nachkaufen", "was ist knapp"],
   "en": ["what is running low", "what are we running low on", "what do we need to buy"],

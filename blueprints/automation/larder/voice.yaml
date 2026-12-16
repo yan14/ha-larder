@@ -148,6 +148,27 @@ triggers:
       - "wat eten we vandaag"
       - "wat eten we vanavond"
   - trigger: conversation
+    id: "cook_mealie|de"
+    command:
+      - "was kann ich aus mealie kochen"
+      - "was koche ich aus mealie"
+      - "welches mealie rezept passt [heute]"
+  - trigger: conversation
+    id: "cook_mealie|en"
+    command:
+      - "what can i cook from mealie"
+      - "which mealie recipe fits [today]"
+  - trigger: conversation
+    id: "cook_mealie|fr"
+    command:
+      - "qu'est-ce que je peux cuisiner avec mealie"
+      - "quelle recette mealie convient"
+  - trigger: conversation
+    id: "cook_mealie|nl"
+    command:
+      - "wat kan ik uit mealie koken"
+      - "welk mealie recept past [vandaag]"
+  - trigger: conversation
     id: "running_low|de"
     command:
       - "was geht zur neige"

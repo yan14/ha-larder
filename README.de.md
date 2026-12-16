@@ -94,11 +94,12 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.10:** **Rezepte von anderswo** – Mealie über die Home-Assistant-Integration: Rezepte mit Vorratscheck übernehmen, der Mealie-Essensplan im Wochenplan, Ideen aus Mealie nach dem, was bald abläuft, und Import von Paprika, Mealie, Tandoor und Cooklang ([Mealie und Rezepte aus anderen Apps](docs/de/kitchen.md#mealie-und-rezepte-aus-anderen-apps)).
+>
 > **7.9:** **Rezepte rein und raus** – Rezeptsuche, die Tippfehler verzeiht, Rezept aus eingefügtem Text, als Text teilen, drucken oder als PDF mit QR-Code, und `larder.get_stock` für Erweiterungen im Genuss-Bereich ([Suchen, Text, teilen und drucken](docs/de/kitchen.md#suchen-text-teilen-und-drucken)).
 >
 > **7.8:** **Kochen 2 und Bilder** – *7× gekocht · zuletzt vor 3 Wochen* mit Teller-Foto, Küchengeräte, Zutaten im Kochschritt, ½ statt 0,5, Favoriten in *Woche füllen* und Fotos von Bereichen und Fächern wie den Gefrierschubladen ([Gekocht, Küchengeräte und Mengen](docs/de/kitchen.md#gekocht-küchengeräte-und-mengen), [Bilder von Bereichen und Fächern](docs/de/containers.md#bilder-von-bereichen-und-fächern)).
->
-> **7.7:** **Rezeptbuch mit Fotos und Ordnung** – eigenes Foto oder das Bild der Rezeptseite, ⭐ und ♥ für den ganzen Haushalt, Kochbücher als Chips, Tags verwalten und Abschnitte wie *Für den Teig:* ([Fotos, Sterne und Ordnung](docs/de/kitchen.md#fotos-sterne-und-ordnung)).
+
 
 Alle Versionen stehen im [Changelog](CHANGELOG.md) (englisch).
 

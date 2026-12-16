@@ -147,6 +147,16 @@ get_weekly_review:
 get_rescue_list:
 get_meal_today:
 get_delivery:
+mealie_ideas:
+  fields:
+    max_recipes:
+      required: false
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 20
+          mode: box
 get_stock:
   fields:
     product:
@@ -299,6 +309,7 @@ voice:
             - expiring
             - container
             - cook_today
+            - cook_mealie
             - running_low
             - shopping_list
             - used_up

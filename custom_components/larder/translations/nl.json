@@ -308,7 +308,8 @@
               "thaw_days": "Ontdooien: dagen vooraf",
               "freezer_first_weeks": "Diepvries eerst: weken vóór het einde van de beste kwaliteit",
               "meals": "Maaltijden in het weekplan",
-              "diets": "Eetwijze in het huishouden"
+              "diets": "Eetwijze in het huishouden",
+              "mealie_plan": "Mealie-maaltijdplan in het weekplan"
             },
             "data_description": {
               "recipe_days": "Receptideeën „met restjes” gebruiken dozen die binnen zoveel dagen verlopen (0 = alleen vandaag). In het dashboard kun je de periode per aanvraag wijzigen of uitzetten.",
@@ -318,7 +319,8 @@
               "thaw_days": "Hoeveel dagen voor de geplande dag de samenvatting aan dozen in de vriezer herinnert (0 = op de dag zelf).",
               "freezer_first_weeks": "Ingevroren voedsel waarvan de beste kwaliteit binnen zoveel weken eindigt, komt eerst in het weekvoorstel en de receptideeën – na wat binnenkort in de koelkast verloopt. 0 = uit.",
               "meals": "Maaltijden van een dag, gescheiden door komma's (bijv. Ontbijt, Lunch, Diner). Leeg = Ontbijt, Lunch, Diner.",
-              "diets": "AI-receptideeën en het weekvoorstel houden zich eraan; recepten uit het boek worden alleen voorgesteld als ze zo gemarkeerd zijn (veganistisch telt ook als vegetarisch en lactosevrij)."
+              "diets": "AI-receptideeën en het weekvoorstel houden zich eraan; recepten uit het boek worden alleen voorgesteld als ze zo gemarkeerd zijn (veganistisch telt ook als vegetarisch en lactosevrij).",
+              "mealie_plan": "Met de Home Assistant-integratie Mealie: het Mealie-maaltijdplan van de komende twee weken staat in het weekplan (met voorraadcheck en „Gekookt”), en wat je in Larder plant gaat ook naar het Mealie-maaltijdplan. Uit = er gaat niets tussen de plannen."
             }
           },
           "notifications": {
@@ -744,6 +746,16 @@
           "description": "Alleen deze ruimte „Genot / hobby”."
         }
       }
+    },
+    "mealie_ideas": {
+      "name": "Receptideeën uit Mealie",
+      "description": "Mealie-recepten (via de Mealie-integratie van Home Assistant), gesorteerd op hoeveel ingrediënten binnenkort verlopen – zonder AI. Geeft recipes, summary en speech, bijv. voor de dagelijkse samenvatting. Zonder Mealie: leeg.",
+      "fields": {
+        "max_recipes": {
+          "name": "Aantal recepten",
+          "description": "Hoogstens zoveel ideeën."
+        }
+      }
     }
   },
   "selector": {
@@ -829,7 +841,8 @@
         "freeze": "… ingevroren",
         "thaw": "… uit de vriezer gehaald",
         "shelf_life": "Hoe lang is … houdbaar?",
-        "undo": "Maak dat ongedaan"
+        "undo": "Maak dat ongedaan",
+        "cook_mealie": "Wat kan ik uit Mealie koken?"
       }
     }
   },

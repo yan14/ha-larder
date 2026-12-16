@@ -127,6 +127,14 @@ blueprint:
       default: false
       selector:
         boolean:
+    mealie_recipes:
+      name: Add recipe ideas from Mealie
+      description: >
+        Also adds Mealie recipes that use what expires soon (Home Assistant's Mealie integration, no AI).
+        Rezeptideen aus Mealie – ohne KI, sortiert nach dem, was bald abläuft.
+      default: false
+      selector:
+        boolean:
     short:
       name: Short version
       description: >
@@ -149,6 +157,7 @@ variables:
   send_time: !input send_time
   latest_time: !input latest_time
   recipes: !input recipes
+  mealie_recipes: !input mealie_recipes
   buttons: !input buttons
   item_pushes: !input item_pushes
   max_item_pushes: !input max_item_pushes
@@ -199,13 +208,25 @@ actions:
           days: !input days
         response_variable: ideas
         continue_on_error: true
+  - if:
+      - condition: template
+        value_template: "{{ mealie_recipes }}"
+    then:
+      # 7.10 (#377): recipe ideas from Mealie, without AI
+      - action: larder.mealie_ideas
+        data:
+          max_recipes: 3
+        response_variable: mealie
+        continue_on_error: true
   - variables:
       message: |-
         {% if short %}{{ result.summary_short | default(result.summary) }}{% else %}{{ result.summary }}{% if ideas is defined and ideas.summary %}
 
-        {{ ideas.summary }}{% endif %}{% endif %}
+        {{ ideas.summary }}{% endif %}{% if mealie is defined and mealie.summary %}
+
+        {{ mealie.summary }}{% endif %}{% endif %}
       speech: >-
-        {{ result.speech }}{% if ideas is defined and ideas.speech %} {{ ideas.speech }}{% endif %}
+        {{ result.speech }}{% if ideas is defined and ideas.speech %} {{ ideas.speech }}{% endif %}{% if mealie is defined and mealie.speech %} {{ mealie.speech }}{% endif %}
       recipes_uri: >-
         /larder?view=recipes
       push_data: >-

@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.10.0
+
+Block 95 – recipes from elsewhere. Only through Home Assistant's official Mealie integration; without it nothing of it shows.
+
+- **Mealie bridge** (#374): **🥘 Mealie** in the recipe book searches Mealie (`mealie.get_recipes`), shows each hit with the stock check (✓ in stock, ⚠ missing, ⏳ expiring) and takes one over (`mealie.get_recipe`) with ingredients, steps, servings, time, tags and the link to the original page (source `mealie`; a second time opens it). WebSocket `larder/mealie_status`, `larder/mealie_search`, `larder/mealie_take` (administrators).
+- **Mealie meal plan in the week plan** (#375): setting *Mealie meal plan in the week plan* (off by default). The Mealie meal plan of the next two weeks comes into the week plan, marked *Mealie*, with the stock check, thaw reminder and *Cooked*; planning in Larder also plans in Mealie (`mealie.set_mealplan`, a recipe from Mealie as the recipe, anything else as a note). Deleted in Larder: deleted in Mealie too (`mealie.delete_mealplan`) and it does not come back; deleted in Mealie: removed from Larder while not cooked.
+- **Import recipe exports** (#376): **More → 📚 Import recipes** reads Paprika (`.paprikarecipes`, `.paprikarecipe`), Mealie and Tandoor exports (zip / JSON), schema.org JSON and Cooklang (`.cook`, also in a zip) – preview with the number of recipes and duplicates, then `larder/recipe_import` (source `import`, Paprika stars come along). Once, nothing online, nothing merged (`POST /api/larder/recipe_import`, administrators).
+- **Recipe ideas from Mealie** (#377): **🥘 Ideas from Mealie** on the recipes page, action `larder.mealie_ideas` (recipes, summary, speech) and the blueprint option *Add recipe ideas from Mealie* in the daily summary – sorted by how many ingredients expire soon, without AI. By voice: *What can I cook from Mealie?* (intent `LarderCookMealie`, `cook_mealie`).
+
 ## 7.9.1
 
 - **Packs with grams** (fix): in *Put away* a pack row reads *2 × 200 g* – with the unit g or ml the middle field is now the content of one pack (it became *200 pieces per pack* before). The size per piece of the product is set (`piece_size` in `larder/create_items`), so the stock and `larder.get_stock` show the grams. A pack saved with its amount in g/ml (without a size) now counts with that amount in the stock and in `larder.get_stock`.

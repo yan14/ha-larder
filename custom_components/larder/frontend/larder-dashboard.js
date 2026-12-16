@@ -38,6 +38,7 @@ const { installSeason, seasonTexts } = await import(`./larder-dashboard-season.j
 const { installRecipeBook, recipeBookTexts, sectionOf } = await import(`./larder-dashboard-recipebook.js${VERSION_QUERY}`); // 7.7 (Block 92)
 const { installCooking2, cooking2Texts } = await import(`./larder-dashboard-cooking2.js${VERSION_QUERY}`); // 7.8 (Block 93)
 const { installRecipes2, recipes2Texts } = await import(`./larder-dashboard-recipes2.js${VERSION_QUERY}`); // 7.9 (Block 94)
+const { installMealie, mealieTexts } = await import(`./larder-dashboard-mealie.js${VERSION_QUERY}`); // 7.10 (Block 95)
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -1166,6 +1167,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-data", `📦 ${t.menuData}`, admin, () => this.openDataDialog()],
         // 6.7 (#201): one icon per entry (no second 📥, 📋 or 🛟)
         ["menu-grocy", `🔄 ${t.grocyMenu}`, admin, () => this.openGrocyImport()],
+        ["menu-recipe-import", `📚 ${mealieTexts(this._hass).importMenu}`, admin && this.feature("recipes"), () => this.openRecipeImport(), mealieTexts(this._hass).importSub], // 7.10 (#376)
         ["menu-estimates", `🧠 ${t.menuEstimates}`, admin, () => this.setView("estimates"), t.menuEstimatesSub],
         ["menu-settings", `⚙ ${t.menuSettings}`, admin, () => navigate(`/config/integrations/integration/${DOMAIN}`)],
       ]],
@@ -3740,6 +3742,8 @@ export class LarderDashboard extends HTMLElement {
       bar.append(link);
       const text = this.recipeTextButton(); // 7.9 (#399): from pasted text
       if (text) bar.append(text);
+      const mealie = this.mealieButton(); // 7.10 (#374): from Mealie
+      if (mealie) bar.append(mealie);
       const add = el("button", "", `＋ ${t.recipeShort}`);
       add.type = "button";
       add.dataset.role = "add-recipe";
@@ -3794,6 +3798,8 @@ export class LarderDashboard extends HTMLElement {
       box.append(el("h3", "", t.aiBoxTitle), el("p", "hint", t.aiBoxHint), ai);
       frag.append(box);
     } else if (this._aiSetupHint()) frag.append(this._aiSetupHint());
+    const mealieIdeas = this.mealieIdeasBox(); // 7.10 (#377)
+    if (mealieIdeas) frag.append(mealieIdeas);
 
     if (this._photo === "busy") frag.append(el("p", "note", t.photoBusy));
     else if (this._photo && this._photo.error) {
@@ -4412,6 +4418,7 @@ export class LarderDashboard extends HTMLElement {
         titleEl.addEventListener("click", () => this.openPlannedRecipe(plan));
       }
       li.append(el("span", "day", `${t.planDay(plan.date, lang)}${meals.length > 1 && plan.meal ? ` · ${plan.meal}` : ""}`), titleEl);
+      if (plan.source === "mealie") li.append(this.mealieMark()); // 7.10 (#375)
       if (used) li.append(el("span", "used", used));
       if (plan.cost && plan.cost.total !== null && plan.cost.total !== undefined) {
         const cost = el("span", "used priceinfo", t.planCost(money(plan.cost.total, comma), plan.cost.unpriced));
@@ -5249,6 +5256,7 @@ installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, together
 installCheckout(LarderDashboard, { el, DOMAIN, isAdmin, sectionNames });
 installSeason(LarderDashboard, { el, DOMAIN });
 installRecipes2(LarderDashboard, { el, DOMAIN, isAdmin });
+installMealie(LarderDashboard, { el, DOMAIN, isAdmin });
 installCooking2(LarderDashboard, { el, DOMAIN, isAdmin, shrinkPicture, saveOptions, setCompartmentPictures });
 installRecipeBook(LarderDashboard, { el, DOMAIN, isAdmin, shrinkPicture, DIET_KEYS, DIET_ICONS, dietName: (hass, key) => texts(hass).diets[key] || key });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });

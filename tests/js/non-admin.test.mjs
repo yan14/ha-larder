@@ -7,7 +7,7 @@ import { DOSES, makeHass, mount, go, flush, $, $$ } from "./dashboard-setup.mjs"
 
 // websocket commands with @require_admin in the backend (tests/test_non_admin.py keeps this list complete)
 export const ADMIN_ONLY = new Set(
-  "area_scope_set area_scopes_auto area_storage_set estimate_add estimate_delete estimate_set estimate_suggestion estimate_suggestions estimates estimates_import feature_set grocy_import grocy_preview group_suggestion history_outcome journal_undo nfc_unlink product_group recipe_check_only recipe_delete recipe_from_url recipe_save scan_session section_order section_own shop_location shop_search shopping_list_set vacuum_answer voucher_code cookbook_save cookbook_delete recipe_tags recipe_picture equipment_save place_picture leisure_set recipe_from_text"
+  "area_scope_set area_scopes_auto area_storage_set estimate_add estimate_delete estimate_set estimate_suggestion estimate_suggestions estimates estimates_import feature_set grocy_import grocy_preview group_suggestion history_outcome journal_undo nfc_unlink product_group recipe_check_only recipe_delete recipe_from_url recipe_save scan_session section_order section_own shop_location shop_search shopping_list_set vacuum_answer voucher_code cookbook_save cookbook_delete recipe_tags recipe_picture equipment_save place_picture leisure_set recipe_from_text mealie_take recipe_import"
     .split(" ")
     .map((t) => `larder/${t}`),
 );

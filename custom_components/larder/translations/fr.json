@@ -308,7 +308,8 @@
               "thaw_days": "Décongélation : jours à l'avance",
               "freezer_first_weeks": "Congélateur d'abord : semaines avant la fin de la meilleure qualité",
               "meals": "Repas du planning",
-              "diets": "Régimes du foyer"
+              "diets": "Régimes du foyer",
+              "mealie_plan": "Planning Mealie dans le planning de la semaine"
             },
             "data_description": {
               "recipe_days": "Les idées de recettes « avec les restes » utilisent les boîtes qui périment dans ce nombre de jours (0 = aujourd'hui seulement). Dans le tableau de bord, vous pouvez changer la période pour une demande ou la désactiver.",
@@ -318,7 +319,8 @@
               "thaw_days": "Combien de jours avant le jour prévu le résumé rappelle les boîtes au congélateur (0 = le jour même).",
               "freezer_first_weeks": "Les produits congelés dont la meilleure qualité se termine dans ce nombre de semaines passent en premier dans la proposition de semaine et les idées de recettes – après ce qui périme bientôt au réfrigérateur. 0 = désactivé.",
               "meals": "Repas d'une journée, séparés par des virgules (p. ex. Petit-déjeuner, Déjeuner, Dîner). Vide = Petit-déjeuner, Déjeuner, Dîner.",
-              "diets": "Les idées de recettes IA et la proposition de semaine les respectent ; les recettes du livre ne sont proposées que si elles portent ces étiquettes (végétalien compte aussi comme végétarien et sans lactose)."
+              "diets": "Les idées de recettes IA et la proposition de semaine les respectent ; les recettes du livre ne sont proposées que si elles portent ces étiquettes (végétalien compte aussi comme végétarien et sans lactose).",
+              "mealie_plan": "Avec l'intégration Mealie de Home Assistant : le planning de repas Mealie des deux prochaines semaines apparaît dans le planning de la semaine (avec le contrôle du stock et « Cuisiné »), et ce que tu planifies dans Larder va aussi dans Mealie. Désactivé = rien n'est échangé."
             }
           },
           "notifications": {
@@ -744,6 +746,16 @@
           "description": "Seulement cette pièce « Plaisir / loisir »."
         }
       }
+    },
+    "mealie_ideas": {
+      "name": "Idées de recettes de Mealie",
+      "description": "Recettes Mealie (via l'intégration Mealie de Home Assistant), triées selon le nombre d'ingrédients qui périment bientôt – sans IA. Renvoie recipes, summary et speech, p. ex. pour le résumé quotidien. Sans Mealie : vide.",
+      "fields": {
+        "max_recipes": {
+          "name": "Nombre de recettes",
+          "description": "Au plus autant d'idées."
+        }
+      }
     }
   },
   "selector": {
@@ -829,7 +841,8 @@
         "freeze": "… congelé",
         "thaw": "… sorti pour décongeler",
         "shelf_life": "Combien de temps se conserve … ?",
-        "undo": "Annule ça"
+        "undo": "Annule ça",
+        "cook_mealie": "Qu'est-ce que je peux cuisiner avec Mealie ?"
       }
     }
   },

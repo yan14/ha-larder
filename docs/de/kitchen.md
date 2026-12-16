@@ -3,7 +3,7 @@
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/kitchen.md)
 
 <!-- toc -->
-- **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Fotos, Sterne und Ordnung](#fotos-sterne-und-ordnung) · [Suchen, Text, teilen und drucken](#suchen-text-teilen-und-drucken) · [Gekocht, Küchengeräte und Mengen](#gekocht-küchengeräte-und-mengen) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
+- **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Fotos, Sterne und Ordnung](#fotos-sterne-und-ordnung) · [Suchen, Text, teilen und drucken](#suchen-text-teilen-und-drucken) · [Mealie und Rezepte aus anderen Apps](#mealie-und-rezepte-aus-anderen-apps) · [Gekocht, Küchengeräte und Mengen](#gekocht-küchengeräte-und-mengen) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
 - **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Monatsbericht](#monatsbericht) · [Jahresrückblick](#jahresrückblick) · [Wochenrückblick](#wochenrückblick) · [Angebrochenes](#angebrochenes) · [Retten-Liste der Woche](#retten-liste-der-woche) · [Ablaufende Medikamente](#ablaufende-medikamente) · [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) · [Bald leer und Rückrufe](#bald-leer-und-rückrufe)
 - **[Wochenplan](#wochenplan)**: [Wochenvorschlag](#wochenvorschlag) · [Woche füllen nach Regeln](#woche-füllen-nach-regeln) · [Saisonkalender](#saisonkalender)
 - **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [An der Kasse](#an-der-kasse) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
@@ -84,6 +84,15 @@ Seit 7.9:
 - **📋 Rezept aus Text** (Administratoren): Text aus WhatsApp, einer Mail oder einer Webseite einfügen → **Aufteilen**. Larder erkennt den Titel (erste Zeile), *Zutaten* / *Zubereitung*, Aufzählungen, nummerierte Schritte, *Für 4 Personen* und *30 Min.*, auch ohne Überschriften; Abschnitte wie *Für den Teig:* bleiben. Danach öffnet sich das Rezept zum Prüfen. Mit eingerichteter KI räumt **✨ Mit KI aufräumen** unordentlichen Text auf.
 - **📤 Teilen:** im geöffneten Rezept – Titel, Personen (so wie gerade umgerechnet), Zutaten, Schritte und Quelle als Text, über das Teilen-Menü oder zum Kopieren; für alle, auch ohne Home Assistant.
 - **🖨 Drucken:** im geöffneten Rezept eine saubere Druckseite (Foto, Zutaten in der gewählten Personenzahl, Schritte) – dort **Drucken** oder **Als PDF sichern**; optional ein **QR-Code**, der das Rezept in Larder öffnet. Ist ein Kochbuch gewählt, druckt **🖨 „Name“ drucken** das ganze Kochbuch, ein Rezept pro Seite.
+
+### Mealie und Rezepte aus anderen Apps
+
+Seit 7.10. Larder spricht nie selbst mit Mealie, sondern nur über die offizielle [Mealie-Integration](https://www.home-assistant.io/integrations/mealie/) von Home Assistant. Ohne sie bleibt alles hier unsichtbar.
+
+- **🥘 Mealie** im Rezeptbuch (Administratoren): sucht in Mealie (leer = alle) und zeigt bei jedem Treffer den Vorratscheck: *✓ 3/5 da*, *⚠ fehlt: Sahne*, *⏳ bald weg: Reis*. **Übernehmen** legt das Rezept mit Zutaten, Schritten, Personen, Zeit, Tags und Link zur Originalseite ins Rezeptbuch (Quelle *Mealie*). Ein zweites Mal öffnet es das schon übernommene Rezept.
+- **🥘 Ideen aus Mealie** (für alle, auf der Rezeptseite): **Ideen laden** zeigt Mealie-Rezepte, die verbrauchen, was bald abläuft – das, was am meisten rettet, zuerst, ohne KI. Per Sprache: *Was kann ich aus Mealie kochen?* In der [täglichen Zusammenfassung](#tägliche-zusammenfassung) schaltet *Add recipe ideas from Mealie* die Ideen dazu (Aktion `larder.mealie_ideas`).
+- **Mealie-Essensplan im Wochenplan** (Einstellung unter *Rezepte & Wochenplan*, aus als Standard): Der Mealie-Essensplan der nächsten zwei Wochen erscheint im [Wochenplan](#wochenplan) mit dem Zeichen *Mealie*, mit fehlenden Zutaten, Auftau-Erinnerung und **✓ Gekocht** wie jedes Gericht. Was du in Larder planst, kommt auch in den Mealie-Essensplan (ein Rezept aus Mealie als Rezept, alles andere als Notiz). Löschst du einen Eintrag in Larder, wird er auch in Mealie gelöscht und kommt nicht wieder. Ein in Mealie gelöschter Eintrag verschwindet aus Larder, solange er nicht gekocht ist.
+- **📚 Rezepte importieren** (**Mehr → Einrichtung**, Administratoren): Export-Dateien aus **Paprika** (`.paprikarecipes`), **Mealie** und **Tandoor** (Export-`.zip` oder `.json`) und **Cooklang** (`.cook`, auch mehrere in einem `.zip`). Die Vorschau zeigt, wie viele Rezepte drin sind und welche es schon gibt (gleicher Titel). **Rezepte, die es schon gibt, überspringen** ist an. Wie der Grocy-Import einmalig: Nichts geht online, nichts wird zusammengelegt, Bilder bleiben draußen. Paprika-Sterne kommen mit.
 
 ### Gekocht, Küchengeräte und Mengen
 

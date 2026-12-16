@@ -54,9 +54,10 @@ PLAN_SHOW, PLAN_ADD, PLAN_MOVE, COOKED, PLAN_FILL, SHOP_LIST, SHOP_FOR = (
     "LarderPlanShow", "LarderPlanAdd", "LarderPlanMove", "LarderCooked", "LarderPlanFill", "LarderShopList", "LarderShopFor",
 )
 CHANGED, CHARGED, BATTERY_TYPE, BATTERY_STOCK = "LarderChanged", "LarderCharged", "LarderBatteryType", "LarderBatteryStock"
+COOK_MEALIE = "LarderCookMealie"  # 7.10 (#377)
 QUESTIONS = (
     HAVE, WHERE, EXPIRING, CONTAINER, COOK_TODAY, RUNNING_LOW, SHOPPING_LIST, IN_PLACE, SHELF_LIFE,
-    PLAN_SHOW, SHOP_LIST, SHOP_FOR, BATTERY_TYPE, BATTERY_STOCK,
+    PLAN_SHOW, SHOP_LIST, SHOP_FOR, BATTERY_TYPE, BATTERY_STOCK, COOK_MEALIE,
 )
 BOOKINGS = (USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL, PUT_AWAY, FREEZE, THAW, PLAN_ADD, PLAN_MOVE, COOKED, PLAN_FILL, CHANGED, CHARGED)
 # 7.1 (#356): the cooking mode by voice
@@ -74,7 +75,7 @@ _SHORT = {  # names for the action and the blueprints
     "opened": OPENED, "add_to_list": ADD_TO_LIST, "fill": FILL,
     "plan_show": PLAN_SHOW, "plan_add": PLAN_ADD, "plan_move": PLAN_MOVE, "cooked": COOKED, "plan_fill": PLAN_FILL,
     "shop_list": SHOP_LIST, "shop_for": SHOP_FOR, "changed": CHANGED, "charged": CHARGED, "battery_type": BATTERY_TYPE,
-    "battery_stock": BATTERY_STOCK,
+    "battery_stock": BATTERY_STOCK, "cook_mealie": COOK_MEALIE,
 }
 _NEEDS = {
     PUT_AWAY: ("product",), IN_PLACE: ("place",), FREEZE: ("product",), THAW: ("product",), SHELF_LIFE: ("product",),
@@ -107,6 +108,7 @@ _DESCRIPTIONS = {
     WHERE: "Larder: where a product is kept (area and compartment). Slot product: its name as spoken.",
     EXPIRING: "Larder: what expires soon or has expired (food in containers, bags and packs).",
     CONTAINER: "Larder: what is inside a storage container, e.g. 'Box 3'. Slot container: its name or number as spoken.",
+    COOK_MEALIE: "Larder: which recipe from Mealie (Home Assistant's Mealie integration) uses what expires soon, by the stock – without AI.",
     COOK_TODAY: "Larder: what is planned to cook today; otherwise a recipe that fits the stock or what has to be used up.",
     RUNNING_LOW: "Larder: which products are below their minimum stock.",
     SHOPPING_LIST: "Larder: read the open items of the shopping list.",
@@ -169,6 +171,9 @@ _TEXT: dict[str, dict[str, Any]] = {
         "fits": lambda title, have, total: f"Geplant ist nichts. Aus dem Vorrat passt {title}, {have} von {total} Zutaten sind da.",
         "rescue": lambda items: f"Geplant ist nichts. Bald verbraucht werden sollte: {items}.",
         "nothing": "Geplant ist nichts, und nichts muss dringend weg.",
+        "mealie_fits": lambda title, have, total, soon: f"Aus Mealie passt {title}: {have} von {total} Zutaten sind da" + (f", und {soon} wird verbraucht." if soon else "."),
+        "mealie_none": "In Mealie habe ich nichts gefunden, das zum Vorrat passt.",
+        "mealie_off": "Mealie ist in Home Assistant nicht eingerichtet.",
         "low_none": "Nichts ist unter dem Mindestbestand.",
         "low": lambda items: f"Zur Neige gehen: {items}.",
         "used_up": lambda name, left: f"Okay, {name} ist ausgebucht." + (f" Noch {left} da." if left else " Das war das letzte."),
@@ -246,6 +251,9 @@ _TEXT: dict[str, dict[str, Any]] = {
         "fits": lambda title, have, total: f"Nothing is planned. From the stock, {title} fits, {have} of {total} ingredients are there.",
         "rescue": lambda items: f"Nothing is planned. These should be used up soon: {items}.",
         "nothing": "Nothing is planned, and nothing has to go urgently.",
+        "mealie_fits": lambda title, have, total, soon: f"From Mealie, {title} fits: {have} of {total} ingredients are there" + (f", and it uses {soon}." if soon else "."),
+        "mealie_none": "I found nothing in Mealie that fits the stock.",
+        "mealie_off": "Mealie is not set up in Home Assistant.",
         "low_none": "Nothing is below its minimum stock.",
         "low": lambda items: f"Running low: {items}.",
         "used_up": lambda name, left: f"Okay, {name} is booked out." + (f" {left} left." if left else " That was the last one."),
@@ -323,6 +331,9 @@ _TEXT: dict[str, dict[str, Any]] = {
         "fits": lambda title, have, total: f"Rien n'est prévu. Avec le stock, {title} convient, {have} ingrédients sur {total} sont là.",
         "rescue": lambda items: f"Rien n'est prévu. À consommer bientôt : {items}.",
         "nothing": "Rien n'est prévu, et rien ne presse.",
+        "mealie_fits": lambda title, have, total, soon: f"De Mealie, {title} convient : {have} ingrédients sur {total} sont là" + (f", et ça utilise {soon}." if soon else "."),
+        "mealie_none": "Je n'ai rien trouvé dans Mealie qui convienne au stock.",
+        "mealie_off": "Mealie n'est pas configuré dans Home Assistant.",
         "low_none": "Rien n'est sous le stock minimum.",
         "low": lambda items: f"Bientôt épuisé : {items}.",
         "used_up": lambda name, left: f"D'accord, {name} est sorti du stock." + (f" Il en reste {left}." if left else " C'était le dernier."),
@@ -400,6 +411,9 @@ _TEXT: dict[str, dict[str, Any]] = {
         "fits": lambda title, have, total: f"Er is niets gepland. Uit de voorraad past {title}, {have} van {total} ingrediënten zijn er.",
         "rescue": lambda items: f"Er is niets gepland. Binnenkort opmaken: {items}.",
         "nothing": "Er is niets gepland en niets moet dringend op.",
+        "mealie_fits": lambda title, have, total, soon: f"Uit Mealie past {title}: {have} van {total} ingrediënten zijn er" + (f", en het gebruikt {soon}." if soon else "."),
+        "mealie_none": "Ik vond niets in Mealie dat bij de voorraad past.",
+        "mealie_off": "Mealie is niet ingesteld in Home Assistant.",
         "low_none": "Niets zit onder de minimumvoorraad.",
         "low": lambda items: f"Bijna op: {items}.",
         "used_up": lambda name, left: f"Oké, {name} is uitgeboekt." + (f" Nog {left} over." if left else " Dat was de laatste."),
@@ -888,6 +902,23 @@ async def _cook_today(hass, slots, lang, text) -> Answer:
     return Answer(text["nothing"])
 
 
+async def _cook_mealie(hass, slots, lang, text) -> Answer:
+    """7.10 (#377): which Mealie recipe uses what expires soon (without AI)."""
+    from .mealie import async_ideas, available  # noqa: PLC0415
+
+    if not available(hass):
+        return Answer(text["mealie_off"], ok=False)
+    try:
+        ideas = await async_ideas(hass, 3)
+    except HomeAssistantError:
+        ideas = []
+    if not ideas:
+        return Answer(text["mealie_none"])
+    best = ideas[0]
+    soon = _join(best["soon_names"][:3], text["and"]) if best["soon_names"] else ""
+    return Answer(text["mealie_fits"](best["title"], best["have"], best["total"], soon), data={"recipe": best["title"], "recipes": [r["title"] for r in ideas]})
+
+
 async def _running_low(hass, slots, lang, text) -> Answer:
     from .stock import async_get_stock, stock_overview  # noqa: PLC0415
 
@@ -1364,7 +1395,7 @@ _HANDLERS = {
     PUT_AWAY: _put_away, IN_PLACE: _in_place, FREEZE: _freeze, THAW: _thaw, SHELF_LIFE: _shelf_life,
     COOK_NEXT: _cook_next, COOK_BACK: _cook_back, COOK_REPEAT: _cook_repeat, COOK_AMOUNT: _cook_amount,
     COOK_TIMER: _cook_timer, COOK_TIMER_LEFT: _cook_timer_left,
-    HAVE: _have, WHERE: _where, EXPIRING: _expiring, CONTAINER: _container, COOK_TODAY: _cook_today,
+    HAVE: _have, WHERE: _where, EXPIRING: _expiring, CONTAINER: _container, COOK_TODAY: _cook_today, COOK_MEALIE: _cook_mealie,
     RUNNING_LOW: _running_low, SHOPPING_LIST: _shopping_list, USED_UP: _used_up, THROWN_AWAY: _thrown,
     OPENED: _opened, ADD_TO_LIST: _add_to_list, FILL: _fill,
 }

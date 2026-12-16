@@ -308,7 +308,8 @@
               "thaw_days": "Thawing: days ahead",
               "freezer_first_weeks": "Freezer first: weeks before the end of best quality",
               "meals": "Meals in the meal plan",
-              "diets": "Diets in the household"
+              "diets": "Diets in the household",
+              "mealie_plan": "Mealie meal plan in the week plan"
             },
             "data_description": {
               "recipe_days": "Recipe ideas \"from leftovers\" use containers that expire within this many days (0 = today only). In the dashboard you can change the period for a single request or turn it off.",
@@ -318,7 +319,8 @@
               "thaw_days": "How many days before the planned day the summary reminds you of containers in the freezer (0 = on the day itself).",
               "freezer_first_weeks": "Frozen food whose best quality ends within this many weeks comes first in the week suggestion and the recipe ideas – after what expires soon in the fridge. 0 = off.",
               "meals": "Meals of a day, separated by commas (e.g. Breakfast, Lunch, Dinner). Empty = Breakfast, Lunch, Dinner.",
-              "diets": "AI recipe ideas and the week suggestion keep to them; recipes of the book are suggested only when they carry these tags (vegan also counts as vegetarian and lactose-free)."
+              "diets": "AI recipe ideas and the week suggestion keep to them; recipes of the book are suggested only when they carry these tags (vegan also counts as vegetarian and lactose-free).",
+              "mealie_plan": "With Home Assistant's Mealie integration: the Mealie meal plan of the next two weeks shows in the week plan (with the stock check and “Cooked”), and what you plan in Larder also goes to the Mealie meal plan. Off = nothing goes between the plans."
             }
           },
           "notifications": {
@@ -744,6 +746,16 @@
           "description": "Only this \"Genuss / Hobby\" area."
         }
       }
+    },
+    "mealie_ideas": {
+      "name": "Recipe ideas from Mealie",
+      "description": "Mealie recipes (through Home Assistant's Mealie integration), sorted by how many ingredients expire soon – without AI. Returns recipes, summary and speech, e.g. for the daily summary. Without Mealie: empty.",
+      "fields": {
+        "max_recipes": {
+          "name": "Number of recipes",
+          "description": "At most this many ideas."
+        }
+      }
     }
   },
   "selector": {
@@ -829,7 +841,8 @@
         "freeze": "… frozen",
         "thaw": "… taken out to thaw",
         "shelf_life": "How long does … keep?",
-        "undo": "Undo that"
+        "undo": "Undo that",
+        "cook_mealie": "What can I cook from Mealie?"
       }
     }
   },
