@@ -951,6 +951,13 @@ def _state(hass: HomeAssistant, registry: er.EntityRegistry, platform: str, cc: 
     return state
 
 
+def _num(state: Any) -> bool:
+    try:
+        return state is not None and float(state.state) > 0
+    except (TypeError, ValueError):
+        return False
+
+
 def pack_entries(hass: HomeAssistant, exclude: set[str] | None = None) -> list[dict[str, Any]]:
     """All packs with content, count and place (leave out emptied, just removed ones via `exclude`)."""
     registry = er.async_get(hass)
@@ -998,6 +1005,12 @@ def pack_entries(hass: HomeAssistant, exclude: set[str] | None = None) -> list[d
                 "kind": kind_of(entry),
                 "pack_size": max(1, int(attrs.get("pack_size") or 1)),
                 "piece": attrs.get("piece"),
+                # 7.9.1: a pack with its amount in g / ml ("250 g" instead of pieces)
+                **(
+                    {"measured": {"amount": float(count_state.state), "unit": "g" if unit_state.state == "grams" else "ml"}}
+                    if unit_state and unit_state.state in ("grams", "milliliters") and _num(count_state)
+                    else {}
+                ),
                 "battery": attrs.get("battery"),  # 6.22 (#307)
                 "image": attrs.get("image"),  # 6.24 (#309): front picture from Open Food Facts
                 "use_by": attrs.get("use_by"),  # 6.25 (#250): set by hand (True/False) or None
@@ -1020,6 +1033,9 @@ def stock_overview(hass: HomeAssistant, minimums: dict[str, dict[str, Any]], sto
             key, {"key": key, "name": item["content"], "count": 0, "places": [], "brand": None, "package": None}
         )
         product["count"] += item["count"]
+        if measured := item.get("measured"):  # 7.9.1: packs with their own g / ml
+            sums = product.setdefault("measured", {})
+            sums[measured["unit"]] = round(sums.get(measured["unit"], 0) + measured["amount"], 1)
         if item["kind"] in NON_FOOD_KINDS:
             product["kind"] = item["kind"]
         if item["pack_size"] > 1:
@@ -1104,6 +1120,12 @@ def stock_overview(hass: HomeAssistant, minimums: dict[str, dict[str, Any]], sto
             # 6.11 (Block 60): group, size per piece, total amount, unit price, amount per tap
             if group := stock.group_of(product["name"]):
                 product["group"] = group
+            measured = product.pop("measured", None)
+            if measured and len(measured) == 1 and not stock.size_of(product["name"], product.get("package")):
+                # 7.9.1: only packs with their own amount – that is the total
+                unit, amount = next(iter(measured.items()))
+                product["amount"] = amount
+                product["size"] = {"amount": round(amount / max(1, product["count"]), 1), "unit": unit, "source": "packs"}
             if size := stock.size_of(product["name"], product.get("package")):
                 product["size"] = size
                 product["amount"] = round(product["count"] * size["amount"], 1)

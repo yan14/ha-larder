@@ -2261,7 +2261,9 @@ export class LarderDashboard extends HTMLElement {
     const editing = admin && this._areaEdit;
     for (const area of Object.values(this._hass.areas || {})) {
       const tagged = labelIds && (area.labels || []).some((l) => labelIds.includes(l));
-      if ((editing || (tagged && areaAllows(area.area_id, this._opts.scope))) && !groups.has(area.area_id)) {
+      // 7.9.1: an empty "Genuss / Hobby" area only on its tab, other areas never there
+      const onTab = (this._opts.scope === "leisure") === isLeisureArea(area.area_id);
+      if ((editing || (tagged && onTab && areaAllows(area.area_id, this._opts.scope))) && !groups.has(area.area_id)) {
         groups.set(area.area_id, { key: area.area_id, name: area.name, count: 0, soon: 0 });
       }
     }

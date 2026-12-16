@@ -128,3 +128,28 @@ async def test_get_stock_only_for_administrators(hass: HomeAssistant, hass_ws_cl
         await hass.services.async_call(
             "larder", "get_stock", {}, blocking=True, return_response=True, context=Context(user_id=hass_read_only_user.id)
         )
+
+
+async def test_packs_with_grams_per_pack(hass: HomeAssistant, hass_ws_client) -> None:
+    """7.9.1: "2 × 200 g" when putting away – two packs, 200 g each (size per piece)."""
+    humidor, _ = await _leisure(hass, hass_ws_client)
+    res = await _ws(
+        hass, hass_ws_client, type="larder/create_items", kind="pack", area_id=humidor.id,
+        items=[{"content": "Adalya Love 66", "quantity": 2, "unit": "pieces", "piece_size": {"amount": 200, "unit": "g"}}],
+    )
+    assert res["success"]
+    assert (await async_get_stock(hass)).size_of("Adalya Love 66") == {"amount": 200.0, "unit": "g", "source": "own"}
+    out = await hass.services.async_call("larder", "get_stock", {"product": "Love 66"}, blocking=True, return_response=True)
+    assert [(p["packs"], p["grams"]) for p in out["products"]] == [(2, 400)]
+    bad = await _ws(hass, hass_ws_client, type="larder/create_items", kind="pack", items=[{"content": "X", "piece_size": {"amount": 1, "unit": "kg"}}])
+    assert not bad["success"]
+
+
+async def test_pack_with_its_own_grams(hass: HomeAssistant, hass_ws_client) -> None:
+    humidor, _ = await _leisure(hass, hass_ws_client)
+    await _ws(hass, hass_ws_client, type="larder/create_items", kind="pack", area_id=humidor.id, items=[{"content": "Musthave Pinkman", "quantity": 125, "unit": "grams"}])
+    out = await hass.services.async_call("larder", "get_stock", {"product": "Pinkman"}, blocking=True, return_response=True)
+    assert [(p["packs"], p["grams"]) for p in out["products"]] == [(1, 125)]
+    stock = (await _ws(hass, hass_ws_client, type="larder/stock", leisure=True))["result"]["products"]
+    pinkman = next(p for p in stock if p["name"] == "Musthave Pinkman")
+    assert pinkman["amount"] == 125 and pinkman["size"]["unit"] == "g"

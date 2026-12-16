@@ -1077,6 +1077,11 @@ export function buildItems(kind, rows, vacuum = true) {
       if (size > 1) product.pack_size = size;
       if (piece) product.piece = piece;
       if (Object.keys(product).length) item.product = product;
+    } else if (kind === "pack" && parseFloat(row.packSize) > 0 && ["grams", "milliliters"].includes(row.unit)) {
+      // 7.9.1: "2 × 200 g" – two packs of 200 g each (the size per piece of the product, #255)
+      item.quantity = Math.max(1, quantity || 1);
+      item.unit = "pieces";
+      item.piece_size = { amount: Math.min(99999, Math.round(parseFloat(row.packSize) * 10) / 10), unit: row.unit === "grams" ? "g" : "ml" };
     } else if (kind === "pack" && parseInt(row.packSize, 10) > 1) {
       // 6.16 (#292): packs × pieces per pack (the server counts pieces and remembers the size)
       item.quantity = Math.max(1, quantity || 1);
@@ -2882,6 +2887,19 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         size.title = t.packSize;
         const known = piecesOfPackage(values.product);
         if (known > 1) size.value = String(known);
+        // 7.9.1: with g / ml the field is the content of one pack ("2 × 200 g"), else pieces per pack
+        const sizeLabel = () => {
+          const measured = { grams: "g", milliliters: "ml" }[unit.value];
+          const text = measured ? `${measured} ${t.packSizeShort || t.packSize}` : t.packSizeShort || t.packSize;
+          size.placeholder = text;
+          size.title = measured ? text : t.packSize;
+          size.setAttribute("aria-label", measured ? text : t.packSize);
+          size.max = measured ? "99999" : "999";
+          size.step = measured ? "0.1" : "1";
+          size.inputMode = measured ? "decimal" : "numeric";
+        };
+        unit.addEventListener("change", sizeLabel);
+        sizeLabel();
         const times = el("label", "times", "×");
         times.prepend(quantity);
         second.append(times, size, unit);

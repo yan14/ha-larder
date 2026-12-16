@@ -67,9 +67,12 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
     for item in pack_entries(hass):
         if item["area_id"] not in areas or (product and not _matches(product, item["content"])):
             continue
-        size = stock.size_of(item["content"], item.get("package")) if stock else None
-        amount = size["amount"] * item["count"] if size and size["unit"] in ("g", "ml") else None
-        unit = size["unit"] if size else None
+        if measured := item.get("measured"):  # a pack with its own amount in g / ml
+            amount, unit = measured["amount"], measured["unit"]
+        else:
+            size = stock.size_of(item["content"], item.get("package")) if stock else None
+            amount = size["amount"] * item["count"] if size and size["unit"] in ("g", "ml") else None
+            unit = size["unit"] if size else None
         entry = line(item["content"], item.get("brand"))
         where = place(entry, item["area_id"])
         _add(entry, item["count"], amount, unit)

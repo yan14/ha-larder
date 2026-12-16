@@ -3,6 +3,11 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.9.1
+
+- **Packs with grams** (fix): in *Put away* a pack row reads *2 × 200 g* – with the unit g or ml the middle field is now the content of one pack (it became *200 pieces per pack* before). The size per piece of the product is set (`piece_size` in `larder/create_items`), so the stock and `larder.get_stock` show the grams. A pack saved with its amount in g/ml (without a size) now counts with that amount in the stock and in `larder.get_stock`.
+- **Empty "Genuss / Hobby" areas** (fix): on the *Areas* page an empty leisure area showed on the normal tabs, and empty normal areas on the 🍷 tab.
+
 ## 7.9.0
 
 Block 94: recipes in and out, search (#389, #399, #400, #401) and `larder.get_stock` (#421).

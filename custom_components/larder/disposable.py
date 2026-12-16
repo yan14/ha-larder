@@ -212,6 +212,10 @@ async def async_create_items(
                     "product": {**(item.get("product") or {}), "pack_size": size}}
         if item.get("product"):
             await ents["content"].async_set_product(dict(item["product"]))
+        if (piece := item.get("piece_size")) and kind in PACK_KINDS:
+            from .stock import async_get_stock  # noqa: PLC0415
+
+            (await async_get_stock(hass)).set_size(str(item["content"]), piece["amount"], piece["unit"])
         if "filled_at" in ents:
             await ents["filled_at"].async_set_value(dt_util.now())
         quantity = int(item.get("quantity") or 0)
@@ -301,6 +305,11 @@ _ITEM = vol.Schema(
         vol.Optional("product"): dict,
         # 6.16 (#292): `quantity` counts packs of this many pieces (Kinder bars 5, a crate 6 bottles)
         vol.Optional("pack_size"): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),
+        # 7.9.1: the content of one pack ("2 × 200 g") – becomes the size per piece of the product (#255)
+        vol.Optional("piece_size"): {
+            vol.Required("amount"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=99999)),
+            vol.Required("unit"): vol.In(["g", "ml"]),
+        },
     }
 )
 
