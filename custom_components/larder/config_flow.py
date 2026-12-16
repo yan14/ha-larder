@@ -41,6 +41,7 @@ from .const import (
     CONF_AREA,
     CONF_CALENDAR_ENTITY,
     CONF_CC,
+    CONF_COUPON_SENSORS,
     CONF_DIETS,
     CONF_ESTIMATE_MODE,
     CONF_FEATURES,
@@ -52,6 +53,7 @@ from .const import (
     CONF_MEALIE_PLAN,
     CONF_MEALS,
     CONF_NFC_NOTIFY,
+    CONF_OFFER_SENSORS,
     CONF_OPENED_DAYS,
     CONF_OWN_CALENDAR,
     CONF_PLAN_DAYS,
@@ -59,6 +61,7 @@ from .const import (
     CONF_QR_CODE,
     CONF_RECALL_CHECK,
     CONF_RECALL_STATE,
+    CONF_RECEIPT_SENSORS,
     CONF_RECIPE_DAYS,
     CONF_REORDER_SHOPPING,
     CONF_REPAIR_HINTS,
@@ -290,6 +293,7 @@ OPTION_SECTIONS: dict[str, tuple[str, ...]] = {
         CONF_CALENDAR_ENTITY, CONF_OWN_CALENDAR, CONF_NFC_NOTIFY, CONF_REPAIR_HINTS, CONF_TEMPERATURE_WARNING,
         CONF_RECALL_CHECK, CONF_RECALL_STATE, CONF_WATCH_ALLERGENS, CONF_WASTE_GOAL,
     ),
+    "offers": (CONF_OFFER_SENSORS, CONF_COUPON_SENSORS, CONF_RECEIPT_SENSORS),  # 7.11 (Block 96)
     "supply": (CONF_SUPPLY_CHECK, CONF_SUPPLY_PERSONS, CONF_SUPPLY_DAYS),
     "features": CONF_FEATURES,  # 6.16 (#263)
     "community": (CONF_OFF_USER, CONF_OFF_PASSWORD, CONF_OFF_TEST),  # 6.19 (Block 65)
@@ -454,6 +458,16 @@ class LarderOptionsFlow(OptionsFlow):
                         vol.Optional(CONF_WASTE_GOAL, default=0): NumberSelector(
                             NumberSelectorConfig(min=0, max=50, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="%")
                         ),
+                        }
+                    ),
+                    {"collapsed": True},
+                ),
+                vol.Required("offers"): section(
+                    vol.Schema(
+                        {
+                        vol.Optional(CONF_OFFER_SENSORS): EntitySelector(EntitySelectorConfig(domain="sensor", multiple=True)),
+                        vol.Optional(CONF_COUPON_SENSORS): EntitySelector(EntitySelectorConfig(domain="sensor", multiple=True)),
+                        vol.Optional(CONF_RECEIPT_SENSORS): EntitySelector(EntitySelectorConfig(domain="sensor", multiple=True)),
                         }
                     ),
                     {"collapsed": True},

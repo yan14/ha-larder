@@ -147,6 +147,17 @@ get_weekly_review:
 get_rescue_list:
 get_meal_today:
 get_delivery:
+get_offers:
+  fields:
+    only_new:
+      required: false
+      default: false
+      selector:
+        boolean:
+    product:
+      required: false
+      selector:
+        text:
 mealie_ideas:
   fields:
     max_recipes:
@@ -310,6 +321,8 @@ voice:
             - container
             - cook_today
             - cook_mealie
+            - offers_needed
+            - offer_for
             - running_low
             - shopping_list
             - used_up

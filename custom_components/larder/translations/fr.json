@@ -348,6 +348,20 @@
               "own_calendar": "calendar.larder avec dates, décongélation et menu – sans configuration. Par défaut : actif tant qu'aucun calendrier n'est choisi ci-dessus."
             }
           },
+          "offers": {
+            "name": "Promotions, coupons et tickets",
+            "description": "Larder ne récupère rien lui-même ; il lit seulement les capteurs d'autres intégrations (p. ex. ha-rewe, ha-lidl ou ton propre capteur REST).",
+            "data": {
+              "offer_sensors": "Capteurs de promotions",
+              "coupon_sensors": "Capteurs de coupons",
+              "receipt_sensors": "Capteurs de tickets"
+            },
+            "data_description": {
+              "offer_sensors": "Capteurs avec une liste de promotions dans leurs attributs (titre, prix, prix normal, catégorie, valable jusqu'au). Les promotions qui correspondent apparaissent sur la liste de courses et pour les produits presque épuisés ou souvent achetés.",
+              "coupon_sensors": "Capteurs avec des coupons (p. ex. ha-lidl). Ils apparaissent dans la vue caisse du magasin.",
+              "receipt_sensors": "Capteurs qui changent avec un nouveau ticket (p. ex. ha-lidl). Larder demande alors : « Achat Lidl 23,40 € – ranger maintenant ? »"
+            }
+          },
           "supply": {
             "name": "Réserve d'urgence",
             "data": {
@@ -756,6 +770,20 @@
           "description": "Au plus autant d'idées."
         }
       }
+    },
+    "get_offers": {
+      "name": "Promotions dont on a besoin",
+      "description": "Lit les capteurs de promotions (Paramètres → Promotions) et renvoie celles des produits sur la liste de courses, presque épuisés ou souvent achetés – avec summary et speech pour une notification, et un conseil de réserve quand ça se conserve longtemps. Larder ne récupère rien lui-même.",
+      "fields": {
+        "only_new": {
+          "name": "Seulement les nouvelles",
+          "description": "Chaque produit au plus une fois par semaine (pour une notification)."
+        },
+        "product": {
+          "name": "Produit",
+          "description": "Seulement les promotions de ce produit (p. ex. beurre)."
+        }
+      }
     }
   },
   "selector": {
@@ -842,7 +870,9 @@
         "thaw": "… sorti pour décongeler",
         "shelf_life": "Combien de temps se conserve … ?",
         "undo": "Annule ça",
-        "cook_mealie": "Qu'est-ce que je peux cuisiner avec Mealie ?"
+        "cook_mealie": "Qu'est-ce que je peux cuisiner avec Mealie ?",
+        "offers_needed": "Qu'est-ce qui est en promo dont on a besoin ?",
+        "offer_for": "Est-ce que … est en promo ?"
       }
     }
   },

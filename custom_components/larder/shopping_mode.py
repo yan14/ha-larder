@@ -120,6 +120,10 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> 
     # 5.3.2: which lists were read and how (the page says why it is empty instead of showing nothing)
     lists: list[dict[str, Any]] = []
     packs = pack_entries(hass)  # once for all items (5.3.3: much faster with many entries)
+    from .offers import async_get_offers, best_offer, current_offers  # noqa: PLC0415
+
+    offers = current_offers(hass)  # 7.11 (#379): offers of the chosen sensors
+    offer_store = await async_get_offers(hass) if offers else None
     for entity_id in shopping_lists(hass, stock):
         state = hass.states.get(entity_id)
         list_name = state.attributes.get("friendly_name", entity_id) if state else entity_id
@@ -165,6 +169,8 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> 
                 entry["kept"] = True
             if season.match(content, today.month):
                 entry["seasonal"] = True
+            if offer_store is not None and (offer := best_offer(content, offers, offer_store.dismissed_for(product_key(content)))):
+                entry["offer"] = offer  # 7.11 (#379)
             if skey:
                 if prefer:
                     entry["here"] = prefer == skey
@@ -193,6 +199,7 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> 
         "stores": stores_overview(stock),
         "configured": bool(chosen),
         "missing_prices": missing_prices,  # 7.3 (#361): named, not only counted
+        "offers": len(offers),  # 7.11 (#379)
         # chosen in the settings but not there (renamed, integration not loaded)
         "missing": chosen if chosen and hass.states.get(str(chosen)) is None else None,
     }

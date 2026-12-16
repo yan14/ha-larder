@@ -34,6 +34,7 @@ from .const import (
     CONF_AI_EVERYONE,
     CONF_AI_TASK_ENTITY,
     CONF_CALENDAR_ENTITY,
+    CONF_COUPON_SENSORS,
     CONF_DIETS,
     CONF_ESTIMATE_MODE,
     CONF_FEATURES,
@@ -44,12 +45,14 @@ from .const import (
     CONF_MEALIE_PLAN,
     CONF_MEALS,
     CONF_NFC_NOTIFY,
+    CONF_OFFER_SENSORS,
     CONF_OPENED_DAYS,
     CONF_OWN_CALENDAR,
     CONF_PLAN_DAYS,
     CONF_PLAN_SOURCE,
     CONF_RECALL_CHECK,
     CONF_RECALL_STATE,
+    CONF_RECEIPT_SENSORS,
     CONF_RECIPE_DAYS,
     CONF_REORDER_SHOPPING,
     CONF_REPAIR_HINTS,
@@ -299,6 +302,14 @@ def _entity(value: Any, default: None) -> str | None:
     return str(value) if value else None
 
 
+def _entities(value: Any, default: list[str]) -> list[str]:
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, (list, tuple)):
+        return list(default)
+    return list(dict.fromkeys(str(v) for v in value if isinstance(v, str) and "." in v))[:20]
+
+
 def _allergen_keys(value: Any, default: list[str]) -> list[str]:
     if not isinstance(value, (list, tuple)):
         return list(default)
@@ -343,6 +354,9 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_AI_EVERYONE: ("ai_everyone", False, _flag),  # 6.38 (#343)
     CONF_LEISURE_EVERYONE: ("leisure_everyone", False, _flag),  # 7.8.1 (#419)
     CONF_MEALIE_PLAN: ("mealie_plan", False, _flag),  # 7.10 (#375)
+    CONF_OFFER_SENSORS: ("offer_sensors", [], _entities),  # 7.11 (#378)
+    CONF_COUPON_SENSORS: ("coupon_sensors", [], _entities),  # 7.11 (#381)
+    CONF_RECEIPT_SENSORS: ("receipt_sensors", [], _entities),  # 7.11 (#381)
     CONF_SECTION_ORDER: ("section_order", list(SECTIONS), normalize_order),
     CONF_SUPPLY_CHECK: ("supply_check", True, _flag),
     CONF_SUPPLY_PERSONS: ("supply_persons", 2, _number(1, 20)),

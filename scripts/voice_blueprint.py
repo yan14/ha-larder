@@ -33,6 +33,18 @@ S = {
   "fr": ["qu'est-ce que je cuisine aujourd'hui", "qu'est-ce qu'on mange aujourd'hui", "qu'est-ce qu'on mange ce soir"],
   "nl": ["wat kook ik vandaag", "wat eten we vandaag", "wat eten we vanavond"],
  },
+ "offers_needed": {
+  "de": ["was ist [diese woche] im angebot[,] das wir brauchen", "welche angebote brauchen wir [diese woche]", "gibt es [diese woche] angebote für uns"],
+  "en": ["what is on offer [this week] that we need", "which offers do we need [this week]", "are there offers for us [this week]"],
+  "fr": ["qu'est-ce qui est en promo [cette semaine] dont on a besoin", "quelles promos nous intéressent [cette semaine]"],
+  "nl": ["wat is er [deze week] in de aanbieding dat we nodig hebben", "welke aanbiedingen hebben we nodig [deze week]"],
+ },
+ "offer_for": {
+  "de": ["(ist|sind) {product} [gerade|diese woche] im angebot", "gibt es {product} [gerade|diese woche] im angebot"],
+  "en": ["(is|are) {product} on (offer|sale) [this week]", "is there an offer for {product}"],
+  "fr": ["est-ce que {product} est en promo[tion]", "y a-t-il une promo sur {product}"],
+  "nl": ["(is|zijn) {product} in de aanbieding [deze week]", "is er een aanbieding voor {product}"],
+ },
  "cook_mealie": {
   "de": ["was kann ich aus mealie kochen", "was koche ich aus mealie", "welches mealie rezept passt [heute]"],
   "en": ["what can i cook from mealie", "which mealie recipe fits [today]"],

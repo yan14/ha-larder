@@ -141,6 +141,7 @@ Seit 6.21 außerdem: `todo.larder_meal_plan` (der Wochenplan als To-do-Liste, ab
 | `larder.rebuild_calendar` | [Kalender](kitchen.md#mhd-im-kalender) aufräumen |
 | `larder.take` / `larder.add_stock` | Entnehmen und einlagern aus Automationen (seit 6.21), siehe [Für Automationen](gut-zu-wissen.md#für-automationen) |
 | `larder.cooked` | Ein Rezept gekocht – Zutaten entnehmen (seit 6.21) |
+| `larder.get_offers` | Angebote aus den Angebots-Sensoren für Produkte auf der Liste, knappe und oft gekaufte, mit `summary`, `speech` und Vorrats-Tipp; `only_new` für eine Push pro Woche, `product` für ein Produkt (seit 7.11), siehe [Angebote](kitchen.md#angebote) |
 | `larder.mealie_ideas` | Mealie-Rezepte, die verbrauchen, was bald abläuft – ohne KI, mit `summary` und `speech` (seit 7.10), siehe [Mealie](kitchen.md#mealie-und-rezepte-aus-anderen-apps) |
 | `larder.get_stock` | Vorrat der Bereiche *Genuss / Hobby* mit Marke, Gramm und Menge je Bereich, nur für Administratoren (seit 7.9), siehe [Für Automationen](gut-zu-wissen.md#für-automationen) |
 | `larder.voice` | Eine gesprochene Frage beantworten oder Buchung ausführen, gibt `speech` zurück (seit 7.0); mit `satellite`/`device_id` Rückfragen auf dem Satelliten und „hier“ (seit 7.5, Rückfrage auch als `ask`); `day` für den Wochenplan (seit 7.6), siehe [Larder per Sprache](gut-zu-wissen.md#larder-per-sprache) |

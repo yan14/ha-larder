@@ -444,6 +444,7 @@ async def ws_loyalty_card_delete(hass: HomeAssistant, connection: websocket_api.
 @journal_user
 async def ws_checkout(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The card(s) of the shop and its valid vouchers (codes for administrators)."""
+    from .offers import coupon_sensors, read_coupons  # noqa: PLC0415
     from .vouchers import async_get_vouchers  # noqa: PLC0415
 
     checkout = await async_get_checkout(hass)
@@ -456,6 +457,7 @@ async def ws_checkout(hass: HomeAssistant, connection: websocket_api.ActiveConne
             "cards": [_card_out(c) for c in checkout.cards_for(store)],
             "vouchers": shop_vouchers(hass, store, codes=codes),
             "all_cards": len(checkout.cards),
+            "coupons": read_coupons(hass, coupon_sensors(hass), store),  # 7.11 (#381)
         },
     )
 

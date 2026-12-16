@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.11.0
+
+Block 96 – offers. Larder fetches nothing itself: it only reads sensors of other integrations chosen in the new settings section *Offers, coupons and receipts*.
+
+- **Offer sensors** (#378): e.g. ha-rewe, ha-lidl or an own REST sensor. The first list of offers in the attributes is read with known keys for title, price, regular price, category, validity, brand and picture (German and English names); expired and unavailable ones are left out.
+- **Offers on the shopping list and for what we need** (#379): an entry with a matching offer shows *🏷 at Lidl 0.99 € instead of 1.49 €* (the cheapest; matched word by word – *Butter* fits *Süßrahmbutter*, *Milch* not *Milchschokolade*). ✕ dismisses that offer for the product (30 days). Filter *🏷 Only offers*. Box *🏷 Offers for you* for products below their minimum stock and bought often, with *＋ List*. WebSocket `larder/offers`, `larder/offer_dismiss`.
+- **Offer push and stock-up hint** (#380): action `larder.get_offers` (matches, summary, speech; `only_new` = each product once a week, `product` = one product) and the blueprint *Larder – offers we need*. A stock-up hint when the product keeps at least two months and is used regularly (*7 last about 3 months at your rate*).
+- **Coupons and new receipt** (#381): coupons of coupon sensors in the checkout view of the shop (activated ones first); a changed receipt sensor fires `larder_receipt_detected` and a notification *Lidl purchase 23.40 € – put away now?* with a link to 📥 Put away.
+- **By voice** (#382): *What is on offer this week that we need?* and *Is butter on offer?* – intents `LarderOffersNeeded` (`offers_needed`) and `LarderOfferFor` (`offer_for`), in four languages.
+
 ## 7.10.0
 
 Block 95 – recipes from elsewhere. Only through Home Assistant's official Mealie integration; without it nothing of it shows.

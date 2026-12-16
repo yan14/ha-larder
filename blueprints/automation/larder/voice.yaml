@@ -148,6 +148,48 @@ triggers:
       - "wat eten we vandaag"
       - "wat eten we vanavond"
   - trigger: conversation
+    id: "offers_needed|de"
+    command:
+      - "was ist [diese woche] im angebot[,] das wir brauchen"
+      - "welche angebote brauchen wir [diese woche]"
+      - "gibt es [diese woche] angebote für uns"
+  - trigger: conversation
+    id: "offers_needed|en"
+    command:
+      - "what is on offer [this week] that we need"
+      - "which offers do we need [this week]"
+      - "are there offers for us [this week]"
+  - trigger: conversation
+    id: "offers_needed|fr"
+    command:
+      - "qu'est-ce qui est en promo [cette semaine] dont on a besoin"
+      - "quelles promos nous intéressent [cette semaine]"
+  - trigger: conversation
+    id: "offers_needed|nl"
+    command:
+      - "wat is er [deze week] in de aanbieding dat we nodig hebben"
+      - "welke aanbiedingen hebben we nodig [deze week]"
+  - trigger: conversation
+    id: "offer_for|de"
+    command:
+      - "(ist|sind) {product} [gerade|diese woche] im angebot"
+      - "gibt es {product} [gerade|diese woche] im angebot"
+  - trigger: conversation
+    id: "offer_for|en"
+    command:
+      - "(is|are) {product} on (offer|sale) [this week]"
+      - "is there an offer for {product}"
+  - trigger: conversation
+    id: "offer_for|fr"
+    command:
+      - "est-ce que {product} est en promo[tion]"
+      - "y a-t-il une promo sur {product}"
+  - trigger: conversation
+    id: "offer_for|nl"
+    command:
+      - "(is|zijn) {product} in de aanbieding [deze week]"
+      - "is er een aanbieding voor {product}"
+  - trigger: conversation
     id: "cook_mealie|de"
     command:
       - "was kann ich aus mealie kochen"

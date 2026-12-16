@@ -6,7 +6,7 @@
 - **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Fotos, Sterne und Ordnung](#fotos-sterne-und-ordnung) · [Suchen, Text, teilen und drucken](#suchen-text-teilen-und-drucken) · [Mealie und Rezepte aus anderen Apps](#mealie-und-rezepte-aus-anderen-apps) · [Gekocht, Küchengeräte und Mengen](#gekocht-küchengeräte-und-mengen) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
 - **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Monatsbericht](#monatsbericht) · [Jahresrückblick](#jahresrückblick) · [Wochenrückblick](#wochenrückblick) · [Angebrochenes](#angebrochenes) · [Retten-Liste der Woche](#retten-liste-der-woche) · [Ablaufende Medikamente](#ablaufende-medikamente) · [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) · [Bald leer und Rückrufe](#bald-leer-und-rückrufe)
 - **[Wochenplan](#wochenplan)**: [Wochenvorschlag](#wochenvorschlag) · [Woche füllen nach Regeln](#woche-füllen-nach-regeln) · [Saisonkalender](#saisonkalender)
-- **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [An der Kasse](#an-der-kasse) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
+- **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [An der Kasse](#an-der-kasse) · [Angebote](#angebote) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
 - **[Notvorrat](#notvorrat)**
 - **[MHD im Kalender](#mhd-im-kalender)**
 <!-- /toc -->
@@ -331,6 +331,19 @@ Seit 7.3 (Block 88) hilft Larder auch im Laden selbst.
 **Summe und Kassenbon:** Die Summe oben nennt jetzt auch, **was keinen Preis hat** (antippen). Larder merkt sich die erwartete Summe des Ladens für den Tag; liest du danach den [Kassenbon](gut-zu-wissen.md#einlagern-überall-dieselben-regeln), steht oben *🧾 Bon: 23,40 € · erwartet ca. 21,80 € (+1,60 €)*.
 
 **📤 Liste teilen** (**⋯ Mehr**): die offenen Einträge nach Abteilungen, mit Menge und Notiz, als Text – über **📤 Teilen** an WhatsApp, Nachrichten oder Mail, oder **📋 Kopieren**. Für jemanden ohne Home Assistant.
+
+### Angebote
+
+Seit 7.11. Larder holt selbst keine Prospekte ab. Es liest nur Sensoren anderer Integrationen, die du in den Einstellungen unter **Angebote, Coupons und Kassenbons** wählst – z. B. das *Angebote*-Attribut von ha-rewe oder ha-lidl oder einen eigenen [REST-Sensor](https://www.home-assistant.io/integrations/sensor.rest/). Gelesen wird die erste Liste in den Attributen: Titel, Preis, Normalpreis, Kategorie, gültig bis, Marke (deutsche und englische Namen wie `title`, `name`, `price`, `regular_price`, `old_price`, `valid_until`). Ist ein Sensor nicht verfügbar, gibt es einfach keine Angebote.
+
+- **Auf der Einkaufsliste:** Ein Eintrag mit passendem Angebot zeigt *🏷 bei Lidl 0,99 € statt 1,49 €* (das günstigste). Larder vergleicht vorsichtig Wort für Wort: *Butter* passt zu *Kerrygold Süßrahmbutter*, *Milch* nicht zu *Milchschokolade*. **✕** daneben sagt „passt nicht“ – dieses Angebot kommt für das Produkt 30 Tage nicht wieder. **🏷 Nur Angebote** zeigt nur die Einträge mit Angebot.
+- **🏷 Angebote für euch:** unter der Liste die Angebote für Produkte unter dem Mindestbestand und für oft Gekauftes (mindestens zweimal in 60 Tagen eingeräumt), mit **＋ Liste**.
+- **Push:** Der Blueprint **Larder – offers we need** schickt einmal am Tag eine Push, wenn etwas davon im Angebot ist – jedes Produkt höchstens einmal pro Woche: *Butter: 🏷 bei REWE 1,79 € statt 2,49 € – nur noch 1 da*. Hält ein Produkt lange (MHD mindestens zwei Monate) und wird es regelmäßig verbraucht, steht dabei *Vorrat lohnt sich: 7 reichen bei eurem Verbrauch etwa 3 Monate*. Für eigene Automationen: Aktion `larder.get_offers`.
+- **Per Sprache:** *Was ist diese Woche im Angebot, das wir brauchen?* und *Ist Butter im Angebot?*
+- **Coupons** (Coupon-Sensoren, z. B. ha-lidl): stehen in der Kassen-Ansicht des Ladens mit *✓ aktiviert* oder *nicht aktiviert – in der App aktivieren*.
+- **Neuer Kassenbon** (Kassenbon-Sensoren, z. B. der letzte Einkauf von ha-lidl): Ändert sich der Sensor, fragt eine Benachrichtigung *Lidl-Einkauf 23,40 € – jetzt einräumen?* mit Link zu **📥 Einräumen**; Automationen bekommen das Ereignis `larder_receipt_detected` (entity_id, shop, total).
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Foffer_alerts.yaml)
 
 ### Online-Bestellung
 

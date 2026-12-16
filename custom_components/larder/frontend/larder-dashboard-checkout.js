@@ -598,6 +598,7 @@ export function installCheckout(Dashboard, { el, DOMAIN, isAdmin, sectionNames }
       slide.append(row, status);
       slides.append(slide);
     }
+    if (this.couponSlides) slides.append(...this.couponSlides(data.coupons)); // 7.11 (#381)
     const count = slides.children.length;
     const parts = [el("h2", "", t.checkoutTitle(shop || data.store || ""))];
     if (count) {

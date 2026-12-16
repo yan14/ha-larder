@@ -348,6 +348,20 @@
               "own_calendar": "calendar.larder mit MHD, Auftauen und Wochenplan – ohne Einrichtung. Standard: an, solange oben kein Kalender gewählt ist."
             }
           },
+          "offers": {
+            "name": "Angebote, Coupons und Kassenbons",
+            "description": "Larder holt selbst nichts ab, sondern liest nur Sensoren anderer Integrationen (z. B. ha-rewe, ha-lidl oder ein eigener REST-Sensor).",
+            "data": {
+              "offer_sensors": "Angebots-Sensoren",
+              "coupon_sensors": "Coupon-Sensoren",
+              "receipt_sensors": "Kassenbon-Sensoren"
+            },
+            "data_description": {
+              "offer_sensors": "Sensoren mit einer Liste von Angeboten in den Attributen (Titel, Preis, Normalpreis, Kategorie, gültig bis). Passende Angebote stehen auf der Einkaufsliste, bei knappen und oft gekauften Produkten.",
+              "coupon_sensors": "Sensoren mit Coupons (z. B. ha-lidl). Sie erscheinen in der Kassen-Ansicht des Ladens.",
+              "receipt_sensors": "Sensoren, die sich bei einem neuen Kassenbon ändern (z. B. ha-lidl). Larder fragt dann: „Lidl-Einkauf 23,40 € – jetzt einräumen?“"
+            }
+          },
           "supply": {
             "name": "Notvorrat",
             "data": {
@@ -756,6 +770,20 @@
           "description": "Höchstens so viele Ideen."
         }
       }
+    },
+    "get_offers": {
+      "name": "Angebote, die wir brauchen",
+      "description": "Liest die Angebots-Sensoren (Einstellungen → Angebote) und liefert, was davon auf der Einkaufsliste steht, knapp ist oder oft gekauft wird – mit summary und speech für eine Push, und einem Vorrats-Tipp bei langer Haltbarkeit. Larder holt selbst nichts ab.",
+      "fields": {
+        "only_new": {
+          "name": "Nur neue",
+          "description": "Jedes Produkt höchstens einmal pro Woche (für eine Push)."
+        },
+        "product": {
+          "name": "Produkt",
+          "description": "Nur Angebote für dieses Produkt (z. B. Butter)."
+        }
+      }
     }
   },
   "selector": {
@@ -842,7 +870,9 @@
         "thaw": "… zum Auftauen rausgenommen",
         "shelf_life": "Wie lange hält …?",
         "undo": "Mach das rückgängig",
-        "cook_mealie": "Was kann ich aus Mealie kochen?"
+        "cook_mealie": "Was kann ich aus Mealie kochen?",
+        "offers_needed": "Was ist im Angebot, das wir brauchen?",
+        "offer_for": "Ist … im Angebot?"
       }
     }
   },

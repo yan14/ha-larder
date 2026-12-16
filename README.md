@@ -94,11 +94,12 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.11:** **Offers** – offers from sensors of other integrations (e.g. ha-rewe, ha-lidl) on the shopping list and for what runs low, a push "Butter is on offer – only 1 left" with a stock-up hint, coupons at the checkout, "Put away now?" after a new receipt, and by voice ([Offers](docs/en/kitchen.md#offers)).
+>
 > **7.10:** **Recipes from elsewhere** – Mealie through the Home Assistant integration: take recipes over with the stock check, the Mealie meal plan in the week plan, ideas from Mealie by what expires soon, and import from Paprika, Mealie, Tandoor and Cooklang ([Mealie and recipes from other apps](docs/en/kitchen.md#mealie-and-recipes-from-other-apps)).
 >
 > **7.9:** **Recipes in and out** – a recipe search that forgives typos, a recipe from pasted text, share as text, print or PDF with a QR code, and `larder.get_stock` for add-ons in the leisure area ([Search, text, share and print](docs/en/kitchen.md#search-text-share-and-print)).
->
-> **7.8:** **Cooking 2 and pictures** – *cooked 7× · last 3 weeks ago* with a photo of the plate, kitchen equipment, ingredients in the cooking step, ½ instead of 0.5, favourites in *Fill the week*, and photos of areas and compartments like the freezer drawers ([Cooked, equipment and amounts](docs/en/kitchen.md#cooked-equipment-and-amounts), [Pictures of areas and compartments](docs/en/containers.md#pictures-of-areas-and-compartments)).
+
 
 
 All versions are in the [changelog](CHANGELOG.md).

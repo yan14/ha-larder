@@ -52,6 +52,7 @@ from .leisure_stock import async_setup_get_stock
 from .mealie import async_setup_mealie
 from .nfc import async_get_nfc
 from .notify_actions import async_setup_notify_actions
+from .offers import async_setup_offers
 from .order import async_setup_order
 from .panel import async_setup_panel, async_teardown_panel
 from .pictures import async_setup_pictures
@@ -169,6 +170,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_recipe_print(hass)  # 7.9 (#401)
     async_setup_mealie(hass)  # 7.10 (#374, #375, #377)
     async_setup_recipe_import(hass)  # 7.10 (#376)
+    await async_setup_offers(hass)  # 7.11 (Block 96)
     async_setup_notify_actions(hass)
     await async_get_sizes(hass)
     async_setup_learning_websocket(hass)

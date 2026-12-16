@@ -1,0 +1,65 @@
+blueprint:
+  name: Larder – offers we need
+  description: >
+    A push when something you need is on offer: on the shopping list, running low or bought often – e.g.
+    "Butter: at REWE 0.99 € instead of 1.49 € – only 1 left". Each product at most once a week, with a stock-up
+    hint when it keeps long and you use it regularly. Reads only the offer sensors chosen in Larder's settings
+    (section Offers, e.g. ha-rewe or ha-lidl); Larder fetches nothing itself. Nothing is sent without a match.
+    Angebote, die ihr braucht: höchstens einmal pro Woche und Produkt.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/offer_alerts.yaml
+  input:
+    notify_action:
+      name: Push notification
+      description: >
+        Notify action(s), for example notify.mobile_app_your_iphone or a notify group.
+        Several are separated by commas.
+      selector:
+        text:
+    send_time:
+      name: Time
+      description: Checked once a day at this time (offer sensors usually update once a day).
+      default: "09:00:00"
+      selector:
+        time:
+    title:
+      name: Title
+      default: ""
+      description: Empty means the title in the language of Home Assistant.
+      selector:
+        text:
+
+mode: single
+max_exceeded: silent
+
+variables:
+  notify_action: !input notify_action
+  title: !input title
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+
+triggers:
+  - trigger: time
+    at: !input send_time
+
+actions:
+  - action: larder.get_offers
+    data:
+      only_new: true
+    response_variable: result
+  - condition: template
+    value_template: "{{ result.count > 0 }}"
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: "{{ title if title else result.title }}"
+            message: "{{ result.summary }}"
+            data:
+              url: "{{ result.url }}"
+              clickAction: "{{ result.url }}"
+              actions:
+                - action: URI
+                  title: "{{ result.button }}"
+                  uri: "{{ result.url }}"
+          continue_on_error: true

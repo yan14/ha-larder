@@ -6,7 +6,7 @@
 - **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Photos, stars and order](#photos-stars-and-order) · [Search, text, share and print](#search-text-share-and-print) · [Mealie and recipes from other apps](#mealie-and-recipes-from-other-apps) · [Cooked, equipment and amounts](#cooked-equipment-and-amounts) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
 - **[Daily summary](#daily-summary)**: [Monthly report](#monthly-report) · [Year review](#year-review) · [Weekly review](#weekly-review) · [Opened items](#opened-items) · [Rescue list of the week](#rescue-list-of-the-week) · [Medicines expiring](#medicines-expiring) · [At the fridge and the compartments](#at-the-fridge-and-the-compartments) · [Running low and recalls](#running-low-and-recalls)
 - **[Meal plan](#meal-plan)**: [Week suggestion](#week-suggestion) · [Fill the week by rules](#fill-the-week-by-rules) · [Seasonal calendar](#seasonal-calendar)
-- **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [At the checkout](#at-the-checkout) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
+- **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [At the checkout](#at-the-checkout) · [Offers](#offers) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
 - **[Emergency supply](#emergency-supply)**
 - **[Best-before dates in your calendar](#best-before-dates-in-your-calendar)**
 <!-- /toc -->
@@ -331,6 +331,19 @@ Since 7.3 (Block 88) Larder also helps in the shop itself.
 **Total and receipt:** the total at the top now also names **what has no price** (tap it). Larder remembers the expected total of the shop for the day; when you read the [receipt](good-to-know.md#putting-things-into-stock-the-same-rules-everywhere) afterwards, it says *🧾 Receipt: €23.40 · expected about €21.80 (+€1.60)*.
 
 **📤 Share the list** (**⋯ More**): the open items by section, with amount and note, as text – via **📤 Share** to WhatsApp, Messages or mail, or **📋 Copy**. For someone without Home Assistant.
+
+### Offers
+
+Since 7.11. Larder never fetches leaflets itself. It only reads sensors of other integrations chosen in the settings under **Offers, coupons and receipts** – e.g. the *offers* attribute of ha-rewe or ha-lidl or an own [REST sensor](https://www.home-assistant.io/integrations/sensor.rest/). It reads the first list in the attributes: title, price, regular price, category, valid until, brand (German and English names like `title`, `name`, `price`, `regular_price`, `old_price`, `valid_until`). When a sensor is unavailable there are simply no offers.
+
+- **On the shopping list:** an entry with a matching offer shows *🏷 at Lidl €0.99 instead of €1.49* (the cheapest). Larder compares carefully word by word: *Butter* fits *Kerrygold Süßrahmbutter*, *Milch* not *Milchschokolade*. **✕** next to it says "doesn't fit" – that offer does not come back for the product for 30 days. **🏷 Only offers** shows only the entries with an offer.
+- **🏷 Offers for you:** below the list the offers for products below their minimum stock and for things bought often (put away at least twice in 60 days), with **＋ List**.
+- **Push:** the blueprint **Larder – offers we need** sends a push once a day when something of it is on offer – each product at most once a week: *Butter: 🏷 at REWE €1.79 instead of €2.49 – only 1 left*. When a product keeps long (best before at least two months away) and is used regularly, it adds *Stocking up is worth it: 7 last about 3 months at your rate*. For own automations: action `larder.get_offers`.
+- **By voice:** *What is on offer this week that we need?* and *Is butter on offer?*
+- **Coupons** (coupon sensors, e.g. ha-lidl): shown in the checkout view of the shop with *✓ activated* or *not activated – activate it in the app*.
+- **New receipt** (receipt sensors, e.g. the last purchase of ha-lidl): when the sensor changes, a notification asks *Lidl purchase €23.40 – put away now?* with a link to **📥 Put away**; automations get the event `larder_receipt_detected` (entity_id, shop, total).
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Foffer_alerts.yaml)
 
 ### Online order
 

@@ -348,6 +348,20 @@
               "own_calendar": "calendar.larder met datums, ontdooien en weekmenu – zonder instellen. Standaard: aan zolang hierboven geen agenda is gekozen."
             }
           },
+          "offers": {
+            "name": "Aanbiedingen, coupons en kassabonnen",
+            "description": "Larder haalt zelf niets op; het leest alleen sensoren van andere integraties (bijv. ha-rewe, ha-lidl of een eigen REST-sensor).",
+            "data": {
+              "offer_sensors": "Aanbiedingssensoren",
+              "coupon_sensors": "Couponsensoren",
+              "receipt_sensors": "Kassabonsensoren"
+            },
+            "data_description": {
+              "offer_sensors": "Sensoren met een lijst aanbiedingen in hun attributen (titel, prijs, normale prijs, categorie, geldig tot). Passende aanbiedingen staan op de boodschappenlijst en bij producten die bijna op zijn of vaak gekocht worden.",
+              "coupon_sensors": "Sensoren met coupons (bijv. ha-lidl). Ze verschijnen in de kassaweergave van de winkel.",
+              "receipt_sensors": "Sensoren die veranderen bij een nieuwe kassabon (bijv. ha-lidl). Larder vraagt dan: „Aankoop Lidl € 23,40 – nu opruimen?”"
+            }
+          },
           "supply": {
             "name": "Noodvoorraad",
             "data": {
@@ -756,6 +770,20 @@
           "description": "Hoogstens zoveel ideeën."
         }
       }
+    },
+    "get_offers": {
+      "name": "Aanbiedingen die we nodig hebben",
+      "description": "Leest de aanbiedingssensoren (Instellingen → Aanbiedingen) en geeft die voor producten op de boodschappenlijst, bijna op of vaak gekocht – met summary en speech voor een melding, en een inslagtip als het lang houdbaar is. Larder haalt zelf niets op.",
+      "fields": {
+        "only_new": {
+          "name": "Alleen nieuwe",
+          "description": "Elk product hoogstens één keer per week (voor een melding)."
+        },
+        "product": {
+          "name": "Product",
+          "description": "Alleen aanbiedingen voor dit product (bijv. boter)."
+        }
+      }
     }
   },
   "selector": {
@@ -842,7 +870,9 @@
         "thaw": "… uit de vriezer gehaald",
         "shelf_life": "Hoe lang is … houdbaar?",
         "undo": "Maak dat ongedaan",
-        "cook_mealie": "Wat kan ik uit Mealie koken?"
+        "cook_mealie": "Wat kan ik uit Mealie koken?",
+        "offers_needed": "Wat is in de aanbieding dat we nodig hebben?",
+        "offer_for": "Is … in de aanbieding?"
       }
     }
   },

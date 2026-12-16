@@ -348,6 +348,20 @@
               "own_calendar": "calendar.larder with best-before dates, thawing and the meal plan – no setup. Default: on as long as no calendar is chosen above."
             }
           },
+          "offers": {
+            "name": "Offers, coupons and receipts",
+            "description": "Larder fetches nothing itself; it only reads sensors of other integrations (e.g. ha-rewe, ha-lidl or an own REST sensor).",
+            "data": {
+              "offer_sensors": "Offer sensors",
+              "coupon_sensors": "Coupon sensors",
+              "receipt_sensors": "Receipt sensors"
+            },
+            "data_description": {
+              "offer_sensors": "Sensors with a list of offers in their attributes (title, price, regular price, category, valid until). Matching offers show on the shopping list and for products running low or bought often.",
+              "coupon_sensors": "Sensors with coupons (e.g. ha-lidl). They show in the checkout view of the shop.",
+              "receipt_sensors": "Sensors that change with a new receipt (e.g. ha-lidl). Larder then asks: “Lidl purchase €23.40 – put away now?”"
+            }
+          },
           "supply": {
             "name": "Emergency supply",
             "data": {
@@ -756,6 +770,20 @@
           "description": "At most this many ideas."
         }
       }
+    },
+    "get_offers": {
+      "name": "Offers we need",
+      "description": "Reads the offer sensors (Settings → Offers) and returns those for products on the shopping list, running low or bought often – with summary and speech for a push, and a stock-up hint when it keeps long. Larder fetches nothing itself.",
+      "fields": {
+        "only_new": {
+          "name": "Only new",
+          "description": "Each product at most once a week (for a push)."
+        },
+        "product": {
+          "name": "Product",
+          "description": "Only offers for this product (e.g. butter)."
+        }
+      }
     }
   },
   "selector": {
@@ -842,7 +870,9 @@
         "thaw": "… taken out to thaw",
         "shelf_life": "How long does … keep?",
         "undo": "Undo that",
-        "cook_mealie": "What can I cook from Mealie?"
+        "cook_mealie": "What can I cook from Mealie?",
+        "offers_needed": "What is on offer that we need?",
+        "offer_for": "Is … on offer?"
       }
     }
   },

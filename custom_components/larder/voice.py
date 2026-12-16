@@ -55,9 +55,10 @@ PLAN_SHOW, PLAN_ADD, PLAN_MOVE, COOKED, PLAN_FILL, SHOP_LIST, SHOP_FOR = (
 )
 CHANGED, CHARGED, BATTERY_TYPE, BATTERY_STOCK = "LarderChanged", "LarderCharged", "LarderBatteryType", "LarderBatteryStock"
 COOK_MEALIE = "LarderCookMealie"  # 7.10 (#377)
+OFFERS_NEEDED, OFFER_FOR = "LarderOffersNeeded", "LarderOfferFor"  # 7.11 (#382)
 QUESTIONS = (
     HAVE, WHERE, EXPIRING, CONTAINER, COOK_TODAY, RUNNING_LOW, SHOPPING_LIST, IN_PLACE, SHELF_LIFE,
-    PLAN_SHOW, SHOP_LIST, SHOP_FOR, BATTERY_TYPE, BATTERY_STOCK, COOK_MEALIE,
+    PLAN_SHOW, SHOP_LIST, SHOP_FOR, BATTERY_TYPE, BATTERY_STOCK, COOK_MEALIE, OFFERS_NEEDED, OFFER_FOR,
 )
 BOOKINGS = (USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL, PUT_AWAY, FREEZE, THAW, PLAN_ADD, PLAN_MOVE, COOKED, PLAN_FILL, CHANGED, CHARGED)
 # 7.1 (#356): the cooking mode by voice
@@ -76,6 +77,7 @@ _SHORT = {  # names for the action and the blueprints
     "plan_show": PLAN_SHOW, "plan_add": PLAN_ADD, "plan_move": PLAN_MOVE, "cooked": COOKED, "plan_fill": PLAN_FILL,
     "shop_list": SHOP_LIST, "shop_for": SHOP_FOR, "changed": CHANGED, "charged": CHARGED, "battery_type": BATTERY_TYPE,
     "battery_stock": BATTERY_STOCK, "cook_mealie": COOK_MEALIE,
+    "offers_needed": OFFERS_NEEDED, "offer_for": OFFER_FOR,
 }
 _NEEDS = {
     PUT_AWAY: ("product",), IN_PLACE: ("place",), FREEZE: ("product",), THAW: ("product",), SHELF_LIFE: ("product",),
@@ -83,7 +85,7 @@ _NEEDS = {
     HAVE: ("product",), WHERE: ("product",), CONTAINER: ("container",), USED_UP: ("product",), THROWN_AWAY: ("product",),
     OPENED: ("product",), ADD_TO_LIST: ("product",), FILL: ("container", "content"),
     PLAN_ADD: ("product",), PLAN_MOVE: ("product",), SHOP_LIST: ("place",), CHANGED: ("product",), CHARGED: ("product",),
-    BATTERY_TYPE: ("product",), BATTERY_STOCK: ("product",),
+    BATTERY_TYPE: ("product",), BATTERY_STOCK: ("product",), OFFER_FOR: ("product",),
 }
 # optional slots
 _OPTIONAL = {
@@ -108,6 +110,8 @@ _DESCRIPTIONS = {
     WHERE: "Larder: where a product is kept (area and compartment). Slot product: its name as spoken.",
     EXPIRING: "Larder: what expires soon or has expired (food in containers, bags and packs).",
     CONTAINER: "Larder: what is inside a storage container, e.g. 'Box 3'. Slot container: its name or number as spoken.",
+    OFFERS_NEEDED: "Larder: which offers of this week (from the offer sensors of other integrations) are for products on the shopping list, running low or bought often.",
+    OFFER_FOR: "Larder: is this product on offer at a shop (from the offer sensors of other integrations)?",
     COOK_MEALIE: "Larder: which recipe from Mealie (Home Assistant's Mealie integration) uses what expires soon, by the stock – without AI.",
     COOK_TODAY: "Larder: what is planned to cook today; otherwise a recipe that fits the stock or what has to be used up.",
     RUNNING_LOW: "Larder: which products are below their minimum stock.",
@@ -902,6 +906,22 @@ async def _cook_today(hass, slots, lang, text) -> Answer:
     return Answer(text["nothing"])
 
 
+async def _offers_needed(hass, slots, lang, text) -> Answer:
+    """7.11 (#382): offers of this week that we need (shopping list, running low, bought often)."""
+    from .offers import async_offers_response  # noqa: PLC0415
+
+    res = await async_offers_response(hass)
+    return Answer(res["speech"], ok=res["configured"], data={"products": [m["name"] for m in res.get("matches", [])]})
+
+
+async def _offer_for(hass, slots, lang, text) -> Answer:
+    """7.11 (#382): is butter on offer?"""
+    from .offers import async_offers_response  # noqa: PLC0415
+
+    res = await async_offers_response(hass, product=slots["product"])
+    return Answer(res["speech"], ok=res["configured"], data={"offers": [{k: o.get(k) for k in ("title", "shop", "price")} for o in res.get("offers", [])[:5]]})
+
+
 async def _cook_mealie(hass, slots, lang, text) -> Answer:
     """7.10 (#377): which Mealie recipe uses what expires soon (without AI)."""
     from .mealie import async_ideas, available  # noqa: PLC0415
@@ -1395,7 +1415,7 @@ _HANDLERS = {
     PUT_AWAY: _put_away, IN_PLACE: _in_place, FREEZE: _freeze, THAW: _thaw, SHELF_LIFE: _shelf_life,
     COOK_NEXT: _cook_next, COOK_BACK: _cook_back, COOK_REPEAT: _cook_repeat, COOK_AMOUNT: _cook_amount,
     COOK_TIMER: _cook_timer, COOK_TIMER_LEFT: _cook_timer_left,
-    HAVE: _have, WHERE: _where, EXPIRING: _expiring, CONTAINER: _container, COOK_TODAY: _cook_today, COOK_MEALIE: _cook_mealie,
+    HAVE: _have, WHERE: _where, EXPIRING: _expiring, CONTAINER: _container, COOK_TODAY: _cook_today, COOK_MEALIE: _cook_mealie, OFFERS_NEEDED: _offers_needed, OFFER_FOR: _offer_for,
     RUNNING_LOW: _running_low, SHOPPING_LIST: _shopping_list, USED_UP: _used_up, THROWN_AWAY: _thrown,
     OPENED: _opened, ADD_TO_LIST: _add_to_list, FILL: _fill,
 }

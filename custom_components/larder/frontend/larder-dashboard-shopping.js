@@ -532,6 +532,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       }
       if (this.loadTemplates) await this.loadTemplates(); // 6.20 (#247)
       this._shopping = await hass.callWS(this._shopStore ? { type: `${DOMAIN}/shopping_mode`, store: this._shopStore } : { type: `${DOMAIN}/shopping_mode` });
+      if (this.loadOfferMatches) await this.loadOfferMatches(this._shopping); // 7.11 (#379)
     } catch (err) {
       this._shopping = { items: [], error: (err && err.message) || true };
     }
@@ -1091,7 +1092,11 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     const total = data.items ? this._shopTotal(data.store ? all.filter((i) => i.here !== false) : all, t) : null;
     if (total) frag.append(total);
     // 5.9: at a store, what is only bought elsewhere goes to the end (folded)
-    const items = data.store ? all.filter((i) => i.here !== false) : all;
+    const here = data.store ? all.filter((i) => i.here !== false) : all;
+    // 7.11 (#379): "🏷 Only offers"
+    const offerBar = this.offerFilter ? this.offerFilter(here) : null;
+    if (offerBar) frag.append(offerBar);
+    const items = this._onlyOffers ? here.filter((i) => i.offer) : here;
     const elsewhere = data.store ? all.filter((i) => i.here === false) : [];
     if (data.error) {
       // 5.3.2: say why instead of an empty page
@@ -1146,6 +1151,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
         text.addEventListener("click", () => this.openShopNote(item));
       }
       if (sub) text.append(el("span", "sub", sub));
+      if (item.offer && !done && this.offerNode) text.append(this.offerNode(item)); // 7.11 (#379)
       row.append(check);
       const thumb = this._thumb ? this._thumb(item.image) : null; // 6.24 (#309)
       if (thumb) row.append(thumb);
@@ -1175,6 +1181,8 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       }
       box.append(row);
     }
+    const offerBox = this.offerBox ? this.offerBox() : null; // 7.11 (#379): running low or bought often
+    if (offerBox) frag.append(offerBox);
     if (elsewhere.length) {
       const other = el("details", "stat shop elsewhere");
       other.dataset.role = "shop-elsewhere";
