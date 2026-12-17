@@ -25,7 +25,10 @@ MIN_TAKES = 2  # used at least this often (in the remembered takes) → a minimu
 
 def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
     """Gaps per kind: {"no_price": [...], "no_date": [...], "opened_no_date": [...], "no_place": [...], "no_min": [...]}."""
-    from .household import looks_household  # noqa: PLC0415 - avoids an import cycle
+    from .household import leisure_area_ids, looks_household  # noqa: PLC0415 - avoids an import cycle
+
+    leisure = leisure_area_ids(hass)  # 7.12 (#423): "Genuss / Hobby" needs no best-before date
+    area_of: dict[str, str | None] = {}
 
     gaps: dict[str, list[dict[str, Any]]] = {
         k: [] for k in ("no_price", "no_date", "opened_no_date", "no_place", "no_min", "no_table", "looks_household")
@@ -38,6 +41,7 @@ def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
     seen_min: set[str] = set()
     for item in pack_entries(hass):
         key = product_key(item["content"])
+        area_of[item["device_id"]] = item["area_id"]
         row = {"device_id": item["device_id"], "content": item["content"], "kind": item["kind"],
                "place": " · ".join(p for p in (item["area"], item["compartment"]) if p),
                "area_id": item["area_id"], "compartment": item["compartment"]}
@@ -48,7 +52,7 @@ def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
         if not item["price"] and key not in stock.prices and key not in seen_price and item["kind"] != KIND_MEDICINE:
             seen_price.add(key)
             gaps["no_price"].append(row)
-        if not item["best_before"]:
+        if not item["best_before"] and item["area_id"] not in leisure:
             if item["opened"]:
                 gaps["opened_no_date"].append(row)
             elif item["kind"] == KIND_PACK:
@@ -67,10 +71,24 @@ def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
     from .table_rows import unknown_products  # noqa: PLC0415 - avoids an import cycle
 
     looks = {product_key(r["content"]) for r in gaps["looks_household"]}
-    gaps["no_table"] = [r for r in unknown_products(hass, stock) if product_key(r["content"]) not in looks]
+    gaps["no_table"] = [
+        r for r in unknown_products(hass, stock)
+        if product_key(r["content"]) not in looks and not (leisure and _area_of_device(hass, r.get("device_id"), area_of) in leisure)
+    ]
     for rows in gaps.values():
         rows.sort(key=lambda r: r["content"].casefold())
     return gaps
+
+
+def _area_of_device(hass: HomeAssistant, device_id: str | None, known: dict[str, str | None]) -> str | None:
+    if not device_id:
+        return None
+    if device_id in known:
+        return known[device_id]
+    from homeassistant.helpers import device_registry as dr  # noqa: PLC0415
+
+    device = dr.async_get(hass).async_get(device_id)
+    return device.area_id if device else None
 
 
 def by_product(gaps: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:

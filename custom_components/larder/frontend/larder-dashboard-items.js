@@ -1687,12 +1687,14 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       return this._closeDialog();
     };
 
-    const handle = async (raw, content = null) => {
+    const handle = async (raw, content = null, bestBefore = null) => {
       const value = String(raw || "").trim();
       if (!value && !content) return "";
       let res;
       try {
-        res = await hass.callWS(content ? { type: `${DOMAIN}/put_away`, content } : { type: `${DOMAIN}/put_away`, code: value });
+        const msg = content ? { type: `${DOMAIN}/put_away`, content } : { type: `${DOMAIN}/put_away`, code: value };
+        if (bestBefore) msg.best_before = bestBefore; // 7.12 (#422): read on the photo of the shopping
+        res = await hass.callWS(msg);
       } catch (err) {
         status.textContent = (err && err.message) || t.failed;
         return status.textContent;
@@ -1794,7 +1796,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           found += 1;
           if (item.barcode && !item.check) {
             // 7.6.1: the digits of the barcode were readable – the exact product, like a scan
-            for (let i = 0; i < item.count; i += 1) await handle(item.barcode, null);
+            for (let i = 0; i < item.count; i += 1) await handle(item.barcode, null, item.best_before || null);
             continue;
           }
           if (item.check) {
@@ -1802,11 +1804,11 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
             unsure += 1;
             const same = state.unknown.find((u) => !u.code && (u.name || "").toLowerCase() === item.name.toLowerCase());
             if (same) same.count = (same.count || 1) + item.count;
-            else state.unknown.push({ name: item.name, count: item.count, check: true, ...(item.household ? { household: true } : {}) });
+            else state.unknown.push({ name: item.name, count: item.count, check: true, ...(item.household ? { household: true } : {}), ...(item.best_before ? { best_before: item.best_before } : {}) });
             state.scanned += item.count;
             continue;
           }
-          for (let i = 0; i < item.count; i += 1) await handle(null, item.name);
+          for (let i = 0; i < item.count; i += 1) await handle(null, item.name, item.best_before || null);
         }
       }
       status.textContent = found ? `${t.putAwayPhotoDone(found, unsure)} · ${t.putAwayCounter(state.scanned)}` : problem || t.putAwayPhotoFailed;

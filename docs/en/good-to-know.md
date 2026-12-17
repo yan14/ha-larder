@@ -236,6 +236,8 @@ Since 7.0 you ask and book by voice – with Assist in the Home Assistant app, o
 | *Where is the ketchup?* | *Ketchup: 2 in Basement, Shelf and 1 in Kitchen, Door (opened).* |
 | *What expires soon?* · *What is in box 3?* | the same as the daily summary · contents and best-before date |
 | *What shall I cook today?* | today's meal plan, else a recipe that fits the stock, else what has to go soon |
+| *How much did we rescue this month?* / *What is our streak?* | rescue rate of the month and how long nothing was thrown away (since 7.12) |
+| *How many calories does the lasagne have per portion?* | energy and protein per portion of a recipe from the book (since 7.12) |
 | *What is on offer that we need?* / *Is butter on offer?* | offers of the offer sensors for the list, things running low and bought often (since 7.11) |
 | *What can I cook from Mealie?* | the Mealie recipe that uses most of what expires soon (since 7.10, with the Mealie integration) |
 | *What is running low?* · *What is on the shopping list?* | below the minimum stock · the open items |

@@ -33,6 +33,24 @@ S = {
   "fr": ["qu'est-ce que je cuisine aujourd'hui", "qu'est-ce qu'on mange aujourd'hui", "qu'est-ce qu'on mange ce soir"],
   "nl": ["wat kook ik vandaag", "wat eten we vandaag", "wat eten we vanavond"],
  },
+ "rescue_month": {
+  "de": ["wie viel haben wir [diesen monat] gerettet", "wie ist unsere rettungsquote [diesen monat]", "wie viel haben wir [diesen monat] weggeworfen"],
+  "en": ["how much did we rescue [this month]", "what is our rescue rate [this month]", "how much did we throw away [this month]"],
+  "fr": ["combien avons-nous sauvé [ce mois-ci]", "quel est notre taux de sauvetage [ce mois-ci]"],
+  "nl": ["hoeveel hebben we [deze maand] gered", "wat is ons reddingspercentage [deze maand]"],
+ },
+ "streak": {
+  "de": ["was ist unsere serie", "wie lange haben wir nichts [mehr] weggeworfen", "seit wann haben wir nichts [mehr] weggeworfen"],
+  "en": ["what is our streak", "how long have we not thrown anything away", "since when have we thrown nothing away"],
+  "fr": ["quelle est notre série", "depuis combien de temps n'avons-nous rien jeté"],
+  "nl": ["wat is onze reeks", "hoe lang hebben we niets weggegooid"],
+ },
+ "recipe_nutrition": {
+  "de": ["wie viele kalorien hat [der|die|das] {product} [pro portion]", "wie viel eiweiß hat [der|die|das] {product} [pro portion]", "nährwerte [von|vom|für] [der|die|das] {product}"],
+  "en": ["how many calories (does|do) [the] {product} have [per portion|per serving]", "how much protein (does|do) [the] {product} have [per portion|per serving]"],
+  "fr": ["combien de calories a [le|la|les] {product} [par portion]", "combien de protéines a [le|la|les] {product} [par portion]"],
+  "nl": ["hoeveel calorieën heeft [de|het] {product} [per portie]", "hoeveel eiwit heeft [de|het] {product} [per portie]"],
+ },
  "offers_needed": {
   "de": ["was ist [diese woche] im angebot[,] das wir brauchen", "welche angebote brauchen wir [diese woche]", "gibt es [diese woche] angebote für uns"],
   "en": ["what is on offer [this week] that we need", "which offers do we need [this week]", "are there offers for us [this week]"],

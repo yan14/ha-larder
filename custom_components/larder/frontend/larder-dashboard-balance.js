@@ -148,6 +148,8 @@ export function installBalance(Dashboard, { el, DOMAIN, money }) {
     const bt = balanceTexts(this._hass);
     const prices = !this.feature || this.feature("prices");
     const out = [];
+    const rate = this.rescueBox ? this.rescueBox(st.rescue) : null; // 7.12 (#383)
+    if (rate) out.push(rate);
     if (st.rescued) {
       const lines = [el("p", "lead", `🛟 ${st.rescued} ${bt.rescued}`)];
       if (prices && st.rescued_value) lines.push(el("p", "note priceinfo", bt.rescuedValue(money(st.rescued_value, comma(this._hass)))));

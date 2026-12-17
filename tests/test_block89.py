@@ -57,8 +57,10 @@ async def test_fill_the_week_by_rules(hass: HomeAssistant, hass_ws_client) -> No
     assert by_day[friday.isoformat()]["rule"] == "fish" and by_day[friday.isoformat()]["title"] in ("Lachs mit Spinat", "Forelle blau")
     assert by_day[monday.isoformat()]["title"] == "Gemüsecurry"
     # use what expires first: the spinach dish comes on the first fitting day (not Monday – that is curry)
+    # (days with a rule are filled first: when Friday comes before the next free day, the fish rule takes it)
     first = next(d for d in res["days"] if d["rule"] in (None, "fish"))
-    assert first["title"] == "Lachs mit Spinat" and first["uses"][0]["content"] == "Spinat"
+    lachs_day = next(d for d in res["days"] if d["title"] == "Lachs mit Spinat")
+    assert lachs_day in (first, by_day[friday.isoformat()]) and lachs_day["uses"][0]["content"] == "Spinat"
     # four recipes, seven days, no repeat within 14 days: the rest stays empty with a reason
     titles = [d["title"] for d in res["days"]]
     assert len(titles) == len(set(titles)) == 4

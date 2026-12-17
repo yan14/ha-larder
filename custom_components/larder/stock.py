@@ -1759,7 +1759,7 @@ async def _async_take_one(hass: HomeAssistant, cc: str, outcome: str, amount: in
     return {"left": source["count"] - step, **({"taken": step} if step != 1 else {})}
 
 
-async def async_put_away(hass: HomeAssistant, code: str, content: str | None = None, packs: int = 1) -> dict[str, Any]:
+async def async_put_away(hass: HomeAssistant, code: str, content: str | None = None, packs: int = 1, best_before: str | None = None) -> dict[str, Any]:
     """Put one bought product away by its barcode (#96).
 
     Known product: one pack more at its usual place (where most of it is). It joins an entry there without a
@@ -1773,12 +1773,16 @@ async def async_put_away(hass: HomeAssistant, code: str, content: str | None = N
 
     # 6.18 (#301): a GS1 2D code (DataMatrix, Digital Link) brings the best-before date along
     gs1 = parse_gs1(code) if code and not content else None
+    if best_before and not (gs1 and gs1.get("best_before")):
+        # 7.12 (#422): the printed date read on the photo of the shopping
+        gs1 = {**(gs1 or {"gtin": code}), "best_before": best_before}
     found = await async_find_by_code(hass, code, content)
     known = found.get("known")
     if not known:
         unknown = {"status": "unknown", **{k: found.get(k) for k in ("code", "name", "product", "product_type")}}
         if gs1:
-            unknown["code"] = gs1["gtin"]
+            if gs1.get("gtin"):
+                unknown["code"] = gs1["gtin"]
             if gs1.get("best_before"):
                 unknown["best_before"] = gs1["best_before"]
         return unknown
@@ -2174,6 +2178,8 @@ async def ws_pack_take(hass: HomeAssistant, connection: websocket_api.ActiveConn
         vol.Exclusive("content", "what"): vol.All(str, vol.Length(min=1, max=255)),
         # 5.1 (#124): several packs of the product at once
         vol.Optional("packs", default=1): vol.All(int, vol.Range(min=1, max=50)),
+        # 7.12 (#422): a best-before date read on the photo of the shopping
+        vol.Optional("best_before"): vol.All(str, vol.Match(r"^\d{4}-\d{2}-\d{2}$")),
     }
 )
 @websocket_api.async_response
@@ -2183,7 +2189,7 @@ async def ws_put_away(hass: HomeAssistant, connection: websocket_api.ActiveConne
     try:
         if not msg.get("code") and not msg.get("content"):
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
-        result = await async_put_away(hass, msg.get("code", ""), msg.get("content"), msg["packs"])
+        result = await async_put_away(hass, msg.get("code", ""), msg.get("content"), msg["packs"], msg.get("best_before"))
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "put_away_failed", str(err))
         return

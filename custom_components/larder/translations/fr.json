@@ -334,7 +334,8 @@
               "recall_state": "Rappels : seulement pour ce Land allemand",
               "watch_allergens": "Allergènes dans le foyer (facultatif)",
               "waste_goal": "Objectif : jeté en dessous de … %",
-              "own_calendar": "Calendrier propre de Larder"
+              "own_calendar": "Calendrier propre de Larder",
+              "milestones": "Étapes"
             },
             "data_description": {
               "calendar_entity": "Écrit la date de chaque boîte dans ce calendrier comme événement d'une journée (créer, déplacer, supprimer). Le calendrier doit permettre de créer et de supprimer des événements, par ex. Google ou « Local Calendar » (pas CalDAV, qui ne peut pas supprimer). Vide = désactivé.",
@@ -345,7 +346,8 @@
               "recall_state": "Vide = alertes pour tous les Länder allemands.",
               "watch_allergens": "Les boîtes dont les allergènes ou le contenu correspondent reçoivent un ⚠ sur la carte et la tuile ; les idées de recettes les laissent de côté et évitent ces ingrédients. Simple indication, sans garantie.",
               "waste_goal": "Objectif pour la part d'aliments jetés par mois (0 = aucun). La page d'accueil, le bilan mensuel et hebdomadaire montrent où en est le mois.",
-              "own_calendar": "calendar.larder avec dates, décongélation et menu – sans configuration. Par défaut : actif tant qu'aucun calendrier n'est choisi ci-dessus."
+              "own_calendar": "calendar.larder avec dates, décongélation et menu – sans configuration. Par défaut : actif tant qu'aucun calendrier n'est choisi ci-dessus.",
+              "milestones": "Des étapes pour tout le foyer (p. ex. « 50 choses sauvées », « 30 jours sans rien jeter ») dans les statistiques et les bilans de la semaine et du mois – sans classement entre les personnes. Désactivé = pas d'étapes."
             }
           },
           "offers": {
@@ -872,7 +874,10 @@
         "undo": "Annule ça",
         "cook_mealie": "Qu'est-ce que je peux cuisiner avec Mealie ?",
         "offers_needed": "Qu'est-ce qui est en promo dont on a besoin ?",
-        "offer_for": "Est-ce que … est en promo ?"
+        "offer_for": "Est-ce que … est en promo ?",
+        "rescue_month": "Combien avons-nous sauvé ce mois-ci ?",
+        "streak": "Quelle est notre série ?",
+        "recipe_nutrition": "Combien de calories a … par portion ?"
       }
     }
   },

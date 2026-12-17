@@ -94,11 +94,12 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.12:** **Rettungsbilanz** – Rettungsquote pro Monat, Serie „12 Tage nichts weggeworfen“ und Meilensteine für den Haushalt (auch als Sensor), Nährwerte und Hinweise zum Wochenplan, per Sprache, dazu das MHD direkt aus dem Einkaufsfoto ([Statistik](docs/de/dashboard.md#statistik)).
+>
 > **7.11:** **Angebote** – Angebote aus Sensoren anderer Integrationen (z. B. ha-rewe, ha-lidl) auf der Einkaufsliste und für Knappes, eine Push „Butter ist im Angebot – nur noch 1 da“ mit Vorrats-Tipp, Coupons an der Kasse, „Jetzt einräumen?“ nach einem neuen Kassenbon und per Sprache ([Angebote](docs/de/kitchen.md#angebote)).
 >
 > **7.10:** **Rezepte von anderswo** – Mealie über die Home-Assistant-Integration: Rezepte mit Vorratscheck übernehmen, der Mealie-Essensplan im Wochenplan, Ideen aus Mealie nach dem, was bald abläuft, und Import von Paprika, Mealie, Tandoor und Cooklang ([Mealie und Rezepte aus anderen Apps](docs/de/kitchen.md#mealie-und-rezepte-aus-anderen-apps)).
->
-> **7.9:** **Rezepte rein und raus** – Rezeptsuche, die Tippfehler verzeiht, Rezept aus eingefügtem Text, als Text teilen, drucken oder als PDF mit QR-Code, und `larder.get_stock` für Erweiterungen im Genuss-Bereich ([Suchen, Text, teilen und drucken](docs/de/kitchen.md#suchen-text-teilen-und-drucken)).
+
 
 
 

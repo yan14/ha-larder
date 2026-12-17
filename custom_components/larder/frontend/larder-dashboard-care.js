@@ -499,7 +499,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
       const text = el("span", "text");
       text.append(
         el("span", "name", `${(iconOf ? iconOf(row) : CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other)} ${row.content}${["pack", "household", "medicine"].includes(row.kind) && count > 1 ? ` · ${count}` : ""}`),
-        el("span", "sub", [row.opened ? "🔓" : null, row.name, date ? t.bestBefore(date) : t.noDate, !compartment && row.compartment ? row.compartment : null].filter(Boolean).join(" · ")),
+        el("span", "sub", [row.opened ? "🔓" : null, row.name, date ? t.bestBefore(date) : row.leisure ? null : t.noDate, !compartment && row.compartment ? row.compartment : null].filter(Boolean).join(" · ")),
       );
       line.append(text);
       if (["pack", "household", "medicine"].includes(row.kind)) {

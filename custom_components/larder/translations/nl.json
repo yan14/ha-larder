@@ -334,7 +334,8 @@
               "recall_state": "Terugroepacties: alleen voor deze Duitse deelstaat",
               "watch_allergens": "Allergenen in het huishouden (optioneel)",
               "waste_goal": "Doel: weggegooid onder … %",
-              "own_calendar": "Eigen Larder-agenda"
+              "own_calendar": "Eigen Larder-agenda",
+              "milestones": "Mijlpalen"
             },
             "data_description": {
               "calendar_entity": "Schrijft de datum van elke doos als hele-dag-afspraak in deze agenda (maken, verplaatsen, verwijderen). De agenda moet afspraken kunnen maken en verwijderen, bijv. Google of „Local Calendar” (niet CalDAV, dat niet kan verwijderen). Leeg = uit.",
@@ -345,7 +346,8 @@
               "recall_state": "Leeg = waarschuwingen voor alle Duitse deelstaten.",
               "watch_allergens": "Dozen waarvan allergenen of inhoud overeenkomen, krijgen een ⚠ op kaart en tegel; receptideeën laten ze weg en vermijden deze ingrediënten. Alleen een aanwijzing, geen garantie.",
               "waste_goal": "Doel voor het aandeel weggegooid voedsel per maand (0 = geen). Startpagina, maandrapport en weekoverzicht tonen hoe de maand ervoor staat.",
-              "own_calendar": "calendar.larder met datums, ontdooien en weekmenu – zonder instellen. Standaard: aan zolang hierboven geen agenda is gekozen."
+              "own_calendar": "calendar.larder met datums, ontdooien en weekmenu – zonder instellen. Standaard: aan zolang hierboven geen agenda is gekozen.",
+              "milestones": "Mijlpalen voor het hele huishouden (bijv. „50 dingen gered”, „30 dagen niets weggegooid”) in de statistieken en het week- en maandoverzicht – zonder ranglijst tussen personen. Uit = geen mijlpalen."
             }
           },
           "offers": {
@@ -872,7 +874,10 @@
         "undo": "Maak dat ongedaan",
         "cook_mealie": "Wat kan ik uit Mealie koken?",
         "offers_needed": "Wat is in de aanbieding dat we nodig hebben?",
-        "offer_for": "Is … in de aanbieding?"
+        "offer_for": "Is … in de aanbieding?",
+        "rescue_month": "Hoeveel hebben we deze maand gered?",
+        "streak": "Wat is onze reeks?",
+        "recipe_nutrition": "Hoeveel calorieën heeft … per portie?"
       }
     }
   },

@@ -94,6 +94,7 @@ from .voice import async_setup_voice
 from .voucher_photo import async_setup_voucher_photo
 from .vouchers import async_get_vouchers, async_setup_voucher_websocket
 from .websocket import async_setup_websocket
+from .week_nutrition import async_setup_week_nutrition
 from .week_plan import async_setup_week_plan_websocket
 
 
@@ -171,6 +172,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_mealie(hass)  # 7.10 (#374, #375, #377)
     async_setup_recipe_import(hass)  # 7.10 (#376)
     await async_setup_offers(hass)  # 7.11 (Block 96)
+    async_setup_week_nutrition(hass)  # 7.12 (#384)
     async_setup_notify_actions(hass)
     await async_get_sizes(hass)
     async_setup_learning_websocket(hass)

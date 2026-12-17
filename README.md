@@ -94,11 +94,12 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.12:** **Rescue balance** – monthly rescue rate, the streak "12 days nothing thrown away" and household milestones (also as a sensor), nutrition and hints for the week plan, by voice, plus the best-before date straight from the shopping photo ([Statistics](docs/en/dashboard.md#statistics)).
+>
 > **7.11:** **Offers** – offers from sensors of other integrations (e.g. ha-rewe, ha-lidl) on the shopping list and for what runs low, a push "Butter is on offer – only 1 left" with a stock-up hint, coupons at the checkout, "Put away now?" after a new receipt, and by voice ([Offers](docs/en/kitchen.md#offers)).
 >
 > **7.10:** **Recipes from elsewhere** – Mealie through the Home Assistant integration: take recipes over with the stock check, the Mealie meal plan in the week plan, ideas from Mealie by what expires soon, and import from Paprika, Mealie, Tandoor and Cooklang ([Mealie and recipes from other apps](docs/en/kitchen.md#mealie-and-recipes-from-other-apps)).
->
-> **7.9:** **Recipes in and out** – a recipe search that forgives typos, a recipe from pasted text, share as text, print or PDF with a QR code, and `larder.get_stock` for add-ons in the leisure area ([Search, text, share and print](docs/en/kitchen.md#search-text-share-and-print)).
+
 
 
 

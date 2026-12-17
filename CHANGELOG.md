@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.12.0
+
+Block 97 – rescue balance and week overview.
+
+- **Rescue rate, streak and milestones** (#383): in the statistics the rescue rate of this month (eaten vs. thrown away) and the months before, the streak *🔥 12 days nothing thrown away* with the record, and household milestones (things rescued 10/25/50/…, streaks 7/14/30/… days, a month with at least 90 %; a new one is marked, the next one shown) – no ranking between people, setting *Milestones* (on). In the weekly and monthly review (`rescue_rate`, `streak`, `new_milestones`) and as `sensor.larder_rescue_rate` (%, attributes with the month, streak, record and milestones).
+- **Nutrition of the week plan** (#384): *🥗 The week at a glance* below the plans – energy and protein per portion of the dishes of the next 7 days (together and on average; dishes without nutrition marked incomplete), the share of vegetables and fruit, meat/fish/vegetarian days, and hints (*4× meat this week*, *no fish yet*, *little vegetables*, a weekday rule of the plan rules that a dish does not keep). WebSocket `larder/plan_nutrition`.
+- **By voice** (#385): *How much did we rescue this month?*, *What is our streak?*, *How many calories does the lasagne have per portion?* – intents `LarderRescueMonth`, `LarderStreak`, `LarderRecipeNutrition`, in four languages.
+- **Best-before date from the shopping photo** (#422): *Put away by photo* also reads a printed best-before date per product when it is clearly readable (never guessed; past dates ignored) and puts it on the pack like a GS1 code (`best_before` in `larder/put_away`).
+- **Leisure areas without date gaps** (#423, fix): products in a *Genuss / Hobby* area no longer show up as *best-before missing* (or without a shelf-life kind) in data care; the place list leaves out *no best-before date* for them.
+- Tests: two tests depended on the weekday (Thursday) and are fixed.
+
 ## 7.11.0
 
 Block 96 – offers. Larder fetches nothing itself: it only reads sensors of other integrations chosen in the new settings section *Offers, coupons and receipts*.

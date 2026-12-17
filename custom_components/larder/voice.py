@@ -56,9 +56,11 @@ PLAN_SHOW, PLAN_ADD, PLAN_MOVE, COOKED, PLAN_FILL, SHOP_LIST, SHOP_FOR = (
 CHANGED, CHARGED, BATTERY_TYPE, BATTERY_STOCK = "LarderChanged", "LarderCharged", "LarderBatteryType", "LarderBatteryStock"
 COOK_MEALIE = "LarderCookMealie"  # 7.10 (#377)
 OFFERS_NEEDED, OFFER_FOR = "LarderOffersNeeded", "LarderOfferFor"  # 7.11 (#382)
+RESCUE_MONTH, STREAK, RECIPE_NUTRITION = "LarderRescueMonth", "LarderStreak", "LarderRecipeNutrition"  # 7.12 (#385)
 QUESTIONS = (
     HAVE, WHERE, EXPIRING, CONTAINER, COOK_TODAY, RUNNING_LOW, SHOPPING_LIST, IN_PLACE, SHELF_LIFE,
     PLAN_SHOW, SHOP_LIST, SHOP_FOR, BATTERY_TYPE, BATTERY_STOCK, COOK_MEALIE, OFFERS_NEEDED, OFFER_FOR,
+    RESCUE_MONTH, STREAK, RECIPE_NUTRITION,
 )
 BOOKINGS = (USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL, PUT_AWAY, FREEZE, THAW, PLAN_ADD, PLAN_MOVE, COOKED, PLAN_FILL, CHANGED, CHARGED)
 # 7.1 (#356): the cooking mode by voice
@@ -78,6 +80,7 @@ _SHORT = {  # names for the action and the blueprints
     "shop_list": SHOP_LIST, "shop_for": SHOP_FOR, "changed": CHANGED, "charged": CHARGED, "battery_type": BATTERY_TYPE,
     "battery_stock": BATTERY_STOCK, "cook_mealie": COOK_MEALIE,
     "offers_needed": OFFERS_NEEDED, "offer_for": OFFER_FOR,
+    "rescue_month": RESCUE_MONTH, "streak": STREAK, "recipe_nutrition": RECIPE_NUTRITION,
 }
 _NEEDS = {
     PUT_AWAY: ("product",), IN_PLACE: ("place",), FREEZE: ("product",), THAW: ("product",), SHELF_LIFE: ("product",),
@@ -85,7 +88,7 @@ _NEEDS = {
     HAVE: ("product",), WHERE: ("product",), CONTAINER: ("container",), USED_UP: ("product",), THROWN_AWAY: ("product",),
     OPENED: ("product",), ADD_TO_LIST: ("product",), FILL: ("container", "content"),
     PLAN_ADD: ("product",), PLAN_MOVE: ("product",), SHOP_LIST: ("place",), CHANGED: ("product",), CHARGED: ("product",),
-    BATTERY_TYPE: ("product",), BATTERY_STOCK: ("product",), OFFER_FOR: ("product",),
+    BATTERY_TYPE: ("product",), BATTERY_STOCK: ("product",), OFFER_FOR: ("product",), RECIPE_NUTRITION: ("product",),
 }
 # optional slots
 _OPTIONAL = {
@@ -110,6 +113,9 @@ _DESCRIPTIONS = {
     WHERE: "Larder: where a product is kept (area and compartment). Slot product: its name as spoken.",
     EXPIRING: "Larder: what expires soon or has expired (food in containers, bags and packs).",
     CONTAINER: "Larder: what is inside a storage container, e.g. 'Box 3'. Slot container: its name or number as spoken.",
+    RESCUE_MONTH: "Larder: how much food was used up instead of thrown away this month (rescue rate) and how much was rescued just in time.",
+    STREAK: "Larder: for how many days nothing was thrown away (the household's streak) and the record.",
+    RECIPE_NUTRITION: "Larder: energy (kcal) and protein per portion of a recipe of the recipe book. Slot product: the recipe.",
     OFFERS_NEEDED: "Larder: which offers of this week (from the offer sensors of other integrations) are for products on the shopping list, running low or bought often.",
     OFFER_FOR: "Larder: is this product on offer at a shop (from the offer sensors of other integrations)?",
     COOK_MEALIE: "Larder: which recipe from Mealie (Home Assistant's Mealie integration) uses what expires soon, by the stock – without AI.",
@@ -178,6 +184,9 @@ _TEXT: dict[str, dict[str, Any]] = {
         "mealie_fits": lambda title, have, total, soon: f"Aus Mealie passt {title}: {have} von {total} Zutaten sind da" + (f", und {soon} wird verbraucht." if soon else "."),
         "mealie_none": "In Mealie habe ich nichts gefunden, das zum Vorrat passt.",
         "mealie_off": "Mealie ist in Home Assistant nicht eingerichtet.",
+        "nutrition": lambda title, kcal, protein, missing: f"{title} hat pro Portion etwa {kcal} Kilokalorien und {protein} Gramm Eiweiß" + (f" – ohne {missing} Zutat{'en' if missing != 1 else ''}, deren Nährwerte fehlen." if missing else "."),
+        "nutrition_none": lambda title: f"Für {title} kenne ich keine Nährwerte – den Zutaten im Vorrat fehlen sie.",
+        "recipe_unknown": lambda name: f"Ein Rezept {name} habe ich nicht im Rezeptbuch.",
         "low_none": "Nichts ist unter dem Mindestbestand.",
         "low": lambda items: f"Zur Neige gehen: {items}.",
         "used_up": lambda name, left: f"Okay, {name} ist ausgebucht." + (f" Noch {left} da." if left else " Das war das letzte."),
@@ -258,6 +267,9 @@ _TEXT: dict[str, dict[str, Any]] = {
         "mealie_fits": lambda title, have, total, soon: f"From Mealie, {title} fits: {have} of {total} ingredients are there" + (f", and it uses {soon}." if soon else "."),
         "mealie_none": "I found nothing in Mealie that fits the stock.",
         "mealie_off": "Mealie is not set up in Home Assistant.",
+        "nutrition": lambda title, kcal, protein, missing: f"{title} has about {kcal} kilocalories and {protein} grams of protein per portion" + (f" – without {missing} ingredient{'s' if missing != 1 else ''} lacking nutrition data." if missing else "."),
+        "nutrition_none": lambda title: f"I don't know the nutrition of {title} – the ingredients in stock lack it.",
+        "recipe_unknown": lambda name: f"There is no recipe {name} in the recipe book.",
         "low_none": "Nothing is below its minimum stock.",
         "low": lambda items: f"Running low: {items}.",
         "used_up": lambda name, left: f"Okay, {name} is booked out." + (f" {left} left." if left else " That was the last one."),
@@ -338,6 +350,9 @@ _TEXT: dict[str, dict[str, Any]] = {
         "mealie_fits": lambda title, have, total, soon: f"De Mealie, {title} convient : {have} ingrédients sur {total} sont là" + (f", et ça utilise {soon}." if soon else "."),
         "mealie_none": "Je n'ai rien trouvé dans Mealie qui convienne au stock.",
         "mealie_off": "Mealie n'est pas configuré dans Home Assistant.",
+        "nutrition": lambda title, kcal, protein, missing: f"{title} a environ {kcal} kilocalories et {protein} grammes de protéines par portion" + (f" – sans {missing} ingrédient{'s' if missing != 1 else ''} sans valeurs nutritionnelles." if missing else "."),
+        "nutrition_none": lambda title: f"Je ne connais pas les valeurs nutritionnelles de {title} – elles manquent aux ingrédients en stock.",
+        "recipe_unknown": lambda name: f"Il n'y a pas de recette {name} dans le livre de recettes.",
         "low_none": "Rien n'est sous le stock minimum.",
         "low": lambda items: f"Bientôt épuisé : {items}.",
         "used_up": lambda name, left: f"D'accord, {name} est sorti du stock." + (f" Il en reste {left}." if left else " C'était le dernier."),
@@ -418,6 +433,9 @@ _TEXT: dict[str, dict[str, Any]] = {
         "mealie_fits": lambda title, have, total, soon: f"Uit Mealie past {title}: {have} van {total} ingrediënten zijn er" + (f", en het gebruikt {soon}." if soon else "."),
         "mealie_none": "Ik vond niets in Mealie dat bij de voorraad past.",
         "mealie_off": "Mealie is niet ingesteld in Home Assistant.",
+        "nutrition": lambda title, kcal, protein, missing: f"{title} heeft per portie ongeveer {kcal} kilocalorieën en {protein} gram eiwit" + (f" – zonder {missing} ingrediënt{'en' if missing != 1 else ''} zonder voedingswaarden." if missing else "."),
+        "nutrition_none": lambda title: f"Ik ken de voedingswaarden van {title} niet – de ingrediënten in voorraad missen ze.",
+        "recipe_unknown": lambda name: f"Er staat geen recept {name} in het receptenboek.",
         "low_none": "Niets zit onder de minimumvoorraad.",
         "low": lambda items: f"Bijna op: {items}.",
         "used_up": lambda name, left: f"Oké, {name} is uitgeboekt." + (f" Nog {left} over." if left else " Dat was de laatste."),
@@ -904,6 +922,37 @@ async def _cook_today(hass, slots, lang, text) -> Answer:
     if rescue["items"]:
         return Answer(text["rescue"](_named([i["content"] for i in rescue["items"]], text)))
     return Answer(text["nothing"])
+
+
+async def _rescue_month(hass, slots, lang, text) -> Answer:
+    """7.12 (#385): how much did we rescue this month?"""
+    from .rescue_rate import async_rescue_overview, speak_rate  # noqa: PLC0415
+
+    overview = await async_rescue_overview(hass)
+    return Answer(speak_rate(overview, lang), data={"rate": overview["month"]["rate"], "rescued": overview["month"]["rescued"]})
+
+
+async def _streak(hass, slots, lang, text) -> Answer:
+    """7.12 (#385): what is our streak?"""
+    from .rescue_rate import async_rescue_overview, speak_streak  # noqa: PLC0415
+
+    overview = await async_rescue_overview(hass)
+    return Answer(speak_streak(overview, lang), data={"streak": (overview.get("streak") or {}).get("days")})
+
+
+async def _recipe_nutrition(hass, slots, lang, text) -> Answer:
+    """7.12 (#385): how many calories does the lasagne have per portion?"""
+    from .cooking import async_recipe_info  # noqa: PLC0415
+    from .voice_household import _recipe_named  # noqa: PLC0415
+
+    recipe = await _recipe_named(hass, slots["product"])
+    if recipe is None:
+        return Answer(text["recipe_unknown"](slots["product"]), ok=False)
+    nutrition = (await async_recipe_info(hass, recipe, 1)).get("nutrition")
+    if not nutrition:
+        return Answer(text["nutrition_none"](recipe["title"]))
+    protein = f"{nutrition['protein']:g}".replace(".", "," if lang != "en" else ".")
+    return Answer(text["nutrition"](recipe["title"], int(nutrition["kcal"]), protein, nutrition["missing"]), data={"recipe": recipe["title"], **nutrition})
 
 
 async def _offers_needed(hass, slots, lang, text) -> Answer:
@@ -1415,7 +1464,7 @@ _HANDLERS = {
     PUT_AWAY: _put_away, IN_PLACE: _in_place, FREEZE: _freeze, THAW: _thaw, SHELF_LIFE: _shelf_life,
     COOK_NEXT: _cook_next, COOK_BACK: _cook_back, COOK_REPEAT: _cook_repeat, COOK_AMOUNT: _cook_amount,
     COOK_TIMER: _cook_timer, COOK_TIMER_LEFT: _cook_timer_left,
-    HAVE: _have, WHERE: _where, EXPIRING: _expiring, CONTAINER: _container, COOK_TODAY: _cook_today, COOK_MEALIE: _cook_mealie, OFFERS_NEEDED: _offers_needed, OFFER_FOR: _offer_for,
+    HAVE: _have, WHERE: _where, EXPIRING: _expiring, CONTAINER: _container, COOK_TODAY: _cook_today, COOK_MEALIE: _cook_mealie, OFFERS_NEEDED: _offers_needed, OFFER_FOR: _offer_for, RESCUE_MONTH: _rescue_month, STREAK: _streak, RECIPE_NUTRITION: _recipe_nutrition,
     RUNNING_LOW: _running_low, SHOPPING_LIST: _shopping_list, USED_UP: _used_up, THROWN_AWAY: _thrown,
     OPENED: _opened, ADD_TO_LIST: _add_to_list, FILL: _fill,
 }

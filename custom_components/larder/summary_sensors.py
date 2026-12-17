@@ -5,6 +5,7 @@
 * `sensor.larder_stock_value` – value of the packs in stock (in the currency of Home Assistant)
 * `sensor.larder_shopping_open` – open items on the shopping lists Larder uses
 * `sensor.larder_supply_days` – days the emergency supply lasts (BBK check)
+* `sensor.larder_rescue_rate` – share used up instead of thrown away this month, with streak and milestones (7.12)
 
 They update when contents, dates, amounts or the shopping lists change (shortly after) and every 10 minutes.
 """
@@ -18,7 +19,7 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_STATE_CHANGED, UnitOfTime
+from homeassistant.const import EVENT_STATE_CHANGED, PERCENTAGE, UnitOfTime
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
@@ -36,6 +37,7 @@ NAMES = {
         "stock_value": "Larder Bestandswert",
         "shopping_open": "Larder Einkaufsliste offen",
         "supply_days": "Larder Notvorrat Tage",
+        "rescue_rate": "Larder Rettungsquote",
     },
     "en": {
         "expired": "Larder expired",
@@ -43,6 +45,7 @@ NAMES = {
         "stock_value": "Larder stock value",
         "shopping_open": "Larder shopping list open",
         "supply_days": "Larder emergency supply days",
+        "rescue_rate": "Larder rescue rate",
     },
     "fr": {
         "expired": "Larder périmés",
@@ -50,6 +53,7 @@ NAMES = {
         "stock_value": "Larder valeur du stock",
         "shopping_open": "Larder liste de courses ouverte",
         "supply_days": "Larder jours de réserves d'urgence",
+        "rescue_rate": "Larder taux de sauvetage",
     },
     "nl": {
         "expired": "Larder verlopen",
@@ -57,6 +61,7 @@ NAMES = {
         "stock_value": "Larder voorraadwaarde",
         "shopping_open": "Larder boodschappenlijst open",
         "supply_days": "Larder dagen noodvoorraad",
+        "rescue_rate": "Larder reddingspercentage",
     },
 }
 ICONS = {
@@ -65,6 +70,7 @@ ICONS = {
     "stock_value": "mdi:cash",
     "shopping_open": "mdi:cart-outline",
     "supply_days": "mdi:shield-home-outline",
+    "rescue_rate": "mdi:lifebuoy",
 }
 
 
@@ -114,6 +120,23 @@ async def _supply_days(hass: HomeAssistant) -> tuple[int | None, dict[str, Any]]
         return None, {}
     report = supply_report(hass, int(estimator.supply_persons), int(estimator.supply_days), hass.config.language or "en")
     return report["days_covered"], {"target_days": int(estimator.supply_days), "persons": int(estimator.supply_persons)}
+
+
+async def _rescue_rate(hass: HomeAssistant) -> tuple[int | None, dict[str, Any]]:
+    """7.12 (#383): the rescue rate of this month, with the streak and the milestones."""
+    from .rescue_rate import async_rescue_overview  # noqa: PLC0415
+
+    overview = await async_rescue_overview(hass)
+    month = overview["month"]
+    attrs: dict[str, Any] = {"month": month["month"], "eaten": month["eaten"], "thrown": month["thrown"], "rescued": month["rescued"]}
+    if overview.get("streak"):
+        attrs["streak_days"] = overview["streak"]["days"]
+        attrs["best_streak_days"] = overview["streak"]["best"]
+    if "milestones" in overview:
+        attrs["milestones"] = [m["label"] for m in overview["milestones"]]
+        if overview.get("next_milestone"):
+            attrs["next_milestone"] = overview["next_milestone"]["label"]
+    return month["rate"], attrs
 
 
 class SummaryData:
@@ -178,6 +201,7 @@ class SummaryData:
                 "stock_value": await _stock_value(self.hass),
                 "shopping_open": await _shopping_open(self.hass),
                 "supply_days": await _supply_days(self.hass),
+                "rescue_rate": await _rescue_rate(self.hass),
             }
 
 
@@ -202,6 +226,9 @@ class LarderSummarySensor(SensorEntity):
             self._attr_state_class = SensorStateClass.TOTAL
         if key == "supply_days":
             self._attr_native_unit_of_measurement = UnitOfTime.DAYS
+        if key == "rescue_rate":
+            self._attr_native_unit_of_measurement = PERCENTAGE
+            self._attr_state_class = SensorStateClass.MEASUREMENT
 
     @property
     def native_value(self) -> Any:

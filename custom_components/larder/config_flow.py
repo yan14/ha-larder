@@ -52,6 +52,7 @@ from .const import (
     CONF_MEAL_CALENDAR,
     CONF_MEALIE_PLAN,
     CONF_MEALS,
+    CONF_MILESTONES,
     CONF_NFC_NOTIFY,
     CONF_OFFER_SENSORS,
     CONF_OPENED_DAYS,
@@ -291,7 +292,7 @@ OPTION_SECTIONS: dict[str, tuple[str, ...]] = {
     "meal_plan": (CONF_RECIPE_DAYS, CONF_MEAL_CALENDAR, CONF_PLAN_SOURCE, CONF_PLAN_DAYS, CONF_THAW_DAYS, CONF_FREEZER_FIRST_WEEKS, CONF_MEALS, CONF_DIETS, CONF_MEALIE_PLAN),
     "notifications": (
         CONF_CALENDAR_ENTITY, CONF_OWN_CALENDAR, CONF_NFC_NOTIFY, CONF_REPAIR_HINTS, CONF_TEMPERATURE_WARNING,
-        CONF_RECALL_CHECK, CONF_RECALL_STATE, CONF_WATCH_ALLERGENS, CONF_WASTE_GOAL,
+        CONF_RECALL_CHECK, CONF_RECALL_STATE, CONF_WATCH_ALLERGENS, CONF_WASTE_GOAL, CONF_MILESTONES,
     ),
     "offers": (CONF_OFFER_SENSORS, CONF_COUPON_SENSORS, CONF_RECEIPT_SENSORS),  # 7.11 (Block 96)
     "supply": (CONF_SUPPLY_CHECK, CONF_SUPPLY_PERSONS, CONF_SUPPLY_DAYS),
@@ -458,6 +459,7 @@ class LarderOptionsFlow(OptionsFlow):
                         vol.Optional(CONF_WASTE_GOAL, default=0): NumberSelector(
                             NumberSelectorConfig(min=0, max=50, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="%")
                         ),
+                        vol.Optional(CONF_MILESTONES, default=True): BooleanSelector(),  # 7.12 (#383)
                         }
                     ),
                     {"collapsed": True},

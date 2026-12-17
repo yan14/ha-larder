@@ -236,6 +236,8 @@ Seit 7.0 fragst und buchst du per Sprache – mit Assist in der Home-Assistant-A
 | *Wo ist der Ketchup?* | *Ketchup: 2 in Keller, Regal und 1 in Küche, Tür (angebrochen).* |
 | *Was läuft bald ab?* · *Was ist in Dose 3?* | dasselbe wie die tägliche Zusammenfassung · Inhalt und MHD |
 | *Was koche ich heute?* | der Wochenplan von heute, sonst ein Rezept, das zum Vorrat passt, sonst was bald weg muss |
+| *Wie viel haben wir diesen Monat gerettet?* / *Was ist unsere Serie?* | Rettungsquote des Monats und wie lange nichts weggeworfen wurde (seit 7.12) |
+| *Wie viele Kalorien hat die Lasagne pro Portion?* | Energie und Eiweiß pro Portion eines Rezepts aus dem Buch (seit 7.12) |
 | *Was ist im Angebot, das wir brauchen?* / *Ist Butter im Angebot?* | Angebote aus den Angebots-Sensoren für die Liste, Knappes und oft Gekauftes (seit 7.11) |
 | *Was kann ich aus Mealie kochen?* | das Mealie-Rezept, das am meisten von dem verbraucht, was bald abläuft (seit 7.10, mit der Mealie-Integration) |
 | *Was geht zur Neige?* · *Was steht auf der Einkaufsliste?* | unter Mindestbestand · die offenen Einträge |

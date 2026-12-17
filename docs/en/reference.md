@@ -116,6 +116,7 @@ Since 5.3 the main entry **Larder** has five sensors for your own automations an
 | `sensor.larder_expiring_soon` | Food entries expiring soon (attribute `items`) |
 | `sensor.larder_stock_value` | Value of the packs in stock, in Home Assistant's currency (attributes: how many products have a price) |
 | `sensor.larder_shopping_open` | Open items on the shopping lists Larder uses (attribute `lists`) |
+| `sensor.larder_rescue_rate` | Rescue rate of this month in % (used up instead of thrown away), attributes: eaten, thrown away, rescued, streak, record, milestones (since 7.12) |
 | `sensor.larder_supply_days` | Days the [emergency supply](kitchen.md#emergency-supply) lasts (when the check is on) |
 
 Example: a red light at the fridge while `sensor.larder_expired` is above 0.

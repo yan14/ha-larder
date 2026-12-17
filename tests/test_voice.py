@@ -182,7 +182,7 @@ def test_voice_blueprint_has_every_intent_in_four_languages() -> None:
         for sentence in trigger["command"]:
             needs = {"product"} if what in ("have", "where", "used_up", "thrown_away", "opened", "add_to_list", "cook_amount",
                                             "put_away", "freeze", "thaw", "shelf_life", "plan_add", "plan_move", "changed",
-                                            "charged", "battery_type", "battery_stock", "offer_for") else set()
+                                            "charged", "battery_type", "battery_stock", "offer_for", "recipe_nutrition") else set()
             needs |= {"day"} if what in ("plan_add", "plan_move", "shop_for") else set()
             needs |= {"place"} if what == "shop_list" else set()
             needs |= {"container"} if what in ("container", "fill") else set()

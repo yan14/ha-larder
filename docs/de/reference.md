@@ -116,6 +116,7 @@ Seit 5.3 hat der Haupteintrag **Larder** fünf Sensoren für eigene Automationen
 | `sensor.larder_expiring_soon` | Lebensmittel, die bald ablaufen (Attribut `items`) |
 | `sensor.larder_stock_value` | Wert der Packungen im Vorrat, in der Währung von Home Assistant (Attribute: wie viele Produkte einen Preis haben) |
 | `sensor.larder_shopping_open` | Offene Einträge auf den Einkaufslisten von Larder (Attribut `lists`) |
+| `sensor.larder_rescue_rate` | Rettungsquote dieses Monats in % (verbraucht statt weggeworfen), Attribute: gegessen, weggeworfen, gerettet, Serie, Rekord, Meilensteine (seit 7.12) |
 | `sensor.larder_supply_days` | Für wie viele Tage der [Notvorrat](kitchen.md#notvorrat) reicht (wenn der Check an ist) |
 
 Beispiel: ein rotes Licht am Kühlschrank, solange `sensor.larder_expired` über 0 ist.

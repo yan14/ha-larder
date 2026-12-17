@@ -257,6 +257,11 @@ export const STYLE = `
   .tile .badge { white-space: normal; text-align: center; line-height: 1.3; max-width: 100%; }
   /* 6.33 (#332): readable – dark text on orange, the red a little darker (WCAG AA 4.5:1) */
   .badge.soon { background: #ffa600; color: #1a1a1a; }
+  .milestones li.new { font-weight: 600; }
+  .milestones .badge { margin-left: 6px; }
+  .weeknutrition { border-top: 1px solid var(--divider-color, #ddd); margin-top: 8px; padding-top: 8px; }
+  .weeknutrition p { margin: 4px 0; }
+  .weeknutrition .hints { margin: 4px 0; padding-left: 18px; }
   .offerline { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .offerline button { min-height: 32px; padding: 0 8px; }
   .badge.mealiemark { background: #a34f00; color: #fff; margin-left: 6px; }

@@ -40,6 +40,7 @@ const { installCooking2, cooking2Texts } = await import(`./larder-dashboard-cook
 const { installRecipes2, recipes2Texts } = await import(`./larder-dashboard-recipes2.js${VERSION_QUERY}`); // 7.9 (Block 94)
 const { installMealie, mealieTexts } = await import(`./larder-dashboard-mealie.js${VERSION_QUERY}`); // 7.10 (Block 95)
 const { installOffers } = await import(`./larder-dashboard-offers.js${VERSION_QUERY}`); // 7.11 (Block 96)
+const { installRescue } = await import(`./larder-dashboard-rescue.js${VERSION_QUERY}`); // 7.12 (Block 97)
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -4335,6 +4336,7 @@ export class LarderDashboard extends HTMLElement {
       this._plans = null;
     }
     this._update();
+    if (this._plans && this._plans.plans.length) this.loadWeekNutrition(); // 7.12 (#384)
   }
 
   _thawBox(t) {
@@ -4491,6 +4493,8 @@ export class LarderDashboard extends HTMLElement {
       list.append(li);
     }
     box.append(list);
+    const nutrition = withDelete ? this.weekNutritionBox() : null; // 7.12 (#384)
+    if (nutrition) box.append(nutrition);
     return box;
   }
 
@@ -5259,6 +5263,7 @@ installSeason(LarderDashboard, { el, DOMAIN });
 installRecipes2(LarderDashboard, { el, DOMAIN, isAdmin });
 installMealie(LarderDashboard, { el, DOMAIN, isAdmin });
 installOffers(LarderDashboard, { el, DOMAIN });
+installRescue(LarderDashboard, { el, DOMAIN });
 installCooking2(LarderDashboard, { el, DOMAIN, isAdmin, shrinkPicture, saveOptions, setCompartmentPictures });
 installRecipeBook(LarderDashboard, { el, DOMAIN, isAdmin, shrinkPicture, DIET_KEYS, DIET_ICONS, dietName: (hass, key) => texts(hass).diets[key] || key });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });

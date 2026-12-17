@@ -586,26 +586,54 @@ def build_weekly_review(
 
 async def async_weekly_review(hass: HomeAssistant) -> dict[str, Any]:
     from .balance import async_goal  # noqa: PLC0415
+    from .rescue_rate import async_rescue_overview, review_lines  # noqa: PLC0415
 
     history = await async_get_history(hass)
     expiring = collect_expiring(hass, WEEK, include_expired=False)
-    return build_weekly_review(history.records, expiring, dt_util.now().date(), hass.config.language or "en", await async_goal(hass))
+    review = build_weekly_review(history.records, expiring, dt_util.now().date(), hass.config.language or "en", await async_goal(hass))
+    return _with_rescue(review, await async_rescue_overview(hass), review_lines, hass.config.language)
+
+
+def _with_rescue(review: dict[str, Any], overview: dict[str, Any], review_lines: Any, language: str | None, month: str | None = None) -> dict[str, Any]:
+    """7.12 (#383): rescue rate, streak and new milestones in a review (before its last line)."""
+    if month is not None:  # the monthly report is about a finished month
+        chosen = next((m for m in overview["months"] if m["month"] == month), None)
+        if chosen is None:
+            return review
+        overview = {**overview, "month": chosen, "streak": None}
+    lines = review_lines(overview, language)
+    if not lines:
+        return review
+    summary = review["summary"].split("\n")
+    review["summary"] = "\n".join([*summary[:-1], *lines, summary[-1]] if len(summary) > 1 else [*summary, *lines])
+    review["rescue_rate"] = overview["month"]["rate"]
+    if overview.get("streak"):
+        review["streak"] = overview["streak"]["days"]
+    if overview.get("new_milestones"):
+        review["new_milestones"] = [m["label"] for m in overview["new_milestones"]]
+    return review
 
 
 async def async_monthly_report(hass: HomeAssistant, month: str | None = None) -> dict[str, Any]:
     if not month:
         month = _previous_month(dt_util.now().date().strftime("%Y-%m"))
     from .balance import waste_goal  # noqa: PLC0415
+    from .rescue_rate import async_rescue_overview, review_lines  # noqa: PLC0415
 
     history = await async_get_history(hass)
-    return build_monthly_report(
+    report = build_monthly_report(
         history.records, _current_fills(hass), month, hass.config.language or "en", history.rescues, soon_days(hass), waste_goal(hass)
     )
+    return _with_rescue(report, await async_rescue_overview(hass), review_lines, hass.config.language, month)
 
 
 async def async_statistics(hass: HomeAssistant, days: int | None = None) -> dict[str, Any]:
+    from .rescue_rate import async_rescue_overview  # noqa: PLC0415
+
     history = await async_get_history(hass)
-    return build_statistics(hass, history.records, days, history.rescues)
+    result = build_statistics(hass, history.records, days, history.rescues)
+    result["rescue"] = await async_rescue_overview(hass)  # 7.12 (#383): rate, streak, milestones
+    return result
 
 
 @websocket_api.websocket_command(

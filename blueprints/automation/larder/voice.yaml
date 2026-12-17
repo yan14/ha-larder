@@ -148,6 +148,71 @@ triggers:
       - "wat eten we vandaag"
       - "wat eten we vanavond"
   - trigger: conversation
+    id: "rescue_month|de"
+    command:
+      - "wie viel haben wir [diesen monat] gerettet"
+      - "wie ist unsere rettungsquote [diesen monat]"
+      - "wie viel haben wir [diesen monat] weggeworfen"
+  - trigger: conversation
+    id: "rescue_month|en"
+    command:
+      - "how much did we rescue [this month]"
+      - "what is our rescue rate [this month]"
+      - "how much did we throw away [this month]"
+  - trigger: conversation
+    id: "rescue_month|fr"
+    command:
+      - "combien avons-nous sauvé [ce mois-ci]"
+      - "quel est notre taux de sauvetage [ce mois-ci]"
+  - trigger: conversation
+    id: "rescue_month|nl"
+    command:
+      - "hoeveel hebben we [deze maand] gered"
+      - "wat is ons reddingspercentage [deze maand]"
+  - trigger: conversation
+    id: "streak|de"
+    command:
+      - "was ist unsere serie"
+      - "wie lange haben wir nichts [mehr] weggeworfen"
+      - "seit wann haben wir nichts [mehr] weggeworfen"
+  - trigger: conversation
+    id: "streak|en"
+    command:
+      - "what is our streak"
+      - "how long have we not thrown anything away"
+      - "since when have we thrown nothing away"
+  - trigger: conversation
+    id: "streak|fr"
+    command:
+      - "quelle est notre série"
+      - "depuis combien de temps n'avons-nous rien jeté"
+  - trigger: conversation
+    id: "streak|nl"
+    command:
+      - "wat is onze reeks"
+      - "hoe lang hebben we niets weggegooid"
+  - trigger: conversation
+    id: "recipe_nutrition|de"
+    command:
+      - "wie viele kalorien hat [der|die|das] {product} [pro portion]"
+      - "wie viel eiweiß hat [der|die|das] {product} [pro portion]"
+      - "nährwerte [von|vom|für] [der|die|das] {product}"
+  - trigger: conversation
+    id: "recipe_nutrition|en"
+    command:
+      - "how many calories (does|do) [the] {product} have [per portion|per serving]"
+      - "how much protein (does|do) [the] {product} have [per portion|per serving]"
+  - trigger: conversation
+    id: "recipe_nutrition|fr"
+    command:
+      - "combien de calories a [le|la|les] {product} [par portion]"
+      - "combien de protéines a [le|la|les] {product} [par portion]"
+  - trigger: conversation
+    id: "recipe_nutrition|nl"
+    command:
+      - "hoeveel calorieën heeft [de|het] {product} [per portie]"
+      - "hoeveel eiwit heeft [de|het] {product} [per portie]"
+  - trigger: conversation
     id: "offers_needed|de"
     command:
       - "was ist [diese woche] im angebot[,] das wir brauchen"

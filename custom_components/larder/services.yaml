@@ -323,6 +323,9 @@ voice:
             - cook_mealie
             - offers_needed
             - offer_for
+            - rescue_month
+            - streak
+            - recipe_nutrition
             - running_low
             - shopping_list
             - used_up
