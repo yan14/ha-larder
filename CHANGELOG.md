@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.13.0
+
+Block 98 – getting started.
+
+- **Tour in the online demo** (#386): an optional five-step tour (fill a container → put away → recipe idea → shopping mode → ask by voice) that opens each place in the real dashboard and marks it; skippable, remembered per browser, offered on the first visit, again with 🧭 in the demo bar, and directly with `?tour=1` (links on the start page and in the README).
+- **Follow-up questions in the kitchen view** (#387): an open voice question (*Onto the shopping list?*, *Heinz or Curry?*) shows at the top of the kitchen view with big answer buttons; tapping answers like speaking (the satellite then says the result), whoever answers first wins, the tile ends with the question (90 s). WebSocket `larder/voice_questions_subscribe`, `larder/voice_question_answer`; `larder.voice` answers `question_id` when no satellite asks.
+- **Take one by NFC tag or QR code** (#424): blueprint *Larder – take one by NFC tag or QR code* – scanning a Home Assistant tag asks on the phone that scanned (*Take 1× toilet paper?*, Yes / No), Yes calls `larder.take` and answers *taken – 7 left*; optional without the question, a fixed phone, own texts. `larder.take` answers `total_left` (and `piece` for household items).
+- **Own shopping list for Genuss / Hobby** (#425): setting *Shopping list for Genuss / Hobby* – products in a leisure area (also once used up: the last place is remembered) go onto it; a list per product keeps priority. The shopping page shows that list and leisure entries only to those who may see leisure areas.
+- **`larder.mark_opened` by product name** (#426): besides a target it takes `product` (optionally `area_id` / `device_id`), opens the closed pack that runs out first and answers with product, area, device, `date_entity_id` and the new date (`already_open` when one is open). It is now a domain action (targets work as before). `larder.get_stock` lists `containers` per area with `device_id`, `date_entity_id`, best-before, opened and amount.
+- Tests: one more test depended on the weekday (Friday) and is fixed.
+
 ## 7.12.1
 
 - **"To do" on the start page without leisure items** (#423, fix): the reminder *n put away without a best-before date* still counted packs in a *Genuss / Hobby* area – only data care had been fixed in 7.12.0. `larder/put_away_recent` marks those rows (`leisure`); the reminder and the list *Recently put away* no longer ask for their date.

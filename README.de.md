@@ -18,7 +18,7 @@ Eine Integration für Home Assistant, mit eigenem Dashboard in der Seitenleiste 
 
 <img src="docs/images/demo-qr.png" width="110" align="right" alt="QR-Code zur Online-Demo">
 
-Noch unentschlossen? **[Larder online ausprobieren](https://yan14.github.io/ha-larder/)** – ohne Installation und ohne Home Assistant, im Browser oder per QR-Code am Handy. Die Demo ist das echte Dashboard mit Beispieldaten: alle Seiten, Dialoge und Einträge unter *Mehr* lassen sich öffnen, oben stellst du Sprache (Deutsch, Englisch, Französisch, Niederländisch) und Design (hell, dunkel und drei bekannte Themes) um. Gespeichert wird nichts; **↺ Zurücksetzen** fängt neu an. Was nur in Home Assistant geht (Dateien herunterladen, Einstellungen, Scanner, KI), sagt dir ein Hinweis.
+Noch unentschlossen? **[Larder online ausprobieren](https://yan14.github.io/ha-larder/)** (oder **[mit kurzer Tour](https://yan14.github.io/ha-larder/?tour=1)** in fünf Schritten) – ohne Installation und ohne Home Assistant, im Browser oder per QR-Code am Handy. Die Demo ist das echte Dashboard mit Beispieldaten: alle Seiten, Dialoge und Einträge unter *Mehr* lassen sich öffnen, oben stellst du Sprache (Deutsch, Englisch, Französisch, Niederländisch) und Design (hell, dunkel und drei bekannte Themes) um. Gespeichert wird nichts; **↺ Zurücksetzen** fängt neu an. Was nur in Home Assistant geht (Dateien herunterladen, Einstellungen, Scanner, KI), sagt dir ein Hinweis.
 
 ## Installation
 
@@ -94,11 +94,12 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.13:** **Einstieg** – eine kurze Tour in der Online-Demo, Rückfragen der Sprachsteuerung mit großen Knöpfen in der Küchen-Ansicht, per NFC-Tag oder QR-Code ein Stück entnehmen (Blueprint mit Rückfrage am Handy), eine eigene Einkaufsliste für Genuss / Hobby und `larder.mark_opened` mit Produktnamen ([Ein Stück per Tag entnehmen](docs/de/scanning.md#ein-stück-per-tag-entnehmen)).
+>
 > **7.12:** **Rettungsbilanz** – Rettungsquote pro Monat, Serie „12 Tage nichts weggeworfen“ und Meilensteine für den Haushalt (auch als Sensor), Nährwerte und Hinweise zum Wochenplan, per Sprache, dazu das MHD direkt aus dem Einkaufsfoto ([Statistik](docs/de/dashboard.md#statistik)).
 >
 > **7.11:** **Angebote** – Angebote aus Sensoren anderer Integrationen (z. B. ha-rewe, ha-lidl) auf der Einkaufsliste und für Knappes, eine Push „Butter ist im Angebot – nur noch 1 da“ mit Vorrats-Tipp, Coupons an der Kasse, „Jetzt einräumen?“ nach einem neuen Kassenbon und per Sprache ([Angebote](docs/de/kitchen.md#angebote)).
->
-> **7.10:** **Rezepte von anderswo** – Mealie über die Home-Assistant-Integration: Rezepte mit Vorratscheck übernehmen, der Mealie-Essensplan im Wochenplan, Ideen aus Mealie nach dem, was bald abläuft, und Import von Paprika, Mealie, Tandoor und Cooklang ([Mealie und Rezepte aus anderen Apps](docs/de/kitchen.md#mealie-und-rezepte-aus-anderen-apps)).
+
 
 
 

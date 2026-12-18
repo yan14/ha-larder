@@ -75,6 +75,10 @@ mark_opened:
       integration: larder
       domain: date
   fields:
+    product:
+      required: false
+      selector:
+        text:
     days:
       required: false
       selector:

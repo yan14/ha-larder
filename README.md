@@ -18,7 +18,7 @@ An integration for Home Assistant with its own dashboard in the sidebar – made
 
 <img src="docs/images/demo-qr.png" width="110" align="right" alt="QR code for the online demo">
 
-Undecided yet? **[Try Larder online](https://yan14.github.io/ha-larder/)** – no installation and no Home Assistant needed, in the browser or on your phone via the QR code. The demo is the real dashboard with sample data: every page, dialog and entry under *More* opens, and at the top you switch the language (German, English, French, Dutch) and the design (light, dark and three popular themes). Nothing is saved; **↺ Reset** starts over. Whatever only works inside Home Assistant (downloading files, settings, the scanner, the AI) shows a note.
+Undecided yet? **[Try Larder online](https://yan14.github.io/ha-larder/)** (or **[with a short tour](https://yan14.github.io/ha-larder/?tour=1)** in five steps) – no installation and no Home Assistant needed, in the browser or on your phone via the QR code. The demo is the real dashboard with sample data: every page, dialog and entry under *More* opens, and at the top you switch the language (German, English, French, Dutch) and the design (light, dark and three popular themes). Nothing is saved; **↺ Reset** starts over. Whatever only works inside Home Assistant (downloading files, settings, the scanner, the AI) shows a note.
 
 ## Installation
 
@@ -94,11 +94,12 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.13:** **Getting started** – a short tour in the online demo, the voice follow-up questions with big buttons in the kitchen view, take one by NFC tag or QR code (blueprint with a question on the phone), an own shopping list for Genuss / Hobby and `larder.mark_opened` by product name ([Take one by tag](docs/en/scanning.md#take-one-by-tag)).
+>
 > **7.12:** **Rescue balance** – monthly rescue rate, the streak "12 days nothing thrown away" and household milestones (also as a sensor), nutrition and hints for the week plan, by voice, plus the best-before date straight from the shopping photo ([Statistics](docs/en/dashboard.md#statistics)).
 >
 > **7.11:** **Offers** – offers from sensors of other integrations (e.g. ha-rewe, ha-lidl) on the shopping list and for what runs low, a push "Butter is on offer – only 1 left" with a stock-up hint, coupons at the checkout, "Put away now?" after a new receipt, and by voice ([Offers](docs/en/kitchen.md#offers)).
->
-> **7.10:** **Recipes from elsewhere** – Mealie through the Home Assistant integration: take recipes over with the stock check, the Mealie meal plan in the week plan, ideas from Mealie by what expires soon, and import from Paprika, Mealie, Tandoor and Cooklang ([Mealie and recipes from other apps](docs/en/kitchen.md#mealie-and-recipes-from-other-apps)).
+
 
 
 

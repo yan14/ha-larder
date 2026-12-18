@@ -53,6 +53,7 @@ from .mealie import async_setup_mealie
 from .nfc import async_get_nfc
 from .notify_actions import async_setup_notify_actions
 from .offers import async_setup_offers
+from .opened_service import async_setup_mark_opened
 from .order import async_setup_order
 from .panel import async_setup_panel, async_teardown_panel
 from .pictures import async_setup_pictures
@@ -173,6 +174,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_recipe_import(hass)  # 7.10 (#376)
     await async_setup_offers(hass)  # 7.11 (Block 96)
     async_setup_week_nutrition(hass)  # 7.12 (#384)
+    async_setup_mark_opened(hass)  # 7.13 (#426): by target or by product name
     async_setup_notify_actions(hass)
     await async_get_sizes(hass)
     async_setup_learning_websocket(hass)

@@ -69,6 +69,7 @@ from .const import (
     CONF_THAWED_DAYS,
     CONF_TODO_ENTITY,
     CONF_TODO_HOUSEHOLD,
+    CONF_TODO_LEISURE,
     CONF_TODO_PHARMACY,
     CONF_VACUUM_DEFAULT,
     CONF_WASTE_GOAL,
@@ -332,6 +333,7 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_TODO_ENTITY: ("todo_entity", None, _entity),
     CONF_TODO_HOUSEHOLD: ("todo_household", None, _entity),
     CONF_TODO_PHARMACY: ("todo_pharmacy", None, _entity),
+    CONF_TODO_LEISURE: ("todo_leisure", None, _entity),  # 7.13 (#425)
     CONF_LONG_SOON_DAYS: ("long_soon_days", DEFAULT_LONG_SOON_DAYS, _number(1, 365)),
     CONF_NFC_NOTIFY: ("nfc_notify", True, _flag),
     CONF_REPAIR_HINTS: ("repair_hints", True, _flag),

@@ -12,7 +12,7 @@ const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).se
 const REPO = "https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/";
 export const BLUEPRINTS = ["expiry_notification", "battery_alerts", "stocktake_due", "medicine_reminder", "weekly_review", "rescue_list", "meal_today", "stock_alerts"];
 /** 6.32 (#330): the other blueprints, behind "More blueprints" – so the dialog really has every one. */
-export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce", "cooking_timer", "offer_alerts"];
+export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce", "cooking_timer", "offer_alerts", "tag_take"];
 
 /** my.home-assistant.io link that opens the import dialog of a Larder blueprint. */
 export function blueprintImportUrl(name) {
@@ -81,6 +81,7 @@ const TEXT = {
       fridge_door: ["Ansage am Kühlschrank", "Wenn die Kühlschranktür aufgeht und heute etwas weg muss."],
       compartment_announce: ["Ansage an den Fächern", "Was in einem Fach bald abläuft, wenn es geöffnet wird."],
       cooking_timer: ["Kochtimer", "Ansage oder Push, wenn ein Timer im Kochmodus abgelaufen ist."],
+      tag_take: ["Per Tag oder QR-Code entnehmen", "Tag scannen (z. B. am Klopapier) – das Handy fragt „1× Klopapier entnehmen?“, Ja bucht es aus und sagt, wie viel noch da ist."],
       offer_alerts: ["Angebote, die ihr braucht", "Push, wenn etwas von der Liste, Knappes oder oft Gekauftes im Angebot ist – höchstens einmal pro Woche und Produkt."],
     },
     moreBlueprints: (n) => `Weitere Blueprints (${n})`,
@@ -157,6 +158,7 @@ const TEXT = {
       fridge_door: ["Announcement at the fridge", "When the fridge door opens and something must go today."],
       compartment_announce: ["Announcement at the compartments", "What expires soon in a compartment when it is opened."],
       cooking_timer: ["Cooking timer", "An announcement or push when a timer of the cooking mode is done."],
+      tag_take: ["Take by tag or QR code", "Scan a tag (e.g. at the toilet paper) – the phone asks “Take 1× toilet paper?”, Yes takes it out and says how much is left."],
       offer_alerts: ["Offers you need", "A push when something on the list, running low or bought often is on offer – at most once a week per product."],
     },
     moreBlueprints: (n) => `More blueprints (${n})`,
@@ -243,6 +245,7 @@ const TEXT = {
       fridge_door: ["Annonce au réfrigérateur", "Quand la porte du réfrigérateur s'ouvre et que quelque chose doit partir aujourd'hui."],
       compartment_announce: ["Annonce aux compartiments", "Ce qui expire bientôt dans un compartiment quand on l'ouvre."],
       cooking_timer: ["Minuteur cuisine", "Une annonce ou un push quand un minuteur du mode cuisine est terminé."],
+      tag_take: ["Prendre par tag ou QR code", "Scanne un tag (p. ex. au papier toilette) – le téléphone demande « Prendre 1× papier toilette ? », Oui le retire et dit ce qui reste."],
       offer_alerts: ["Promotions utiles", "Un push quand un article de la liste, presque épuisé ou souvent acheté est en promotion – au plus une fois par semaine et par produit."],
     },
     cancel: "Annuler",
@@ -319,6 +322,7 @@ const TEXT = {
       fridge_door: ["Melding bij de koelkast", "Als de koelkastdeur opengaat en er vandaag iets op moet."],
       compartment_announce: ["Melding bij de vakken", "Wat binnenkort verloopt in een vak als het wordt geopend."],
       cooking_timer: ["Kooktimer", "Een melding of push als een timer van de kookmodus klaar is."],
+      tag_take: ["Pakken via tag of QR-code", "Scan een tag (bijv. bij het wc-papier) – de telefoon vraagt „1× wc-papier pakken?”, Ja boekt het af en zegt hoeveel er nog is."],
       offer_alerts: ["Aanbiedingen die jullie nodig hebben", "Een melding als iets van de lijst, bijna op of vaak gekocht in de aanbieding is – hoogstens één keer per week per product."],
     },
     cancel: "Annuleren",

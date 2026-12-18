@@ -735,6 +735,11 @@ if (q.get("select") === "1") {
   el.startSelecting();
   for (const row of el._rows().slice(0, 4)) el.toggleSelected(row.id, true);
 }
+// 7.13 (#386): the guided tour – offered once per browser, ?tour=1 starts it, 🧭 in the demo bar again
+if (online && !q.get("dialog") && !q.get("view")) {
+  const { setupTour } = await import("./tour.js");
+  setupTour({ el, lang, bar: document.getElementById("demobar"), autostart: q.get("tour") === "1" });
+}
 </script>
 </body>
 </html>

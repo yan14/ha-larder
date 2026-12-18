@@ -251,6 +251,12 @@
     },
     "shopping_photo_none": {
       "message": "Er zijn geen producten op de foto te zien."
+    },
+    "ambiguous_product": {
+      "message": "„{product}” is niet eenduidig: {names}. Geef de volledige naam."
+    },
+    "product_or_target": {
+      "message": "Geef een product of een THT-entiteit (doel)."
     }
   },
   "options": {
@@ -287,7 +293,8 @@
               "todo_pharmacy": "Boodschappenlijst voor medicijnen (optioneel)",
               "shopping_details": "Merk en verpakking op de boodschappenlijst",
               "stock_lead_days": "Voorraad: dagen tot de volgende boodschappen",
-              "reorder_shopping": "Bijna op: meteen op de boodschappenlijst"
+              "reorder_shopping": "Bijna op: meteen op de boodschappenlijst",
+              "todo_leisure": "Boodschappenlijst voor Genot / Hobby"
             },
             "data_description": {
               "todo_entity": "Een takenlijst van Home Assistant (bijv. „Boodschappenlijst”, Todoist, Bring!). Alles wat Larder op de boodschappenlijst zet, komt hier: geleegde dozen met de schakelaar „Boodschappenlijst”, minimumvoorraad, bijna op, ingrediënten van het weekmenu (niet dubbel). Losse producten kunnen op hun kaart een andere lijst krijgen. Leeg = uit.",
@@ -295,7 +302,8 @@
               "todo_pharmacy": "Een eigen takenlijst voor medicijnen (bijv. „Apotheek”). Leeg = dezelfde lijst als voor levensmiddelen.",
               "shopping_details": "Als merk of verpakkingsgrootte van een doos bekend is (bijv. na een barcodescan), komt die bij het legen met de inhoud op de lijst: „Havermout (Kölln, 500 g)”.",
               "stock_lead_days": "Voor de voorgestelde minimumvoorraad: zoveel verpakkingen als in deze tijd op gaan.",
-              "reorder_shopping": "Als een product met minimumvoorraad volgens de voorspelling nog maar de „dagen tot de volgende boodschappen” meegaat, toont de startpagina het onder „Bijna op” (gebeurtenis larder_running_low). Aan: het komt ook meteen op de boodschappenlijst (één keer, niet dubbel)."
+              "reorder_shopping": "Als een product met minimumvoorraad volgens de voorspelling nog maar de „dagen tot de volgende boodschappen” meegaat, toont de startpagina het onder „Bijna op” (gebeurtenis larder_running_low). Aan: het komt ook meteen op de boodschappenlijst (één keer, niet dubbel).",
+              "todo_leisure": "Optioneel: producten uit Genot-/Hobby-ruimtes (wijn, tabak, sterke drank …) komen op deze lijst. Leeg = de lijst zoals voorheen. Een lijst per product gaat voor."
             }
           },
           "meal_plan": {
@@ -494,6 +502,10 @@
         "days": {
           "name": "Dagen",
           "description": "Dagen vanaf vandaag (leeg = houdbaarheid na openen van de inhoud)."
+        },
+        "product": {
+          "name": "Product",
+          "description": "In plaats van een doel: de productnaam (zoals larder.take). De nog gesloten verpakking die het eerst verloopt wordt geopend; met een ruimte of apparaat als doel alleen daar."
         }
       }
     },

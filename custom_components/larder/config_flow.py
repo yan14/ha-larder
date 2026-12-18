@@ -81,6 +81,7 @@ from .const import (
     CONF_THAWED_DAYS,
     CONF_TODO_ENTITY,
     CONF_TODO_HOUSEHOLD,
+    CONF_TODO_LEISURE,
     CONF_TODO_PHARMACY,
     CONF_VACUUM_DEFAULT,
     CONF_WASTE_GOAL,
@@ -288,7 +289,7 @@ class LarderConfigFlow(ConfigFlow, domain=DOMAIN):
 # 6.7 (#194): the settings in sections; the rare ones start folded
 OPTION_SECTIONS: dict[str, tuple[str, ...]] = {
     "shelf_life": (CONF_ESTIMATE_MODE, CONF_OPENED_DAYS, CONF_THAWED_DAYS, CONF_SOON_DAYS, CONF_LONG_SOON_DAYS, CONF_VACUUM_DEFAULT),
-    "shopping": (CONF_TODO_ENTITY, CONF_TODO_HOUSEHOLD, CONF_TODO_PHARMACY, CONF_SHOPPING_DETAILS, CONF_STOCK_LEAD_DAYS, CONF_REORDER_SHOPPING),
+    "shopping": (CONF_TODO_ENTITY, CONF_TODO_HOUSEHOLD, CONF_TODO_PHARMACY, CONF_TODO_LEISURE, CONF_SHOPPING_DETAILS, CONF_STOCK_LEAD_DAYS, CONF_REORDER_SHOPPING),
     "meal_plan": (CONF_RECIPE_DAYS, CONF_MEAL_CALENDAR, CONF_PLAN_SOURCE, CONF_PLAN_DAYS, CONF_THAW_DAYS, CONF_FREEZER_FIRST_WEEKS, CONF_MEALS, CONF_DIETS, CONF_MEALIE_PLAN),
     "notifications": (
         CONF_CALENDAR_ENTITY, CONF_OWN_CALENDAR, CONF_NFC_NOTIFY, CONF_REPAIR_HINTS, CONF_TEMPERATURE_WARNING,
@@ -391,6 +392,9 @@ class LarderOptionsFlow(OptionsFlow):
                             EntitySelectorConfig(domain="todo")
                         ),
                         vol.Optional(CONF_TODO_PHARMACY): EntitySelector(
+                            EntitySelectorConfig(domain="todo")
+                        ),
+                        vol.Optional(CONF_TODO_LEISURE): EntitySelector(
                             EntitySelectorConfig(domain="todo")
                         ),
                         vol.Optional(CONF_SHOPPING_DETAILS, default=True): BooleanSelector(),

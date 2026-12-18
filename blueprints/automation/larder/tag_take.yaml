@@ -1,0 +1,157 @@
+blueprint:
+  name: Larder – take one by NFC tag or QR code
+  description: >
+    Scan a tag (an NFC sticker or a Home Assistant tag printed as a QR code, e.g. at the toilet paper) and the phone
+    that scanned asks "Take one toilet paper?" – Yes takes it out of Larder (larder.take) and answers with what is
+    left, No or no answer does nothing. Without the question it is taken right away. Create the tag under
+    Settings → Tags (write it to an NFC sticker or print its QR code).
+    Per NFC-Tag oder QR-Code ein Stück entnehmen – mit Rückfrage am Handy, das gescannt hat.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/tag_take.yaml
+  input:
+    tag_id:
+      name: Tag
+      description: The tag that is scanned (Settings → Tags).
+      selector:
+        text:
+    product:
+      name: Product
+      description: The product as it is called in Larder, e.g. Toilet paper / Klopapier.
+      selector:
+        text:
+    amount:
+      name: Amount
+      description: How many to take out (pieces, e.g. rolls).
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 20
+          mode: box
+    ask:
+      name: Ask first
+      description: Ask on the phone before taking it out. Off = take it out right away and only confirm.
+      default: true
+      selector:
+        boolean:
+    notify_action:
+      name: Phone (optional)
+      description: >
+        Empty = the phone that scanned (notify.mobile_app_… of its Home Assistant app). Otherwise a fixed notify
+        action, e.g. notify.mobile_app_your_iphone.
+      default: ""
+      selector:
+        text:
+    timeout:
+      name: Time to answer
+      description: Without an answer within this time nothing is taken.
+      default: 120
+      selector:
+        number:
+          min: 15
+          max: 600
+          unit_of_measurement: s
+          mode: box
+    question:
+      name: Question
+      description: "{product} and {amount} are filled in. Deutsch z. B.: {amount}× {product} entnehmen?"
+      default: "Take {amount}× {product}?"
+      selector:
+        text:
+    yes_label:
+      name: Button yes
+      default: "Yes"
+      selector:
+        text:
+    no_label:
+      name: Button no
+      default: "No"
+      selector:
+        text:
+    done:
+      name: Confirmation
+      description: "{product} and {left} are filled in. Deutsch z. B.: {product} entnommen – noch {left} da."
+      default: "{product} taken – {left} left."
+      selector:
+        text:
+    missing:
+      name: Not in stock
+      description: "{product} is filled in. Deutsch z. B.: {product} ist nicht mehr im Vorrat."
+      default: "{product} is not in stock any more."
+      selector:
+        text:
+
+mode: queued
+max: 5
+
+triggers:
+  - trigger: tag
+    tag_id: !input tag_id
+
+variables:
+  product: !input product
+  amount: !input amount
+  ask: !input ask
+  fixed: !input notify_action
+  question_text: !input question
+  yes_label: !input yes_label
+  no_label: !input no_label
+  done_text: !input done
+  missing_text: !input missing
+  phone: >-
+    {% set f = (fixed or '') | string | trim %}
+    {% if f %}{{ f if f.startswith('notify.') else 'notify.' ~ f }}{% else %}
+    {% set name = device_attr(trigger.event.data.device_id, 'name') if trigger.event.data.device_id else '' %}
+    {{ 'notify.mobile_app_' ~ (name | slugify) if name else '' }}{% endif %}
+  key: "{{ 'larder_take_' ~ context.id }}"
+  question: "{{ question_text | replace('{product}', product) | replace('{amount}', amount | int) }}"
+
+actions:
+  # asking needs a phone: without one nothing is taken (no silent booking)
+  - condition: template
+    value_template: "{{ not ask or phone != '' }}"
+  - if:
+      - condition: template
+        value_template: "{{ ask and phone != '' }}"
+    then:
+      - action: "{{ phone }}"
+        data:
+          message: "{{ question }}"
+          data:
+            tag: "{{ key }}"
+            actions:
+              - action: "{{ key }}_yes"
+                title: "{{ yes_label }}"
+              - action: "{{ key }}_no"
+                title: "{{ no_label }}"
+      - wait_for_trigger:
+          - trigger: event
+            event_type: mobile_app_notification_action
+            event_data:
+              action: "{{ key }}_yes"
+          - trigger: event
+            event_type: mobile_app_notification_action
+            event_data:
+              action: "{{ key }}_no"
+        timeout:
+          seconds: !input timeout
+        continue_on_timeout: true
+      - condition: template
+        value_template: "{{ wait.trigger is not none and wait.trigger.event.data.action == key ~ '_yes' }}"
+  - action: larder.take
+    data:
+      product: "{{ product }}"
+      amount: "{{ amount | int }}"
+    response_variable: taken
+    continue_on_error: true
+  - if:
+      - condition: template
+        value_template: "{{ phone != '' }}"
+    then:
+      - action: "{{ phone }}"
+        data:
+          message: >-
+            {% if taken is defined and taken and taken.product is defined %}{{ done_text | replace('{product}', taken.product) | replace('{left}', taken.total_left) }}{% else %}{{ missing_text | replace('{product}', product) }}{% endif %}
+          data:
+            tag: "{{ key }}"
+        continue_on_error: true

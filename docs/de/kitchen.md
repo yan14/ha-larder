@@ -120,7 +120,7 @@ Seit 7.1 kochst du ein Rezept aus dem Buch Schritt für Schritt: **👩‍🍳 K
 
 ### Küchen-Ansicht
 
-Für ein Tablet an der Wand (seit 7.1): **Mehr → 🖥 Küchen-Ansicht** oder die Adresse des Dashboards mit `?view=kitchen&kiosk=1` (ohne Kopfzeile und Leiste – z. B. im Fully Kiosk Browser). Große Kacheln: **Heute** und **Morgen** aus dem Wochenplan (mit *👩‍🍳 Kochen starten* und was fehlt), **Läuft bald ab**, **Auftauen**, der laufende **Kochmodus** mit seinen Timern und die offenen Einträge der **Einkaufsliste**. Die Ansicht aktualisiert sich selbst (Daten live, Wochenplan alle 5 Minuten, nach Mitternacht der neue Tag).
+Für ein Tablet an der Wand (seit 7.1): **Mehr → 🖥 Küchen-Ansicht** oder die Adresse des Dashboards mit `?view=kitchen&kiosk=1` (ohne Kopfzeile und Leiste – z. B. im Fully Kiosk Browser). Große Kacheln: **Heute** und **Morgen** aus dem Wochenplan (mit *👩‍🍳 Kochen starten* und was fehlt), **Läuft bald ab**, **Auftauen**, der laufende **Kochmodus** mit seinen Timern und die offenen Einträge der **Einkaufsliste**. Die Ansicht aktualisiert sich selbst (Daten live, Wochenplan alle 5 Minuten, nach Mitternacht der neue Tag). Stellt die Sprachsteuerung gerade eine **Rückfrage** (*Auf die Einkaufsliste?*, *Heinz oder Curry?*), steht sie seit 7.13 ganz oben mit großen Knöpfen – Antippen wirkt wie die gesprochene Antwort, ein Satellit sagt dann das Ergebnis. Die Kachel verschwindet mit der Frage (nach etwa 90 Sekunden).
 
 ## Tägliche Zusammenfassung
 
@@ -298,6 +298,7 @@ Unter Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** k
 | **Einkaufsliste (Lebensmittel)** | Konfigurieren | Lebensmittel und Haushaltsartikel ohne eigene Liste |
 | **Einkaufsliste für Haushaltsartikel** | Konfigurieren (optional) | Haushaltsartikel; leer = die Lebensmittel-Liste |
 | **Einkaufsliste für Medikamente** (seit 4.4) | Konfigurieren (optional) | Medikamente; leer = die Lebensmittel-Liste |
+| **Einkaufsliste für Genuss / Hobby** (seit 7.13) | Konfigurieren (optional) | was in einem [Genuss-Bereich](containers.md#bereiche-und-labels) liegt oder zuletzt lag; leer = die Liste wie bisher. Auf **🛒 Einkaufen** sehen sie nur, wer Genuss-Bereiche sehen darf |
 | **Liste je Produkt** | auf der Karte (**Einkaufsliste**) oder im Anlegen-Dialog | dieses Produkt, z. B. *Metzger* für Leberkäse oder *Apotheke* für Pflaster; gemerkt nach Produktname, die nächste Packung landet also auch dort. **Standardliste** stellt zurück |
 
 *Eingekauft – in den Vorrat?* beobachtet jede Liste, auf die Larder geschrieben hat, und *Marke und Packung mit auf die Einkaufsliste* gilt für alle. Wird eine gewählte Liste aus Home Assistant entfernt, nimmt das Produkt wieder die Standardliste.

@@ -257,6 +257,9 @@ export const STYLE = `
   .tile .badge { white-space: normal; text-align: center; line-height: 1.3; max-width: 100%; }
   /* 6.33 (#332): readable – dark text on orange, the red a little darker (WCAG AA 4.5:1) */
   .badge.soon { background: #ffa600; color: #1a1a1a; }
+  .kquestion { grid-column: 1 / -1; border: 2px solid var(--primary-color); }
+  .kanswers { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .kanswers button { min-height: 64px; min-width: 120px; font-size: 1.4em; padding: 8px 20px; }
   .milestones li.new { font-weight: 600; }
   .milestones .badge { margin-left: 6px; }
   .weeknutrition { border-top: 1px solid var(--divider-color, #ddd); margin-top: 8px; padding-top: 8px; }

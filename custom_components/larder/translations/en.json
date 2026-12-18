@@ -251,6 +251,12 @@
     },
     "shopping_photo_none": {
       "message": "No products can be seen on the photo."
+    },
+    "ambiguous_product": {
+      "message": "“{product}” is not clear: {names}. Please give the full name."
+    },
+    "product_or_target": {
+      "message": "Give a product or a best-before entity (target)."
     }
   },
   "options": {
@@ -287,7 +293,8 @@
               "todo_pharmacy": "Shopping list for medicines (optional)",
               "shopping_details": "Brand and package on the shopping list",
               "stock_lead_days": "Stock: days until the next shopping trip",
-              "reorder_shopping": "Running low: add to the shopping list right away"
+              "reorder_shopping": "Running low: add to the shopping list right away",
+              "todo_leisure": "Shopping list for Genuss / Hobby"
             },
             "data_description": {
               "todo_entity": "A to-do list of Home Assistant (e.g. “Shopping list”, Todoist, Bring!). Everything Larder puts on the shopping list goes here: emptied containers with the “Shopping list” switch, minimum stock, running low, meal plan ingredients (not twice). Single products can get another list on their card. Leave empty = off.",
@@ -295,7 +302,8 @@
               "todo_pharmacy": "A to-do list of its own for medicines (e.g. “Pharmacy”). Empty = the same list as for food.",
               "shopping_details": "If the brand or package size of a container is known (e.g. after a barcode scan), it goes onto the list with the contents when emptying: \"Oats (Kölln, 500 g)\".",
               "stock_lead_days": "For the suggested minimum stock: as many packs as are used up in this time.",
-              "reorder_shopping": "When a product with a minimum stock will only last the “days until the next shopping trip” according to the forecast, the start page lists it under “Running low” (event larder_running_low). With this on, it also goes onto the shopping list right away (once, not twice)."
+              "reorder_shopping": "When a product with a minimum stock will only last the “days until the next shopping trip” according to the forecast, the start page lists it under “Running low” (event larder_running_low). With this on, it also goes onto the shopping list right away (once, not twice).",
+              "todo_leisure": "Optional: products from Genuss / Hobby areas (wine, tobacco, spirits …) go onto this list. Empty = the list as before. A list per product has priority."
             }
           },
           "meal_plan": {
@@ -494,6 +502,10 @@
         "days": {
           "name": "Days",
           "description": "Days from today (empty = shelf life after opening of the contents)."
+        },
+        "product": {
+          "name": "Product",
+          "description": "Instead of a target: the product name (like larder.take). The pack that is not open yet and runs out first is opened; with an area or device as target only there."
         }
       }
     },

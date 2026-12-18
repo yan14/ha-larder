@@ -15,7 +15,7 @@ import voluptuous as vol
 
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import Unauthorized
-from homeassistant.helpers import area_registry as ar, config_validation as cv
+from homeassistant.helpers import area_registry as ar, config_validation as cv, entity_registry as er
 
 from .const import DOMAIN, PACK_KINDS
 
@@ -50,7 +50,22 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
     if not areas:
         return []
     registry = ar.async_get(hass)
+    entities = er.async_get(hass)
     lines: dict[str, dict[str, Any]] = {}
+
+    def container(cc: str, device_id: str | None, compartment: str | None, best_before: Any, opened: Any, packs: int, amount: float | None, unit: str | None) -> dict[str, Any]:
+        """7.13 (#426): one container with its best-before date entity – for mark_opened / mark_thawed."""
+        best = str(best_before) if best_before and str(best_before) not in ("unknown", "unavailable", "None") else None
+        return {
+            "device_id": device_id,
+            "date_entity_id": entities.async_get_entity_id("date", DOMAIN, f"{cc}_best_before"),
+            "compartment": compartment or None,
+            "best_before": best[:10] if best else None,
+            "opened": bool(opened),
+            "packs": packs,
+            **({"grams": amount} if unit == "g" and amount is not None else {}),
+            **({"ml": amount} if unit == "ml" and amount is not None else {}),
+        }
 
     def line(content: str, brand: str | None) -> dict[str, Any]:
         key = f"{product_key(content)}|{(brand or '').casefold()}"
@@ -60,7 +75,7 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
         area = registry.async_get_area(aid)
         return entry["areas"].setdefault(
             aid,
-            {"area_id": aid, "name": area.name if area else aid, "packs": 0, "grams": None, "ml": None, "compartments": [], "device_ids": []},
+            {"area_id": aid, "name": area.name if area else aid, "packs": 0, "grams": None, "ml": None, "compartments": [], "device_ids": [], "containers": []},
         )
 
     # packs: count × size per piece
@@ -81,6 +96,7 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
             where["compartments"].append(item["compartment"])
         if item.get("device_id"):
             where["device_ids"].append(item["device_id"])
+        where["containers"].append(container(item["cc"], item.get("device_id"), item.get("compartment"), item.get("best_before"), item.get("opened"), item["count"], amount, unit))
     # containers and bags: their amount in g/ml
     from .devices import device_of  # noqa: PLC0415
 
@@ -99,6 +115,7 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
         _add(where, 1, amount, unit)
         if device:
             where["device_ids"].append(device.id)
+        where["containers"].append(container(item["cc"], device.id if device else None, item.get("compartment"), item.get("best_before"), item.get("opened"), 1, amount, unit))
     out = []
     for entry in sorted(lines.values(), key=lambda e: (e["product"].casefold(), e["brand"] or "")):
         places = sorted(entry.pop("areas").values(), key=lambda a: a["name"].casefold())

@@ -5,7 +5,7 @@
 <!-- toc -->
 - **[Scanning in the app](#scanning-in-the-app)**
 - **[Your own QR codes](#your-own-qr-codes)**: [Label sheet](#label-sheet)
-- **[NFC tags](#nfc-tags)**: [Compartments](#compartments)
+- **[NFC tags](#nfc-tags)**: [Take one by tag](#take-one-by-tag) · [Compartments](#compartments)
 - **[iOS Shortcut for the original Zwilling codes](#ios-shortcut-for-the-original-zwilling-codes)**: [1. Find the webhook URL](#1-find-the-webhook-url) · [2. Create the Shortcut (once)](#2-create-the-shortcut-once) · [3. Use it](#3-use-it)
 <!-- /toc -->
 
@@ -67,6 +67,12 @@ If you already have a tag written with the Home Assistant app (Settings → Comp
 2. **Scan it later.** If the dashboard is open, it opens the container (an empty one with the fill dialog). Otherwise the scanning phone (Companion app) gets a notification, and tapping it opens the dashboard on that container. iPhones show their own banner after reading a tag, tap it first.
 
 For your own automations a linked scan fires the event `larder_dose_scanned` (`cc`, `device_id`, `name`, `scanned_by`). The notification can be switched off in the settings ("NFC: notify the phone"). One container has at most one tag, and a tag belongs to one container.
+
+### Take one by tag
+
+Since 7.13: the blueprint **Larder – take one by NFC tag or QR code** takes one out with a scan, e.g. a roll of toilet paper. Create a tag under *Settings → Tags* (write it to an NFC sticker or print it as a QR code) and choose it in the blueprint with product and amount. On a scan **the phone that scanned** asks *Take 1× toilet paper?* – **Yes** books it out with `larder.take` and says *Toilet paper taken – 7 left*, **No** or no answer does nothing. Without the question it is taken right away.
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Ftag_take.yaml)
 
 ### Compartments
 

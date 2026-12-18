@@ -5,7 +5,7 @@
 <!-- toc -->
 - **[Scannen in der App](#scannen-in-der-app)**
 - **[Eigene QR-Codes](#eigene-qr-codes)**: [Etikettenbogen](#etikettenbogen)
-- **[NFC-Tags](#nfc-tags)**: [Fächer](#fächer)
+- **[NFC-Tags](#nfc-tags)**: [Ein Stück per Tag entnehmen](#ein-stück-per-tag-entnehmen) · [Fächer](#fächer)
 - **[iOS-Kurzbefehl für die originalen Zwilling-Codes](#ios-kurzbefehl-für-die-originalen-zwilling-codes)**: [1. Webhook-URL herausfinden](#1-webhook-url-herausfinden) · [2. Kurzbefehl anlegen (einmalig)](#2-kurzbefehl-anlegen-einmalig) · [3. Benutzen](#3-benutzen)
 <!-- /toc -->
 
@@ -67,6 +67,12 @@ Hast du schon einen mit der Home-Assistant-App beschriebenen Tag (Einstellungen 
 2. **Später scannen.** Ist das Dashboard offen, öffnet es die Dose (eine leere mit dem Befüll-Dialog). Sonst bekommt das scannende Handy (Companion-App) eine Benachrichtigung, deren Antippen das Dashboard bei dieser Dose öffnet. Das iPhone zeigt nach dem Lesen eines Tags ein eigenes Banner, das zuerst angetippt wird.
 
 Für eigene Automationen löst ein verknüpfter Scan das Ereignis `larder_dose_scanned` aus (`cc`, `device_id`, `name`, `scanned_by`). Die Benachrichtigung lässt sich in den Einstellungen abschalten („NFC: Handy benachrichtigen“). Eine Dose hat höchstens einen Tag, und ein Tag gehört zu genau einer Dose.
+
+### Ein Stück per Tag entnehmen
+
+Seit 7.13: Der Blueprint **Larder – take one by NFC tag or QR code** nimmt mit einem Scan ein Stück heraus, z. B. eine Rolle Klopapier. Lege unter *Einstellungen → Tags* einen Tag an (auf einen NFC-Sticker schreiben oder als QR-Code drucken) und wähle ihn im Blueprint mit Produkt und Menge. Beim Scan fragt **das Handy, das gescannt hat**, *1× Klopapier entnehmen?* – **Ja** bucht es mit `larder.take` aus und meldet *Klopapier entnommen – noch 7 da*, **Nein** oder keine Antwort tut nichts. Ohne Rückfrage wird gleich entnommen. Die Texte stellst du im Blueprint auf Deutsch.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Ftag_take.yaml)
 
 ### Fächer
 

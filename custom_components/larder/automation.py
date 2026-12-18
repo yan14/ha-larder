@@ -74,7 +74,16 @@ async def async_take(
             raise _error("not_in_stock", product=product or "")
     with journal_scope(outcome, user_id, via=VIA):
         result = await async_take_one(hass, source["cc"], outcome, amount)
-    return {"product": source["content"], "device_id": source["device_id"], "taken": result.get("taken", amount or 1), "left": result["left"]}
+    from .stock import product_key  # noqa: PLC0415
+
+    # 7.13 (#424): how much of the product is left in all places (for "Taken – 7 left")
+    key = product_key(source["content"])
+    total = sum(p["count"] for p in pack_entries(hass) if product_key(p["content"]) == key)
+    piece = source.get("piece") if source.get("kind") == KIND_HOUSEHOLD else None
+    return {
+        "product": source["content"], "device_id": source["device_id"], "taken": result.get("taken", amount or 1), "left": result["left"],
+        "total_left": total, **({"piece": piece} if piece else {}),
+    }
 
 
 async def async_add_stock(

@@ -251,6 +251,12 @@
     },
     "shopping_photo_none": {
       "message": "Aucun produit n'est visible sur la photo."
+    },
+    "ambiguous_product": {
+      "message": "« {product} » n'est pas clair : {names}. Indique le nom complet."
+    },
+    "product_or_target": {
+      "message": "Indique un produit ou une entité de date (cible)."
     }
   },
   "options": {
@@ -287,7 +293,8 @@
               "todo_pharmacy": "Liste de courses pour les médicaments (facultatif)",
               "shopping_details": "Marque et conditionnement sur la liste de courses",
               "stock_lead_days": "Stock : jours jusqu'aux prochaines courses",
-              "reorder_shopping": "Bientôt épuisé : ajouter tout de suite à la liste de courses"
+              "reorder_shopping": "Bientôt épuisé : ajouter tout de suite à la liste de courses",
+              "todo_leisure": "Liste de courses Plaisir / Loisirs"
             },
             "data_description": {
               "todo_entity": "Une liste de tâches de Home Assistant (par ex. « Liste de courses », Todoist, Bring!). Tout ce que Larder met sur la liste de courses y va : boîtes vidées avec l'interrupteur « Liste de courses », stock minimum, bientôt épuisé, ingrédients du plan de repas (pas en double). Certains produits peuvent avoir une autre liste sur leur carte. Vide = désactivé.",
@@ -295,7 +302,8 @@
               "todo_pharmacy": "Une liste de tâches propre aux médicaments (par ex. « Pharmacie »). Vide = la même liste que pour l'alimentation.",
               "shopping_details": "Si la marque ou le conditionnement d'une boîte est connu (par ex. après un scan de code-barres), il va sur la liste avec le contenu au moment de vider : « Flocons d'avoine (Kölln, 500 g) ».",
               "stock_lead_days": "Pour le stock minimum proposé : autant de paquets que ce qui est consommé pendant cette période.",
-              "reorder_shopping": "Quand un produit avec stock minimum ne durera plus que les « jours jusqu'aux prochaines courses » selon la prévision, la page d'accueil l'affiche sous « Bientôt épuisé » (événement larder_running_low). Activé, il va aussi tout de suite sur la liste de courses (une fois, pas en double)."
+              "reorder_shopping": "Quand un produit avec stock minimum ne durera plus que les « jours jusqu'aux prochaines courses » selon la prévision, la page d'accueil l'affiche sous « Bientôt épuisé » (événement larder_running_low). Activé, il va aussi tout de suite sur la liste de courses (une fois, pas en double).",
+              "todo_leisure": "Facultatif : les produits des espaces Plaisir / Loisirs (vin, tabac, spiritueux …) vont sur cette liste. Vide = la liste comme avant. Une liste par produit a la priorité."
             }
           },
           "meal_plan": {
@@ -494,6 +502,10 @@
         "days": {
           "name": "Jours",
           "description": "Jours à partir d'aujourd'hui (vide = conservation après ouverture du contenu)."
+        },
+        "product": {
+          "name": "Produit",
+          "description": "Au lieu d'une cible : le nom du produit (comme larder.take). On ouvre l'emballage encore fermé qui périme le premier ; avec une pièce ou un appareil comme cible, seulement là."
         }
       }
     },

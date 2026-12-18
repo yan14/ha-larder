@@ -136,7 +136,8 @@ async def _wait_idle(hass: HomeAssistant, satellite: str) -> bool:
     return False
 
 
-async def async_ask(hass: HomeAssistant, satellite: str, ask: dict[str, Any], language: str | None, user_id: str | None, area_id: str | None) -> None:
+async def async_ask(hass: HomeAssistant, satellite: str, ask: dict[str, Any], language: str | None, user_id: str | None, area_id: str | None,
+                    qid: str | None = None) -> None:
     from . import voice  # noqa: PLC0415
 
     lang = voice._lang(language or hass.config.language)
@@ -154,6 +155,8 @@ async def async_ask(hass: HomeAssistant, satellite: str, ask: dict[str, Any], la
     except (HomeAssistantError, ValueError) as err:
         _LOGGER.debug("No answer from %s: %s", satellite, err)
         return
+    if qid is not None and take_question(hass, qid) is None:
+        return  # 7.13 (#387): already answered in the kitchen view
     answer = await async_follow_up(hass, ask, (response or {}).get("id"), lang, user_id, area_id)
     if answer is None or not answer.speech:
         return
@@ -168,6 +171,132 @@ def async_start_question(hass: HomeAssistant, satellite: str, answer, language: 
     if not can_ask(hass, satellite):
         return answer.speech
     ask = answer.ask
-    hass.async_create_background_task(async_ask(hass, satellite, ask, language, user_id, area_id), f"larder voice question {satellite}")
+    qid = register_question(hass, ask, language, user_id, area_id, satellite)  # 7.13 (#387): also answerable by tapping
+    hass.async_create_background_task(async_ask(hass, satellite, ask, language, user_id, area_id, qid), f"larder voice question {satellite}")
     # a choice: the first answer only says that there are several, the satellite asks which
     return (ask.get("several") or answer.speech) if ask["kind"] == "choice" else answer.speech
+
+
+# ----- 7.13 (#387): open follow-up questions, also answered by tapping in the kitchen view -----
+
+QUESTION_SECONDS = 90  # a question is open this long (the satellite listens about as long)
+DATA_QUESTIONS = "voice_questions"
+DATA_QUESTION_LISTENERS = "voice_question_listeners"
+
+
+def _questions(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
+    from .const import DOMAIN  # noqa: PLC0415
+
+    return hass.data.setdefault(DOMAIN, {}).setdefault(DATA_QUESTIONS, {})
+
+
+def open_questions(hass: HomeAssistant) -> list[dict[str, Any]]:
+    """What the kitchen view shows: question, kind, options and when it ends."""
+    return [
+        {"id": qid, "question": q["ask"]["question"], "kind": q["ask"]["kind"], "options": list(q["ask"].get("options") or []), "until": q["until"]}
+        for qid, q in sorted(_questions(hass).items(), key=lambda kv: kv[1]["until"])
+    ]
+
+
+def _changed(hass: HomeAssistant) -> None:
+    from .const import DOMAIN  # noqa: PLC0415
+
+    for listener in list(hass.data.get(DOMAIN, {}).get(DATA_QUESTION_LISTENERS, [])):
+        listener(open_questions(hass))
+
+
+def register_question(hass: HomeAssistant, ask: dict[str, Any], language: str | None, user_id: str | None, area_id: str | None,
+                      satellite: str | None = None) -> str:
+    """Remember an open follow-up question; it ends after QUESTION_SECONDS or with the first answer."""
+    from uuid import uuid4  # noqa: PLC0415
+
+    from homeassistant.helpers.event import async_call_later  # noqa: PLC0415
+    from homeassistant.util import dt as dt_util  # noqa: PLC0415
+
+    qid = uuid4().hex[:12]
+    until = (dt_util.utcnow().timestamp() + QUESTION_SECONDS) * 1000
+    questions = _questions(hass)
+    # one question at a time per satellite (a new one replaces the old one)
+    for old in [k for k, q in questions.items() if satellite and q.get("satellite") == satellite]:
+        questions.pop(old, None)
+    questions[qid] = {"ask": ask, "language": language, "user_id": user_id, "area_id": area_id, "satellite": satellite, "until": until}
+
+    def expire(_now: Any) -> None:
+        if questions.pop(qid, None) is not None:
+            _changed(hass)
+
+    async_call_later(hass, QUESTION_SECONDS, expire)
+    _changed(hass)
+    return qid
+
+
+def take_question(hass: HomeAssistant, qid: str | None) -> dict[str, Any] | None:
+    """The question, once: whoever answers first (satellite or tablet) wins."""
+    found = _questions(hass).pop(qid, None) if qid else None
+    if found is not None:
+        _changed(hass)
+    return found
+
+
+async def async_answer_question(hass: HomeAssistant, qid: str, answer_id: str) -> dict[str, Any] | None:
+    """A tap in the kitchen view: act like the spoken answer; the satellite says the result when there is one."""
+    question = take_question(hass, qid)
+    if question is None:
+        return None
+    answer = await async_follow_up(hass, question["ask"], answer_id, question["language"], question["user_id"], question["area_id"])
+    speech = answer.speech if answer is not None else ""
+    satellite = question.get("satellite")
+    if speech and satellite and hass.services.has_service(SATELLITE, "announce"):
+        try:
+            await hass.services.async_call(SATELLITE, "announce", {"entity_id": satellite, "message": speech, "preannounce": False}, blocking=False)
+        except HomeAssistantError:
+            pass
+    return {"speech": speech, "booked": bool(answer and answer.booked)}
+
+
+def async_setup_question_ws(hass: HomeAssistant) -> None:
+    """`larder/voice_questions_subscribe` (open questions, live) and `larder/voice_question_answer` (a tap)."""
+    import voluptuous as vol  # noqa: PLC0415
+
+    from homeassistant.components import websocket_api  # noqa: PLC0415
+    from homeassistant.core import callback  # noqa: PLC0415
+
+    from .const import DOMAIN  # noqa: PLC0415
+
+    @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/voice_questions_subscribe"})
+    @callback
+    def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+        listeners = hass.data.setdefault(DOMAIN, {}).setdefault(DATA_QUESTION_LISTENERS, [])
+
+        @callback
+        def send(questions: list[dict[str, Any]]) -> None:
+            connection.send_message(websocket_api.event_message(msg["id"], {"questions": questions}))
+
+        listeners.append(send)
+
+        @callback
+        def unsubscribe() -> None:
+            if send in listeners:
+                listeners.remove(send)
+
+        connection.subscriptions[msg["id"]] = unsubscribe
+        connection.send_result(msg["id"])
+        send(open_questions(hass))
+
+    @websocket_api.websocket_command(
+        {
+            vol.Required("type"): f"{DOMAIN}/voice_question_answer",
+            vol.Required("question_id"): vol.All(str, vol.Length(min=1, max=40)),
+            vol.Required("answer"): vol.All(str, vol.Length(min=1, max=10)),
+        }
+    )
+    @websocket_api.async_response
+    async def ws_answer(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+        result = await async_answer_question(hass, msg["question_id"], msg["answer"])
+        if result is None:
+            connection.send_error(msg["id"], "question_gone", "the question was already answered or has ended")
+            return
+        connection.send_result(msg["id"], result)
+
+    websocket_api.async_register_command(hass, ws_subscribe)
+    websocket_api.async_register_command(hass, ws_answer)

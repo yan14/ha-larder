@@ -604,7 +604,7 @@ class Answer:
 # ----- what is there -----
 
 
-def entries(hass: HomeAssistant) -> list[dict[str, Any]]:
+def entries(hass: HomeAssistant, include_leisure: bool = False) -> list[dict[str, Any]]:
     """Everything with content (containers, bags, packs, household items, medicines), switched-off kinds left out."""
     from .expiry import _FEATURE_OF  # noqa: PLC0415 - expiry imports a lot
 
@@ -623,7 +623,7 @@ def entries(hass: HomeAssistant) -> list[dict[str, Any]]:
     from .household import leisure_area_ids, leisure_everyone  # noqa: PLC0415
 
     # 7.8.1 (#419): satellites have no user – "Genuss / Hobby" only when everyone may see it
-    hidden = set() if leisure_everyone(hass) else leisure_area_ids(hass)
+    hidden = set() if include_leisure or leisure_everyone(hass) else leisure_area_ids(hass)
     out: list[dict[str, Any]] = []
     today = dt_util.now().date()
     for entry in hass.config_entries.async_entries(DOMAIN):
@@ -1489,7 +1489,7 @@ class LarderIntent(intent.IntentHandler):
         return schema or None
 
     async def async_handle(self, intent_obj: intent.Intent) -> intent.IntentResponse:
-        from .voice_dialog import area_of, async_start_question, satellite_of  # noqa: PLC0415
+        from .voice_dialog import area_of, async_start_question, can_ask, register_question, satellite_of  # noqa: PLC0415
 
         hass = intent_obj.hass
         names = (*self._slots, *_OPTIONAL.get(self.intent_type, ()))
@@ -1506,6 +1506,8 @@ class LarderIntent(intent.IntentHandler):
             elif answer.ask["kind"] == "yes_no":
                 # an AI agent: a question at the end keeps the conversation open, the agent acts on the answer
                 speech = f"{speech} {answer.ask['question']}"
+            if not (intent_obj.platform == "conversation" and satellite and can_ask(hass, satellite)):
+                register_question(hass, answer.ask, intent_obj.language, user_id, area_id)  # 7.13 (#387): the kitchen view
         response = intent_obj.create_response()
         response.async_set_speech(speech)
         response.async_set_speech_slots(answer.as_dict())
@@ -1520,9 +1522,12 @@ def async_setup_voice(hass: HomeAssistant) -> None:
     domain_data[DATA_VOICE] = True
     for intent_type in ALL_INTENTS:
         intent.async_register(hass, LarderIntent(intent_type))
+    from .voice_dialog import async_setup_question_ws  # noqa: PLC0415
+
+    async_setup_question_ws(hass)  # 7.13 (#387): open follow-up questions in the kitchen view
 
     async def handle(call: ServiceCall) -> dict[str, Any]:
-        from .voice_dialog import area_of, async_start_question, satellite_of  # noqa: PLC0415
+        from .voice_dialog import area_of, async_start_question, can_ask, register_question, satellite_of  # noqa: PLC0415
 
         # 7.5 (#369, #370): the satellite (or device) that heard it – its area, and follow-up questions on it
         satellite = satellite_of(hass, call.data.get("satellite"), call.data.get("device_id"))
@@ -1536,9 +1541,12 @@ def async_setup_voice(hass: HomeAssistant) -> None:
             area_id,
         )
         result = answer.as_dict()
-        if answer.ask and satellite:
+        if answer.ask and satellite and can_ask(hass, satellite):
             result["speech"] = async_start_question(hass, satellite, answer, call.data.get("language"), call.context.user_id, area_id)
             result["asking"] = True
+        elif answer.ask:
+            # 7.13 (#387): no satellite that asks – the kitchen view can answer it
+            result["question_id"] = register_question(hass, answer.ask, call.data.get("language"), call.context.user_id, area_id)
         return result
 
     text = vol.All(cv.string, vol.Length(max=120))

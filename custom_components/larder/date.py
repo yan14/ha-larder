@@ -28,7 +28,6 @@ from .const import (
     DOMAIN,
     SERVICE_CLEAR_BEST_BEFORE,
     SERVICE_ESTIMATE_BEST_BEFORE,
-    SERVICE_MARK_OPENED,
     SERVICE_MARK_THAWED,
     SIGNAL_SETTINGS_CHANGED,
     SOON_DAYS,
@@ -58,12 +57,7 @@ async def async_setup_entry(
     platform = async_get_current_platform()
     # The date cannot be cleared through date.set_value, that is what this service is for.
     platform.async_register_entity_service(SERVICE_CLEAR_BEST_BEFORE, None, "async_reset")
-    platform.async_register_entity_service(
-        SERVICE_MARK_OPENED,
-        {vol.Optional("days"): vol.All(vol.Coerce(int), vol.Range(min=1, max=365))},
-        "async_mark_opened",
-        supports_response=SupportsResponse.OPTIONAL,
-    )
+    # 7.13 (#426): `larder.mark_opened` is a domain action (targets or a product name), see opened_service.py
     platform.async_register_entity_service(
         SERVICE_MARK_THAWED,
         {vol.Optional("days"): vol.All(vol.Coerce(int), vol.Range(min=1, max=365))},

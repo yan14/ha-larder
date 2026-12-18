@@ -73,6 +73,7 @@ CONF_NFC_NOTIFY = "nfc_notify"
 CONF_TODO_ENTITY = "todo_entity"  # default shopping list (food; also household without its own list)
 CONF_TODO_HOUSEHOLD = "todo_household"  # default shopping list for household items (optional)
 CONF_TODO_PHARMACY = "todo_pharmacy"  # default shopping list for medicines (optional)
+CONF_TODO_LEISURE = "todo_leisure"  # 7.13 (#425): shopping list for "Genuss / Hobby" (optional)
 CONF_SECTION_ORDER = "section_order"  # order of the store sections on the shopping list (4.7)
 CONF_SUPPLY_CHECK = "supply_check"  # emergency supply check (4.7)
 CONF_SUPPLY_PERSONS = "supply_persons"  # persons in the household for the emergency supply

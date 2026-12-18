@@ -129,7 +129,7 @@ Seit 6.21 außerdem: `todo.larder_meal_plan` (der Wochenplan als To-do-Liste, ab
 |---|---|
 | `larder.estimate_best_before` | MHD einer Dose schätzen, siehe [Benutzen](best-before.md#benutzen) |
 | `larder.clear_best_before` / `larder.clear_filled_at` | Ein einzelnes Datum leeren |
-| `larder.mark_opened` / `larder.mark_thawed` | MHD nach dem Öffnen oder Auftauen kürzen (`days` optional) |
+| `larder.mark_opened` / `larder.mark_thawed` | MHD nach dem Öffnen oder Auftauen kürzen (`days` optional). `mark_opened` seit 7.13 auch mit `product` statt Ziel (optional Bereich oder Gerät): öffnet die geschlossene Packung, die zuerst abläuft, und antwortet mit Produkt, Bereich, Gerät, MHD-Entität und neuem MHD (`already_open`, wenn schon eine offen ist) |
 | `larder.get_expiring` | Liste, was bald abläuft, mit fertigem Text, siehe [Tägliche Zusammenfassung](kitchen.md#tägliche-zusammenfassung) |
 | `larder.get_expiring_medicines` | Dasselbe für Medikamente, Haushaltsartikel mit Datum und Gutscheine, siehe [Ablaufende Medikamente](kitchen.md#ablaufende-medikamente) |
 | `larder.suggest_recipes` | [Rezeptideen](kitchen.md#rezeptideen) aus dem, was bald abläuft, aus allen oder aus gewählten Dosen |
@@ -144,7 +144,7 @@ Seit 6.21 außerdem: `todo.larder_meal_plan` (der Wochenplan als To-do-Liste, ab
 | `larder.cooked` | Ein Rezept gekocht – Zutaten entnehmen (seit 6.21) |
 | `larder.get_offers` | Angebote aus den Angebots-Sensoren für Produkte auf der Liste, knappe und oft gekaufte, mit `summary`, `speech` und Vorrats-Tipp; `only_new` für eine Push pro Woche, `product` für ein Produkt (seit 7.11), siehe [Angebote](kitchen.md#angebote) |
 | `larder.mealie_ideas` | Mealie-Rezepte, die verbrauchen, was bald abläuft – ohne KI, mit `summary` und `speech` (seit 7.10), siehe [Mealie](kitchen.md#mealie-und-rezepte-aus-anderen-apps) |
-| `larder.get_stock` | Vorrat der Bereiche *Genuss / Hobby* mit Marke, Gramm und Menge je Bereich, nur für Administratoren (seit 7.9), siehe [Für Automationen](gut-zu-wissen.md#für-automationen) |
+| `larder.get_stock` | Vorrat der Bereiche *Genuss / Hobby* mit Marke, Gramm und Menge je Bereich, nur für Administratoren (seit 7.9); seit 7.13 mit `containers` je Bereich (`device_id`, `date_entity_id`, MHD, geöffnet, Menge), siehe [Für Automationen](gut-zu-wissen.md#für-automationen) |
 | `larder.voice` | Eine gesprochene Frage beantworten oder Buchung ausführen, gibt `speech` zurück (seit 7.0); mit `satellite`/`device_id` Rückfragen auf dem Satelliten und „hier“ (seit 7.5, Rückfrage auch als `ask`); `day` für den Wochenplan (seit 7.6), siehe [Larder per Sprache](gut-zu-wissen.md#larder-per-sprache) |
 | `larder.add_missing_to_shopping_list` | Alles unter Mindestbestand auf die Einkaufsliste (seit 6.21) |
 | `larder.battery_replaced` / `larder.charged` | Batterien eines Geräts gewechselt / Akku geladen (seit 6.22), siehe [Batterien & Akkus](containers.md#batterien--akkus) |

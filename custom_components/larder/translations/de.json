@@ -251,6 +251,12 @@
     },
     "shopping_photo_none": {
       "message": "Auf dem Foto sind keine Produkte zu erkennen."
+    },
+    "ambiguous_product": {
+      "message": "„{product}“ ist nicht eindeutig: {names}. Bitte den ganzen Namen angeben."
+    },
+    "product_or_target": {
+      "message": "Gib ein Produkt oder eine MHD-Entität (Ziel) an."
     }
   },
   "options": {
@@ -287,7 +293,8 @@
               "todo_pharmacy": "Einkaufsliste für Medikamente (optional)",
               "shopping_details": "Marke und Packung mit auf die Einkaufsliste",
               "stock_lead_days": "Vorrat: Tage bis zum nächsten Einkauf",
-              "reorder_shopping": "Bald leer: gleich auf die Einkaufsliste"
+              "reorder_shopping": "Bald leer: gleich auf die Einkaufsliste",
+              "todo_leisure": "Einkaufsliste für Genuss / Hobby"
             },
             "data_description": {
               "todo_entity": "Eine To-do-Liste von Home Assistant (z. B. „Einkaufsliste“, Todoist, Bring!). Hierhin kommt alles, was Larder auf die Einkaufsliste setzt: geleerte Dosen mit Schalter „Einkaufsliste“, Mindestbestand, bald leer, Zutaten aus dem Wochenplan (nicht doppelt). Einzelne Produkte können auf ihrer Karte eine andere Liste bekommen. Leer = aus.",
@@ -295,7 +302,8 @@
               "todo_pharmacy": "Eigene To-do-Liste für Medikamente (z. B. „Apotheke“). Leer = dieselbe Liste wie für Lebensmittel.",
               "shopping_details": "Sind Marke oder Packungsgröße einer Dose bekannt (z. B. nach einem Strichcode-Scan), kommen sie beim Leeren mit auf die Liste: „Haferflocken (Kölln, 500 g)“.",
               "stock_lead_days": "Für den Vorschlag zum Mindestbestand: so viele Packungen, wie in dieser Zeit verbraucht werden.",
-              "reorder_shopping": "Reicht ein Produkt mit Mindestbestand laut Prognose nur noch die „Tage bis zum nächsten Einkauf“, steht es auf der Startseite unter „Bald leer“ (Ereignis larder_running_low). Ist das an, kommt es zusätzlich gleich auf die Einkaufsliste (einmal, nicht doppelt)."
+              "reorder_shopping": "Reicht ein Produkt mit Mindestbestand laut Prognose nur noch die „Tage bis zum nächsten Einkauf“, steht es auf der Startseite unter „Bald leer“ (Ereignis larder_running_low). Ist das an, kommt es zusätzlich gleich auf die Einkaufsliste (einmal, nicht doppelt).",
+              "todo_leisure": "Optional: Produkte aus Genuss-/Hobby-Bereichen (Wein, Tabak, Spirituosen …) kommen auf diese Liste. Leer = die Liste wie bisher. Eine Liste je Produkt hat Vorrang."
             }
           },
           "meal_plan": {
@@ -494,6 +502,10 @@
         "days": {
           "name": "Tage",
           "description": "Tage ab heute (leer = Haltbarkeit des Inhalts nach dem Öffnen)."
+        },
+        "product": {
+          "name": "Produkt",
+          "description": "Statt eines Ziels: der Produktname (wie bei larder.take). Geöffnet wird die noch geschlossene Packung, die zuerst abläuft; mit Bereich oder Gerät im Ziel nur dort."
         }
       }
     },

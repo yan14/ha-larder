@@ -36,15 +36,23 @@ _LOGGER = logging.getLogger(__name__)
 MAX_RECURRING = 50
 
 
-def shopping_lists(hass: HomeAssistant, stock) -> list[str]:
-    """Every list Larder writes to: default lists, lists of products, lists of tracked items."""
+def shopping_lists(hass: HomeAssistant, stock, leisure: bool = True) -> list[str]:
+    """Every list Larder writes to: default lists, lists of products, lists of tracked items.
+
+    7.13 (#425): the list for "Genuss / Hobby" only for those who may see it (`leisure`).
+    """
+    from .shopping import leisure_list  # noqa: PLC0415
+
     lists = [default_list(hass), default_list(hass, "household"), default_list(hass, "medicine")]
+    if leisure:
+        lists.append(leisure_list(hass))
     lists += list(stock.lists.values())
     lists += [info.get("list") for info in stock.tracked.values()]
     lists += [r.get("list") for r in stock.recurring.values()]
     # only real entity IDs (a broken value must not break the shopping mode), each once, in this order
     clean = [str(e).strip() for e in lists if isinstance(e, str) and str(e).strip().startswith("todo.")]
-    return [entity for entity in dict.fromkeys(clean) if hass.states.get(entity) is not None]
+    hide = None if leisure else leisure_list(hass)
+    return [entity for entity in dict.fromkeys(clean) if hass.states.get(entity) is not None and entity != hide]
 
 
 def known_for(
@@ -97,7 +105,7 @@ async def _open_items(hass: HomeAssistant, entity_id: str) -> list[dict[str, Any
     return ((response or {}).get(entity_id) or {}).get("items") or []
 
 
-async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> dict[str, Any]:
+async def async_shopping_view(hass: HomeAssistant, store: str | None = None, leisure: bool = True) -> dict[str, Any]:
     """Open items of the shopping lists by store section.
 
     5.9 (#140): with `store` ("I am at Rewe") every item says whether it is bought there (`here`: True, False, or None
@@ -124,7 +132,9 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> 
 
     offers = current_offers(hass)  # 7.11 (#379): offers of the chosen sensors
     offer_store = await async_get_offers(hass) if offers else None
-    for entity_id in shopping_lists(hass, stock):
+    from .shopping import is_leisure_product  # noqa: PLC0415
+
+    for entity_id in shopping_lists(hass, stock, leisure):
         state = hass.states.get(entity_id)
         list_name = state.attributes.get("friendly_name", entity_id) if state else entity_id
         info: dict[str, Any] = {"entity_id": entity_id, "name": list_name, "open": 0}
@@ -147,6 +157,9 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None) -> 
                 _LOGGER.debug("Eintrag %s nicht zuordenbar", summary, exc_info=True)
                 known, section = None, "other"
             content = known["content"] if known else _base_name(summary)
+            if not leisure and is_leisure_product(hass, content):
+                info["open"] -= 1  # 7.13 (#425): "Genuss / Hobby" only for those who may see it
+                continue
             stores = [r["store"] for r in stock.prices_by_store(content)]
             entry = {
                 "list": entity_id,
@@ -455,7 +468,9 @@ def recurring_list(stock) -> list[dict[str, Any]]:
 @journal_user
 async def ws_shopping_mode(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
-        result = await async_shopping_view(hass, msg.get("store"))
+        from .household import leisure_allowed  # noqa: PLC0415
+
+        result = await async_shopping_view(hass, msg.get("store"), leisure_allowed(hass, connection.user))
     except Exception as err:  # noqa: BLE001 - say why instead of an empty page
         _LOGGER.exception("Einkaufsmodus konnte nicht geladen werden")
         connection.send_error(msg["id"], "shopping_failed", str(err) or type(err).__name__)

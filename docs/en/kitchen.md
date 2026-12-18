@@ -120,7 +120,7 @@ Since 7.1 you cook a recipe of the book step by step: **👩‍🍳 Start cookin
 
 ### Kitchen view
 
-For a tablet on the wall (since 7.1): **More → 🖥 Kitchen view** or the dashboard's address with `?view=kitchen&kiosk=1` (without header and bar – e.g. in Fully Kiosk Browser). Large tiles: **Today** and **Tomorrow** from the meal plan (with *👩‍🍳 Start cooking* and what is missing), **Expires soon**, **Thaw**, the running **cooking mode** with its timers and the open items of the **shopping list**. The view refreshes itself (data live, the meal plan every 5 minutes, the new day after midnight).
+For a tablet on the wall (since 7.1): **More → 🖥 Kitchen view** or the dashboard's address with `?view=kitchen&kiosk=1` (without header and bar – e.g. in Fully Kiosk Browser). Large tiles: **Today** and **Tomorrow** from the meal plan (with *👩‍🍳 Start cooking* and what is missing), **Expires soon**, **Thaw**, the running **cooking mode** with its timers and the open items of the **shopping list**. The view refreshes itself (data live, the meal plan every 5 minutes, the new day after midnight). When the voice control asks a **follow-up question** (*Onto the shopping list?*, *Heinz or Curry?*), it shows at the top with big buttons since 7.13 – tapping works like the spoken answer, a satellite then says the result. The tile goes away with the question (after about 90 seconds).
 
 ## Daily summary
 
@@ -298,6 +298,7 @@ Under Settings → Devices & services → **Larder** → **Configure** you can p
 | **Shopping list (food)** | Configure | food, and household items without a list of their own |
 | **Shopping list for household items** | Configure (optional) | household items; empty = the food list |
 | **Shopping list for medicines** (since 4.4) | Configure (optional) | medicines; empty = the food list |
+| **Shopping list for Genuss / Hobby** (since 7.13) | Configure (optional) | what lies (or last lay) in a [leisure area](containers.md#areas-and-labels); empty = the list as before. On **🛒 Shopping** only those who may see leisure areas see it |
 | **A list per product** | the card (**Shopping list**) or the add dialog | this product, e.g. *Butcher* for liver loaf or *Pharmacy* for plasters; remembered by product name, so the next pack goes there too. **Default list** goes back |
 
 *Bought – add to stock* watches every list Larder wrote to, and *Brand and package on the shopping list* applies to all of them. If a chosen list is removed from Home Assistant, the product falls back to the default list.

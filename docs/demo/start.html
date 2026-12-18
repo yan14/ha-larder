@@ -11,7 +11,9 @@
     var langs = ["de", "en", "fr", "nl"];
     var lang = (navigator.language || "en").slice(0, 2).toLowerCase();
     var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    var url = "docs/demo/dashboard.html?lang=" + (langs.indexOf(lang) >= 0 ? lang : "en") + (dark ? "&theme=dark" : "");
+    // 7.13 (#386): ?tour=1 on the start page starts the guided tour
+    var tour = /[?&]tour=1/.test(location.search) ? "&tour=1" : "";
+    var url = "docs/demo/dashboard.html?lang=" + (langs.indexOf(lang) >= 0 ? lang : "en") + (dark ? "&theme=dark" : "") + tour;
     location.replace(url);
   })();
 </script>
@@ -20,5 +22,6 @@
 <body>
   <p><img src="assets/icon.svg" width="64" alt=""></p>
   <p><a href="docs/demo/dashboard.html?lang=en">Open the Larder demo</a> · <a href="docs/demo/dashboard.html?lang=de">Larder-Demo öffnen</a></p>
+  <p><a href="docs/demo/dashboard.html?lang=en&amp;tour=1">🧭 With a short tour</a> · <a href="docs/demo/dashboard.html?lang=de&amp;tour=1">🧭 Mit kurzer Tour</a></p>
 </body>
 </html>

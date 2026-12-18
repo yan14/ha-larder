@@ -42,6 +42,11 @@ const TEXT = {
     keepAwake: "Bildschirm bleibt an",
     failed: "Das hat nicht geklappt – ist die Verbindung da?",
     kitchenTitle: "Küche",
+    question: "🎙 Rückfrage",
+    yes: "Ja",
+    no: "Nein",
+    answered: "Erledigt.",
+    questionGone: "Die Frage ist schon beantwortet oder abgelaufen.",
     menuKitchen: "🖥 Küchen-Ansicht",
     today: "Heute",
     tomorrow: "Morgen",
@@ -85,6 +90,11 @@ const TEXT = {
     keepAwake: "Screen stays on",
     failed: "That did not work – is there a connection?",
     kitchenTitle: "Kitchen",
+    question: "🎙 Question",
+    yes: "Yes",
+    no: "No",
+    answered: "Done.",
+    questionGone: "The question was already answered or has ended.",
     menuKitchen: "🖥 Kitchen view",
     today: "Today",
     tomorrow: "Tomorrow",
@@ -128,6 +138,11 @@ const TEXT = {
     keepAwake: "L'écran reste allumé",
     failed: "Cela n'a pas marché – la connexion est-elle là ?",
     kitchenTitle: "Cuisine",
+    question: "🎙 Question",
+    yes: "Oui",
+    no: "Non",
+    answered: "C'est fait.",
+    questionGone: "La question a déjà eu une réponse ou est terminée.",
     menuKitchen: "🖥 Vue cuisine",
     today: "Aujourd'hui",
     tomorrow: "Demain",
@@ -171,6 +186,11 @@ const TEXT = {
     keepAwake: "Scherm blijft aan",
     failed: "Dat is niet gelukt – is er verbinding?",
     kitchenTitle: "Keuken",
+    question: "🎙 Vraag",
+    yes: "Ja",
+    no: "Nee",
+    answered: "Klaar.",
+    questionGone: "De vraag is al beantwoord of verlopen.",
     menuKitchen: "🖥 Keukenweergave",
     today: "Vandaag",
     tomorrow: "Morgen",
@@ -247,6 +267,8 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     this._cookTick = null;
     clearInterval(this._kitchenTimer);
     this._kitchenTimer = null;
+    if (typeof this._questionSub === "function") this._questionSub();
+    this._questionSub = null;
     this._releaseWake();
     if (this._wakeVisible) document.removeEventListener("visibilitychange", this._wakeVisible);
     this._wakeVisible = null;
@@ -505,11 +527,73 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
   };
 
   proto.kitchenSig = function kitchenSig() {
-    return [this._cooking, this._kitchenStamp || 0];
+    return [this._cooking, this._kitchenStamp || 0, this._voiceQuestions || [], this._questionReply || ""];
+  };
+
+  /** 7.13 (#387): open voice follow-up questions, live (a WebSocket subscription). */
+  proto.watchQuestions = async function watchQuestions() {
+    const hass = this._hass;
+    if (this._questionSub || !hass || !hass.connection || !hass.connection.subscribeMessage) return;
+    this._questionSub = "pending";
+    try {
+      this._questionSub = await hass.connection.subscribeMessage((ev) => {
+        this._voiceQuestions = (ev && ev.questions) || [];
+        if (this._view === "kitchen") {
+          this._sig = "";
+          this._update();
+        }
+      }, { type: `${DOMAIN}/voice_questions_subscribe` });
+    } catch {
+      this._questionSub = null;
+    }
+  };
+
+  proto._answerQuestion = async function _answerQuestion(question, answer) {
+    const t = kitchenTexts(this._hass);
+    this._voiceQuestions = (this._voiceQuestions || []).filter((q) => q.id !== question.id);
+    try {
+      const res = await this._hass.callWS({ type: `${DOMAIN}/voice_question_answer`, question_id: question.id, answer: String(answer) });
+      this._questionReply = (res && res.speech) || t.answered;
+    } catch {
+      this._questionReply = t.questionGone;
+    }
+    clearTimeout(this._questionReplyTimer);
+    this._questionReplyTimer = setTimeout(() => {
+      this._questionReply = "";
+      this._sig = "";
+      this._update();
+    }, 8000);
+    this._sig = "";
+    this._update();
+  };
+
+  proto._questionTile = function _questionTile() {
+    const t = kitchenTexts(this._hass);
+    const now = Date.now();
+    const open = (this._voiceQuestions || []).filter((q) => !q.until || q.until > now);
+    if (!open.length && !this._questionReply) return null;
+    const box = el("section", "ktile kquestion");
+    box.dataset.role = "kitchen-question";
+    box.setAttribute("aria-live", "polite");
+    box.append(el("h3", "", t.question));
+    if (!open.length) box.append(el("p", "big", this._questionReply));
+    for (const q of open.slice(0, 1)) {
+      box.append(el("p", "big", q.question));
+      const answers = el("div", "kanswers");
+      const choices = q.kind === "yes_no" ? [["yes", t.yes], ["no", t.no]] : q.options.map((o, i) => [String(i), o]);
+      for (const [id, label] of choices) {
+        const b = button(id === "no" ? "" : "submit", label, () => this._answerQuestion(q, id), "kitchen-answer");
+        b.dataset.answer = id;
+        answers.append(b);
+      }
+      box.append(answers);
+    }
+    return box;
   };
 
   proto.enterKitchen = function enterKitchen() {
     this.watchCooking();
+    this.watchQuestions(); // 7.13 (#387)
     if (this.loadPlans) this.loadPlans();
     if (this.loadRecipes && !this._recipes) this.loadRecipes(); // the dishes of today can be cooked from here
     clearInterval(this._kitchenTimer);
@@ -544,6 +628,8 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
       d.setDate(d.getDate() + offset);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     };
+    const question = this._questionTile(); // 7.13 (#387): first, with big answer buttons
+    if (question) grid.append(question);
     const plans = (this._plans && this._plans.plans) || [];
     for (const [role, label, day] of [["kitchen-today", t.today, iso(0)], ["kitchen-tomorrow", t.tomorrow, iso(1)]]) {
       const box = tile(role, label);

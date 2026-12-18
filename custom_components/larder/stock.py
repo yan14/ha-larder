@@ -180,6 +180,8 @@ class Stock:
         self.recalls_sent = [str(k) for k in data.get("recalls_sent") or []]
         self.ean_names = {str(k): str(v) for k, v in (data.get("ean_names") or {}).items()}
         self.lists = {str(k): str(v) for k, v in (data.get("lists") or {}).items() if str(v).startswith("todo.")}
+        # 7.13 (#425): products last seen in a "Genuss / Hobby" area (they keep going to its list once used up)
+        self.leisure_keys = [str(k) for k in data.get("leisure_keys") or [] if k][-500:]
         # 6.31 (#317/#319): weeks, months or a sensor
         self.intervals = {
             k: v for k, v in (data.get("intervals") or {}).items() if isinstance(v, dict) and (v.get("weeks") or v.get("months") or v.get("sensor"))
@@ -253,6 +255,7 @@ class Stock:
             "recalls_sent": self.recalls_sent,
             "ean_names": self.ean_names,
             "lists": self.lists,
+            "leisure_keys": self.leisure_keys,
             "intervals": self.intervals,
             "sections": self.sections,
             "recurring": self.recurring,

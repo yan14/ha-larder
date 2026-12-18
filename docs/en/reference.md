@@ -129,7 +129,7 @@ Since 6.21 also: `todo.larder_meal_plan` (the meal plan as a to-do list, ticking
 |---|---|
 | `larder.estimate_best_before` | Estimate the best-before date of a container, see [Using it](best-before.md#using-it) |
 | `larder.clear_best_before` / `larder.clear_filled_at` | Clear a single date |
-| `larder.mark_opened` / `larder.mark_thawed` | Shorten the best-before date after opening or thawing (`days` optional) |
+| `larder.mark_opened` / `larder.mark_thawed` | Shorten the best-before date after opening or thawing (`days` optional). Since 7.13 `mark_opened` also takes `product` instead of a target (optionally an area or device): it opens the closed pack that runs out first and answers with product, area, device, date entity and new best-before date (`already_open` when one is open already) |
 | `larder.get_expiring` | List what expires soon, with a ready-made text, see [Daily summary](kitchen.md#daily-summary) |
 | `larder.get_expiring_medicines` | The same for medicines, household items with a date and vouchers, see [Medicines expiring](kitchen.md#medicines-expiring) |
 | `larder.suggest_recipes` | [Recipe ideas](kitchen.md#recipe-ideas) from what expires soon, from all or from selected containers |
@@ -144,7 +144,7 @@ Since 6.21 also: `todo.larder_meal_plan` (the meal plan as a to-do list, ticking
 | `larder.cooked` | A recipe was cooked – take out the ingredients (since 6.21) |
 | `larder.get_offers` | Offers of the offer sensors for products on the list, running low or bought often, with `summary`, `speech` and a stock-up hint; `only_new` for one push a week, `product` for one product (since 7.11), see [Offers](kitchen.md#offers) |
 | `larder.mealie_ideas` | Mealie recipes that use what expires soon – without AI, with `summary` and `speech` (since 7.10), see [Mealie](kitchen.md#mealie-and-recipes-from-other-apps) |
-| `larder.get_stock` | Stock of the *leisure / hobby* areas with brand, grams and the amount per area, administrators only (since 7.9), see [For automations](good-to-know.md#for-automations) |
+| `larder.get_stock` | Stock of the *leisure / hobby* areas with brand, grams and the amount per area, administrators only (since 7.9); since 7.13 with `containers` per area (`device_id`, `date_entity_id`, best-before, opened, amount), see [For automations](good-to-know.md#for-automations) |
 | `larder.voice` | Answer a spoken question or carry out a spoken booking, returns `speech` (since 7.0); with `satellite`/`device_id` follow-up questions on the satellite and "here" (since 7.5, the question also as `ask`); `day` for the week plan (since 7.6), see [Larder by voice](good-to-know.md#larder-by-voice) |
 | `larder.add_missing_to_shopping_list` | Everything below its minimum stock onto the shopping list (since 6.21) |
 | `larder.battery_replaced` / `larder.charged` | Batteries of a device replaced / rechargeable charged (since 6.22), see [batteries & rechargeables](containers.md#batteries--rechargeables) |
