@@ -141,3 +141,18 @@ async def test_leisure_without_date_gaps(hass: HomeAssistant, hass_ws_client) ->
     missing = {p["content"]: p["missing"] for p in res["products"]}
     assert "no_date" in missing["Nudeln"]
     assert "no_date" not in missing.get("Rotwein Barolo", []) and "no_table" not in missing.get("Rotwein Barolo", [])
+
+
+async def test_leisure_not_in_the_put_away_reminder(hass: HomeAssistant, hass_ws_client) -> None:
+    """7.12.1 (#423): "To do" on the start page counted leisure packs put away without a date."""
+    await _setup(hass, "AAAA")
+    areas, labels = ar.async_get(hass), lr.async_get(hass)
+    plain = labels.async_create("Larder")
+    pantry = areas.async_create("Vorratskammer", labels={plain.label_id})
+    cellar = areas.async_create("Weinkeller", labels={plain.label_id})
+    await _ws(hass, hass_ws_client, type="larder/area_scope_set", area_id=cellar.id, scope="leisure")
+    await _packs(hass, hass_ws_client, [{"content": "Rotwein Barolo", "quantity": 3, "unit": "pieces"}], cellar.id)
+    await _packs(hass, hass_ws_client, [{"content": "Nudeln", "quantity": 1, "unit": "pieces"}], pantry.id)
+    rows = {r["content"]: r for r in (await _ws(hass, hass_ws_client, type="larder/put_away_recent"))["result"]["rows"]}
+    assert rows["Rotwein Barolo"]["leisure"] is True and "suggest" not in rows["Rotwein Barolo"]
+    assert "leisure" not in rows["Nudeln"]

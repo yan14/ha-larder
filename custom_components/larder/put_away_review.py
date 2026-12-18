@@ -75,7 +75,10 @@ def suggest_best_before(
 
 def recent_put_away(hass: HomeAssistant, stock: Stock, days: int = RECENT_DAYS) -> list[dict[str, Any]]:
     """One row per pack entry put away in the last `days` days, newest first; entries already gone are left out."""
+    from .household import leisure_area_ids  # noqa: PLC0415 - avoids an import cycle
+
     packs = {p["device_id"]: p for p in pack_entries(hass) if p["device_id"]}
+    leisure = leisure_area_ids(hass)  # 7.12.1 (#423): "Genuss / Hobby" needs no best-before date
     since = (dt_util.now().date() - timedelta(days=max(0, days))).isoformat()
     rows: dict[str, dict[str, Any]] = {}
     for record in reversed(stock.put_away_log):
@@ -103,7 +106,9 @@ def recent_put_away(hass: HomeAssistant, stock: Stock, days: int = RECENT_DAYS) 
             "store": pack.get("store"),
             "opened": bool(pack["opened"]),
         }
-        if row["best_before"] is None and pack["kind"] != KIND_HOUSEHOLD:
+        if pack["area_id"] in leisure:
+            row["leisure"] = True
+        elif row["best_before"] is None and pack["kind"] != KIND_HOUSEHOLD:
             try:
                 start = date.fromisoformat(str(record.get("day")))
             except ValueError:

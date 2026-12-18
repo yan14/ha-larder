@@ -195,6 +195,8 @@ test("6.18: start page – reminder of what was put away without a best-before d
         { device_id: "a", content: "Erbsen", kind: "pack", best_before: null, price: 1 },
         { device_id: "b", content: "Klopapier", kind: "household", best_before: null, price: null },
         { device_id: "c", content: "Nudeln", kind: "pack", best_before: "2028-01-01", price: null },
+        // 7.12.1 (#423): "Genuss / Hobby" needs no best-before date
+        { device_id: "d", content: "Rotwein", kind: "pack", best_before: null, price: 9, leisure: true },
       ] };
     }
     return base(msg);

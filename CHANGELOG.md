@@ -3,6 +3,10 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.12.1
+
+- **"To do" on the start page without leisure items** (#423, fix): the reminder *n put away without a best-before date* still counted packs in a *Genuss / Hobby* area – only data care had been fixed in 7.12.0. `larder/put_away_recent` marks those rows (`leisure`); the reminder and the list *Recently put away* no longer ask for their date.
+
 ## 7.12.0
 
 Block 97 – rescue balance and week overview.

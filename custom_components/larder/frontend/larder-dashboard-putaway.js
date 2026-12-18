@@ -249,7 +249,7 @@ export function parsePrice(value) {
 
 /** Rows that still lack something (household items have no date). */
 export function incomplete(row) {
-  return !row.price || (row.kind !== "household" && !row.best_before);
+  return !row.price || (row.kind !== "household" && !row.leisure && !row.best_before);
 }
 
 /** What changed in one row of the list: the message row for `larder/put_away_save`, or null. */
@@ -538,7 +538,8 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
     if (!hass || !hass.callWS) return;
     try {
       const rows = (await hass.callWS({ type: `${DOMAIN}/put_away_recent` })).rows || [];
-      this._putAwayOpen = rows.filter((r) => r.kind !== "household" && !r.best_before).length;
+      // 7.12.1 (#423): "Genuss / Hobby" needs no best-before date
+      this._putAwayOpen = rows.filter((r) => r.kind !== "household" && !r.leisure && !r.best_before).length;
     } catch {
       this._putAwayOpen = 0;
     }

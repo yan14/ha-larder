@@ -55,7 +55,10 @@ async def test_the_week_plan_by_voice(hass: HomeAssistant, hass_ws_client) -> No
     assert (await _say(hass, "plan_show", day="was gibt es morgen"))["speech"] == expected
     assert not (await _say(hass, "plan_move", product="Sushi", day="morgen"))["ok"]
     # cooked: today's dish
-    assert (await _say(hass, "cooked"))["speech"] == "Heute ist nichts zum Kochen geplant."
+    if friday == today:  # on a Friday the lasagne is today's dish
+        assert (await _say(hass, "cooked"))["speech"].startswith("Okay, Lasagne ist gekocht")
+    else:
+        assert (await _say(hass, "cooked"))["speech"] == "Heute ist nichts zum Kochen geplant."
     await _say(hass, "plan_add", product="Gemüsecurry", day="heute")
     out = await _say(hass, "cooked")
     assert out["speech"].startswith("Okay, Gemüsecurry ist gekocht") and out["booked"]
