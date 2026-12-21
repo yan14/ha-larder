@@ -6,6 +6,7 @@
 * `sensor.larder_shopping_open` – open items on the shopping lists Larder uses
 * `sensor.larder_supply_days` – days the emergency supply lasts (BBK check)
 * `sensor.larder_rescue_rate` – share used up instead of thrown away this month, with streak and milestones (7.12)
+* `sensor.larder_meal_today` – today's dish (7.16, meal_today.py; the photo and two binary sensors share the values)
 
 They update when contents, dates, amounts or the shopping lists change (shortly after) and every 10 minutes.
 """
@@ -13,7 +14,7 @@ They update when contents, dates, amounts or the shopping lists change (shortly 
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import timedelta
 from typing import Any
 
@@ -22,6 +23,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_STATE_CHANGED, PERCENTAGE, UnitOfTime
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 
 from .const import DOMAIN, pick
@@ -38,6 +40,7 @@ NAMES = {
         "shopping_open": "Larder Einkaufsliste offen",
         "supply_days": "Larder Notvorrat Tage",
         "rescue_rate": "Larder Rettungsquote",
+        "meal_today": "Larder Gericht heute",
     },
     "en": {
         "expired": "Larder expired",
@@ -46,6 +49,7 @@ NAMES = {
         "shopping_open": "Larder shopping list open",
         "supply_days": "Larder emergency supply days",
         "rescue_rate": "Larder rescue rate",
+        "meal_today": "Larder meal today",
     },
     "fr": {
         "expired": "Larder périmés",
@@ -54,6 +58,7 @@ NAMES = {
         "shopping_open": "Larder liste de courses ouverte",
         "supply_days": "Larder jours de réserves d'urgence",
         "rescue_rate": "Larder taux de sauvetage",
+        "meal_today": "Larder plat du jour",
     },
     "nl": {
         "expired": "Larder verlopen",
@@ -62,6 +67,7 @@ NAMES = {
         "shopping_open": "Larder boodschappenlijst open",
         "supply_days": "Larder dagen noodvoorraad",
         "rescue_rate": "Larder reddingspercentage",
+        "meal_today": "Larder gerecht vandaag",
     },
 }
 ICONS = {
@@ -71,11 +77,12 @@ ICONS = {
     "shopping_open": "mdi:cart-outline",
     "supply_days": "mdi:shield-home-outline",
     "rescue_rate": "mdi:lifebuoy",
+    "meal_today": "mdi:silverware-fork-knife",
 }
 
 
-def _expiring_both(hass: HomeAssistant) -> tuple[tuple[int, dict[str, Any]], tuple[int, dict[str, Any]]]:
-    """Expired and expiring soon from one pass over the entries."""
+def _expiring_both(hass: HomeAssistant) -> tuple[tuple[int, dict[str, Any]], tuple[int, dict[str, Any]], tuple[bool, dict[str, Any]]]:
+    """Expired, expiring soon and (7.16) with its last day today, from one pass over the entries."""
     from .expiry import STATUS_EXPIRED, STATUS_SOON, collect_expiring  # noqa: PLC0415
 
     items = collect_expiring(hass, None, include_expired=True, vouchers=False)
@@ -83,7 +90,8 @@ def _expiring_both(hass: HomeAssistant) -> tuple[tuple[int, dict[str, Any]], tup
     for wanted in (STATUS_EXPIRED, STATUS_SOON):
         names = [f"{i['content'] or i['name']}" for i in items if i["status"] == wanted]
         out.append((len(names), {"items": names[:MAX_ITEMS]}))
-    return out[0], out[1]
+    today = [f"{i['content'] or i['name']}" for i in items if i["days_left"] == 0]
+    return out[0], out[1], (bool(today), {"count": len(today), "items": today[:MAX_ITEMS]})
 
 
 async def _stock_value(hass: HomeAssistant) -> tuple[float | None, dict[str, Any]]:
@@ -145,22 +153,36 @@ class SummaryData:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self.values: dict[str, tuple[Any, dict[str, Any]]] = {}
-        self._sensors: list[LarderSummarySensor] = []
+        self._sensors: list[Entity] = []
+        self._follow: dict[int, Callable[[], Awaitable[None]]] = {}
         self._unsub_later: Callable[[], None] | None = None
         self._unsubs: list[Callable[[], None]] = []
         self._lock = asyncio.Lock()
 
     @callback
-    def add(self, sensor: LarderSummarySensor) -> None:
+    def add(self, sensor: Entity, follow: Callable[[], Awaitable[None]] | None = None) -> None:
+        """`follow` runs before the state of the entity is written (e.g. to look up a new photo)."""
         self._sensors.append(sensor)
+        if follow is not None:
+            self._follow[id(sensor)] = follow
         if len(self._sensors) == 1:
             self._unsubs = [
                 async_track_time_interval(self.hass, self._refresh_now, REFRESH),
                 self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._state_changed),
             ]
+            self.hass.async_create_task(self._async_follow_plan(), f"{DOMAIN}_summary_plan")
+
+    async def _async_follow_plan(self) -> None:
+        """7.16 (#412): the week plan changes without any entity changing."""
+        from .plan import async_get_plan  # noqa: PLC0415
+
+        plan = await async_get_plan(self.hass)
+        if self._sensors:
+            self._unsubs.append(plan.async_add_listener(self._soon))
 
     @callback
-    def remove(self, sensor: LarderSummarySensor) -> None:
+    def remove(self, sensor: Entity) -> None:
+        self._follow.pop(id(sensor), None)
         if sensor in self._sensors:
             self._sensors.remove(sensor)
         if not self._sensors:
@@ -176,7 +198,7 @@ class SummaryData:
         if self._unsub_later is not None:
             return  # a refresh is already on its way
         entity_id = event.data.get("entity_id") or ""
-        if entity_id.startswith("sensor.larder_"):
+        if entity_id.startswith(("sensor.larder_", "binary_sensor.larder_", "image.larder_")):
             return
         if entity_id.startswith("todo."):
             relevant = True
@@ -184,17 +206,31 @@ class SummaryData:
             entry = er.async_get(self.hass).async_get(entity_id)
             relevant = entry is not None and entry.platform == DOMAIN
         if relevant:
+            self._soon()
+
+    @callback
+    def _soon(self) -> None:
+        if self._unsub_later is None:
             self._unsub_later = async_call_later(self.hass, DEBOUNCE, self._refresh_now)
 
     async def _refresh_now(self, _now: Any = None) -> None:
         self._unsub_later = None
         await self.async_refresh()
-        for sensor in self._sensors:
+        for sensor in list(self._sensors):
+            if (follow := self._follow.get(id(sensor))) is not None:
+                await follow()
             sensor.async_write_ha_state()
 
+    async def async_ensure(self) -> None:
+        """Values for an entity that was just added."""
+        if not self.values:
+            await self.async_refresh()
+
     async def async_refresh(self) -> None:
+        from .meal_today import async_due_value, async_meal_value  # noqa: PLC0415 - avoids an import cycle
+
         async with self._lock:
-            expired, soon = _expiring_both(self.hass)
+            expired, soon, today = _expiring_both(self.hass)
             self.values = {
                 "expired": expired,
                 "expiring_soon": soon,
@@ -202,6 +238,9 @@ class SummaryData:
                 "shopping_open": await _shopping_open(self.hass),
                 "supply_days": await _supply_days(self.hass),
                 "rescue_rate": await _rescue_rate(self.hass),
+                "meal_today": await async_meal_value(self.hass),
+                "expires_today": today,
+                "change_due": await async_due_value(self.hass),
             }
 
 
@@ -245,6 +284,12 @@ class LarderSummarySensor(SensorEntity):
             await self._data.async_refresh()
 
 
+@callback
+def summary_data(hass: HomeAssistant) -> SummaryData:
+    """One for all platforms of the main entry."""
+    return hass.data.setdefault(DOMAIN, {}).setdefault("summary_data", SummaryData(hass))
+
+
 def summary_sensors(hass: HomeAssistant, entry: ConfigEntry) -> list[LarderSummarySensor]:
-    data = SummaryData(hass)
+    data = summary_data(hass)
     return [LarderSummarySensor(hass, entry, key, data) for key in NAMES["en"]]

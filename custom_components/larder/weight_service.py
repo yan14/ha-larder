@@ -133,6 +133,13 @@ def _remember_tare(hass: HomeAssistant, target: Target) -> None:
 
 async def async_set_weights(hass: HomeAssistant, cc: str, data: dict[str, Any]) -> dict[str, Any]:
     """Enter weights, what is left (amount, share in %, weighed) or the scale of one pack or container."""
+    from .journal import journal_scope  # noqa: PLC0415
+
+    with journal_scope("weighed"):  # 7.16: the reason in `larder_stock_changed` – not a booking in the journal
+        return await _async_set_weights(hass, cc, data)
+
+
+async def _async_set_weights(hass: HomeAssistant, cc: str, data: dict[str, Any]) -> dict[str, Any]:
     target = Target(hass, cc)
     stock = _stock(hass)
     new = {k: data[k] for k in ("tare", "gross", "net") if k in data}
@@ -252,14 +259,14 @@ async def async_take_amount(hass: HomeAssistant, cc: str, amount: float, outcome
                 await _empty_container(hass, cc, outcome)
             else:
                 await _use_up_one(hass, cc, outcome)
-            return {"taken": round(have, 1), "left": 0, "unit": target.amount[1], "short": round(remaining - have, 1) if remaining > have else 0}
+            return {"taken": round(have, 1), "left": 0, "unit": target.amount[1], "short": round(remaining - have, 1) if remaining > have else 0, "emptied": 1}
         await target.set_amount(have - remaining)
-        return {"taken": remaining, "left": round(have - remaining, 1), "unit": target.amount[1], "short": 0}
+        return {"taken": remaining, "left": round(have - remaining, 1), "unit": target.amount[1], "short": 0, "emptied": 0}
     weights = target.weights()
     net = weights.get("net_grams")
     if not net:
         raise _error("weights_need_net")
-    taken = 0.0
+    taken, emptied = 0.0, 0
     while remaining > 0:
         try:
             current = Target(hass, cc)
@@ -278,6 +285,7 @@ async def async_take_amount(hass: HomeAssistant, cc: str, amount: float, outcome
         count = _count(hass, cc)
         await current.content.async_set_product({"left": None}, replace=False)
         result = await _use_up_one(hass, cc, outcome)
+        emptied += 1
         if not result.get("left") or count <= 1:
             break
         if remaining > 0:
@@ -292,7 +300,7 @@ async def async_take_amount(hass: HomeAssistant, cc: str, amount: float, outcome
     stock = _stock(hass)
     if stock is not None and (size := stock.size_of(target.name, target.product.get("package"))) and size["unit"] in ("g", "ml"):
         unit = size["unit"]
-    return {"taken": round(taken, 1), "left": left_now, "unit": unit, "short": round(remaining, 1)}
+    return {"taken": round(taken, 1), "left": left_now, "unit": unit, "short": round(remaining, 1), "emptied": emptied}
 
 
 def _count(hass: HomeAssistant, cc: str) -> int:

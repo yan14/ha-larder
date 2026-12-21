@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const DIR = new URL("../../custom_components/larder/frontend/", import.meta.url);
-const STYLES = ["larder-dashboard-style.js", "larder-panel-style.js", "larder-card.js"];
+const STYLES = ["larder-dashboard-style.js", "larder-panel-style.js", "larder-card.js", "larder-more-cards.js"];
 // white on purpose: QR codes, barcodes at the checkout (7.3) and product photos need a white background
 const WHITE_OK = /^\s*(\.qr|img\.thumb|img\.productpic|\.proofimg|\.checkoutslide img)\b/;
 

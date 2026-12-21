@@ -284,6 +284,9 @@
     },
     "grams_only_leisure": {
       "message": "« {product} » : retirer une quantité exacte en grammes ne fonctionne que pour les paquets d'une zone « Genuss / Hobby »."
+    },
+    "not_enough": {
+      "message": "Pas assez de « {product} » en stock : {have} présents, {need} nécessaires. Rien n'a été retiré."
     }
   },
   "options": {
@@ -661,6 +664,14 @@
         "grams": {
           "name": "Grammes",
           "description": "Quantité exacte en grammes (pas de 0,1) – uniquement administrateurs et paquets de « Genuss / Hobby » : d'abord le paquet entamé, puis le suivant est entamé."
+        },
+        "note": {
+          "name": "Note",
+          "description": "À quoi cela a servi, p. ex. « Mix : Summer evening » – gardée dans le journal et renvoyée par larder.get_history."
+        },
+        "strict": {
+          "name": "Tout ou rien",
+          "description": "Activé : s'il n'y en a pas assez, rien n'est enregistré et l'action échoue. Désactivé (par défaut) : ce qui reste est pris et « short » dans la réponse indique ce qui manquait."
         }
       }
     },
@@ -869,6 +880,38 @@
         "fill": {
           "name": "Niveau",
           "description": "Le reste en pourcentage d'un paquet plein (25, 50, 75 …)."
+        }
+      }
+    },
+    "get_history": {
+      "name": "Obtenir l'historique loisirs",
+      "description": "Renvoie ce qui a été retiré des zones « Genuss / Hobby » (jusqu'à deux ans), le plus récent d'abord : quantité en paquets et en grammes, consommé ou jeté, note, zone et l'ID pour larder.undo. Sans produit : tous. Administrateurs uniquement.",
+      "fields": {
+        "product": {
+          "name": "Produit",
+          "description": "Seulement les produits de ce genre (recherche approximative)."
+        },
+        "area_id": {
+          "name": "Zone",
+          "description": "Seulement cette zone « Genuss / Hobby »."
+        },
+        "since": {
+          "name": "Depuis",
+          "description": "Seulement à partir de ce jour ou de cette heure."
+        },
+        "limit": {
+          "name": "Au plus",
+          "description": "Au plus ce nombre d'entrées ; « total » dans la réponse les compte toutes."
+        }
+      }
+    },
+    "undo": {
+      "name": "Annuler un enregistrement",
+      "description": "Reprend un enregistrement : les paquets sont comme avant – tant que rien n'a changé depuis, jusqu'à 30 jours. Administrateurs uniquement.",
+      "fields": {
+        "undo_id": {
+          "name": "Enregistrement",
+          "description": "« undo_id » de la réponse de larder.take, de larder.get_history ou de l'événement larder_stock_changed."
         }
       }
     }

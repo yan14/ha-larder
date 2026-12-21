@@ -324,12 +324,19 @@ class MealPlan:
         from .mealie import async_sync_plan  # noqa: PLC0415
 
         await async_sync_plan(self.hass, self)  # 7.10 (#375): the Mealie meal plan, when switched on
+        from .recipe_book import async_get_recipe_book  # noqa: PLC0415
+        from .recipe_pictures import async_get_recipe_pictures  # noqa: PLC0415
+
+        pictures = await async_get_recipe_pictures(self.hass)
+        images = {r["id"]: pictures.url(r["id"]) or r.get("image_url") for r in (await async_get_recipe_book(self.hass)).as_list() if r.get("id")}
         items = stock_items(self.hass)
         today = dt_util.now().date()
         until = (today + timedelta(days=WEEK_DAYS)).isoformat()
         plans, total, unpriced, counted = [], 0.0, 0, 0
         for plan in self.list(today):
             public = self._public(plan)
+            if image := images.get(plan.get("recipe_id")):  # 7.16 (#411): the week-plan card
+                public["image"] = image
             cost = await self.async_cost(plan, items)
             if cost is not None:
                 public["cost"] = cost

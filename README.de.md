@@ -94,11 +94,12 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.16:** **Larder in deinen Dashboards** – ein fertiges Dashboard mit einem Klick, Karten für Wochenplan, Gericht heute und Batterien, Badges, Knöpfe auf der Kachel-Karte, neue Entitäten, dazu eine vollständige Schnittstelle für Erweiterungen ([Dashboard mit einem Klick](docs/de/dashboard.md#ein-ganzes-dashboard-mit-einem-klick)).
+>
 > **7.15:** **Füllstand und Gewichte** – wie viel noch drin ist (¾, ½, ¼ oder gewogen), Leergewicht + Gesamtgewicht → Inhalt, Waage-Sensoren, Mindestmenge in Gramm, *Gekocht* nimmt die Menge, *Wie viel Mehl ist noch da?* ([Füllstand und Gewichte](docs/de/containers.md#füllstand-und-gewichte)).
 >
 > **7.14:** **Schneller und leichter zu finden** – MHD-Entitäten aktualisieren schneller, neuer Abschnitt *Probleme lösen und Fehler melden*, mehr Zeilen in *Wo ist was?*, ein Wort für Angebrochenes in allen Sprachen ([Probleme lösen](docs/de/gut-zu-wissen.md#probleme-lösen-und-fehler-melden)).
->
-> **7.13:** **Einstieg** – eine kurze Tour in der Online-Demo, Rückfragen der Sprachsteuerung mit großen Knöpfen in der Küchen-Ansicht, per NFC-Tag oder QR-Code ein Stück entnehmen (Blueprint mit Rückfrage am Handy), eine eigene Einkaufsliste für Genuss / Hobby und `larder.mark_opened` mit Produktnamen ([Ein Stück per Tag entnehmen](docs/de/scanning.md#ein-stück-per-tag-entnehmen)).
+
 
 
 

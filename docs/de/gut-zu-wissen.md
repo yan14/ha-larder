@@ -19,7 +19,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 - **[Scannen: welche Codes Larder versteht](#scannen-welche-codes-larder-versteht)**
 - **[Schnellzugriff](#schnellzugriff)**
 - **[Larder per Sprache](#larder-per-sprache)**
-- **[Für Automationen](#für-automationen)**
+- **[Für Automationen](#für-automationen)**: [Für Erweiterungen](#für-erweiterungen) · [Wochenplan und Kalender](#wochenplan-und-kalender)
 - **[Sicher lagern: Verbrauchsdatum, aufgetaut, nicht wieder einfrieren](#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)**
 - **[Funktionen ausblenden](#funktionen-ausblenden)**
 - **[Wer darf was?](#wer-darf-was)**
@@ -76,6 +76,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 | mit einem NFC-Tag am Kühlschrank gleich einräumen | einen neuen Tag scannen und als **Schnellzugriff** zuordnen ([Schnellzugriff](#schnellzugriff)) |
 | gewarnt werden, wenn Kühl- oder Gefrierschrank zu warm ist | Temperatursensor in den Bereichseinstellungen zuweisen; Warnung auf der Startseite ([Einstellungen](reference.md#einstellungen)) |
 | Produkte zu Open Food Facts beitragen | **Mehr → 🗃️ Bestand →** Produkt → **🌍 An Open Food Facts senden** 🔑 (Konto in den Einstellungen) ([Zurück an die Community](#zurück-an-die-community)) |
+| Larder in einem eigenen Home-Assistant-Dashboard zeigen (fertiges Dashboard, Karten, Badges, Knöpfe auf der Kachel) | [Ein ganzes Dashboard mit einem Klick](dashboard.md#ein-ganzes-dashboard-mit-einem-klick), [Karten](dashboard.md#karte-für-deine-dashboards) |
 | Automationen bauen (z. B. Licht rot, wenn etwas abläuft) | Sensoren von Larder ([Übersichts-Sensoren](reference.md#übersichts-sensoren)), Aktionen und Ereignisse ([Für Automationen](#für-automationen)) |
 | Wein, Tabak oder Hobby-Vorrat getrennt und ausgeblendet führen (ohne MHD) | **Mehr → Bereiche bearbeiten** → Bereich → **Für: Genuss / Hobby**; dann Reiter **🍷 Genuss** ([Genuss / Hobby](containers.md#genuss--hobby)) |
 | sehen, wie viel wir retten (Quote, Serie *🔥 nichts weggeworfen*) | **Mehr → 📊 Statistik**, ganz oben ([Statistik](dashboard.md#statistik)) |
@@ -321,7 +322,9 @@ actions:
 ```
 
 
-**🍷 Für Erweiterungen (seit 7.9):** `larder.get_stock` liefert den Vorrat der Bereiche *Genuss / Hobby* (z. B. für einen Shisha-Mix-Planer): pro Produkt und Marke die Packungen, Gramm (ml bei Flüssigem: Packungen × Größe pro Stück, Dosen ihre Menge) und unter `areas` die Menge je Bereich mit Bereichsname, Fächern und Geräte-IDs. Optional `product` (unscharf wie die Suche) und `area_id`. Nur für Administratoren – Automationen und andere Integrationen (ohne Person) dürfen; andere Bereiche kommen nie vor, gebucht wird nichts.
+### Für Erweiterungen
+
+🍷 `larder.get_stock` liefert den Vorrat der Bereiche *Genuss / Hobby* (z. B. für einen Shisha-Mix-Planer): pro Produkt und Marke die Packungen, Gramm (ml bei Flüssigem: Packungen × Größe pro Stück, Dosen ihre Menge) und unter `areas` die Menge je Bereich mit Bereichsname, Fächern und Geräte-IDs. Optional `product` (unscharf wie die Suche) und `area_id`. Nur für Administratoren – Automationen und andere Integrationen (ohne Person) dürfen; andere Bereiche kommen nie vor, gebucht wird nichts.
 
 ```yaml
 actions:
@@ -344,6 +347,36 @@ actions:
     response_variable: gebucht
   # gebucht → {"product": "Al Fakher Mint", "grams": 12.5, "left": 187.5, "unit": "g", "total_left": 587.5}
 ```
+
+**Seit 7.16** ist die Schnittstelle vollständig genug für einen Planer, der Larder als Lager nutzt. Vorhandene Felder bleiben, wie sie sind; neue kommen nur dazu. `api_version` und `features` in den Antworten sagen, was diese Version kann.
+
+- **`larder.get_stock`** liefert zusätzlich je Packung `brand`, `ean`, `package`, `pack_grams` (bzw. `pack_ml`: Inhalt einer vollen Packung als Zahl), `filled_at`, `use_by` (Verbrauchsdatum statt MHD) und `image`; je Produkt `pack_grams`, `min`, `min_amount`, `low`, `usage` (Verbrauch pro Woche, reicht noch … Tage), `unit_price`, `store_prices`, `price_history`, `group`, `list`, `step`, `pack_size` und `piece` – soweit bekannt.
+- **`larder.take`** nimmt mit `note` eine Notiz an (*Mix: Summer evening*). Die Antwort nennt mit `containers`, aus welchen Packungen wie viel kam, mit `emptied`, ob dabei eine Packung leer wurde, und mit `undo_id` die Buchung. Ist zu wenig da, wird wie bisher der Rest genommen und `short` sagt, was fehlte; mit `strict: true` wird dann nichts gebucht, und die Aktion schlägt fehl (`not_enough`).
+- **`larder.undo`** nimmt die Buchung mit ihrer `undo_id` zurück, solange sich an der Packung seitdem nichts geändert hat (bis zu 30 Tage).
+- **`larder.get_history`** liefert die Entnahmen aus *Genuss / Hobby*, das Neueste zuerst, bis zu zwei Jahre zurück (der erste Start mit 7.16 übernimmt die letzten 30 Tage aus dem Journal): `ts`, `product`, `brand`, `outcome`, `packs`, `grams`, `note`, `area`, `undo_id`. Ohne `product` alle; mit `since` ab einem Tag. Zurückgenommene Buchungen fehlen.
+- **Ereignis `larder_stock_changed`**: eine Meldung je Packung, sobald sich dort etwas ändert – nach `larder.take` sofort, sonst nach etwa zwei Sekunden. `reason` ist `take`, `put_away`, `opened`, `weighed`, `moved`, `removed`, `undo` oder `changed`; dazu `product`, `brand`, `device_id`, `area_id`, `area`, `packs_before`/`packs_after`, `grams_before`/`grams_after`, `outcome`, `note` und `undo_id`.
+
+```yaml
+actions:
+  - action: larder.take
+    data:
+      product: Al Fakher Mint
+      grams: 12.5
+      note: "Mix: Summer evening"
+      strict: true
+    response_variable: gebucht
+  # Mix verworfen? Dann zurück damit:
+  - action: larder.undo
+    data:
+      undo_id: "{{ gebucht.undo_id }}"
+  # Alle Entnahmen der letzten 30 Tage
+  - action: larder.get_history
+    data:
+      since: "{{ (now() - timedelta(days=30)).isoformat() }}"
+    response_variable: verlauf
+```
+
+### Wochenplan und Kalender
 
 **📅 Wochenplan als To-do-Liste:** `todo.larder_meal_plan` zeigt die geplanten Mahlzeiten ab heute (fällig: ihr Tag). **Abhaken = gekocht** – die Zutaten werden entnommen; Umbenennen, Verschieben auf einen anderen Tag und Löschen gehen auch, ein neuer Eintrag ist eine Notiz (*Mittag: Reste*). Damit steht der Plan in der Home-Assistant-App, in Widgets und bei Assist.
 

@@ -19,7 +19,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 - **[Scanning: which codes Larder understands](#scanning-which-codes-larder-understands)**
 - **[Quick access](#quick-access)**
 - **[Larder by voice](#larder-by-voice)**
-- **[For automations](#for-automations)**
+- **[For automations](#for-automations)**: [For add-ons](#for-add-ons) · [Meal plan and calendar](#meal-plan-and-calendar)
 - **[Storing safely: use-by date, thawed, do not refreeze](#storing-safely-use-by-date-thawed-do-not-refreeze)**
 - **[Hiding features](#hiding-features)**
 - **[Who may do what](#who-may-do-what)**
@@ -76,6 +76,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 | put away right away with an NFC tag on the fridge | scan a new tag and assign it as **quick access** ([Quick access](#quick-access)) |
 | be warned when the fridge or freezer is too warm | assign a temperature sensor in the area settings; warning on the start page ([Settings](reference.md#settings)) |
 | contribute products to Open Food Facts | **More → 🗃️ Stock →** product → **🌍 Send to Open Food Facts** 🔑 (account in the settings) ([Back to the community](#back-to-the-community)) |
+| show Larder in your own Home Assistant dashboard (ready-made dashboard, cards, badges, buttons on the tile) | [A whole dashboard in one click](dashboard.md#a-whole-dashboard-in-one-click), [cards](dashboard.md#card-for-your-dashboards) |
 | build automations (e.g. a red light when something expires) | Larder's sensors ([Overview sensors](reference.md#overview-sensors)), actions and events ([For automations](#for-automations)) |
 | keep wine, tobacco or hobby supplies separate and hidden (without best-before dates) | **More → Edit areas** → area → **For: Genuss / Hobby**; then the **🍷 Genuss** tab ([Genuss / Hobby](containers.md#genuss--hobby)) |
 | see how much we rescue (rate, streak *🔥 nothing thrown away*) | **More → 📊 Statistics**, at the top ([Statistics](dashboard.md#statistics)) |
@@ -321,7 +322,9 @@ actions:
 ```
 
 
-**🍷 For add-ons (since 7.9):** `larder.get_stock` returns the stock of the *leisure / hobby* areas (e.g. for a shisha mix planner): per product and brand the packs, grams (ml for liquids: packs × size per piece, containers their amount) and under `areas` the amount per area with area name, compartments and device ids. Optional `product` (fuzzy like the search) and `area_id`. Administrators only – automations and other integrations (without a person) may; other areas never appear, nothing is booked.
+### For add-ons
+
+🍷 `larder.get_stock` returns the stock of the *leisure / hobby* areas (e.g. for a shisha mix planner): per product and brand the packs, grams (ml for liquids: packs × size per piece, containers their amount) and under `areas` the amount per area with area name, compartments and device ids. Optional `product` (fuzzy like the search) and `area_id`. Administrators only – automations and other integrations (without a person) may; other areas never appear, nothing is booked.
 
 ```yaml
 actions:
@@ -344,6 +347,36 @@ actions:
     response_variable: booked
   # booked → {"product": "Al Fakher Mint", "grams": 12.5, "left": 187.5, "unit": "g", "total_left": 587.5}
 ```
+
+**Since 7.16** the interface is complete enough for a planner that uses Larder as its storage. Existing fields stay as they are; new ones are only added. `api_version` and `features` in the answers tell what this version can do.
+
+- **`larder.get_stock`** also returns per pack `brand`, `ean`, `package`, `pack_grams` (or `pack_ml`: the content of a full pack as a number), `filled_at`, `use_by` (use-by date instead of best before) and `image`; per product `pack_grams`, `min`, `min_amount`, `low`, `usage` (use per week, lasts another … days), `unit_price`, `store_prices`, `price_history`, `group`, `list`, `step`, `pack_size` and `piece` – as far as known.
+- **`larder.take`** accepts a `note` (*Mix: Summer evening*). The answer says in `containers` from which packs how much came, in `emptied` whether a pack was used up, and in `undo_id` which booking it was. With too little in stock the rest is taken as before and `short` says what was missing; with `strict: true` nothing is booked then and the action fails (`not_enough`).
+- **`larder.undo`** takes the booking back by its `undo_id`, as long as nothing has changed the pack since (up to 30 days).
+- **`larder.get_history`** returns what was taken out of *Genuss / Hobby*, newest first, up to two years back (the first start with 7.16 brings the last 30 days from the journal): `ts`, `product`, `brand`, `outcome`, `packs`, `grams`, `note`, `area`, `undo_id`. Without `product` all of them; with `since` from a day on. Undone bookings are left out.
+- **Event `larder_stock_changed`**: one per pack as soon as something changes there – right away after `larder.take`, otherwise after about two seconds. `reason` is `take`, `put_away`, `opened`, `weighed`, `moved`, `removed`, `undo` or `changed`; with `product`, `brand`, `device_id`, `area_id`, `area`, `packs_before`/`packs_after`, `grams_before`/`grams_after`, `outcome`, `note` and `undo_id`.
+
+```yaml
+actions:
+  - action: larder.take
+    data:
+      product: Al Fakher Mint
+      grams: 12.5
+      note: "Mix: Summer evening"
+      strict: true
+    response_variable: booked
+  # Mix discarded? Take it back:
+  - action: larder.undo
+    data:
+      undo_id: "{{ booked.undo_id }}"
+  # Everything taken in the last 30 days
+  - action: larder.get_history
+    data:
+      since: "{{ (now() - timedelta(days=30)).isoformat() }}"
+    response_variable: history
+```
+
+### Meal plan and calendar
 
 **📅 Meal plan as a to-do list:** `todo.larder_meal_plan` shows the planned meals from today on (due: their day). **Ticking off = cooked** – the ingredients are taken out; renaming, moving to another day and deleting work too, a new item is a note (*Lunch: leftovers*). So the plan is in the Home Assistant app, in widgets and with Assist.
 

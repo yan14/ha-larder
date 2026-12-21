@@ -284,6 +284,9 @@
     },
     "grams_only_leisure": {
       "message": "„{product}“: Grammgenau entnehmen geht nur bei Packungen in einem Bereich „Genuss / Hobby“."
+    },
+    "not_enough": {
+      "message": "Zu wenig „{product}“ im Vorrat: {have} da, {need} gebraucht. Es wurde nichts entnommen."
     }
   },
   "options": {
@@ -661,6 +664,14 @@
         "grams": {
           "name": "Gramm",
           "description": "Genaue Menge in Gramm (in 0,1-Schritten) – nur Administratoren und nur Packungen in „Genuss / Hobby“: zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Wofür es war, z. B. „Mix: Summer evening“ – steht im Journal und kommt mit larder.get_history zurück."
+        },
+        "strict": {
+          "name": "Ganz oder gar nicht",
+          "description": "An: Ist zu wenig da, wird nichts gebucht und die Aktion schlägt fehl. Aus (Standard): Es wird genommen, was da ist, und „short“ in der Antwort sagt, wie viel gefehlt hat."
         }
       }
     },
@@ -869,6 +880,38 @@
         "fill": {
           "name": "Füllstand",
           "description": "Der Rest als Anteil einer vollen Packung in Prozent (25, 50, 75 …)."
+        }
+      }
+    },
+    "get_history": {
+      "name": "Genuss-Verlauf abrufen",
+      "description": "Liefert, was aus den Bereichen „Genuss / Hobby“ entnommen wurde (bis zu zwei Jahre zurück), das Neueste zuerst: Menge in Packungen und Gramm, verbraucht oder weggeworfen, Notiz, Bereich und die ID für larder.undo. Ohne Produkt: alle. Nur für Administratoren.",
+      "fields": {
+        "product": {
+          "name": "Produkt",
+          "description": "Nur Produkte wie dieses (unscharf wie die Suche)."
+        },
+        "area_id": {
+          "name": "Bereich",
+          "description": "Nur dieser Bereich „Genuss / Hobby“."
+        },
+        "since": {
+          "name": "Seit",
+          "description": "Nur ab diesem Tag oder Zeitpunkt."
+        },
+        "limit": {
+          "name": "Höchstens",
+          "description": "Höchstens so viele Einträge; „total“ in der Antwort zählt alle."
+        }
+      }
+    },
+    "undo": {
+      "name": "Buchung rückgängig machen",
+      "description": "Nimmt eine Buchung zurück: Die Packungen sind wieder wie vorher – solange sich seitdem nichts daran geändert hat, bis zu 30 Tage lang. Nur für Administratoren.",
+      "fields": {
+        "undo_id": {
+          "name": "Buchung",
+          "description": "„undo_id“ aus der Antwort von larder.take, aus larder.get_history oder dem Ereignis larder_stock_changed."
         }
       }
     }

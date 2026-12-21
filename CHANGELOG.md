@@ -3,6 +3,18 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.16.0
+
+Block 101 – Larder in the Home Assistant dashboard, and a complete interface for add-ons.
+
+- **A whole dashboard in one click** (#408): dashboard strategy `custom:larder` – *Today*, *Expiring soon*, *Shopping*, *Week plan*, *Batteries & changes* and one section per storage place, with badges. Home Assistant 2026.5 and later lists it under *Community dashboards* when adding a dashboard; older versions use a YAML snippet from the docs. Options `hide` and `areas`.
+- **Buttons on the tile card** (#409): card feature **Larder: Stock** for every entity of a container or pack – −1, 🍳 all used up (asks first), 🧊 freeze, ＋1; which ones is chosen in the editor.
+- **Badges** (#410): *3 expire soon*, *Today: lasagne*, *2 due* – a tap opens the matching page, on request hidden when there is nothing.
+- **Three cards** (#411): week plan (photos, today highlighted, ✓ Cooked), today's dish (photo, servings, missing ingredients, cooking mode) and batteries & changes. All with an editor, readable on a wall tablet.
+- **New entities** (#412): `sensor.larder_meal_today`, `image.larder_meal_today`, `binary_sensor.larder_expires_today`, `binary_sensor.larder_change_due`.
+- **Interface for add-ons** (#429, *Genuss / Hobby*, administrators only; existing fields are unchanged): `larder.get_stock` adds `pack_grams` / `pack_ml`, barcode, package, brand, put-away date, use-by flag and image per pack, and minimum, use, unit price, prices per shop, price history, group, list and more per product. `larder.take` accepts a `note` and `strict` (nothing is booked when there is too little – without it the rest is taken as before) and answers with `containers`, `emptied` and `undo_id`. New actions `larder.get_history` (what was taken, up to two years back) and `larder.undo`; new event `larder_stock_changed` with the amount before and after. `api_version` and `features` in the answers.
+- **Journal**: bookings of some grams from an opened pack (*Cooked*, `larder.take`) are listed and can be undone – they were missing before; undoing also brings weights and what was left back. *Genuss / Hobby* bookings are hidden from people who do not see these areas.
+
 ## 7.15.1
 
 - **`larder.get_stock` names the day of opening and the price** (reported by an add-on): every container carries `opened_on` (ISO date, `null` when closed) and `price`, `price_source` (`receipt`, `own`, `openprices`) and `store` – the price per pack, own before remembered; the product line carries `price` and `price_source`.

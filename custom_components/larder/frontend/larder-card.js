@@ -195,7 +195,7 @@ export class LarderCardEditor extends HTMLElement {
         input.value = this._config[field.name] || "";
       } else if (field.selector.boolean) {
         input.type = "checkbox";
-        input.checked = this._config[field.name] !== false;
+        input.checked = field.default === false ? this._config[field.name] === true : this._config[field.name] !== false;
       } else {
         input.type = field.selector.number ? "number" : "text";
         input.value = this._config[field.name] ?? "";
@@ -800,3 +800,8 @@ for (const [type, cls, name, description] of [
     window.customCards.push({ type, name, description: description(moreTexts({ language: (navigator.language || "en").slice(0, 2) })), preview: true });
   }
 }
+
+// 7.16 (Block 101): week plan, today and batteries cards, badges, the tile card feature and the dashboard strategy
+cardProblem.text = (err, hass) => friendlyError(err, String((hass && hass.language) || "en")).message;
+const { installMoreCards } = await import(`./larder-more-cards.js${new URL(import.meta.url).search}`);
+installMoreCards({ EDITOR_LABELS, EDITOR_SCHEMAS, editorFor, cardHass, cardProblem, expiringRows });

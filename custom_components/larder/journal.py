@@ -36,7 +36,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_CC, DISPOSABLE_KINDS, DOMAIN, larder_id
+from .const import CONF_CC, DATA_STOCK, DISPOSABLE_KINDS, DOMAIN, PACK_KINDS, larder_id
 from .devices import device_of
 from .entity import kind_of
 from .request_ids import REQUEST_ID, idempotent
@@ -58,16 +58,20 @@ TAKING = ("eaten", "thrown", "cooked")
 PRODUCT_KEYS = (
     "brand", "package", "ean", "kcal_100g", "kcal_portion", "nutrients", "nutri_score", "allergens", "source",
     "opened", "price", "value", "value_initial", "price_source", "store", "pack_size", "piece", "pao", "table",
+    "tare", "gross", "net", "weights_entered", "left",  # 7.16: undo brings weights and what was left back
 )
+# attributes of the content that count as a change of the stock (7.16: also what is left and the weights)
+WATCHED_ATTRS = ("opened", "left", "tare", "gross", "net")
 
 _SCOPE: ContextVar[dict[str, Any] | None] = ContextVar("larder_journal_scope", default=None)
 
 
 @contextmanager
-def journal_scope(kind: str | None = None, user_id: str | None = None, via: str | None = None) -> Iterator[dict[str, Any]]:
+def journal_scope(kind: str | None = None, user_id: str | None = None, via: str | None = None, note: str | None = None) -> Iterator[dict[str, Any]]:
     """Changes made inside belong to one booking (per product); `kind` names what happened.
 
     6.21 (#304): `via="automation"` marks bookings made by a Larder action (automation, script, NFC, Assist).
+    7.16 (#429): `note` says what it was for ("Mix: Summer evening").
     """
     outer = _SCOPE.get() or {}
     scope = {
@@ -75,6 +79,7 @@ def journal_scope(kind: str | None = None, user_id: str | None = None, via: str 
         "kind": kind or outer.get("kind"),
         "user_id": user_id or outer.get("user_id"),
         "via": via or outer.get("via"),
+        "note": note or outer.get("note"),
     }
     token = _SCOPE.set(scope)
     try:
@@ -108,6 +113,23 @@ def _count(snap: dict[str, Any] | None) -> int:
     if snap.get("unit") not in (None, "pieces", "portions"):
         return 1
     return max(1, int(snap.get("count") or 0))
+
+
+def _used(parts: list[dict[str, Any]]) -> tuple[float, str] | None:
+    """7.16: how much g / ml a booking took (None when that is not known for every entry, or nothing was taken)."""
+    total, unit = 0.0, None
+    for part in parts:
+        before, after = part["before"] or {}, part["after"] or {}
+        had = before.get("held") if before.get("content") else [0, None]
+        has = after.get("held") if after.get("content") else [0, None]
+        if not had or not has:
+            return None
+        for amount in (had, has):
+            if amount[1] and unit and amount[1] != unit:
+                return None
+            unit = unit or amount[1]
+        total += had[0] - has[0]
+    return (round(total, 1), unit) if unit and total > 0.04 else None
 
 
 def _place(snap: dict[str, Any] | None) -> tuple[str | None, str]:
@@ -192,19 +214,43 @@ class Journal:
             count = 0
         device = device_of(hass, cc, entry)
         text = "" if content.state == STATE_UNKNOWN else content.state.strip()
+        kind, unit = kind_of(entry), value("select", "unit")
+        product = {k: content.attributes[k] for k in PRODUCT_KEYS if content.attributes.get(k) not in (None, "")}
+        amount = None
+        if unit in ("grams", "milliliters"):
+            try:
+                amount = float(value("number", "portions") or 0)
+            except ValueError:
+                amount = None
         return {
             "cc": cc,
-            "kind": kind_of(entry),
+            "device_id": device.id if device else None,
+            "kind": kind,
             "name": (device.name_by_user or device.name) if device else entry.title,
             "content": text,
             "count": count,
-            "unit": value("select", "unit"),
+            "unit": unit,
+            **({"amount": amount} if amount is not None else {}),
+            "held": self._held(cc, kind, text, count, amount, unit, product),
             "area_id": device.area_id if device else None,
             "compartment": (value("text", "compartment") or "").strip(),
             "best_before": value("date", "best_before"),
             "filled_at": value("datetime", "filled_at"),
-            "product": {k: content.attributes[k] for k in PRODUCT_KEYS if content.attributes.get(k) not in (None, "")},
+            "product": product,
         }
+
+    def _held(self, cc: str, kind: str, content: str, count: int, amount: float | None, unit: str | None, product: dict[str, Any]) -> list[Any] | None:
+        """7.16: [amount, "g" | "ml"] in the entry – an opened pack with what is left; None when not known."""
+        if not content:
+            return None
+        if amount is not None:
+            return [amount, "g" if unit == "grams" else "ml"] if amount > 0 else None
+        if kind not in PACK_KINDS:
+            return None
+        from .weights import entry_amount  # noqa: PLC0415 - avoids an import cycle
+
+        known = entry_amount({**product, "content": content, "kind": kind, "cc": cc, "count": max(1, count)}, self.hass.data.get(DOMAIN, {}).get(DATA_STOCK))
+        return list(known) if known else None
 
     def _cc_of_entity(self, entity_id: str) -> str | None:
         entity = er.async_get(self.hass).async_get(entity_id)
@@ -223,7 +269,7 @@ class Journal:
         if (cc := self._cc_of_entity(entity_id)) is None:
             return
         old, new = event.data.get("old_state"), event.data.get("new_state")
-        if old is not None and new is not None and old.state == new.state and old.attributes.get("opened") == new.attributes.get("opened"):
+        if old is not None and new is not None and old.state == new.state and all(old.attributes.get(k) == new.attributes.get(k) for k in WATCHED_ATTRS):
             return
         self._touch(cc, event.context.user_id)
 
@@ -251,6 +297,7 @@ class Journal:
             pending["kind"] = scope["kind"]
         pending["user_id"] = pending["user_id"] or (scope or {}).get("user_id") or user_id
         pending["via"] = pending.get("via") or (scope or {}).get("via")
+        pending["note"] = pending.get("note") or (scope or {}).get("note")
         if pending["cancel"]:
             pending["cancel"]()
         pending["cancel"] = async_call_later(self.hass, SETTLE, self._flush_later(group))
@@ -262,17 +309,21 @@ class Journal:
 
         return run
 
-    async def async_flush(self, group: str | None = None) -> None:
-        """Turn the collected changes into bookings (all of them without `group`)."""
+    async def async_flush(self, group: str | None = None) -> list[dict[str, Any]]:
+        """Turn the collected changes into bookings (all of them without `group`) and return the new ones."""
+        booked: list[dict[str, Any]] = []
         for key in [group] if group else list(self._pending):
             pending = self._pending.pop(key, None)
             if pending is None:
                 continue
             if pending["cancel"]:
                 pending["cancel"]()
-            await self._async_book(pending)
+            booked += await self._async_book(pending)
+        return booked
 
-    async def _async_book(self, pending: dict[str, Any]) -> None:
+    async def _async_book(self, pending: dict[str, Any]) -> list[dict[str, Any]]:
+        from .leisure_log import async_report  # noqa: PLC0415 - avoids an import cycle
+
         parts: list[dict[str, Any]] = []
         for cc, before in pending["ccs"].items():
             after = pending["after"].get(cc)
@@ -285,8 +336,11 @@ class Journal:
             if before == after or (before or {}).get("loading"):
                 continue
             parts.append({"cc": cc, "before": before, "after": after})
-        if not parts or pending["kind"] == "undo":
-            return
+        if not parts:
+            return []
+        if pending["kind"] == "undo":
+            await async_report(self.hass, parts, pending, [])
+            return []
         by_product: dict[str, list[dict[str, Any]]] = {}
         for part in parts:
             snap = part["after"] if (part["after"] or {}).get("content") else part["before"]
@@ -295,16 +349,22 @@ class Journal:
                 by_product.setdefault(content.casefold(), []).append(part)
         user_id = pending["user_id"]
         user = await self.hass.auth.async_get_user(user_id) if user_id else None
+        booked: list[dict[str, Any]] = []
         for group in by_product.values():
             if (record := self._record(group, pending["kind"])) is None:
                 continue
             record.update({"ts": pending["ts"], "seq": pending["seq"], "user_id": user_id, "user": user.name if user else None})
             if pending.get("via"):
                 record["via"] = pending["via"]
+            if pending.get("note"):
+                record["note"] = pending["note"]
             self.records.append(record)
+            booked.append(record)
         self.records.sort(key=lambda r: (str(r.get("ts", "")), int(r.get("seq") or 0)))  # in the order they began
         self._prune()
         self._save()
+        await async_report(self.hass, parts, pending, booked)
+        return booked
 
     def _record(self, parts: list[dict[str, Any]], hint: str | None) -> dict[str, Any] | None:
         delta = sum(_count(p["after"]) - _count(p["before"]) for p in parts)
@@ -316,7 +376,8 @@ class Journal:
         losing = [p for p in parts if _count(p["after"]) < _count(p["before"])]
         gaining = [p for p in parts if _count(p["after"]) > _count(p["before"])]
         kind = hint if hint in KINDS else None
-        if kind in TAKING and delta >= 0:
+        used = _used(parts)
+        if kind in TAKING and delta >= 0 and not (delta == 0 and used):  # 7.16: some grams of an opened pack count too
             kind = None
         if kind is None:
             if delta > 0:
@@ -339,7 +400,7 @@ class Journal:
             target = next((p["after"] for p in parts if (p["after"] or {}).get("product", {}).get("opened")), None) or (gaining[0]["after"] if gaining else parts[0]["after"])
         else:
             n = abs(delta)
-            source = losing[0]["before"] if losing else None
+            source = losing[0]["before"] if losing else parts[0]["before"] if used and kind in TAKING else None
             target = gaining[0]["after"] if gaining else None
         main = next((s for s in (target, source) if s), parts[0]["after"] or parts[0]["before"])
         return {
@@ -349,6 +410,7 @@ class Journal:
             "content": main["content"],
             "item_kind": main.get("kind"),
             "n": n,
+            **({"grams" if used[1] == "g" else "ml": used[0]} if used and kind in ("taken", *TAKING) else {}),
             "from": self._place_of(source) if kind in ("taken", "eaten", "thrown", "cooked", "moved", "opened", "transfer") else None,
             "to": self._place_of(target) if kind in ("added", "moved", "opened", "transfer") else None,
             "parts": parts,
@@ -401,6 +463,9 @@ class Journal:
             await self.async_flush(_SCOPE.get()["group"])
         record["undone"] = dt_util.now().isoformat(timespec="seconds")
         self._save()
+        from .leisure_log import async_get_leisure_log  # noqa: PLC0415 - avoids an import cycle
+
+        (await async_get_leisure_log(self.hass)).mark_undone(record_id)
         return {k: v for k, v in record.items() if k != "parts"}
 
     async def _async_take_back(self, record: dict[str, Any]) -> None:
@@ -429,7 +494,7 @@ class Journal:
             # a bag or pack the booking removed: it comes back (with a new code)
             item: dict[str, Any] = {"content": before["content"], "name": before["name"], "product": dict(before.get("product") or {})}
             if before.get("count"):
-                item["quantity"] = before["count"]
+                item["quantity"] = before.get("amount") or before["count"]
                 if before.get("unit"):
                     item["unit"] = before["unit"]
             if before.get("best_before"):
@@ -452,10 +517,10 @@ class Journal:
                     await ents["filled_at"].async_set_value(parsed)
             if before.get("best_before") and (after or {}).get("best_before") != before["best_before"]:
                 await ents["best_before"].async_set_value(date.fromisoformat(before["best_before"]))
-            if (after or {}).get("count") != before.get("count"):
+            if (after or {}).get("count") != before.get("count") or (after or {}).get("amount") != before.get("amount"):
                 quiet.add(cc)  # taking back is not consumption
                 try:
-                    await ents["portions"].async_set_native_value(float(before.get("count") or 0))
+                    await ents["portions"].async_set_native_value(float(before.get("amount") or before.get("count") or 0))
                 finally:
                     quiet.discard(cc)
             if before.get("unit") and (after or {}).get("unit") != before["unit"]:
@@ -465,12 +530,18 @@ class Journal:
 
 
 def _same(now: dict[str, Any] | None, then: dict[str, Any] | None) -> bool:
-    if now is None or then is None:
-        return now is None and then is None
+    if _gone(now) or _gone(then):  # 7.16: a used-up pack is empty first and removed a moment later
+        return _gone(now) and _gone(then)
     if now.get("loading"):
         return False
     keys = ("content", "count", "area_id", "compartment")
-    return all(now.get(k) == then.get(k) for k in keys) and (now.get("product") or {}).get("opened") == (then.get("product") or {}).get("opened")
+    return all(now.get(k) == then.get(k) for k in keys) and all(
+        (now.get("product") or {}).get(k) == (then.get("product") or {}).get(k) for k in ("opened", "left") if k != "left" or "held" in then
+    )
+
+
+def _gone(snap: dict[str, Any] | None) -> bool:
+    return snap is None or (not snap.get("loading") and not snap.get("content") and snap.get("kind") in DISPOSABLE_KINDS)
 
 
 async def async_get_journal(hass: HomeAssistant) -> Journal:
@@ -497,6 +568,14 @@ async def ws_journal(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     journal = await async_get_journal(hass)
     records = await journal.async_list(msg.get("user_id"), msg.get("area_id"), msg.get("kind"))
     everything = await journal.async_list()
+    from .household import leisure_allowed, leisure_area_ids  # noqa: PLC0415 - avoids an import cycle
+
+    if not leisure_allowed(hass, connection.user) and (hidden := leisure_area_ids(hass)):
+        # 7.16: "Genuss / Hobby" stays out for those who do not see it
+        def visible(record: dict[str, Any]) -> bool:
+            return not {(record.get(k) or {}).get("area_id") for k in ("from", "to")} & hidden
+
+        records, everything = [r for r in records if visible(r)], [r for r in everything if visible(r)]
     users = {r["user_id"]: r.get("user") or "" for r in everything if r.get("user_id")}
     areas: dict[str, str] = {}
     for r in everything:

@@ -66,7 +66,11 @@ async def async_take(
     outcome: str,
     user_id: str | None = None,
     grams: float | None = None,
+    note: str | None = None,
+    strict: bool = False,
 ) -> dict[str, Any]:
+    from .journal import async_get_journal  # noqa: PLC0415
+    from .leisure_log import api_info  # noqa: PLC0415
     from .stock import async_take_one, pack_entries  # noqa: PLC0415
 
     if device_id:
@@ -79,9 +83,13 @@ async def async_take(
         if source is None:
             raise _error("not_in_stock", product=product or "")
     if grams is not None:
-        return await _async_take_grams(hass, source, grams, outcome, user_id)
-    with journal_scope(outcome, user_id, via=VIA):
+        return await _async_take_grams(hass, source, grams, outcome, user_id, note, strict)
+    if strict and amount and amount > source["count"]:
+        raise _error("not_enough", product=source["content"], have=str(source["count"]), need=str(amount))
+    with journal_scope(outcome, user_id, via=VIA, note=note) as scope:
         result = await async_take_one(hass, source["cc"], outcome, amount)
+    # 7.16 (#429): booked right away, so the answer can name what `larder.undo` needs
+    booked = await (await async_get_journal(hass)).async_flush(scope["group"])
     from .stock import product_key  # noqa: PLC0415
 
     # 7.13 (#424): how much of the product is left in all places (for "Taken – 7 left")
@@ -91,13 +99,19 @@ async def async_take(
     return {
         "product": source["content"], "device_id": source["device_id"], "taken": result.get("taken", amount or 1), "left": result["left"],
         "total_left": total, **({"piece": piece} if piece else {}),
+        "emptied": not result["left"], **({"undo_id": booked[0]["id"]} if booked else {}), **({"note": note} if note else {}), **api_info(),
     }
 
 
-async def _async_take_grams(hass: HomeAssistant, source: dict[str, Any], grams: float, outcome: str, user_id: str | None) -> dict[str, Any]:
+async def _async_take_grams(
+    hass: HomeAssistant, source: dict[str, Any], grams: float, outcome: str, user_id: str | None, note: str | None = None, strict: bool = False
+) -> dict[str, Any]:
     """7.15 (#420): take an exact amount of a pack in "Genuss / Hobby" (e.g. what a shisha mix used)."""
     from .household import leisure_area_ids  # noqa: PLC0415
+    from .journal import async_get_journal  # noqa: PLC0415
+    from .leisure_log import api_info  # noqa: PLC0415
     from .weight_service import async_take_amount, product_amount  # noqa: PLC0415
+    from .weights import entry_amount  # noqa: PLC0415
 
     leisure = leisure_area_ids(hass)
     if source.get("kind") not in (KIND_PACK, KIND_HOUSEHOLD) or source.get("area_id") not in leisure:
@@ -106,16 +120,28 @@ async def _async_take_grams(hass: HomeAssistant, source: dict[str, Any], grams: 
 
     taken, remaining, result = 0.0, round(float(grams), 1), {}
     current: dict[str, Any] | None = source
-    with journal_scope(outcome, user_id, via=VIA):
+    stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
+    key = product_key(source["content"])
+
+    def packs() -> list[dict[str, Any]]:
+        """The packs an exact amount can come from (their content is known), opened ones first."""
+        rest = [p for p in pack_entries(hass) if product_key(p["content"]) == key and p["area_id"] in leisure and entry_amount(p, stock)]
+        return sorted(rest, key=lambda p: (not p["opened"], p["best_before"] or "9999"))
+
+    if strict and (have := round(sum(entry_amount(p, stock)[0] for p in packs()), 1)) < remaining - 0.05 and entry_amount(source, stock):
+        # 7.16 (#429): nothing is booked; without `strict` what is there is taken and `short` tells what was missing
+        raise _error("not_enough", product=source["content"], have=f"{have:g} g", need=f"{remaining:g} g")
+    used: list[dict[str, Any]] = []
+    with journal_scope(outcome, user_id, via=VIA, note=note) as scope:
         while current is not None and remaining > 0:
             result = await async_take_amount(hass, current["cc"], remaining, outcome)
             taken += result["taken"]
+            used.append({"device_id": current["device_id"], "grams": result["taken"], "left": result["left"], "emptied": bool(result.get("emptied"))})
             remaining = round(result.get("short") or 0, 1)
             # an entry used up: the rest from the next pack of the product in "Genuss / Hobby" (opened ones first)
-            key = product_key(source["content"])
-            rest = [p for p in pack_entries(hass) if product_key(p["content"]) == key and p["area_id"] in leisure]
-            rest.sort(key=lambda p: (not p["opened"], p["best_before"] or "9999"))
-            current = rest[0] if rest and remaining > 0 else None
+            rest = packs() if remaining > 0 else []
+            current = rest[0] if rest else None
+    booked = await (await async_get_journal(hass)).async_flush(scope["group"])
     total = product_amount(hass, source["content"])
     return {
         "product": source["content"],
@@ -125,6 +151,11 @@ async def _async_take_grams(hass: HomeAssistant, source: dict[str, Any], grams: 
         "unit": result.get("unit", "g"),
         **({"short": remaining} if remaining > 0 else {}),
         **({"total_left": total["amount"]} if total else {}),
+        "emptied": any(u["emptied"] for u in used),
+        "containers": used,  # 7.16 (#429): from which packs
+        **({"undo_id": booked[0]["id"]} if booked else {}),
+        **({"note": note} if note else {}),
+        **api_info(),
     }
 
 
@@ -253,6 +284,8 @@ def async_setup_automation_services(hass: HomeAssistant) -> None:
             call.data["outcome"],
             call.context.user_id,
             call.data.get("grams"),
+            call.data.get("note"),
+            call.data["strict"],
         )
 
     async def add_stock(call: ServiceCall) -> dict[str, Any]:
@@ -287,6 +320,8 @@ def async_setup_automation_services(hass: HomeAssistant) -> None:
                 vol.Optional("amount"): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),
                 vol.Optional("grams"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=100000)),
                 vol.Optional("outcome", default="eaten"): vol.In(("eaten", "thrown")),
+                vol.Optional("note"): vol.All(cv.string, vol.Length(min=1, max=200)),  # 7.16 (#429)
+                vol.Optional("strict", default=False): cv.boolean,
             }
         ),
         supports_response=SupportsResponse.OPTIONAL,

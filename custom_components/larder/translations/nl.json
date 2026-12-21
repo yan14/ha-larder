@@ -284,6 +284,9 @@
     },
     "grams_only_leisure": {
       "message": "„{product}”: op de gram nauwkeurig uitnemen werkt alleen bij verpakkingen in een gebied „Genuss / Hobby”."
+    },
+    "not_enough": {
+      "message": "Te weinig „{product}” in voorraad: {have} aanwezig, {need} nodig. Er is niets uitgenomen."
     }
   },
   "options": {
@@ -661,6 +664,14 @@
         "grams": {
           "name": "Gram",
           "description": "Exacte hoeveelheid in gram (stappen van 0,1) – alleen beheerders en alleen verpakkingen in „Genuss / Hobby”: eerst uit de aangebroken verpakking, daarna wordt de volgende aangebroken."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Waar het voor was, bijv. „Mix: Summer evening” – staat in het logboek en komt terug met larder.get_history."
+        },
+        "strict": {
+          "name": "Alles of niets",
+          "description": "Aan: is er te weinig, dan wordt niets geboekt en mislukt de actie. Uit (standaard): wat er is wordt genomen en „short” in het antwoord zegt hoeveel er ontbrak."
         }
       }
     },
@@ -869,6 +880,38 @@
         "fill": {
           "name": "Vulniveau",
           "description": "De rest als percentage van een volle verpakking (25, 50, 75 …)."
+        }
+      }
+    },
+    "get_history": {
+      "name": "Genot-geschiedenis ophalen",
+      "description": "Geeft wat uit de gebieden „Genuss / Hobby” is genomen (tot twee jaar terug), het nieuwste eerst: hoeveelheid in verpakkingen en gram, opgemaakt of weggegooid, notitie, gebied en de ID voor larder.undo. Zonder product: alles. Alleen beheerders.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Alleen producten zoals dit (onscherp zoals het zoeken)."
+        },
+        "area_id": {
+          "name": "Gebied",
+          "description": "Alleen dit gebied „Genuss / Hobby”."
+        },
+        "since": {
+          "name": "Sinds",
+          "description": "Alleen vanaf deze dag of dit tijdstip."
+        },
+        "limit": {
+          "name": "Hoogstens",
+          "description": "Hoogstens zoveel items; „total” in het antwoord telt ze allemaal."
+        }
+      }
+    },
+    "undo": {
+      "name": "Boeking ongedaan maken",
+      "description": "Neemt een boeking terug: de verpakkingen zijn weer zoals ervoor – zolang er sindsdien niets aan veranderd is, tot 30 dagen. Alleen beheerders.",
+      "fields": {
+        "undo_id": {
+          "name": "Boeking",
+          "description": "„undo_id” uit het antwoord van larder.take, uit larder.get_history of de gebeurtenis larder_stock_changed."
         }
       }
     }

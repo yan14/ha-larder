@@ -211,6 +211,16 @@ take:
           step: 0.1
           unit_of_measurement: g
           mode: box
+    note:
+      required: false
+      example: "Mix: Summer evening"
+      selector:
+        text:
+    strict:
+      required: false
+      default: false
+      selector:
+        boolean:
     outcome:
       required: false
       default: eaten
@@ -478,3 +488,34 @@ set_weight:
           max: 100
           unit_of_measurement: "%"
           mode: box
+
+get_history:
+  fields:
+    product:
+      required: false
+      example: Al Fakher Mint
+      selector:
+        text:
+    area_id:
+      required: false
+      selector:
+        area:
+    since:
+      required: false
+      selector:
+        datetime:
+    limit:
+      required: false
+      default: 500
+      selector:
+        number:
+          min: 1
+          max: 10000
+          mode: box
+
+undo:
+  fields:
+    undo_id:
+      required: true
+      selector:
+        text:

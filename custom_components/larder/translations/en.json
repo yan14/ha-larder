@@ -284,6 +284,9 @@
     },
     "grams_only_leisure": {
       "message": "“{product}”: taking an exact amount in grams works only for packs in a “Genuss / Hobby” area."
+    },
+    "not_enough": {
+      "message": "Not enough “{product}” in stock: {have} there, {need} needed. Nothing was taken."
     }
   },
   "options": {
@@ -661,6 +664,14 @@
         "grams": {
           "name": "Grams",
           "description": "Exact amount in grams (0.1 steps) – only administrators and only packs in “Genuss / Hobby”: from the opened pack first, then the next one is opened."
+        },
+        "note": {
+          "name": "Note",
+          "description": "What it was for, e.g. “Mix: Summer evening” – kept in the journal and returned by larder.get_history."
+        },
+        "strict": {
+          "name": "All or nothing",
+          "description": "On: with too little in stock nothing is booked and the action fails. Off (default): what is there is taken, and “short” in the answer says how much was missing."
         }
       }
     },
@@ -869,6 +880,38 @@
         "fill": {
           "name": "Fill level",
           "description": "What is left as a share of a full pack in percent (25, 50, 75 …)."
+        }
+      }
+    },
+    "get_history": {
+      "name": "Get leisure history",
+      "description": "Returns what was taken out of the “Genuss / Hobby” areas (up to two years back), newest first: amount in packs and grams, outcome, note, area and the ID for larder.undo. Without a product: all of them. Administrators only.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Only products like this (fuzzy, like the search)."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "Only this “Genuss / Hobby” area."
+        },
+        "since": {
+          "name": "Since",
+          "description": "Only from this day or time on."
+        },
+        "limit": {
+          "name": "At most",
+          "description": "At most so many entries; “total” in the answer counts all of them."
+        }
+      }
+    },
+    "undo": {
+      "name": "Undo a booking",
+      "description": "Takes a booking back: the packs are as they were before – as long as nothing has changed them since, for up to 30 days. Administrators only.",
+      "fields": {
+        "undo_id": {
+          "name": "Booking",
+          "description": "“undo_id” from the answer of larder.take, larder.get_history or the event larder_stock_changed."
         }
       }
     }

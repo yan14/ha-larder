@@ -132,7 +132,7 @@ export function journalLine(r, t, lang = "en") {
   const sign = r.kind === "added" ? "+" : ["moved", "opened", "transfer"].includes(r.kind) ? "" : "−";
   return {
     icon: JOURNAL_ICONS[r.kind] || "•",
-    title: `${r.content}${r.n ? ` ${sign}${r.n}` : ""}`,
+    title: `${r.content}${r.n ? ` ${sign}${r.n}` : r.grams || r.ml ? ` −${String(r.grams || r.ml)} ${r.grams ? "g" : "ml"}` : ""}${r.note ? ` · ${r.note}` : ""}`,
     // 7.0 (#349): bookings by voice name the person and say "by voice"
     sub: [label, where, r.user || (r.via === "voice" ? "" : t.nobody), r.via === "voice" ? t.byVoice : "", journalWhen(r.ts, t, lang)].filter(Boolean).join(" · "),
   };

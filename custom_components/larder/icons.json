@@ -121,6 +121,18 @@
     },
     "voice": {
       "service": "mdi:microphone-message"
+    },
+    "get_stock": {
+      "service": "mdi:package-variant"
+    },
+    "get_history": {
+      "service": "mdi:history"
+    },
+    "undo": {
+      "service": "mdi:undo"
+    },
+    "set_weight": {
+      "service": "mdi:scale"
     }
   }
 }

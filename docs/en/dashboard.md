@@ -3,7 +3,7 @@
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/dashboard.md)
 
 <!-- toc -->
-- **[Dashboard "Larder"](#dashboard-larder)**: [Selecting several containers](#selecting-several-containers) · [Card for your dashboards](#card-for-your-dashboards) · [Journal](#journal) · [Data care](#data-care) · [Product history](#product-history)
+- **[Dashboard "Larder"](#dashboard-larder)**: [Selecting several containers](#selecting-several-containers) · [Card for your dashboards](#card-for-your-dashboards) · [A whole dashboard in one click](#a-whole-dashboard-in-one-click) · [Badges and tile buttons](#badges-and-tile-buttons) · [Journal](#journal) · [Data care](#data-care) · [Product history](#product-history)
 - **[Statistics](#statistics)**
 - **[Export and import](#export-and-import)**: [Import from Grocy](#import-from-grocy)
 <!-- /toc -->
@@ -111,12 +111,57 @@ compartment: Drawer 2 # optional
 title: Freezer        # optional
 ```
 
+Since 7.16 there are three more, readable on a wall tablet too: **Larder: Week plan** (seven days with recipe photos, today highlighted, with **✓ Cooked**), **Larder: Today's dish** (large with photo, servings, missing ingredients, **Cooking mode** and **✓ Cooked**) and **Larder: Batteries & changes** (what is due, with **✓**).
+
+```yaml
+type: custom:larder-week-card
+days: 7               # optional, 1 to 14
+```
+
+```yaml
+type: custom:larder-today-card
+```
+
+```yaml
+type: custom:larder-care-card
+show_upcoming: 14     # optional: also what is due within 14 days
+```
+
 Since 6.0 every card has a **visual editor**: in the card picker or with *Edit* the options appear as a form (title, days, area, compartment …); YAML still works.
 
 For automations there are also [overview sensors](reference.md#overview-sensors) (expired, expiring soon, stock value, open shopping items, emergency supply).
 
 
 Since 6.37 the cards behave like the dashboard: if the connection drops while you tap 🛒 or −1, the card says *No connection … please tap again in a moment* – tapping again does not book twice. Screen readers name every button and field (*Ketchup onto the shopping list*), the dialogs of the container cards (fill, new, recipes) are real dialogs with Escape. Checked in the light and dark theme and with the themes from [Accessibility](good-to-know.md#accessibility).
+
+### A whole dashboard in one click
+
+Since 7.16 Larder sets up a ready-made dashboard: **Today**, **Expiring soon**, **Shopping**, **Week plan**, **Batteries & changes** and one section per storage place, with the badges on top. It keeps itself up to date, also when a storage place is added. *Genuss / Hobby* stays out.
+
+**Home Assistant 2026.5 and later:** Settings → Dashboards → **Add dashboard** → choose **Larder** under *Community dashboards*.
+
+**Older versions, or to leave something out:** create an empty dashboard, ⋮ → *Raw configuration editor* and paste this:
+
+```yaml
+strategy:
+  type: custom:larder
+  # hide: [week, batteries]   # optional: today, expiring, shopping, week, batteries, areas, badges
+  # areas: [kitchen, cellar]  # optional: only these areas, in this order
+```
+
+### Badges and tile buttons
+
+**Badges** (since 7.16) sit at the top of a view: *⏰ 3 expire soon*, *🍽 Today: lasagne*, *🔋 2 due*. A tap opens the matching page of Larder. In edit mode choose **Add badge** at the top, then **Larder: …**; if you like they disappear when there is nothing to do.
+
+**Buttons on the tile card** (since 7.16): a tile with an entity of a container or pack (e.g. *Contents*) gets the buttons you choose under *Features* → **Larder: Stock**: **−1**, **🍳** (all used up, asks first), **🧊** (freeze) and **＋1**. They book like the dashboard, with the same rights.
+
+```yaml
+type: tile
+entity: text.pack_12_contents
+features:
+  - type: custom:larder-stock-feature
+    buttons: [take, eaten, freeze, add]
+```
 
 ### Journal
 

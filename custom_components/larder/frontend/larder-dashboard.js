@@ -712,6 +712,7 @@ export class LarderDashboard extends HTMLElement {
       this._openRecipe = openRecipe;
       this._sig = "";
       this._update();
+      if (params.get("cook") === "1") this._cookFromLink(openRecipe, Number(params.get("servings")) || null); // 7.16 (#411)
     }
     if (assignTag) {
       // 5.3 (#133): a new NFC tag was scanned – what is it?
@@ -735,6 +736,17 @@ export class LarderDashboard extends HTMLElement {
       this.setView("containers");
       if (isAdmin(this._hass)) this._classic.openAddDialog(add);
       else this.showNotice(texts(this._hass).adminOnly(add));
+    }
+  }
+
+  /** 7.16 (#411): "Cooking mode" on the card of today's dish. */
+  async _cookFromLink(recipeId, servings) {
+    try {
+      const res = await this._hass.callWS({ type: `${DOMAIN}/recipes` });
+      const recipe = ((res && res.recipes) || []).find((r) => r.id === recipeId);
+      if (recipe) this.openCooking(recipe, servings);
+    } catch {
+      /* the recipe is open, its button starts the cooking mode */
     }
   }
 

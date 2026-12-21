@@ -3,7 +3,7 @@
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/dashboard.md)
 
 <!-- toc -->
-- **[Dashboard „Larder“](#dashboard-larder)**: [Mehrere Dosen auswählen](#mehrere-dosen-auswählen) · [Karte für deine Dashboards](#karte-für-deine-dashboards) · [Journal](#journal) · [Datenpflege](#datenpflege) · [Produktverlauf](#produktverlauf)
+- **[Dashboard „Larder“](#dashboard-larder)**: [Mehrere Dosen auswählen](#mehrere-dosen-auswählen) · [Karte für deine Dashboards](#karte-für-deine-dashboards) · [Ein ganzes Dashboard mit einem Klick](#ein-ganzes-dashboard-mit-einem-klick) · [Badges und Kachel-Knöpfe](#badges-und-kachel-knöpfe) · [Journal](#journal) · [Datenpflege](#datenpflege) · [Produktverlauf](#produktverlauf)
 - **[Statistik](#statistik)**
 - **[Export und Import](#export-und-import)**: [Aus Grocy übernehmen](#aus-grocy-übernehmen)
 <!-- /toc -->
@@ -111,12 +111,57 @@ compartment: Schublade 2 # optional
 title: Gefrierschrank # optional
 ```
 
+Seit 7.16 gibt es drei weitere, auch gut lesbar auf einem Wandtablet: **Larder: Wochenplan** (sieben Tage mit Rezeptfotos, heute hervorgehoben, mit **✓ Gekocht**), **Larder: Heute gibt es** (das Gericht von heute groß mit Foto, Portionen, fehlenden Zutaten, **Kochmodus** und **✓ Gekocht**) und **Larder: Batterien & Wechsel** (was fällig ist, mit **✓**).
+
+```yaml
+type: custom:larder-week-card
+days: 7               # optional, 1 bis 14
+```
+
+```yaml
+type: custom:larder-today-card
+```
+
+```yaml
+type: custom:larder-care-card
+show_upcoming: 14     # optional: auch, was in 14 Tagen fällig wird
+```
+
 Seit 6.0 hat jede Karte einen **visuellen Editor**: in der Kartenauswahl oder mit *Bearbeiten* erscheinen die Optionen als Formular (Überschrift, Tage, Bereich, Fach …); YAML geht weiterhin.
 
 Für Automationen gibt es außerdem [Übersichts-Sensoren](reference.md#übersichts-sensoren) (abgelaufen, läuft bald ab, Bestandswert, offene Einkaufseinträge, Notvorrat).
 
 
 Seit 6.37 verhalten sich die Karten wie das Dashboard: Reißt die Verbindung beim Tippen auf 🛒 oder −1 ab, steht auf der Karte *Keine Verbindung … bitte gleich erneut tippen* – nochmal tippen bucht nicht doppelt. Vorleser nennen jeden Knopf und jedes Feld beim Namen (*Ketchup auf die Einkaufsliste*), die Dialoge der Dosen-Karten (Befüllen, Neu, Rezepte) sind echte Dialoge mit Escape. Geprüft im hellen und dunklen Design und mit den Themes aus [Bedienbarkeit](gut-zu-wissen.md#bedienbarkeit).
+
+### Ein ganzes Dashboard mit einem Klick
+
+Seit 7.16 richtet Larder ein fertiges Dashboard ein: **Heute**, **Läuft bald ab**, **Einkaufen**, **Wochenplan**, **Batterien & Wechsel** und ein Abschnitt je Lagerort, dazu die Badges oben. Es hält sich selbst aktuell, auch wenn ein Lagerort dazukommt. *Genuss / Hobby* bleibt draußen.
+
+**Home Assistant ab 2026.5:** Einstellungen → Dashboards → **Dashboard hinzufügen** → unter *Community-Dashboards* **Larder** wählen.
+
+**Ältere Versionen, oder wenn du etwas weglassen willst:** ein leeres Dashboard anlegen, ⋮ → *Raw-Konfigurationseditor* und das einfügen:
+
+```yaml
+strategy:
+  type: custom:larder
+  # hide: [week, batteries]   # optional: today, expiring, shopping, week, batteries, areas, badges
+  # areas: [kueche, keller]   # optional: nur diese Bereiche, in dieser Reihenfolge
+```
+
+### Badges und Kachel-Knöpfe
+
+**Badges** (seit 7.16) stehen oben in einer Ansicht: *⏰ 3 laufen bald ab*, *🍽 Heute: Lasagne*, *🔋 2 fällig*. Antippen öffnet die passende Seite von Larder. Im Bearbeiten-Modus oben auf **Badge hinzufügen**, dann **Larder: …**; auf Wunsch verschwinden sie, wenn nichts ansteht.
+
+**Knöpfe auf der Kachel-Karte** (seit 7.16): Eine Kachel mit einer Entität einer Dose oder Packung (z. B. *Inhalt*) bekommt unter *Funktionen* → **Larder: Bestand** die Knöpfe, die du auswählst: **−1**, **🍳** (alles verbraucht, fragt nach), **🧊** (einfrieren) und **＋1**. Sie buchen wie im Dashboard, mit denselben Rechten.
+
+```yaml
+type: tile
+entity: text.packung_12_inhalt
+features:
+  - type: custom:larder-stock-feature
+    buttons: [take, eaten, freeze, add]
+```
 
 ### Journal
 

@@ -113,7 +113,7 @@ The values survive restarts. "Empty container" is a regular button entity, so yo
 
 ### Overview sensors
 
-Since 5.3 the main entry **Larder** has six sensors for your own automations and dashboards (they update shortly after a change and every 10 minutes):
+Since 5.3 the main entry **Larder** has seven sensors for your own automations and dashboards (they update shortly after a change and every 10 minutes):
 
 | Sensor | Value |
 |---|---|
@@ -123,6 +123,10 @@ Since 5.3 the main entry **Larder** has six sensors for your own automations and
 | `sensor.larder_shopping_open` | Open items on the shopping lists Larder uses (attribute `lists`) |
 | `sensor.larder_rescue_rate` | Rescue rate of this month in % (used up instead of thrown away), attributes: eaten, thrown away, rescued, streak, record, milestones (since 7.12) |
 | `sensor.larder_supply_days` | Days the [emergency supply](kitchen.md#emergency-supply) lasts (when the check is on) |
+| `sensor.larder_meal_today` | Today's dish (the last meal of the day when there are several); attributes: `meal`, `recipe_id`, `servings`, `missing` (ingredients), `thaw`, `dishes` (since 7.16) |
+| `image.larder_meal_today` | Its photo, e.g. for a picture card or a wall tablet (since 7.16) |
+| `binary_sensor.larder_expires_today` | Something has its last day today (attribute `items`, since 7.16) |
+| `binary_sensor.larder_change_due` | A battery is low, a rechargeable is due or something has to be replaced (attribute `items`, since 7.16) |
 
 Example: a red light at the fridge while `sensor.larder_expired` is above 0.
 
@@ -150,12 +154,16 @@ Since 6.21 also: `todo.larder_meal_plan` (the meal plan as a to-do list, ticking
 | `larder.set_weight` | Empty weight (`tare`), weight with content (`gross`), content (`net`) – two are enough, the third is calculated – and what is left of an opened pack (`left` in g/ml, `fill` in %, `weighed` = weighed with the pack); by `product` (optionally `area_id`) or `device_id`. Answers with all weights (since 7.15), see [Fill level and weights](containers.md#fill-level-and-weights) |
 | `larder.get_offers` | Offers of the offer sensors for products on the list, running low or bought often, with `summary`, `speech` and a stock-up hint; `only_new` for one push a week, `product` for one product (since 7.11), see [Offers](kitchen.md#offers) |
 | `larder.mealie_ideas` | Mealie recipes that use what expires soon – without AI, with `summary` and `speech` (since 7.10), see [Mealie](kitchen.md#mealie-and-recipes-from-other-apps) |
-| `larder.get_stock` | Stock of the *leisure / hobby* areas with brand, grams and the amount per area, administrators only (since 7.9); since 7.13 with `containers` per area (`device_id`, `date_entity_id`, best-before, opened, amount), since 7.15 with `tare_grams`, `gross_grams`, `net_grams`, `weights_source`, `left_grams` and `fill_level`, since 7.15.1 with `opened_on` (the day it was opened) and `price`, `price_source`, `store` (price per pack; the product carries `price` and `price_source`); grams count opened packs with what is left, see [For automations](good-to-know.md#for-automations) |
+| `larder.get_stock` | Stock of the *leisure / hobby* areas with brand, grams and the amount per area, administrators only (since 7.9); since 7.13 with `containers` per area (`device_id`, `date_entity_id`, best-before, opened, amount), since 7.15 with `tare_grams`, `gross_grams`, `net_grams`, `weights_source`, `left_grams` and `fill_level`, since 7.15.1 with `opened_on` (the day it was opened) and `price`, `price_source`, `store` (price per pack; the product carries `price` and `price_source`); grams count opened packs with what is left, see [For automations](good-to-know.md#for-automations); since 7.16 with `pack_grams`, barcode, put-away date, minimum stock, use and prices, see [For add-ons](good-to-know.md#for-add-ons) |
+| `larder.get_history` | What was taken out of *Genuss / Hobby*, with grams, note and `undo_id`; optional `product`, `area_id`, `since`, `limit`; administrators only (since 7.16), see [For add-ons](good-to-know.md#for-add-ons) |
+| `larder.undo` | Take back a booking by its `undo_id`, administrators only (since 7.16) |
 | `larder.voice` | Answer a spoken question or carry out a spoken booking, returns `speech` (since 7.0); with `satellite`/`device_id` follow-up questions on the satellite and "here" (since 7.5, the question also as `ask`); `day` for the week plan (since 7.6), see [Larder by voice](good-to-know.md#larder-by-voice) |
 | `larder.add_missing_to_shopping_list` | Everything below its minimum stock onto the shopping list (since 6.21) |
 | `larder.battery_replaced` / `larder.charged` | Batteries of a device replaced / rechargeable charged (since 6.22), see [batteries & rechargeables](containers.md#batteries--rechargeables) |
 
 Items of `larder.get_expiring` carry `kind` (`container`, `bag`, `pack`). If the sticker of a bag that was already emptied is scanned, `larder_dose_scanned` fires with `retired: true` and a `message` instead of `cc` and `device_id`.
+
+`larder_stock_changed` (since 7.16) reports every change in a *Genuss / Hobby* area, see [For add-ons](good-to-know.md#for-add-ons).
 
 The event `larder_dose_scanned` (`cc`, `device_id`, `name`, `scanned_by`) fires when a linked [NFC tag](scanning.md#nfc-tags) or one of [your own QR codes](scanning.md#your-own-qr-codes) is scanned (then with `source: qr`). `larder_temperature_warning` and `larder_temperature_ok` belong to the [temperature warning](#repairs), `larder_compartment_scanned` to [compartments](scanning.md#compartments), `larder_running_low`, `larder_recall` and `larder_replace_due` to [running low and recalls](kitchen.md#running-low-and-recalls); since 7.15 `larder_running_low` also fires below the [minimum amount](containers.md#fill-level-and-weights) (`reason: amount`, `amount`, `unit`, `min_amount`). `larder_auto_reorder` (`name`, `item`, `lasts_days`) fires when a product goes onto the list [by its consumption](containers.md#stock), `larder_notification_action_done` after a button in a [push](kitchen.md#daily-summary). Since 6.20: `larder_shopping_started` (`user_id`, `user`, `store`, `open`, `title`, `message`, `url`) on **📣 I am going shopping** ([shopping together](kitchen.md#shopping-together)), `larder_shortcut_scanned` (`tag_id`, `action`, `url`, `scanned_by`) when a [quick-access tag](good-to-know.md#quick-access) is scanned. Since 6.22: `larder_battery_low` (`device_id`, `name`, `level`, `type`, `count`, `in_stock`) and `larder_charge_due` (`id`, `name`, `last`, `overdue_days`, `cycles`), see [batteries & rechargeables](containers.md#batteries--rechargeables). Since 6.26: `larder_stocktake_due` (`area_id`, `compartment`, `place`, `count`, `last_checked`, `days`, `url`, `title`, `message`, `button`), see [Stocktake](containers.md#stocktake). Since 6.28 `larder_battery_low` and `larder_charge_due` also carry `title`, `message` and `url` (for the *batteries & rechargeables* blueprint). Since 6.31: `larder_change_scanned` (`key`, `name`, `last`, `scanned_by`) when the tag of a [change](containers.md#changes) is scanned; `larder_replace_due` also carries `key`, `months`, `due_by` (`date` or `sensor`) and `url`.
 

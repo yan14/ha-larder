@@ -37,7 +37,7 @@ function walk(value, path, lang, found) {
 }
 
 test("an opened pack has one word per language in every text table (#338, #347)", async () => {
-  const files = readdirSync(new URL(dir, import.meta.url)).filter((f) => /^larder-(dashboard-|panel-strings|card)/.test(f));
+  const files = readdirSync(new URL(dir, import.meta.url)).filter((f) => /^larder-(dashboard-|panel-strings|card|more-cards)/.test(f));
   const found = [];
   let tables = 0;
   for (const file of files) {

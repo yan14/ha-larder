@@ -48,6 +48,7 @@ from .household import async_setup_household_websocket
 from .journal import async_get_journal, async_setup_journal_websocket
 from .labels import async_setup_labels
 from .learning import async_setup_learning_websocket
+from .leisure_log import async_setup_leisure_api
 from .leisure_stock import async_setup_get_stock
 from .mealie import async_setup_mealie
 from .nfc import async_get_nfc
@@ -170,6 +171,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_season_websocket(hass)  # 7.4 (#354)
     async_setup_place_pictures(hass)  # 7.8 (#403)
     async_setup_get_stock(hass)  # 7.9 (#421)
+    async_setup_leisure_api(hass)  # 7.16 (#429)
     async_setup_recipe_print(hass)  # 7.9 (#401)
     async_setup_mealie(hass)  # 7.10 (#374, #375, #377)
     async_setup_recipe_import(hass)  # 7.10 (#376)

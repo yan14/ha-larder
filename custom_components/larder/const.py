@@ -18,7 +18,7 @@ PLATFORMS: list[Platform] = [
     Platform.TEXT,
 ]
 # the main entry "Larder": overview sensors (5.3), own calendar and the meal plan as a to-do list (6.21)
-MAIN_PLATFORMS: list[Platform] = [Platform.CALENDAR, Platform.SENSOR, Platform.TODO]
+MAIN_PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.IMAGE, Platform.SENSOR, Platform.TODO]
 
 # Units of the quantity (entity "Unit"); the keys are also the options of the select.
 UNIT_PORTIONS = "portions"
