@@ -8,6 +8,7 @@ g/ml amount; `None` when no size is known. Only "Genuss / Hobby" areas, only adm
 
 from __future__ import annotations
 
+from datetime import date
 from difflib import SequenceMatcher
 from typing import Any
 
@@ -39,6 +40,29 @@ def _add(totals: dict[str, Any], packs: int, amount: float | None, unit: str | N
             totals[key] = round((totals[key] or 0) + amount, 1)
 
 
+def _is_date(text: str) -> bool:
+    try:
+        date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
+
+
+def _price(item: dict[str, Any], stock: Any) -> dict[str, Any] | None:
+    """7.15.1: price per pack with its source (receipt, own, openprices) and the shop – own before remembered."""
+    from .consumption import price_of  # noqa: PLC0415
+    from .stock import product_key  # noqa: PLC0415
+
+    remembered = stock.prices.get(product_key(item.get("content"))) if stock is not None else None
+    found = price_of({"price": item.get("price"), "price_source": item.get("price_source")}, remembered)
+    if found is None:
+        return None
+    own = item.get("price") not in (None, "")
+    history = (stock.price_history.get(product_key(item.get("content"))) if stock is not None else None) or []
+    store = item.get("store") if own else next((h.get("store") for h in reversed(history) if h.get("price") == found["price"]), None)
+    return {"price": found["price"], "price_source": found["source"], **({"store": store} if store else {})}
+
+
 def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, area_id: str | None = None) -> list[dict[str, Any]]:
     from .expiry import collect_expiring  # noqa: PLC0415
     from .household import leisure_area_ids  # noqa: PLC0415
@@ -54,7 +78,10 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
     entities = er.async_get(hass)
     lines: dict[str, dict[str, Any]] = {}
 
-    def container(cc: str, device_id: str | None, compartment: str | None, best_before: Any, opened: Any, packs: int, amount: float | None, unit: str | None, weights: dict[str, Any] | None = None) -> dict[str, Any]:
+    def container(
+        cc: str, device_id: str | None, compartment: str | None, best_before: Any, opened: Any, packs: int, amount: float | None, unit: str | None,
+        weights: dict[str, Any] | None = None, price: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """7.13 (#426): one container with its best-before date entity – for mark_opened / mark_thawed.
 
         7.15 (#428): with its weights (tare / gross / net in grams, what is left, fill level) for set_weight.
@@ -66,6 +93,9 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
             "compartment": compartment or None,
             "best_before": best[:10] if best else None,
             "opened": bool(opened),
+            # 7.15.1: the day it was opened and the price per pack (own, else the remembered one)
+            "opened_on": str(opened)[:10] if opened and _is_date(str(opened)[:10]) else None,
+            **(price or {}),
             "packs": packs,
             **({"grams": amount} if unit == "g" and amount is not None else {}),
             **({"ml": amount} if unit == "ml" and amount is not None else {}),
@@ -99,7 +129,12 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
             where["compartments"].append(item["compartment"])
         if item.get("device_id"):
             where["device_ids"].append(item["device_id"])
-        where["containers"].append(container(item["cc"], item.get("device_id"), item.get("compartment"), item.get("best_before"), item.get("opened"), item["count"], amount, unit, weights))
+        where["containers"].append(
+            container(item["cc"], item.get("device_id"), item.get("compartment"), item.get("best_before"), item.get("opened"), item["count"], amount, unit, weights, _price(item, stock))
+        )
+        if (line_price := _price(item, stock)) and "price" not in entry:
+            entry["price"] = line_price["price"]
+            entry["price_source"] = line_price["price_source"]
     # containers and bags: their amount in g/ml
     from .devices import device_of  # noqa: PLC0415
 
@@ -119,7 +154,9 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
         if device:
             where["device_ids"].append(device.id)
         weights = summary({}, stock=stock, content=item["content"], kind=item["kind"], cc=item["cc"], amount=(amount, unit) if amount is not None and unit else None)
-        where["containers"].append(container(item["cc"], device.id if device else None, item.get("compartment"), item.get("best_before"), item.get("opened"), 1, amount, unit, weights))
+        where["containers"].append(
+            container(item["cc"], device.id if device else None, item.get("compartment"), item.get("best_before"), item.get("opened"), 1, amount, unit, weights, _price(item, stock))
+        )
     out = []
     for entry in sorted(lines.values(), key=lambda e: (e["product"].casefold(), e["brand"] or "")):
         places = sorted(entry.pop("areas").values(), key=lambda a: a["name"].casefold())

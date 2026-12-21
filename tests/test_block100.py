@@ -186,3 +186,19 @@ async def test_cooking_takes_the_amount(hass: HomeAssistant, hass_ws_client) -> 
     done = await _ws(hass, hass_ws_client, type="larder/cook_done", device_ids=[flour["pick"]], grams={flour["pick"]: 250})
     assert done["success"]
     assert _content_attrs(hass)["left_grams"] == 750
+
+
+async def test_get_stock_gives_opened_day_and_price(hass: HomeAssistant, hass_ws_client) -> None:
+    """7.15.1: `larder.get_stock` names the day of opening and the price per pack (own, else remembered)."""
+    await _leisure(hass, hass_ws_client)
+    (await async_get_stock(hass)).remember_price("Al Fakher Mint", 17.9, "receipt", "Shisha-Laden")
+    await hass.services.async_call("larder", "mark_opened", {"product": "Al Fakher Mint", "days": 30}, blocking=True, return_response=True)
+    res = await hass.services.async_call("larder", "get_stock", {"product": "Al Fakher Mint"}, blocking=True, return_response=True)
+    line = res["products"][0]
+    containers = [c for a in line["areas"] for c in a["containers"]]
+    opened = next(c for c in containers if c["opened"])
+    assert opened["opened_on"] and len(opened["opened_on"]) == 10
+    assert all(c["price"] == 17.9 and c["price_source"] == "receipt" and c["store"] == "Shisha-Laden" for c in containers)
+    assert line["price"] == 17.9 and line["price_source"] == "receipt"
+    closed = next(c for c in containers if not c["opened"])
+    assert closed["opened_on"] is None

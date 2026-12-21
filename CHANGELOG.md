@@ -3,6 +3,10 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.15.1
+
+- **`larder.get_stock` names the day of opening and the price** (reported by an add-on): every container carries `opened_on` (ISO date, `null` when closed) and `price`, `price_source` (`receipt`, `own`, `openprices`) and `store` – the price per pack, own before remembered; the product line carries `price` and `price_source`.
+
 ## 7.15.0
 
 Block 100 – opened packs, fill level and scales.
