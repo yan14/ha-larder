@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.14.0
+
+Block 99 – findability and tidy-up.
+
+- **Faster best-before entities** (#427): the storage kind per area, labels and hint is computed once and remembered (instead of for every container on every update); renaming or relabelling an area only updates the containers in it (before: every best-before entity at once). A speed test with 120 packs guards it. If an update is still slow, Larder logs one line per entity naming the slow part (*storage* / *use_by*) for the issue.
+- **Second findability test** (#346): a tester without prior knowledge looked for 70 everyday questions (60 from the first test, 10 new): 63 found right away, 7 with some effort, none not found. Fixed from it: rows in *Where is what?* for Genuss / Hobby, rescue rate, offers, Mealie, take by tag, undo, the online demo and error messages; the blueprint table lists the cooking timer, offers and take by tag; *Opened packs* and *Genuss / Hobby* are headings of their own (with links); new section **Troubleshooting and reporting a bug** (dashboard messages, log warnings like *took … seconds*, diagnostics, issue); the reference lists the offers section, the shopping list for Genuss / Hobby, Mealie meal plan, milestones, offer sensors and *AI for everyone*; README *What Larder can do* mentions offers, Genuss / Hobby and the rescue rate. Online demo: data care shows its products and *long untouched*, the statistics show rescue rate, streak and milestones, one number for December, `start.html?lang=de` keeps the language, the blueprint text of *compartment announcement* matches what it does.
+- **One dialog helper** (#347): the dashboard uses the same accessible-dialog helper as the cards (`larder-a11y.js`).
+- **One word for an opened pack** (#347, follows #338): a test checks every text table, translation, blueprint and doc – *angebrochen / opened / entamé / aangebroken*. French and Dutch texts that still said *ouvert* / *geopend* are fixed; the docs example *seit 8 Wochen offen* now reads *seit 8 Wochen angebrochen* like the push.
+
 ## 7.13.0
 
 Block 98 – getting started.

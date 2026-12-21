@@ -10,7 +10,7 @@
 
 ## Einstellungen
 
-Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** beim Haupteintrag **Larder** (die Einstellungen gelten für alle Dosen). Seit 6.7 ist das Formular in Abschnitte geteilt – **Haltbarkeit (MHD)**, **Einkaufen**, **Rezepte & Wochenplan**, **Hinweise & Benachrichtigungen**, **Notvorrat**, **Funktionen** (seit 6.16), **Community** (seit 6.19) und **Erweitert** (die KI-Aufgabe); die letzten sechs sind zugeklappt:
+Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** beim Haupteintrag **Larder** (die Einstellungen gelten für alle Dosen). Seit 6.7 ist das Formular in Abschnitte geteilt – **Haltbarkeit (MHD)**, **Einkaufen**, **Rezepte & Wochenplan**, **Hinweise & Benachrichtigungen**, **Notvorrat**, **Funktionen** (seit 6.16), **Community** (seit 6.19), **Angebote, Coupons und Kassenbons** (seit 7.11) und **Erweitert** (die KI-Aufgabe, *KI für alle im Haushalt*); die letzten sieben sind zugeklappt:
 
 | Einstellung | Standard | Wirkung |
 |---|---|---|
@@ -50,6 +50,11 @@ Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** beim Ha
 | Funktionen: Hausapotheke, Gutscheine, Haushaltsartikel, Preise, Wochenplan, Rezepte, Produktbilder (seit 6.24) | alle an | Seit 6.16: Was aus ist, verschwindet aus dem Dashboard (Reiter, Kacheln, Anlegen, Mehr) und aus den Erinnerungen; die Daten bleiben und sind beim Einschalten wieder da, siehe [Funktionen ausblenden](gut-zu-wissen.md#funktionen-ausblenden) |
 | Community: Benutzername, Passwort | leer | Open-Food-Facts-Konto (gilt auch für Open Prices), seit 6.19, siehe [Zurück an die Community](gut-zu-wissen.md#zurück-an-die-community) |
 | Community: Testserver | an | Alles geht an die Testserver von Open Food Facts und Open Prices, nicht in die echten Datenbanken |
+| Einkaufsliste für Genuss / Hobby (Einkaufen) | leer | Produkte aus [Genuss-/Hobby-Bereichen](containers.md#genuss--hobby) kommen auf diese Liste (seit 7.13) |
+| Mealie-Essensplan im Wochenplan (Rezepte & Wochenplan) | aus | Mit der Mealie-Integration erscheint der Mealie-Essensplan im Wochenplan, siehe [Mealie](kitchen.md#mealie-und-rezepte-aus-anderen-apps) (seit 7.10) |
+| Meilensteine | an | Meilensteine für den Haushalt in der Statistik (*50 Sachen gerettet*), siehe [Statistik](dashboard.md#statistik) (seit 7.12) |
+| Angebots-, Coupon- und Kassenbon-Sensoren (Angebote, Coupons und Kassenbons) | leer | Sensoren einer Prospekt- oder Laden-Integration, siehe [Angebote](kitchen.md#angebote) (seit 7.11) |
+| KI für alle im Haushalt (Erweitert) | aus | Auch Nicht-Administratoren bekommen die ✨-Knöpfe, siehe [Wer die KI nutzen darf](best-before.md#wer-die-ki-nutzen-darf) (seit 6.38) |
 
 Die Reihenfolge der [Abteilungen](kitchen.md#abteilungen-im-laden) stellst du im Dashboard unter **Mehr → 🏪 Abteilungen** ein.
 
@@ -108,7 +113,7 @@ Die Werte bleiben über Neustarts erhalten. „Behälter leeren“ ist eine norm
 
 ### Übersichts-Sensoren
 
-Seit 5.3 hat der Haupteintrag **Larder** fünf Sensoren für eigene Automationen und Dashboards (sie aktualisieren sich kurz nach einer Änderung und alle 10 Minuten):
+Seit 5.3 hat der Haupteintrag **Larder** sechs Sensoren für eigene Automationen und Dashboards (sie aktualisieren sich kurz nach einer Änderung und alle 10 Minuten):
 
 | Sensor | Wert |
 |---|---|

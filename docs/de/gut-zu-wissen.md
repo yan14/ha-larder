@@ -28,6 +28,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 - **[Sprachen](#sprachen)**
 - **[Bedienbarkeit](#bedienbarkeit)**
 - **[Verbindung weg, Neustart, alte Daten](#verbindung-weg-neustart-alte-daten)**
+- **[Probleme lösen und Fehler melden](#probleme-lösen-und-fehler-melden)**
 - **[Zurück an die Community](#zurück-an-die-community)**
 - **[Deine Daten](#deine-daten)**
 <!-- /toc -->
@@ -54,7 +55,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 | den Bestand mit Mindestbestand und Preisen sehen | **Mehr → 🗃️ Bestand** |
 | zählen, was wirklich da ist | **Mehr → 📋 Inventur** oder **📋 Inventur** in einem Fach |
 | einem Fach einen Tag geben oder ein Etikett drucken | neuen Tag direkt am Fach scannen oder **Mehr → 🏷 Fächer & Tags** |
-| sehen, was angebrochen (offen) ist und wie lange es noch hält | **Start → Zu tun** (*🫙 seit … angebrochen*), die Karte zeigt *nach dem Öffnen … haltbar*; wöchentlich per [Angebrochenes](kitchen.md#angebrochenes) |
+| sehen, was angebrochen ist und wie lange es noch hält | **Start → 🔓 Angebrochen** (*seit … angebrochen*), die Karte zeigt *nach dem Öffnen … haltbar* ([Angebrochene Packungen](containers.md#angebrochene-packungen)); wöchentlich per [Angebrochenes](kitchen.md#angebrochenes) |
 | das MHD fotografieren statt tippen | beim Einräumen **Preis/MHD → 📷** ✨ |
 | eine eigene Haltbarkeit für ein Produkt festlegen | **Mehr → 🧠 Haltbarkeiten (gelernt)** 🔑 oder in der Produktansicht; alle Wege: [Gemerkte Schätzungen](best-before.md#gemerkte-schätzungen-verwalten) |
 | wissen, was aufgetaut ist und nicht wieder eingefroren werden darf | Karte und Startseite zeigen **aufgetaut** ([Sicher lagern](#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)) |
@@ -74,7 +75,15 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 | mit einem NFC-Tag am Kühlschrank gleich einräumen | einen neuen Tag scannen und als **Schnellzugriff** zuordnen ([Schnellzugriff](#schnellzugriff)) |
 | gewarnt werden, wenn Kühl- oder Gefrierschrank zu warm ist | Temperatursensor in den Bereichseinstellungen zuweisen; Warnung auf der Startseite ([Einstellungen](reference.md#einstellungen)) |
 | Produkte zu Open Food Facts beitragen | **Mehr → 🗃️ Bestand →** Produkt → **🌍 An Open Food Facts senden** 🔑 (Konto in den Einstellungen) ([Zurück an die Community](#zurück-an-die-community)) |
-| Automationen bauen (z. B. Licht rot, wenn etwas abläuft) | Sensoren und Ereignisse von Larder ([Für Automationen](#für-automationen)) |
+| Automationen bauen (z. B. Licht rot, wenn etwas abläuft) | Sensoren von Larder ([Übersichts-Sensoren](reference.md#übersichts-sensoren)), Aktionen und Ereignisse ([Für Automationen](#für-automationen)) |
+| Wein, Tabak oder Hobby-Vorrat getrennt und ausgeblendet führen (ohne MHD) | **Mehr → Bereiche bearbeiten** → Bereich → **Für: Genuss / Hobby**; dann Reiter **🍷 Genuss** ([Genuss / Hobby](containers.md#genuss--hobby)) |
+| sehen, wie viel wir retten (Quote, Serie *🔥 nichts weggeworfen*) | **Mehr → 📊 Statistik**, ganz oben ([Statistik](dashboard.md#statistik)) |
+| Angebote für das, was wir brauchen | Einstellungen → Konfigurieren → **Angebote, Coupons und Kassenbons** (Sensoren einer Prospekt-Integration); 🏷 auf der Einkaufsliste ([Angebote](kitchen.md#angebote)) |
+| Rezepte aus Mealie nutzen | **📖 Rezepte → 🥘 Mealie** (mit der Mealie-Integration) ([Mealie](kitchen.md#mealie-und-rezepte-aus-anderen-apps)) |
+| mit einem Tag oder QR-Code ein Stück entnehmen (Klopapier) | Blueprint **Per Tag oder QR-Code entnehmen** unter **Mehr → 🔔 Benachrichtigungen → Weitere Blueprints** ([So geht's](scanning.md#ein-stück-per-tag-entnehmen)) |
+| eine Buchung rückgängig machen | **↩ Rückgängig** in der Meldung direkt danach (2 Minuten) oder **Mehr → 📒 Journal** 🔑 ([Journal](dashboard.md#journal)) |
+| Larder ausprobieren, ohne es zu installieren | die [Online-Demo](https://yan14.github.io/ha-larder/?lang=de&tour=1) mit kurzer Einführung |
+| eine Fehlermeldung oder Protokoll-Warnung verstehen, einen Fehler melden | [Probleme lösen und Fehler melden](#probleme-lösen-und-fehler-melden) |
 | Bereiche (mit ihrer Lagerart), Abteilungen (auch eigene), Größen, Export, Import aus Grocy, Einstellungen ändern | **Mehr → Einrichtung** 🔑 |
 
 Alles, was früher im Menü ⋮ war, steht seit 5.0 unter **Mehr**; auf der Seite **Vorrat** ordnet **Gruppiert nach** nach Bereich, Fach oder Kategorie.
@@ -267,7 +276,7 @@ Seit 7.0 fragst und buchst du per Sprache – mit Assist in der Home-Assistant-A
 - *Ich habe mehrere Ketchup.* → **Welches: Curry Ketchup oder Heinz Ketchup?** – *Heinz* bucht ihn (mit der genannten Menge).
 - *Aus dem Vorrat passt Lasagne …* → **Für heute planen?** – *Ja* plant sie für heute.
 
-Am Handy, an der Uhr und bei Alexa bleibt es bei einem Satz. KI-Assistenten bekommen die Frage ans Ende der Antwort und reden einfach weiter. Dafür den Blueprint **Larder per Sprache** nach dem Update neu importieren (*Überschreiben*).
+Am Handy, an der Uhr und bei Alexa bleibt es bei einem Satz. KI-Assistenten bekommen die Frage ans Ende der Antwort und reden einfach weiter.
 
 Nach einem Update mit neuen Sätzen den Blueprint **Larder per Sprache** neu importieren (beim Import *Überschreiben* wählen – die Automatisierung bleibt).
 
@@ -382,6 +391,9 @@ Am schnellsten: **Mehr → Benachrichtigungen** – dort steht jeder Blueprint m
 | [Batterien & Akkus](containers.md#batterien--akkus) | wenn ein Gerät fast leere Batterien hat oder ein Akku geladen werden muss (seit 6.28) |
 | [Inventur der Woche](containers.md#inventur) | samstags das Fach, das am längsten nicht geprüft wurde, mit **Inventur starten** (seit 6.26) |
 | [Am Kühlschrank und an den Fächern](kitchen.md#am-kühlschrank-und-an-den-fächern) | eine Ansage, wenn die Kühlschranktür aufgeht und heute etwas abläuft; was in einem gescannten Fach liegt |
+| [Kochtimer](kitchen.md#kochmodus) | eine Ansage oder Push, wenn ein Timer im Kochmodus abgelaufen ist |
+| [Angebote, die ihr braucht](kitchen.md#angebote) | eine Push, wenn etwas von der Liste, Knappes oder oft Gekauftes im Angebot ist (seit 7.11) |
+| [Per Tag oder QR-Code entnehmen](scanning.md#ein-stück-per-tag-entnehmen) | fragt auf dem Handy, das gescannt hat, *1× Klopapier entnehmen?* und bucht es aus (seit 7.13) |
 
 **Mehr → 🔔 Benachrichtigungen** (seit 6.28) importiert jeden dieser Blueprints mit einem Tipp, zeigt den Namen deines Handys zum Eintragen und schickt eine Testnachricht. Daneben bekommt das scannende Handy nach einem NFC-Scan eine Benachrichtigung (Einstellung *NFC: Handy benachrichtigen*), und die [Übersichts-Sensoren](reference.md#übersichts-sensoren) gehen in eigenen Automationen.
 
@@ -416,6 +428,16 @@ Seit 6.34:
 - **Verständliche Fehler**: statt Fehlercodes ein Satz – *Das dürfen nur Administratoren*, *Eine Eingabe passt nicht*, *Details stehen im Home-Assistant-Protokoll*.
 - **Alte oder kaputte Daten**: Ein Update von einer alten Version liest alles mit, was es kennt. Ist ein einzelner gespeicherter Eintrag kaputt, wird nur er übersprungen (mit einer Warnung im Protokoll) – Larder startet trotzdem, alles andere bleibt.
 - **Geschwindigkeit**: Ein Messtest mit 120 Packungen bzw. 150 Dosen läuft bei jeder Änderung mit und schlägt an, wenn Larder spürbar langsamer würde.
+
+## Probleme lösen und Fehler melden
+
+**Meldungen im Dashboard.** *Keine Verbindung zu Home Assistant – bitte gleich erneut tippen*: einfach nochmal tippen, Larder bucht nichts doppelt ([Verbindung weg](#verbindung-weg-neustart-alte-daten)). *Das dürfen nur Administratoren*: die Aktion ist für dein Konto gesperrt ([Wer darf was?](#wer-darf-was)). *Details stehen im Home-Assistant-Protokoll*: unter Einstellungen → System → Protokolle nach *larder* suchen.
+
+**Warnungen im Home-Assistant-Protokoll.** *Updating state for date.… (…LarderBestBefore) took 2.4 seconds. Please create a bug report* heißt: Home Assistant hat das Aktualisieren einer Entität als langsam gemessen. Deine Daten sind nicht betroffen, nur Home Assistant hing in dem Moment kurz. Kommt es einmal (z. B. direkt nach einem Neustart, wenn das System ausgelastet ist), kannst du es ignorieren; kommt es öfter, lege ein Issue an. Seit 7.14 schreibt Larder bei einer langsamen MHD-Entität zusätzlich eine eigene Zeile (*Attributes of date.… took … s (now: storage … ms, use_by … ms)*) – die bitte mitschicken.
+
+**Diagnose herunterladen.** ⋮ am Eintrag einer Dose oder Packung unter Einstellungen → Geräte & Dienste → Larder → **Diagnose herunterladen** sammelt die Einstellungen, den Eintrag und seine Entitäten (ohne die geheime Webhook-ID und ohne gemerkte Schätzungen).
+
+**Einen Fehler melden.** Auf [GitHub → Issues](https://github.com/yan14/ha-larder/issues): Larder-Version, was du getan hast, was passiert ist, die Zeilen aus dem Protokoll und – wenn es um einen Eintrag geht – die Diagnose.
 
 ## Zurück an die Community
 

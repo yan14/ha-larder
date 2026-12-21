@@ -10,7 +10,7 @@
 
 ## Settings
 
-Settings → Devices & services → **Larder** → **Configure** on the main entry **Larder** (the settings apply to all containers). Since 6.7 the form has sections – **Shelf life**, **Shopping**, **Recipes & meal plan**, **Hints & notifications**, **Emergency supply**, **Features** (since 6.16), **Community** (since 6.19) and **Advanced** (the AI task); the last six start folded:
+Settings → Devices & services → **Larder** → **Configure** on the main entry **Larder** (the settings apply to all containers). Since 6.7 the form has sections – **Shelf life**, **Shopping**, **Recipes & meal plan**, **Hints & notifications**, **Emergency supply**, **Features** (since 6.16), **Community** (since 6.19), **Offers, coupons and receipts** (since 7.11) and **Advanced** (the AI task, *AI for everyone in the household*); the last seven start folded:
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -50,6 +50,11 @@ Settings → Devices & services → **Larder** → **Configure** on the main ent
 | Features: medicine cabinet, vouchers, household items, prices, meal plan, recipes, product pictures (since 6.24) | all on | Since 6.16: what is off disappears from the dashboard (tabs, tiles, adding, More) and from the reminders; the data stays and is back when switched on, see [Hiding features](good-to-know.md#hiding-features) |
 | Community: user name, password | empty | Open Food Facts account (also used for Open Prices), since 6.19, see [Back to the community](good-to-know.md#back-to-the-community) |
 | Community: test server | on | Everything goes to the test servers of Open Food Facts and Open Prices, not into the real databases |
+| Shopping list for Genuss / Hobby (Shopping) | empty | Products from [leisure areas](containers.md#genuss--hobby) go onto this list (since 7.13) |
+| Mealie meal plan in the week plan (Recipes & meal plan) | off | With the Mealie integration the Mealie meal plan shows in the week plan, see [Mealie](kitchen.md#mealie-and-recipes-from-other-apps) (since 7.10) |
+| Milestones | on | Milestones for the household in the statistics (*50 things rescued*), see [Statistics](dashboard.md#statistics) (since 7.12) |
+| Offer, coupon and receipt sensors (Offers, coupons and receipts) | empty | Sensors of a leaflet or shop integration, see [Offers](kitchen.md#offers) (since 7.11) |
+| AI for everyone in the household (Advanced) | off | Non-administrators get the ✨ buttons too, see [Who may use the AI](best-before.md#who-may-use-the-ai) (since 6.38) |
 
 The order of the [store sections](kitchen.md#store-sections) is set in the dashboard under **More → 🏪 Store sections**.
 
@@ -108,7 +113,7 @@ The values survive restarts. "Empty container" is a regular button entity, so yo
 
 ### Overview sensors
 
-Since 5.3 the main entry **Larder** has five sensors for your own automations and dashboards (they update shortly after a change and every 10 minutes):
+Since 5.3 the main entry **Larder** has six sensors for your own automations and dashboards (they update shortly after a change and every 10 minutes):
 
 | Sensor | Value |
 |---|---|

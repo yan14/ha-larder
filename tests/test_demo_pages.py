@@ -45,5 +45,5 @@ def test_demo_bar_languages_designs_reset() -> None:
 def test_readme_links_the_demo() -> None:
     for readme in ("README.md", "README.de.md"):
         text = (ROOT / readme).read_text(encoding="utf-8")
-        assert f"]({URL})" in text and "docs/images/demo-qr.png" in text, readme
+        assert f"]({URL}" in text and "docs/images/demo-qr.png" in text, readme
     assert (ROOT / "docs" / "images" / "demo-qr.png").stat().st_size > 200

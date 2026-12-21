@@ -9,7 +9,9 @@
 <script>
   (function () {
     var langs = ["de", "en", "fr", "nl"];
-    var lang = (navigator.language || "en").slice(0, 2).toLowerCase();
+    // 7.14 (#346): ?lang=de on the start page wins over the browser language (links from the German README)
+    var asked = (location.search.match(/[?&]lang=([a-z]{2})/i) || [])[1];
+    var lang = (asked || navigator.language || "en").slice(0, 2).toLowerCase();
     var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     // 7.13 (#386): ?tour=1 on the start page starts the guided tour
     var tour = /[?&]tour=1/.test(location.search) ? "&tour=1" : "";

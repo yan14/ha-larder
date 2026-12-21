@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import asyncio
 from datetime import date, datetime, timedelta
+from functools import lru_cache
+import logging
+import time
 from typing import Any
 
 import voluptuous as vol
@@ -43,6 +46,17 @@ from .estimate import (
 )
 from .expiry import soon_days
 from .shelf_life import format_duration
+
+_LOGGER = logging.getLogger(__name__)
+# 7.14 (#427): an attribute update slower than this is logged once per entity, with the slow part
+SLOW_SECONDS = 0.25
+
+
+@lru_cache(maxsize=512)
+def _storage_key(area_name: str | None, label_texts: tuple[str, ...], hint: str | None) -> str | None:
+    """7.14 (#427): the storage kind per area name, labels and hint – the same for every container of an area."""
+    storage = shelf_life.classify_storage(area_name, None, label_texts, hint)
+    return storage.key if storage else None
 
 
 async def async_setup_entry(
@@ -90,6 +104,7 @@ class LarderBestBefore(DateEntity, LarderResettable):
         # estimate later, the estimator remembers the new value.
         self._pending: tuple[str, date, date] | None = None
         self._thawed: str | None = None  # 6.25 (#189): the day it was thawed
+        self._slow_logged = False
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -103,6 +118,14 @@ class LarderBestBefore(DateEntity, LarderResettable):
         def _place_changed(event: Event) -> None:
             # moved into or out of the freezer, or an area renamed/relabelled: the attribute `storage` follows
             if event.event_type == dr.EVENT_DEVICE_REGISTRY_UPDATED and event.data.get("device_id") != self.device_entry_id():
+                return
+            # 7.14 (#427): an area change only for the containers in that area (not every container at once)
+            # (without an own device area – area of an entity – every change still counts)
+            if (
+                event.event_type == ar.EVENT_AREA_REGISTRY_UPDATED
+                and (own := self._area_id()) is not None
+                and event.data.get("area_id") != own
+            ):
                 return
             if self._thawed and self._storage_kind() == shelf_life.FREEZER:
                 self._thawed = None  # back in the freezer (cooked first): not "thawed" any more
@@ -120,6 +143,23 @@ class LarderBestBefore(DateEntity, LarderResettable):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
+        start = time.perf_counter()
+        attrs = self._attributes()
+        if (took := time.perf_counter() - start) > SLOW_SECONDS and not self._slow_logged:
+            # 7.14 (#427): say which part was slow, so a report can point at it
+            self._slow_logged = True
+            parts = {}
+            for name, part in (("storage", self._storage_kind), ("use_by", self._use_by)):
+                begin = time.perf_counter()
+                part()
+                parts[name] = round((time.perf_counter() - begin) * 1000, 1)
+            _LOGGER.warning(
+                "Attributes of %s took %.2f s (now: storage %s ms, use_by %s ms) – please add this line to issue #427",
+                self.entity_id, took, parts["storage"], parts["use_by"],
+            )
+        return attrs
+
+    def _attributes(self) -> dict[str, Any]:
         estimator = self.hass.data.get(DOMAIN, {}).get(DATA_ESTIMATOR)
         attrs = {
             "estimates": bool(estimator and estimator.enabled),
@@ -150,13 +190,16 @@ class LarderBestBefore(DateEntity, LarderResettable):
     def device_entry_id(self) -> str | None:
         return self.registry_entry.device_id if self.registry_entry else None
 
+    def _area_id(self) -> str | None:
+        device = dr.async_get(self.hass).async_get(self.device_entry_id()) if self.device_entry_id() else None
+        return device.area_id if device else None
+
     def _storage_kind(self) -> str | None:
         try:
             context = storage_context(self.hass, self._cc)
         except Exception:  # noqa: BLE001 - never break the state because of the area
             return None
-        storage = shelf_life.classify_storage(context.area_name, None, context.label_texts, context.storage_hint)
-        return storage.key if storage else None
+        return _storage_key(context.area_name, tuple(context.label_texts), context.storage_hint)
 
     async def async_set_value(self, value: date) -> None:
         if self._pending is not None:

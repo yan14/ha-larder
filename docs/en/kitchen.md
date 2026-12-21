@@ -185,7 +185,7 @@ Since 5.2 a blueprint sends a **weekly review** on the day and time you choose (
 
 ### Opened items
 
-Since 5.7 the blueprint **Larder – opened items** sends once a week (Saturday 10:00 by default) a push with everything **opened** that has to be used up within the next days (7 by default): how long it has been open and when it runs out, e.g. *Mayonnaise (1 piece, open for 8 weeks, fridge): in 5 days*. Unopened food is left out (that is what the daily summary is for); nothing is sent when nothing opened runs out.
+Since 5.7 the blueprint **Larder – opened items** sends once a week (Saturday 10:00 by default) a push with everything **opened** that has to be used up within the next days (7 by default): how long ago it was opened and when it runs out, e.g. *Mayonnaise (1 piece, opened 8 weeks ago, fridge): in 5 days*. Unopened food is left out (that is what the daily summary is for); nothing is sent when nothing opened runs out.
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fopened_reminder.yaml)
 
@@ -298,7 +298,7 @@ Under Settings → Devices & services → **Larder** → **Configure** you can p
 | **Shopping list (food)** | Configure | food, and household items without a list of their own |
 | **Shopping list for household items** | Configure (optional) | household items; empty = the food list |
 | **Shopping list for medicines** (since 4.4) | Configure (optional) | medicines; empty = the food list |
-| **Shopping list for Genuss / Hobby** (since 7.13) | Configure (optional) | what lies (or last lay) in a [leisure area](containers.md#areas-and-labels); empty = the list as before. On **🛒 Shopping** only those who may see leisure areas see it |
+| **Shopping list for Genuss / Hobby** (since 7.13) | Configure (optional) | what lies (or last lay) in a [leisure area](containers.md#genuss--hobby); empty = the list as before. On **🛒 Shopping** only those who may see leisure areas see it |
 | **A list per product** | the card (**Shopping list**) or the add dialog | this product, e.g. *Butcher* for liver loaf or *Pharmacy* for plasters; remembered by product name, so the next pack goes there too. **Default list** goes back |
 
 *Bought – add to stock* watches every list Larder wrote to, and *Brand and package on the shopping list* applies to all of them. If a chosen list is removed from Home Assistant, the product falls back to the default list.

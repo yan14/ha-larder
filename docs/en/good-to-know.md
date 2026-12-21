@@ -28,6 +28,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 - **[Languages](#languages)**
 - **[Accessibility](#accessibility)**
 - **[Lost connection, restarts, old data](#lost-connection-restarts-old-data)**
+- **[Troubleshooting and reporting a bug](#troubleshooting-and-reporting-a-bug)**
 - **[Back to the community](#back-to-the-community)**
 - **[Your data](#your-data)**
 <!-- /toc -->
@@ -54,7 +55,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 | see the stock with minimum stock and prices | **More → 🗃️ Stock** |
 | count what is really there | **More → 📋 Stocktake**, or **📋 Stocktake** in a compartment |
 | link a tag or print a label for a compartment | scan a new tag right at the compartment, or **More → 🏷 Compartments & tags** |
-| see what is opened and how long it still keeps | **Start → To do** (*🫙 opened … days ago*), the card shows *keeps … after opening*; weekly with [Opened items](kitchen.md#opened-items) |
+| see what is opened and how long it still keeps | **Start → 🔓 Opened** (*opened … days ago*), the card shows *keeps … after opening* ([Opened packs](containers.md#opened-packs)); weekly with [Opened items](kitchen.md#opened-items) |
 | photograph the best-before date instead of typing it | when putting away **Price/date → 📷** ✨ |
 | set my own shelf life for a product | **More → 🧠 Shelf lives (learned)** 🔑 or in the product view; all ways: [Remembered estimates](best-before.md#managing-remembered-estimates) |
 | know what is thawed and must not be refrozen | card and start page show **thawed** ([Storing safely](#storing-safely-use-by-date-thawed-do-not-refreeze)) |
@@ -74,7 +75,15 @@ Short answers to the questions that come up most, and the rules Larder follows e
 | put away right away with an NFC tag on the fridge | scan a new tag and assign it as **quick access** ([Quick access](#quick-access)) |
 | be warned when the fridge or freezer is too warm | assign a temperature sensor in the area settings; warning on the start page ([Settings](reference.md#settings)) |
 | contribute products to Open Food Facts | **More → 🗃️ Stock →** product → **🌍 Send to Open Food Facts** 🔑 (account in the settings) ([Back to the community](#back-to-the-community)) |
-| build automations (e.g. a red light when something expires) | Larder's sensors and events ([For automations](#for-automations)) |
+| build automations (e.g. a red light when something expires) | Larder's sensors ([Overview sensors](reference.md#overview-sensors)), actions and events ([For automations](#for-automations)) |
+| keep wine, tobacco or hobby supplies separate and hidden (without best-before dates) | **More → Edit areas** → area → **For: Genuss / Hobby**; then the **🍷 Genuss** tab ([Genuss / Hobby](containers.md#genuss--hobby)) |
+| see how much we rescue (rate, streak *🔥 nothing thrown away*) | **More → 📊 Statistics**, at the top ([Statistics](dashboard.md#statistics)) |
+| offers for what we need | Settings → Configure → **Offers, coupons and receipts** (sensors of a leaflet integration); 🏷 on the shopping list ([Offers](kitchen.md#offers)) |
+| use recipes from Mealie | **📖 Recipes → 🥘 Mealie** (with the Mealie integration) ([Mealie](kitchen.md#mealie-and-recipes-from-other-apps)) |
+| take one piece with a tag or QR code (toilet paper) | blueprint **Take by tag or QR code** under **More → 🔔 Notifications → More blueprints** ([How](scanning.md#take-one-by-tag)) |
+| undo a booking | **↩ Undo** in the message right after (2 minutes) or **More → 📒 Journal** 🔑 ([Journal](dashboard.md#journal)) |
+| try Larder without installing it | the [online demo](https://yan14.github.io/ha-larder/?tour=1) with a short tour |
+| understand an error message or a log warning, report a bug | [Troubleshooting and reporting a bug](#troubleshooting-and-reporting-a-bug) |
 | change areas (with their storage kind), store sections (own ones too), sizes, export, import from Grocy, settings | **More → Setup** 🔑 |
 
 Everything that used to be in the ⋮ menu is under **More** since 5.0; on the **Larder** page **Grouped by** sorts by area, compartment or category.
@@ -267,7 +276,7 @@ Since 7.0 you ask and book by voice – with Assist in the Home Assistant app, o
 - *There are several ketchup.* → **Which one: Curry Ketchup or Heinz Ketchup?** – *Heinz* books it (with the amount said).
 - *From the stock, lasagne fits …* → **Plan it for today?** – *Yes* plans it for today.
 
-On the phone, the watch and Alexa it stays one sentence. AI assistants get the question at the end of the answer and simply carry on. After the update import the blueprint **Larder by voice** again (*Overwrite*).
+On the phone, the watch and Alexa it stays one sentence. AI assistants get the question at the end of the answer and simply carry on.
 
 After an update with new sentences, import the blueprint **Larder by voice** again (choose *Overwrite* on import – the automation stays).
 
@@ -369,7 +378,7 @@ Quickest: **More → Notifications** – every blueprint is listed there with **
 |---|---|
 | [Daily summary](kitchen.md#daily-summary) | what expires soon, optionally one push per entry with the buttons **Used up · Thrown away · Best-before +2 days · On the list** (and **🧊 Freeze** for what keeps in the freezer), recipe ideas, voice output |
 | [Weekly review](kitchen.md#weekly-review) | last week eaten / thrown away (value), next week's expiring food, a recipe idea |
-| [Opened items](kitchen.md#opened-items) | once a week everything opened that runs out soon, with how long it has been open |
+| [Opened items](kitchen.md#opened-items) | once a week everything opened that runs out soon, with how long ago it was opened |
 | [Delivery day](kitchen.md#online-order) | on the delivery day of your online order, with **Put away** |
 | [Shopping started](kitchen.md#shopping-together) | *Yan is at Rewe – anything missing?* when someone taps **📣 I am going shopping** (since 6.20) |
 | [Reminder at the store](kitchen.md#shopping-together) | on entering the zone of a store, what is still open there (since 6.20) |
@@ -382,6 +391,9 @@ Quickest: **More → Notifications** – every blueprint is listed there with **
 | [Batteries & rechargeables](containers.md#batteries--rechargeables) | when a device runs low on batteries or a rechargeable needs charging (since 6.28) |
 | [Stocktake of the week](containers.md#stocktake) | on Saturdays the compartment checked longest ago, with **Start stocktake** (since 6.26) |
 | [At the fridge and the compartments](kitchen.md#at-the-fridge-and-the-compartments) | an announcement when the fridge door opens and something expires today; what is in a scanned compartment |
+| [Cooking timer](kitchen.md#cooking-mode) | an announcement or push when a timer of the cooking mode is done |
+| [Offers you need](kitchen.md#offers) | a push when something on the list, running low or bought often is on offer (since 7.11) |
+| [Take by tag or QR code](scanning.md#take-one-by-tag) | asks on the phone that scanned *Take 1× toilet paper?* and takes it out (since 7.13) |
 
 Besides that, the scanning phone gets a notification after an NFC scan (setting *NFC: notify the phone*), and the [overview sensors](reference.md#overview-sensors) work in your own automations.
 
@@ -418,6 +430,16 @@ Since 6.34:
 - **Plain errors**: a sentence instead of error codes – *Only administrators can do this*, *An entry does not fit*, *the details are in the Home Assistant log*.
 - **Old or broken data**: an update from an old version reads everything it knows. If a single stored entry is broken, only that one is skipped (with a warning in the log) – Larder starts anyway, everything else stays.
 - **Speed**: a measuring test with 120 packs and 150 containers runs on every change and fails when Larder would get noticeably slower.
+
+## Troubleshooting and reporting a bug
+
+**Messages in the dashboard.** *No connection to Home Assistant – please tap again in a moment*: just tap again, Larder never books twice ([Lost connection](#lost-connection-restarts-old-data)). *Only administrators can do this*: the action is locked for your account ([Who may do what?](#who-may-do-what)). *The details are in the Home Assistant log*: search for *larder* under Settings → System → Logs.
+
+**Warnings in the Home Assistant log.** *Updating state for date.… (…LarderBestBefore) took 2.4 seconds. Please create a bug report* means: Home Assistant measured updating an entity as slow. Your data is not affected, Home Assistant only paused for a moment. If it happens once (e.g. right after a restart while the system is busy), you can ignore it; if it happens often, open an issue. Since 7.14 Larder also writes a line of its own for a slow best-before entity (*Attributes of date.… took … s (now: storage … ms, use_by … ms)*) – please include it.
+
+**Download diagnostics.** ⋮ on the entry of a container or pack under Settings → Devices & services → Larder → **Download diagnostics** collects the settings, the entry and its entities (without the secret webhook ID and without remembered estimates).
+
+**Reporting a bug.** On [GitHub → Issues](https://github.com/yan14/ha-larder/issues): the Larder version, what you did, what happened, the lines from the log and – for a single entry – the diagnostics.
 
 ## Back to the community
 

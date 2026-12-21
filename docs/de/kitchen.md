@@ -185,7 +185,7 @@ Seit 5.2 schickt ein Blueprint einen **Wochenrückblick** am gewählten Tag zur 
 
 ### Angebrochenes
 
-Seit 5.7 schickt der Blueprint **Larder – opened items** einmal pro Woche (Standard Samstag 10:00) eine Push mit allem **Angebrochenen**, das in den nächsten Tagen (Standard 7) verbraucht werden muss: wie lange es schon offen ist und wann es abläuft, z. B. *Mayonnaise (1 Stück, seit 8 Wochen offen, Kühlschrank): in 5 Tagen*. Ungeöffnetes bleibt draußen (dafür gibt es die tägliche Zusammenfassung); läuft nichts Angebrochenes ab, kommt nichts.
+Seit 5.7 schickt der Blueprint **Larder – opened items** einmal pro Woche (Standard Samstag 10:00) eine Push mit allem **Angebrochenen**, das in den nächsten Tagen (Standard 7) verbraucht werden muss: wie lange es schon angebrochen ist und wann es abläuft, z. B. *Mayonnaise (1 Stück, seit 8 Wochen angebrochen, Kühlschrank): in 5 Tagen*. Geschlossenes bleibt draußen (dafür gibt es die tägliche Zusammenfassung); läuft nichts Angebrochenes ab, kommt nichts.
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fopened_reminder.yaml)
 
@@ -298,7 +298,7 @@ Unter Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** k
 | **Einkaufsliste (Lebensmittel)** | Konfigurieren | Lebensmittel und Haushaltsartikel ohne eigene Liste |
 | **Einkaufsliste für Haushaltsartikel** | Konfigurieren (optional) | Haushaltsartikel; leer = die Lebensmittel-Liste |
 | **Einkaufsliste für Medikamente** (seit 4.4) | Konfigurieren (optional) | Medikamente; leer = die Lebensmittel-Liste |
-| **Einkaufsliste für Genuss / Hobby** (seit 7.13) | Konfigurieren (optional) | was in einem [Genuss-Bereich](containers.md#bereiche-und-labels) liegt oder zuletzt lag; leer = die Liste wie bisher. Auf **🛒 Einkaufen** sehen sie nur, wer Genuss-Bereiche sehen darf |
+| **Einkaufsliste für Genuss / Hobby** (seit 7.13) | Konfigurieren (optional) | was in einem [Genuss-Bereich](containers.md#genuss--hobby) liegt oder zuletzt lag; leer = die Liste wie bisher. Auf **🛒 Einkaufen** sehen sie nur, wer Genuss-Bereiche sehen darf |
 | **Liste je Produkt** | auf der Karte (**Einkaufsliste**) oder im Anlegen-Dialog | dieses Produkt, z. B. *Metzger* für Leberkäse oder *Apotheke* für Pflaster; gemerkt nach Produktname, die nächste Packung landet also auch dort. **Standardliste** stellt zurück |
 
 *Eingekauft – in den Vorrat?* beobachtet jede Liste, auf die Larder geschrieben hat, und *Marke und Packung mit auf die Einkaufsliste* gilt für alle. Wird eine gewählte Liste aus Home Assistant entfernt, nimmt das Produkt wieder die Standardliste.

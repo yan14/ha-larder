@@ -208,7 +208,7 @@
       "message": "Alleen verpakkingen kunnen worden verplaatst, naar een bestaande ruimte."
     },
     "open_invalid": {
-      "message": "Alleen een ongeopende verpakking kan worden geopend."
+      "message": "Alleen een gesloten verpakking kan worden aangebroken."
     },
     "place_unknown_area": {
       "message": "Deze ruimte bestaat niet."
@@ -277,7 +277,7 @@
             },
             "data_description": {
               "estimate_mode": "Toont de knop „Houdbaarheid schatten” in het dashboard, behalve bij Uit.",
-              "opened_days": "Alleen als noch de tabel (waarden na openen van de USDA FoodKeeper) noch de AI de inhoud op die plek kent: „Geopend” en „Openen” verkorten de datum tot hoogstens zoveel dagen vanaf vandaag.",
+              "opened_days": "Alleen als noch de tabel (waarden na openen van de USDA FoodKeeper) noch de AI de inhoud op die plek kent: „Aangebroken” en „Openen” verkorten de datum tot hoogstens zoveel dagen vanaf vandaag.",
               "thawed_days": "De knop „Ontdooid” in het dashboard verkort de datum tot hoogstens zoveel dagen vanaf vandaag. Ontdooid voedsel niet opnieuw invriezen.",
               "soon_days": "Vanaf zoveel resterende dagen geldt een doos als „verloopt binnenkort” (aanwijzing in het dashboard, filter, sensorstatus en standaard voor het overzicht).",
               "long_soon_days": "Medicijnen en huishoudartikelen met een datum (bijv. zonnebrand) gelden zoveel dagen vooraf als „verloopt binnenkort” en staan in hun deel van de startpagina. Ze horen niet bij de dagelijkse samenvatting.",
@@ -613,7 +613,7 @@
     },
     "take": {
       "name": "Uitnemen",
-      "description": "Neemt een product uit de voorraad – geopende eerst, dan de vroegste datum – of uit een gekozen item. Voor automatiseringen, NFC-tags en spraakassistenten; in het journaal als automatisering.",
+      "description": "Neemt een product uit de voorraad – aangebroken eerst, dan de vroegste datum – of uit een gekozen item. Voor automatiseringen, NFC-tags en spraakassistenten; in het journaal als automatisering.",
       "fields": {
         "product": {
           "name": "Product",

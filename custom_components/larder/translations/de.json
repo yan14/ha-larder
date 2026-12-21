@@ -208,7 +208,7 @@
       "message": "Verschieben geht nur für Packungen in einen vorhandenen Bereich."
     },
     "open_invalid": {
-      "message": "Anbrechen geht nur bei einer ungeöffneten Packung."
+      "message": "Anbrechen geht nur bei einer geschlossenen Packung."
     },
     "place_unknown_area": {
       "message": "Diesen Bereich gibt es nicht."

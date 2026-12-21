@@ -208,7 +208,7 @@
       "message": "Seuls les paquets peuvent être déplacés, vers une pièce existante."
     },
     "open_invalid": {
-      "message": "Seul un paquet non ouvert peut être ouvert."
+      "message": "Seul un paquet fermé peut être entamé."
     },
     "place_unknown_area": {
       "message": "Cette pièce n'existe pas."
@@ -277,7 +277,7 @@
             },
             "data_description": {
               "estimate_mode": "Affiche le bouton « Estimer la date » dans le tableau de bord, sauf sur Désactivé.",
-              "opened_days": "Seulement si ni le tableau (valeurs après ouverture de l'USDA FoodKeeper) ni l'IA ne connaissent le contenu à cet endroit : « Ouvert » et « Entamer » raccourcissent la date à au plus autant de jours à partir d'aujourd'hui.",
+              "opened_days": "Seulement si ni le tableau (valeurs après ouverture de l'USDA FoodKeeper) ni l'IA ne connaissent le contenu à cet endroit : « Entamé » et « Entamer » raccourcissent la date à au plus autant de jours à partir d'aujourd'hui.",
               "thawed_days": "Le bouton « Décongelé » du tableau de bord raccourcit la date à au plus autant de jours à partir d'aujourd'hui. Ne recongelez pas un aliment décongelé.",
               "soon_days": "À partir de ce nombre de jours restants, une boîte est « bientôt périmée » (indication dans le tableau de bord, filtre, statut du capteur et valeur par défaut de l'aperçu).",
               "long_soon_days": "Les médicaments et articles d'entretien avec une date (par ex. crème solaire) sont « bientôt périmés » autant de jours avant et apparaissent dans leur section de la page d'accueil. Ils ne font pas partie du résumé quotidien.",
@@ -613,7 +613,7 @@
     },
     "take": {
       "name": "Retirer",
-      "description": "Retire un produit du stock – les ouverts d'abord, puis la date la plus proche – ou d'une entrée choisie. Pour automatisations, tags NFC et assistants vocaux ; dans le journal comme automatisation.",
+      "description": "Retire un produit du stock – les entamés d'abord, puis la date la plus proche – ou d'une entrée choisie. Pour automatisations, tags NFC et assistants vocaux ; dans le journal comme automatisation.",
       "fields": {
         "product": {
           "name": "Produit",
