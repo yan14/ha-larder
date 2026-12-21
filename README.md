@@ -94,11 +94,12 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.15:** **Fill level and weights** – how much is left (¾, ½, ¼ or weighed), empty weight + full weight → content, scale sensors, a minimum amount in grams, *Cooked* takes the amount, *How much flour is left?* ([Fill level and weights](docs/en/containers.md#fill-level-and-weights)).
+>
 > **7.14:** **Faster and easier to find** – best-before entities update faster, new section *Troubleshooting and reporting a bug*, more rows in *Where is what?*, one word for opened packs in every language ([Troubleshooting](docs/en/good-to-know.md#troubleshooting-and-reporting-a-bug)).
 >
 > **7.13:** **Getting started** – a short tour in the online demo, the voice follow-up questions with big buttons in the kitchen view, take one by NFC tag or QR code (blueprint with a question on the phone), an own shopping list for Genuss / Hobby and `larder.mark_opened` by product name ([Take one by tag](docs/en/scanning.md#take-one-by-tag)).
->
-> **7.12:** **Rescue balance** – monthly rescue rate, the streak "12 days nothing thrown away" and household milestones (also as a sensor), nutrition and hints for the week plan, by voice, plus the best-before date straight from the shopping photo ([Statistics](docs/en/dashboard.md#statistics)).
+
 
 
 

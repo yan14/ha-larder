@@ -196,6 +196,14 @@ class Stock:
             if isinstance(v, dict) and v.get("unit") in SIZE_UNITS and isinstance(v.get("amount"), int | float) and v["amount"] > 0
         }
         self.steps = {str(k): float(v) for k, v in (data.get("steps") or {}).items() if isinstance(v, int | float) and v > 0}
+        # 7.15 (#428, #404, #405, #406): empty weights per product and per container, minimum by amount,
+        # own spoon / piece weights, products reported low by a scale
+        self.tares = {str(k): float(v) for k, v in (data.get("tares") or {}).items() if isinstance(v, int | float) and v >= 0}
+        self.container_tares = {str(k): float(v) for k, v in (data.get("container_tares") or {}).items() if isinstance(v, int | float) and v >= 0}
+        self.min_amounts = {str(k): v for k, v in (data.get("min_amounts") or {}).items() if isinstance(v, dict) and v.get("amount")}
+        self.conversions = {str(k): {str(u): float(g) for u, g in v.items() if isinstance(g, int | float) and g > 0} for k, v in (data.get("conversions") or {}).items() if isinstance(v, dict)}
+        self.weight_low = [str(k) for k in data.get("weight_low") or [] if k]
+        self.weight_sensors = {str(k): str(v) for k, v in (data.get("weight_sensors") or {}).items() if str(v).startswith("sensor.")}
         self.group_dismissed = [str(k) for k in data.get("group_dismissed") or [] if k]
         self.shop_locations = {
             str(k): v for k, v in (data.get("shop_locations") or {}).items() if isinstance(v, dict) and v.get("osm_id") and v.get("osm_type")
@@ -289,6 +297,12 @@ class Stock:
             "sizes": self.sizes,
             "steps": self.steps,
             "group_dismissed": self.group_dismissed,
+            "tares": self.tares,
+            "container_tares": self.container_tares,
+            "min_amounts": self.min_amounts,
+            "conversions": self.conversions,
+            "weight_low": self.weight_low,
+            "weight_sensors": self.weight_sensors,
         }
 
     # ----- 6.11 (Block 60): groups, sizes, amount per tap -----
@@ -1014,6 +1028,8 @@ def pack_entries(hass: HomeAssistant, exclude: set[str] | None = None) -> list[d
                     if unit_state and unit_state.state in ("grams", "milliliters") and _num(count_state)
                     else {}
                 ),
+                # 7.15 (#428, #404, #406): weights entered by hand, what is left of the opened pack, a linked scale
+                **{k: attrs[k] for k in ("tare", "gross", "net", "weights_entered", "left") if attrs.get(k) not in (None, "")},
                 "battery": attrs.get("battery"),  # 6.22 (#307)
                 "image": attrs.get("image"),  # 6.24 (#309): front picture from Open Food Facts
                 "use_by": attrs.get("use_by"),  # 6.25 (#250): set by hand (True/False) or None
@@ -1036,6 +1052,15 @@ def stock_overview(hass: HomeAssistant, minimums: dict[str, dict[str, Any]], sto
             key, {"key": key, "name": item["content"], "count": 0, "places": [], "brand": None, "package": None}
         )
         product["count"] += item["count"]
+        # 7.15 (#404): what each pack holds (an opened one: what is left) – None when one is not known
+        if stock is not None:
+            from .weights import entry_amount  # noqa: PLC0415
+
+            held = entry_amount(item, stock)
+            amounts = product.setdefault("_amounts", [])
+            amounts.append(held)
+            if item.get("left") is not None and item.get("opened"):
+                product["_left"] = True
         if measured := item.get("measured"):  # 7.9.1: packs with their own g / ml
             sums = product.setdefault("measured", {})
             sums[measured["unit"]] = round(sums.get(measured["unit"], 0) + measured["amount"], 1)
@@ -1066,6 +1091,7 @@ def stock_overview(hass: HomeAssistant, minimums: dict[str, dict[str, Any]], sto
                 "count": item["count"],
                 "best_before": item["best_before"],
                 "opened": item["opened"],
+                **({"left": item["left"]} if item.get("opened") and item.get("left") is not None else {}),  # 7.15 (#404)
             }
         )
     for key, info in minimums.items():
@@ -1139,6 +1165,21 @@ def stock_overview(hass: HomeAssistant, minimums: dict[str, dict[str, Any]], sto
                         row["unit_price"] = per
             if step := stock.step_of(product["name"]):
                 product["step"] = step
+            # 7.15 (#404): the total with what is left of opened packs; the minimum by amount
+            amounts = product.pop("_amounts", None) or []
+            if amounts and all(amounts) and len({a[1] for a in amounts}) == 1:
+                product["amount"] = round(sum(a[0] for a in amounts), 1)
+                if product.pop("_left", False):
+                    product["amount_left"] = True  # an opened pack counts with what is left (≈)
+            product.pop("_left", None)
+            if limit := stock.min_amounts.get(product["key"]):
+                product["min_amount"] = limit["amount"]
+                if product.get("amount") is not None or not product["count"]:
+                    product["low"] = product["low"] or float(product.get("amount") or 0) < float(limit["amount"])
+            if conversions := stock.conversions.get(product["key"]):
+                product["conversions"] = conversions
+        product.pop("_amounts", None)
+        product.pop("_left", None)
         rows.append(product)
     rows.sort(key=lambda p: p["name"].casefold())
     from .pictures import apply_pictures  # noqa: PLC0415 - 6.24 (#309)

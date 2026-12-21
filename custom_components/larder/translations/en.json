@@ -257,6 +257,33 @@
     },
     "product_or_target": {
       "message": "Give a product or a best-before entity (target)."
+    },
+    "weights_negative": {
+      "message": "Weights must be a number of 0 g or more."
+    },
+    "weights_no_content": {
+      "message": "With these weights nothing would be inside (content 0 g or less)."
+    },
+    "weights_tare_too_big": {
+      "message": "The empty weight must be below the weight with the content."
+    },
+    "weights_mismatch": {
+      "message": "The three weights do not fit: empty weight + content must give the weight with the content."
+    },
+    "weights_need_tare": {
+      "message": "To work out what is left from the weighed weight, first enter the empty weight of the pack or container."
+    },
+    "weights_need_net": {
+      "message": "The content of a full pack is not known – enter it (or the empty and the full weight) first."
+    },
+    "weights_left_too_big": {
+      "message": "More is left than a full pack holds – check the amount or the content of the pack."
+    },
+    "weights_nothing": {
+      "message": "Give at least one value: tare, gross, net, weighed, left or fill."
+    },
+    "grams_only_leisure": {
+      "message": "“{product}”: taking an exact amount in grams works only for packs in a “Genuss / Hobby” area."
     }
   },
   "options": {
@@ -630,6 +657,10 @@
         "outcome": {
           "name": "How",
           "description": "Used up or thrown away."
+        },
+        "grams": {
+          "name": "Grams",
+          "description": "Exact amount in grams (0.1 steps) – only administrators and only packs in “Genuss / Hobby”: from the opened pack first, then the next one is opened."
         }
       }
     },
@@ -798,6 +829,48 @@
           "description": "Only offers for this product (e.g. butter)."
         }
       }
+    },
+    "set_weight": {
+      "name": "Set weights and fill level",
+      "description": "Empty weight (tare), weight with the content (gross) and content (net) of a pack or container – two of them are enough, the third is calculated. Also what is left of an opened pack: as an amount, a share in percent or a weighed weight (left = weighed − empty weight). The empty weight is remembered for the next pack of the product.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Name of the product (opened pack first, then the earliest date)."
+        },
+        "device_id": {
+          "name": "Entry",
+          "description": "A certain pack or container instead of the product."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "With a product: only in this area."
+        },
+        "tare": {
+          "name": "Empty weight",
+          "description": "Weight of the empty pack or container in grams."
+        },
+        "gross": {
+          "name": "Weight with content",
+          "description": "Pack with its content in grams, as it lies on the scale."
+        },
+        "net": {
+          "name": "Content",
+          "description": "Weight of the content of a full pack in grams."
+        },
+        "weighed": {
+          "name": "Weighed now",
+          "description": "What the opened pack weighs now (with the pack); left = weighed − empty weight."
+        },
+        "left": {
+          "name": "Left",
+          "description": "What is left of the opened pack in grams or millilitres."
+        },
+        "fill": {
+          "name": "Fill level",
+          "description": "What is left as a share of a full pack in percent (25, 50, 75 …)."
+        }
+      }
     }
   },
   "selector": {
@@ -889,7 +962,8 @@
         "offer_for": "Is … on offer?",
         "rescue_month": "How much did we rescue this month?",
         "streak": "What is our streak?",
-        "recipe_nutrition": "How many calories does … have per portion?"
+        "recipe_nutrition": "How many calories does … have per portion?",
+        "how_much": "How much … is left?"
       }
     }
   },

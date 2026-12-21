@@ -1191,6 +1191,12 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       const move = button("", t.codeMove, () => this.openMoveDialog(entry.device_id));
       move.dataset.role = "code-move";
       actions.append(move);
+      // 7.15 (#404, #428): what is left, the weights and a scale
+      if (this.openWeightDialog) {
+        const weigh = button("", this._weightLabel ? this._weightLabel() : "⚖", () => this.openWeightDialog(entry.device_id));
+        weigh.dataset.role = "code-weigh";
+        actions.append(weigh);
+      }
       // 5.3.1 (#146): food packs can be transferred into a container right here
       if (entry.kind === "pack") {
         const transfer = button("", t.codeTransfer, () => this.openTransferDialog(entry.device_id));
@@ -2294,6 +2300,9 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const stepWrap = el("label", "stockmin takestep", t.stepLabel);
     stepWrap.append(step);
     out.push(stepWrap, el("p", "hint", t.stepHint));
+    // 7.15 (#404, #405): minimum by amount and own spoon / piece weights
+    if (this._minAmountSetting) out.push(...this._minAmountSetting(p, () => onChanged(null)));
+    if (this._conversionSettings && (!p.kind || p.kind === "pack")) out.push(...this._conversionSettings(p, () => onChanged(null)));
     return out;
   };
 
@@ -2425,7 +2434,9 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const own = p.list && (hass.states || {})[p.list];
     const listName = own ? `🛒 ${(own.attributes && own.attributes.friendly_name) || p.list}` : null;
     // 6.11 (Block 60): group and total amount (count × contents per piece)
-    const total = p.size && p.amount && p.size.unit !== "pcs" ? t.amountAbout(fmtAmount(p.amount, p.size.unit, comma, t.sizeUnits)) : null;
+    // 7.15 (#404): an opened pack counts with what is left; the minimum by amount next to it
+    const amountUnit = p.size && p.size.unit !== "pcs" ? p.size.unit : !p.size && p.amount ? "g" : null;
+    const total = amountUnit && p.amount ? t.amountAbout(fmtAmount(p.amount, amountUnit, comma, t.sizeUnits)) : null;
     const sub = [p.group ? t.groupOf(p.group) : null, p.pack_size > 1 ? t.stockPacks(packs) : null, total, p.brand, p.package, listName, p.earliest ? t.stockEarliest(fmtDate(hass, p.earliest)) : null].filter(Boolean).join(" · ");
     if (sub) item.append(el("div", "sub", sub));
     if (p.usage) {

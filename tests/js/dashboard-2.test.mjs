@@ -829,7 +829,7 @@ test("barcode: shows all places, oldest best-before first, −1 at the chosen pl
   assert.equal(rows[1].querySelector(".sub").textContent, "MHD 01.06.2027");
   assert.ok(rows[0].classList.contains("oldest"));
   // 4.2: per place used up, thrown away, open (not when already opened) and move
-  assert.deepEqual([...rows[1].querySelectorAll(".codeactions button")].map((b) => b.textContent), ["Verbraucht", "Weggeworfen", "Anbrechen", "Umräumen", "Details"]);
+  assert.deepEqual([...rows[1].querySelectorAll(".codeactions button")].map((b) => b.textContent), ["Verbraucht", "Weggeworfen", "Anbrechen", "Umräumen", "⚖ Gewicht", "Details"]);
   // the newer one in hand: used up there
   rows[1].querySelector('[data-role="code-take"]').click();
   await flush();

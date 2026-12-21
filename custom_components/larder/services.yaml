@@ -202,6 +202,15 @@ take:
           min: 1
           max: 999
           mode: box
+    grams:
+      required: false
+      selector:
+        number:
+          min: 0.1
+          max: 100000
+          step: 0.1
+          unit_of_measurement: g
+          mode: box
     outcome:
       required: false
       default: eaten
@@ -330,6 +339,7 @@ voice:
             - rescue_month
             - streak
             - recipe_nutrition
+            - how_much
             - running_low
             - shopping_list
             - used_up
@@ -398,3 +408,73 @@ voice:
       required: false
       selector:
         device:
+
+set_weight:
+  fields:
+    product:
+      required: false
+      example: Mehl
+      selector:
+        text:
+    device_id:
+      required: false
+      selector:
+        device:
+          integration: larder
+    area_id:
+      required: false
+      selector:
+        area:
+    tare:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.1
+          unit_of_measurement: g
+          mode: box
+    gross:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.1
+          unit_of_measurement: g
+          mode: box
+    net:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.1
+          unit_of_measurement: g
+          mode: box
+    weighed:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.1
+          unit_of_measurement: g
+          mode: box
+    left:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.1
+          unit_of_measurement: g
+          mode: box
+    fill:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+          mode: box

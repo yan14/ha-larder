@@ -257,6 +257,33 @@
     },
     "product_or_target": {
       "message": "Geef een product of een THT-entiteit (doel)."
+    },
+    "weights_negative": {
+      "message": "Gewichten moeten een getal van 0 g of meer zijn."
+    },
+    "weights_no_content": {
+      "message": "Met deze gewichten zou er niets in zitten (inhoud 0 g of minder)."
+    },
+    "weights_tare_too_big": {
+      "message": "Het leeggewicht moet kleiner zijn dan het gewicht met inhoud."
+    },
+    "weights_mismatch": {
+      "message": "De drie gewichten kloppen niet: leeggewicht + inhoud moet het gewicht met inhoud geven."
+    },
+    "weights_need_tare": {
+      "message": "Om uit het gewogen gewicht de rest te berekenen, eerst het leeggewicht van de verpakking of bak invullen."
+    },
+    "weights_need_net": {
+      "message": "De inhoud van een volle verpakking is niet bekend – vul eerst de inhoud (of leeg- en volgewicht) in."
+    },
+    "weights_left_too_big": {
+      "message": "Er is meer over dan een volle verpakking bevat – controleer de hoeveelheid of de inhoud van de verpakking."
+    },
+    "weights_nothing": {
+      "message": "Geef minstens één waarde: tare, gross, net, weighed, left of fill."
+    },
+    "grams_only_leisure": {
+      "message": "„{product}”: op de gram nauwkeurig uitnemen werkt alleen bij verpakkingen in een gebied „Genuss / Hobby”."
     }
   },
   "options": {
@@ -630,6 +657,10 @@
         "outcome": {
           "name": "Hoe",
           "description": "Opgebruikt of weggegooid."
+        },
+        "grams": {
+          "name": "Gram",
+          "description": "Exacte hoeveelheid in gram (stappen van 0,1) – alleen beheerders en alleen verpakkingen in „Genuss / Hobby”: eerst uit de aangebroken verpakking, daarna wordt de volgende aangebroken."
         }
       }
     },
@@ -798,6 +829,48 @@
           "description": "Alleen aanbiedingen voor dit product (bijv. boter)."
         }
       }
+    },
+    "set_weight": {
+      "name": "Gewichten en vulniveau instellen",
+      "description": "Leeggewicht (tarra), gewicht met inhoud (bruto) en inhoud (netto) van een verpakking of bak – twee zijn genoeg, de derde wordt berekend. Ook wat er over is van een aangebroken verpakking: als hoeveelheid, als percentage of als gewogen gewicht (rest = gewogen − leeggewicht). Het leeggewicht wordt onthouden voor de volgende verpakking van het product.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Naam van het product (aangebroken verpakking eerst, dan de vroegste datum)."
+        },
+        "device_id": {
+          "name": "Item",
+          "description": "Een bepaalde verpakking of bak in plaats van het product."
+        },
+        "area_id": {
+          "name": "Gebied",
+          "description": "Met een product: alleen in dit gebied."
+        },
+        "tare": {
+          "name": "Leeggewicht",
+          "description": "Gewicht van de lege verpakking of bak in gram."
+        },
+        "gross": {
+          "name": "Gewicht met inhoud",
+          "description": "Verpakking met inhoud in gram, zoals die op de weegschaal ligt."
+        },
+        "net": {
+          "name": "Inhoud",
+          "description": "Gewicht van de inhoud van een volle verpakking in gram."
+        },
+        "weighed": {
+          "name": "Nu gewogen",
+          "description": "Wat de aangebroken verpakking nu weegt (met verpakking); rest = gewogen − leeggewicht."
+        },
+        "left": {
+          "name": "Rest",
+          "description": "Wat er over is van de aangebroken verpakking in gram of milliliter."
+        },
+        "fill": {
+          "name": "Vulniveau",
+          "description": "De rest als percentage van een volle verpakking (25, 50, 75 …)."
+        }
+      }
     }
   },
   "selector": {
@@ -889,7 +962,8 @@
         "offer_for": "Is … in de aanbieding?",
         "rescue_month": "Hoeveel hebben we deze maand gered?",
         "streak": "Wat is onze reeks?",
-        "recipe_nutrition": "Hoeveel calorieën heeft … per portie?"
+        "recipe_nutrition": "Hoeveel calorieën heeft … per portie?",
+        "how_much": "Hoeveel … is er nog?"
       }
     }
   },

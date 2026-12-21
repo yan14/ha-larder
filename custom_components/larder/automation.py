@@ -20,7 +20,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 
 from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, larder_id
@@ -59,7 +59,13 @@ def _find_pack(hass: HomeAssistant, product: str) -> dict[str, Any] | None:
 
 
 async def async_take(
-    hass: HomeAssistant, product: str | None, device_id: str | None, amount: int | None, outcome: str, user_id: str | None = None
+    hass: HomeAssistant,
+    product: str | None,
+    device_id: str | None,
+    amount: int | None,
+    outcome: str,
+    user_id: str | None = None,
+    grams: float | None = None,
 ) -> dict[str, Any]:
     from .stock import async_take_one, pack_entries  # noqa: PLC0415
 
@@ -72,6 +78,8 @@ async def async_take(
         source = _find_pack(hass, product or "")
         if source is None:
             raise _error("not_in_stock", product=product or "")
+    if grams is not None:
+        return await _async_take_grams(hass, source, grams, outcome, user_id)
     with journal_scope(outcome, user_id, via=VIA):
         result = await async_take_one(hass, source["cc"], outcome, amount)
     from .stock import product_key  # noqa: PLC0415
@@ -83,6 +91,40 @@ async def async_take(
     return {
         "product": source["content"], "device_id": source["device_id"], "taken": result.get("taken", amount or 1), "left": result["left"],
         "total_left": total, **({"piece": piece} if piece else {}),
+    }
+
+
+async def _async_take_grams(hass: HomeAssistant, source: dict[str, Any], grams: float, outcome: str, user_id: str | None) -> dict[str, Any]:
+    """7.15 (#420): take an exact amount of a pack in "Genuss / Hobby" (e.g. what a shisha mix used)."""
+    from .household import leisure_area_ids  # noqa: PLC0415
+    from .weight_service import async_take_amount, product_amount  # noqa: PLC0415
+
+    leisure = leisure_area_ids(hass)
+    if source.get("kind") not in (KIND_PACK, KIND_HOUSEHOLD) or source.get("area_id") not in leisure:
+        raise _error("grams_only_leisure", product=source["content"])
+    from .stock import pack_entries, product_key  # noqa: PLC0415
+
+    taken, remaining, result = 0.0, round(float(grams), 1), {}
+    current: dict[str, Any] | None = source
+    with journal_scope(outcome, user_id, via=VIA):
+        while current is not None and remaining > 0:
+            result = await async_take_amount(hass, current["cc"], remaining, outcome)
+            taken += result["taken"]
+            remaining = round(result.get("short") or 0, 1)
+            # an entry used up: the rest from the next pack of the product in "Genuss / Hobby" (opened ones first)
+            key = product_key(source["content"])
+            rest = [p for p in pack_entries(hass) if product_key(p["content"]) == key and p["area_id"] in leisure]
+            rest.sort(key=lambda p: (not p["opened"], p["best_before"] or "9999"))
+            current = rest[0] if rest and remaining > 0 else None
+    total = product_amount(hass, source["content"])
+    return {
+        "product": source["content"],
+        "device_id": source["device_id"],
+        "grams": round(taken, 1),
+        "left": result.get("left"),
+        "unit": result.get("unit", "g"),
+        **({"short": remaining} if remaining > 0 else {}),
+        **({"total_left": total["amount"]} if total else {}),
     }
 
 
@@ -140,6 +182,7 @@ async def async_cooked(hass: HomeAssistant, recipe_name: str, servings: int | No
     info = await async_recipe_info(hass, recipe, servings)
     device_ids: list[str] = []
     amounts: dict[str, int] = {}
+    grams: dict[str, float] = {}
     missing: list[str] = []
     for row in info["ingredients"]:
         if row.get("check_only") or row.get("staple"):
@@ -148,12 +191,15 @@ async def async_cooked(hass: HomeAssistant, recipe_name: str, servings: int | No
             missing.append(row["line"])
             continue
         device_ids.append(row["pick"])
-        if row.get("take", 1) > 1:
+        if row.get("use"):
+            grams[row["pick"]] = grams.get(row["pick"], 0) + row["use"]["amount"]  # 7.15 (#405): the amount
+        elif row.get("take", 1) > 1:
             amounts[row["pick"]] = row["take"]
     ccs = _ccs_of(hass, list(dict.fromkeys(device_ids)))
     by_cc = {cc: n for device_id, n in amounts.items() for cc in _ccs_of(hass, [device_id])}
+    grams_cc = {cc: g for device_id, g in grams.items() for cc in _ccs_of(hass, [device_id])}
     with journal_scope("cooked", user_id, via=VIA):
-        result = await async_use_up(hass, ccs, by_cc) if ccs else {"emptied": 0, "taken": 0}
+        result = await async_use_up(hass, ccs, by_cc, grams_cc) if ccs else {"emptied": 0, "taken": 0}
         from .recipe_book import async_note_cooked  # noqa: PLC0415
 
         await async_note_cooked(hass, recipe["id"], info.get("for") or servings, user_id)  # 7.8 (#394)
@@ -194,8 +240,19 @@ def async_setup_automation_services(hass: HomeAssistant) -> None:
     async def take(call: ServiceCall) -> dict[str, Any]:
         if not call.data.get("product") and not call.data.get("device_id"):
             raise _error("product_or_entry")
+        if call.data.get("grams") is not None and call.context.user_id:
+            # 7.15 (#420): only administrators – automations and other integrations (no user) may as usual
+            user = await hass.auth.async_get_user(call.context.user_id)
+            if user is None or not user.is_admin:
+                raise Unauthorized(context=call.context)
         return await async_take(
-            hass, call.data.get("product"), call.data.get("device_id"), call.data.get("amount"), call.data["outcome"], call.context.user_id
+            hass,
+            call.data.get("product"),
+            call.data.get("device_id"),
+            call.data.get("amount"),
+            call.data["outcome"],
+            call.context.user_id,
+            call.data.get("grams"),
         )
 
     async def add_stock(call: ServiceCall) -> dict[str, Any]:
@@ -228,6 +285,7 @@ def async_setup_automation_services(hass: HomeAssistant) -> None:
                 vol.Optional("product"): text,
                 vol.Optional("device_id"): cv.string,
                 vol.Optional("amount"): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),
+                vol.Optional("grams"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=100000)),
                 vol.Optional("outcome", default="eaten"): vol.In(("eaten", "thrown")),
             }
         ),

@@ -257,6 +257,33 @@
     },
     "product_or_target": {
       "message": "Indique un produit ou une entité de date (cible)."
+    },
+    "weights_negative": {
+      "message": "Les poids doivent être un nombre de 0 g ou plus."
+    },
+    "weights_no_content": {
+      "message": "Avec ces poids, il n'y aurait rien dedans (contenu de 0 g ou moins)."
+    },
+    "weights_tare_too_big": {
+      "message": "Le poids à vide doit être inférieur au poids avec le contenu."
+    },
+    "weights_mismatch": {
+      "message": "Les trois poids ne concordent pas : poids à vide + contenu doit donner le poids avec le contenu."
+    },
+    "weights_need_tare": {
+      "message": "Pour calculer le reste à partir du poids pesé, saisissez d'abord le poids à vide du paquet ou de la boîte."
+    },
+    "weights_need_net": {
+      "message": "Le contenu d'un paquet plein n'est pas connu – saisissez-le d'abord (ou le poids à vide et le poids plein)."
+    },
+    "weights_left_too_big": {
+      "message": "Il reste plus qu'un paquet plein n'en contient – vérifiez la quantité ou le contenu du paquet."
+    },
+    "weights_nothing": {
+      "message": "Indiquez au moins une valeur : tare, gross, net, weighed, left ou fill."
+    },
+    "grams_only_leisure": {
+      "message": "« {product} » : retirer une quantité exacte en grammes ne fonctionne que pour les paquets d'une zone « Genuss / Hobby »."
     }
   },
   "options": {
@@ -630,6 +657,10 @@
         "outcome": {
           "name": "Comment",
           "description": "Consommé ou jeté."
+        },
+        "grams": {
+          "name": "Grammes",
+          "description": "Quantité exacte en grammes (pas de 0,1) – uniquement administrateurs et paquets de « Genuss / Hobby » : d'abord le paquet entamé, puis le suivant est entamé."
         }
       }
     },
@@ -798,6 +829,48 @@
           "description": "Seulement les promotions de ce produit (p. ex. beurre)."
         }
       }
+    },
+    "set_weight": {
+      "name": "Définir les poids et le niveau",
+      "description": "Poids à vide (tare), poids avec le contenu (brut) et contenu (net) d'un paquet ou d'une boîte – deux suffisent, le troisième est calculé. Aussi le reste d'un paquet entamé : en quantité, en pourcentage ou en poids pesé (reste = pesé − poids à vide). Le poids à vide est retenu pour le prochain paquet du produit.",
+      "fields": {
+        "product": {
+          "name": "Produit",
+          "description": "Nom du produit (paquet entamé d'abord, puis la date la plus proche)."
+        },
+        "device_id": {
+          "name": "Entrée",
+          "description": "Un paquet ou une boîte précis au lieu du produit."
+        },
+        "area_id": {
+          "name": "Zone",
+          "description": "Avec un produit : seulement dans cette zone."
+        },
+        "tare": {
+          "name": "Poids à vide",
+          "description": "Poids du paquet ou de la boîte vide en grammes."
+        },
+        "gross": {
+          "name": "Poids avec contenu",
+          "description": "Paquet avec son contenu en grammes, tel qu'il est sur la balance."
+        },
+        "net": {
+          "name": "Contenu",
+          "description": "Poids du contenu d'un paquet plein en grammes."
+        },
+        "weighed": {
+          "name": "Pesé maintenant",
+          "description": "Ce que pèse le paquet entamé maintenant (avec le paquet) ; reste = pesé − poids à vide."
+        },
+        "left": {
+          "name": "Reste",
+          "description": "Ce qui reste du paquet entamé en grammes ou millilitres."
+        },
+        "fill": {
+          "name": "Niveau",
+          "description": "Le reste en pourcentage d'un paquet plein (25, 50, 75 …)."
+        }
+      }
     }
   },
   "selector": {
@@ -889,7 +962,8 @@
         "offer_for": "Est-ce que … est en promo ?",
         "rescue_month": "Combien avons-nous sauvé ce mois-ci ?",
         "streak": "Quelle est notre série ?",
-        "recipe_nutrition": "Combien de calories a … par portion ?"
+        "recipe_nutrition": "Combien de calories a … par portion ?",
+        "how_much": "Combien de … reste-t-il ?"
       }
     }
   },

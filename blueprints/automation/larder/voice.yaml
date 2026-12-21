@@ -24,6 +24,32 @@ max: 10
 
 triggers:
   - trigger: conversation
+    id: "how_much|de"
+    command:
+      - "wie viel {product} (ist|sind|haben wir) [noch] [da]"
+      - "wie viel ist [noch] von {product} [da|übrig]"
+      - "wie viel {product} ist noch übrig"
+  - trigger: conversation
+    id: "how_much|en"
+    command:
+      - "how much {product} is left"
+      - "how much {product} do we have [left]"
+      - "how much is left of {product}"
+      - "how much {product} is there [left]"
+  - trigger: conversation
+    id: "how_much|fr"
+    command:
+      - "combien de {product} reste-t-il"
+      - "combien reste-t-il de {product}"
+      - "quelle quantité de {product} reste-t-il"
+      - "combien de {product} avons-nous [encore]"
+  - trigger: conversation
+    id: "how_much|nl"
+    command:
+      - "hoeveel {product} is er nog"
+      - "hoeveel {product} hebben we nog"
+      - "hoeveel is er nog van {product}"
+  - trigger: conversation
     id: "have|de"
     command:
       - "haben wir [noch] {product}"

@@ -136,6 +136,33 @@ A bag works like a container (scan it, take a portion, **Opened**, **Thawed**, r
 
 <p align="center"><img src="../images/dashboard-open-en.png" width="250" alt="Open a pack"></p>
 
+#### Fill level and weights
+
+**⚖ Weight** on the card of a pack or container (and in the barcode dialog) shows how much is left and takes three weights (since 7.15):
+
+- **How much is left?** One tap on **full**, **¾**, **½** or **¼** is enough – or enter what is **left** in grams or weigh the opened pack (**Weighed now, with the pack**: left = weighed − empty weight). The pack then counts as opened, the card shows *🔓 Opened on … · about 600 g left (60 %)*. For containers and packs in g/ml the amount itself is what is left.
+- **Three weights:** **empty weight** (pack, container), **weight with content** and **content of a full pack**. Two are enough, the third is calculated (*calculated*). Entering a third value replaces the oldest. Larder remembers the empty weight for the next pack of the product, for Larder containers for exactly that container (*remembered*). Otherwise the content comes from the package size (*package size*). For liquids 1 ml counts as 1 g (an estimate).
+- **Scale:** any sensor with a weight (g, kg, lb, oz – e.g. an ESPHome load cell under the flour jar) is linked to the pack or container. The fill level follows it: sensor value − empty weight.
+- **Minimum amount:** *below 300 g → shopping list*, next to the minimum stock in packs (also in the product view). Below it the product goes onto its shopping list and `larder_running_low` fires (`reason: amount`, `amount`, `min_amount`) – once, until there is enough again.
+
+The stock counts opened packs with what is left (*≈ 1.6 kg*). **Cooked** takes the amount the recipe needs from the opened pack or container and opens the next one when one is not enough. The cook dialog shows *⚖ takes 250 g, 750 g stays*. Larder converts spoons, cups and pieces per ingredient (*2 tbsp flour ≈ 20 g*, *2 onions ≈ 160 g*): first your value in the product view (**Spoons and pieces in grams**), then a small table. By voice: *How much flour is left?* → *About 1.6 kg of flour is left – one opened pack and one full.*
+
+ESPHome example (load cell with HX711, output in grams):
+
+```yaml
+sensor:
+  - platform: hx711
+    name: "Flour scale"
+    dout_pin: GPIO4
+    clk_pin: GPIO5
+    unit_of_measurement: g
+    update_interval: 10s
+    filters:
+      - calibrate_linear:
+          - 120000 -> 0
+          - 545000 -> 1000
+```
+
 **Running low.** When a product with a minimum stock will only last the *days until the next shopping trip* according to the forecast, the start page lists it under **⏳ Running low** – before it drops below the minimum. **🛒 Shopping list** adds it to the list, **✕** hides it for a week. With the setting *Running low: add to the shopping list right away* it goes onto the list at once. For a push notification there is the blueprint [Running low and recalls](kitchen.md#running-low-and-recalls) (event `larder_running_low`).
 
 **Buy again by consumption** (5.2). **🔁 Buy again by consumption** next to a product in the stock view puts it onto its shopping list as soon as it will not last until the next shopping trip according to its consumption – even without a minimum stock, and before one is reached. Once per purchase: as long as it is on the list (or was added within the lead time), it is not added again. The event `larder_auto_reorder` fires for your own notifications.

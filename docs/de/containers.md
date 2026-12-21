@@ -136,6 +136,33 @@ Ein Beutel funktioniert wie eine Dose (scannen, Portion entnehmen, **Geöffnet**
 
 <p align="center"><img src="../images/dashboard-open-de.png" width="250" alt="Packung anbrechen"></p>
 
+#### Füllstand und Gewichte
+
+**⚖ Gewicht** auf der Karte einer Packung oder Dose (und im Strichcode-Dialog) zeigt, wie viel noch drin ist, und nimmt drei Gewichte (seit 7.15):
+
+- **Wie viel ist noch drin?** Ein Antippen von **voll**, **¾**, **½** oder **¼** reicht – oder den **Rest** in Gramm eintragen oder die angebrochene Packung wiegen (**Jetzt gewogen, mit Packung**: Rest = gewogen − Leergewicht). Die Packung gilt dann als angebrochen, die Karte zeigt *🔓 Angebrochen am … · noch ≈ 600 g (60 %)*. Bei Dosen und Packungen in g/ml ist die Menge selbst der Rest.
+- **Drei Gewichte:** **Leergewicht** (Packung, Dose), **Gewicht mit Inhalt** und **Inhalt einer vollen Packung**. Zwei reichen, der dritte wird berechnet (*berechnet*). Wer einen dritten Wert einträgt, ersetzt den ältesten. Das Leergewicht merkt sich Larder für die nächste Packung des Produkts, bei Larder-Dosen für genau diese Dose (*gemerkt*). Der Inhalt kommt sonst aus der Packungsgröße (*Packungsangabe*). Bei Flüssigem zählt 1 ml als 1 g (Schätzwert).
+- **Waage:** Ein beliebiger Sensor mit Gewicht (g, kg, lb, oz – z. B. eine ESPHome-Wägezelle unter dem Mehlbehälter) wird mit der Packung oder Dose verknüpft. Der Füllstand folgt ihm: Sensorwert − Leergewicht.
+- **Mindestmenge:** *unter 300 g → Einkaufsliste*, zusätzlich zum Mindestbestand in Packungen (auch in der Produktansicht). Darunter kommt das Produkt auf seine Einkaufsliste, und `larder_running_low` wird ausgelöst (`reason: amount`, `amount`, `min_amount`) – einmal, bis wieder genug da ist.
+
+Der Vorrat zählt angebrochene Packungen mit dem Rest (*≈ 1,6 kg*). **Gekocht** nimmt die Menge, die das Rezept braucht, aus der angebrochenen Packung oder Dose und bricht die nächste an, wenn eine nicht reicht. Der Kochdialog zeigt *⚖ nimmt 250 g, bleibt 750 g*. Löffel, Tassen und Stück rechnet Larder pro Zutat um (*2 EL Mehl ≈ 20 g*, *2 Zwiebeln ≈ 160 g*): zuerst dein Wert in der Produktansicht (**Löffel und Stück in Gramm**), dann eine kleine Tabelle. Per Sprache: *Wie viel Mehl ist noch da?* → *Von Mehl sind noch etwa 1,6 kg da – eine angebrochene Packung und eine volle.*
+
+ESPHome-Beispiel (Wägezelle mit HX711, Ausgabe in Gramm):
+
+```yaml
+sensor:
+  - platform: hx711
+    name: "Mehl-Waage"
+    dout_pin: GPIO4
+    clk_pin: GPIO5
+    unit_of_measurement: g
+    update_interval: 10s
+    filters:
+      - calibrate_linear:
+          - 120000 -> 0
+          - 545000 -> 1000
+```
+
 **Bald leer.** Reicht ein Produkt mit Mindestbestand laut Prognose nur noch die *Tage bis zum nächsten Einkauf*, steht es auf der Startseite unter **⏳ Bald leer** – bevor der Mindestbestand unterschritten ist. **🛒 Einkaufsliste** setzt es auf die Liste, **✕** blendet es eine Woche aus. Mit der Einstellung *Bald leer: gleich auf die Einkaufsliste* kommt es sofort auf die Liste. Für eine Push-Nachricht gibt es den Blueprint [Bald leer und Rückrufe](kitchen.md#bald-leer-und-rückrufe) (Ereignis `larder_running_low`).
 
 **Nach Verbrauch nachkaufen** (5.2). **🔁 Nach Verbrauch nachkaufen** neben einem Produkt in der Bestands-Ansicht setzt es auf seine Einkaufsliste, sobald es laut Verbrauch nicht mehr bis zum nächsten Einkauf reicht – auch ohne Mindestbestand und bevor einer erreicht ist. Einmal pro Einkauf: solange es auf der Liste steht (oder innerhalb der Vorlaufzeit schon eingetragen wurde), kommt es nicht noch einmal dazu. Für eigene Benachrichtigungen gibt es das Ereignis `larder_auto_reorder`.

@@ -57,10 +57,11 @@ CHANGED, CHARGED, BATTERY_TYPE, BATTERY_STOCK = "LarderChanged", "LarderCharged"
 COOK_MEALIE = "LarderCookMealie"  # 7.10 (#377)
 OFFERS_NEEDED, OFFER_FOR = "LarderOffersNeeded", "LarderOfferFor"  # 7.11 (#382)
 RESCUE_MONTH, STREAK, RECIPE_NUTRITION = "LarderRescueMonth", "LarderStreak", "LarderRecipeNutrition"  # 7.12 (#385)
+HOW_MUCH = "LarderHowMuch"  # 7.15 (#407)
 QUESTIONS = (
     HAVE, WHERE, EXPIRING, CONTAINER, COOK_TODAY, RUNNING_LOW, SHOPPING_LIST, IN_PLACE, SHELF_LIFE,
     PLAN_SHOW, SHOP_LIST, SHOP_FOR, BATTERY_TYPE, BATTERY_STOCK, COOK_MEALIE, OFFERS_NEEDED, OFFER_FOR,
-    RESCUE_MONTH, STREAK, RECIPE_NUTRITION,
+    RESCUE_MONTH, STREAK, RECIPE_NUTRITION, HOW_MUCH,
 )
 BOOKINGS = (USED_UP, THROWN_AWAY, OPENED, ADD_TO_LIST, FILL, PUT_AWAY, FREEZE, THAW, PLAN_ADD, PLAN_MOVE, COOKED, PLAN_FILL, CHANGED, CHARGED)
 # 7.1 (#356): the cooking mode by voice
@@ -80,7 +81,7 @@ _SHORT = {  # names for the action and the blueprints
     "shop_list": SHOP_LIST, "shop_for": SHOP_FOR, "changed": CHANGED, "charged": CHARGED, "battery_type": BATTERY_TYPE,
     "battery_stock": BATTERY_STOCK, "cook_mealie": COOK_MEALIE,
     "offers_needed": OFFERS_NEEDED, "offer_for": OFFER_FOR,
-    "rescue_month": RESCUE_MONTH, "streak": STREAK, "recipe_nutrition": RECIPE_NUTRITION,
+    "rescue_month": RESCUE_MONTH, "streak": STREAK, "recipe_nutrition": RECIPE_NUTRITION, "how_much": HOW_MUCH,
 }
 _NEEDS = {
     PUT_AWAY: ("product",), IN_PLACE: ("place",), FREEZE: ("product",), THAW: ("product",), SHELF_LIFE: ("product",),
@@ -89,6 +90,7 @@ _NEEDS = {
     OPENED: ("product",), ADD_TO_LIST: ("product",), FILL: ("container", "content"),
     PLAN_ADD: ("product",), PLAN_MOVE: ("product",), SHOP_LIST: ("place",), CHANGED: ("product",), CHARGED: ("product",),
     BATTERY_TYPE: ("product",), BATTERY_STOCK: ("product",), OFFER_FOR: ("product",), RECIPE_NUTRITION: ("product",),
+    HOW_MUCH: ("product",),
 }
 # optional slots
 _OPTIONAL = {
@@ -109,6 +111,7 @@ _DESCRIPTIONS = {
     COOK_AMOUNT: "Larder cooking mode: how much of an ingredient the recipe being cooked needs (for the chosen servings). Slot product: the ingredient.",
     COOK_TIMER: "Larder cooking mode: start a named kitchen timer. Slot minutes: the minutes (number); optional slot name: what it is for.",
     COOK_TIMER_LEFT: "Larder cooking mode: how long the running kitchen timers still take.",
+    HOW_MUCH: "Larder: how much of a product is left in g / ml (opened packs count with what is left, packs by their content), e.g. 'about 600 g – one opened pack and one full'. Slot product: its name as spoken.",
     HAVE: "Larder (household stock): is a food, household item or medicine in stock, how many and where. Slot product: its name as spoken.",
     WHERE: "Larder: where a product is kept (area and compartment). Slot product: its name as spoken.",
     EXPIRING: "Larder: what expires soon or has expired (food in containers, bags and packs).",
@@ -864,6 +867,60 @@ async def _have(hass, slots, lang, text, where: bool = False) -> Answer:
     return Answer(speech, data={"products": sorted({r["content"] for r in rows}, key=str.casefold), "count": total})
 
 
+async def _how_much(hass, slots, lang, text) -> Answer:
+    """7.15 (#407): how much flour is left? – the amount with opened packs counted by what is left."""
+    from .weight_service import how_much  # noqa: PLC0415
+
+    rows, names = match(entries(hass), slots["product"])
+    if not rows:
+        return Answer(text["have_no"](slots["product"]), ok=False)
+    name = slots["product"] if (names or len({r["content"] for r in rows}) > 1) else rows[0]["content"]
+    info = how_much(hass, rows)
+    return Answer(speak_how_much(name, info, lang), data={k: info[k] for k in ("amount", "unit", "opened", "full", "containers") if k in info})
+
+
+_HOW_MUCH_WORDS = {
+    "de": {"opened": ("eine angebrochene Packung", "{n} angebrochene Packungen"), "full": ("eine volle", "{n} volle"),
+           "full_only": ("eine volle Packung", "{n} volle Packungen"), "box": ("eine Dose", "{n} Dosen"), "and": " und "},
+    "en": {"opened": ("one opened pack", "{n} opened packs"), "full": ("one full", "{n} full"),
+           "full_only": ("one full pack", "{n} full packs"), "box": ("one container", "{n} containers"), "and": " and "},
+    "fr": {"opened": ("un paquet entamé", "{n} paquets entamés"), "full": ("un plein", "{n} pleins"),
+           "full_only": ("un paquet plein", "{n} paquets pleins"), "box": ("une boîte", "{n} boîtes"), "and": " et "},
+    "nl": {"opened": ("één aangebroken verpakking", "{n} aangebroken verpakkingen"), "full": ("één volle", "{n} volle"),
+           "full_only": ("één volle verpakking", "{n} volle verpakkingen"), "box": ("één bak", "{n} bakken"), "and": " en "},
+}
+
+
+def speak_how_much(name: str, info: dict[str, Any], lang: str) -> str:
+    """"About 600 g of flour is left – one opened pack and one full." (7.15, #407)"""
+    from .weights import amount_text  # noqa: PLC0415
+
+    lang = lang if lang in _HOW_MUCH_WORDS else "en"
+    words = _HOW_MUCH_WORDS[lang]
+    opened, full, boxes = info.get("opened", 0), info.get("full", 0), info.get("containers", 0)
+    counts = [("opened", opened), ("full", full), ("box", boxes)] if opened or boxes else [("full_only", full)]
+    parts = [words[k][0] if n == 1 else words[k][1].format(n=n) for k, n in counts if n]
+    joined = parts[0] if len(parts) == 1 else (", ".join(parts[:-1]) + words["and"] + parts[-1]) if parts else ""
+    tail = f" – {joined}." if joined else "."
+    if info.get("amount") is None:
+        unknown = {
+            "de": f"Von {name} ist noch etwas da ({joined}), die Menge kenne ich aber nicht – trag den Inhalt der Packung ein.",
+            "en": f"There is still some {name} ({joined}), but I do not know how much – enter the content of the pack.",
+            "fr": f"Il reste du {name} ({joined}), mais je ne connais pas la quantité – indiquez le contenu du paquet.",
+            "nl": f"Er is nog {name} ({joined}), maar ik weet niet hoeveel – vul de inhoud van de verpakking in.",
+        }
+        return unknown[lang]
+    amount = amount_text(info["amount"], info["unit"])
+    if lang != "en":
+        amount = amount.replace(".", ",")
+    return {
+        "de": f"Von {name} sind noch etwa {amount} da{tail}",
+        "en": f"About {amount} of {name} is left{tail}",
+        "fr": f"Il reste environ {amount} de {name}{tail}",
+        "nl": f"Er is nog ongeveer {amount} {name}{tail}",
+    }[lang]
+
+
 async def _where(hass, slots, lang, text) -> Answer:
     return await _have(hass, slots, lang, text, where=True)
 
@@ -1465,6 +1522,7 @@ _HANDLERS = {
     COOK_NEXT: _cook_next, COOK_BACK: _cook_back, COOK_REPEAT: _cook_repeat, COOK_AMOUNT: _cook_amount,
     COOK_TIMER: _cook_timer, COOK_TIMER_LEFT: _cook_timer_left,
     HAVE: _have, WHERE: _where, EXPIRING: _expiring, CONTAINER: _container, COOK_TODAY: _cook_today, COOK_MEALIE: _cook_mealie, OFFERS_NEEDED: _offers_needed, OFFER_FOR: _offer_for, RESCUE_MONTH: _rescue_month, STREAK: _streak, RECIPE_NUTRITION: _recipe_nutrition,
+    HOW_MUCH: _how_much,
     RUNNING_LOW: _running_low, SHOPPING_LIST: _shopping_list, USED_UP: _used_up, THROWN_AWAY: _thrown,
     OPENED: _opened, ADD_TO_LIST: _add_to_list, FILL: _fill,
 }

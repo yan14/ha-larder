@@ -97,6 +97,7 @@ from .vouchers import async_get_vouchers, async_setup_voucher_websocket
 from .websocket import async_setup_websocket
 from .week_nutrition import async_setup_week_nutrition
 from .week_plan import async_setup_week_plan_websocket
+from .weight_service import async_setup_weight_websocket
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bool:
@@ -179,6 +180,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     await async_get_sizes(hass)
     async_setup_learning_websocket(hass)
     (await async_get_stock(hass)).async_start()
+    async_setup_weight_websocket(hass)  # 7.15 (Block 100): weights, fill level, scales
     (await async_get_recalls(hass)).async_start()
     (await async_get_plan(hass)).async_start()
     (await async_get_calendar_sync(hass)).async_start()

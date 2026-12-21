@@ -671,7 +671,7 @@ class DoseCard {
         <div class="source" hidden></div>
       </details>
       <div class="nfcrow"><span class="nfcstate"></span><button class="nfcbtn" type="button"></button><button class="nfcwrite" type="button" hidden></button></div>
-      <div class="actions"><button class="fill" type="button"></button><button class="transfer" type="button" hidden></button><button class="move" type="button" hidden></button><button class="openpack" type="button" hidden></button><select class="convert" hidden></select><button class="empty" type="button"></button><span class="spacer"></span><img class="qr" alt=""></div>
+      <div class="actions"><button class="fill" type="button"></button><button class="transfer" type="button" hidden></button><button class="move" type="button" hidden></button><button class="openpack" type="button" hidden></button><button class="weigh" type="button" hidden></button><select class="convert" hidden></select><button class="empty" type="button"></button><span class="spacer"></span><img class="qr" alt=""></div>
       <div class="outcomerow" hidden><span class="otext"></span><button class="eaten" type="button"></button><button class="thrown" type="button"></button><button class="ocancel" type="button"></button></div>
       <details class="more"><summary></summary></details>
       <details class="history"><summary></summary><ul></ul><button class="producthistory" type="button" hidden></button></details>`;
@@ -901,6 +901,10 @@ class DoseCard {
     });
     this.q("button.openpack").addEventListener("click", () => {
       this._panel.dispatchEvent(new CustomEvent("larder-open-pack", { detail: { deviceId: this.deviceId } }));
+    });
+    // 7.15 (#404, #428): weights, what is left, a scale – a dialog of the dashboard
+    this.q("button.weigh").addEventListener("click", () => {
+      this._panel.dispatchEvent(new CustomEvent("larder-weigh", { detail: { deviceId: this.deviceId } }));
     });
     this.q("button.move").addEventListener("click", () => {
       this._panel.dispatchEvent(new CustomEvent("larder-move", { detail: { deviceId: this.deviceId } }));
@@ -1335,7 +1339,13 @@ class DoseCard {
     }
     const openedLine = this.q(".openedline");
     openedLine.hidden = !opened;
-    openedLine.textContent = opened ? t.openedSince(opened) : "";
+    const attrsNow = (text && text.attributes) || {};
+    // 7.15 (#404): what is left of the opened pack
+    const leftNow = opened && attrsNow.left_grams !== undefined && attrsNow.fill_level !== undefined ? t.openedLeft(attrsNow.left_grams, attrsNow.fill_level) : "";
+    openedLine.textContent = opened ? [t.openedSince(opened), leftNow].filter(Boolean).join(" · ") : "";
+    const weigh = this.q("button.weigh");
+    weigh.hidden = !(hasContentNow && kind !== "voucher" && this._panel.hasAttribute && this._panel.hasAttribute("embedded"));
+    weigh.textContent = t.weigh;
     const move = this.q("button.move");
     move.hidden = !(packLike && hasContentNow);
     move.textContent = t.movePack;

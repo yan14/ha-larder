@@ -42,6 +42,7 @@ const { installRecipes2, recipes2Texts } = await import(`./larder-dashboard-reci
 const { installMealie, mealieTexts } = await import(`./larder-dashboard-mealie.js${VERSION_QUERY}`); // 7.10 (Block 95)
 const { installOffers } = await import(`./larder-dashboard-offers.js${VERSION_QUERY}`); // 7.11 (Block 96)
 const { installRescue } = await import(`./larder-dashboard-rescue.js${VERSION_QUERY}`); // 7.12 (Block 97)
+const { installWeights } = await import(`./larder-dashboard-weights.js${VERSION_QUERY}`); // 7.15 (Block 100)
 
 const DOMAIN = "larder";
 const STORAGE_KEY = `${DOMAIN}.dashboard`;
@@ -404,6 +405,7 @@ export class LarderDashboard extends HTMLElement {
     this._classic.addEventListener("larder-transfer", (ev) => this.openTransferDialog(ev.detail.deviceId));
     this._classic.addEventListener("larder-move", (ev) => this.openMoveDialog(ev.detail.deviceId));
     this._classic.addEventListener("larder-open-pack", (ev) => this.openOpenDialog(ev.detail.deviceId));
+    this._classic.addEventListener("larder-weigh", (ev) => this.openWeightDialog(ev.detail.deviceId)); // 7.15 (#428)
     // 6.9.1 (#240): "Only move (keep empty)" in the fill dialog
     this._classic.addEventListener("larder-move-places", (ev) => this.openMovePlaces(ev.detail.deviceIds || []));
     this._form.addEventListener("submit", (ev) => {
@@ -4010,8 +4012,16 @@ export class LarderDashboard extends HTMLElement {
         select.value = ing.pick || "";
         select._take = ing.take || 1; // 6.14 (#186): packs for the scaled amount
         select._pick = ing.pick || "";
+        select._use = ing.use || null; // 7.15 (#405): the amount from the opened pack or container
         selects.push(select);
         row.append(select);
+        if (ing.use) {
+          const comma = /^(de|fr|nl)/.test(String(hass.language || "").toLowerCase());
+          const fmt = (v) => fmtAmount(v, ing.use.unit, comma);
+          const use = el("span", "sub", t.cookUse(fmt(ing.use.amount), fmt(ing.use.left), !!ing.use.approx));
+          use.dataset.role = "cook-use";
+          row.append(use);
+        }
         if (ing.short) {
           // 6.11 (#255): there, but too little for the recipe
           const comma = /^(de|fr|nl)/.test(String(hass.language || "").toLowerCase());
@@ -4058,10 +4068,18 @@ export class LarderDashboard extends HTMLElement {
       let res = { emptied: 0, taken: 0 };
       try {
         const amounts = {};
-        for (const sel of selects) if (sel.value && sel.value === sel._pick && sel._take > 1) amounts[sel.value] = sel._take;
+        const grams = {};
+        for (const sel of selects) {
+          if (!sel.value || sel.value !== sel._pick) continue;
+          if (sel._use && sel._use.amount > 0) grams[sel.value] = (grams[sel.value] || 0) + sel._use.amount; // 7.15 (#405)
+          else if (sel._take > 1) amounts[sel.value] = sel._take;
+        }
         // 7.8 (#394): also with nothing taken – "cooked" goes into the history
         const servings = this._recipeInfo && this._recipeInfo.for;
-        res = await hass.callWS({ type: `${DOMAIN}/cook_done`, device_ids: ids, recipe_id: recipe.id, ...(Object.keys(amounts).length ? { amounts } : {}), ...(servings ? { servings } : {}) });
+        res = await hass.callWS({
+          type: `${DOMAIN}/cook_done`, device_ids: ids, recipe_id: recipe.id,
+          ...(Object.keys(amounts).length ? { amounts } : {}), ...(Object.keys(grams).length ? { grams } : {}), ...(servings ? { servings } : {}),
+        });
       } catch {
         status.textContent = t.cookFailed;
         take.disabled = false;
@@ -5238,6 +5256,7 @@ installRecipes2(LarderDashboard, { el, DOMAIN, isAdmin });
 installMealie(LarderDashboard, { el, DOMAIN, isAdmin });
 installOffers(LarderDashboard, { el, DOMAIN });
 installRescue(LarderDashboard, { el, DOMAIN });
+installWeights(LarderDashboard, { el, DOMAIN });
 installCooking2(LarderDashboard, { el, DOMAIN, isAdmin, shrinkPicture, saveOptions, setCompartmentPictures });
 installRecipeBook(LarderDashboard, { el, DOMAIN, isAdmin, shrinkPicture, DIET_KEYS, DIET_ICONS, dietName: (hass, key) => texts(hass).diets[key] || key });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });

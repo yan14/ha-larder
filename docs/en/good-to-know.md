@@ -56,6 +56,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 | count what is really there | **More → 📋 Stocktake**, or **📋 Stocktake** in a compartment |
 | link a tag or print a label for a compartment | scan a new tag right at the compartment, or **More → 🏷 Compartments & tags** |
 | see what is opened and how long it still keeps | **Start → 🔓 Opened** (*opened … days ago*), the card shows *keeps … after opening* ([Opened packs](containers.md#opened-packs)); weekly with [Opened items](kitchen.md#opened-items) |
+| enter how much is left, or weigh a pack (empty weight, scale, minimum amount in grams) | **⚖ Weight** on the card ([Fill level and weights](containers.md#fill-level-and-weights)) |
 | photograph the best-before date instead of typing it | when putting away **Price/date → 📷** ✨ |
 | set my own shelf life for a product | **More → 🧠 Shelf lives (learned)** 🔑 or in the product view; all ways: [Remembered estimates](best-before.md#managing-remembered-estimates) |
 | know what is thawed and must not be refrozen | card and start page show **thawed** ([Storing safely](#storing-safely-use-by-date-thawed-do-not-refreeze)) |
@@ -247,6 +248,7 @@ Since 7.0 you ask and book by voice – with Assist in the Home Assistant app, o
 | *What shall I cook today?* | today's meal plan, else a recipe that fits the stock, else what has to go soon |
 | *How much did we rescue this month?* / *What is our streak?* | rescue rate of the month and how long nothing was thrown away (since 7.12) |
 | *How many calories does the lasagne have per portion?* | energy and protein per portion of a recipe from the book (since 7.12) |
+| *How much flour is left?* | the amount in g/ml – opened packs with what is left, *one opened pack and one full* (since 7.15, [Fill level and weights](containers.md#fill-level-and-weights)) |
 | *What is on offer that we need?* / *Is butter on offer?* | offers of the offer sensors for the list, things running low and bought often (since 7.11) |
 | *What can I cook from Mealie?* | the Mealie recipe that uses most of what expires soon (since 7.10, with the Mealie integration) |
 | *What is running low?* · *What is on the shopping list?* | below the minimum stock · the open items |
@@ -300,7 +302,8 @@ Since 6.21 Larder books without the dashboard too – from automations, scripts,
 
 | Action | What it does |
 |---|---|
-| `larder.take` | Take out a product (`product`, or `device_id` for a certain entry; `amount`, `outcome`: used up/thrown away) – opened ones first, then the earliest date; a group (*milk*) works too |
+| `larder.take` | Take out a product (`product`, or `device_id` for a certain entry; `amount`, `outcome`: used up/thrown away) – opened ones first, then the earliest date; a group (*milk*) works too. Since 7.15 gram-exact with `grams` (0.1 steps) – only administrators and only packs in *Genuss / Hobby*: from the opened pack first, then the next one is opened |
+| `larder.set_weight` | Set the empty weight, weight with content, content (two are enough) and what is left of an opened pack (`left`, `fill` in %, `weighed`), see [Fill level and weights](containers.md#fill-level-and-weights) (since 7.15) |
 | `larder.add_stock` | Put away by `product` or `code` (barcode, GS1 brings the date), `packs`, optional `best_before`, `area_id`, `compartment`; without a place at the usual one; the shopping list item is ticked off |
 | `larder.cooked` | A recipe was cooked (`recipe`: name or part of it, `servings`): takes the ingredients like **Cooked** in the dashboard; *only check* and staple ingredients stay |
 | `larder.add_missing_to_shopping_list` | Everything below its minimum stock onto its shopping list (`kind`: all, food, household); what is already on it stays |
@@ -328,6 +331,18 @@ actions:
     response_variable: stock
   # stock.products[0] → {"product": "Al Fakher Mint", "brand": "Al Fakher", "packs": 3, "grams": 600,
   #   "areas": [{"name": "Bar", "packs": 1, "grams": 200, …}, {"name": "Humidor", "packs": 2, "grams": 400, …}]}
+```
+
+Book exactly what a mix used (since 7.15, only administrators and only *Genuss / Hobby*) – from the opened pack first, then the next one is opened:
+
+```yaml
+actions:
+  - action: larder.take
+    data:
+      product: Al Fakher Mint
+      grams: 12.5
+    response_variable: booked
+  # booked → {"product": "Al Fakher Mint", "grams": 12.5, "left": 187.5, "unit": "g", "total_left": 587.5}
 ```
 
 **📅 Meal plan as a to-do list:** `todo.larder_meal_plan` shows the planned meals from today on (due: their day). **Ticking off = cooked** – the ingredients are taken out; renaming, moving to another day and deleting work too, a new item is a note (*Lunch: leftovers*). So the plan is in the Home Assistant app, in widgets and with Assist.

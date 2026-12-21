@@ -43,6 +43,7 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
     from .expiry import collect_expiring  # noqa: PLC0415
     from .household import leisure_area_ids  # noqa: PLC0415
     from .stock import pack_entries, product_key  # noqa: PLC0415
+    from .weights import entry_amount, summary  # noqa: PLC0415
 
     areas = leisure_area_ids(hass)
     if area_id:
@@ -53,8 +54,11 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
     entities = er.async_get(hass)
     lines: dict[str, dict[str, Any]] = {}
 
-    def container(cc: str, device_id: str | None, compartment: str | None, best_before: Any, opened: Any, packs: int, amount: float | None, unit: str | None) -> dict[str, Any]:
-        """7.13 (#426): one container with its best-before date entity – for mark_opened / mark_thawed."""
+    def container(cc: str, device_id: str | None, compartment: str | None, best_before: Any, opened: Any, packs: int, amount: float | None, unit: str | None, weights: dict[str, Any] | None = None) -> dict[str, Any]:
+        """7.13 (#426): one container with its best-before date entity – for mark_opened / mark_thawed.
+
+        7.15 (#428): with its weights (tare / gross / net in grams, what is left, fill level) for set_weight.
+        """
         best = str(best_before) if best_before and str(best_before) not in ("unknown", "unavailable", "None") else None
         return {
             "device_id": device_id,
@@ -65,6 +69,7 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
             "packs": packs,
             **({"grams": amount} if unit == "g" and amount is not None else {}),
             **({"ml": amount} if unit == "ml" and amount is not None else {}),
+            **(weights or {}),
         }
 
     def line(content: str, brand: str | None) -> dict[str, Any]:
@@ -82,12 +87,10 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
     for item in pack_entries(hass):
         if item["area_id"] not in areas or (product and not _matches(product, item["content"])):
             continue
-        if measured := item.get("measured"):  # a pack with its own amount in g / ml
-            amount, unit = measured["amount"], measured["unit"]
-        else:
-            size = stock.size_of(item["content"], item.get("package")) if stock else None
-            amount = size["amount"] * item["count"] if size and size["unit"] in ("g", "ml") else None
-            unit = size["unit"] if size else None
+        # 7.15 (#404): an opened pack counts with what is left of it
+        known = entry_amount(item, stock)
+        amount, unit = known if known else (None, None)
+        weights = summary(item, stock=stock, content=item["content"], kind=item["kind"], cc=item["cc"], amount=(item["measured"]["amount"], item["measured"]["unit"]) if item.get("measured") else None)
         entry = line(item["content"], item.get("brand"))
         where = place(entry, item["area_id"])
         _add(entry, item["count"], amount, unit)
@@ -96,7 +99,7 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
             where["compartments"].append(item["compartment"])
         if item.get("device_id"):
             where["device_ids"].append(item["device_id"])
-        where["containers"].append(container(item["cc"], item.get("device_id"), item.get("compartment"), item.get("best_before"), item.get("opened"), item["count"], amount, unit))
+        where["containers"].append(container(item["cc"], item.get("device_id"), item.get("compartment"), item.get("best_before"), item.get("opened"), item["count"], amount, unit, weights))
     # containers and bags: their amount in g/ml
     from .devices import device_of  # noqa: PLC0415
 
@@ -115,7 +118,8 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
         _add(where, 1, amount, unit)
         if device:
             where["device_ids"].append(device.id)
-        where["containers"].append(container(item["cc"], device.id if device else None, item.get("compartment"), item.get("best_before"), item.get("opened"), 1, amount, unit))
+        weights = summary({}, stock=stock, content=item["content"], kind=item["kind"], cc=item["cc"], amount=(amount, unit) if amount is not None and unit else None)
+        where["containers"].append(container(item["cc"], device.id if device else None, item.get("compartment"), item.get("best_before"), item.get("opened"), 1, amount, unit, weights))
     out = []
     for entry in sorted(lines.values(), key=lambda e: (e["product"].casefold(), e["brand"] or "")):
         places = sorted(entry.pop("areas").values(), key=lambda a: a["name"].casefold())

@@ -257,6 +257,33 @@
     },
     "product_or_target": {
       "message": "Gib ein Produkt oder eine MHD-Entität (Ziel) an."
+    },
+    "weights_negative": {
+      "message": "Gewichte müssen eine Zahl ab 0 g sein."
+    },
+    "weights_no_content": {
+      "message": "Mit diesen Gewichten wäre nichts drin (Inhalt 0 g oder weniger)."
+    },
+    "weights_tare_too_big": {
+      "message": "Das Leergewicht muss kleiner sein als das Gewicht mit Inhalt."
+    },
+    "weights_mismatch": {
+      "message": "Die drei Gewichte passen nicht zusammen: Leergewicht + Inhalt muss das Gewicht mit Inhalt ergeben."
+    },
+    "weights_need_tare": {
+      "message": "Damit Larder aus dem gewogenen Gewicht den Rest ausrechnen kann, zuerst das Leergewicht der Packung oder Dose eintragen."
+    },
+    "weights_need_net": {
+      "message": "Der Inhalt einer vollen Packung ist nicht bekannt – zuerst den Inhalt (oder Leer- und Gesamtgewicht) eintragen."
+    },
+    "weights_left_too_big": {
+      "message": "Es ist mehr übrig, als eine volle Packung enthält – bitte Menge oder Inhalt der Packung prüfen."
+    },
+    "weights_nothing": {
+      "message": "Mindestens einen Wert angeben: tare, gross, net, weighed, left oder fill."
+    },
+    "grams_only_leisure": {
+      "message": "„{product}“: Grammgenau entnehmen geht nur bei Packungen in einem Bereich „Genuss / Hobby“."
     }
   },
   "options": {
@@ -630,6 +657,10 @@
         "outcome": {
           "name": "Wie",
           "description": "Verbraucht oder weggeworfen."
+        },
+        "grams": {
+          "name": "Gramm",
+          "description": "Genaue Menge in Gramm (in 0,1-Schritten) – nur Administratoren und nur Packungen in „Genuss / Hobby“: zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen."
         }
       }
     },
@@ -798,6 +829,48 @@
           "description": "Nur Angebote für dieses Produkt (z. B. Butter)."
         }
       }
+    },
+    "set_weight": {
+      "name": "Gewichte und Füllstand setzen",
+      "description": "Leergewicht (Tara), Gewicht mit Inhalt (brutto) und Inhalt (netto) einer Packung oder Dose – zwei reichen, der dritte wird berechnet. Außerdem der Rest einer angebrochenen Packung: als Menge, als Anteil in Prozent oder als gewogenes Gewicht (Rest = gewogen − Leergewicht). Das Leergewicht merkt sich Larder für die nächste Packung des Produkts.",
+      "fields": {
+        "product": {
+          "name": "Produkt",
+          "description": "Name des Produkts (angebrochene Packung zuerst, dann das früheste Datum)."
+        },
+        "device_id": {
+          "name": "Eintrag",
+          "description": "Eine bestimmte Packung oder Dose statt des Produkts."
+        },
+        "area_id": {
+          "name": "Bereich",
+          "description": "Mit Produkt: nur in diesem Bereich."
+        },
+        "tare": {
+          "name": "Leergewicht",
+          "description": "Gewicht der leeren Packung oder Dose in Gramm."
+        },
+        "gross": {
+          "name": "Gewicht mit Inhalt",
+          "description": "Packung mit Inhalt in Gramm, so wie sie auf der Waage liegt."
+        },
+        "net": {
+          "name": "Inhalt",
+          "description": "Gewicht des Inhalts einer vollen Packung in Gramm."
+        },
+        "weighed": {
+          "name": "Jetzt gewogen",
+          "description": "Was die angebrochene Packung jetzt wiegt (mit Packung); Rest = gewogen − Leergewicht."
+        },
+        "left": {
+          "name": "Rest",
+          "description": "Was von der angebrochenen Packung übrig ist, in Gramm oder Milliliter."
+        },
+        "fill": {
+          "name": "Füllstand",
+          "description": "Der Rest als Anteil einer vollen Packung in Prozent (25, 50, 75 …)."
+        }
+      }
     }
   },
   "selector": {
@@ -889,7 +962,8 @@
         "offer_for": "Ist … im Angebot?",
         "rescue_month": "Wie viel haben wir diesen Monat gerettet?",
         "streak": "Was ist unsere Serie?",
-        "recipe_nutrition": "Wie viele Kalorien hat … pro Portion?"
+        "recipe_nutrition": "Wie viele Kalorien hat … pro Portion?",
+        "how_much": "Wie viel … ist noch da?"
       }
     }
   },

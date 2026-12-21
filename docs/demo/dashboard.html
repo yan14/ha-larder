@@ -547,6 +547,11 @@ const hass = {
     if (msg.type === "larder/shopping_undo") return { removed: 1 };
     if (msg.type === "larder/shopping_check") return msg.uid === "s0" ? { status: "unknown", name: msg.summary } : { status: "added", area: de ? "Vorratskammer" : "Pantry", compartment: de ? "Regal" : "Shelf", added: 1 };
     if (msg.type === "larder/recurring") return { items: [{ key: "w", name: de ? "Wasserkiste" : "Crate of water", weekdays: [4] }, { key: "m", name: de ? "Milch" : "Milk", every_days: 3 }] };
+    // 7.15 (Block 100): weights, fill level and a scale of a pack or container
+    if (msg.type === "larder/pack_weight_info") return { product: de ? "Mehl" : "Flour", kind: "pack", device_id: msg.device_id, tare_grams: 40, net_grams: 1000, gross_grams: 1040, left_grams: 600, fill_level: 60, weights_source: { tare: "remembered", net: "package", gross: "calculated" }, sensor: "", sensors: [{ entity_id: "sensor.kuechenwaage", name: de ? "Küchenwaage" : "Kitchen scale", grams: 640 }], min_amount: 300 };
+    if (msg.type === "larder/pack_weight") return { product: de ? "Mehl" : "Flour", left_grams: msg.left ?? 600, fill_level: msg.left ? Math.round(msg.left / 10) : 60 };
+    if (msg.type === "larder/min_amount") return { amount: msg.amount, added: false };
+    if (msg.type === "larder/conversion_set") return { conversions: { [msg.unit]: msg.grams } };
     if (msg.type === "larder/data_gaps") return { counts: { opened_no_date: 1, no_date: 2, no_price: 3, no_place: 1, no_min: 1, products: 3, untouched: 1 }, gaps: {
       opened_no_date: [{ device_id: "demo12", content: "Ketchup", place: de ? "Küche · Tür" : "Kitchen · Door" }],
       no_date: [{ device_id: "demo13", content: de ? "Haselnusscreme" : "Hazelnut spread", place: "" }, { device_id: "demo14", content: "Penne", place: "" }],

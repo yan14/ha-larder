@@ -3,6 +3,12 @@ import sys
 
 C = {"de": "(dose|box|behälter)", "en": "(box|container)", "fr": "(boîte|boite|bac)", "nl": "(bak|doos)"}
 S = {
+ "how_much": {
+  "de": ["wie viel {product} (ist|sind|haben wir) [noch] [da]", "wie viel ist [noch] von {product} [da|übrig]", "wie viel {product} ist noch übrig"],
+  "en": ["how much {product} is left", "how much {product} do we have [left]", "how much is left of {product}", "how much {product} is there [left]"],
+  "fr": ["combien de {product} reste-t-il", "combien reste-t-il de {product}", "quelle quantité de {product} reste-t-il", "combien de {product} avons-nous [encore]"],
+  "nl": ["hoeveel {product} is er nog", "hoeveel {product} hebben we nog", "hoeveel is er nog van {product}"],
+ },
  "have": {
   "de": ["haben wir [noch] {product}", "gibt es [noch] {product}", "ist [noch] {product} da", "sind [noch] {product} da", "habe ich [noch] {product}"],
   "en": ["do we [still] have [any] {product}", "have we got [any] {product}", "is there [any] {product} left", "are there [any] {product} left", "is there [any] {product}"],

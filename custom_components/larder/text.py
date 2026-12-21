@@ -6,6 +6,7 @@ from typing import Any
 
 from homeassistant.components.text import TextEntity
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -63,6 +64,12 @@ PRODUCT_FIELDS: dict[str, type] = {
     "battery": str,  # 6.22 (#307): battery type (AA, AAA, CR2032 …) of a household item
     "image": str,  # 6.24 (#309): address of the front picture at Open Food Facts
     "use_by": bool,  # 6.25 (#250): use-by date (True) or best-before date (False) – unset: by the shelf-life table
+    # 7.15 (#428): weights in grams entered by hand (the third is calculated), the order they were entered in
+    "tare": float,  # empty pack
+    "gross": float,  # pack with its content
+    "net": float,  # content
+    "weights_entered": str,  # e.g. "tare,gross" – the last two entered count
+    "left": float,  # 7.15 (#404): what is left of the opened pack (g / ml)
 }
 _MAX_TEXT = 500
 
@@ -85,7 +92,7 @@ def clean_product(data: dict[str, Any]) -> dict[str, Any]:
                 number = round(float(str(value).replace(",", ".")), 2 if key in ("price", "value", "value_initial") else 1)
             except ValueError:
                 continue
-            if 0 <= number <= 10000:
+            if 0 <= number <= (100000 if key in ("tare", "gross", "net", "left") else 10000):
                 out[key] = int(number) if number.is_integer() else number
         else:
             text = " ".join(str(value).split())[:_MAX_TEXT]
@@ -163,6 +170,7 @@ class LarderContent(TextEntity, LarderResettable):
                 attrs["take_step"] = step  # 6.11 (#257): how much −1 takes
             if group := stock.group_of(value):
                 attrs["group"] = group  # 6.11 (#254): parent product
+            attrs.update(self._weights(stock, value))  # 7.15 (#428, #404): tare / gross / net, what is left
         sizes = self.hass.data.get(DOMAIN, {}).get("sizes")
         if sizes is not None and self._kind == KIND_CONTAINER and (info := sizes.info(self._cc)):
             # container size: fixed at the container or (variable) that of the current filling
@@ -183,6 +191,26 @@ class LarderContent(TextEntity, LarderResettable):
             if warning:
                 attrs["allergen_warning"] = warning
         return attrs
+
+    def _weights(self, stock: Any, value: str) -> dict[str, Any]:
+        """7.15 (#428): the three weights and the fill level; containers and g / ml packs hold their amount."""
+        from .weights import summary  # noqa: PLC0415
+
+        registry = er.async_get(self.hass)
+        amount = None
+        unit_id = registry.async_get_entity_id("select", DOMAIN, f"{self._cc}_unit")
+        count_id = registry.async_get_entity_id("number", DOMAIN, f"{self._cc}_portions")
+        unit = self.hass.states.get(unit_id) if unit_id else None
+        count = self.hass.states.get(count_id) if count_id else None
+        if unit is not None and count is not None and unit.state in ("grams", "milliliters"):
+            try:
+                amount = (float(count.state), "g" if unit.state == "grams" else "ml")
+            except ValueError:
+                amount = None
+        try:
+            return summary(self._product, stock=stock, content=value, kind=self._kind, cc=self._cc, amount=amount)
+        except Exception:  # noqa: BLE001 - never break the state because of the weights
+            return {}
 
     async def async_set_product(self, data: dict[str, Any], replace: bool = True) -> None:
         """Set product data (replace) or change single fields; empty values delete the field."""

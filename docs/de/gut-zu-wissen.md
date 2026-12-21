@@ -56,6 +56,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 | zählen, was wirklich da ist | **Mehr → 📋 Inventur** oder **📋 Inventur** in einem Fach |
 | einem Fach einen Tag geben oder ein Etikett drucken | neuen Tag direkt am Fach scannen oder **Mehr → 🏷 Fächer & Tags** |
 | sehen, was angebrochen ist und wie lange es noch hält | **Start → 🔓 Angebrochen** (*seit … angebrochen*), die Karte zeigt *nach dem Öffnen … haltbar* ([Angebrochene Packungen](containers.md#angebrochene-packungen)); wöchentlich per [Angebrochenes](kitchen.md#angebrochenes) |
+| eintragen, wie viel noch drin ist, oder eine Packung wiegen (Leergewicht, Waage, Mindestmenge in Gramm) | **⚖ Gewicht** auf der Karte ([Füllstand und Gewichte](containers.md#füllstand-und-gewichte)) |
 | das MHD fotografieren statt tippen | beim Einräumen **Preis/MHD → 📷** ✨ |
 | eine eigene Haltbarkeit für ein Produkt festlegen | **Mehr → 🧠 Haltbarkeiten (gelernt)** 🔑 oder in der Produktansicht; alle Wege: [Gemerkte Schätzungen](best-before.md#gemerkte-schätzungen-verwalten) |
 | wissen, was aufgetaut ist und nicht wieder eingefroren werden darf | Karte und Startseite zeigen **aufgetaut** ([Sicher lagern](#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)) |
@@ -247,6 +248,7 @@ Seit 7.0 fragst und buchst du per Sprache – mit Assist in der Home-Assistant-A
 | *Was koche ich heute?* | der Wochenplan von heute, sonst ein Rezept, das zum Vorrat passt, sonst was bald weg muss |
 | *Wie viel haben wir diesen Monat gerettet?* / *Was ist unsere Serie?* | Rettungsquote des Monats und wie lange nichts weggeworfen wurde (seit 7.12) |
 | *Wie viele Kalorien hat die Lasagne pro Portion?* | Energie und Eiweiß pro Portion eines Rezepts aus dem Buch (seit 7.12) |
+| *Wie viel Mehl ist noch da?* | die Menge in g/ml – angebrochene Packungen mit dem Rest, *eine angebrochene Packung und eine volle* (seit 7.15, [Füllstand und Gewichte](containers.md#füllstand-und-gewichte)) |
 | *Was ist im Angebot, das wir brauchen?* / *Ist Butter im Angebot?* | Angebote aus den Angebots-Sensoren für die Liste, Knappes und oft Gekauftes (seit 7.11) |
 | *Was kann ich aus Mealie kochen?* | das Mealie-Rezept, das am meisten von dem verbraucht, was bald abläuft (seit 7.10, mit der Mealie-Integration) |
 | *Was geht zur Neige?* · *Was steht auf der Einkaufsliste?* | unter Mindestbestand · die offenen Einträge |
@@ -300,7 +302,8 @@ Seit 6.21 bucht Larder auch ohne Dashboard – aus Automationen, Skripten, mit e
 
 | Aktion | Was sie tut |
 |---|---|
-| `larder.take` | Ein Produkt entnehmen (`product`, oder `device_id` für einen bestimmten Eintrag; `amount`, `outcome`: verbraucht/weggeworfen) – angebrochene zuerst, dann das früheste MHD; auch eine Gruppe (*Milch*) |
+| `larder.take` | Ein Produkt entnehmen (`product`, oder `device_id` für einen bestimmten Eintrag; `amount`, `outcome`: verbraucht/weggeworfen) – angebrochene zuerst, dann das früheste MHD; auch eine Gruppe (*Milch*). Seit 7.15 grammgenau mit `grams` (0,1-Schritte) – nur Administratoren und nur Packungen in *Genuss / Hobby*: zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen |
+| `larder.set_weight` | Leergewicht, Gewicht mit Inhalt, Inhalt (zwei reichen) und den Rest einer angebrochenen Packung setzen (`left`, `fill` in %, `weighed`), siehe [Füllstand und Gewichte](containers.md#füllstand-und-gewichte) (seit 7.15) |
 | `larder.add_stock` | Einlagern über `product` oder `code` (Strichcode, GS1 bringt das MHD mit), `packs`, optional `best_before`, `area_id`, `compartment`; ohne Ort an den üblichen Platz; der Eintrag auf der Einkaufsliste wird abgehakt |
 | `larder.cooked` | Ein Rezept gekocht (`recipe`: Name oder Teil davon, `servings`): nimmt die Zutaten wie **Gekocht** im Dashboard; *nur prüfen* und Grundzutaten bleiben |
 | `larder.add_missing_to_shopping_list` | Alles unter seinem Mindestbestand auf seine Einkaufsliste (`kind`: alles, Lebensmittel, Haushalt); was schon drauf steht, bleibt |
@@ -328,6 +331,18 @@ actions:
     response_variable: lager
   # lager.products[0] → {"product": "Al Fakher Mint", "brand": "Al Fakher", "packs": 3, "grams": 600,
   #   "areas": [{"name": "Bar", "packs": 1, "grams": 200, …}, {"name": "Humidor", "packs": 2, "grams": 400, …}]}
+```
+
+Grammgenau buchen, was ein Mix verbraucht hat (seit 7.15, nur Administratoren und nur *Genuss / Hobby*) – zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen:
+
+```yaml
+actions:
+  - action: larder.take
+    data:
+      product: Al Fakher Mint
+      grams: 12.5
+    response_variable: gebucht
+  # gebucht → {"product": "Al Fakher Mint", "grams": 12.5, "left": 187.5, "unit": "g", "total_left": 587.5}
 ```
 
 **📅 Wochenplan als To-do-Liste:** `todo.larder_meal_plan` zeigt die geplanten Mahlzeiten ab heute (fällig: ihr Tag). **Abhaken = gekocht** – die Zutaten werden entnommen; Umbenennen, Verschieben auf einen anderen Tag und Löschen gehen auch, ein neuer Eintrag ist eine Notiz (*Mittag: Reste*). Damit steht der Plan in der Home-Assistant-App, in Widgets und bei Assist.

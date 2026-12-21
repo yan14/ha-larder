@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.15.0
+
+Block 100 – opened packs, fill level and scales.
+
+- **Weights: two of three** (#428): empty weight (tare), weight with the content (gross) and content (net) of a pack or container – two are entered, the third is calculated (*calculated*); a third entry replaces the oldest. Impossible values are refused with a clear message. The empty weight is remembered per product (the next pack takes it) and per Larder container. Out to the world: attributes `tare_grams`, `gross_grams`, `net_grams`, `weights_source`, `left_grams`, `fill_level` on the content entity, the same per container in `larder.get_stock`, the new action `larder.set_weight` (by product or device) and the WebSocket commands `larder/pack_weight` and `larder/pack_weight_info`.
+- **Fill level of opened packs** (#404): **⚖ Weight** on the card (and in the barcode dialog) – one tap on full / ¾ / ½ / ¼, an amount, or weigh the opened pack (left = weighed − empty weight). The card shows *🔓 Opened on … · about 600 g left (60 %)*; the stock and the recipe check count opened packs with what is left (*≈ 1.6 kg*). **Minimum amount** (*below 300 g → shopping list*) next to the minimum stock in packs, with `larder_running_low` (`reason: amount`).
+- **Cooking takes the amount** (#405): *Cooked* takes what the recipe uses from the opened pack or container and opens the next one when one is not enough; the cook dialog shows *⚖ takes 250 g, 750 g stays*. Spoons, cups and pieces are converted per ingredient (*2 tbsp flour ≈ 20 g*, *2 onions ≈ 160 g*) – an own value per product in the product view first, then a small table. `larder.cooked` does the same.
+- **Scales** (#406): any `sensor` with a weight unit (g, kg, lb, oz – e.g. an ESPHome load cell) linked to a pack or container; the fill level follows it. Docs with an ESPHome example.
+- **How much is left – by voice** (#407): *How much flour is left?* → *About 1.6 kg of flour is left – one opened pack and one full.* Four languages, intent `LarderHowMuch` for AI agents. **Re-import the blueprint *Larder by voice*** (*Overwrite*) for the new sentences.
+- **Gram-exact `larder.take`** (#420): new field `grams` (0.1 steps) – from the opened pack first, then the next one is opened; only administrators (calls without a user, e.g. automations and other integrations, as usual) and only packs in *Genuss / Hobby*. Answers with `grams`, `left`, `total_left`.
+
 ## 7.14.0
 
 Block 99 – findability and tidy-up.

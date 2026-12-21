@@ -25,6 +25,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from .const import DATA_STOCK, DOMAIN, PACK_KINDS
+from .conversions import need_amount
 from .devices import device_of, entry_of
 from .entity import kind_of
 from .expiry import collect_expiring
@@ -60,7 +61,7 @@ def _staple(line: str) -> bool:
 
 def stock_items(hass: HomeAssistant) -> list[dict[str, Any]]:
     """Everything filled with food (containers, bags, packs), earliest date first, without a date last."""
-    from .stock import pack_entries  # noqa: PLC0415 - avoids an import cycle
+    from .stock import pack_entries, product_key  # noqa: PLC0415 - avoids an import cycle
 
     items = [i for i in collect_expiring(hass, days=None, include_expired=True, include_undated=True, vouchers=False) if (i.get("content") or "").strip()]
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
@@ -72,7 +73,9 @@ def stock_items(hass: HomeAssistant) -> list[dict[str, Any]]:
         entry = entry_of(hass, item["cc"])
         item["kind"] = kind_of(entry) if entry else None
         if stock is not None and (group := stock.group_of(item["content"])):
-            item["group"] = group  # 6.11 (#254): a recipe asking for the group accepts every member
+            item["group"] = group
+        if stock is not None and (own := stock.conversions.get(product_key(item["content"]))):
+            item["conversions"] = own  # 7.15 (#405): own spoon / piece weights  # 6.11 (#254): a recipe asking for the group accepts every member
         # 6.15 (#261): nutrition of the product (Open Food Facts), per 100 g
         content_id = registry.async_get_entity_id("text", DOMAIN, f"{item['cc']}_content")
         attrs = (hass.states.get(content_id).attributes if content_id and hass.states.get(content_id) else {}) or {}
@@ -84,10 +87,17 @@ def stock_items(hass: HomeAssistant) -> list[dict[str, Any]]:
             item["count"] = pack["count"]
             if size:
                 item["size"] = {"amount": size["amount"], "unit": size["unit"]}
-            if size and size["unit"] in ("g", "ml"):
+            # 7.15 (#404): an opened pack counts with what is left of it, a pack in g / ml with its amount
+            from .weights import entry_amount  # noqa: PLC0415
+
+            if held := entry_amount(pack, stock):
+                item["amount"] = held
+                item["by_amount"] = True  # cooking can take the amount (#405)
+            elif size and size["unit"] in ("g", "ml"):
                 item["amount"] = (pack["count"] * size["amount"], size["unit"])
         elif amount := container_amount(item.get("quantity"), item.get("unit")):
             item["amount"] = amount
+            item["by_amount"] = True  # a container in g / ml: cooking takes the amount (#405)
     return items
 
 
@@ -131,6 +141,16 @@ def match_ingredients(
             if subs:
                 row["substitutes"] = [{**_public(s["item"]), **({"note": s["note"]} if s["note"] else {})} for s in subs]
                 row["_subs"] = [s["item"] for s in subs]
+        # 7.15 (#405): the amount this line uses from the chosen pack or container, and what stays
+        if pick is not None and pick.get("by_amount") and pick.get("amount"):
+            if (use := need_amount(line, pick["content"], pick.get("conversions"))) and use["unit"] == pick["amount"][1]:
+                have = float(pick["amount"][0])
+                row["use"] = {
+                    "amount": round(min(use["amount"], have), 1),
+                    "unit": use["unit"],
+                    "left": round(max(0.0, have - use["amount"]), 1),
+                    **({"approx": True} if use["approx"] else {}),
+                }
         if matches and (need := line_amount(line)) and all(m.get("amount") and m["amount"][1] == need[1] for m in matches):
             have = round(sum(m["amount"][0] for m in matches), 1)
             if have < need[0]:
@@ -247,21 +267,27 @@ def rank_recipes(recipes: list[dict[str, Any]], items: list[dict[str, Any]], soo
     return [r for r in ranked if r["have"]]
 
 
-async def async_use_up(hass: HomeAssistant, ccs: list[str], amounts: dict[str, int] | None = None) -> dict[str, int]:
+async def async_use_up(
+    hass: HomeAssistant, ccs: list[str], amounts: dict[str, int] | None = None, grams: dict[str, float] | None = None
+) -> dict[str, int]:
     """6.16 (#262): one booking in the journal; see `_async_use_up`."""
     from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
 
     with journal_scope("cooked"):
-        return await _async_use_up(hass, ccs, amounts)
+        return await _async_use_up(hass, ccs, amounts, grams)
 
 
-async def _async_use_up(hass: HomeAssistant, ccs: list[str], amounts: dict[str, int] | None = None) -> dict[str, int]:
+async def _async_use_up(
+    hass: HomeAssistant, ccs: list[str], amounts: dict[str, int] | None = None, grams: dict[str, float] | None = None
+) -> dict[str, int]:
     """Cooked: a pack less (consumption), one portion of a container with several, else empty it as eaten.
 
     6.14 (#186): `amounts` – packs to take per entry for a scaled recipe (else one).
+    7.15 (#405): `grams` – the amount in g / ml to take per entry (opened pack first, then the next one is opened).
     """
     from .history import async_get_history  # noqa: PLC0415
     from .stock import async_take_one  # noqa: PLC0415
+    from .weight_service import async_take_amount  # noqa: PLC0415
 
     registry = er.async_get(hass)
     history = await async_get_history(hass)
@@ -275,6 +301,17 @@ async def _async_use_up(hass: HomeAssistant, ccs: list[str], amounts: dict[str, 
     for cc in ccs:
         if not (state("text", cc, "content") or "").strip():
             continue
+        if (grams or {}).get(cc):
+            try:
+                result = await async_take_amount(hass, cc, float(grams[cc]), "eaten")
+            except HomeAssistantError:
+                _LOGGER.debug("Taking %s g from %s not possible", grams[cc], cc, exc_info=True)
+            else:
+                if result.get("left"):
+                    taken += 1
+                else:
+                    emptied += 1
+                continue
         entry = entry_of(hass, cc)
         if entry is not None and kind_of(entry) in PACK_KINDS:
             try:
@@ -499,6 +536,8 @@ async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveCo
         vol.Optional("recipe_id"): str,
         # 6.14 (#186): packs to take per device for a scaled recipe
         vol.Optional("amounts", default=dict): {str: vol.All(vol.Coerce(int), vol.Range(min=1, max=99))},
+        # 7.15 (#405): the amount in g / ml to take per device (from `use` of cook_check)
+        vol.Optional("grams", default=dict): {str: vol.All(vol.Coerce(float), vol.Range(min=0.1, max=100000))},
         vol.Optional("servings"): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
     }
 )
@@ -507,8 +546,9 @@ async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveCo
 @journal_user
 async def ws_cook_done(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     amounts = {cc: n for device_id, n in msg["amounts"].items() if (ccs := _ccs_of(hass, [device_id])) for cc in ccs}
+    grams = {cc: g for device_id, g in msg["grams"].items() if (ccs := _ccs_of(hass, [device_id])) for cc in ccs}
     ccs = _ccs_of(hass, msg["device_ids"])
-    result = await async_use_up(hass, ccs, amounts) if ccs else {"emptied": 0, "taken": 0}
+    result = await async_use_up(hass, ccs, amounts, grams) if ccs else {"emptied": 0, "taken": 0}
     from .recipe_book import async_note_cooked  # noqa: PLC0415
 
     await async_note_cooked(hass, msg.get("recipe_id"), msg.get("servings"))  # 7.8 (#394): also with nothing taken
