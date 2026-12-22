@@ -408,6 +408,40 @@ export const STYLE = `
   .placedhead select { flex: 0 1 140px; min-width: 0; }
   .placedplace select, .placedplace input { flex: 1 1 0; min-width: 0; }
   .placedrow .compchips { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+  /* 7.21 (Block 107): check the photo of the shopping */
+  .photocheck:not(:empty) { margin: 10px 0; }
+  .photocheck h3 { margin: 0 0 2px; }
+  .photostrip { position: sticky; top: 0; z-index: 1; background: var(--card-background-color, #fff); padding: 4px 0; }
+  .photos { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .photoview { flex: 0 0 100%; max-height: 34vh; overflow: auto; border-radius: 12px; scroll-snap-align: start; background: var(--secondary-background-color); }
+  .photoinner { position: relative; }
+  .photoinner img { display: block; width: 100%; height: auto; }
+  .photocheck button.photomark { position: absolute; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 8px;
+    background: transparent; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); cursor: pointer; }
+  .photocheck button.photomark.on { border: 4px solid var(--primary-color); background: color-mix(in srgb, var(--primary-color) 22%, transparent); z-index: 1; }
+  .phototools { position: absolute; right: 8px; bottom: 12px; display: flex; gap: 6px; }
+  .photocheck button { font: inherit; font-size: 14px; min-height: 40px; min-width: 40px; padding: 6px 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  .photocheck button.icon { padding: 6px; font-size: 17px; }
+  .photocheck button.link { border: 0; background: none; color: var(--primary-color); padding: 6px 0; }
+  .photocheck button.primary { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
+  .photocheck button:disabled { opacity: 0.55; cursor: default; }
+  .checkrow { border: 1px solid var(--divider-color); border-radius: 12px; padding: 8px 10px; margin: 8px 0; }
+  .checkrow.on { border-color: var(--primary-color); box-shadow: 0 0 0 1px var(--primary-color); }
+  .checkrow.unsure { border-style: dashed; }
+  .checkhead { display: flex; align-items: center; gap: 6px; }
+  .checkhead input[type="checkbox"] { width: 22px; height: 22px; flex: 0 0 auto; margin: 0; }
+  .checkhead input[type="text"] { flex: 1 1 0; min-width: 0; width: auto; margin: 0; }
+  .checkhead button.icon { border: 0; background: none; flex: 0 0 auto; }
+  .checkrow .sub { font-size: 12px; color: var(--secondary-text-color); }
+  .checkmore, .checkideas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; }
+  .checkmore .stepper { display: inline-flex; align-items: center; gap: 4px; }
+  .checkmore .stepper input { width: 52px; text-align: center; margin: 0; }
+  .checkmore .checkdate { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; font-size: 13px; }
+  .checkmore .checkdate input { width: auto; margin: 0; }
+  .photomissing { margin: 8px 0; }
+  .photomissing summary { cursor: pointer; padding: 6px 0; }
+  .photomissing p { margin: 0 0 6px; color: var(--secondary-text-color); }
   /* 7.20 (Block 108): groups */
   .groupcard { border: 1px solid var(--divider-color); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
   .groupcardhead { display: flex; align-items: center; gap: 4px; }

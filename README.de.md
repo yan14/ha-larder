@@ -94,11 +94,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.21:** **📸 Einkaufsfoto erst prüfen, dann einräumen** – Liste mit Häkchen, das Foto mit Markierungen darüber, Vorschläge für Unsicheres, Abgleich mit der Einkaufsliste, und Larder merkt sich Korrekturen (auch beim Kassenbon).
+>
 > **7.20:** **Gruppen auf einer Seite** – vorschlagen lassen (auch per KI), ändern, mit einem Tipp auflösen und rückgängig machen; mehrere Produkte auf einmal gruppieren. **🌐 Rezepte übersetzen** in die Systemsprache, das Original bleibt.
 >
 > **7.19:** **💶 Ausgaben und Monatsbudget** in Statistik und Startseite, **was ein Gericht wirklich gekostet hat**, und die Prognose rechnet jetzt **in Gramm** (*ca. 450 g pro Woche, reicht noch 2 Wochen*) statt nur in Packungen.
->
-> **7.18:** **📝 Notizen** an Rezepten und zu jedem Kochen (*nächstes Mal weniger Salz*), die Einkaufsliste sagt, **für welches Gericht** etwas ist und räumt auf, wenn du es löschst, und Larder **lernt die Reihenfolge** der Abteilungen in deinem Laden.
 
 
 

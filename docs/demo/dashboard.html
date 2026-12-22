@@ -322,7 +322,17 @@ const hass = {
   services: { ai_task: { generate_data: {} }, larder: { suggest_recipes: {} } },
   auth: { external: { config: { canWriteTag: false, hasBarCodeScanner: true }, fireMessage() {}, addCommandHandler() {}, _commandHandler() {} } },
   hassUrl: (p) => p, callService() {}, callApi: async () => ({}),
-  fetchWithAuth: async () => ({ ok: true, json: async () => ({ recipe: de
+  fetchWithAuth: async (url) => String(url || "").endsWith("/shopping_photo") ? { ok: true, status: 200, json: async () => ({ direct: false, // 7.21 (Block 107)
+    expected: (de ? ["Milch", "Tomaten", "Butter"] : ["Milk", "Tomatoes", "Butter"]).map((name) => ({ name, open: true })),
+    items: de ? [
+      { name: "Vollmilch", count: 2, listed: "Milch", best_before: day(9), boxes: [[60, 120, 330, 880]] },
+      { name: "Tomaten", count: 1, listed: "Tomaten", boxes: [[380, 480, 640, 860]] },
+      { name: "Joghurt", count: 1, check: true, maybe: ["Skyr", "Quark"], boxes: [[690, 420, 930, 860]] },
+    ] : [
+      { name: "Whole milk", count: 2, listed: "Milk", best_before: day(9), boxes: [[60, 120, 330, 880]] },
+      { name: "Tomatoes", count: 1, listed: "Tomatoes", boxes: [[380, 480, 640, 860]] },
+      { name: "Yoghurt", count: 1, check: true, maybe: ["Skyr", "Curd cheese"], boxes: [[690, 420, 930, 860]] },
+    ] }) } : ({ ok: true, json: async () => ({ recipe: de
     ? { title: "Omas Apfelkuchen", minutes: 75, ingredients: ["Portionen: 12", "500 g Äpfel", "200 g Mehl", "100 g Zucker"], steps: ["Teig kneten.", "Äpfel schneiden.", "45 Minuten backen."], source: "photo" }
     : { title: "Grandma's apple pie", minutes: 75, ingredients: ["Servings: 12", "500 g apples", "200 g flour", "100 g sugar"], steps: ["Knead the dough.", "Slice the apples.", "Bake for 45 minutes."], source: "photo" } }) }),
   callWS: async (msg) => {

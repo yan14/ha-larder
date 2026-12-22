@@ -94,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.21:** **📸 Check the photo of the shopping first, then put away** – a list with ticks, the photo with marks above it, suggestions for unsure products, compared with the shopping list, and Larder remembers corrections (for the receipt too).
+>
 > **7.20:** **Groups on one page** – get suggestions (also from the AI), change them, dissolve them with one tap and undo; group several products at once. **🌐 Translate recipes** into the system language, the original is kept.
 >
 > **7.19:** **💶 Spending and a monthly budget** in the statistics and on the start page, **what a dish really cost**, and the forecast now counts **in grams** (*about 450 g per week, lasts 2 weeks*) instead of only in packs.
->
-> **7.18:** **📝 Notes** on recipes and on each cooking (*less salt next time*), the shopping list says **for which dish** something is and tidies up when you delete it, and Larder **learns the order** of the sections in your store.
 
 
 

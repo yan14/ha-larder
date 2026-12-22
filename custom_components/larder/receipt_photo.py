@@ -138,20 +138,24 @@ def parse_total(answer: Any) -> float | None:
     return total if total and 0 < total < 100000 else None
 
 
-async def async_items_from_receipt(hass: HomeAssistant, mime: str, content: bytes) -> tuple[list[dict[str, Any]], str | None]:
-    items, store, _total = await async_read_receipt(hass, mime, content)
+async def async_items_from_receipt(hass: HomeAssistant, mime: str, content: bytes, user: Any = None) -> tuple[list[dict[str, Any]], str | None]:
+    items, store, _total = await async_read_receipt(hass, mime, content, user)
     return items, store
 
 
-async def async_read_receipt(hass: HomeAssistant, mime: str, content: bytes) -> tuple[list[dict[str, Any]], str | None, float | None]:
-    from .stock import async_get_stock, stock_overview  # noqa: PLC0415 - avoids an import cycle
+async def async_read_receipt(hass: HomeAssistant, mime: str, content: bytes, user: Any = None) -> tuple[list[dict[str, Any]], str | None, float | None]:
+    from .photo_check import async_get_photo_check, async_known_names  # noqa: PLC0415 - avoids an import cycle
 
-    stock = await async_get_stock(hass)
-    known = [p["name"] for p in stock_overview(hass, stock.minimums, stock)]
+    known = await async_known_names(hass, user)
     answer = await async_ask_photo(
         hass, mime, content, "Larder: packs from a receipt", build_instructions(hass.config.language, known), STRUCTURE
     )
-    return parse_items(answer), parse_store(answer), parse_total(answer)
+    items = parse_items(answer)
+    check = await async_get_photo_check(hass)
+    for item in items:  # 7.21 (#445): the line as printed, else the name the AI gave it
+        if meant := check.meant("receipt", item.get("line") or item["name"]):
+            item.update({"read": item["name"], "name": meant, "corrected": True})
+    return items, parse_store(answer), parse_total(answer)
 
 
 class ReceiptPhotoView(HomeAssistantView):
@@ -166,7 +170,7 @@ class ReceiptPhotoView(HomeAssistantView):
         if isinstance(photo, web.Response):
             return photo
         try:
-            items, store, total = await async_read_receipt(hass, *photo)
+            items, store, total = await async_read_receipt(hass, *photo, request.get("hass_user"))
         except HomeAssistantError as err:
             key = getattr(err, "translation_key", None) or "recipe_photo_failed"
             return self.json({"error": key, "message": str(err)}, HTTPStatus.UNPROCESSABLE_ENTITY)

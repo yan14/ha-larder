@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.21.0
+
+Block 107: check the photo of the shopping before it is put away.
+
+- **Check first, then put away**: a list with ticks where name, count and best-before date can be changed; nothing is booked, ticked off or learned before the confirmation. The old way is a setting (#442).
+- **The photo stays visible** with marks per product and zoom; it is never stored (#443).
+- **What is this?** Unsure rows name up to three of your products and have a barcode button of their own (#444).
+- **Remembered corrections** for the photo and the receipt; what was removed several times is suggested unticked. List under *More → 📸 Photo recognition* (#445).
+- **Compared with the shopping list**: on it, not on it, and what is still missing (#446).
+- Fixed: the photo of the shopping and the receipt gave the AI the names of *Genuss / Hobby* products also when the person has no access to them.
+
 ## 7.20.0
 
 Block 108: product groups on one page, and recipes in your language.

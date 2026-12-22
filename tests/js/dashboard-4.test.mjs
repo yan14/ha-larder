@@ -981,6 +981,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-safety.js", "safetyTexts"],
     ["larder-dashboard-tidy.js", "tidyTexts"],
     ["larder-dashboard-groups.js", "groupTexts"],
+    ["larder-dashboard-photocheck.js", "photoCheckTexts"],
     ["larder-dashboard-translate.js", "translateTexts"],
     ["larder-dashboard-simple.js", "simpleTexts"],
     ["larder-dashboard-voice.js", "voiceTexts"],

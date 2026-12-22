@@ -30,6 +30,7 @@ const { installTogether, togetherTexts } = await import(`./larder-dashboard-toge
 const { installBatteries, batteryTexts } = await import(`./larder-dashboard-batteries.js${VERSION_QUERY}`);
 const { installPictures, shrinkPicture } = await import(`./larder-dashboard-pictures.js${VERSION_QUERY}`);
 const { installSafety } = await import(`./larder-dashboard-safety.js${VERSION_QUERY}`);
+const { installPhotoCheck, photoCheckTexts } = await import(`./larder-dashboard-photocheck.js${VERSION_QUERY}`); // 7.21 (Block 107)
 const { installGroups } = await import(`./larder-dashboard-groups.js${VERSION_QUERY}`); // 7.20 (Block 108)
 const { installTranslate } = await import(`./larder-dashboard-translate.js${VERSION_QUERY}`); // 7.20 (#441)
 const { installTidy, tidyTexts } = await import(`./larder-dashboard-tidy.js${VERSION_QUERY}`);
@@ -415,7 +416,9 @@ export class LarderDashboard extends HTMLElement {
       if (this._submit) this._submit();
     });
     this._overlay.addEventListener("click", (ev) => {
-      if (ev.target === this._overlay) this._closeDialog();
+      if (ev.target !== this._overlay) return;
+      if (this._photoCheck && this._photoCheck.open()) return; // 7.21: a tap beside it does not drop a checked list
+      this._closeDialog();
     });
     // 6.11.2: every dialog gets a ✕ in the top right corner that stays visible while a long dialog scrolls
     const addClose = () => {
@@ -1122,6 +1125,7 @@ export class LarderDashboard extends HTMLElement {
       ["everyday", [
         ["menu-putaway", putAwayTexts(hass).choiceTitle, true, () => this.openPutAwayChoice()],
         ["menu-putaway-list", putAwayTexts(hass).menu, true, () => this.openPutAwayList()],
+        ["menu-photo-check", photoCheckTexts(hass).menu, !!(this.canReadReceipt && this.canReadReceipt()), () => this.openPhotoMemory()], // 7.21 (#445)
         ["menu-leftovers", t.leftStore, true, () => this.openLeftovers()], // 6.35 (#339)
         ["menu-stocktake", `📋 ${this.stocktakeTitle()}`, true, () => this.setView("stocktake")],
         ["menu-batch", cook.batch, this.canBatch(), () => this.openBatchDialog()],
@@ -5209,6 +5213,8 @@ export class LarderDashboard extends HTMLElement {
   _closeDialog() {
     this._overlay.hidden = true;
     this._editing = null;
+    if (this._photoCheck) this._photoCheck.free(); // 7.21 (#443): the photo of the shopping is not kept
+    this._photoCheck = null;
   }
 
   async _submitRecipe() {
@@ -5278,6 +5284,7 @@ installTogether(LarderDashboard, { el, DOMAIN, isAdmin });
 installBatteries(LarderDashboard, { el, DOMAIN });
 installPictures(LarderDashboard, { el, DOMAIN });
 installSafety(LarderDashboard, { el, DOMAIN, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy), texts });
+installPhotoCheck(LarderDashboard, { el, DOMAIN, isAdmin });
 installGroups(LarderDashboard, { el, DOMAIN, isAdmin });
 installTranslate(LarderDashboard, { el, DOMAIN, isAdmin });
 installTidy(LarderDashboard, { el, DOMAIN });

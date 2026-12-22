@@ -57,6 +57,7 @@ from .offers import async_setup_offers
 from .opened_service import async_setup_mark_opened
 from .order import async_setup_order
 from .panel import async_setup_panel, async_teardown_panel
+from .photo_check import async_setup_photo_check_websocket
 from .pictures import async_setup_pictures
 from .place_pictures import async_setup_place_pictures
 from .place_suggest import async_setup_place_suggest_websocket
@@ -174,6 +175,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_checkout_websocket(hass)  # 7.3 (Block 88)
     async_setup_plan_rules_websocket(hass)  # 7.4 (#353)
     async_setup_season_websocket(hass)  # 7.4 (#354)
+    async_setup_photo_check_websocket(hass)  # 7.21 (Block 107)
     async_setup_place_pictures(hass)  # 7.8 (#403)
     async_setup_get_stock(hass)  # 7.9 (#421)
     async_setup_leisure_api(hass)  # 7.16 (#429)

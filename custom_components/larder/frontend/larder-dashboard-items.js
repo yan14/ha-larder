@@ -1402,6 +1402,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       kind: u.kind || (u.household ? "household" : null),
       best_before: u.best_before || null, // 6.18 (#301): read from a GS1 2D code
       best_before_read: u.best_before_read || null, // 7.19.2: read on a photo, to compare
+      read: u.read || null, // 7.21 (#445): what the AI said before a remembered correction
+      corrected: !!u.corrected,
     })).filter((u) => u.name);
     let plan = [];
     try {
@@ -1483,9 +1485,9 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         fillAreas();
         refresh();
       });
-      if (u.line || p.known) {
+      if (u.line || p.known || u.corrected) {
         // 6.13 (#280): what the receipt said and what Larder recognised
-        const seen = el("div", "hint", [u.line ? `🧾 ${u.line} → ${name.value}` : null, p.known ? t.placedKnown : t.placedNew].filter(Boolean).join(" · "));
+        const seen = el("div", "hint", [u.line ? `🧾 ${u.line} → ${name.value}` : null, u.corrected ? this.correctedText(u.read) : null, p.known ? t.placedKnown : t.placedNew].filter(Boolean).join(" · "));
         seen.dataset.role = "placed-seen";
         row.append(seen);
       } else if (receipt) {
@@ -1500,7 +1502,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         row.append(hint);
       }
       list.append(row);
-      lines.push({ u, p, name, count, size, kind, area, compartment });
+      lines.push({ u, p, name, shown: name.value, count, size, kind, area, compartment });
     });
     const packSizeOf = (l) => {
       const n = parseInt(l.size.value, 10);
@@ -1566,6 +1568,11 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           return;
         }
         for (const l of lines) rememberCompartment(l.area.value || "", l.compartment.value.trim());
+        // 7.21 (#445): a changed name is used for the same line of the next receipt
+        const corrections = lines
+          .filter((l) => l.name.value.trim() && l.name.value.trim() !== l.shown)
+          .map((l) => ({ read: l.u.line || l.u.read || l.u.name, meant: l.name.value.trim(), source: "receipt" }));
+        if (corrections.length) hass.callWS({ type: `${DOMAIN}/photo_learn`, corrections }).catch(() => {});
         const ids = [...(res.added || []), ...(res.created || [])].map((r) => r.device_id).filter(Boolean);
         if (this.showNotice) this.showNotice(t.placedDone(rows.length));
         if (this.loadBought) this.loadBought();
@@ -1639,7 +1646,12 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
   proto.openPutAway = function openPutAway({ noScan = false } = {}) {
     const hass = this._hass;
     const t = itemTexts(hass);
-    const state = { done: [], unknown: [], scanning: false, scanned: 0 };
+    const state = { done: [], unknown: [], scanning: false, scanned: 0, readAs: new Map() };
+    // 7.21 (#445): put away without checking and renamed afterwards – remembered as well
+    const learnName = (from, to) => {
+      const read = state.readAs.get(String(from || "").toLowerCase());
+      if (read && to) hass.callWS({ type: `${DOMAIN}/photo_learn`, corrections: [{ read, meant: to }] }).catch(() => {});
+    };
     this._putAway = state;
     const form = this._form;
     const list = el("div", "putaway");
@@ -1691,6 +1703,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
             rename: () => this._rowRename(row, r.content, async (name) => {
               const times = r.times;
               if (!(await drop(times))) return;
+              learnName(r.content, name);
               for (let i = 0; i < times; i += 1) await handle(null, name);
             }),
             remove: () => drop(r.times),
@@ -1734,6 +1747,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
                 return;
               }
               gone(count);
+              learnName(label, name);
               for (let i = 0; i < count; i += 1) await handle(null, name, u.best_before_read || null);
             }),
             remove: () => gone(u.count || 1),
@@ -1761,40 +1775,43 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       return this._closeDialog();
     };
 
-    const handle = async (raw, content = null, dateRead = null) => {
+    /** `packs`, `best` (date confirmed by hand), `extra` (for a new product) come from the checked photo (7.21); then null = failed. */
+    const handle = async (raw, content = null, dateRead = null, { packs = 1, best = null, extra = null } = {}) => {
       const value = String(raw || "").trim();
       if (!value && !content) return "";
       let res;
       try {
         const msg = content ? { type: `${DOMAIN}/put_away`, content } : { type: `${DOMAIN}/put_away`, code: value };
         if (dateRead) msg.best_before_read = dateRead; // 7.12 (#422), 7.19.2: read on the photo – offered to compare, not entered
+        if (packs > 1) msg.packs = packs;
+        if (best) msg.best_before = best;
         res = await hass.callWS(msg);
       } catch (err) {
         status.textContent = (err && err.message) || t.failed;
-        return status.textContent;
+        return extra ? null : status.textContent;
       }
       if (!res) return "";
       let message;
-      state.scanned += 1;
+      state.scanned += packs;
       if (res.status === "added") {
         const known = state.done.find((r) => r.device_id === res.device_id);
         // several packs of it: price and date then apply to all of them (added)
-        const pieces = Number(res.added) || 1; // a pack can count several pieces
-        if (known) Object.assign(known, res, { pieces: (known.pieces || known.times) + pieces, times: known.times + 1, added: known.times + 1, new_entry: known.new_entry || res.new_entry, details: "" });
-        else state.done.unshift({ ...res, times: 1, pieces });
-        const times = known ? known.times : 1;
+        const pieces = Number(res.added) || packs; // a pack can count several pieces
+        if (known) Object.assign(known, res, { pieces: (known.pieces || known.times) + pieces, times: known.times + packs, added: known.times + packs, new_entry: known.new_entry || res.new_entry, details: "" });
+        else state.done.unshift({ ...res, ...(packs > 1 ? { added: packs } : {}), times: packs, pieces });
+        const times = known ? known.times : packs;
         message = `✓ ${t.putAwayDoneOne(res.content, placeOf(res))}${times > 1 ? ` (${times}×)` : ""}${res.date_scanned ? ` · 📅 ${res.best_before}` : ""}`;
       } else {
         const digits = res.code || value;
-        const label = res.name || content || digits;
-        const same = (u) => (digits ? u.code === digits : !u.code && (u.name || "").toLowerCase() === label.toLowerCase());
+        const label = (extra && extra.name) || res.name || content || digits;
+        const same = (u) => (u.best_before || "") === (res.best_before || "") && (digits ? u.code === digits : !u.code && (u.name || "").toLowerCase() === label.toLowerCase());
         const before = state.unknown.find(same);
         // 6.13 (#274): scanned twice = two of it (the count goes into the list at the end)
         if (before) {
-          before.count = (before.count || 1) + 1;
+          before.count = (before.count || 1) + packs;
           if (dateRead && (!before.best_before_read || dateRead < before.best_before_read)) before.best_before_read = dateRead;
         }
-        else state.unknown.push({ ...res, code: digits, name: label, count: 1 });
+        else state.unknown.push({ ...res, ...(extra || {}), code: digits, name: label, count: packs });
         message = `✓ ${before ? t.putAwayUnknownAgain(label, before.count) : t.putAwayUnknownOne(label)}`;
       }
       // 6.13 (#274): visible on every device (tablets do not vibrate) – in the scanner and in the dialog
@@ -1846,6 +1863,34 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const byName = el("div", "putcode");
     byName.append(name, addName);
     const parts = [el("h2", "", t.putAway), el("p", "hint", t.putAwayHint), manual, byName];
+    // 7.21 (Block 107): what the AI saw waits here until it is checked
+    const checker = this.createPhotoCheck({
+      book: async (rows) => {
+        const failed = [];
+        for (const row of rows) {
+          const extra = { name: row.name.trim(), ...(row.household ? { household: true } : {}) };
+          let left = row.count;
+          while (left > 0) {
+            const packs = Math.min(50, left);
+            const ok = await handle(row.code || null, row.code ? null : extra.name, row.date ? null : row.dateRead, { packs, best: row.household ? null : row.date || null, extra });
+            if (ok === null) {
+              row.count = left;
+              failed.push(row);
+              break;
+            }
+            left -= packs;
+          }
+        }
+        if (failed.length) status.textContent = `${status.textContent} ${checker.texts.partly}`;
+        else setTimeout(() => finish(), 0);
+        return failed;
+      },
+      changed: () => {
+        done.hidden = checker.open();
+      },
+    });
+    if (this._photoCheck) this._photoCheck.free();
+    this._photoCheck = checker;
     // 6.24 (#284, #285): a photo of the shopping – what the AI sees joins what was scanned
     const readPhotos = async (files) => {
       if (!files.length) return;
@@ -1855,9 +1900,11 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       let problem = null;
       for (const original of files) {
         let data = null;
+        let shown = null;
         try {
           // 7.6.1: the field the server reads is "file" (it was "photo": every photo failed); scaled down first
           const file = await preparePhoto(original);
+          shown = file;
           const body = new FormData();
           body.append("file", file, file.name || "photo.jpg");
           const res = await hass.fetchWithAuth(`/api/${DOMAIN}/shopping_photo`, { method: "POST", body });
@@ -1870,8 +1917,17 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           problem = t.putAwayPhotoProblem(0, { message: (err && err.message) || "" });
           data = null;
         }
+        if (data && data.direct === false && (data.items || []).length) {
+          // 7.21 (#442): nothing is booked before it was checked (unless the household chose otherwise)
+          if (this._overlay.hidden || !form.contains(checker.node)) return; // closed meanwhile
+          found += data.items.length;
+          unsure += data.items.filter((i) => i.check).length;
+          checker.add(shown, data);
+          continue;
+        }
         for (const item of (data && data.items) || []) {
           found += 1;
+          state.readAs.set(item.name.toLowerCase(), item.read || item.name);
           if (item.barcode && !item.check) {
             // 7.6.1: the digits of the barcode were readable – the exact product, like a scan
             for (let i = 0; i < item.count; i += 1) await handle(item.barcode, null, item.best_before || null);
@@ -1919,7 +1975,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     }
     const done = button("submit", t.done, () => finish());
     done.dataset.role = "putaway-done";
-    form.replaceChildren(...parts, status, list, buttonsRow(done));
+    form.replaceChildren(...parts, status, checker.node, list, buttonsRow(done));
     this._submit = null;
     render();
     this._overlay.hidden = false;
