@@ -3,6 +3,18 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.19.0
+
+Block 104 – exact consumption and spending.
+
+- **Consumption log for every area** (#431): two years, with grams and millilitres. The *Genuss / Hobby* entries stay and stay hidden from people without access; the last 30 days of the other areas come from the journal. Undone bookings leave it.
+- **Forecast by amount** (#432): products with a known size show *about 450 g per week · lasts about 2 weeks*. *Running low*, buying again by consumption, the order and the suggested minimum use it. `usage` keeps its fields and gets `amount_per_week` and `amount_unit`.
+- **What a dish really cost** (#433): the cooked history shows the cost of the booked amounts, in total and per serving, and the average; *at least* when an ingredient had no price.
+- **Spending per month** (#336): statistics, monthly report and the new `sensor.larder_spending_month` – food by section and household, next to the previous month.
+- **Monthly budget** (#114): a line on the start page, the event `larder_budget` at 80 % and 100 % and the blueprint **Larder – budget**.
+- Fixed: the button *Only move (stays empty)* in the fill dialog looked like a bare grey browser button.
+- Online demo: the tour closes the fill dialog when it goes on.
+
 ## 7.18.0
 
 Block 103 – notes, and where things on the list come from.

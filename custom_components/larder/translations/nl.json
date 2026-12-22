@@ -378,6 +378,7 @@
               "recall_state": "Terugroepacties: alleen voor deze Duitse deelstaat",
               "watch_allergens": "Allergenen in het huishouden (optioneel)",
               "waste_goal": "Doel: weggegooid onder … %",
+              "monthly_budget": "Maandbudget",
               "own_calendar": "Eigen Larder-agenda",
               "milestones": "Mijlpalen"
             },
@@ -390,6 +391,7 @@
               "recall_state": "Leeg = waarschuwingen voor alle Duitse deelstaten.",
               "watch_allergens": "Dozen waarvan allergenen of inhoud overeenkomen, krijgen een ⚠ op kaart en tegel; receptideeën laten ze weg en vermijden deze ingrediënten. Alleen een aanwijzing, geen garantie.",
               "waste_goal": "Doel voor het aandeel weggegooid voedsel per maand (0 = geen). Startpagina, maandrapport en weekoverzicht tonen hoe de maand ervoor staat.",
+              "monthly_budget": "Budget per maand voor eten en huishouden (0 = geen). Geteld wordt de waarde van wat je met een bekende prijs in voorraad legt. De startpagina toont de stand; bij 80 % en 100 % komt de gebeurtenis larder_budget (blueprint „Larder – budget”).",
               "own_calendar": "calendar.larder met datums, ontdooien en weekmenu – zonder instellen. Standaard: aan zolang hierboven geen agenda is gekozen.",
               "milestones": "Mijlpalen voor het hele huishouden (bijv. „50 dingen gered”, „30 dagen niets weggegooid”) in de statistieken en het week- en maandoverzicht – zonder ranglijst tussen personen. Uit = geen mijlpalen."
             }

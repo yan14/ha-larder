@@ -354,6 +354,7 @@ actions:
 - **`larder.take`** nimmt mit `note` eine Notiz an (*Mix: Summer evening*). Die Antwort nennt mit `containers`, aus welchen Packungen wie viel kam, mit `emptied`, ob dabei eine Packung leer wurde, und mit `undo_id` die Buchung. Ist zu wenig da, wird wie bisher der Rest genommen und `short` sagt, was fehlte; mit `strict: true` wird dann nichts gebucht, und die Aktion schlägt fehl (`not_enough`).
 - **`larder.undo`** nimmt die Buchung mit ihrer `undo_id` zurück, solange sich an der Packung seitdem nichts geändert hat (bis zu 30 Tage).
 - **`larder.get_history`** liefert die Entnahmen aus *Genuss / Hobby*, das Neueste zuerst, bis zu zwei Jahre zurück (der erste Start mit 7.16 übernimmt die letzten 30 Tage aus dem Journal): `ts`, `product`, `brand`, `outcome`, `packs`, `grams`, `note`, `area`, `undo_id`. Ohne `product` alle; mit `since` ab einem Tag. Zurückgenommene Buchungen fehlen.
+- **Seit 7.19** führt Larder das Log für alle Bereiche (zwei Jahre, höchstens 20 000 Einträge) – die Grundlage für Prognose und Ausgaben. `larder.get_history` antwortet weiterhin nur mit *Genuss / Hobby*.
 - **Ereignis `larder_stock_changed`**: eine Meldung je Packung, sobald sich dort etwas ändert – nach `larder.take` sofort, sonst nach etwa zwei Sekunden. `reason` ist `take`, `put_away`, `opened`, `weighed`, `moved`, `removed`, `undo` oder `changed`; dazu `product`, `brand`, `device_id`, `area_id`, `area`, `packs_before`/`packs_after`, `grams_before`/`grams_after`, `outcome`, `note` und `undo_id`.
 
 ```yaml

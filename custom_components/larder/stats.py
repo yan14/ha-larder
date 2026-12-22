@@ -624,7 +624,30 @@ async def async_monthly_report(hass: HomeAssistant, month: str | None = None) ->
     report = build_monthly_report(
         history.records, _current_fills(hass), month, hass.config.language or "en", history.rescues, soon_days(hass), waste_goal(hass)
     )
-    return _with_rescue(report, await async_rescue_overview(hass), review_lines, hass.config.language, month)
+    report = _with_rescue(report, await async_rescue_overview(hass), review_lines, hass.config.language, month)
+    return await _async_with_spending(hass, report, month)
+
+
+_SPENT_TEXT = {
+    "de": lambda v, b: f"🛒 Eingekauft: ca. {v}" + (f" (Vormonat {b})" if b else ""),
+    "en": lambda v, b: f"🛒 Bought: about {v}" + (f" (previous month {b})" if b else ""),
+    "fr": lambda v, b: f"🛒 Achats : environ {v}" + (f" (mois précédent {b})" if b else ""),
+    "nl": lambda v, b: f"🛒 Gekocht: ongeveer {v}" + (f" (vorige maand {b})" if b else ""),
+}
+
+
+async def _async_with_spending(hass: HomeAssistant, report: dict[str, Any], month: str) -> dict[str, Any]:
+    """7.19 (#336): what was spent on food and household in the month of the report."""
+    from .spending import async_spending  # noqa: PLC0415
+
+    year, mon = (int(x) for x in month.split("-"))
+    data = await async_spending(hass, 2, date(year, mon, 28))
+    if data is None or not data["month"]["total"]:
+        return report
+    lang = lang_code(hass.config.language or "en")
+    spent, before = data["month"]["total"], data["previous"]["total"]
+    line = _SPENT_TEXT[lang](_money(spent, lang), _money(before, lang) if before else None)
+    return {**report, "spent": spent, "spent_food": data["month"]["food"], "spent_before": before or None, "summary": f"{report['summary']}\n{line}"}
 
 
 async def async_statistics(hass: HomeAssistant, days: int | None = None) -> dict[str, Any]:
@@ -632,6 +655,10 @@ async def async_statistics(hass: HomeAssistant, days: int | None = None) -> dict
 
     history = await async_get_history(hass)
     result = build_statistics(hass, history.records, days, history.rescues)
+    from .spending import async_spending  # noqa: PLC0415
+
+    if (spending := await async_spending(hass)) is not None:
+        result["spending"] = spending  # 7.19 (#336)
     result["rescue"] = await async_rescue_overview(hass)  # 7.12 (#383): rate, streak, milestones
     return result
 

@@ -378,6 +378,7 @@
               "recall_state": "Rappels : seulement pour ce Land allemand",
               "watch_allergens": "Allergènes dans le foyer (facultatif)",
               "waste_goal": "Objectif : jeté en dessous de … %",
+              "monthly_budget": "Budget mensuel",
               "own_calendar": "Calendrier propre de Larder",
               "milestones": "Étapes"
             },
@@ -390,6 +391,7 @@
               "recall_state": "Vide = alertes pour tous les Länder allemands.",
               "watch_allergens": "Les boîtes dont les allergènes ou le contenu correspondent reçoivent un ⚠ sur la carte et la tuile ; les idées de recettes les laissent de côté et évitent ces ingrédients. Simple indication, sans garantie.",
               "waste_goal": "Objectif pour la part d'aliments jetés par mois (0 = aucun). La page d'accueil, le bilan mensuel et hebdomadaire montrent où en est le mois.",
+              "monthly_budget": "Budget par mois pour l'alimentation et la maison (0 = aucun). Il compte la valeur de ce que vous mettez en stock avec un prix connu. La page d'accueil montre où vous en êtes ; à 80 % et 100 %, l'événement larder_budget est émis (blueprint « Larder – budget »).",
               "own_calendar": "calendar.larder avec dates, décongélation et menu – sans configuration. Par défaut : actif tant qu'aucun calendrier n'est choisi ci-dessus.",
               "milestones": "Des étapes pour tout le foyer (p. ex. « 50 choses sauvées », « 30 jours sans rien jeter ») dans les statistiques et les bilans de la semaine et du mois – sans classement entre les personnes. Désactivé = pas d'étapes."
             }

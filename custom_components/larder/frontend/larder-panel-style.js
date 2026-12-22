@@ -81,6 +81,9 @@ export const STYLE = `
   .dialog .error { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); font-size: 14px; min-height: 1em; }
   .dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; }
   .dialog .buttons button { font: inherit; padding: 8px 14px; border-radius: 8px; cursor: pointer; border: 0; }
+  /* 7.19: "Just move it" looked like a bare browser button */
+  .dialog button.onlymove { font: inherit; min-height: 44px; width: 100%; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--divider-color); background: none; color: var(--primary-color); cursor: pointer; }
+  .dialog button.onlymove[hidden] { display: none; }
   .dialog .buttons button.cancel { background: none; color: var(--primary-color); }
   .dialog .buttons button.submit { background: var(--primary-color); color: var(--text-primary-color, #fff); }
   .row.vacrow label.check, .row.shoprow label.check, .row.flexrow label.check { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 14px;

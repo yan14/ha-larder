@@ -378,6 +378,7 @@
               "recall_state": "Rückrufwarnungen: nur für dieses Bundesland",
               "watch_allergens": "Allergene im Haushalt (optional)",
               "waste_goal": "Ziel: weggeworfen unter … %",
+              "monthly_budget": "Monatsbudget",
               "own_calendar": "Eigener Larder-Kalender",
               "milestones": "Meilensteine"
             },
@@ -390,6 +391,7 @@
               "recall_state": "Leer = Warnungen für alle Bundesländer.",
               "watch_allergens": "Dosen, deren Allergene oder Inhalt dazu passen, bekommen ein ⚠ auf Karte und Kachel; Rezeptideen lassen sie weg und meiden diese Zutaten. Nur ein Hinweis, keine Garantie.",
               "waste_goal": "Monatsziel für den Anteil weggeworfener Lebensmittel (0 = kein Ziel). Startseite, Monatsbericht und Wochenrückblick zeigen, wie der Monat dazu steht.",
+              "monthly_budget": "Budget pro Monat für Lebensmittel und Haushalt (0 = keins). Gezählt wird der Wert dessen, was du mit bekanntem Preis in den Vorrat legst. Die Startseite zeigt den Stand, bei 80 % und 100 % kommt das Ereignis larder_budget (Blueprint „Larder – budget“).",
               "own_calendar": "calendar.larder mit MHD, Auftauen und Wochenplan – ohne Einrichtung. Standard: an, solange oben kein Kalender gewählt ist.",
               "milestones": "Meilensteine für den ganzen Haushalt (z. B. „50 Sachen gerettet“, „30 Tage nichts weggeworfen“) in der Statistik und im Wochen- und Monatsrückblick – ohne Rangliste zwischen Personen. Aus = keine Meilensteine."
             }

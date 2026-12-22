@@ -39,6 +39,7 @@ Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** beim Ha
 | Vorrat: Tage bis zum nächsten Einkauf | 7 Tage | Für wie viele Tage Verbrauch der vorgeschlagene Mindestbestand reicht und ab wann ein Produkt *bald leer* ist, siehe [Vorrat](containers.md#bestand) |
 | Bald leer: gleich auf die Einkaufsliste | aus | Produkte, die bald leer sind, kommen sofort auf die Einkaufsliste, siehe [Vorrat](containers.md#bestand) |
 | Ziel: weggeworfen unter … % | 0 (kein Ziel) | Monatsziel für den Anteil Weggeworfenes (seit 6.17): Startseite, Statistik, Monatsbericht und Wochenrückblick zeigen den Stand, siehe [Statistik](dashboard.md#statistik) |
+| Monatsbudget | 0 (keins) | Budget pro Monat für Lebensmittel und Haushalt (seit 7.19), siehe [Statistik](dashboard.md#statistik) |
 | Rückrufwarnungen (lebensmittelwarnung.de) | an | Öffentliche Rückrufe mit dem Vorrat abgleichen, siehe [Rückrufwarnungen](containers.md#rückrufwarnungen) |
 | Rückrufwarnungen: nur für dieses Bundesland | alle | Nur Warnungen, die dieses Bundesland betreffen |
 | Wochenplan-Vorschlag: Quelle | Rezeptbuch, sonst KI | Woher die Gerichte des [Wochenvorschlags](kitchen.md#wochenvorschlag) kommen |
@@ -122,6 +123,7 @@ Seit 5.3 hat der Haupteintrag **Larder** sieben Sensoren für eigene Automatione
 | `sensor.larder_stock_value` | Wert der Packungen im Vorrat, in der Währung von Home Assistant (Attribute: wie viele Produkte einen Preis haben) |
 | `sensor.larder_shopping_open` | Offene Einträge auf den Einkaufslisten von Larder (Attribut `lists`) |
 | `sensor.larder_rescue_rate` | Rettungsquote dieses Monats in % (verbraucht statt weggeworfen), Attribute: gegessen, weggeworfen, gerettet, Serie, Rekord, Meilensteine (seit 7.12) |
+| `sensor.larder_spending_month` | Wert dessen, was diesen Monat in den Vorrat kam (seit 7.19), Attribute: Lebensmittel, Haushalt, Vormonat, ohne Preis, Budget, Rest und Prozent |
 | `sensor.larder_supply_days` | Für wie viele Tage der [Notvorrat](kitchen.md#notvorrat) reicht (wenn der Check an ist) |
 | `sensor.larder_meal_today` | Das Gericht von heute (bei mehreren die letzte Mahlzeit); Attribute: `meal`, `recipe_id`, `servings`, `missing` (fehlende Zutaten), `thaw`, `dishes` (seit 7.16) |
 | `image.larder_meal_today` | Das Foto dazu, z. B. für eine Bild-Karte oder ein Wandtablet (seit 7.16) |
@@ -175,6 +177,7 @@ Seit 7.17, für Automationen mit dem Auslöser *Ereignis*:
 | `larder_cooked` | nach *Gekocht* (Rezept, Wochenplan, Sprache, `larder.cooked`) | `recipe`, `recipe_id`, `servings`, `who`, `user_id`, `emptied` |
 | `larder_put_away` | etwas kam neu in den Vorrat (je Eintrag; nicht beim Umräumen und Rückgängig machen) | `product`, `brand`, `count`, `kind`, `area`, `area_id`, `compartment`, `best_before`, `device_id`, `name`, `who`, `user_id`, `leisure` (Bereich *Genuss / Hobby*) |
 | `larder_shopping_done` | **🏁 Einkauf fertig** auf der Seite Einkaufen | `store`, `count`, `total` (soweit Preise bekannt sind), `open`, `who`, `user_id` |
+| `larder_budget` | 80 % oder 100 % des Monatsbudgets sind erreicht (je einmal im Monat, seit 7.19) | `level` (80 oder 100), `amount`, `spent`, `left`, `percent`, `month` |
 
 ### Geräte-Auslöser
 

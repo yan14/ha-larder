@@ -110,6 +110,8 @@ const TEXT = {
     transferFailed: "Umfüllen fehlgeschlagen.",
     stockTitle: "Bestand",
     usageLasts: (weeks, takes, months) => `reicht noch ca. ${weeks} · aus ${takes} Entnahmen in ${months}`,
+    usagePerWeek: (amount) => `ca. ${amount} pro Woche · `,
+    suggestMinAbout: (n, amount) => `Vorschlag: mindestens ${n} (ca. ${amount})`,
     suggestMin: (n) => `Vorschlag: mindestens ${n}`,
     priceEach: (p, est) => `${est ? "ca. " : ""}${p} € je Packung${est ? " (Open Prices)" : ""}`,
     priceHistory: "Preisverlauf",
@@ -357,6 +359,8 @@ const TEXT = {
     transferFailed: "Moving failed.",
     stockTitle: "Stock",
     usageLasts: (weeks, takes, months) => `lasts about ${weeks} · from ${takes} takes in ${months}`,
+    usagePerWeek: (amount) => `about ${amount} per week · `,
+    suggestMinAbout: (n, amount) => `Suggested: at least ${n} (about ${amount})`,
     suggestMin: (n) => `Suggested: at least ${n}`,
     priceEach: (p, est) => `${est ? "approx. " : ""}€${p} per pack${est ? " (Open Prices)" : ""}`,
     priceHistory: "Price history",
@@ -604,6 +608,8 @@ const TEXT = {
     transferFailed: "Le transvasement a échoué.",
     stockTitle: "Stock",
     usageLasts: (weeks, takes, months) => `tient environ ${weeks} · d'après ${takes} prélèvements en ${months}`,
+    usagePerWeek: (amount) => `environ ${amount} par semaine · `,
+    suggestMinAbout: (n, amount) => `Suggestion : au moins ${n} (environ ${amount})`,
     suggestMin: (n) => `Suggestion : au moins ${n}`,
     priceEach: (p, est) => `${est ? "env. " : ""}${p} € par paquet${est ? " (Open Prices)" : ""}`,
     priceHistory: "Historique des prix",
@@ -851,6 +857,8 @@ const TEXT = {
     transferFailed: "Overdoen mislukt.",
     stockTitle: "Voorraad",
     usageLasts: (weeks, takes, months) => `gaat ongeveer ${weeks} mee · uit ${takes} keer pakken in ${months}`,
+    usagePerWeek: (amount) => `ca. ${amount} per week · `,
+    suggestMinAbout: (n, amount) => `Voorstel: minstens ${n} (ca. ${amount})`,
     suggestMin: (n) => `Voorstel: minstens ${n}`,
     priceEach: (p, est) => `${est ? "ca. " : ""}€ ${p} per verpakking${est ? " (Open Prices)" : ""}`,
     priceHistory: "Prijsverloop",
@@ -2440,12 +2448,12 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const sub = [p.group ? t.groupOf(p.group) : null, p.pack_size > 1 ? t.stockPacks(packs) : null, total, p.brand, p.package, listName, p.earliest ? t.stockEarliest(fmtDate(hass, p.earliest)) : null].filter(Boolean).join(" · ");
     if (sub) item.append(el("div", "sub", sub));
     if (p.usage) {
-      const line = el("div", "usage", t.usageLasts(spanText(p.usage.lasts_days, de, false, hass.language), p.usage.takes, spanText(p.usage.days, de, true, hass.language)));
+      const line = el("div", "usage", `${p.usage.amount_per_week ? t.usagePerWeek(fmtAmount(p.usage.amount_per_week, p.usage.amount_unit, comma, t.sizeUnits)) : ""}${t.usageLasts(spanText(p.usage.lasts_days, de, false, hass.language), p.usage.takes, spanText(p.usage.days, de, true, hass.language))}`);
       line.dataset.role = "stock-usage";
       item.append(line);
     }
     if (p.suggested_min && p.suggested_min !== p.min) {
-      const suggest = button("link", t.suggestMin(p.suggested_min), async () => {
+      const suggest = button("link", p.suggested_min_amount ? t.suggestMinAbout(p.suggested_min, fmtAmount(p.suggested_min_amount, p.usage.amount_unit, comma, t.sizeUnits)) : t.suggestMin(p.suggested_min), async () => {
         min.value = String(p.suggested_min);
         min.dispatchEvent(new Event("change"));
       });

@@ -39,6 +39,7 @@ Settings → Devices & services → **Larder** → **Configure** on the main ent
 | Stock: days until the next shopping trip | 7 days | How many days of use the suggested minimum stock covers and when a product is *running low*, see [Stock](containers.md#stock) |
 | Running low: add to the shopping list right away | off | Products running low go onto the shopping list at once, see [Stock](containers.md#stock) |
 | Goal: thrown away below … % | 0 (none) | Monthly goal for the share thrown away (since 6.17): start page, statistics, monthly report and weekly review show how it stands, see [Statistics](dashboard.md#statistics) |
+| Monthly budget | 0 (none) | Budget per month for food and household (since 7.19), see [Statistics](dashboard.md#statistics) |
 | Recall warnings (lebensmittelwarnung.de) | on | Compare public recalls with the stock, see [Recall warnings](containers.md#recall-warnings) |
 | Recall warnings: only for this German state | all | Only warnings that concern this state |
 | Week plan suggestion: source | Recipe book, otherwise AI | Where the dishes of the [week suggestion](kitchen.md#week-suggestion) come from |
@@ -122,6 +123,7 @@ Since 5.3 the main entry **Larder** has seven sensors for your own automations a
 | `sensor.larder_stock_value` | Value of the packs in stock, in Home Assistant's currency (attributes: how many products have a price) |
 | `sensor.larder_shopping_open` | Open items on the shopping lists Larder uses (attribute `lists`) |
 | `sensor.larder_rescue_rate` | Rescue rate of this month in % (used up instead of thrown away), attributes: eaten, thrown away, rescued, streak, record, milestones (since 7.12) |
+| `sensor.larder_spending_month` | Value of what came into stock this month (since 7.19), attributes: food, household, previous month, without a price, budget, left and percent |
 | `sensor.larder_supply_days` | Days the [emergency supply](kitchen.md#emergency-supply) lasts (when the check is on) |
 | `sensor.larder_meal_today` | Today's dish (the last meal of the day when there are several); attributes: `meal`, `recipe_id`, `servings`, `missing` (ingredients), `thaw`, `dishes` (since 7.16) |
 | `image.larder_meal_today` | Its photo, e.g. for a picture card or a wall tablet (since 7.16) |
@@ -175,6 +177,7 @@ Since 7.17, for automations with the trigger *Event*:
 | `larder_cooked` | after *Cooked* (recipe, week plan, voice, `larder.cooked`) | `recipe`, `recipe_id`, `servings`, `who`, `user_id`, `emptied` |
 | `larder_put_away` | something new came into the stock (per entry; not when moving or undoing) | `product`, `brand`, `count`, `kind`, `area`, `area_id`, `compartment`, `best_before`, `device_id`, `name`, `who`, `user_id`, `leisure` (*Genuss / Hobby* area) |
 | `larder_shopping_done` | **🏁 Shopping done** on the Shopping page | `store`, `count`, `total` (as far as prices are known), `open`, `who`, `user_id` |
+| `larder_budget` | 80 % or 100 % of the monthly budget is reached (once per month each, since 7.19) | `level` (80 or 100), `amount`, `spent`, `left`, `percent`, `month` |
 
 ### Device triggers
 

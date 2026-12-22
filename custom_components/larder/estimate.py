@@ -45,6 +45,7 @@ from .const import (
     CONF_MEALIE_PLAN,
     CONF_MEALS,
     CONF_MILESTONES,
+    CONF_MONTHLY_BUDGET,
     CONF_NFC_NOTIFY,
     CONF_OFFER_SENSORS,
     CONF_OPENED_DAYS,
@@ -364,6 +365,7 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_SUPPLY_CHECK: ("supply_check", True, _flag),
     CONF_SUPPLY_PERSONS: ("supply_persons", 2, _number(1, 20)),
     CONF_SUPPLY_DAYS: ("supply_days", 10, _number(3, 30)),
+    CONF_MONTHLY_BUDGET: ("monthly_budget", 0, _number(0, 100000)),  # 7.19 (#114)
     CONF_WASTE_GOAL: ("waste_goal", 0, _number(0, 50)),  # 6.17 (#287)
     CONF_MILESTONES: ("milestones", True, _flag),  # 7.12 (#383)
     # 6.16 (#263): features in use (all on by default)

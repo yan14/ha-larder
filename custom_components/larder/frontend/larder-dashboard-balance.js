@@ -16,6 +16,18 @@ const TEXT = {
     rescuedValue: (v) => `ca. ${v} gerettet – rechtzeitig gegessen oder eingefroren`,
     rescuedHint: "Gerettet: in den letzten Tagen vor dem Datum gegessen, gekocht oder eingefroren.",
     goalTitle: "🎯 Ziel",
+    budgetLine: (spent, amount, p) => `💶 Budget: ${spent} von ${amount} (${p} %)`,
+    spendTitle: (month) => `💶 Eingekauft im ${month}`,
+    spendFood: "Lebensmittel",
+    spendHousehold: "Haushalt",
+    spendTotal: "zusammen",
+    spendBefore: (v) => `Vormonat bis zum gleichen Tag: ${v}`,
+    spendBeforeAll: (v) => `Vormonat gesamt: ${v}`,
+    spendUnpriced: (n) => `${n} ${n === 1 ? "Eintrag" : "Einträge"} ohne Preis nicht mitgezählt.`,
+    spendEstimated: "Zum Teil mit Durchschnittspreisen aus Open Prices.",
+    spendHint: "Wert dessen, was in den Vorrat kam. Genuss / Hobby, Hausapotheke und Gutscheine zählen nicht mit.",
+    spendWas: (v) => `Vormonat ${v}`,
+    spendNone: "Diesen Monat kam noch nichts mit Preis in den Vorrat.",
     goalLine: (month, p, g, reached) => `🎯 ${month}: ${p} % weggeworfen – ${reached ? "Ziel erreicht" : `Ziel: unter ${g} %`}`,
     trendsTitle: "📈 Trends pro Kategorie",
     trendsHint: "Weggeworfen in den letzten 3 Monaten, verglichen mit den 3 davor.",
@@ -45,6 +57,18 @@ const TEXT = {
     rescuedValue: (v) => `about ${v} rescued – eaten or frozen in time`,
     rescuedHint: "Rescued: eaten, cooked or frozen in the last days before the date.",
     goalTitle: "🎯 Goal",
+    budgetLine: (spent, amount, p) => `💶 Budget: ${spent} of ${amount} (${p} %)`,
+    spendTitle: (month) => `💶 Bought in ${month}`,
+    spendFood: "food",
+    spendHousehold: "household",
+    spendTotal: "together",
+    spendBefore: (v) => `Previous month up to the same day: ${v}`,
+    spendBeforeAll: (v) => `Whole previous month: ${v}`,
+    spendUnpriced: (n) => `${n} ${n === 1 ? "entry" : "entries"} without a price not counted.`,
+    spendEstimated: "Partly with average prices from Open Prices.",
+    spendHint: "Value of what came into stock. Genuss / Hobby, medicine and vouchers are not counted.",
+    spendWas: (v) => `previous month ${v}`,
+    spendNone: "Nothing with a price came into stock this month yet.",
     goalLine: (month, p, g, reached) => `🎯 ${month}: ${p} % thrown away – ${reached ? "goal reached" : `goal: below ${g} %`}`,
     trendsTitle: "📈 Trends per category",
     trendsHint: "Thrown away in the last 3 months, compared with the 3 before.",
@@ -74,6 +98,18 @@ const TEXT = {
     rescuedValue: (v) => `environ ${v} sauvés – mangés ou congelés à temps`,
     rescuedHint: "Sauvé : mangé, cuisiné ou congelé dans les derniers jours avant la date.",
     goalTitle: "🎯 Objectif",
+    budgetLine: (spent, amount, p) => `💶 Budget : ${spent} sur ${amount} (${p} %)`,
+    spendTitle: (month) => `💶 Achats en ${month}`,
+    spendFood: "alimentation",
+    spendHousehold: "maison",
+    spendTotal: "au total",
+    spendBefore: (v) => `Mois précédent jusqu'au même jour : ${v}`,
+    spendBeforeAll: (v) => `Mois précédent entier : ${v}`,
+    spendUnpriced: (n) => `${n} ${n === 1 ? "entrée" : "entrées"} sans prix non comptées.`,
+    spendEstimated: "En partie avec des prix moyens d'Open Prices.",
+    spendHint: "Valeur de ce qui est entré en stock. Genuss / Hobby, pharmacie et bons ne comptent pas.",
+    spendWas: (v) => `mois précédent ${v}`,
+    spendNone: "Rien avec un prix n'est encore entré en stock ce mois-ci.",
     goalLine: (month, p, g, reached) => `🎯 ${month} : ${p} % jetés – ${reached ? "objectif atteint" : `objectif : moins de ${g} %`}`,
     trendsTitle: "📈 Tendances par catégorie",
     trendsHint: "Jeté ces 3 derniers mois, comparé aux 3 précédents.",
@@ -103,6 +139,18 @@ const TEXT = {
     rescuedValue: (v) => `ongeveer ${v} gered – op tijd gegeten of ingevroren`,
     rescuedHint: "Gered: in de laatste dagen voor de datum gegeten, gekookt of ingevroren.",
     goalTitle: "🎯 Doel",
+    budgetLine: (spent, amount, p) => `💶 Budget: ${spent} van ${amount} (${p} %)`,
+    spendTitle: (month) => `💶 Gekocht in ${month}`,
+    spendFood: "eten",
+    spendHousehold: "huishouden",
+    spendTotal: "samen",
+    spendBefore: (v) => `Vorige maand tot dezelfde dag: ${v}`,
+    spendBeforeAll: (v) => `Hele vorige maand: ${v}`,
+    spendUnpriced: (n) => `${n} ${n === 1 ? "regel" : "regels"} zonder prijs niet meegeteld.`,
+    spendEstimated: "Deels met gemiddelde prijzen van Open Prices.",
+    spendHint: "Waarde van wat in voorraad kwam. Genuss / Hobby, medicijnen en bonnen tellen niet mee.",
+    spendWas: (v) => `vorige maand ${v}`,
+    spendNone: "Deze maand kwam nog niets met een prijs in voorraad.",
     goalLine: (month, p, g, reached) => `🎯 ${month}: ${p} % weggegooid – ${reached ? "doel gehaald" : `doel: onder ${g} %`}`,
     trendsTitle: "📈 Trends per categorie",
     trendsHint: "Weggegooid in de laatste 3 maanden, vergeleken met de 3 daarvoor.",
@@ -132,7 +180,7 @@ export function balanceTexts(hass) {
   return pickLang(TEXT, hass);
 }
 
-export function installBalance(Dashboard, { el, DOMAIN, money }) {
+export function installBalance(Dashboard, { el, DOMAIN, money, sectionNames }) {
   const proto = Dashboard.prototype;
   const comma = (hass) => /^(de|fr|nl)/.test(String((hass && hass.language) || "").toLowerCase());
   const section = (title, role, ...children) => {
@@ -179,6 +227,91 @@ export function installBalance(Dashboard, { el, DOMAIN, money }) {
       out.push(section(bt.trendsTitle, "trends", list, el("p", "note", bt.trendsHint)));
     }
     return out;
+  };
+
+  // ----- 7.19: spending and the monthly budget (#336, #114) -----
+
+  /** For the line on the start page; the statistics bring their own. */
+  proto.loadSpending = async function loadSpending() {
+    const hass = this._hass;
+    if (!hass || !hass.callWS || (this.feature && !this.feature("prices"))) return;
+    try {
+      this._spending = await hass.callWS({ type: `${DOMAIN}/spending`, months: 2 });
+    } catch {
+      this._spending = null;
+    }
+    this._sig = "";
+    this._update();
+  };
+
+  proto.budgetLine = function budgetLine(spending = this._spending) {
+    const b = spending && spending.budget;
+    if (!b || (this.feature && !this.feature("prices"))) return null;
+    const line = el("p", `goalline priceinfo ${b.level === "ok" ? "ok" : "miss"}`, balanceTexts(this._hass).budgetLine(this._euro(b.spent), this._euro(b.amount), b.percent));
+    line.dataset.role = "budget-line";
+    return line;
+  };
+
+  /** "Bought in December": food, household, per section next to the previous month, the months as bars. */
+  proto.spendingBox = function spendingBox(sp) {
+    if (!sp || !sp.months || (this.feature && !this.feature("prices")) || !sp.months.some((m) => m.total || m.unpriced)) return null;
+    const bt = balanceTexts(this._hass);
+    const euro = (v) => this._euro(v);
+    const lang = this._lang();
+    const day = (key) => {
+      const [y, m] = key.split("-").map(Number);
+      return new Date(y, m - 1, 1);
+    };
+    const parts = [];
+    if (sp.month.total) {
+      const figs = el("div", "figs");
+      const fig = (value, label) => {
+        const f = el("div", "fig");
+        f.append(el("span", "num", euro(value)), el("span", "lbl", label));
+        figs.append(f);
+      };
+      fig(sp.month.food, bt.spendFood);
+      if (sp.month.household) {
+        fig(sp.month.household, bt.spendHousehold);
+        fig(sp.month.total, bt.spendTotal);
+      }
+      parts.push(figs);
+    } else parts.push(el("p", "note", bt.spendNone));
+    const budget = this.budgetLine(sp);
+    if (budget) parts.push(budget);
+    if (sp.previous.total) parts.push(el("p", "note", `${bt.spendBefore(euro(sp.previous_same_day))} · ${bt.spendBeforeAll(euro(sp.previous.total))}`));
+    if (sp.sections.length) {
+      const names = sectionNames(this._hass);
+      const list = el("ol", "rank");
+      list.dataset.role = "spending-sections";
+      for (const s of sp.sections.slice(0, 8)) {
+        const li = el("li");
+        li.append(el("span", "name", names[s.section] || s.section), el("span", "count", [euro(s.value), s.before ? bt.spendWas(euro(s.before)) : ""].filter(Boolean).join(" · ")));
+        list.append(li);
+      }
+      parts.push(list);
+    }
+    if (sp.months.filter((m) => m.total).length > 1) {
+      const max = Math.max(...sp.months.map((m) => m.total));
+      const chart = el("div", "months");
+      for (const m of sp.months) {
+        const col = el("div", "month");
+        const stack = el("div", "stack");
+        const seg = el("div", "seg spent");
+        seg.style.height = `${(100 * m.total) / max}%`;
+        stack.append(seg);
+        stack.title = euro(m.total);
+        col.append(stack, el("span", "lbl", day(m.month).toLocaleDateString(lang, { month: "short" })));
+        chart.append(col);
+      }
+      parts.push(chart);
+    }
+    if (sp.month.unpriced) parts.push(el("p", "note", bt.spendUnpriced(sp.month.unpriced)));
+    if (sp.estimated) parts.push(el("p", "note", bt.spendEstimated));
+    parts.push(el("p", "note", bt.spendHint));
+    const box = section(bt.spendTitle(day(sp.month.month).toLocaleDateString(lang, { month: "long" })), "spending", ...parts);
+    box.classList.add("priceinfo");
+    return box;
   };
 
   /** One line for the start page: the month so far against the goal (from the monthly report). */

@@ -302,6 +302,20 @@ for (const [id, name] of [["todo.einkaufsliste", de ? "Einkaufsliste" : "Shoppin
   states[id] = { entity_id: id, state: id === "todo.einkaufsliste" ? "4" : "0", attributes: { friendly_name: name } };
 }
 let demoCooking = null;
+// 7.19 (#336, #114): sample spending, always for the months up to today
+function demoSpending() {
+  const now = new Date();
+  const values = [[268, 41], [301, 22], [284, 35], [297, 18], [312, 44], [231.4, 26.9]];
+  const months = values.map(([food, household], i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (values.length - 1 - i), 1);
+    return { month: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, food, household, unpriced: i === 5 ? 3 : 0, total: Math.round((food + household) * 100) / 100 };
+  });
+  return {
+    months, month: months[5], previous: months[4], previous_same_day: 249.8, estimated: true,
+    sections: [["fridge", 62.3, 71], ["produce", 54.1, 66.4], ["meat", 48.7, 59.9], ["frozen", 35.1, 76.2], ["bakery", 31.2, 38.5]].map(([section, value, before]) => ({ section, value, before })),
+    budget: { amount: 350, spent: 258.3, left: 91.7, percent: 74, level: "ok" },
+  };
+}
 const hass = {
   entities, devices, states, language: lang, user: { is_admin: true, name: "Yan" },
   areas: Object.fromEntries(Object.entries(areas).map(([k, v]) => [k, { area_id: k, name: v, labels: areaLabels[k] || [] }])),
@@ -356,7 +370,9 @@ const hass = {
         ],
         thaw: [{ cc: "X", device_id: "demo03", name: "Box 4", content: "Bolognese sauce", plan: "Spaghetti bolognese", date: iso(1), days_until: 1 }], meals: ["Lunch", "Dinner"] };
     }
+    if (msg.type === "larder/spending") return demoSpending();
     if (msg.type === "larder/statistics") return de ? {
+      spending: demoSpending(),
       days: 90, emptied: 23, eaten: 19, thrown: 4, unknown: 0, waste_percent: 17, avg_days_stored: 9.4, thrown_co2: { kg: 3.1, count: 4, assumed: 2, estimate: true },
       top_thrown: [{ content: "Käse", count: 2 }, { content: "Gekochte Eier", count: 1 }, { content: "Suppe", count: 1 }],
       top_eaten: [{ content: "Bolognese-Sauce", count: 5 }, { content: "Gulasch", count: 3 }, { content: "Lachs", count: 3 }],
@@ -366,6 +382,7 @@ const hass = {
       rescued: 7, rescued_value: 18.4, rescued_priced: 5, goal: { goal: 15, month: "2026-12", percent: 9, eaten: 10, thrown: 1, reached: true },
       rescue: { month: { month: "2026-12", rate: 91, eaten: 10, thrown: 1 }, months: [{ month: "2026-12", rate: 91, eaten: 10, thrown: 1 }, { month: "2026-11", rate: 75, eaten: 3, thrown: 1 }, { month: "2026-10", rate: 86, eaten: 6, thrown: 1 }], streak: { days: 12, best: 19, ever_thrown: true }, milestones: [{ id: "rescued_10", label: "🏅 10 Sachen gerettet" }, { id: "streak_7", label: "🔥 7 Tage nichts weggeworfen" }], new_milestones: [], next_milestone: { id: "rescued_50", label: "🏅 50 Sachen gerettet", missing: 43 } },
       trends: [{ category: "bread", thrown: 3, before: 1, trend: "up", share: 20, tip: "Kleiner kaufen oder die Hälfte einfrieren und scheibenweise auftauen." }, { category: "dairy", thrown: 2, before: 4, trend: "down", share: 8, tip: "Kleinere Packungen; Angebrochenes nach vorne stellen." }] } : {
+      spending: demoSpending(),
       days: 90, emptied: 23, eaten: 19, thrown: 4, unknown: 0, waste_percent: 17, avg_days_stored: 9.4, thrown_co2: { kg: 3.1, count: 4, assumed: 2, estimate: true },
       top_thrown: [{ content: "Cheese", count: 2 }, { content: "Boiled eggs", count: 1 }, { content: "Soup", count: 1 }],
       top_eaten: [{ content: "Bolognese sauce", count: 5 }, { content: "Goulash", count: 3 }, { content: "Salmon", count: 3 }],

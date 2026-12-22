@@ -12,7 +12,7 @@ const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).se
 const REPO = "https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/";
 export const BLUEPRINTS = ["expiry_notification", "battery_alerts", "stocktake_due", "medicine_reminder", "weekly_review", "rescue_list", "meal_today", "stock_alerts"];
 /** 6.32 (#330): the other blueprints, behind "More blueprints" – so the dialog really has every one. */
-export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce", "cooking_timer", "offer_alerts", "tag_take", "after_cooking"];
+export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce", "cooking_timer", "offer_alerts", "tag_take", "after_cooking", "budget"];
 
 /** my.home-assistant.io link that opens the import dialog of a Larder blueprint. */
 export function blueprintImportUrl(name) {
@@ -83,6 +83,7 @@ const TEXT = {
       cooking_timer: ["Kochtimer", "Ansage oder Push, wenn ein Timer im Kochmodus abgelaufen ist."],
       tag_take: ["Per Tag oder QR-Code entnehmen", "Tag scannen (z. B. am Klopapier) – das Handy fragt „1× Klopapier entnehmen?“, Ja bucht es aus und sagt, wie viel noch da ist."],
       after_cooking: ["Nach dem Kochen", "Einige Zeit nach „Gekocht“ eine Erinnerung, z. B. „Lasagne – Spülmaschine starten?“, oder eine eigene Aktion."],
+      budget: ["Monatsbudget", "Einmal bei 80 % und einmal bei 100 % des Budgets für Lebensmittel und Haushalt."],
       offer_alerts: ["Angebote, die ihr braucht", "Push, wenn etwas von der Liste, Knappes oder oft Gekauftes im Angebot ist – höchstens einmal pro Woche und Produkt."],
     },
     moreBlueprints: (n) => `Weitere Blueprints (${n})`,
@@ -161,6 +162,7 @@ const TEXT = {
       cooking_timer: ["Cooking timer", "An announcement or push when a timer of the cooking mode is done."],
       tag_take: ["Take by tag or QR code", "Scan a tag (e.g. at the toilet paper) – the phone asks “Take 1× toilet paper?”, Yes takes it out and says how much is left."],
       after_cooking: ["After cooking", "Some time after “Cooked” a reminder, e.g. “Lasagne – start the dishwasher?”, or an action of your own."],
+      budget: ["Monthly budget", "Once at 80 % and once at 100 % of the budget for food and household."],
       offer_alerts: ["Offers you need", "A push when something on the list, running low or bought often is on offer – at most once a week per product."],
     },
     moreBlueprints: (n) => `More blueprints (${n})`,
@@ -249,6 +251,7 @@ const TEXT = {
       cooking_timer: ["Minuteur cuisine", "Une annonce ou un push quand un minuteur du mode cuisine est terminé."],
       tag_take: ["Prendre par tag ou QR code", "Scanne un tag (p. ex. au papier toilette) – le téléphone demande « Prendre 1× papier toilette ? », Oui le retire et dit ce qui reste."],
       after_cooking: ["Après la cuisine", "Quelque temps après « Cuisiné », un rappel, p. ex. « Lasagnes – lancer le lave-vaisselle ? », ou une action à toi."],
+      budget: ["Budget mensuel", "Une fois à 80 % et une fois à 100 % du budget pour l'alimentation et la maison."],
       offer_alerts: ["Promotions utiles", "Un push quand un article de la liste, presque épuisé ou souvent acheté est en promotion – au plus une fois par semaine et par produit."],
     },
     cancel: "Annuler",
@@ -327,6 +330,7 @@ const TEXT = {
       cooking_timer: ["Kooktimer", "Een melding of push als een timer van de kookmodus klaar is."],
       tag_take: ["Pakken via tag of QR-code", "Scan een tag (bijv. bij het wc-papier) – de telefoon vraagt „1× wc-papier pakken?”, Ja boekt het af en zegt hoeveel er nog is."],
       after_cooking: ["Na het koken", "Enige tijd na „Gekookt” een herinnering, bijv. „Lasagne – vaatwasser aanzetten?”, of een eigen actie."],
+      budget: ["Maandbudget", "Eén keer bij 80 % en één keer bij 100 % van het budget voor eten en huishouden."],
       offer_alerts: ["Aanbiedingen die jullie nodig hebben", "Een melding als iets van de lijst, bijna op of vaak gekocht in de aanbieding is – hoogstens één keer per week per product."],
     },
     cancel: "Annuleren",

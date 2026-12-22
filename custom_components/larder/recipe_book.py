@@ -240,12 +240,12 @@ class RecipeBook:
 
     # 7.8 (#394): history
 
-    async def async_note_cooked(self, recipe_id: str | None, by: str | None, servings: int | None) -> dict[str, Any] | None:
+    async def async_note_cooked(self, recipe_id: str | None, by: str | None, servings: int | None, cost: dict[str, Any] | None = None) -> dict[str, Any] | None:
         """One more "cooked" (newest first, the last MAX_HISTORY kept; the count goes on)."""
         recipe = self._recipes.get(recipe_id) if recipe_id else None
         if recipe is None:
             return None
-        entry = {"at": dt_util.now().isoformat(timespec="seconds"), **({"by": by} if by else {}), **({"servings": int(servings)} if servings else {})}
+        entry = {"at": dt_util.now().isoformat(timespec="seconds"), **({"by": by} if by else {}), **({"servings": int(servings)} if servings else {}), **(cost or {})}
         history = [entry, *(recipe.get("cooked") or [])]
         dropped = history[MAX_HISTORY:]
         recipe["cooked"] = history[:MAX_HISTORY]
@@ -389,7 +389,12 @@ async def async_note_cooked(
     recipe = book.get(recipe_id)
     who = user.name if user else None
     if recipe is not None:
-        await book.async_note_cooked(recipe_id, who, servings)
+        from .spending import cost_entry  # noqa: PLC0415 - avoids an import cycle
+
+        cost = cost_entry(hass, recipe, (result or {}).get("cost"))  # 7.19 (#433)
+        if cost and (people := servings or servings_of(recipe)):
+            cost["cost_per_serving"] = round(cost["cost"] / people, 2)
+        await book.async_note_cooked(recipe_id, who, servings, cost)
     async_fire_cooked(hass, (recipe or {}).get("title") or title, recipe_id if recipe else None, servings, who, user_id, result)
 
 

@@ -269,12 +269,22 @@ def rank_recipes(recipes: list[dict[str, Any]], items: list[dict[str, Any]], soo
 
 async def async_use_up(
     hass: HomeAssistant, ccs: list[str], amounts: dict[str, int] | None = None, grams: dict[str, float] | None = None
-) -> dict[str, int]:
+) -> dict[str, Any]:
     """6.16 (#262): one booking in the journal; see `_async_use_up`."""
     from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
 
-    with journal_scope("cooked"):
-        return await _async_use_up(hass, ccs, amounts, grams)
+    with journal_scope("cooked") as scope:
+        result: dict[str, Any] = await _async_use_up(hass, ccs, amounts, grams)
+        # 7.19 (#433): what it really cost, from the bookings just made
+        from .estimate import feature_on  # noqa: PLC0415
+        from .journal import async_get_journal  # noqa: PLC0415
+        from .spending import dish_cost  # noqa: PLC0415
+
+        if feature_on(hass, "prices"):
+            cost = dish_cost(hass, await (await async_get_journal(hass)).async_flush(scope["group"]))
+            if cost["total"]:
+                result["cost"] = cost
+        return result
 
 
 async def _async_use_up(

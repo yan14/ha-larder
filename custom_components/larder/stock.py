@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 import logging
+import math
 import re
 from typing import Any
 import uuid
@@ -43,7 +44,7 @@ from .const import (
     SIGNAL_STOCK_CHANGED,
     larder_id,
 )
-from .consumption import async_open_prices, forecast, price_of, suggested_minimum
+from .consumption import async_open_prices, forecast, forecast_amount, price_of, suggested_minimum
 from .devices import device_of, entry_of
 from .entity import kind_of
 from .estimate import async_get_estimator, storage_context
@@ -636,9 +637,16 @@ class Stock:
             self.recalls_sent = [*self.recalls_sent, recall_id][-500:]
             self._save()
 
-    def usage(self, content: str | None) -> dict[str, Any] | None:
+    def usage(self, content: str | None, package: str | None = None) -> dict[str, Any] | None:
         key = product_key(content)
-        return forecast([t for t in self.takes if t.get("key") == key], 0) if key else None
+        return self.usage_of(key, [t for t in self.takes if t.get("key") == key], 0, 0, self.size_of(content, package)) if key else None
+
+    def usage_of(self, key: str, takes: list[dict[str, Any]], count: int, amount: float | None, size: dict[str, Any] | None) -> dict[str, Any] | None:
+        """7.19 (#432): by amount from the consumption log when it knows enough, else counted in packs as before."""
+        log = self.hass.data.get(DOMAIN, {}).get("leisure_log")
+        if size and amount is not None and hasattr(log, "uses") and (by_amount := forecast_amount(log.uses(key), amount, size)):
+            return by_amount
+        return forecast(takes, count)
 
     def remember_price(self, content: str, price: float, source: str = "own", store: str | None = None) -> None:
         key = product_key(content)
@@ -1130,9 +1138,6 @@ def stock_overview(hass: HomeAssistant, minimums: dict[str, dict[str, Any]], sto
         if stock is not None and len(history := stock.price_history.get(product["key"]) or []) > 1:
             product["price_history"] = history[-5:]  # 4.11: e.g. 1.99 → 2.49
         if stock is not None:
-            usage = forecast(takes_by_key.get(product["key"], []), product["count"])
-            product["usage"] = usage
-            product["suggested_min"] = suggested_minimum(usage["per_week"] if usage else None, lead)
             remembered = stock.prices.get(product["key"])
             own = next((p for _, p in value_parts.get(product["key"], []) if p), None)
             product["price"] = price_of(own or {}, remembered)
@@ -1172,6 +1177,14 @@ def stock_overview(hass: HomeAssistant, minimums: dict[str, dict[str, Any]], sto
                 if product.pop("_left", False):
                     product["amount_left"] = True  # an opened pack counts with what is left (≈)
             product.pop("_left", None)
+            size = product.get("size")
+            product["usage"] = usage = stock.usage_of(
+                product["key"], takes_by_key.get(product["key"], []), product["count"],
+                product.get("amount") if product["count"] else 0, size if size and size.get("source") != "packs" else None,
+            )
+            product["suggested_min"] = suggested_minimum(usage["per_week"] if usage else None, lead)
+            if usage and usage.get("amount_per_week"):  # 7.19 (#432): also as a minimum by amount
+                product["suggested_min_amount"] = math.ceil(usage["amount_per_week"] / 7 * lead / 10) * 10
             if limit := stock.min_amounts.get(product["key"]):
                 product["min_amount"] = limit["amount"]
                 if product.get("amount") is not None or not product["count"]:

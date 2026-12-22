@@ -234,6 +234,12 @@ template:
           expired: "{{ stats.containers.expired }}"
 ```
 
+**💶 Bought in … (since 7.19).** The value of what came into stock: food and household, the food by section with the previous month next to it, plus the last six months as bars and the previous month up to the same day. The price is that of the pack, else the remembered one; if you enter it later, it counts afterwards. Entries without a price are named, not guessed. Genuss / Hobby, medicine and vouchers are not counted. Counting starts with 7.19 (the update adds the last 30 days from the journal); an import or entering your stock for the first time counts as bought, too. The monthly report names the sum as well.
+
+**Monthly budget (since 7.19).** Under **Settings → Hints & notifications → Monthly budget** you enter an amount for food and household (0 = none). The start page then shows *💶 Budget: €312.00 of €450.00 (69 %)*. At 80 % and at 100 % the event `larder_budget` is fired, once per month each; the blueprint **Larder – budget** turns it into a push notification:
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fbudget.yaml)
+
 ## Export and import
 
 In the dashboard **More → 📦 Export and import** (administrators):

@@ -6,7 +6,11 @@
 * `larder.undo` – take back a booking by the `undo_id` that `larder.take` answers with.
 
 The journal (journal.py) sees every change anyway; it hands them over here. What was taken is kept for two years (the
-journal itself only keeps 30 days). `API_VERSION` and `FEATURES` tell an add-on what this version can do.
+journal itself only keeps 30 days).
+
+Since 7.19 (#431) the log covers every area: the base for the forecast by amount and for the spending. This interface
+still only answers with "Genuss / Hobby".
+`API_VERSION` and `FEATURES` tell an add-on what this version can do.
 Only administrators – a call without a user (automation, another integration) is allowed, as usual in Home Assistant.
 """
 
@@ -23,7 +27,7 @@ from homeassistant.helpers import area_registry as ar, config_validation as cv
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
+from .const import DOMAIN, KIND_VOUCHER, PACK_KINDS
 from .singleton import async_singleton
 from .storage_guard import load_guarded
 
@@ -39,7 +43,12 @@ DATA_LEISURE_LOG = "leisure_log"
 STORAGE_KEY = f"{DOMAIN}.leisure_log"
 KEEP_DAYS = 730
 MAX_ENTRIES = 10000
+MAX_ALL = 20000  # 7.19 (#431): entries of every area
+MAX_BUYS = 10000
+SAVE_DELAY = 10  # seconds: the file can get large (written at the latest when Home Assistant stops)
 TAKE_KINDS = ("eaten", "thrown", "cooked", "taken")
+LOG_KINDS = (*TAKE_KINDS, "transfer")  # into a container: out of the packs, but nothing was used up
+_INTERNAL = ("id", "used", "kind")  # not part of the answer of `larder.get_history`
 
 
 def api_info() -> dict[str, Any]:
@@ -59,13 +68,25 @@ def _amounts(name: str, held: list[Any] | tuple[Any, Any] | None) -> dict[str, A
     return {f"{'grams' if held[1] == 'g' else 'ml'}{name}": held[0]}
 
 
+def _pack_use(record: dict[str, Any]) -> list[Any] | None:
+    """[amount, unit] that left the packs of a booking (what went into a container or was eaten); None if not known."""
+    from .journal import _used  # noqa: PLC0415 - avoids an import cycle
+
+    parts = [p for p in record.get("parts") or [] if (p.get("before") or p.get("after") or {}).get("kind") in PACK_KINDS]
+    return list(used) if parts and (used := _used(parts)) else None
+
+
 class LeisureLog:
-    """What was taken out of "Genuss / Hobby"."""
+    """What was taken out, in every area (7.19; before only "Genuss / Hobby"), and what was put in with its price."""
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self._store: Store[dict[str, Any]] = Store(hass, 1, STORAGE_KEY)
         self.entries: list[dict[str, Any]] = []
+        self.buys: list[dict[str, Any]] = []  # 7.19 (#336)
+        self.budget_told: dict[str, Any] = {}  # 7.19 (#114)
+        self.all_areas = False  # was the log started for every area already?
+        self._by_product: dict[str, list[dict[str, Any]]] | None = None
 
     async def async_load(self) -> bool:
         """True when there was something stored already."""
@@ -74,22 +95,71 @@ class LeisureLog:
         return data is not None
 
     def _load_data(self, data: dict[str, Any]) -> None:
-        self.entries = [e for e in data.get("entries", []) if isinstance(e, dict) and isinstance(e.get("ts"), str)]
+        self.entries = [e for e in data.get("entries", []) if isinstance(e, dict) and isinstance(e.get("ts"), str) and isinstance(e.get("product"), str)]
+        self.buys = [b for b in data.get("buys", []) if isinstance(b, dict) and isinstance(b.get("ts"), str) and isinstance(b.get("product"), str)]
+        self.budget_told = told if isinstance(told := data.get("budget_told"), dict) else {}
+        self.all_areas = bool(data.get("all_areas"))
+        self._by_product = None
 
     def save(self) -> None:
         cutoff = (dt_util.now() - timedelta(days=KEEP_DAYS)).isoformat()
-        self.entries = [e for e in self.entries if e["ts"] >= cutoff][-MAX_ENTRIES:]
-        self._store.async_delay_save(lambda: {"entries": self.entries}, 2)
+        self.entries = [e for e in self.entries if e["ts"] >= cutoff][-MAX_ALL:]
+        self.buys = [b for b in self.buys if b["ts"] >= cutoff][-MAX_BUYS:]
+        self._by_product = None
+        self._store.async_delay_save(
+            lambda: {
+                "entries": self.entries,
+                "all_areas": self.all_areas,
+                **({"buys": self.buys} if self.buys else {}),
+                **({"budget_told": self.budget_told} if self.budget_told else {}),
+            },
+            SAVE_DELAY,
+        )
+
+    def uses(self, key: str) -> list[dict[str, Any]]:
+        """7.19 (#432): what left the packs of a product, oldest first (`key`: product_key)."""
+        if self._by_product is None:
+            from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
+
+            self._by_product = {}
+            for entry in self.entries:
+                if entry.get("kind") in PACK_KINDS:
+                    self._by_product.setdefault(product_key(entry["product"]), []).append(entry)
+        return self._by_product.get(key, [])
+
+    def add_all(self, records: list[dict[str, Any]], leisure: set[str]) -> bool:
+        """Bookings of the journal: takes and what was bought. True when something was added."""
+        from .spending import bought  # noqa: PLC0415 - avoids an import cycle
+
+        added = [r for r in records if self.add_record(r, leisure)]
+        buys = [b for r in records for b in bought(r, leisure)]
+        self.buys += buys
+        return bool(added or buys)
 
     def add_record(self, record: dict[str, Any], leisure: set[str]) -> bool:
-        """A booking of the journal, when it took something out of a "Genuss / Hobby" area."""
+        """A booking of the journal, when it took something out."""
         source = record.get("from") or {}
-        if record.get("kind") not in TAKE_KINDS or source.get("area_id") not in leisure or record.get("undone"):
+        if record.get("kind") not in LOG_KINDS or record.get("undone") or record.get("item_kind") == KIND_VOUCHER:
             return False
         first = next((p for p in record.get("parts") or [] if (p.get("before") or {}).get("content")), {})
         before = first.get("before") or {}
+        if not (record.get("content") and first):
+            return False
+        used = _pack_use(record)
+        extra = {"kind": before.get("kind"), **({"used": used} if used else {})}
+        if source.get("area_id") not in leisure:
+            # food, household, medicine: only what is known, the log can get long
+            lean = {
+                "id": record["id"], "ts": record["ts"], "product": record["content"], "outcome": record["kind"], "packs": record.get("n") or 0,
+                "brand": (before.get("product") or {}).get("brand"), "area_id": source.get("area_id"), "area": source.get("area"),
+                "compartment": source.get("compartment"), "device_id": before.get("device_id"),
+                **{k: record.get(k) for k in ("grams", "ml", "note", "user", "via")}, **extra,
+            }
+            self.entries.append({k: v for k, v in lean.items() if v not in (None, "")})
+            return True
         self.entries.append(
             {
+                **extra,
                 "id": record["id"],
                 "ts": record["ts"],
                 "product": record["content"],
@@ -112,8 +182,9 @@ class LeisureLog:
     def mark_undone(self, record_id: str) -> None:
         """An undone booking took nothing."""
         kept = [e for e in self.entries if e.get("id") != record_id]
-        if len(kept) != len(self.entries):
-            self.entries = kept
+        buys = [b for b in self.buys if b.get("id") != record_id]
+        if len(kept) != len(self.entries) or len(buys) != len(self.buys):
+            self.entries, self.buys = kept, buys
             self.save()
 
 
@@ -123,11 +194,14 @@ async def async_get_leisure_log(hass: HomeAssistant) -> LeisureLog:
         from .journal import DATA_JOURNAL  # noqa: PLC0415
 
         log = LeisureLog(hass)
-        if not await log.async_load() and (journal := hass.data.get(DOMAIN, {}).get(DATA_JOURNAL)) is not None:
-            # first start with 7.16: the last 30 days from the journal
-            leisure = leisure_area_ids(hass)
-            if [r for r in journal.records if log.add_record(r, leisure)]:
-                log.save()
+        await log.async_load()
+        if not log.all_areas and (journal := hass.data.get(DOMAIN, {}).get(DATA_JOURNAL)) is not None:
+            # first start with 7.19: the last 30 days of every area from the journal, next to what 7.16 has logged
+            known = {e.get("id") for e in log.entries}
+            log.add_all([r for r in journal.records if r.get("id") not in known], leisure_area_ids(hass))
+            log.entries.sort(key=lambda e: e["ts"])
+            log.all_areas = True
+            log.save()
         return log
 
     return await async_singleton(hass, DATA_LEISURE_LOG, create)
@@ -162,14 +236,15 @@ async def async_report(hass: HomeAssistant, parts: list[dict[str, Any]], pending
     from .journal import _count  # noqa: PLC0415
 
     leisure = leisure_area_ids(hass)
+    log = await async_get_leisure_log(hass)
+    if records and log.add_all(records, leisure):
+        log.save()
+        _check_running_low(hass, records)
     if not leisure:
         return
     touched = [p for p in parts if {(p["before"] or {}).get("area_id"), (p["after"] or {}).get("area_id")} & leisure]
     if not touched:
         return
-    log = await async_get_leisure_log(hass)
-    if [r for r in records if log.add_record(r, leisure)]:
-        log.save()
     by_cc = {p["cc"]: r for r in records for p in r["parts"]}
     for part in touched:
         before, after = part["before"] or {}, part["after"] or {}
@@ -210,6 +285,15 @@ async def async_report(hass: HomeAssistant, parts: list[dict[str, Any]], pending
         )
 
 
+def _check_running_low(hass: HomeAssistant, records: list[dict[str, Any]]) -> None:
+    """7.19 (#432): some grams of an opened pack may bring a product below its days, too (whole packs: stock.log_take)."""
+    from .stock import async_check_running_low  # noqa: PLC0415 - avoids an import cycle
+
+    for record in records:
+        if record.get("kind") in TAKE_KINDS and not record.get("n") and record.get("item_kind") in PACK_KINDS:
+            hass.async_create_task(async_check_running_low(hass, record["content"]), f"{DOMAIN}_running_low")
+
+
 def _since(value: date | datetime | None) -> str | None:
     if value is None:
         return None
@@ -235,9 +319,10 @@ def async_setup_leisure_api(hass: HomeAssistant) -> None:
         since = dt_util.parse_datetime(_since(call.data.get("since")) or "")
         product, area_id, leisure = call.data.get("product"), call.data.get("area_id"), leisure_area_ids(hass)
         found = [
-            {k: v for k, v in entry.items() if k != "id"} | {"undo_id": entry.get("id")}
+            {k: v for k, v in entry.items() if k not in _INTERNAL} | {"undo_id": entry.get("id")}
             for entry in reversed(log.entries)
             if entry.get("area_id") in leisure
+            and entry.get("outcome") in TAKE_KINDS
             and (not area_id or entry.get("area_id") == area_id)
             and (not product or _matches(product, entry["product"]))
             and (since is None or ((ts := dt_util.parse_datetime(entry["ts"])) is not None and ts >= since))

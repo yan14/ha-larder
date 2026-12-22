@@ -6,6 +6,7 @@
 * `sensor.larder_shopping_open` – open items on the shopping lists Larder uses
 * `sensor.larder_supply_days` – days the emergency supply lasts (BBK check)
 * `sensor.larder_rescue_rate` – share used up instead of thrown away this month, with streak and milestones (7.12)
+* `sensor.larder_spending_month` – value of what was put into stock this month, with the budget (7.19)
 * `sensor.larder_meal_today` – today's dish (7.16, meal_today.py; the photo and two binary sensors share the values)
 
 They update when contents, dates, amounts or the shopping lists change (shortly after) and every 10 minutes.
@@ -15,7 +16,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
@@ -25,6 +26,7 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, pick
 
@@ -41,6 +43,7 @@ NAMES = {
         "supply_days": "Larder Notvorrat Tage",
         "rescue_rate": "Larder Rettungsquote",
         "meal_today": "Larder Gericht heute",
+        "spending_month": "Larder Ausgaben Monat",
     },
     "en": {
         "expired": "Larder expired",
@@ -50,6 +53,7 @@ NAMES = {
         "supply_days": "Larder emergency supply days",
         "rescue_rate": "Larder rescue rate",
         "meal_today": "Larder meal today",
+        "spending_month": "Larder spending this month",
     },
     "fr": {
         "expired": "Larder périmés",
@@ -59,6 +63,7 @@ NAMES = {
         "supply_days": "Larder jours de réserves d'urgence",
         "rescue_rate": "Larder taux de sauvetage",
         "meal_today": "Larder plat du jour",
+        "spending_month": "Larder dépenses du mois",
     },
     "nl": {
         "expired": "Larder verlopen",
@@ -68,6 +73,7 @@ NAMES = {
         "supply_days": "Larder dagen noodvoorraad",
         "rescue_rate": "Larder reddingspercentage",
         "meal_today": "Larder gerecht vandaag",
+        "spending_month": "Larder uitgaven deze maand",
     },
 }
 ICONS = {
@@ -78,6 +84,7 @@ ICONS = {
     "supply_days": "mdi:shield-home-outline",
     "rescue_rate": "mdi:lifebuoy",
     "meal_today": "mdi:silverware-fork-knife",
+    "spending_month": "mdi:cash-register",
 }
 
 
@@ -228,6 +235,7 @@ class SummaryData:
 
     async def async_refresh(self) -> None:
         from .meal_today import async_due_value, async_meal_value  # noqa: PLC0415 - avoids an import cycle
+        from .spending import async_month_value  # noqa: PLC0415
 
         async with self._lock:
             expired, soon, today = _expiring_both(self.hass)
@@ -238,6 +246,7 @@ class SummaryData:
                 "shopping_open": await _shopping_open(self.hass),
                 "supply_days": await _supply_days(self.hass),
                 "rescue_rate": await _rescue_rate(self.hass),
+                "spending_month": await async_month_value(self.hass),
                 "meal_today": await async_meal_value(self.hass),
                 "expires_today": today,
                 "change_due": await async_due_value(self.hass),
@@ -259,7 +268,7 @@ class LarderSummarySensor(SensorEntity):
         self.entity_id = f"sensor.larder_{key}"
         if key in ("expired", "expiring_soon", "shopping_open"):
             self._attr_state_class = SensorStateClass.MEASUREMENT
-        if key == "stock_value":
+        if key in ("stock_value", "spending_month"):
             self._attr_device_class = SensorDeviceClass.MONETARY
             self._attr_native_unit_of_measurement = hass.config.currency
             self._attr_state_class = SensorStateClass.TOTAL
@@ -272,6 +281,11 @@ class LarderSummarySensor(SensorEntity):
     @property
     def native_value(self) -> Any:
         return (self._data.values.get(self._key) or (None, {}))[0]
+
+    @property
+    def last_reset(self) -> datetime | None:
+        """7.19: the spending starts anew every month."""
+        return dt_util.start_of_local_day().replace(day=1) if self._key == "spending_month" else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

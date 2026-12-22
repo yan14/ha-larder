@@ -548,6 +548,7 @@ export class LarderDashboard extends HTMLElement {
       if (this.watchCooking) this.watchCooking(); // 7.1 (#351): a cooking mode started elsewhere
       this.loadShopLists();
       this.loadMonth();
+      this.loadSpending(); // 7.19 (#114)
       if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
       if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
       if (this.loadTidy) this.loadTidy(); // 6.26 (#182)
@@ -787,6 +788,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadReplaceDue();
       this.loadDataGaps();
       this.loadMonth();
+      this.loadSpending(); // 7.19 (#114)
       if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
       if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
       if (this.loadTidy) this.loadTidy(); // 6.26 (#182)
@@ -2787,6 +2789,7 @@ export class LarderDashboard extends HTMLElement {
     // 6.29 (#327): the hint lines in one box "To do" instead of one under the other
     const todo = [
       this.goalLine(), // 6.17 (#287): the month against the goal
+      this.budgetLine(), // 7.19 (#114)
       this.putAwayReminder && this.putAwayReminder(), // 6.18 (#298): details left for later
       this.batteryReminder && this.batteryReminder(), // 6.22 (Block 70)
       this.stocktakeReminder && this.stocktakeReminder(), // 6.26 (#182)
@@ -4779,6 +4782,8 @@ export class LarderDashboard extends HTMLElement {
         ),
       ),
     );
+    const spending = this.spendingBox(st.spending); // 7.19 (#336)
+    if (spending) frag.append(spending);
     if (!st.emptied) {
       frag.append(el("p", "note", t.statsNone));
       this._main.replaceChildren(frag);
@@ -5255,7 +5260,7 @@ installSearch(LarderDashboard, { el, DOMAIN });
 installHistory(LarderDashboard, { el, DOMAIN, money });
 installPutAway(LarderDashboard, { el, DOMAIN, listAreas });
 installJournal(LarderDashboard, { el, DOMAIN, isAdmin });
-installBalance(LarderDashboard, { el, DOMAIN, money });
+installBalance(LarderDashboard, { el, DOMAIN, money, sectionNames });
 installCommunity(LarderDashboard, { el, DOMAIN, isAdmin });
 installTogether(LarderDashboard, { el, DOMAIN, isAdmin });
 installBatteries(LarderDashboard, { el, DOMAIN });

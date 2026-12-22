@@ -1,0 +1,68 @@
+blueprint:
+  name: Larder – budget
+  description: >
+    A message when 80 % of the monthly budget for food and household is used, and one more when all of it is
+    (once per month each). The budget is set in Larder (settings → hints & notifications). Uses the event larder_budget.
+    Meldung bei 80 % und bei 100 % des Monatsbudgets.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/budget.yaml
+  input:
+    notify_action:
+      name: Push notification (optional)
+      description: >
+        Notify action(s) of the phones, for example notify.mobile_app_annas_phone. Several are separated by commas.
+        Empty = no push.
+      default: ""
+      selector:
+        text:
+    message:
+      name: Text
+      description: "{spent}, {amount}, {left} and {percent} are replaced."
+      default: "💶 {spent} of {amount} used ({percent} %), {left} left."
+      selector:
+        text:
+    only_full:
+      name: Only when all of it is used
+      default: false
+      selector:
+        boolean:
+    actions:
+      name: Your own actions (optional)
+      default: []
+      selector:
+        action:
+
+mode: queued
+
+variables:
+  text: !input message
+  only_full: !input only_full
+  notify_action: !input notify_action
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+
+triggers:
+  - trigger: event
+    event_type: larder_budget
+
+conditions:
+  - condition: template
+    value_template: "{{ not only_full or trigger.event.data.level == 100 }}"
+
+actions:
+  - variables:
+      data: "{{ trigger.event.data }}"
+      message: >
+        {{ text | string | replace('{spent}', '%.2f' | format(data.spent)) | replace('{amount}', '%.2f' | format(data.amount))
+        | replace('{left}', '%.2f' | format([data.left, 0] | max)) | replace('{percent}', data.percent | string) }}
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: Larder
+            message: "{{ message }}"
+            data:
+              tag: larder-budget
+          continue_on_error: true
+  - choose: []
+    default: !input actions

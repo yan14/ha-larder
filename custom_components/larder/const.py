@@ -85,6 +85,7 @@ CONF_OWN_CALENDAR = "own_calendar"  # 6.21 (#306): calendar.larder (unset: on wh
 DIETS = ("vegan", "vegetarian", "gluten_free", "lactose_free", "kosher", "halal")  # 6.15.1 (#291)
 CONF_DIETS = "diets"  # diets in the household (recipe ideas and the week suggestion keep to them)
 CONF_MILESTONES = "milestones"  # 7.12 (#383): household milestones (on by default)
+CONF_MONTHLY_BUDGET = "monthly_budget"  # 7.19 (#114): for food and household, 0 = none
 CONF_WASTE_GOAL = "waste_goal"  # 6.17 (#287): goal for the share thrown away in % (0 = none)
 # 6.16 (#263): features that can be switched off (the dashboard hides them; the data stays)
 FEATURES = ("medicines", "vouchers", "household", "prices", "meal_plan", "recipes", "pictures", "containers")

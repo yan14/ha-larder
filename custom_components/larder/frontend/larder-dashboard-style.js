@@ -336,7 +336,7 @@ export const STYLE = `
   .cookedhistory ul { list-style: none; padding: 0; margin: 4px 0; }
   .cookedhistory li { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
   .cookedhistory img.plate { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
-  .cookedhistory li { flex-wrap: wrap; }
+  .cookedhistory li { flex-wrap: wrap; gap: 2px 8px; }
   .recipenote { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 4px 0; }
   .recipenote .notetext, .cooknotes .notetext { white-space: pre-wrap; overflow-wrap: anywhere; }
   .noteedit { display: grid; gap: 6px; width: 100%; margin: 6px 0; }

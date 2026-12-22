@@ -354,6 +354,7 @@ actions:
 - **`larder.take`** accepts a `note` (*Mix: Summer evening*). The answer says in `containers` from which packs how much came, in `emptied` whether a pack was used up, and in `undo_id` which booking it was. With too little in stock the rest is taken as before and `short` says what was missing; with `strict: true` nothing is booked then and the action fails (`not_enough`).
 - **`larder.undo`** takes the booking back by its `undo_id`, as long as nothing has changed the pack since (up to 30 days).
 - **`larder.get_history`** returns what was taken out of *Genuss / Hobby*, newest first, up to two years back (the first start with 7.16 brings the last 30 days from the journal): `ts`, `product`, `brand`, `outcome`, `packs`, `grams`, `note`, `area`, `undo_id`. Without `product` all of them; with `since` from a day on. Undone bookings are left out.
+- **Since 7.19** Larder keeps the log for every area (two years, at most 20,000 entries) – the base for the forecast and the spending. `larder.get_history` still only answers with *Genuss / Hobby*.
 - **Event `larder_stock_changed`**: one per pack as soon as something changes there – right away after `larder.take`, otherwise after about two seconds. `reason` is `take`, `put_away`, `opened`, `weighed`, `moved`, `removed`, `undo` or `changed`; with `product`, `brand`, `device_id`, `area_id`, `area`, `packs_before`/`packs_after`, `grams_before`/`grams_after`, `outcome`, `note` and `undo_id`.
 
 ```yaml

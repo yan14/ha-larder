@@ -26,6 +26,10 @@ const TEXT = {
     history: "Gekocht",
     historyBy: (by) => `von ${by}`,
     historyServings: (n) => `${n} Port.`,
+    costTotal: (v, per, how) => `${how}${v}${per ? ` (${per} pro Portion)` : ""}`,
+    costAtLeast: "mindestens ",
+    costAbout: "ca. ",
+    costAverage: (v, how) => `Bisher im Schnitt ${how}${v} pro Portion, nach dem wirklich Verbrauchten.`,
     plate: "📷 Foto vom Teller",
     plateSaved: "Foto vom Teller gespeichert.",
     plateFailed: "Das Foto ging nicht.",
@@ -81,6 +85,10 @@ const TEXT = {
     history: "Cooked",
     historyBy: (by) => `by ${by}`,
     historyServings: (n) => `${n} serv.`,
+    costTotal: (v, per, how) => `${how}${v}${per ? ` (${per} per serving)` : ""}`,
+    costAtLeast: "at least ",
+    costAbout: "about ",
+    costAverage: (v, how) => `So far ${how}${v} per serving on average, by what was really used.`,
     plate: "📷 Photo of the plate",
     plateSaved: "Photo of the plate saved.",
     plateFailed: "The photo did not work.",
@@ -136,6 +144,10 @@ const TEXT = {
     history: "Cuisiné",
     historyBy: (by) => `par ${by}`,
     historyServings: (n) => `${n} port.`,
+    costTotal: (v, per, how) => `${how}${v}${per ? ` (${per} par portion)` : ""}`,
+    costAtLeast: "au moins ",
+    costAbout: "environ ",
+    costAverage: (v, how) => `Jusqu'ici ${how}${v} par portion en moyenne, selon ce qui a vraiment été utilisé.`,
     plate: "📷 Photo de l'assiette",
     plateSaved: "Photo de l'assiette enregistrée.",
     plateFailed: "La photo n'a pas fonctionné.",
@@ -191,6 +203,10 @@ const TEXT = {
     history: "Gekookt",
     historyBy: (by) => `door ${by}`,
     historyServings: (n) => `${n} port.`,
+    costTotal: (v, per, how) => `${how}${v}${per ? ` (${per} per portie)` : ""}`,
+    costAtLeast: "minstens ",
+    costAbout: "ongeveer ",
+    costAverage: (v, how) => `Tot nu toe gemiddeld ${how}${v} per portie, naar wat echt gebruikt is.`,
     plate: "📷 Foto van het bord",
     plateSaved: "Foto van het bord opgeslagen.",
     plateFailed: "De foto lukte niet.",
@@ -409,10 +425,21 @@ export function installCooking2(Dashboard, { el, DOMAIN, isAdmin, shrinkPicture,
     const box = el("details", "cookedhistory");
     box.dataset.role = "recipe-history";
     box.append(el("summary", "", `${t.history} (${Number(recipe.cooked_count || entries.length)})`));
+    // 7.19 (#433): the average of what the servings really cost
+    const priced = this.feature && !this.feature("prices") ? [] : entries.filter((e) => e.cost_per_serving);
+    if (priced.length > 1) {
+      const mean = priced.reduce((sum, e) => sum + e.cost_per_serving, 0) / priced.length;
+      const how = priced.some((e) => !e.cost_exact) ? t.costAtLeast : priced.some((e) => e.cost_estimated) ? t.costAbout : "";
+      const average = el("p", "note priceinfo", t.costAverage(this._euro(mean), how));
+      average.dataset.role = "cooked-average";
+      box.append(average);
+    }
     const ul = el("ul");
     for (const entry of entries.slice(0, 10)) {
       const date = new Date(entry.at).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
       const li = el("li", "", [date, entry.by ? t.historyBy(entry.by) : null, entry.servings ? t.historyServings(entry.servings) : null].filter(Boolean).join(" · "));
+      const cost = this._cookedCost(entry); // 7.19 (#433)
+      if (cost) li.append(cost);
       if (entry.plate_url) {
         const img = el("img", "plate");
         img.src = entry.plate_url;
@@ -426,6 +453,20 @@ export function installCooking2(Dashboard, { el, DOMAIN, isAdmin, shrinkPicture,
     }
     box.append(ul);
     return box;
+  };
+
+  proto._euro = function _euro(value) {
+    return new Intl.NumberFormat(this._lang(), { style: "currency", currency: "EUR" }).format(value);
+  };
+
+  /** "3,20 € (0,80 € pro Portion)" – with "at least" when something had no price or was not booked. */
+  proto._cookedCost = function _cookedCost(entry) {
+    if (!entry.cost || (this.feature && !this.feature("prices"))) return null;
+    const t = cooking2Texts(this._hass);
+    const how = !entry.cost_exact ? t.costAtLeast : entry.cost_estimated ? t.costAbout : "";
+    const line = el("span", "sub priceinfo", `💶 ${t.costTotal(this._euro(entry.cost), entry.cost_per_serving ? this._euro(entry.cost_per_serving) : null, how)}`);
+    line.dataset.role = "cooked-cost";
+    return line;
   };
 
   /** After cooking: ⭐ and a photo of the plate (the whole household). */

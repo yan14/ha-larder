@@ -234,6 +234,12 @@ template:
           abgelaufen: "{{ stats.containers.expired }}"
 ```
 
+**💶 Eingekauft im … (seit 7.19).** Der Wert dessen, was in den Vorrat kam: Lebensmittel und Haushalt, die Lebensmittel nach Abteilung mit dem Vormonat daneben, dazu die letzten sechs Monate als Balken und der Vormonat bis zum gleichen Tag. Der Preis ist der der Packung, sonst der gemerkte; trägst du ihn später nach, zählt er nachträglich. Einträge ohne Preis werden genannt, nicht geschätzt. Genuss / Hobby, Hausapotheke und Gutscheine zählen nicht mit. Gezählt wird ab 7.19 (beim Update kommen die letzten 30 Tage aus dem Journal dazu); auch ein Import oder das erste Erfassen deines Bestands zählt als eingekauft. Auch der Monatsbericht nennt die Summe.
+
+**Monatsbudget (seit 7.19).** Unter **Einstellungen → Hinweise & Benachrichtigungen → Monatsbudget** trägst du einen Betrag für Lebensmittel und Haushalt ein (0 = keins). Die Startseite zeigt dann *💶 Budget: 312,00 € von 450,00 € (69 %)*. Bei 80 % und bei 100 % kommt je einmal im Monat das Ereignis `larder_budget`; der Blueprint **Larder – budget** macht daraus eine Push-Nachricht:
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fbudget.yaml)
+
 ## Export und Import
 
 Im Dashboard **Mehr → 📦 Export und Import** (Administratoren):

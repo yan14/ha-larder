@@ -48,7 +48,7 @@ from .household import async_setup_household_websocket
 from .journal import async_get_journal, async_setup_journal_websocket
 from .labels import async_setup_labels
 from .learning import async_setup_learning_websocket
-from .leisure_log import async_setup_leisure_api
+from .leisure_log import async_get_leisure_log, async_setup_leisure_api
 from .leisure_stock import async_setup_get_stock
 from .mealie import async_setup_mealie
 from .nfc import async_get_nfc
@@ -86,6 +86,7 @@ from .shopping_photo import async_setup_shopping_photo
 from .simple import async_setup_simple
 from .singleton import async_singleton
 from .sizes import async_get_sizes, async_setup_sizes_websocket
+from .spending import async_setup_spending
 from .stats import async_setup_statistics
 from .stock import async_get_stock, async_setup_stock_websocket
 from .supply import async_setup_supply_websocket
@@ -132,6 +133,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_community(hass)  # 6.19 (Block 65)
     async_setup_together(hass)  # 6.20 (Block 59)
     async_setup_automation_services(hass)  # 6.21 (#304)
+    async_setup_spending(hass)  # 7.19 (Block 104)
+    await async_get_leisure_log(hass)  # 7.19 (#431): loaded before anything asks for the forecast
     async_setup_shop_service(hass)  # 7.17 (#430)
     async_setup_voice(hass)  # 7.0 (#4, #348–#350)
     async_setup_batteries(hass)  # 6.22 (Block 70)

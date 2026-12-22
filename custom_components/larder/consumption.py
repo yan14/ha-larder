@@ -80,6 +80,51 @@ def forecast(takes: list[dict[str, Any]], count: int, today: date | None = None)
     }
 
 
+def forecast_amount(uses: list[dict[str, Any]], have: float, size: dict[str, Any] | None, today: date | None = None) -> dict[str, Any] | None:
+    """7.19 (#432): the forecast in g / ml from the consumption log; None when it does not know every amount.
+
+    `uses`: entries of the log (`used` = [amount, unit], else `packs` × size). Same window and weights as `forecast`;
+    `per_week` stays in packs for everything that counts packs.
+    """
+    if not size or size.get("unit") not in ("g", "ml") or not size.get("amount"):
+        return None
+    today = today or dt_util.now().date()
+    unit, per_pack = size["unit"], float(size["amount"])
+    days: list[tuple[date, float]] = []
+    for use in uses:
+        parsed = dt_util.parse_datetime(str(use.get("ts") or ""))
+        if parsed is None or (age := (today - (day := dt_util.as_local(parsed).date())).days) < 0 or age >= WINDOWS[-1]:
+            continue
+        if used := use.get("used"):
+            if used[1] != unit:
+                return None
+            days.append((day, float(used[0])))
+        elif use.get("packs"):
+            days.append((day, float(use["packs"]) * per_pack))
+        else:
+            return None
+    if not days:
+        return None
+    for window in WINDOWS:
+        inside = [(d, n) for d, n in days if (today - d).days < window]
+        if len(inside) >= MIN_TAKES:
+            break
+    else:
+        return None
+    span = max(MIN_SPAN, min(window, (today - min(d for d, _ in days)).days + 1))
+    per_day = sum(n * _weight((today - d).days) for d, n in inside) / sum(_weight(age) for age in range(span))
+    if per_day <= 0:
+        return None
+    return {
+        "per_week": round(per_day * 7 / per_pack, 2),
+        "lasts_days": int(have / per_day) if have > 0 else 0,
+        "takes": len(inside),
+        "days": span,
+        "amount_per_week": round(per_day * 7, 1),
+        "amount_unit": unit,
+    }
+
+
 def suggested_minimum(per_week: float | None, lead_days: int) -> int | None:
     """As many packs as are needed until the next shopping trip (lead time), at least 1."""
     if not per_week:
