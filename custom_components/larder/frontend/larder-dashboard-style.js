@@ -408,6 +408,13 @@ export const STYLE = `
   .placedhead select { flex: 0 1 140px; min-width: 0; }
   .placedplace select, .placedplace input { flex: 1 1 0; min-width: 0; }
   .placedrow .compchips { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+  /* 7.19.3: ✕ in the search fields */
+  .searchbox { position: relative; display: flex; flex: 1 1 0; min-width: 0; }
+  .searchbox input { flex: 1; width: 100%; box-sizing: border-box; padding-right: 44px !important; margin: 0; }
+  form > .searchbox { flex: none; }
+  .searchbox input::-webkit-search-cancel-button { display: none; -webkit-appearance: none; }
+  .searchbox .searchclear { position: absolute; right: 0; top: 0; bottom: 0; width: 44px; padding: 0; margin: 0; border: 0; background: none;
+    color: var(--secondary-text-color); font: inherit; font-size: 16px; cursor: pointer; }
   /* 6.12 (#270/#271): search in the stock view; members indented below their group */
   .stocksearch { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 9px 12px; margin: 0 0 10px;
     border: 1px solid var(--divider-color); border-radius: 10px; background: var(--card-background-color, #fff); color: var(--primary-text-color); }

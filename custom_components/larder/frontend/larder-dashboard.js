@@ -845,6 +845,12 @@ export class LarderDashboard extends HTMLElement {
     return this._opts.scope === "leisure" ? rows : rows.filter((r) => !r.leisure);
   }
 
+  /** Only the rows of the chosen tab: food, household, pharmacy, vouchers or "Genuss / Hobby" (#419). */
+  _scopeRows(rows) {
+    const scope = this._opts.scope;
+    return rows.filter((r) => (scope === "leisure" ? !!r.leisure : !r.leisure && scopeOfKind(r.kind) === scope));
+  }
+
   /** #419: may this user see "Genuss / Hobby", and is there such an area? */
   leisureShown() {
     const info = leisureInfo();
@@ -919,8 +925,7 @@ export class LarderDashboard extends HTMLElement {
 
     // storage, areas and categories show either food or household items (the switch is remembered)
     const everything = this._rows();
-    const inScope = (r) => (this._opts.scope === "leisure" ? !!r.leisure : !r.leisure && scopeOfKind(r.kind) === this._opts.scope); // #419
-    const rows = SCOPED_VIEWS.includes(this._view) ? everything.filter(inScope) : everything;
+    const rows = SCOPED_VIEWS.includes(this._view) ? this._scopeRows(everything) : everything;
     const sig = JSON.stringify([
       this._scopes,
       this._scopePlan,
@@ -1924,7 +1929,7 @@ export class LarderDashboard extends HTMLElement {
       t.filterLabel,
     );
     state.dataset.role = "state";
-    row.append(this._searchInput, state);
+    row.append(this._clearable(this._searchInput), state);
     return row;
   }
 
@@ -1932,7 +1937,7 @@ export class LarderDashboard extends HTMLElement {
   _refreshResults() {
     if (!this._results || this._view !== "containers") return;
     const t = texts(this._hass);
-    const allRows = this._rows();
+    const allRows = this._scopeRows(this._rows()); // 7.19.3: searching stays on the chosen tab
     const rows = this._containerRows(allRows);
     this._classicShow = null;
     this._classicIds = null;

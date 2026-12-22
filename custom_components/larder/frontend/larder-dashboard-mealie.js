@@ -291,7 +291,7 @@ export function installMealie(Dashboard, { el, DOMAIN, isAdmin }) {
       }
     });
     const bar = el("div", "bar");
-    bar.append(query, button("", t.search, run, "mealie-search"));
+    bar.append(this._clearable(query), button("", t.search, run, "mealie-search"));
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.close, () => this._closeDialog()));
     this._submit = null;

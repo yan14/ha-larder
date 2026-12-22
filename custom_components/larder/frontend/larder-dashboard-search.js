@@ -24,6 +24,7 @@ const TEXT = {
     places: (n) => (n === 1 ? "1 Ort" : `${n} Orte`),
     until: (date) => `MHD ${date}`,
     close: "Schließen",
+    clear: "Suche löschen",
     noArea: "ohne Bereich",
     related: (via) => `passt zu „${via}“`,
     addIt: (q) => `＋ ${q} einräumen`,
@@ -42,6 +43,7 @@ const TEXT = {
     places: (n) => (n === 1 ? "1 place" : `${n} places`),
     until: (date) => `best before ${date}`,
     close: "Close",
+    clear: "Clear search",
     noArea: "no area",
     related: (via) => `fits "${via}"`,
     addIt: (q) => `＋ Put away ${q}`,
@@ -60,6 +62,7 @@ const TEXT = {
     places: (n) => (n === 1 ? "1 endroit" : `${n} endroits`),
     until: (date) => `à consommer avant le ${date}`,
     close: "Fermer",
+    clear: "Effacer la recherche",
     noArea: "sans pièce",
     related: (via) => `correspond à « ${via} »`,
     addIt: (q) => `＋ Ranger ${q}`,
@@ -78,6 +81,7 @@ const TEXT = {
     places: (n) => (n === 1 ? "1 plek" : `${n} plekken`),
     until: (date) => `houdbaar tot ${date}`,
     close: "Sluiten",
+    clear: "Zoekopdracht wissen",
     noArea: "geen ruimte",
     related: (via) => `past bij „${via}”`,
     addIt: (q) => `＋ ${q} opbergen`,
@@ -136,6 +140,32 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
       return sa - sb || a.name.localeCompare(b.name);
     });
     return all.slice(0, 30);
+  };
+
+  /** 7.19.3: a search field with ✕ to empty it (iPhones show none of their own). Same box again for the same field. */
+  proto._clearable = function _clearable(input) {
+    if (!input._clearBox) {
+      const box = el("span", "searchbox");
+      const clear = el("button", "searchclear", "✕");
+      clear.type = "button";
+      clear.dataset.role = "search-clear";
+      const label = searchTexts(this._hass).clear;
+      clear.title = label;
+      clear.setAttribute("aria-label", label);
+      const sync = () => (clear.hidden = !input.value);
+      clear.addEventListener("click", () => {
+        input.value = "";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        sync();
+        input.focus();
+      });
+      input.addEventListener("input", sync);
+      box.append(input, clear);
+      box._sync = sync;
+      input._clearBox = box;
+    }
+    input._clearBox._sync();
+    return input._clearBox;
   };
 
   proto.openSearch = function openSearch(initial = "") {
@@ -252,7 +282,7 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
     const close = button("cancel", t.close, () => this._closeDialog());
     const row = el("div", "buttons");
     row.append(close);
-    form.replaceChildren(el("h2", "", t.title), input, results, row);
+    form.replaceChildren(el("h2", "", t.title), this._clearable(input), results, row);
     this._submit = null;
     this._overlay.hidden = false;
     draw();

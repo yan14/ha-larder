@@ -2700,7 +2700,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       });
       layout.dataset.role = "stock-layout";
       const bar = el("div", "stocksearchbar");
-      bar.append(search, layout);
+      bar.append(this._clearable(search), layout);
       frag.append(bar);
     }
     frag.append(list);

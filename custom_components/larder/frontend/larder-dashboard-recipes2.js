@@ -295,7 +295,7 @@ export function installRecipes2(Dashboard, { el, DOMAIN, isAdmin }) {
     input.setAttribute("aria-label", t.filter);
     if (input.value !== (this._recipeQuery || "")) input.value = this._recipeQuery || "";
     const row = el("div", "bar search recipefilter");
-    row.append(input);
+    row.append(this._clearable(input));
     return row;
   };
 

@@ -3,6 +3,11 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.19.3
+
+- Searching on the storage page stays on the chosen tab: typing or emptying the search on *Household* listed the entries of every tab.
+- **✕ in every search field** empties it with one tap (storage, stock, search dialog, recipe book, Mealie).
+
 ## 7.19.2
 
 - **No more invented best-before dates when putting away.** Suggested dates were filled into the field, so **Save** entered them for every row, touched or not – e.g. two years for a cup of rice pudding, from the dry rice of the same name. A suggestion now stands next to the field and only counts once you tap it, in the put away list and in the shopping mode.
