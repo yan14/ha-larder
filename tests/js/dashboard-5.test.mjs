@@ -66,6 +66,8 @@ test("6.1: Done after putting away opens the list of what was just put away", as
   await flush();
   // inline details: the date is the suggestion
   form.querySelector('.putrow[data-id="p1"] [data-role="putaway-details"]').click();
+  assert.equal(form.querySelector('[data-f="shop-date"]').value, ""); // 7.19.2: only by a tap
+  form.querySelector('[data-role="date-suggest"]').click();
   assert.equal(form.querySelector('[data-f="shop-date"]').value, "2026-12-04");
   form.querySelector('[data-role="putaway-done"]').click();
   assert.deepEqual(opened, ["p1"]);

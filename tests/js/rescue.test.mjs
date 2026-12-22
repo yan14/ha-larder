@@ -85,7 +85,7 @@ test("#422 put away by photo: a printed date read on the photo goes along", asyn
   hass.callWS = ((base) => async (msg) => {
     if (msg.type === `${D}/put_away`) {
       sent.push(msg);
-      if (msg.content === "Joghurt") return { status: "added", device_id: "j1", content: "Joghurt", kind: "pack", area: "Kühlschrank", count: 2, best_before: msg.best_before, date_scanned: true };
+      if (msg.content === "Joghurt") return { status: "added", device_id: "j1", content: "Joghurt", kind: "pack", area: "Kühlschrank", count: 2, suggest: { best_before: msg.best_before_read, days: 12, source: "photo" } };
       return { status: "unknown", name: msg.content };
     }
     return base(msg);
@@ -95,6 +95,7 @@ test("#422 put away by photo: a printed date read on the photo goes along", asyn
   el.openPutAway({ noScan: true });
   await el._putAwayPhotos([new File(["x"], "einkauf.jpg", { type: "image/jpeg" })]);
   await flush();
-  assert.deepEqual(sent.map((m) => [m.content, m.best_before]), [["Joghurt", "2027-01-03"], ["Joghurt", "2027-01-03"], ["Brot", undefined]]);
+  assert.deepEqual(sent.map((m) => [m.content, m.best_before_read]), [["Joghurt", "2027-01-03"], ["Joghurt", "2027-01-03"], ["Brot", undefined]]);
+  assert.ok(sent.every((m) => !m.best_before)); // 7.19.2: offered to compare, not entered
   el.remove();
 });

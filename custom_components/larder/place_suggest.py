@@ -5,7 +5,8 @@ Order (6.13, #273):
 2. where exactly this product already is (the place with most of it),
 3. else where it was last time (recently added, then the history of emptied entries),
 4. else from the shelf-life table: its storage kind (butter → fridge, flour → pantry, frozen food → freezer) in the
-   area of that kind, with the compartment used most there for that category,
+   area of that kind, with the compartment used most there for that category; household items (toilet paper, 7.19.2)
+   go where most household items are, else to an area for them – never into the fridge or freezer,
 5. only then – in the chosen area – the compartment with the least in it (Larder knows no sizes, so "most room"
    means the fewest entries).
 
@@ -60,7 +61,7 @@ def filled_places(hass: HomeAssistant, exclude_cc: str | None = None) -> list[tu
     return out
 
 
-_FROZEN = re.compile(r"(?<![a-zäöü])(tk|tiefkühl|tiefgekühlt|gefroren|frozen|surgelé)", re.IGNORECASE)
+_FROZEN = re.compile(r"(?<![a-zäöü])(tk|tiefkühl|tiefgekühlt|gefroren|frozen|surgelé|eiscreme|eiskrem|speiseeis|ice ?cream|crème glacée|roomijs)", re.IGNORECASE)
 
 
 def table_storage(content: str) -> tuple[str, str | None] | None:
@@ -94,10 +95,47 @@ def _area_of_kind(hass: HomeAssistant, kind: str, places: list[tuple[str, str | 
     return None
 
 
+_COLD = (shelf_life.FREEZER, shelf_life.FRIDGE, shelf_life.ZERO)
+
+
+def _household_place(
+    hass: HomeAssistant, area_id: str | None, places: list[tuple[str, str | None, str, bool, int]]
+) -> dict[str, Any] | None:
+    """7.19.2: toilet paper & co.: where most household items are, else the area for them; never a cold one."""
+    from .household import SCOPE_HOUSEHOLD, area_scope, household_area_name, looks_household  # noqa: PLC0415 - import cycle
+
+    areas = [a for a in ar.async_get(hass).async_list_areas() if area_id in (None, a.id) and area_kind(hass, a) not in _COLD]
+    ids = {a.id for a in areas}
+    if best := _majority([(a, c, 1) for t, a, c, _, _ in places if a in ids and looks_household(t)]):
+        return {"area_id": best[0], "compartment": best[1], "reason": "household"}
+    found = next((a for a in areas if area_scope(hass, a) == SCOPE_HOUSEHOLD), None) or next((a for a in areas if household_area_name(a.name)), None)
+    return {"area_id": found.id, "compartment": "", "reason": "household"} if found else None
+
+
+async def _suggest_over_remembered(hass: HomeAssistant, content: str, remembered: str, exclude: str | None) -> tuple[dict[str, Any] | None, bool]:
+    """7.19.2: (suggestion, clear the area) when the area is only the one used last time, not chosen for this product.
+
+    What is known about the product beats it. Fridge food may well be bought frozen, so a remembered freezer stays.
+    """
+    kind = _area_kind_id(hass, remembered)
+    own = await async_suggest_place(hass, content, None, exclude)
+    if own and not (own.get("storage") == shelf_life.FRIDGE and kind == shelf_life.FREEZER):
+        return own, False
+    if own is None and kind in _COLD:
+        from .household import looks_household  # noqa: PLC0415 - avoids an import cycle
+
+        table = table_storage(content)
+        if looks_household(content) or (table and table[0] == shelf_life.PANTRY):
+            return None, True
+    return await async_suggest_place(hass, content, remembered, exclude), False
+
+
 async def async_suggest_place(
     hass: HomeAssistant, content: str, area_id: str | None = None, exclude_cc: str | None = None
 ) -> dict[str, Any] | None:
-    """{"area_id", "compartment", "reason": "same" | "before" | "free"} or None."""
+    """{"area_id", "compartment", "reason": "same" | "before" | "free" | …} or None."""
+    from .household import looks_household  # noqa: PLC0415 - avoids an import cycle
+
     key = product_key(content)
     places = filled_places(hass, exclude_cc)
     allowed = [p for p in places if p[1] and (area_id is None or p[1] == area_id)]
@@ -135,6 +173,8 @@ async def async_suggest_place(
                 same_cat = Counter(c for t, c in in_area if category and (e := shelf_life.find_entry(t)) is not None and e.cat == category)
                 compartment = (same_cat or Counter(c for _, c in in_area)).most_common(1)
                 return {"area_id": target, "compartment": compartment[0][0] if compartment else "", "reason": "table", "storage": kind}
+        if looks_household(content):
+            return _household_place(hass, area_id, allowed)
     # 5. in the chosen area: the compartment with the least in it
     if area_id:
         counts = Counter(c for _, a, c, _, _ in places if a == area_id and c)
@@ -154,6 +194,8 @@ def _area_kind_id(hass: HomeAssistant, area_id: str) -> str | None:
         vol.Required("type"): f"{DOMAIN}/place_suggest",
         vol.Optional("content", default=""): vol.All(str, vol.Length(max=120)),
         vol.Optional("area_id"): vol.Any(None, str),
+        # 7.19.2: the area was not chosen for this product, it is only the one used last time
+        vol.Optional("remembered", default=False): bool,
         vol.Optional("device_id"): str,
     }
 )
@@ -168,8 +210,17 @@ async def ws_place_suggest(hass: HomeAssistant, connection: websocket_api.Active
 
         device = dr.async_get(hass).async_get(msg["device_id"])
         exclude = larder_id(device) if device else None
-    suggestion = await async_suggest_place(hass, msg["content"], msg.get("area_id") or None, exclude)
-    connection.send_result(msg["id"], {"suggestion": suggestion})
+    from .household import looks_household  # noqa: PLC0415 - avoids an import cycle
+
+    clear = False
+    if msg["remembered"] and msg.get("area_id"):
+        suggestion, clear = await _suggest_over_remembered(hass, msg["content"], msg["area_id"], exclude)
+    else:
+        suggestion = await async_suggest_place(hass, msg["content"], msg.get("area_id") or None, exclude)
+    connection.send_result(
+        msg["id"],
+        {"suggestion": suggestion, **({"clear_area": True} if clear else {}), **({"household": True} if looks_household(msg["content"]) else {})},
+    )
 
 
 @websocket_api.websocket_command(

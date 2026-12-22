@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.19.2
+
+- **No more invented best-before dates when putting away.** Suggested dates were filled into the field, so **Save** entered them for every row, touched or not – e.g. two years for a cup of rice pudding, from the dry rice of the same name. A suggestion now stands next to the field and only counts once you tap it, in the put away list and in the shopping mode.
+- **Dates from the photo of the shopping** are offered to compare instead of being entered. The AI has to copy the print word for word; a date without a matching print is dropped.
+- Larder no longer learns from accepted estimates (they confirmed themselves at the next purchase), ignores purchases that contradict each other, and for things in the fridge ignores an earlier purchase of more than 120 days.
+- The AI is told that ready or chilled products and dry or uncooked ones are different products.
+- **No more toilet paper in the freezer.** "Add packs" prefilled the area used last time for any product. What is known about the product now beats it, household items go where your other household items are (never into a fridge or freezer), and a household item typed as a pack can be added as one with a tap. An area you choose yourself stays.
+- Ice cream is no longer taken for body care ("…creme") and is suggested for the freezer.
+
 ## 7.19.1
 
 - **Putting away: delete or correct a row.** A product the AI read wrongly on the photo could not be removed. Now every row, while putting away and under *Recently put away*, has **🗑** (delete), **−1** and **✏️** (another name), with **↩ Undo**. Deleted packs count neither as used nor as thrown away nor as spent, and a shopping list item they had ticked off is open again. The journal shows them as *Deleted*.

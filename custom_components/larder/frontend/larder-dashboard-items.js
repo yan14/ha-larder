@@ -33,6 +33,7 @@ const TEXT = {
     titlePack: "Packungen anlegen",
     kindHousehold: "Haushaltsartikel",
     kindHouseholdHint: "Ohne Haltbarkeit, z. B. Klopapier, Waschmittel, Batterien",
+    asHousehold: "🧻 Sieht nach einem Haushaltsartikel aus – als Haushaltsartikel anlegen",
     titleHousehold: "Haushaltsartikel anlegen",
     kindVoucher: "Gutschein",
     kindVoucherHint: "Mit Wert und Ablaufdatum – damit keiner verfällt",
@@ -282,6 +283,7 @@ const TEXT = {
     titlePack: "Add packs",
     kindHousehold: "Household item",
     kindHouseholdHint: "No best-before date, e.g. toilet paper, detergent, batteries",
+    asHousehold: "🧻 Looks like a household item – add it as a household item",
     titleHousehold: "Add household items",
     kindVoucher: "Voucher",
     kindVoucherHint: "With value and expiry date – so none expires unused",
@@ -531,6 +533,7 @@ const TEXT = {
     titlePack: "Ajouter des paquets",
     kindHousehold: "Article d'entretien",
     kindHouseholdHint: "Sans date de péremption, par ex. papier toilette, lessive, piles",
+    asHousehold: "🧻 On dirait un article ménager – l’ajouter comme article ménager",
     titleHousehold: "Ajouter des articles d'entretien",
     kindVoucher: "Bon d'achat",
     kindVoucherHint: "Avec valeur et date d'expiration – pour qu'aucun ne se perde",
@@ -780,6 +783,7 @@ const TEXT = {
     titlePack: "Verpakkingen toevoegen",
     kindHousehold: "Huishoudartikel",
     kindHouseholdHint: "Zonder houdbaarheidsdatum, bijv. toiletpapier, wasmiddel, batterijen",
+    asHousehold: "🧻 Lijkt een huishoudelijk artikel – als huishoudelijk artikel toevoegen",
     titleHousehold: "Huishoudartikelen toevoegen",
     kindVoucher: "Tegoedbon",
     kindVoucherHint: "Met waarde en vervaldatum – zodat er geen ongebruikt verloopt",
@@ -1397,6 +1401,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       product_type: u.product_type || null,
       kind: u.kind || (u.household ? "household" : null),
       best_before: u.best_before || null, // 6.18 (#301): read from a GS1 2D code
+      best_before_read: u.best_before_read || null, // 7.19.2: read on a photo, to compare
     })).filter((u) => u.name);
     let plan = [];
     try {
@@ -1577,13 +1582,13 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         if (!content) continue;
         // a product of the stock left at its suggested place joins it there (and ticks the list off)
         if (l.p.known && content === l.p.name && l.area.value === (l.p.area_id || "") && l.compartment.value.trim() === (l.p.compartment || "")) {
-          known.push({ content, packs: Math.max(1, parseInt(l.count.value, 10) || 1), price: l.u.price });
+          known.push({ content, packs: Math.max(1, parseInt(l.count.value, 10) || 1), price: l.u.price, read: l.u.best_before_read });
           continue;
         }
         if (shop && l.u.price) l.u.product = { ...l.u.product, store: shop };
         const key = JSON.stringify([l.kind.value, l.area.value, l.compartment.value.trim()]);
         if (!groups.has(key)) groups.set(key, { kind: l.kind.value, area_id: l.area.value || null, compartment: l.compartment.value.trim(), items: [] });
-        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, ...packSizeOf(l), ...(l.u.best_before ? { best_before: l.u.best_before } : {}) });
+        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, ...packSizeOf(l), ...(l.u.best_before ? { best_before: l.u.best_before } : l.u.best_before_read && l.kind.value !== "household" ? { best_before_read: l.u.best_before_read } : {}) });
       }
       if (!groups.size && !known.length) return;
       submit.disabled = true;
@@ -1591,7 +1596,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       const newIds = [];
       try {
         for (const k of known) {
-          const res = await hass.callWS({ type: `${DOMAIN}/put_away`, content: k.content, packs: Math.min(50, k.packs) });
+          const res = await hass.callWS({ type: `${DOMAIN}/put_away`, content: k.content, packs: Math.min(50, k.packs), ...(k.read ? { best_before_read: k.read } : {}) });
           if (res && res.device_id) created.push(res.device_id);
           if (k.price) await hass.callWS({ type: `${DOMAIN}/price_set`, content: k.content, price: k.price, ...(shop ? { store: shop } : {}) });
         }
@@ -1729,7 +1734,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
                 return;
               }
               gone(count);
-              for (let i = 0; i < count; i += 1) await handle(null, name, u.best_before || null);
+              for (let i = 0; i < count; i += 1) await handle(null, name, u.best_before_read || null);
             }),
             remove: () => gone(u.count || 1),
           }));
@@ -1756,13 +1761,13 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       return this._closeDialog();
     };
 
-    const handle = async (raw, content = null, bestBefore = null) => {
+    const handle = async (raw, content = null, dateRead = null) => {
       const value = String(raw || "").trim();
       if (!value && !content) return "";
       let res;
       try {
         const msg = content ? { type: `${DOMAIN}/put_away`, content } : { type: `${DOMAIN}/put_away`, code: value };
-        if (bestBefore) msg.best_before = bestBefore; // 7.12 (#422): read on the photo of the shopping
+        if (dateRead) msg.best_before_read = dateRead; // 7.12 (#422), 7.19.2: read on the photo – offered to compare, not entered
         res = await hass.callWS(msg);
       } catch (err) {
         status.textContent = (err && err.message) || t.failed;
@@ -1785,7 +1790,10 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         const same = (u) => (digits ? u.code === digits : !u.code && (u.name || "").toLowerCase() === label.toLowerCase());
         const before = state.unknown.find(same);
         // 6.13 (#274): scanned twice = two of it (the count goes into the list at the end)
-        if (before) before.count = (before.count || 1) + 1;
+        if (before) {
+          before.count = (before.count || 1) + 1;
+          if (dateRead && (!before.best_before_read || dateRead < before.best_before_read)) before.best_before_read = dateRead;
+        }
         else state.unknown.push({ ...res, code: digits, name: label, count: 1 });
         message = `✓ ${before ? t.putAwayUnknownAgain(label, before.count) : t.putAwayUnknownOne(label)}`;
       }
@@ -1874,7 +1882,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
             unsure += 1;
             const same = state.unknown.find((u) => !u.code && (u.name || "").toLowerCase() === item.name.toLowerCase());
             if (same) same.count = (same.count || 1) + item.count;
-            else state.unknown.push({ name: item.name, count: item.count, check: true, ...(item.household ? { household: true } : {}), ...(item.best_before ? { best_before: item.best_before } : {}) });
+            else state.unknown.push({ name: item.name, count: item.count, check: true, ...(item.household ? { household: true } : {}), ...(item.best_before ? { best_before_read: item.best_before } : {}) });
             state.scanned += item.count;
             continue;
           }
@@ -3013,6 +3021,22 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     if (preset && preset.rows && preset.rows.length) for (const values of preset.rows) addRow(values);
     else addRow();
 
+    let suggestForScan = () => {};
+    // 7.19.2: a household item typed as a food pack: one tap changes the kind, what is typed stays
+    let asHousehold = null;
+    if (kind === "pack") {
+      asHousehold = button("link", t.asHousehold, () => {
+        const row = rows.children[0];
+        const v = (name) => (row.querySelector(`[data-i="${name}"]`) || {}).value || "";
+        const price = Number(v("price").replace(",", ".")) || 0;
+        const size = v("unit") === "pieces" ? Number(v("packSize")) || 0 : 0;
+        const values = { content: v("content"), quantity: Number(v("quantity")) || 1, date: v("date"), product: { ...(row._product || {}), ...(size > 1 ? { pack_size: size } : {}) } };
+        this.openItemsDialog("household", { ...(preset && preset.onCreated ? { onCreated: preset.onCreated } : {}), rows: [{ ...values, ...(price ? { price } : {}) }] });
+      });
+      asHousehold.dataset.role = "as-household";
+      asHousehold.hidden = true;
+    }
+
     const extras = [];
     if (!bag && this._classic._hasBarcodeScanner && this._classic._hasBarcodeScanner()) {
       const scan = button("link", `📷 ${t.scan}`, () => {
@@ -3033,6 +3057,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           const row = free || addRow();
           row.querySelector('[data-i="content"]').value = res.name;
           row._product = res.product || null;
+          suggestForScan();
         });
       });
       scan.dataset.role = "item-scan";
@@ -3171,6 +3196,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       error,
       buttonsRow(button("cancel", t.cancel, () => this._closeDialog()), submit),
     );
+    if (asHousehold) rows.after(asHousehold);
     const chipsFor = () => knownCompartments(hass, this._classic._devices, area.value);
     const refreshChips = attachCompartmentChips(compartment, chipsFor, () => {});
     area.addEventListener("change", refreshChips);
@@ -3180,7 +3206,15 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         const input = [...rows.querySelectorAll('[data-i="content"]')].find((i) => i.value.trim());
         return input ? input.value : "";
       };
-      const suggestPlace = attachPlaceSuggestion(hass, { area, compartment, getContent: firstContent });
+      // 7.19.2: the area of last time is no choice for this product (toilet paper after frozen pizza)
+      let chosen = !!(preset && preset.area_id);
+      area.addEventListener("change", () => (chosen = true));
+      const onResult = (res) => {
+        if (asHousehold) asHousehold.hidden = !res.household || rows.children.length > 1;
+      };
+      const suggestPlace = attachPlaceSuggestion(hass, { area, compartment, getContent: firstContent, remembered: bag ? null : () => !chosen, onResult });
+      suggestForScan = suggestPlace;
+      if (firstContent()) suggestPlace();
       rows.addEventListener("change", (ev) => {
         if (ev.target && ev.target.dataset && ev.target.dataset.i === "content") suggestPlace();
       });

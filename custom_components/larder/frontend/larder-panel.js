@@ -163,9 +163,10 @@ export function attachCompartmentChips(input, getList, onPick = null) {
  * 6.2 (#160): suggest the place for what is typed: where the same product is, where it was last time, else the
  * compartment with the least in it. Fills the compartment (and an empty area) only while the person has not typed
  * one; a short hint says why. `getContent()` returns the contents, `deviceId` the entry being filled (left out).
+ * `remembered()`: is the area only the one used last time (7.19.2)? Then what is known about the product beats it.
  * Returns `run()`: call it when the contents or the area change.
  */
-export function attachPlaceSuggestion(hass, { area, compartment, getContent, deviceId = null }) {
+export function attachPlaceSuggestion(hass, { area, compartment, getContent, deviceId = null, remembered = null, onResult = null }) {
   if (!hass || !hass.callWS) return () => {};
   const t = strings(hass);
   let hint = compartment.parentElement && compartment.parentElement.querySelector('[data-role="place-hint"]');
@@ -191,28 +192,36 @@ export function attachPlaceSuggestion(hass, { area, compartment, getContent, dev
   }
   const run = async () => {
     const content = String(getContent() || "").trim();
+    const last = !!(remembered && area && area.value && remembered());
     if (!content || (compartment.value.trim() && compartment.value !== state.suggested)) return;
     const mine = ++state.seq;
     let res;
     try {
-      res = await hass.callWS({ type: "larder/place_suggest", content, area_id: (area && area.value) || null, ...(deviceId ? { device_id: deviceId } : {}) });
+      res = await hass.callWS({ type: "larder/place_suggest", content, area_id: (area && area.value) || null, ...(last ? { remembered: true } : {}), ...(deviceId ? { device_id: deviceId } : {}) });
     } catch {
       return;
     }
     if (mine !== state.seq || (compartment.value.trim() && compartment.value !== state.suggested)) return;
+    if (onResult) onResult(res || {});
     const s = res && res.suggestion;
+    const free = area && (!area.value || (last && remembered()));
+    if (free && res && res.clear_area) {
+      area.value = "";
+      if (compartment._refreshChips) compartment._refreshChips();
+    }
     if (!s) {
       if (state.suggested !== null) compartment.value = "";
       state.suggested = null;
       hint.hidden = true;
       return;
     }
-    if (area && !area.value && s.area_id && [...area.options].some((o) => o.value === s.area_id)) area.value = s.area_id;
-    compartment.value = s.compartment || "";
+    if (free && s.area_id && [...area.options].some((o) => o.value === s.area_id)) area.value = s.area_id;
+    // the suggested area may not be offered here (e.g. one for household items only): then no compartment of it
+    compartment.value = !area || !s.area_id || area.value === s.area_id ? s.compartment || "" : "";
     state.suggested = compartment.value;
     if (compartment._refreshChips) compartment._refreshChips();
-    hint.textContent = s.reason === "group" ? t.placeGroup(s.group) : s.reason === "table" ? t.placeTable(s.storage) : { same: t.placeSame, before: t.placeBefore, free: t.placeFree }[s.reason] || "";
-    hint.hidden = !hint.textContent || (!s.compartment && s.reason !== "table" && s.reason !== "group");
+    hint.textContent = s.reason === "group" ? t.placeGroup(s.group) : s.reason === "table" ? t.placeTable(s.storage) : { same: t.placeSame, before: t.placeBefore, free: t.placeFree, household: t.placeHousehold }[s.reason] || "";
+    hint.hidden = !hint.textContent || (!s.compartment && !["table", "group", "household"].includes(s.reason)) || (!!area && !!s.area_id && area.value !== s.area_id);
   };
   return run;
 }

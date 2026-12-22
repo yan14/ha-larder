@@ -41,8 +41,8 @@ def test_date_from_the_shopping_photo() -> None:
     assert printed_date("2027-03-12", TODAY) == "2027-03-12" and printed_date("2027-02", TODAY) == "2027-02-28"
     assert printed_date("2026-12-01", TODAY) is None and printed_date("12.03.2027", TODAY) is None and printed_date("2027-13-01", TODAY) is None
     items = parse_items({"found": True, "items": [
-        {"name": "Joghurt", "count": 2, "best_before": "2027-01-05"},
-        {"name": "Joghurt", "count": 1, "best_before": "2027-01-03"},
+        {"name": "Joghurt", "count": 2, "best_before": "2027-01-05", "best_before_text": "05.01.27"},
+        {"name": "Joghurt", "count": 1, "best_before": "2027-01-03", "best_before_text": "MHD 03.01.2027"},
         {"name": "Brot", "count": 1, "best_before": "irgendwann"},
     ]}, TODAY)
     assert items == [{"name": "Joghurt", "count": 3, "best_before": "2027-01-03"}, {"name": "Brot", "count": 1}]

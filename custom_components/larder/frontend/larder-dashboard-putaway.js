@@ -48,7 +48,7 @@ const TEXT = {
     laterHint: "Keine Zeit? „Später“ – die Startseite erinnert an alles ohne MHD.",
     later: "Später",
     openReminder: (n) => `📝 ${n} eingeräumt ohne MHD – jetzt ergänzen`,
-    intro: "Preis, MHD und Ort für alles auf einmal nachtragen. 💡 = Vorschlag, prüfen und bei Bedarf ändern.",
+    intro: "Preis, MHD und Ort für alles auf einmal nachtragen. 💡 und 📸 sind nur Vorschläge – sie gelten erst, wenn du sie antippst.",
     finish: "📝 Preis, MHD und Ort nachtragen",
     showAll: "Alle der letzten 7 Tage",
     onlyOpen: "Nur Unvollständiges",
@@ -64,6 +64,8 @@ const TEXT = {
     day: (d) => `eingeräumt ${d}`,
     suggestHistory: (days) => `💡 Wie beim letzten Kauf: ${days} ${days === 1 ? "Tag" : "Tage"}`,
     suggestTable: (days) => `💡 Schätzung (Tabelle): ${days} ${days === 1 ? "Tag" : "Tage"}`,
+    suggestPhoto: "📸 Auf dem Foto gelesen – bitte mit der Packung vergleichen",
+    suggestUse: (d) => `${d} übernehmen`,
     save: "Speichern",
     saving: "Wird gespeichert …",
     saved: (n) => (n === 1 ? "1 Eintrag gespeichert." : `${n} Einträge gespeichert.`),
@@ -110,7 +112,7 @@ const TEXT = {
     laterHint: "No time? \"Later\" – the start page reminds you of everything without a best-before date.",
     later: "Later",
     openReminder: (n) => `📝 ${n} put away without a best-before date – add it now`,
-    intro: "Add price, best-before date and place for everything at once. 💡 = suggestion, check it and change it if needed.",
+    intro: "Add price, best-before date and place for everything at once. 💡 and 📸 are only suggestions – they count once you tap them.",
     finish: "📝 Add price, date and place",
     showAll: "Everything of the last 7 days",
     onlyOpen: "Only incomplete ones",
@@ -126,6 +128,8 @@ const TEXT = {
     day: (d) => `put away ${d}`,
     suggestHistory: (days) => `💡 Like the last purchase: ${days} ${days === 1 ? "day" : "days"}`,
     suggestTable: (days) => `💡 Estimate (table): ${days} ${days === 1 ? "day" : "days"}`,
+    suggestPhoto: "📸 Read on the photo – please compare it with the pack",
+    suggestUse: (d) => `Use ${d}`,
     save: "Save",
     saving: "Saving …",
     saved: (n) => (n === 1 ? "1 entry saved." : `${n} entries saved.`),
@@ -172,7 +176,7 @@ const TEXT = {
     laterHint: "Pas le temps ? « Plus tard » – la page d'accueil rappelle tout ce qui n'a pas de DLUO.",
     later: "Plus tard",
     openReminder: (n) => `📝 ${n} rangés sans DLUO – compléter maintenant`,
-    intro: "Ajoutez prix, date et emplacement pour tout en une fois. 💡 = suggestion, à vérifier et modifier si besoin.",
+    intro: "Ajoutez prix, date et emplacement pour tout en une fois. 💡 et 📸 ne sont que des suggestions – elles comptent quand vous les touchez.",
     finish: "📝 Ajouter prix, date et emplacement",
     showAll: "Tout des 7 derniers jours",
     onlyOpen: "Seulement l'incomplet",
@@ -188,6 +192,8 @@ const TEXT = {
     day: (d) => `rangé le ${d}`,
     suggestHistory: (days) => `💡 Comme au dernier achat : ${days} ${days === 1 ? "jour" : "jours"}`,
     suggestTable: (days) => `💡 Estimation (tableau) : ${days} ${days === 1 ? "jour" : "jours"}`,
+    suggestPhoto: "📸 Lu sur la photo – à comparer avec le paquet",
+    suggestUse: (d) => `Utiliser ${d}`,
     save: "Enregistrer",
     saving: "Enregistrement …",
     saved: (n) => (n === 1 ? "1 entrée enregistrée." : `${n} entrées enregistrées.`),
@@ -234,7 +240,7 @@ const TEXT = {
     laterHint: "Geen tijd? \"Later\" – de startpagina herinnert je aan alles zonder houdbaarheidsdatum.",
     later: "Later",
     openReminder: (n) => `📝 ${n} opgeborgen zonder houdbaarheidsdatum – nu aanvullen`,
-    intro: "Vul prijs, houdbaarheid en plek voor alles tegelijk in. 💡 = voorstel, controleer en wijzig indien nodig.",
+    intro: "Vul prijs, houdbaarheid en plek voor alles tegelijk in. 💡 en 📸 zijn alleen voorstellen – ze gelden pas als je erop tikt.",
     finish: "📝 Prijs, datum en plek invullen",
     showAll: "Alles van de afgelopen 7 dagen",
     onlyOpen: "Alleen onvolledige",
@@ -250,6 +256,8 @@ const TEXT = {
     day: (d) => `opgeborgen ${d}`,
     suggestHistory: (days) => `💡 Zoals bij de vorige aankoop: ${days} ${days === 1 ? "dag" : "dagen"}`,
     suggestTable: (days) => `💡 Schatting (tabel): ${days} ${days === 1 ? "dag" : "dagen"}`,
+    suggestPhoto: "📸 Op de foto gelezen – vergelijk met de verpakking",
+    suggestUse: (d) => `${d} gebruiken`,
     save: "Opslaan",
     saving: "Opslaan …",
     saved: (n) => (n === 1 ? "1 item opgeslagen." : `${n} items opgeslagen.`),
@@ -293,7 +301,10 @@ export function changedRow(row, values) {
   const out = { device_id: row.device_id, added: row.added };
   const price = parsePrice(values.price);
   if (price && price !== row.price) out.price = price;
-  if (values.date && values.date !== row.best_before) out.best_before = values.date;
+  if (values.date && values.date !== row.best_before) {
+    out.best_before = values.date;
+    if (values.guessed) out.guessed = true;
+  }
   if ((values.area_id || "") !== (row.area_id || "") || String(values.compartment || "").trim() !== (row.compartment || "")) {
     out.area_id = values.area_id || null;
     out.compartment = String(values.compartment || "").trim();
@@ -331,6 +342,28 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
     b.append(el("span", "ico", icon), el("span", "name", name), el("span", "sub", hint));
     b.addEventListener("click", run);
     return b;
+  };
+
+  /** 7.19.2: "💡 Like the last purchase: 7 days · Use 29 Dec" – the date only goes in by a tap. */
+  proto.dateSuggestion = function dateSuggestion(suggest, date) {
+    const t = putAwayTexts(this._hass);
+    const why = suggest.source === "photo" ? t.suggestPhoto : suggest.source === "history" ? t.suggestHistory(suggest.days) : t.suggestTable(suggest.days);
+    const box = el("div", "sub suggest");
+    const day = new Date(`${suggest.best_before}T12:00:00`).toLocaleDateString((this._hass && this._hass.language) || "en", { day: "numeric", month: "short", year: "numeric" });
+    const use = button("link", t.suggestUse(day), () => {
+      date.value = suggest.best_before;
+      date.classList.add("suggested");
+      // an estimate teaches Larder nothing; a date compared with the pack does
+      if (suggest.source !== "photo") date.dataset.guessed = "1";
+      box.hidden = true;
+    });
+    use.dataset.role = "date-suggest";
+    box.append(el("span", "", `${why} · `), use);
+    date.addEventListener("input", () => {
+      date.classList.remove("suggested");
+      delete date.dataset.guessed;
+    });
+    return box;
   };
 
   // ----- 7.19.1: correcting a row (wrongly recognised, one too many) -----
@@ -561,9 +594,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
       fields.append(price);
       let date = null;
       if (r.kind !== "household") {
-        date = input("date", r.best_before || (r.suggest ? r.suggest.best_before : ""), t.date, "pa-date");
-        if (!r.best_before && r.suggest) date.classList.add("suggested");
-        date.addEventListener("input", () => date.classList.remove("suggested"));
+        date = input("date", r.best_before || "", t.date, "pa-date"); // 7.19.2: a suggestion is never filled in by itself
         fields.append(date);
         if (this._datePhotoButton) fields.append(this._datePhotoButton(date));
       }
@@ -607,8 +638,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
         box.append(headline, fields);
       }
       if (!r.best_before && r.suggest) {
-        const note = el("span", "sub suggest", r.suggest.source === "history" ? t.suggestHistory(r.suggest.days) : t.suggestTable(r.suggest.days));
-        box.append(note);
+        if (date) box.append(this.dateSuggestion(r.suggest, date));
       }
       inputs.set(r.device_id, { row: r, price, date, area, compartment, name, kind });
       return box;
@@ -653,6 +683,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
         const change = changedRow(i.row, {
           price: i.price.value,
           date: i.date ? i.date.value : "",
+          guessed: !!(i.date && i.date.dataset.guessed),
           area_id: i.area.value,
           compartment: i.compartment.value,
           store,

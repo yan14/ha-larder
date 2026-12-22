@@ -372,7 +372,7 @@ async def async_shopping_scan(hass: HomeAssistant, code: str, store: str | None 
 
 
 async def async_shopping_details(
-    hass: HomeAssistant, device_id: str, added: int, price: float | None, best_before: date | None, store: str | None = None
+    hass: HomeAssistant, device_id: str, added: int, price: float | None, best_before: date | None, store: str | None = None, learn: bool = True
 ) -> dict[str, Any]:
     """Price and best-before date of what was just put into stock (4.11).
 
@@ -401,7 +401,7 @@ async def async_shopping_details(
     stock = await async_get_stock(hass)
     # 6.1 (#168): learn how long exactly this product keeps when bought (only food with a date)
     put_day = stock.put_away_day(device_id) or dt_util.now().date()
-    if "best_before" in ents:
+    if learn and "best_before" in ents:  # 7.19.2: an accepted estimate must not confirm itself
         stock.learn_buy_days(ents["content"].native_value or "", (best_before - put_day).days)
     source = next((p for p in pack_entries(hass) if p["cc"] == cc), None)
     if source is None or source["count"] <= added:
@@ -684,6 +684,7 @@ async def ws_shopping_scan(hass: HomeAssistant, connection: websocket_api.Active
         vol.Optional("added", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),
         vol.Optional("price"): vol.All(vol.Coerce(float), vol.Range(min=0, max=10000)),
         vol.Optional("best_before"): vol.Date(),
+        vol.Optional("guessed", default=False): bool,  # 7.19.2
         vol.Optional("store"): vol.Any(None, vol.All(str, vol.Length(max=60))),
     }
 )
@@ -694,7 +695,7 @@ async def ws_shopping_details(hass: HomeAssistant, connection: websocket_api.Act
     if isinstance(best, str):
         best = date.fromisoformat(best)
     try:
-        result = await async_shopping_details(hass, msg["device_id"], msg["added"], msg.get("price"), best, msg.get("store"))
+        result = await async_shopping_details(hass, msg["device_id"], msg["added"], msg.get("price"), best, msg.get("store"), learn=not msg["guessed"])
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "details_failed", str(err))
         return

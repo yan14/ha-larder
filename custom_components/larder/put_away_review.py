@@ -31,6 +31,7 @@ from .request_ids import REQUEST_ID, idempotent
 from .stock import Stock, async_get_stock, async_move_packs, pack_entries, product_key
 
 RECENT_DAYS = 7
+CHILLED_MAX = 120  # days: a longer "last purchase" for something in the fridge was another product of that name
 # the table only suggests a date for fresh food; for cans, pasta & co. the printed date is far longer
 TABLE_CATEGORIES = ("produce", "dairy", "bread", "raw_meat", "fish", "deli")
 
@@ -41,8 +42,13 @@ def suggest_best_before(
     """{"best_before", "days", "source": "history" | "table"} or None."""
     if kind == KIND_HOUSEHOLD or not content:
         return None
+    if read := _read_date(stock, device_id):
+        # 7.19.2: read on the photo of the shopping – still to be compared with the pack
+        return {"best_before": read, "days": (date.fromisoformat(read) - dt_util.now().date()).days, "source": "photo"}
     start = start or (stock.put_away_day(device_id) if device_id else None) or dt_util.now().date()
     days = stock.typical_buy_days(content)
+    if days and days > CHILLED_MAX and _is_chilled(hass, device_id):
+        days = None  # e.g. "Milchreis": two years for the dry rice in the pantry, now a cup in the fridge
     if days:
         return {"best_before": (start + timedelta(days=days)).isoformat(), "days": days, "source": "history"}
     if kind != KIND_PACK:
@@ -71,6 +77,20 @@ def suggest_best_before(
     except (shelf_life.TableNoMatch, shelf_life.TableUnknownStorage, shelf_life.TableUnsuitable):
         return None
     return {"best_before": (start + timedelta(days=result.days)).isoformat(), "days": result.days, "source": "table"}
+
+
+def _read_date(stock: Stock, device_id: str | None) -> str | None:
+    found = [r["read"] for r in stock.put_away_log if device_id and r.get("device_id") == device_id and r.get("read")]
+    return min(found) if found else None
+
+
+def _is_chilled(hass: HomeAssistant, device_id: str | None) -> bool:
+    pack = next((p for p in pack_entries(hass) if p["device_id"] == device_id), None) if device_id else None
+    if pack is None:
+        return False
+    context = storage_context(hass, pack["cc"])
+    storage = shelf_life.classify_storage(context.area_name, context.temperature_c, context.label_texts, context.storage_hint)
+    return storage is not None and storage.key in (shelf_life.FRIDGE, shelf_life.ZERO)
 
 
 def recent_put_away(hass: HomeAssistant, stock: Stock, days: int = RECENT_DAYS) -> list[dict[str, Any]]:
@@ -136,7 +156,7 @@ async def async_put_away_save(hass: HomeAssistant, rows: list[dict[str, Any]]) -
             best = date.fromisoformat(best) if best else None
         device_id = pack["device_id"]
         if price or best:
-            result = await async_shopping_details(hass, device_id, added, price, best, row.get("store"))
+            result = await async_shopping_details(hass, device_id, added, price, best, row.get("store"), learn=not row.get("guessed"))
             device_id = result["device_id"]
         if "area_id" in row or "compartment" in row:
             area_id = row.get("area_id", pack["area_id"]) or None
@@ -300,6 +320,7 @@ _ROW = vol.Schema(
         vol.Optional("added"): vol.All(int, vol.Range(min=1, max=999)),
         vol.Optional("price"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=10000))),
         vol.Optional("best_before"): vol.Any(None, "", vol.Date()),
+        vol.Optional("guessed"): bool,  # 7.19.2: the date is an accepted suggestion – nothing to learn from
         vol.Optional("store"): vol.Any(None, str),
         vol.Optional("area_id"): vol.Any(None, str),
         vol.Optional("compartment"): vol.Any(None, str),

@@ -301,6 +301,7 @@ _ITEM = vol.Schema(
         vol.Optional("quantity"): vol.All(vol.Coerce(int), vol.Range(min=0, max=9999)),
         vol.Optional("unit"): vol.In(UNITS),
         vol.Optional("best_before"): vol.Coerce(date.fromisoformat),
+        vol.Optional("best_before_read"): vol.All(str, vol.Match(r"^\d{4}-\d{2}-\d{2}$")),  # 7.19.2: from a photo, not confirmed
         vol.Optional("vacuum"): bool,
         vol.Optional("product"): dict,
         # 6.16 (#292): `quantity` counts packs of this many pieces (Kinder bars 5, a crate 6 bottles)
@@ -348,7 +349,7 @@ async def ws_create_items(
         if msg["kind"] in PACK_KINDS:
             # 6.1 (#167): new packs show up in "Recently put away" to finish price and date
             for made, item in zip(created, msg["items"], strict=False):
-                stock.log_put_away(made["device_id"], str(item["content"]), msg["kind"], int(item.get("quantity") or 1))
+                stock.log_put_away(made["device_id"], str(item["content"]), msg["kind"], int(item.get("quantity") or 1), item.get("best_before_read"))
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "create_failed", str(err))
         return

@@ -1039,6 +1039,9 @@ test("6.1: put-away list – only incomplete ones, suggestion prefilled, one sav
   assert.equal(form.querySelector("h2").textContent, "Eben eingeräumt");
   assert.deepEqual([...form.querySelectorAll(".putedit")].map((r) => r.dataset.id), ["p1", "h1"]);
   const milk = form.querySelector('.putedit[data-id="p1"]');
+  // 7.19.2: a suggestion only goes in by a tap
+  assert.equal(milk.querySelector('[data-f="pa-date"]').value, "");
+  milk.querySelector('[data-role="date-suggest"]').click();
   assert.equal(milk.querySelector('[data-f="pa-date"]').value, "2026-12-04");
   assert.ok(milk.querySelector('[data-f="pa-date"]').classList.contains("suggested"));
   assert.match(milk.textContent, /Wie beim letzten Kauf: 9 Tage/);
@@ -1049,7 +1052,7 @@ test("6.1: put-away list – only incomplete ones, suggestion prefilled, one sav
   await flush();
   await flush();
   assert.deepEqual(hass.wsCalls.at(-1).rows, [
-    { device_id: "p1", added: 2, price: 1.19, best_before: "2026-12-04" },
+    { device_id: "p1", added: 2, price: 1.19, best_before: "2026-12-04", guessed: true },
     { device_id: "h1", added: 8, area_id: "kitchen", compartment: "Regal" },
   ]);
   // everything of the last 7 days, with complete ones when the filter is off

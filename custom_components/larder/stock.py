@@ -430,11 +430,12 @@ class Stock:
 
     # ----- 6.1: putting away, then finishing price, date and place (#167, #168) -----
 
-    def log_put_away(self, device_id: str, content: str, kind: str, added: int) -> None:
+    def log_put_away(self, device_id: str, content: str, kind: str, added: int, read: str | None = None) -> None:
         """Remember what was put away (put away, shopping mode, receipt, ＋), for the list to finish it later."""
         today = dt_util.now().date()
         self.put_away_log.append(
-            {"device_id": device_id, "content": " ".join(str(content).split()), "kind": kind, "added": max(1, int(added or 1)), "day": today.isoformat()}
+            {"device_id": device_id, "content": " ".join(str(content).split()), "kind": kind, "added": max(1, int(added or 1)), "day": today.isoformat(),
+             **({"read": read} if read else {})}  # 7.19.2: a date read on a photo, not confirmed yet
         )
         oldest = (today - timedelta(days=PUT_AWAY_KEEP)).isoformat()
         self.put_away_log = [r for r in self.put_away_log if str(r.get("day")) >= oldest][-PUT_AWAY_MAX:]
@@ -484,6 +485,8 @@ class Stock:
     def typical_buy_days(self, content: str) -> int | None:
         """Median of the last purchases of exactly this product (None without history)."""
         days = sorted(self.buy_days.get(product_key(content)) or [])
+        if len(days) > 1 and days[-1] > 3 * days[0] + 7:
+            return None  # 7.19.2: once a week, once two years – that says nothing about the next one
         return days[len(days) // 2] if days else None
 
     def set_opened_after(self, content: str, days: int | None, source: str = "manual") -> None:
@@ -1816,7 +1819,9 @@ async def _async_take_one(hass: HomeAssistant, cc: str, outcome: str, amount: in
     return {"left": source["count"] - step, **({"taken": step} if step != 1 else {})}
 
 
-async def async_put_away(hass: HomeAssistant, code: str, content: str | None = None, packs: int = 1, best_before: str | None = None) -> dict[str, Any]:
+async def async_put_away(
+    hass: HomeAssistant, code: str, content: str | None = None, packs: int = 1, best_before: str | None = None, read: str | None = None
+) -> dict[str, Any]:
     """Put one bought product away by its barcode (#96).
 
     Known product: one pack more at its usual place (where most of it is). It joins an entry there without a
@@ -1842,10 +1847,12 @@ async def async_put_away(hass: HomeAssistant, code: str, content: str | None = N
                 unknown["code"] = gs1["gtin"]
             if gs1.get("best_before"):
                 unknown["best_before"] = gs1["best_before"]
+        if read:
+            unknown["best_before_read"] = read
         return unknown
     from .shopping_mode import async_shopping_details, async_tick_off  # noqa: PLC0415 - avoids an import cycle
 
-    result = await async_add_known(hass, known, packs)
+    result = await async_add_known(hass, known, packs, read=read)
     if gs1 and gs1.get("best_before") and known["kind"] != KIND_HOUSEHOLD:
         details = await async_shopping_details(hass, result["device_id"], result.get("added") or 1, None, date.fromisoformat(gs1["best_before"]))
         result.update({"device_id": details.get("device_id", result["device_id"]), "best_before": gs1["best_before"], "date_scanned": True})
@@ -1855,7 +1862,7 @@ async def async_put_away(hass: HomeAssistant, code: str, content: str | None = N
     return result
 
 
-async def async_add_known(hass: HomeAssistant, known: dict[str, Any], packs: int = 1, fixed_place: bool = False) -> dict[str, Any]:
+async def async_add_known(hass: HomeAssistant, known: dict[str, Any], packs: int = 1, fixed_place: bool = False, read: str | None = None) -> dict[str, Any]:
     """`packs` packs of a known product more, at its usual place (put away, shopping mode).
 
     6.21 (#304): `fixed_place` keeps the area and compartment of `known` (an action that names the place).
@@ -1891,7 +1898,7 @@ async def async_add_known(hass: HomeAssistant, known: dict[str, Any], packs: int
     stock = await async_get_stock(hass)
     stock.dismiss_product(known["content"])
     stock.remember_recent(known["content"], known["kind"], known.get("product"), area_id, compartment)
-    stock.log_put_away(device_id, known["content"], known["kind"], size)
+    stock.log_put_away(device_id, known["content"], known["kind"], size, read)
     area = ar.async_get(hass).async_get_area(area_id) if area_id else None
     from .put_away_review import suggest_best_before  # noqa: PLC0415 - avoids an import cycle
 
@@ -2238,6 +2245,8 @@ async def ws_pack_take(hass: HomeAssistant, connection: websocket_api.ActiveConn
         vol.Optional("packs", default=1): vol.All(int, vol.Range(min=1, max=50)),
         # 7.12 (#422): a best-before date read on the photo of the shopping
         vol.Optional("best_before"): vol.All(str, vol.Match(r"^\d{4}-\d{2}-\d{2}$")),
+        # 7.19.2: read on a photo, not confirmed – offered as a suggestion instead of being entered
+        vol.Optional("best_before_read"): vol.All(str, vol.Match(r"^\d{4}-\d{2}-\d{2}$")),
     }
 )
 @websocket_api.async_response
@@ -2247,7 +2256,7 @@ async def ws_put_away(hass: HomeAssistant, connection: websocket_api.ActiveConne
     try:
         if not msg.get("code") and not msg.get("content"):
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
-        result = await async_put_away(hass, msg.get("code", ""), msg.get("content"), msg["packs"], msg.get("best_before"))
+        result = await async_put_away(hass, msg.get("code", ""), msg.get("content"), msg["packs"], msg.get("best_before"), msg.get("best_before_read"))
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "put_away_failed", str(err))
         return

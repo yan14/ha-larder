@@ -996,17 +996,14 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     date.setAttribute("aria-label", t.bestBefore);
     date.dataset.f = "shop-date";
     // 6.1 (#168): suggested from earlier purchases of exactly this product (or the table for fresh food)
-    if (done.suggest && done.suggest.best_before) {
-      date.value = done.suggest.best_before;
-      date.classList.add("suggested");
-      date.title = `💡 ${done.suggest.days}`;
-      date.addEventListener("input", () => date.classList.remove("suggested"));
-    }
+    // 7.19.2: offered next to the field, never filled in by itself
+    const suggest = done.kind !== "household" && done.suggest && done.suggest.best_before && this.dateSuggestion ? this.dateSuggestion(done.suggest, date) : null;
     const save = button("primary", t.save, async () => {
       const msg = { type: `${DOMAIN}/shopping_details`, device_id: done.device_id, added: done.added || 1 };
       const amount = parseFloat(String(price.value).replace(",", "."));
       if (amount > 0) msg.price = Math.round(amount * 100) / 100;
       if (date.value) msg.best_before = date.value;
+      if (msg.best_before && date.dataset.guessed) msg.guessed = true;
       if (msg.price && this._view === "shopping" && this._shopStore) msg.store = this._shopStore; // 5.9: price at this store
       if (!msg.price && !msg.best_before) return;
       save.disabled = true;
@@ -1030,7 +1027,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     save.dataset.role = "shop-details-save";
     // household items have no best-before date to enter here; 📷 reads the printed date (5.1)
     const photo = done.kind === "household" ? null : this._datePhotoButton(date);
-    box.append(...[price, done.kind === "household" ? null : date, photo, save].filter(Boolean));
+    box.append(...[price, done.kind === "household" ? null : date, photo, save, suggest].filter(Boolean));
     row.after(box);
     return box;
   };

@@ -90,6 +90,11 @@ _CATEGORY_RES = tuple((cat, tuple(_pattern(w) for w in words)) for cat, words in
 HOUSEHOLD_OTHER = "hh_other"
 
 
+def household_area_name(name: str) -> bool:
+    """Is this area by its name one for household items (bathroom, utility room)?"""
+    return bool(_HOUSEHOLD_AREA.search(name))
+
+
 def household_category(content: str | None) -> str | None:
     text = " ".join((content or "").casefold().split())
     if not text:
@@ -97,8 +102,13 @@ def household_category(content: str | None) -> str | None:
     return next((cat for cat, patterns in _CATEGORY_RES if any(p.search(text) for p in patterns)), HOUSEHOLD_OTHER)
 
 
+_ICE_CREAM = re.compile(r"(eiscreme|eiskrem|eiscrème|speiseeis|ice ?cream|crème glacée|roomijs)", re.IGNORECASE)
+
+
 def looks_household(content: str | None) -> bool:
     """6.13 (#283): a name that is clearly a household item (deodorant, mouthwash) and no food of the shelf-life table."""
+    if _ICE_CREAM.search(content or ""):
+        return False  # 7.19.2: "…creme" is no body care here
     category = household_category(content)
     return category not in (None, HOUSEHOLD_OTHER) and shelf_life.find_entry(content or "") is None
 
