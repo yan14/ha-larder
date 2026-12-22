@@ -66,15 +66,19 @@ test("#386 tour: offered once, five steps, remembered", async () => {
   await new Promise((r) => setTimeout(r, 120));
   assert.match(card.textContent, /Schritt 1 von 5.*Dose befüllen/);
   assert.ok(el.shadowRoot.querySelector("form.dialog[data-tour-hl], [data-tour-hl]"), "something is marked");
+  const filling = () => [...el._classic.shadowRoot.querySelectorAll(".overlay")].some((o) => !o.hidden);
+  assert.ok(filling(), "step 1 opens the fill dialog");
   for (let i = 2; i <= 5; i += 1) {
     card.querySelector('[data-role="tour-next"]').click();
     await new Promise((r) => setTimeout(r, 120));
+    assert.equal(filling(), false, `step ${i}: the fill dialog is closed`);
     assert.match(card.textContent, new RegExp(`Schritt ${i} von 5`));
   }
   assert.equal(el._view, "shopping"); // the last step opens the voice dialog over the shopping page
   assert.ok(el.shadowRoot.querySelector('[data-f="voice-try"]').value.length > 0);
   card.querySelector('[data-role="tour-done"]').click();
   assert.equal(doc.getElementById("demotour"), null);
+  assert.equal(el._overlay.hidden, true); // the end closes what the last step opened
   assert.equal(store.data[tour.TOUR_KEY], "done");
   // next visit: no offer, but the 🧭 button stays
   tour.setupTour({ el, lang: "de", doc, store, bar });

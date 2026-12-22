@@ -97,9 +97,16 @@ const STYLE = `
 `;
 const HIGHLIGHT = "[data-tour-hl] { outline: 3px solid var(--primary-color) !important; outline-offset: 3px; border-radius: 10px; }";
 
+/** Close every open dialog: those of the dashboard and those of the container view inside it (filling a container). */
+export function closeDialogs(el) {
+  if (el._closeDialog) el._closeDialog();
+  const inner = el._classic && el._classic.shadowRoot;
+  if (inner) for (const overlay of inner.querySelectorAll(".overlay")) overlay.hidden = true;
+}
+
 /** The five steps: what each one opens in the dashboard and what it marks. */
 export function tourSteps(el, t) {
-  const close = () => { if (el._closeDialog) el._closeDialog(); };
+  const close = () => closeDialogs(el);
   return [
     { open: async () => { close(); el.setView("containers"); const empty = (el._rows ? el._rows() : []).find((r) => r.content === ""); if (empty && el._classic) el._classic.openFillDialog(empty.id); }, mark: "form.dialog" },
     { open: async () => { close(); el.setView("containers"); if (el.openPutAway) el.openPutAway({ noScan: true }); }, mark: "form.dialog" },
@@ -179,6 +186,7 @@ export function setupTour({ el, lang, doc = document, store, bar, autostart = fa
   };
   const end = (value) => {
     unmark();
+    if (card) closeDialogs(el); // nothing the tour opened stays behind
     if (card) card.remove();
     card = null;
     remember(store, value);
