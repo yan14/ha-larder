@@ -336,6 +336,14 @@ export const STYLE = `
   .cookedhistory ul { list-style: none; padding: 0; margin: 4px 0; }
   .cookedhistory li { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
   .cookedhistory img.plate { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+  .cookedhistory li { flex-wrap: wrap; }
+  .recipenote { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 4px 0; }
+  .recipenote .notetext, .cooknotes .notetext { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .noteedit { display: grid; gap: 6px; width: 100%; margin: 6px 0; }
+  .noteedit textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); }
+  .noteedit .notebuttons { display: flex; gap: 8px; }
+  .cooknotes { border-left: 4px solid var(--primary-color); padding: 4px 12px; margin: 0 0 12px; text-align: left; }
+  .cooknotes p { margin: 4px 0; }
   .cookedfeedback { border: 1px solid var(--divider-color); border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; }
   .equipmentpick { display: flex; flex-wrap: wrap; gap: 4px 12px; }
   .stepingredients { margin: 0 0 10px; padding-left: 20px; font-size: 1.05em; }

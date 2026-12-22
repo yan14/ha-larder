@@ -100,6 +100,13 @@ const TEXT = {
     storeAll: "Überall",
     storeNew: "Laden, z. B. Rewe",
     storeOrder: (name) => `🏪 Abteilungen bei ${name}`,
+    forDishes: (names) => `für ${names}`,
+    planGone: (names) => `🛒 Nicht mehr auf der Liste: ${names}.`,
+    planLess: (names) => `🛒 Menge angepasst: ${names}.`,
+    orderLearned: (store, n) => `🧭 Bei ${store} hakst du anders ab, als die Liste sortiert ist (${n} Einkäufe). Diese Reihenfolge übernehmen?`,
+    orderYes: "Übernehmen",
+    orderNo: "Nein",
+    orderTaken: "🧭 Reihenfolge übernommen.",
     elsewhere: (n, store) => `Woanders gekauft (${n}) – bisher nicht bei ${store}`,
     boughtAt: (stores) => `bisher bei ${stores}`,
     scan: "📷 Scannen",
@@ -196,6 +203,13 @@ const TEXT = {
     storeAll: "Everywhere",
     storeNew: "Store, e.g. Rewe",
     storeOrder: (name) => `🏪 Sections at ${name}`,
+    forDishes: (names) => `for ${names}`,
+    planGone: (names) => `🛒 No longer on the list: ${names}.`,
+    planLess: (names) => `🛒 Amount adjusted: ${names}.`,
+    orderLearned: (store, n) => `🧭 At ${store} you tick things off in another order than the list has (${n} trips). Use this order?`,
+    orderYes: "Use it",
+    orderNo: "No",
+    orderTaken: "🧭 Order taken over.",
     elsewhere: (n, store) => `Bought elsewhere (${n}) – not at ${store} so far`,
     boughtAt: (stores) => `so far at ${stores}`,
     scan: "📷 Scan",
@@ -292,6 +306,13 @@ const TEXT = {
     storeAll: "Partout",
     storeNew: "Magasin, par ex. Carrefour",
     storeOrder: (name) => `🏪 Rayons chez ${name}`,
+    forDishes: (names) => `pour ${names}`,
+    planGone: (names) => `🛒 Retiré de la liste : ${names}.`,
+    planLess: (names) => `🛒 Quantité adaptée : ${names}.`,
+    orderLearned: (store, n) => `🧭 Chez ${store}, tu coches dans un autre ordre que celui de la liste (${n} courses). Utiliser cet ordre ?`,
+    orderYes: "Utiliser",
+    orderNo: "Non",
+    orderTaken: "🧭 Ordre adopté.",
     elsewhere: (n, store) => `Acheté ailleurs (${n}) – jamais chez ${store} jusqu'ici`,
     boughtAt: (stores) => `jusqu'ici chez ${stores}`,
     scan: "📷 Scanner",
@@ -388,6 +409,13 @@ const TEXT = {
     storeAll: "Overal",
     storeNew: "Winkel, bijv. Albert Heijn",
     storeOrder: (name) => `🏪 Afdelingen bij ${name}`,
+    forDishes: (names) => `voor ${names}`,
+    planGone: (names) => `🛒 Niet meer op de lijst: ${names}.`,
+    planLess: (names) => `🛒 Hoeveelheid aangepast: ${names}.`,
+    orderLearned: (store, n) => `🧭 Bij ${store} vink je in een andere volgorde af dan de lijst heeft (${n} keer). Deze volgorde gebruiken?`,
+    orderYes: "Gebruiken",
+    orderNo: "Nee",
+    orderTaken: "🧭 Volgorde overgenomen.",
     elsewhere: (n, store) => `Elders gekocht (${n}) – tot nu toe niet bij ${store}`,
     boughtAt: (stores) => `tot nu toe bij ${stores}`,
     scan: "📷 Scannen",
@@ -507,6 +535,48 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     return bar;
   };
 
+  /** 7.18 (#417): "for Lasagne (Wed), Pizza (Fri)" – the planned dishes an item is for. */
+  proto._forDishes = function _forDishes(item) {
+    if (!item.for || !item.for.length) return null;
+    const day = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(this._lang ? this._lang() : this._hass.language, { weekday: "short" }).replace(/\.$/, "");
+    return `🍽 ${shoppingTexts(this._hass).forDishes(item.for.map((d) => `${d.title} (${day(d.date)})`).join(", "))}`;
+  };
+
+  /** What deleting a planned dish changed on the shopping list. */
+  proto.planShoppingNotice = function planShoppingNotice(shopping) {
+    const { removed = [], updated = [] } = shopping || {};
+    const t = shoppingTexts(this._hass);
+    return [removed.length ? t.planGone(removed.join(", ")) : "", updated.length ? t.planLess(updated.join(", ")) : ""].filter(Boolean).join(" ") || null;
+  };
+
+  /** 7.18 (#418): the order learned from ticking off – only before the first tick of a trip. */
+  proto._orderSuggestion = function _orderSuggestion(data, t) {
+    const found = data.order_suggestion;
+    if (!found || !data.store || Object.keys(this._shopDone || {}).length) return null;
+    const names = sectionNames(this._hass);
+    const box = el("div", "note orderlearned");
+    box.dataset.role = "shop-order-learned";
+    box.append(el("p", "", t.orderLearned(data.store, found.trips)), el("p", "sub", found.sections.map((s) => names[s] || s).join(" → ")));
+    const answer = async (accept) => {
+      for (const b of box.querySelectorAll("button")) b.disabled = true;
+      try {
+        await this._hass.callWS({ type: `${DOMAIN}/store_order_answer`, store: data.store, accept });
+        if (accept) this.showNotice(t.orderTaken);
+      } catch {
+        this.showNotice(t.failed);
+      }
+      await this.loadShopping();
+    };
+    const buttons = el("div", "buttons");
+    const no = button("", t.orderNo, () => answer(false));
+    no.dataset.role = "shop-order-no";
+    const yes = button("primary", t.orderYes, () => answer(true));
+    yes.dataset.role = "shop-order-yes";
+    buttons.append(no, yes);
+    box.append(buttons);
+    return box;
+  };
+
   proto.shoppingTitle = function shoppingTitle() {
     return shoppingTexts(this._hass).title;
   };
@@ -618,7 +688,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     this._update();
     try {
       const packs = packsOf(item); // 6.10 (#244): "2×" in the note puts two packs into stock
-      const res = await this._hass.callWS({ type: `${DOMAIN}/shopping_check`, list: item.list, uid: item.uid, summary: item.summary, ...(packs > 1 ? { packs } : {}) });
+      const res = await this._hass.callWS({ type: `${DOMAIN}/shopping_check`, list: item.list, uid: item.uid, summary: item.summary, ...(packs > 1 ? { packs } : {}), ...(this._shopStore ? { store: this._shopStore } : {}) });
       if (res.status === "unknown") {
         this._shopUnknown.push({ content: res.name });
         this._shopDone[item.uid] = { text: t.unknown };
@@ -886,7 +956,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     if (!value) return "";
     let res;
     try {
-      res = await this._hass.callWS({ type: `${DOMAIN}/shopping_scan`, code: value });
+      res = await this._hass.callWS({ type: `${DOMAIN}/shopping_scan`, code: value, ...(this._shopStore ? { store: this._shopStore } : {}) });
     } catch {
       return t.scanFailed;
     }
@@ -1091,6 +1161,8 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     const kept = (data.items || []).filter((i) => i.kept); // 7.3 (#360): not got today – next time
     const total = data.items ? this._shopTotal(data.store ? all.filter((i) => i.here !== false) : all, t) : null;
     if (total) frag.append(total);
+    const learned = this._orderSuggestion(data, t); // 7.18 (#418)
+    if (learned) frag.append(learned);
     const finish = this.shopFinishButton ? this.shopFinishButton(data, packsOf) : null; // 7.17 (#414)
     if (finish) {
       const row = el("div", "bar");
@@ -1149,7 +1221,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       const where = item.prefer ? ct.prefer(item.prefer) : !data.store && item.stores && item.stores.length ? `💶 ${item.stores[0]}` : null; // cheapest store
       const often = item.often_missing ? ct.often(item.often_missing.count, item.often_missing.try) : null; // 7.3 (#360)
       const inSeason = item.seasonal ? seasonTexts(hass).inSeason : null; // 7.4 (#354)
-      const sub = [desc ? `📝 ${desc}` : null, done && done.text, inSeason, where, often, lists.size > 1 ? item.list_name : null].filter(Boolean).join(" · ");
+      const sub = [desc ? `📝 ${desc}` : null, this._forDishes(item), done && done.text, inSeason, where, often, lists.size > 1 ? item.list_name : null].filter(Boolean).join(" · ");
       if (!done) {
         text.classList.add("editable");
         text.dataset.role = "shop-note";

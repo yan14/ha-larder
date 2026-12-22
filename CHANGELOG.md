@@ -3,6 +3,14 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.18.0
+
+Block 103 – notes, and where things on the list come from.
+
+- **Notes on recipes and on each cooking** (#416): *less salt next time* – asked in *How was it?*, on the recipe always at the top, shown again at the first step of the cooking mode and found by the recipe search. Everyone in the household may write them.
+- **Shopping list: for which dish** (#417): items from the week plan show *🍽 for Lasagne (Wed)*. Deleting a dish takes its items not bought yet off the list, or lowers the amount when other dishes need them; a moved dish shows its new day. Items edited by hand or on the list before are never changed. Pressing the week's shopping again now adjusts the amount of Larder's own items. `larder.get_shopping_list` adds `for`.
+- **Store order learned from ticking off** (#418): after three trips that agree, the Shopping page suggests the order you really walk; nothing changes without a yes.
+
 ## 7.17.0
 
 Block 102 – automations without templates, preheating from the recipe, shopping list for add-ons.

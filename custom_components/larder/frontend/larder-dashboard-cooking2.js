@@ -31,6 +31,15 @@ const TEXT = {
     plateFailed: "Das Foto ging nicht.",
     plateAlt: (date) => `Teller vom ${date}`,
     howWasIt: "Wie war's?",
+    noteAdd: "📝 Notiz",
+    noteRecipe: "Notiz zum Rezept",
+    noteCooked: "Notiz fürs nächste Mal",
+    noteHint: "z. B. weniger Salz, 10 Minuten länger",
+    noteEdit: "Notiz ändern",
+    noteSave: "Notiz speichern",
+    noteSaved: "📝 Notiz gespeichert.",
+    noteFailed: "Notiz konnte nicht gespeichert werden.",
+    noteLast: (date, by) => `Letztes Mal (${[date, by].filter(Boolean).join(", ")})`,
     sortCooked: "Am häufigsten gekocht",
     sortLongAgo: "Lange nicht gekocht",
     equipment: "🔌 Küchengeräte",
@@ -77,6 +86,15 @@ const TEXT = {
     plateFailed: "The photo did not work.",
     plateAlt: (date) => `Plate of ${date}`,
     howWasIt: "How was it?",
+    noteAdd: "📝 Note",
+    noteRecipe: "Note on the recipe",
+    noteCooked: "Note for next time",
+    noteHint: "e.g. less salt, 10 minutes longer",
+    noteEdit: "Edit the note",
+    noteSave: "Save note",
+    noteSaved: "📝 Note saved.",
+    noteFailed: "The note could not be saved.",
+    noteLast: (date, by) => `Last time (${[date, by].filter(Boolean).join(", ")})`,
     sortCooked: "Most cooked",
     sortLongAgo: "Not cooked for long",
     equipment: "🔌 Equipment",
@@ -123,6 +141,15 @@ const TEXT = {
     plateFailed: "La photo n'a pas fonctionné.",
     plateAlt: (date) => `Assiette du ${date}`,
     howWasIt: "C'était comment ?",
+    noteAdd: "📝 Note",
+    noteRecipe: "Note sur la recette",
+    noteCooked: "Note pour la prochaine fois",
+    noteHint: "p. ex. moins de sel, 10 minutes de plus",
+    noteEdit: "Modifier la note",
+    noteSave: "Enregistrer la note",
+    noteSaved: "📝 Note enregistrée.",
+    noteFailed: "La note n'a pas pu être enregistrée.",
+    noteLast: (date, by) => `La dernière fois (${[date, by].filter(Boolean).join(", ")})`,
     sortCooked: "Les plus cuisinées",
     sortLongAgo: "Pas cuisinées depuis longtemps",
     equipment: "🔌 Appareils",
@@ -169,6 +196,15 @@ const TEXT = {
     plateFailed: "De foto lukte niet.",
     plateAlt: (date) => `Bord van ${date}`,
     howWasIt: "Hoe was het?",
+    noteAdd: "📝 Notitie",
+    noteRecipe: "Notitie bij het recept",
+    noteCooked: "Notitie voor de volgende keer",
+    noteHint: "bijv. minder zout, 10 minuten langer",
+    noteEdit: "Notitie wijzigen",
+    noteSave: "Notitie opslaan",
+    noteSaved: "📝 Notitie opgeslagen.",
+    noteFailed: "De notitie kon niet worden opgeslagen.",
+    noteLast: (date, by) => `Vorige keer (${[date, by].filter(Boolean).join(", ")})`,
     sortCooked: "Vaakst gekookt",
     sortLongAgo: "Lang niet gekookt",
     equipment: "🔌 Apparaten",
@@ -385,6 +421,7 @@ export function installCooking2(Dashboard, { el, DOMAIN, isAdmin, shrinkPicture,
         img.dataset.role = "recipe-plate";
         li.prepend(img);
       }
+      li.append(this._noteNode(recipe.id, entry.note, { at: entry.at })); // 7.18 (#416)
       ul.append(li);
     }
     box.append(ul);
@@ -417,7 +454,107 @@ export function installCooking2(Dashboard, { el, DOMAIN, isAdmin, shrinkPicture,
     });
     const file = fileInput((picked) => this.uploadPlate(recipeId, picked), "plate-file");
     box.append(button("", t.plate, () => file.click(), "plate-photo"), file);
+    box.append(this._noteEditor(recipeId, "", { cooked: true }, null)); // 7.18 (#416): to the newest cooking
     return [box];
+  };
+
+  // ----- 7.18 (#416): notes on the recipe and on each cooking -----
+
+  proto.saveRecipeNote = async function saveRecipeNote(recipeId, note, { cooked = false, at = null } = {}) {
+    const t = cooking2Texts(this._hass);
+    let res;
+    try {
+      res = await this._hass.callWS({ type: `${DOMAIN}/recipe_note`, recipe_id: recipeId, note, ...(cooked ? { cooked: true } : {}), ...(at ? { at } : {}) });
+    } catch {
+      this.showNotice(t.noteFailed);
+      return false;
+    }
+    const put = (o) => {
+      const { note: _old, ...rest } = o;
+      return res.note ? { ...rest, note: res.note } : rest;
+    };
+    this._recipes = (this._recipes || []).map((r) => {
+      if (r.id !== recipeId) return r;
+      return cooked ? { ...r, cooked: (r.cooked || []).map((e) => (e.at === res.at ? put(e) : e)) } : put(r);
+    });
+    this._noteDraft = null;
+    this.showNotice(t.noteSaved);
+    refresh(this);
+    return true;
+  };
+
+  /** A field with Save; `where`: {cooked, at}, `onCancel` null = no way back (the "How was it?" box). */
+  proto._noteEditor = function _noteEditor(recipeId, note, where, onCancel) {
+    const t = cooking2Texts(this._hass);
+    const box = el("div", "noteedit");
+    box.dataset.role = "note-editor";
+    const area = el("textarea");
+    area.rows = 2;
+    area.maxLength = 1000;
+    area.value = note || "";
+    area.placeholder = t.noteHint;
+    area.dataset.f = "recipe-note";
+    area.setAttribute("aria-label", where.cooked ? t.noteCooked : t.noteRecipe);
+    const save = button("", t.noteSave, async () => {
+      if (!note && !area.value.trim()) return;
+      save.disabled = true;
+      const ok = await this.saveRecipeNote(recipeId, area.value.trim(), where);
+      save.disabled = false;
+      if (ok) note = area.value.trim();
+    }, "note-save");
+    const buttons = el("div", "notebuttons");
+    buttons.append(save);
+    if (onCancel) buttons.append(button("link", t.cancel, onCancel, "note-cancel"));
+    box.append(where.cooked && !onCancel ? el("span", "sub", t.noteCooked) : "", area, buttons);
+    return box;
+  };
+
+  /** The note with ✏️, or a small button to write one; tapping opens the field in its place. */
+  proto._noteNode = function _noteNode(recipeId, note, { at = null } = {}) {
+    const t = cooking2Texts(this._hass);
+    const wrap = el("div", at ? "recipenote sub" : "recipenote");
+    wrap.dataset.role = at ? "cooked-note" : "recipe-note";
+    const key = `${recipeId}|${at || ""}`;
+    // the page may be drawn again while somebody writes: the text stays
+    const write = () => {
+      const editor = this._noteEditor(recipeId, note, at ? { cooked: true, at } : {}, () => {
+        this._noteDraft = null;
+        show();
+      });
+      const area = editor.querySelector("textarea");
+      if (this._noteDraft && this._noteDraft.key === key) area.value = this._noteDraft.text;
+      else this._noteDraft = { key, text: area.value };
+      area.addEventListener("input", () => (this._noteDraft = { key, text: area.value }));
+      wrap.replaceChildren(editor);
+      return area;
+    };
+    const show = () => {
+      const edit = button("link", note ? "✏️" : t.noteAdd, () => {
+        this._noteDraft = null;
+        write().focus();
+      }, "note-edit");
+      edit.setAttribute("aria-label", note ? t.noteEdit : at ? t.noteCooked : t.noteRecipe);
+      const text = note ? el("span", "notetext", `📝 ${note}`) : null;
+      wrap.replaceChildren(...(text ? [text] : []), edit);
+    };
+    if (this._noteDraft && this._noteDraft.key === key) write();
+    else show();
+    return wrap;
+  };
+
+  /** The notes at the start of the cooking mode. */
+  proto.cookingNotes = function cookingNotes(session) {
+    const last = session.last_note;
+    if (!session.note && !last) return null;
+    const t = cooking2Texts(this._hass);
+    const box = el("div", "cooknotes");
+    box.dataset.role = "cook-notes";
+    if (session.note) box.append(el("p", "notetext", `📝 ${session.note}`));
+    if (last) {
+      const date = new Date(last.at).toLocaleDateString(this._lang(), { day: "numeric", month: "short" });
+      box.append(el("p", "notetext", `📝 ${t.noteLast(date, last.by)}: ${last.note}`));
+    }
+    return box;
   };
 
   // ----- #395 -----

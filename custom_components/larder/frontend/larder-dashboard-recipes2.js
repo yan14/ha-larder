@@ -14,7 +14,7 @@ const TEXT = {
     filter: "🔍 Rezepte durchsuchen …",
     searchRecipes: "Rezepte",
     searchHit: (where) => `im Rezept: ${where}`,
-    where: { title: "Titel", ingredients: "Zutat", tags: "Tag", steps: "Zubereitung" },
+    where: { title: "Titel", ingredients: "Zutat", tags: "Tag", steps: "Zubereitung", notes: "Notiz" },
     textShort: "Text",
     textTitle: "📋 Rezept aus Text",
     textIntro: "Füge ein Rezept als Text ein – aus WhatsApp, einer Mail oder einer Webseite. Larder teilt es in Titel, Zutaten und Schritte auf; du prüfst es danach.",
@@ -50,7 +50,7 @@ const TEXT = {
     filter: "🔍 Search recipes …",
     searchRecipes: "Recipes",
     searchHit: (where) => `in the recipe: ${where}`,
-    where: { title: "title", ingredients: "ingredient", tags: "tag", steps: "method" },
+    where: { title: "title", ingredients: "ingredient", tags: "tag", steps: "method", notes: "note" },
     textShort: "Text",
     textTitle: "📋 Recipe from text",
     textIntro: "Paste a recipe as text – from WhatsApp, a mail or a web page. Larder splits it into title, ingredients and steps; you check it afterwards.",
@@ -86,7 +86,7 @@ const TEXT = {
     filter: "🔍 Chercher des recettes …",
     searchRecipes: "Recettes",
     searchHit: (where) => `dans la recette : ${where}`,
-    where: { title: "titre", ingredients: "ingrédient", tags: "tag", steps: "préparation" },
+    where: { title: "titre", ingredients: "ingrédient", tags: "tag", steps: "préparation", notes: "note" },
     textShort: "Texte",
     textTitle: "📋 Recette depuis un texte",
     textIntro: "Collez une recette en texte – de WhatsApp, d'un mail ou d'une page web. Larder la découpe ; vous vérifiez ensuite.",
@@ -122,7 +122,7 @@ const TEXT = {
     filter: "🔍 Recepten zoeken …",
     searchRecipes: "Recepten",
     searchHit: (where) => `in het recept: ${where}`,
-    where: { title: "titel", ingredients: "ingrediënt", tags: "tag", steps: "bereiding" },
+    where: { title: "titel", ingredients: "ingrediënt", tags: "tag", steps: "bereiding", notes: "notitie" },
     textShort: "Tekst",
     textTitle: "📋 Recept uit tekst",
     textIntro: "Plak een recept als tekst – uit WhatsApp, een mail of een webpagina. Larder deelt het op; jij controleert het daarna.",
@@ -213,17 +213,18 @@ export function recipeMatches(recipes, query) {
       tags: (recipe.tags || []).flatMap((t) => words(t)),
       ingredients: (recipe.ingredients || []).flatMap((l) => words(l)),
       steps: (recipe.steps || []).flatMap((l) => words(l)),
+      notes: [recipe.note, ...(recipe.cooked || []).map((e) => e.note)].filter(Boolean).flatMap((l) => words(l)), // 7.18 (#416)
     };
     let score = 0;
     let where = null;
     let all = true;
     for (const q of qs) {
-      const hit = ["title", "tags", "ingredients", "steps"].find((f) => fields[f].some((w) => wordMatches(q, w)));
+      const hit = ["title", "tags", "ingredients", "steps", "notes"].find((f) => fields[f].some((w) => wordMatches(q, w)));
       if (!hit) {
         all = false;
         break;
       }
-      score += { title: 4, tags: 3, ingredients: 2, steps: 1 }[hit];
+      score += { title: 4, tags: 3, ingredients: 2, steps: 1, notes: 1 }[hit];
       where = where || hit;
     }
     if (all) out.push({ recipe, score, where });

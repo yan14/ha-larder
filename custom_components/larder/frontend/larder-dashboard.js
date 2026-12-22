@@ -3469,6 +3469,7 @@ export class LarderDashboard extends HTMLElement {
     if (expanded) {
       const body = el("div", "body");
       if (suggestion === null && recipe.id) body.append(this.recipeRatingRow(recipe)); // 7.7 (#390): the household rates
+      if (suggestion === null && recipe.id) body.append(this._noteNode(recipe.id, recipe.note)); // 7.18 (#416)
       const history = suggestion === null ? this.cookedHistory(recipe) : null; // 7.8 (#394)
       if (history) body.append(history);
       // 6.14 (#186/#260): portions for n persons and the cost, for recipes of the book
@@ -4486,7 +4487,9 @@ export class LarderDashboard extends HTMLElement {
         del.title = t.planDelete;
         del.addEventListener("click", async () => {
           try {
-            await this._hass.callWS({ type: `${DOMAIN}/plan_delete`, plan_id: plan.id });
+            const res = await this._hass.callWS({ type: `${DOMAIN}/plan_delete`, plan_id: plan.id });
+            const gone = this.planShoppingNotice ? this.planShoppingNotice(res && res.shopping) : null; // 7.18 (#417)
+            if (gone) this.showNotice(gone);
           } catch {
             /* already gone */
           }

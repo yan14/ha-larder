@@ -70,6 +70,21 @@ def clean_tags(tags: list[str] | None) -> list[str]:
     return list(out.values())[:MAX_TAGS]
 
 
+def clean_note(note: Any) -> str:
+    """7.18 (#416): a note keeps its lines, without empty space around them."""
+    return "\n".join(line.rstrip() for line in str(note or "").strip().splitlines())[:MAX_NOTE]
+
+
+def notes_for_cooking(recipe: dict[str, Any]) -> dict[str, Any]:
+    """What the cooking mode shows at the start: the note of the recipe and the newest one of a cooking."""
+    last = next((e for e in recipe.get("cooked") or [] if e.get("note")), None)
+    return {
+        **({"note": recipe["note"]} if recipe.get("note") else {}),
+        **({"last_note": {k: last[k] for k in ("at", "by", "note") if last.get(k)}} if last else {}),
+    }
+
+
+MAX_NOTE = 1000
 MAX_COOKBOOKS = 30
 MAX_HISTORY = 30
 
@@ -164,6 +179,7 @@ class RecipeBook:
         image_url: str | None = None,
         equipment: list[str] | None = None,
         mealie_id: str | None = None,
+        note: str | None = None,
     ) -> dict[str, Any]:
         """Create a recipe or (with `recipe_id`) replace it."""
         existing = self._recipes.get(recipe_id) if recipe_id else None
@@ -190,6 +206,8 @@ class RecipeBook:
             **{k: existing[k] for k in ("rating", "favorite") if existing and existing.get(k)},
             # 7.8 (#394): the history stays when it is edited
             **{k: existing[k] for k in ("cooked", "cooked_count") if existing and existing.get(k)},
+            # 7.18 (#416): the note stays when it is edited
+            **({"note": text} if (text := clean_note(note) if note is not None else (existing or {}).get("note")) else {}),
             # 7.10 (#374): the recipe in Mealie it came from
             **({"mealie_id": mealie_id or existing.get("mealie_id")} if (mealie_id or (existing and existing.get("mealie_id"))) else {}),
         }
@@ -254,6 +272,21 @@ class RecipeBook:
             entry.pop("plate", None)
         await self._async_write()
         return entry
+
+    async def async_set_note(self, recipe_id: str, note: str, cooked: bool = False, at: str | None = None) -> dict[str, Any] | None:
+        """7.18 (#416): a note on the recipe, or on one cooking of the history (the newest without `at`)."""
+        target: dict[str, Any] | None = self._recipes[recipe_id]
+        if cooked:
+            history = target.get("cooked") or []
+            target = next((e for e in history if e["at"] == at), None) if at else (history[0] if history else None)
+        if target is None:
+            return None
+        if text := clean_note(note):
+            target["note"] = text
+        else:
+            target.pop("note", None)
+        await self._async_write()
+        return target
 
     async def async_set_equipment(self, equipment: list[str], scripts: dict[str, str] | None = None) -> list[str]:
         self.equipment = clean_equipment(equipment)
@@ -378,7 +411,7 @@ def async_setup_recipe_book_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_recipe_save)
     websocket_api.async_register_command(hass, ws_recipe_delete)
     websocket_api.async_register_command(hass, ws_recipe_check_only)
-    for command in (ws_recipe_rate, ws_recipe_tags, ws_cookbook_save, ws_cookbook_delete, ws_equipment_save):  # 7.7/7.8
+    for command in (ws_recipe_rate, ws_recipe_note, ws_recipe_tags, ws_cookbook_save, ws_cookbook_delete, ws_equipment_save):  # 7.7/7.8
         websocket_api.async_register_command(hass, command)
     from .recipe_text import ws_recipe_from_text  # noqa: PLC0415
 
@@ -444,6 +477,7 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         vol.Optional("url"): vol.Any(None, vol.All(str, vol.Length(max=500), vol.Match(r"^https?://"))),
         vol.Optional("image_url"): vol.Any(None, vol.All(str, vol.Length(max=1000), vol.Match(r"^https://"))),
         vol.Optional("equipment"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=30)),
+        vol.Optional("note"): vol.All(str, vol.Length(max=MAX_NOTE)),  # 7.18 (#416)
     }
 )
 @websocket_api.require_admin
@@ -468,6 +502,7 @@ async def ws_recipe_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
             tags=msg.get("tags"),
             image_url=msg.get("image_url"),
             equipment=msg.get("equipment"),
+            note=msg.get("note"),
         )
     except KeyError:
         connection.send_error(msg["id"], "not_found", "recipe not found")
@@ -545,6 +580,27 @@ async def ws_recipe_rate(hass: HomeAssistant, connection: websocket_api.ActiveCo
         return
     recipe = await book.async_rate(msg["recipe_id"], msg.get("rating"), msg.get("favorite"))
     connection.send_result(msg["id"], {"rating": recipe.get("rating"), "favorite": bool(recipe.get("favorite"))})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/recipe_note",
+        vol.Required("recipe_id"): str,
+        vol.Required("note"): vol.All(str, vol.Length(max=MAX_NOTE)),
+        vol.Optional("cooked", default=False): bool,  # to a cooking of the history (`at`, else the newest)
+        vol.Optional("at"): vol.All(str, vol.Length(max=40)),
+    }
+)
+@websocket_api.async_response
+@journal_user
+async def ws_recipe_note(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """7.18 (#416): the whole household may write notes, like the stars."""
+    book = await async_get_recipe_book(hass)
+    target = await book.async_set_note(msg["recipe_id"], msg["note"], msg["cooked"], msg.get("at")) if book.get(msg["recipe_id"]) else None
+    if target is None:
+        connection.send_error(msg["id"], "not_found", "recipe or cooking not found")
+        return
+    connection.send_result(msg["id"], {"note": target.get("note", ""), **({"at": target["at"]} if msg["cooked"] else {})})
 
 
 @websocket_api.websocket_command(

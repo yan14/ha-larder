@@ -118,7 +118,7 @@ class CookingMode:
     async def async_start(self, recipe: dict[str, Any], servings: int | None, user: str | None) -> dict[str, Any]:
         from .cooking import async_recipe_info  # noqa: PLC0415 - avoids an import cycle
         from .preheat import step_heat  # noqa: PLC0415
-        from .recipe_book import async_get_recipe_book  # noqa: PLC0415
+        from .recipe_book import async_get_recipe_book, notes_for_cooking  # noqa: PLC0415
 
         info = await async_recipe_info(self.hass, recipe, servings)
         book = await async_get_recipe_book(self.hass)
@@ -127,6 +127,7 @@ class CookingMode:
         self.session = {
             "recipe_id": recipe.get("id"),
             "title": recipe.get("title") or "",
+            **notes_for_cooking(recipe),  # 7.18 (#416)
             "servings": info.get("for"),
             "lines": info.get("lines") or [],
             "parts": info.get("parts") or [],

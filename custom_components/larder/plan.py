@@ -36,6 +36,7 @@ from .const import DATA_STOCK, DOMAIN, PANEL_URL_PATH, larder_id, pick
 from .devices import device_of
 from .estimate import storage_context
 from .journal import journal_user
+from .plan_shopping import amount_of, async_link_line, async_put, async_unplan
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
 from .storage_guard import load_guarded
@@ -102,6 +103,8 @@ class MealPlan:
         self.plans: list[dict[str, Any]] = []
         self.mealie_skip: list[str] = []  # 7.10 (#375): Mealie entries deleted in Larder stay away
         self._unsub = None
+        self.shop_links: list[dict[str, Any]] = []
+        self.unplanned: dict[str, list[str]] = {"removed": [], "updated": []}  # what the last deletion changed on the list
         self._listeners: list[Any] = []  # 6.21: to-do list and calendar follow every change
 
     async def async_load(self) -> None:
@@ -111,14 +114,32 @@ class MealPlan:
         """Read the stored data (also old or broken data, see storage_guard)."""
         # 6.34 (#334): a plan needs its id and day; anything else is skipped
         self.plans = [p for p in data.get("plans", []) if isinstance(p, dict) and isinstance(p.get("id"), str) and isinstance(p.get("date"), str)]
+        self.shop_links = [  # 7.18 (#417): items on the shopping lists and the plans they are for
+            li for li in data.get("shop_links") or []
+            if isinstance(li, dict) and isinstance(li.get("list"), str) and isinstance(li.get("summary"), str) and isinstance(li.get("plans"), dict)
+        ]
         self.mealie_skip = [str(s) for s in data.get("mealie_skip", []) if isinstance(s, (str, int))][-200:]
 
     def _save(self) -> None:
         cutoff = (dt_util.now().date() - timedelta(days=KEEP_DAYS)).isoformat()
         self.plans = [p for p in self.plans if p.get("date", "") >= cutoff]
-        self._store.async_delay_save(lambda: {"plans": self.plans, **({"mealie_skip": self.mealie_skip[-200:]} if self.mealie_skip else {})}, 1)
+        self.save_links()
         for listener in list(self._listeners):
             listener()
+
+    @callback
+    def save_links(self) -> None:
+        """Store everything – without telling the listeners (the plans themselves did not change)."""
+        ids = {p["id"] for p in self.plans}
+        self.shop_links = [li for li in self.shop_links if ids & set(li["plans"])]
+        self._store.async_delay_save(
+            lambda: {
+                "plans": self.plans,
+                **({"mealie_skip": self.mealie_skip[-200:]} if self.mealie_skip else {}),
+                **({"shop_links": self.shop_links} if self.shop_links else {}),
+            },
+            1,
+        )
 
     @callback
     def async_add_listener(self, listener: Any) -> Any:
@@ -249,6 +270,10 @@ class MealPlan:
         plan = next((p for p in self.plans if p["id"] == plan_id), None)
         if plan is None:
             return False
+        # 7.18 (#417): first the list – what only this dish needed goes, unless it is bought already
+        self.unplanned = await async_unplan(self.hass, self, plan_id, cooked=bool(plan.get("cooked")))
+        if plan not in self.plans:
+            return False
         self.plans.remove(plan)
         if plan.get("mealie_plan_id") and remote:
             # 7.10 (#375): deleted here – it does not come back from Mealie, and goes there too
@@ -353,15 +378,15 @@ class MealPlan:
             "week_cost": {"total": round(total, 2) if counted else None, "unpriced": unpriced},
         }
 
-    async def async_week_needs(self, days: int = WEEK_DAYS, start: date | None = None) -> list[tuple[str, str]]:
+    async def async_week_wanted(self, days: int = WEEK_DAYS, start: date | None = None) -> list[dict[str, Any]]:
         """6.14 (#185): what the planned dishes of the next days still need – merged, without what is in stock.
 
         A line that the stock covers is left out; one with too little puts the rest on the list. The same
         ingredient of several dishes becomes one item ("Sahne" with 400 ml or 2×). Products are never merged:
-        only the same ingredient name counts. Returns (name, amount) pairs (6.17: also for the print view).
+        only the same ingredient name counts. Returns [{"name", "plans": {plan id: what it needs}}] (7.18).
         """
         from .cooking import match_ingredients, stock_items  # noqa: PLC0415 - avoids an import cycle
-        from .product_units import amount_text, base_name, line_amount, line_count  # noqa: PLC0415
+        from .product_units import base_name, line_amount, line_count  # noqa: PLC0415
         from .stock import product_key  # noqa: PLC0415
 
         today = dt_util.now().date()
@@ -379,38 +404,35 @@ class MealPlan:
                 key = product_key(name)
                 if not key:
                     continue
-                entry = wanted.setdefault(key, {"name": name, "amounts": {}, "count": 0.0, "times": 0})
-                entry["times"] += 1
+                need = wanted.setdefault(key, {"name": name, "plans": {}})["plans"].setdefault(plan["id"], {"amounts": {}, "count": 0.0, "times": 0})
+                need["times"] += 1
                 if row.get("short"):
                     rest = row["short"]["need"] - row["short"]["have"]
-                    entry["amounts"][row["short"]["unit"]] = entry["amounts"].get(row["short"]["unit"], 0) + rest
-                elif need := line_amount(row["line"]):
-                    entry["amounts"][need[1]] = entry["amounts"].get(need[1], 0) + need[0]
+                    need["amounts"][row["short"]["unit"]] = need["amounts"].get(row["short"]["unit"], 0) + rest
+                elif amount := line_amount(row["line"]):
+                    need["amounts"][amount[1]] = need["amounts"].get(amount[1], 0) + amount[0]
                 elif count := line_count(row["line"]):
-                    entry["count"] += count
-        out: list[tuple[str, str]] = []
-        for entry in wanted.values():
-            parts = [amount_text(round(v, 1), u) for u, v in entry["amounts"].items()]
-            if entry["count"]:
-                parts.append(f"{entry['count']:g}×")
-            elif not parts and entry["times"] > 1:
-                parts.append(f"{entry['times']}×")
-            out.append((entry["name"], " + ".join(parts)))
-        return out
+                    need["count"] += count
+        return list(wanted.values())
 
-    async def async_week_shopping(self, days: int = WEEK_DAYS) -> dict[str, Any]:
+    async def async_week_needs(self, days: int = WEEK_DAYS, start: date | None = None) -> list[tuple[str, str]]:
+        """What the planned dishes still need as (name, amount) pairs (6.17: also for the print view)."""
+        return [(w["name"], amount_of(list(w["plans"].values()))) for w in await self.async_week_wanted(days, start)]
+
+    async def async_week_shopping(self, days: int = WEEK_DAYS, start: date | None = None) -> dict[str, Any]:
         """Put what the planned dishes of the next days still need on the shopping list (nothing twice)."""
         from .shopping import any_list  # noqa: PLC0415
 
         if not any_list(self.hass):
             raise HomeAssistantError("no shopping list")
-        added, already = [], []
-        for name, amount in await self.async_week_needs(days):
-            if await _async_add_with_amount(self.hass, name, amount):
-                added.append(f"{name} ({amount})" if amount else name)
-            else:
-                already.append(name)
-        return {"added": added, "already": already}
+        out: dict[str, list[str]] = {"added": [], "already": [], "updated": []}
+        for want in await self.async_week_wanted(days, start):
+            name, amount = want["name"], amount_of(list(want["plans"].values()))
+            how = await async_put(self.hass, self, name, want["plans"])  # 7.18 (#417): remembers for which dish
+            out[how].append(f"{name} ({amount})" if amount and how == "added" else name)
+            if how == "updated":
+                out["already"].append(name)
+        return out
 
     def today(self) -> list[dict[str, Any]]:
         """6.14 (#187): today's planned dishes (not cooked yet), in the order of the meals."""
@@ -464,8 +486,11 @@ class MealPlan:
         for item in missing:
             # an ingredient with a list of its own (e.g. the butcher) goes there, the rest to the food list
             todo = shopping_list_for(self.hass, item, "container")
-            if todo and await async_add_to_shopping_list(self.hass, todo, item):
-                added += 1
+            if not todo:
+                continue
+            new = await async_add_to_shopping_list(self.hass, todo, item)
+            added += new
+            await async_link_line(self.hass, self, plan_id, todo, item, new)  # 7.18 (#417)
         return {"added": added, "missing": len(missing)}
 
     # ----- Kalender -----
@@ -612,28 +637,6 @@ _THAW_TEXT = {
 }
 
 
-async def _async_add_with_amount(hass: HomeAssistant, name: str, amount: str) -> bool:
-    """An item onto its shopping list with the amount as description (or in brackets) – not twice."""
-    from .shopping import async_add_to_shopping_list, shopping_list_for  # noqa: PLC0415
-    from .shopping_mode import TODO_SET_DESCRIPTION, _base_name, _open_items  # noqa: PLC0415
-
-    todo = shopping_list_for(hass, name, "container")
-    if not todo:
-        return False
-    state = hass.states.get(todo)
-    features = int((state.attributes.get("supported_features") if state else 0) or 0)
-    if amount and features & TODO_SET_DESCRIPTION:
-        try:
-            open_items = await _open_items(hass, todo)
-        except HomeAssistantError:
-            return False
-        if any(_base_name(str(i.get("summary") or "")).casefold() == name.casefold() for i in open_items):
-            return False
-        await hass.services.async_call("todo", "add_item", {"entity_id": todo, "item": name, "description": amount}, blocking=True)
-        return True
-    return await async_add_to_shopping_list(hass, todo, f"{name} ({amount})" if amount else name)
-
-
 def thaw_texts(items: list[dict[str, Any]], language: str) -> tuple[str, str, str]:
     """(Text for the push notification, speech text, title of the button) for the thaw reminder."""
     text = pick(_THAW_TEXT, language)
@@ -700,7 +703,7 @@ async def ws_plan_delete(hass: HomeAssistant, connection: websocket_api.ActiveCo
     if not await plan.async_delete(msg["plan_id"]):
         connection.send_error(msg["id"], "not_found", "plan not found")
         return
-    connection.send_result(msg["id"], {})
+    connection.send_result(msg["id"], {"shopping": plan.unplanned})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/thawed", vol.Optional("request_id"): REQUEST_ID, vol.Required("device_ids"): [str]})

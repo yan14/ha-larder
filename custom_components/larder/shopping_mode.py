@@ -120,6 +120,11 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None, lei
     today = dt_util.now().date()
     checkout.tidy(today)
     season = await async_get_season(hass)  # 7.4 (#354)
+    from .plan import async_get_plan  # noqa: PLC0415
+    from .plan_shopping import dishes_for  # noqa: PLC0415
+    from .store_order import suggest_order  # noqa: PLC0415
+
+    plan = await async_get_plan(hass)
     order = section_order(hass)
     skey = store_key(store)
     if skey and (own := (stock.stores.get(skey) or {}).get("order")):
@@ -174,6 +179,8 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None, lei
                 "description": str(item.get("description") or ""),
                 "price": stock.item_price(content, skey or None),
             }
+            if dishes := dishes_for(plan, entity_id, item):
+                entry["for"] = dishes  # 7.18 (#417)
             # 7.3 (#360): get it at another shop / not got today / often missing here
             prefer = (checkout.prefer.get(product_key(content)) or {}).get("store")
             if prefer:
@@ -201,6 +208,7 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None, lei
     # 7.3 (#361): what the list costs here, remembered for the day (a receipt read later is compared with it)
     shown = [i for i in items if i.get("here") is not False and not i.get("kept")] if skey else items
     total, missing_prices = expected_total(shown)
+    learned = suggest_order((stock.stores.get(skey) or {}).get("trips") or [], order) if skey else None
     if skey:
         checkout.remember_expected(stock.store_name(skey), total, missing_prices, today)
 
@@ -211,6 +219,7 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None, lei
         "store": stock.store_name(skey) if skey else None,
         "stores": stores_overview(stock),
         "configured": bool(chosen),
+        **({"order_suggestion": learned} if learned else {}),  # 7.18 (#418)
         "missing_prices": missing_prices,  # 7.3 (#361): named, not only counted
         "offers": len(offers),  # 7.11 (#379)
         # chosen in the settings but not there (renamed, integration not loaded)
@@ -219,7 +228,7 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None, lei
 
 
 async def async_shopping_check(
-    hass: HomeAssistant, entity_id: str, uid: str, summary: str, packs: int | None = None
+    hass: HomeAssistant, entity_id: str, uid: str, summary: str, packs: int | None = None, store: str | None = None
 ) -> dict[str, Any]:
     """Tick an item off and put it into stock (known products) – or report it as unknown.
 
@@ -233,6 +242,12 @@ async def async_shopping_check(
     await hass.services.async_call(
         "todo", "update_item", {"entity_id": entity_id, "item": uid, "status": "completed"}, blocking=True
     )
+    from .stock import store_key  # noqa: PLC0415
+    from .store_order import note_tick  # noqa: PLC0415
+
+    if (skey := store_key(store)) and skey in stock.stores:  # 7.18 (#418): the way through the store
+        note_tick(stock.stores[skey], section_of(hass, known["content"] if known else summary, known["kind"] if known else None))
+        stock.save_now()
     if known is None:
         return {"status": "unknown", "name": _base_name(summary)}
     result = await async_add_known(hass, known, packs)
@@ -341,7 +356,7 @@ def _base_name(summary: str) -> str:
     return summary.split(" (", 1)[0].strip()
 
 
-async def async_shopping_scan(hass: HomeAssistant, code: str) -> dict[str, Any]:
+async def async_shopping_scan(hass: HomeAssistant, code: str, store: str | None = None) -> dict[str, Any]:
     """Barcode scanned in the store (4.11): tick off the matching list item and put it into stock.
 
     Matching by the product's own name (barcode in stock, remembered barcode → name, Open Food Facts name).
@@ -361,7 +376,7 @@ async def async_shopping_scan(hass: HomeAssistant, code: str) -> dict[str, Any]:
             tracked = stock.tracked.get(summary.casefold()) or {}
             keys = {product_key(_base_name(summary)), product_key(tracked.get("content"))}
             if item.get("uid") and names & keys:
-                result = await async_shopping_check(hass, entity_id, item["uid"], summary)
+                result = await async_shopping_check(hass, entity_id, item["uid"], summary, store=store)
                 return {**result, "matched": True, "uid": item["uid"], "summary": summary}
     if known:
         return {**(await async_add_known(hass, known)), "matched": False}
@@ -485,6 +500,7 @@ async def ws_shopping_mode(hass: HomeAssistant, connection: websocket_api.Active
         vol.Required("uid"): str,
         vol.Required("summary"): vol.All(str, vol.Length(min=1, max=255)),
         vol.Optional("packs"): vol.All(vol.Coerce(int), vol.Range(min=1, max=50)),
+        vol.Optional("store"): vol.Any(None, vol.All(str, vol.Length(max=60))),  # 7.18 (#418)
     }
 )
 @idempotent
@@ -492,7 +508,7 @@ async def ws_shopping_mode(hass: HomeAssistant, connection: websocket_api.Active
 @journal_user
 async def ws_shopping_check(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
-        result = await async_shopping_check(hass, msg["list"], msg["uid"], msg["summary"], msg.get("packs"))
+        result = await async_shopping_check(hass, msg["list"], msg["uid"], msg["summary"], msg.get("packs"), msg.get("store"))
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "check_failed", str(err))
         return
@@ -661,13 +677,13 @@ async def ws_shopping_undo(hass: HomeAssistant, connection: websocket_api.Active
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{DOMAIN}/shopping_scan", vol.Required("code"): vol.All(str, vol.Length(min=1, max=300))}
+    {vol.Required("type"): f"{DOMAIN}/shopping_scan", vol.Required("code"): vol.All(str, vol.Length(min=1, max=300)), vol.Optional("store"): vol.Any(None, vol.All(str, vol.Length(max=60)))}
 )
 @websocket_api.async_response
 @journal_user
 async def ws_shopping_scan(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
-        result = await async_shopping_scan(hass, msg["code"])
+        result = await async_shopping_scan(hass, msg["code"], msg.get("store"))
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "scan_failed", str(err))
         return
@@ -904,5 +920,7 @@ def async_setup_shopping_mode_websocket(hass: HomeAssistant) -> None:
     if domain_data.get("shopping_mode_ws"):
         return
     domain_data["shopping_mode_ws"] = True
-    for command in (ws_shopping_mode, ws_shopping_add, ws_shopping_list_set, ws_shopping_check, ws_shopping_remove, ws_shopping_undo, ws_shopping_note, ws_shopping_suggest, ws_shopping_add_many, ws_shopping_scan, ws_shopping_details, ws_receipt_add, ws_bought_add, ws_shopping_lists, ws_recurring, ws_recurring_set, ws_recurring_delete):
+    from .store_order import ws_store_order_answer  # noqa: PLC0415
+
+    for command in (ws_store_order_answer, ws_shopping_mode, ws_shopping_add, ws_shopping_list_set, ws_shopping_check, ws_shopping_remove, ws_shopping_undo, ws_shopping_note, ws_shopping_suggest, ws_shopping_add_many, ws_shopping_scan, ws_shopping_details, ws_receipt_add, ws_bought_add, ws_shopping_lists, ws_recurring, ws_recurring_set, ws_recurring_delete):
         websocket_api.async_register_command(hass, command)

@@ -542,7 +542,7 @@ HANDLERS = {
 
 async def async_follow_up_action(hass: HomeAssistant, then: dict[str, Any], lang: str) -> Answer | None:
     """The actions behind a "yes" of this module: drop a plan, put a day's needs on the list."""
-    from .plan import _async_add_with_amount, async_get_plan  # noqa: PLC0415
+    from .plan import async_get_plan  # noqa: PLC0415
 
     t = pick(TEXT, lang)
     plan = await async_get_plan(hass)
@@ -550,10 +550,8 @@ async def async_follow_up_action(hass: HomeAssistant, then: dict[str, Any], lang
         await plan.async_delete(then["plan_id"])
         return Answer(t["removed"](then.get("title") or ""), booked=True)
     if then.get("action") == "shop_add":
-        added = 0
         try:
-            for name, amount in await plan.async_week_needs(int(then.get("days") or 1), date.fromisoformat(then["start"])):
-                added += bool(await _async_add_with_amount(hass, name, amount))
+            added = len((await plan.async_week_shopping(int(then.get("days") or 1), date.fromisoformat(then["start"])))["added"])
         except HomeAssistantError:
             return None
         return Answer(t["listed"](added), booked=True)

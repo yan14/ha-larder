@@ -94,11 +94,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.18:** **📝 Notizen** an Rezepten und zu jedem Kochen (*nächstes Mal weniger Salz*), die Einkaufsliste sagt, **für welches Gericht** etwas ist und räumt auf, wenn du es löschst, und Larder **lernt die Reihenfolge** der Abteilungen in deinem Laden.
+>
 > **7.17:** Automationen ohne Vorlagen: Dose oder Packung als **Gerät** wählen (*läuft in N Tagen ab*, *geleert*, *befüllt*, *angebrochen*), Ereignisse nach dem Kochen, Einräumen und Einkaufen (**🏁 Einkauf fertig**), **🔥 180 °C vorheizen** direkt aus dem Kochschritt und `larder.add_to_shopping_list` für Erweiterungen.
 >
 > **7.16:** **Larder in deinen Dashboards** – ein fertiges Dashboard mit einem Klick, Karten für Wochenplan, Gericht heute und Batterien, Badges, Knöpfe auf der Kachel-Karte, neue Entitäten, dazu eine vollständige Schnittstelle für Erweiterungen ([Dashboard mit einem Klick](docs/de/dashboard.md#ein-ganzes-dashboard-mit-einem-klick)).
->
-> **7.15:** **Füllstand und Gewichte** – wie viel noch drin ist (¾, ½, ¼ oder gewogen), Leergewicht + Gesamtgewicht → Inhalt, Waage-Sensoren, Mindestmenge in Gramm, *Gekocht* nimmt die Menge, *Wie viel Mehl ist noch da?* ([Füllstand und Gewichte](docs/de/containers.md#füllstand-und-gewichte)).
 
 
 

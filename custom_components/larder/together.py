@@ -122,7 +122,7 @@ async def async_shopping_list(hass: HomeAssistant, store: str | None = None) -> 
     return {
         "store": store_name,
         "count": len(items),
-        "items": [{"summary": i["summary"], "section": i["section"], "list": i["list"]} for i in items],
+        "items": [{"summary": i["summary"], "section": i["section"], "list": i["list"], **({"for": i["for"]} if i.get("for") else {})} for i in items],
         "title": text["list_title"](store_name),
         "message": text["list"](len(items), names) if items else text["empty"],
         "button": text["button"],

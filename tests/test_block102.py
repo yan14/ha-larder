@@ -257,6 +257,7 @@ async def test_preheat_runs_the_script(hass: HomeAssistant, hass_ws_client) -> N
 class NoteTodo(ShopTodo):
     _attr_supported_features = (
         TodoListEntityFeature.CREATE_TODO_ITEM | TodoListEntityFeature.UPDATE_TODO_ITEM | TodoListEntityFeature.SET_DESCRIPTION_ON_ITEM
+        | TodoListEntityFeature.DELETE_TODO_ITEM
     )
 
     async def async_update_todo_item(self, item) -> None:

@@ -2064,6 +2064,7 @@ async def ws_store_save(hass: HomeAssistant, connection: websocket_api.ActiveCon
     else:
         stock.learn_store(msg["name"])
         if "order" in msg:
+            stock.stores[skey].pop("trips", None)  # 7.18 (#418): set by hand – learning starts anew
             if msg["order"]:
                 stock.stores[skey]["order"] = list(dict.fromkeys(msg["order"]))
             else:

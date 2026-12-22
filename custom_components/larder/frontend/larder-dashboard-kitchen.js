@@ -473,6 +473,8 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
       body.append(counter, text);
       const stepIngredients = this.stepIngredientsNode ? this.stepIngredientsNode(step) : null; // 7.8 (#396)
       if (stepIngredients) body.append(stepIngredients);
+      const notes = at === 0 && this.cookingNotes ? this.cookingNotes(session) : null; // 7.18 (#416)
+      if (notes) body.prepend(notes);
       const timers = el("div", "cookstarts");
       if (step.heat) {
         // 7.17 (#415): the script of the equipment, only by tap
