@@ -408,6 +408,42 @@ export const STYLE = `
   .placedhead select { flex: 0 1 140px; min-width: 0; }
   .placedplace select, .placedplace input { flex: 1 1 0; min-width: 0; }
   .placedrow .compchips { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+  /* 7.20 (Block 108): groups */
+  .groupcard { border: 1px solid var(--divider-color); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+  .groupcardhead { display: flex; align-items: center; gap: 4px; }
+  .grouptitle { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .grouptitle .name { font-weight: 500; overflow-wrap: anywhere; }
+  .grouptitle .sub { font-size: 12px; color: var(--secondary-text-color); }
+  .groupspage button { font: inherit; font-size: 14px; min-height: 40px; padding: 6px 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); }
+  .groupspage button.icon { min-width: 40px; padding: 6px; border: 0; font-size: 17px; }
+  .groupspage button.primary { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
+  .groupspage button.link { border: 0; color: var(--primary-color); }
+  .groupspage button:disabled { opacity: 0.6; cursor: default; }
+  .groupchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .gchip { display: inline-flex; align-items: center; max-width: 100%; min-height: 36px; box-sizing: border-box; padding: 0 12px; border-radius: 18px; font-size: 14px;
+    background: var(--secondary-background-color); overflow-wrap: anywhere; }
+  .gchip.absent { color: var(--secondary-text-color); font-style: italic; }
+  .groupspage .gchip button { border: 0; min-width: 36px; min-height: 36px; padding: 0; margin-right: -10px; color: var(--secondary-text-color); }
+  .groupspage button.gadd { min-height: 36px; border-radius: 18px; border-style: dashed; color: var(--primary-color); }
+  .groupedit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
+  .groupedit.end { justify-content: flex-end; }
+  .groupedit input[type="text"] { flex: 1 1 160px; width: auto; min-width: 0; margin: 0; }
+  .groupedit .hint { flex: 1 1 100%; margin: 0; }
+  .grouppicks { display: flex; flex-direction: column; margin-top: 6px; }
+  .grouppicks .check { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; }
+  .groupsection { margin: 14px 0; }
+  .groupsection h3 { margin: 0 0 2px; }
+  .groupsection summary { cursor: pointer; padding: 8px 0; }
+  .groupnotice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .groupnotice:not(:empty) { position: sticky; top: 0; z-index: 1; background: var(--secondary-background-color); border-radius: 10px; padding: 4px 12px; }
+  .stocktick { width: 22px; height: 22px; flex: 0 0 auto; margin: 0 4px 0 0; }
+  .translaterow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .translaterow button { font: inherit; padding: 8px 14px; border-radius: 10px; cursor: pointer; border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); }
+  .translaterow .hint { flex: 1 1 100%; margin: 0; }
+  .translaterow .hint:empty { display: none; }
+  .recipeoriginal { margin-top: 12px; color: var(--secondary-text-color); }
+  .recipeoriginal summary { cursor: pointer; padding: 6px 0; }
   /* 7.19.3: ✕ in the search fields */
   .searchbox { position: relative; display: flex; flex: 1 1 0; min-width: 0; }
   .searchbox input { flex: 1; width: 100%; box-sizing: border-box; padding-right: 44px !important; margin: 0; }

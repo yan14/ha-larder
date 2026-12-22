@@ -30,6 +30,8 @@ const { installTogether, togetherTexts } = await import(`./larder-dashboard-toge
 const { installBatteries, batteryTexts } = await import(`./larder-dashboard-batteries.js${VERSION_QUERY}`);
 const { installPictures, shrinkPicture } = await import(`./larder-dashboard-pictures.js${VERSION_QUERY}`);
 const { installSafety } = await import(`./larder-dashboard-safety.js${VERSION_QUERY}`);
+const { installGroups } = await import(`./larder-dashboard-groups.js${VERSION_QUERY}`); // 7.20 (Block 108)
+const { installTranslate } = await import(`./larder-dashboard-translate.js${VERSION_QUERY}`); // 7.20 (#441)
 const { installTidy, tidyTexts } = await import(`./larder-dashboard-tidy.js${VERSION_QUERY}`);
 const { installSimple, simpleTexts } = await import(`./larder-dashboard-simple.js${VERSION_QUERY}`);
 const { installVoice, voiceTexts } = await import(`./larder-dashboard-voice.js${VERSION_QUERY}`); // 7.0 (#348)
@@ -3571,6 +3573,8 @@ export class LarderDashboard extends HTMLElement {
         for (const step of stepsShown) ol.append(el("li", "", step));
         body.append(ol);
       }
+      const original = suggestion === null ? this.recipeOriginalNode(recipe) : null; // 7.20 (#441)
+      if (original) body.append(original);
       node.append(body);
     }
     if (suggestion !== null || expanded) {
@@ -3617,6 +3621,7 @@ export class LarderDashboard extends HTMLElement {
         edit.type = "button";
         edit.dataset.role = "edit";
         edit.addEventListener("click", () => this.openRecipeDialog(recipe));
+        actions.append(...this.recipeTranslateButtons(recipe)); // 7.20 (#441)
         const del = el("button", "danger", t.delete);
         del.type = "button";
         del.dataset.role = "delete";
@@ -4323,6 +4328,7 @@ export class LarderDashboard extends HTMLElement {
     form.replaceChildren(
       el("h2", "", recipe && recipe.id ? t.recipeEdit : recipe && recipe.source === "photo" ? t.photoCheck : recipe && recipe.source === "link" ? t.linkCheck : t.recipeNew),
       ...(recipe && recipe.source === "link" && recipe.url && !recipe.id ? [el("p", "hint", t.linkFrom(recipe.url))] : []),
+      this.translateField({ title, ingredients, steps }), // 7.20 (#441)
       field(t.recipeTitle, title),
       field(t.recipeMinutes, minutes),
       field(t.recipeServings, servings),
@@ -5231,6 +5237,7 @@ export class LarderDashboard extends HTMLElement {
       if (tags.length || (this._editing && (this._editing.tags || []).length)) payload.tags = tags; // empty clears them
     }
     if (this._equipmentField && this._equipmentField.changed()) payload.equipment = this._equipmentField.value(); // 7.8 (#395)
+    if (this._translatedFrom) payload.original = this._translatedFrom; // 7.20 (#441)
     if (this._editing && this._editing.id) payload.recipe_id = this._editing.id;
     else if (this._editing && this._editing.source === "photo") payload.source = "photo";
     else if (this._editing && this._editing.source === "text") payload.source = "text"; // 7.9 (#399)
@@ -5271,6 +5278,8 @@ installTogether(LarderDashboard, { el, DOMAIN, isAdmin });
 installBatteries(LarderDashboard, { el, DOMAIN });
 installPictures(LarderDashboard, { el, DOMAIN });
 installSafety(LarderDashboard, { el, DOMAIN, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy), texts });
+installGroups(LarderDashboard, { el, DOMAIN, isAdmin });
+installTranslate(LarderDashboard, { el, DOMAIN, isAdmin });
 installTidy(LarderDashboard, { el, DOMAIN });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });
 installVoice(LarderDashboard, { el, isAdmin });

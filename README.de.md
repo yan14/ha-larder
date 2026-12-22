@@ -94,11 +94,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.20:** **Gruppen auf einer Seite** – vorschlagen lassen (auch per KI), ändern, mit einem Tipp auflösen und rückgängig machen; mehrere Produkte auf einmal gruppieren. **🌐 Rezepte übersetzen** in die Systemsprache, das Original bleibt.
+>
 > **7.19:** **💶 Ausgaben und Monatsbudget** in Statistik und Startseite, **was ein Gericht wirklich gekostet hat**, und die Prognose rechnet jetzt **in Gramm** (*ca. 450 g pro Woche, reicht noch 2 Wochen*) statt nur in Packungen.
 >
 > **7.18:** **📝 Notizen** an Rezepten und zu jedem Kochen (*nächstes Mal weniger Salz*), die Einkaufsliste sagt, **für welches Gericht** etwas ist und räumt auf, wenn du es löschst, und Larder **lernt die Reihenfolge** der Abteilungen in deinem Laden.
->
-> **7.17:** Automationen ohne Vorlagen: Dose oder Packung als **Gerät** wählen (*läuft in N Tagen ab*, *geleert*, *befüllt*, *angebrochen*), Ereignisse nach dem Kochen, Einräumen und Einkaufen (**🏁 Einkauf fertig**), **🔥 180 °C vorheizen** direkt aus dem Kochschritt und `larder.add_to_shopping_list` für Erweiterungen.
 
 
 

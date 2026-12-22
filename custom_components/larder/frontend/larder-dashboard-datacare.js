@@ -9,6 +9,8 @@
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
+const { groupTexts } = await import(`./larder-dashboard-groups.js${new URL(import.meta.url).search}`); // 7.20
+
 const GROUPS = ["looks_household", "opened_no_date", "no_date", "no_price", "no_place", "no_min", "no_table", "history"];
 
 const TEXT = {
@@ -417,6 +419,11 @@ export function installDataCare(Dashboard, { el, DOMAIN, listAreas }) {
         no.dataset.role = "group-suggest-no";
         row.append(el("span", "name", t.groupSuggestLine(sg.group, sg.members)), yes, no);
         group.append(row);
+      }
+      if (this.openGroups) {
+        const all = button("link", groupTexts(hass).title, () => this.openGroups()); // 7.20 (#449): change, AI, declined
+        all.dataset.role = "datacare-groups";
+        group.append(all);
       }
       parts.push(group);
     }

@@ -3,6 +3,20 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.20.0
+
+Block 108: product groups on one page, and recipes in your language.
+
+- **📦 Groups** in the stock view: every group with its products; rename, add and take out products (#447).
+- **Dissolve a group with one tap**, with undo for the group, its products and its minimum stock (#448).
+- **✨ Suggestions** on the same page, all of them; on request the AI also finds groups the names do not show (#449).
+- Change a suggestion before accepting it: untick products, change the name (#450).
+- **☑ Select** several products in the stock view and put them into a group or take them out (#451).
+- Declined suggestions can come back (#452).
+- A single product is now suggested for an existing group too (*Coconut milk* → *Milk*).
+- **🌐 Translate to <system language>** for saved recipes and in the check dialog after an import. Amounts are checked line by line, the original is kept and can be brought back (#441).
+- Fixed: marking an ingredient *only check* wrote the recipe file without cookbooks and kitchen equipment; after a restart right afterwards they were missing.
+
 ## 7.19.3
 
 - Searching on the storage page stays on the chosen tab: typing or emptying the search on *Household* listed the entries of every tab.

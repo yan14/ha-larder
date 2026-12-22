@@ -84,6 +84,18 @@ def notes_for_cooking(recipe: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def clean_original(original: dict[str, Any] | None) -> dict[str, Any] | None:
+    """7.20 (#441): title, ingredients and steps of a recipe before its translation."""
+    if not original or not str(original.get("title") or "").strip():
+        return None
+    return {
+        "title": str(original["title"]).strip(),
+        "ingredients": _clean(original.get("ingredients") or []),
+        "steps": _clean(original.get("steps") or []),
+        **({"check_only": list(original["check_only"])} if original.get("check_only") else {}),
+    }
+
+
 MAX_NOTE = 1000
 MAX_COOKBOOKS = 30
 MAX_HISTORY = 30
@@ -180,6 +192,7 @@ class RecipeBook:
         equipment: list[str] | None = None,
         mealie_id: str | None = None,
         note: str | None = None,
+        original: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Create a recipe or (with `recipe_id`) replace it."""
         existing = self._recipes.get(recipe_id) if recipe_id else None
@@ -208,6 +221,8 @@ class RecipeBook:
             **{k: existing[k] for k in ("cooked", "cooked_count") if existing and existing.get(k)},
             # 7.18 (#416): the note stays when it is edited
             **({"note": text} if (text := clean_note(note) if note is not None else (existing or {}).get("note")) else {}),
+            # 7.20 (#441): what it said before it was translated
+            **({"original": kept} if (kept := (existing or {}).get("original") or clean_original(original)) else {}),
             # 7.10 (#374): the recipe in Mealie it came from
             **({"mealie_id": mealie_id or existing.get("mealie_id")} if (mealie_id or (existing and existing.get("mealie_id"))) else {}),
         }
@@ -419,8 +434,9 @@ def async_setup_recipe_book_websocket(hass: HomeAssistant) -> None:
     for command in (ws_recipe_rate, ws_recipe_note, ws_recipe_tags, ws_cookbook_save, ws_cookbook_delete, ws_equipment_save):  # 7.7/7.8
         websocket_api.async_register_command(hass, command)
     from .recipe_text import ws_recipe_from_text  # noqa: PLC0415
+    from .recipe_translate import ws_recipe_original, ws_recipe_translate  # noqa: PLC0415
 
-    for command in (ws_recipe_from_text,):  # 7.9 (#399)
+    for command in (ws_recipe_from_text, ws_recipe_translate, ws_recipe_original):  # 7.9 (#399), 7.20 (#441)
         websocket_api.async_register_command(hass, command)
     from .recipe_pictures import async_setup_recipe_pictures  # noqa: PLC0415
 
@@ -483,6 +499,12 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         vol.Optional("image_url"): vol.Any(None, vol.All(str, vol.Length(max=1000), vol.Match(r"^https://"))),
         vol.Optional("equipment"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=30)),
         vol.Optional("note"): vol.All(str, vol.Length(max=MAX_NOTE)),  # 7.18 (#416)
+        # 7.20 (#441): what a recipe translated before saving said
+        vol.Optional("original"): {
+            vol.Required("title"): vol.All(str, vol.Length(max=120)),
+            vol.Optional("ingredients", default=list): _LINES,
+            vol.Optional("steps", default=list): _LINES,
+        },
     }
 )
 @websocket_api.require_admin
@@ -508,6 +530,7 @@ async def ws_recipe_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
             image_url=msg.get("image_url"),
             equipment=msg.get("equipment"),
             note=msg.get("note"),
+            original=msg.get("original"),
         )
     except KeyError:
         connection.send_error(msg["id"], "not_found", "recipe not found")
@@ -545,7 +568,7 @@ async def ws_recipe_check_only(hass: HomeAssistant, connection: websocket_api.Ac
         recipe["check_only"] = checks
     else:
         recipe.pop("check_only", None)
-    await book._store.async_save({"recipes": list(book._recipes.values())})  # noqa: SLF001
+    await book._async_write()  # noqa: SLF001 - everything: cookbooks and equipment are in the same file
     connection.send_result(msg["id"], {"check_only": checks})
 
 

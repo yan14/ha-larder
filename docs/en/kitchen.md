@@ -66,6 +66,8 @@ The **Recipes** page is your own recipe book (stored in Home Assistant, `.storag
 
 **Recipe from a link** (🔗, administrators, since 6.0): paste the address of a recipe page. Most recipe sites embed the recipe in a machine-readable form (schema.org *Recipe*); Larder reads title, servings, time, ingredients and steps from it – no AI needed – and opens it to check, with the source link kept. Ingredients you have in stock get a ✓. Since 6.16.1 Larder also reads recipe data as *microdata* and recipe data written with small errors. When a page has no recipe data at all and an [AI task](best-before.md#ai-optional) is set up, the AI reads the recipe from the visible text of the page (*Read by the AI – please check*); without AI nothing is guessed. Some sites do not let automatic visitors in (bot protection) – Larder then says so; use 📷 with a screenshot in that case.
 
+**🌐 Translate to …** (administrators, since 7.20, with *AI Task*): the AI translates a recipe in another language into the **system language** of Home Assistant – in the open recipe, or already in the check dialog after an import. When the recipe clearly is in that language there is no button. Amounts, temperatures and units like *cup* or *°F* stay; if the numbers of a line do not match afterwards, Larder keeps the original line and says so. Photo, stars, notes, tags and history stay. **Show the original** opens the old text, **↩ Bring back the original** restores it. Recipes from a photo came in the system language before already.
+
 ### Photos, stars and order
 
 Since 7.7 the recipe book has more order:

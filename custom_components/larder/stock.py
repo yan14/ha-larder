@@ -375,13 +375,13 @@ class Stock:
         self._save()
         async_dispatcher_send(self.hass, SIGNAL_STOCK_CHANGED)
 
-    def group_suggestions(self, names: list[str]) -> list[dict[str, Any]]:
+    def group_suggestions(self, names: list[str], limit: int = 10) -> list[dict[str, Any]]:
         """#269: groups worth suggesting for these products (confirmed by hand)."""
-        return group_suggestions(names, self.group_of, list(dict.fromkeys(self.groups.values())), set(self.group_dismissed))
+        return group_suggestions(names, self.group_of, list(dict.fromkeys(self.groups.values())), set(self.group_dismissed), limit)
 
     def dismiss_group_suggestion(self, key: str) -> None:
         if key and key not in self.group_dismissed:
-            self.group_dismissed = [key, *self.group_dismissed][:200]
+            self.group_dismissed = [key, *self.group_dismissed][:500]
             self._save()
 
     def step_of(self, content: str | None) -> float | None:
@@ -2573,6 +2573,9 @@ def async_setup_stock_websocket(hass: HomeAssistant) -> None:
     domain_data = hass.data.setdefault(DOMAIN, {})
     if domain_data.get(DATA_WS):
         return
+    from .product_groups import async_setup_product_groups  # noqa: PLC0415 - avoids an import cycle
+
+    async_setup_product_groups(hass)  # 7.20 (Block 108)
     websocket_api.async_register_command(hass, ws_stock)
     websocket_api.async_register_command(hass, ws_stock_min)
     websocket_api.async_register_command(hass, ws_auto_reorder)

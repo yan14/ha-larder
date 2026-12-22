@@ -628,6 +628,48 @@ const hass = {
           known: { content: "Ketchup", kind: "pack", product: { brand: "Heinz", package: "500 ml", ean: msg.code, price: 1.99 }, area_id: "pantry", compartment: "Schrank" } }
       : { code: msg.code, name: "Ketchup", entries: [{ device_id: "demo12", area: "Kitchen", compartment: "Door", count: 1, best_before: day(25), opened: day(-3), kind: "pack" }, { device_id: "demo12", area: "Pantry", compartment: "Cupboard", count: 2, best_before: day(240), kind: "pack" }],
           known: { content: "Ketchup", kind: "pack", product: { brand: "Heinz", package: "500 ml", ean: msg.code, price: 1.99 }, area_id: "pantry", compartment: "Cupboard" } };
+    if (msg.type === "larder/groups_suggest_ai") return { suggestions: [] };
+    if (msg.type.startsWith("larder/groups_")) {
+      // 7.20 (Block 108): product groups, changed only in this browser tab
+      const d = (window.demoGroups ||= de
+        ? { groups: [{ name: "Tomaten", min: 4, members: ["Tomaten gehackt", "Tomaten passiert"] }], free: ["Ketchup", "Curry Ketchup", "Vollmilch", "Hafermilch", "Fettarme Milch", "Senf"], no: [], undo: [] }
+        : { groups: [{ name: "Tomatoes", min: 4, members: ["Chopped tomatoes", "Strained tomatoes"] }], free: ["Ketchup", "Curry ketchup", "Whole milk", "Oat milk", "Low-fat milk", "Mustard"], no: [], undo: [] });
+      const copy = () => JSON.parse(JSON.stringify({ groups: d.groups, free: d.free, no: d.no }));
+      const take = (names) => {
+        for (const g of d.groups) g.members = g.members.filter((m) => !names.includes(m));
+        d.groups = d.groups.filter((g) => g.members.length);
+        d.free = [...new Set([...d.free, ...names])];
+      };
+      const put = (name, names) => {
+        take(names);
+        let g = d.groups.find((x) => x.name.toLowerCase() === name.toLowerCase());
+        if (!g) d.groups.push((g = { name, min: 0, members: [] }));
+        g.members.push(...names);
+        d.free = d.free.filter((n) => !names.includes(n));
+      };
+      let undo;
+      if (msg.type === "larder/groups_change") {
+        const before = copy();
+        if (msg.action === "decline") d.no.push(msg.key);
+        else if (msg.action === "rename") d.groups.find((g) => g.name === msg.group).name = msg.name;
+        else if (msg.action === "dissolve") take([...d.groups.find((g) => g.name === msg.group).members]);
+        else if (msg.group) put(msg.group, msg.members);
+        else take(msg.members);
+        undo = String(d.undo.push(before) - 1);
+      } else if (msg.type === "larder/groups_undo") Object.assign(d, JSON.parse(JSON.stringify(d.undo[Number(msg.undo)])));
+      else if (msg.type === "larder/groups_declined") d.no = msg.keys ? d.no.filter((k) => !msg.keys.includes(k)) : [];
+      const suggestions = (de ? [["milch", "Milch"], ["ketchup", "Ketchup"]] : [["milk", "Milk"], ["ketchup", "Ketchup"]])
+        .map(([key, group]) => ({ key, group, members: d.free.filter((n) => n.toLowerCase().includes(key)), exists: false }))
+        .filter((x) => x.members.length > 1 && !d.no.includes(x.key));
+      return {
+        groups: d.groups.map((g) => ({ key: g.name.toLowerCase(), name: g.name, count: g.members.length * 3, min: g.min, members: g.members.map((name) => ({ name, count: 3 })), absent: [], elsewhere: 0 })),
+        products: [...d.groups.flatMap((g) => g.members.map((name) => ({ name, group: g.name }))), ...d.free.map((name) => ({ name, group: null }))],
+        suggestions,
+        declined: d.no.map((key) => ({ key, group: key })),
+        ai: false,
+        ...(undo !== undefined ? { undo } : {}),
+      };
+    }
     if (msg.type === "larder/stock") return { shopping_list: true, value: 28.38, valued: 3, lead_days: 7, products: (de ? [
       { key: "haselnusscreme", name: "Haselnusscreme", count: 3, min: 2, low: false, brand: "Nutella", package: "450 g", places: [{ device_id: "demo13", area: "Keller", compartment: "Regal oben", count: 3 }] },
       { key: "ketchup", name: "Ketchup", count: 3, min: 4, low: true, brand: "Heinz", package: "500 ml", earliest: day(25), places: [{ device_id: "demo12", area: "Küche", compartment: "Tür", count: 1, best_before: day(25) }, { device_id: "demo12", area: "Vorratskammer", compartment: "Schrank", count: 2, best_before: day(240) }] },

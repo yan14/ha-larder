@@ -2476,6 +2476,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const name = inProduct ? el("span", "name", p.name) : button("name link", p.name, () => this.openProduct(p.name));
     if (!inProduct) name.dataset.role = "stock-product";
     const thumb = !inProduct && this._thumb ? this._thumb(p.image) : null; // 6.24 (#309)
+    const tick = !inProduct && this.stockTick ? this.stockTick(p) : null; // 7.20 (#451)
+    if (tick) head.append(tick);
     if (thumb) head.append(thumb);
     head.append(name, el("span", "count", hh && p.piece ? `${p.count} ${p.piece}` : String(p.count)));
     if (p.low) head.append(el("span", "badge expired", p.count ? t.stockLow : t.stockNone));
@@ -2657,6 +2659,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const products = data.products.filter((p) =>
       this._opts.scope === "leisure" ? leisureArea(p) : scopeOfKind(p.kind) === this._opts.scope, // #419
     );
+    const groupBar = this.groupBarButtons(products, data.groups); // 7.20 (Block 108)
+    if (groupBar.length) frag.querySelector(".bar").append(...groupBar);
     const valued = products.filter((p) => p.value);
     const value = Math.round(valued.reduce((sum, p) => sum + p.value, 0) * 100) / 100;
     frag.append(el("p", "note", t.stockIntro));
@@ -2704,6 +2708,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       frag.append(bar);
     }
     frag.append(list);
+    const selectBar = this.stockSelectBar(products); // 7.20 (#451)
+    if (selectBar) frag.append(selectBar);
     this._main.replaceChildren(frag);
   };
 

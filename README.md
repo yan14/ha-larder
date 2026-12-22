@@ -94,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.20:** **Groups on one page** – get suggestions (also from the AI), change them, dissolve them with one tap and undo; group several products at once. **🌐 Translate recipes** into the system language, the original is kept.
+>
 > **7.19:** **💶 Spending and a monthly budget** in the statistics and on the start page, **what a dish really cost**, and the forecast now counts **in grams** (*about 450 g per week, lasts 2 weeks*) instead of only in packs.
 >
 > **7.18:** **📝 Notes** on recipes and on each cooking (*less salt next time*), the shopping list says **for which dish** something is and tidies up when you delete it, and Larder **learns the order** of the sections in your store.
->
-> **7.17:** Automations without templates: choose a container or pack as a **device** (*expires in N days*, *emptied*, *filled*, *opened*), events after cooking, putting away and shopping (**🏁 Shopping done**), **🔥 Preheat 180 °C** right from the cooking step, and `larder.add_to_shopping_list` for add-ons.
 
 
 

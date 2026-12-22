@@ -66,6 +66,8 @@ Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter
 
 **Rezept aus einem Link** (🔗, Administratoren, seit 6.0): Füge die Adresse einer Rezeptseite ein. Die meisten Rezeptseiten enthalten das Rezept maschinenlesbar (schema.org *Recipe*); Larder liest daraus Titel, Portionen, Zeit, Zutaten und Schritte – ganz ohne KI – und öffnet es zum Prüfen, der Link zur Quelle bleibt erhalten. Zutaten, die du im Bestand hast, bekommen ein ✓. Seit 6.16.1 liest Larder auch Rezeptdaten als *Microdata* und fehlerhaft geschriebene Rezeptdaten. Hat eine Seite gar keine Rezeptdaten und ist eine [KI-Aufgabe](best-before.md#ki-optional) eingerichtet, liest die KI das Rezept aus dem sichtbaren Text der Seite (*Von der KI gelesen – bitte prüfen*); ohne KI wird nichts erraten. Manche Seiten lassen keine automatischen Besucher herein (Schutz vor Bots) – das sagt Larder dann so; nimm in dem Fall 📷 mit einem Screenshot.
 
+**🌐 Nach … übersetzen** (Administratoren, seit 7.20, mit *AI Task*): Ein Rezept in einer anderen Sprache übersetzt die KI in die **Systemsprache** von Home Assistant – im geöffneten Rezept oder schon im Prüf-Dialog nach dem Import. Ist das Rezept klar in dieser Sprache, fehlt der Knopf. Mengen, Temperaturen und Einheiten wie *cup* oder *°F* bleiben stehen; stimmen die Zahlen einer Zeile danach nicht, behält Larder die Originalzeile und sagt es. Foto, Sterne, Notizen, Tags und Verlauf bleiben. **Original ansehen** zeigt den alten Text, **↩ Original wiederherstellen** holt ihn zurück. Rezepte vom Foto kamen schon bisher in der Systemsprache an.
+
 ### Fotos, Sterne und Ordnung
 
 Seit 7.7 hat das Rezeptbuch mehr Ordnung:
