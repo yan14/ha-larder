@@ -1661,6 +1661,35 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
             el("span", "sub", [placeOf(r), t.putAwayNow(r.count), r.ticked && r.ticked.length ? t.putAwayTicked : null, r.details].filter(Boolean).join(" · ")),
           );
           row.append(text);
+          // 7.19.1: recognised wrongly or one too many – away without a trace, or the right name
+          const each = Math.max(1, Math.round((r.pieces || r.times) / r.times));
+          const drop = async (times) => {
+            const was = { ...r };
+            const res = await this.removePutAway({ device_id: r.device_id, content: r.content, count: each * times, ticked: times >= r.times ? r.ticked || [] : [] }, status, async () => {
+              // the pack may have come back as a new entry: look it up
+              const rows = (await hass.callWS({ type: `${DOMAIN}/put_away_recent` })).rows || [];
+              const back = rows.find((x) => x.device_id === was.device_id) || rows.find((x) => x.content === was.content);
+              state.done = state.done.filter((x) => x !== r);
+              if (back) state.done.unshift({ ...was, device_id: back.device_id, count: back.count });
+              state.scanned += times;
+              render();
+            });
+            if (!res) return false;
+            state.scanned = Math.max(0, state.scanned - times);
+            if (times >= r.times) state.done = state.done.filter((x) => x !== r);
+            else Object.assign(r, { times: r.times - times, added: r.times - times, pieces: (r.pieces || r.times) - each * times, count: res.left });
+            render();
+            return true;
+          };
+          row.append(this._rowTools(r.content, {
+            less: r.times > 1 ? () => drop(1) : null,
+            rename: () => this._rowRename(row, r.content, async (name) => {
+              const times = r.times;
+              if (!(await drop(times))) return;
+              for (let i = 0; i < times; i += 1) await handle(null, name);
+            }),
+            remove: () => drop(r.times),
+          }));
           // 5.1 (#124): one more of the same without scanning again
           const plus = button("", "＋1", () => handle(null, r.content));
           plus.dataset.role = "putaway-plus";
@@ -1679,7 +1708,33 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       }
       if (state.unknown.length) {
         parts.push(el("h3", "", t.putAwayUnknown(state.unknown.length)));
-        for (const u of state.unknown) parts.push(el("div", `putrow unknown${u.check ? " check" : ""}`, `${u.name || u.code}${u.count > 1 ? ` ${u.count}×` : ""}${u.check ? ` · ${t.putAwayCheck}` : ""}`));
+        for (const u of state.unknown) {
+          const row = el("div", `putrow unknown${u.check ? " check" : ""}`);
+          const label = u.name || u.code;
+          row.append(el("span", "text", `${label}${u.count > 1 ? ` ${u.count}×` : ""}${u.check ? ` · ${t.putAwayCheck}` : ""}`));
+          const gone = (n) => {
+            state.scanned = Math.max(0, state.scanned - n);
+            if (n >= (u.count || 1)) state.unknown = state.unknown.filter((x) => x !== u);
+            else u.count -= n;
+            render();
+          };
+          row.append(this._rowTools(label, {
+            less: u.count > 1 ? () => gone(1) : null,
+            // the right name may be a product Larder knows: then it goes to its place right away
+            rename: () => this._rowRename(row, label, async (name) => {
+              const { count = 1 } = u;
+              if (u.code) {
+                Object.assign(u, { name, check: false }); // scanned: the barcode stays with it
+                render();
+                return;
+              }
+              gone(count);
+              for (let i = 0; i < count; i += 1) await handle(null, name, u.best_before || null);
+            }),
+            remove: () => gone(u.count || 1),
+          }));
+          parts.push(row);
+        }
         // 6.13 (#272): a place per product; then one list for price and date of everything put away
         const placed = button("primary", t.placedOpen(state.unknown.length), () => finish());
         placed.dataset.role = "putaway-new";
@@ -1719,8 +1774,9 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       if (res.status === "added") {
         const known = state.done.find((r) => r.device_id === res.device_id);
         // several packs of it: price and date then apply to all of them (added)
-        if (known) Object.assign(known, res, { times: known.times + 1, added: known.times + 1, new_entry: known.new_entry || res.new_entry, details: "" });
-        else state.done.unshift({ ...res, times: 1 });
+        const pieces = Number(res.added) || 1; // a pack can count several pieces
+        if (known) Object.assign(known, res, { pieces: (known.pieces || known.times) + pieces, times: known.times + 1, added: known.times + 1, new_entry: known.new_entry || res.new_entry, details: "" });
+        else state.done.unshift({ ...res, times: 1, pieces });
         const times = known ? known.times : 1;
         message = `✓ ${t.putAwayDoneOne(res.content, placeOf(res))}${times > 1 ? ` (${times}×)` : ""}${res.date_scanned ? ` · 📅 ${res.best_before}` : ""}`;
       } else {

@@ -39,12 +39,14 @@ def bought(record: dict[str, Any], leisure: set[str]) -> list[dict[str, Any]]:
     """What a booking of the journal put into stock, as entries of the log (packs of food and household only)."""
     from .journal import _count  # noqa: PLC0415 - avoids an import cycle
 
-    if record.get("kind") != "added" or record.get("undone"):
+    # 7.19.1: a wrongly recognised product that was deleted takes its value back (a negative entry, so undo works too)
+    sign = {"added": 1, "removed": -1}.get(record.get("kind") or "")
+    if sign is None or record.get("undone"):
         return []
     out = []
     for part in record.get("parts") or []:
-        after = part.get("after") or {}
-        more = _count(after) - _count(part.get("before"))
+        after = part.get("after" if sign > 0 else "before") or {}
+        more = sign * (_count(part.get("after")) - _count(part.get("before")))
         if more <= 0 or after.get("kind") not in (KIND_PACK, KIND_HOUSEHOLD) or after.get("area_id") in leisure:
             continue
         product = after.get("product") or {}
@@ -55,7 +57,7 @@ def bought(record: dict[str, Any], leisure: set[str]) -> list[dict[str, Any]]:
                 "ts": record["ts"],
                 "product": after["content"],
                 "kind": after["kind"],
-                "packs": round(more / max(1, int(product.get("pack_size") or 1)), 3),
+                "packs": sign * round(more / max(1, int(product.get("pack_size") or 1)), 3),
                 **({"price": found[0]} if found else {}),
                 **({"est": True} if found and found[1] else {}),
             }
@@ -92,7 +94,7 @@ def overview(
         if not price and (found := _price(None, prices.get(product_key(buy["product"])))):
             price, est = found  # the price came later (receipt, by hand)
         if not price:
-            row["unpriced"] += 1
+            row["unpriced"] += 1 if float(buy.get("packs") or 1) > 0 else -1
             continue
         value = float(price) * float(buy.get("packs") or 1)
         estimated = estimated or (est and month == now)
@@ -114,7 +116,7 @@ def overview(
         "previous_same_day": round(same_day, 2),
         "estimated": estimated,
         "sections": sorted(
-            ({"section": s, "value": round(v[now], 2), "before": round(v[before], 2)} for s, v in sections.items()),
+            ({"section": s, "value": round(v[now], 2), "before": round(v[before], 2)} for s, v in sections.items() if round(v[now], 2) or round(v[before], 2)),
             key=lambda s: (-s["value"], -s["before"], s["section"]),
         ),
         "budget": _budget(current["total"], budget),

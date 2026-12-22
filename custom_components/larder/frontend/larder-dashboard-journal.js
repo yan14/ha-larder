@@ -9,7 +9,7 @@
 /** Texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
-export const JOURNAL_ICONS = { added: "📥", taken: "➖", eaten: "😋", thrown: "🗑", cooked: "🍳", moved: "↔️", opened: "🔓", transfer: "🥫" };
+export const JOURNAL_ICONS = { added: "📥", taken: "➖", eaten: "😋", thrown: "🗑", cooked: "🍳", moved: "↔️", opened: "🔓", transfer: "🥫", removed: "✖️" };
 const NON_FOOD = ["household", "medicine", "voucher"];
 
 const TEXT = {
@@ -20,7 +20,7 @@ const TEXT = {
     allPeople: "Alle Personen",
     allAreas: "Alle Bereiche",
     allKinds: "Alles",
-    kinds: { added: "Eingeräumt", taken: "Entnommen", eaten: "Gegessen", thrown: "Weggeworfen", cooked: "Gekocht", moved: "Umgeräumt", opened: "Angebrochen", transfer: "Umgefüllt" },
+    kinds: { added: "Eingeräumt", taken: "Entnommen", eaten: "Gegessen", thrown: "Weggeworfen", cooked: "Gekocht", moved: "Umgeräumt", opened: "Angebrochen", transfer: "Umgefüllt", removed: "Gelöscht" },
     usedUp: "Verbraucht",
     nobody: "Automatik",
     byVoice: "🗣 per Sprache",
@@ -43,7 +43,7 @@ const TEXT = {
     allPeople: "Everyone",
     allAreas: "All areas",
     allKinds: "Everything",
-    kinds: { added: "Put away", taken: "Taken out", eaten: "Eaten", thrown: "Thrown away", cooked: "Cooked", moved: "Moved", opened: "Opened", transfer: "Transferred" },
+    kinds: { added: "Put away", taken: "Taken out", eaten: "Eaten", thrown: "Thrown away", cooked: "Cooked", moved: "Moved", opened: "Opened", transfer: "Transferred", removed: "Deleted" },
     usedUp: "Used up",
     nobody: "Automation",
     byVoice: "🗣 by voice",
@@ -66,7 +66,7 @@ const TEXT = {
     allPeople: "Tout le monde",
     allAreas: "Toutes les pièces",
     allKinds: "Tout",
-    kinds: { added: "Rangé", taken: "Retiré", eaten: "Mangé", thrown: "Jeté", cooked: "Cuisiné", moved: "Déplacé", opened: "Entamé", transfer: "Transvasé" },
+    kinds: { added: "Rangé", taken: "Retiré", eaten: "Mangé", thrown: "Jeté", cooked: "Cuisiné", moved: "Déplacé", opened: "Entamé", transfer: "Transvasé", removed: "Supprimé" },
     usedUp: "Utilisé",
     nobody: "Automatisation",
     byVoice: "🗣 à la voix",
@@ -89,7 +89,7 @@ const TEXT = {
     allPeople: "Iedereen",
     allAreas: "Alle ruimtes",
     allKinds: "Alles",
-    kinds: { added: "Opgeborgen", taken: "Uitgenomen", eaten: "Gegeten", thrown: "Weggegooid", cooked: "Gekookt", moved: "Verplaatst", opened: "Aangebroken", transfer: "Overgeschept" },
+    kinds: { added: "Opgeborgen", taken: "Uitgenomen", eaten: "Gegeten", thrown: "Weggegooid", cooked: "Gekookt", moved: "Verplaatst", opened: "Aangebroken", transfer: "Overgeschept", removed: "Verwijderd" },
     usedUp: "Opgebruikt",
     nobody: "Automatisering",
     byVoice: "🗣 met spraak",

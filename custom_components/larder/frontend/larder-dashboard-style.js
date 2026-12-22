@@ -494,6 +494,13 @@ export const STYLE = `
   .cookrow .line { flex: 1 1 140px; }
   .cookrow select { font: inherit; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--divider-color); background: none; color: inherit; max-width: 100%; }
   .recipe .fit { font-size: 12px; color: var(--secondary-text-color); margin: -4px 0 6px; }
+  .dialog .putrow { flex-wrap: wrap; }
+  .dialog .putrow .text { min-width: 120px; overflow-wrap: anywhere; }
+  .puthead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .rowtools { display: flex; gap: 4px; margin-left: auto; }
+  .rowtools button.icon { font: inherit; font-size: 15px; min-width: 40px; min-height: 40px; padding: 4px 8px; border: 1px solid var(--divider-color); border-radius: 10px; background: none; color: var(--primary-text-color); cursor: pointer; }
+  .rowrename { display: flex; gap: 6px; flex: 1 1 100%; }
+  .rowrename input { flex: 1; min-width: 0; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: none; color: inherit; }
   .dialog .putedit { flex-direction: column; align-items: stretch; }
   .putfields { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .putfields input, .putfields select, .priceedit input { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: none; color: inherit; min-width: 0; }

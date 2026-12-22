@@ -53,7 +53,7 @@ KEEP_DAYS = 30
 MAX_RECORDS = 3000
 SETTLE = 2.0  # seconds: changes of one entry within this time are one booking
 WATCHED = ("content", "portions", "compartment")
-KINDS = ("added", "taken", "eaten", "thrown", "cooked", "moved", "opened", "transfer")
+KINDS = ("added", "taken", "eaten", "thrown", "cooked", "moved", "opened", "transfer", "removed")  # removed (7.19.1): it was never there
 TAKING = ("eaten", "thrown", "cooked")
 PRODUCT_KEYS = (
     "brand", "package", "ean", "kcal_100g", "kcal_portion", "nutrients", "nutri_score", "allergens", "source",
@@ -381,6 +381,8 @@ class Journal:
         used = _used(parts)
         if kind in TAKING and delta >= 0 and not (delta == 0 and used):  # 7.16: some grams of an opened pack count too
             kind = None
+        if kind == "removed" and delta >= 0:
+            kind = None
         if kind is None:
             if delta > 0:
                 kind = "added"
@@ -413,7 +415,7 @@ class Journal:
             "item_kind": main.get("kind"),
             "n": n,
             **({"grams" if used[1] == "g" else "ml": used[0]} if used and kind in ("taken", *TAKING) else {}),
-            "from": self._place_of(source) if kind in ("taken", "eaten", "thrown", "cooked", "moved", "opened", "transfer") else None,
+            "from": self._place_of(source) if kind in ("taken", "eaten", "thrown", "cooked", "moved", "opened", "transfer", "removed") else None,
             "to": self._place_of(target) if kind in ("added", "moved", "opened", "transfer") else None,
             "parts": parts,
         }
@@ -475,6 +477,19 @@ class Journal:
         from .history import async_get_history  # noqa: PLC0415 - avoids an import cycle
         from .stock import async_get_stock  # noqa: PLC0415
 
+        if record["kind"] == "removed":
+            # 7.19.1: back in the list "Recently put away" (a removed pack came back with a new code)
+            from .stock import pack_entries, product_key  # noqa: PLC0415
+
+            for part in record["parts"]:
+                before = part.get("before") or {}
+                packs = pack_entries(self.hass)
+                pack = next((p for p in packs if p["cc"] == part["cc"]), None) or next(
+                    (p for p in reversed(packs) if product_key(p["content"]) == product_key(before.get("content")) and (p["area_id"] or None) == (before.get("area_id") or None)),
+                    None,
+                )
+                if pack is not None and (n := _count(before) - _count(part.get("after"))) > 0:
+                    (await async_get_stock(self.hass)).log_put_away(pack["device_id"], pack["content"], pack["kind"], n)
         if record["kind"] in ("taken", "eaten", "thrown", "cooked"):
             (await async_get_stock(self.hass)).unlog_take(record["content"], record["n"], record["ts"][:10])
         if record["kind"] in ("taken", "eaten", "thrown", "cooked"):

@@ -3,6 +3,11 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.19.1
+
+- **Putting away: delete or correct a row.** A product the AI read wrongly on the photo could not be removed. Now every row, while putting away and under *Recently put away*, has **🗑** (delete), **−1** and **✏️** (another name), with **↩ Undo**. Deleted packs count neither as used nor as thrown away nor as spent, and a shopping list item they had ticked off is open again. The journal shows them as *Deleted*.
+- Fixed: undoing a tick in the shopping mode counted as consumption when the product was there already.
+
 ## 7.19.0
 
 Block 104 – exact consumption and spending.

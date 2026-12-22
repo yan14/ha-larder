@@ -220,7 +220,7 @@ def _reason(part: dict[str, Any], kind: str | None, counts: tuple[int, int], hel
     if not after.get("content"):
         return "take" if kind in TAKE_KINDS else "moved" if kind == "moved" else "removed"
     if less:
-        return "moved" if kind == "moved" else "take"
+        return kind if kind in ("moved", "removed") else "take"
     if counts[1] > counts[0] or (held[0] and held[1] and held[1][0] > held[0][0]):
         return "moved" if kind == "moved" else "put_away"
     if (after.get("product") or {}).get("opened") and not (before.get("product") or {}).get("opened"):

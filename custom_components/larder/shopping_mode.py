@@ -289,27 +289,14 @@ async def async_shopping_undo(
     hass: HomeAssistant, entity_id: str, uid: str, device_id: str | None, added: int
 ) -> dict[str, Any]:
     """6.7 (#200): undo a tick – the item is open on the list again and the packs put into stock go away."""
-    from .devices import entry_of  # noqa: PLC0415
-    from .disposable import async_dispose  # noqa: PLC0415 - avoids an import cycle
+    from .put_away_review import async_remove_packs  # noqa: PLC0415 - avoids an import cycle
 
     await hass.services.async_call(
         "todo", "update_item", {"entity_id": entity_id, "item": uid, "status": "needs_action"}, blocking=True
     )
     if not device_id:
         return {"removed": 0}
-    pack = next((p for p in pack_entries(hass) if p["device_id"] == device_id), None)
-    if pack is None:
-        return {"removed": 0}
-    removed = max(1, min(int(added or 1), pack["count"]))
-    entry = entry_of(hass, pack["cc"])
-    if pack["count"] - removed <= 0:
-        # a new entry only for this purchase: removed without counting as used
-        await async_dispose(hass, entry.entry_id, pack["content"], remember=False)
-    else:
-        await entry.runtime_data.resettable["portions"].async_set_native_value(float(pack["count"] - removed))
-    stock = await async_get_stock(hass)
-    stock.unlog_put_away(device_id, removed)
-    return {"removed": removed}
+    return {"removed": (await async_remove_packs(hass, device_id, int(added or 1)))["removed"]}
 
 
 TODO_SET_DESCRIPTION = 64  # TodoListEntityFeature.SET_DESCRIPTION_ON_ITEM

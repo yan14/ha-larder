@@ -894,7 +894,7 @@ test("Put away (4.3): scan one product after another, unknown ones are added at 
   await flush();
   assert.deepEqual(hass.wsCalls.filter((m) => m.type === `${D}/put_away`).at(-1), { type: `${D}/put_away`, content: "Ketchup" });
   // 6.13 (#274): Senf scanned twice counts as two; every scan is confirmed with a counter
-  assert.deepEqual([...form.querySelectorAll(".putrow.unknown")].map((n) => n.textContent), ["Senf 2×", "Zahnpasta"]);
+  assert.deepEqual([...form.querySelectorAll(".putrow.unknown .text")].map((n) => n.textContent), ["Senf 2×", "Zahnpasta"]);
   assert.deepEqual(sent.filter((m) => m.type === "bar_code/notify").map((m) => m.payload.message).slice(3), ["✓ Neu: Senf – Ort am Ende · 4 gescannt", "✓ Neu: Zahnpasta – Ort am Ende · 5 gescannt", "✓ Neu: Senf – 2× gescannt · 6 gescannt"]);
   // typing a code works too (browser without a camera)
   form.querySelector('[data-f="putaway-code"]').value = "4000000000002";

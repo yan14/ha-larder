@@ -35,8 +35,8 @@ def happened(part: dict[str, Any], kind: str | None) -> list[str]:
     out = []
     if container and has and (not had or before["content"].casefold() != after["content"].casefold()):
         out.append(FILLED)
-    # a pack that only moved (or joined another one) is not used up
-    if had and not has and (container or kind != "moved"):
+    # a pack that only moved (or joined another one) or was a mistake is not used up
+    if had and not has and (container or kind not in ("moved", "removed")):
         out.append(EMPTIED)
     opened = bool((after.get("product") or {}).get("opened")) and not (before.get("product") or {}).get("opened")
     # opening one of several packs makes an entry of its own: the pack it came from was opened too

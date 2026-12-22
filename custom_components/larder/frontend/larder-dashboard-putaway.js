@@ -69,6 +69,15 @@ const TEXT = {
     saved: (n) => (n === 1 ? "1 Eintrag gespeichert." : `${n} Einträge gespeichert.`),
     nothing: "Nichts geändert.",
     failed: "Speichern fehlgeschlagen.",
+    remove: (name) => `${name} löschen`,
+    removed: (name) => `${name} gelöscht.`,
+    removeFailed: "Löschen ging nicht.",
+    undo: "↩ Rückgängig",
+    undone: (name) => `${name} ist wieder da.`,
+    undoFailed: "Rückgängig ging nicht.",
+    less: (name) => `${name}: eins weniger`,
+    rename: (name) => `${name} umbenennen`,
+    renameSave: "Übernehmen",
     close: "Schließen",
     priceLabel: "💶 Preis pro Packung",
     priceStore: "Laden (optional)",
@@ -122,6 +131,15 @@ const TEXT = {
     saved: (n) => (n === 1 ? "1 entry saved." : `${n} entries saved.`),
     nothing: "Nothing changed.",
     failed: "Saving failed.",
+    remove: (name) => `Delete ${name}`,
+    removed: (name) => `${name} deleted.`,
+    removeFailed: "Could not delete it.",
+    undo: "↩ Undo",
+    undone: (name) => `${name} is back.`,
+    undoFailed: "Could not undo.",
+    less: (name) => `${name}: one less`,
+    rename: (name) => `Rename ${name}`,
+    renameSave: "Use it",
     close: "Close",
     priceLabel: "💶 Price per pack",
     priceStore: "Store (optional)",
@@ -175,6 +193,15 @@ const TEXT = {
     saved: (n) => (n === 1 ? "1 entrée enregistrée." : `${n} entrées enregistrées.`),
     nothing: "Rien n'a changé.",
     failed: "L'enregistrement a échoué.",
+    remove: (name) => `Supprimer ${name}`,
+    removed: (name) => `${name} supprimé.`,
+    removeFailed: "Suppression impossible.",
+    undo: "↩ Annuler",
+    undone: (name) => `${name} est de retour.`,
+    undoFailed: "Annulation impossible.",
+    less: (name) => `${name} : un de moins`,
+    rename: (name) => `Renommer ${name}`,
+    renameSave: "Appliquer",
     close: "Fermer",
     priceLabel: "💶 Prix par paquet",
     priceStore: "Magasin (facultatif)",
@@ -228,6 +255,15 @@ const TEXT = {
     saved: (n) => (n === 1 ? "1 item opgeslagen." : `${n} items opgeslagen.`),
     nothing: "Niets gewijzigd.",
     failed: "Opslaan mislukt.",
+    remove: (name) => `${name} verwijderen`,
+    removed: (name) => `${name} verwijderd.`,
+    removeFailed: "Verwijderen lukte niet.",
+    undo: "↩ Ongedaan maken",
+    undone: (name) => `${name} is terug.`,
+    undoFailed: "Ongedaan maken lukte niet.",
+    less: (name) => `${name}: één minder`,
+    rename: (name) => `${name} hernoemen`,
+    renameSave: "Overnemen",
     close: "Sluiten",
     priceLabel: "💶 Prijs per verpakking",
     priceStore: "Winkel (optioneel)",
@@ -295,6 +331,92 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
     b.append(el("span", "ico", icon), el("span", "name", name), el("span", "sub", hint));
     b.addEventListener("click", run);
     return b;
+  };
+
+  // ----- 7.19.1: correcting a row (wrongly recognised, one too many) -----
+
+  /** Small icon buttons for a row; a missing handler leaves its button out. */
+  proto._rowTools = function _rowTools(name, { less = null, rename = null, remove }) {
+    const t = putAwayTexts(this._hass);
+    const box = el("span", "rowtools");
+    const tool = (role, icon, label, run) => {
+      const b = button("icon", icon, async () => {
+        b.disabled = true;
+        try {
+          await run();
+        } finally {
+          b.disabled = false;
+        }
+      });
+      b.dataset.role = role;
+      b.setAttribute("aria-label", label);
+      b.title = label;
+      box.append(b);
+    };
+    if (less) tool("row-less", "−1", t.less(name), less);
+    if (rename) tool("row-rename", "✏️", t.rename(name), rename);
+    tool("row-remove", "🗑", t.remove(name), remove);
+    return box;
+  };
+
+  /** Name field in place of the tools; Enter or "Use it" hands over the new name. */
+  proto._rowRename = function _rowRename(row, current, onSave) {
+    const t = putAwayTexts(this._hass);
+    const open = row.querySelector(".rowrename");
+    if (open) {
+      open.remove();
+      return;
+    }
+    const box = el("div", "rowrename");
+    const field = input("text", current, t.newName, "row-name");
+    field.maxLength = 120;
+    const save = button("primary", t.renameSave, async () => {
+      const value = field.value.trim();
+      if (!value || value === current) {
+        box.remove();
+        return;
+      }
+      save.disabled = true;
+      await onSave(value);
+      save.disabled = false;
+    });
+    save.dataset.role = "row-rename-save";
+    field.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        save.click();
+      }
+    });
+    box.append(field, save);
+    row.append(box);
+    field.focus();
+    field.select();
+  };
+
+  /** Packs put away by mistake go without a trace; `status` offers undo. Returns the answer or null. */
+  proto.removePutAway = async function removePutAway({ device_id, content, count = null, ticked = [] }, status, onUndone) {
+    const t = putAwayTexts(this._hass);
+    let res;
+    try {
+      res = await this._hass.callWS({ type: `${DOMAIN}/put_away_remove`, device_id, ...(count ? { count } : {}), ...(ticked.length ? { ticked } : {}) });
+    } catch (err) {
+      status.textContent = (err && err.message) || t.removeFailed;
+      return null;
+    }
+    const undo = button("link", t.undo, async () => {
+      undo.disabled = true;
+      try {
+        await this._hass.callWS({ type: `${DOMAIN}/undo_recent` });
+        status.textContent = t.undone(content);
+        await onUndone();
+      } catch {
+        status.textContent = t.undoFailed;
+      }
+    });
+    undo.dataset.role = "row-undo";
+    status.replaceChildren(el("span", "", t.removed(count > 1 || !count ? content : `${content} (1×)`)), " ", undo);
+    if (this._view === "stock" && this.loadStock) this.loadStock();
+    return res;
   };
 
   /**
@@ -386,6 +508,53 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
         el("span", "name", `${r.content} ${t.added(r.added, r.count)}`),
         el("span", "sub", [r.area, r.compartment, r.day ? t.day(shortDay(r.day, hass)) : null].filter(Boolean).join(" · ")),
       );
+      const headline = el("div", "puthead");
+      const reload = async () => {
+        rows = (await hass.callWS({ type: `${DOMAIN}/put_away_recent` })).rows || [];
+        inputs.clear();
+        render();
+      };
+      // 7.19.1: one less, another name, delete – only what was put away, older packs of the entry stay
+      const correct = async (count) => {
+        const res = await this.removePutAway({ device_id: r.device_id, content: r.content, count }, status, async () => {
+          state.devices = null; // the pack may come back as a new entry
+          await reload();
+        });
+        if (!res) return;
+        if (count >= r.added) {
+          rows = rows.filter((x) => x !== r);
+          inputs.delete(r.device_id);
+          box.remove();
+          if (!list.children.length) render();
+          return;
+        }
+        r.added -= count;
+        r.count -= count;
+        head.querySelector(".name").textContent = `${r.content} ${t.added(r.added, r.count)}`;
+        if (r.added < 2) headline.querySelector('[data-role="row-less"]').remove();
+      };
+      headline.append(head, this._rowTools(r.content, {
+        less: r.added > 1 ? () => correct(1) : null,
+        rename: fresh.has(r.device_id) ? null : () => this._rowRename(headline, r.content, async (content) => {
+          try {
+            const res = await hass.callWS({ type: `${DOMAIN}/put_away_rename`, device_id: r.device_id, content, count: r.added });
+            // in place: what is typed into the other rows stays
+            inputs.set(res.device_id, inputs.get(r.device_id));
+            if (res.device_id !== r.device_id) {
+              inputs.delete(r.device_id);
+              if (state.devices) state.devices.add(res.device_id);
+              r.count = r.added;
+            }
+            Object.assign(r, { device_id: res.device_id, content });
+            box.dataset.id = r.device_id;
+            head.querySelector(".name").textContent = `${r.content} ${t.added(r.added, r.count)}`;
+            headline.querySelector(".rowrename").remove();
+          } catch (err) {
+            status.textContent = (err && err.message) || t.failed;
+          }
+        }),
+        remove: () => correct(r.added),
+      }));
       const price = input("text", r.price ? String(r.price).replace(".", hass.language && /^(de|fr|nl)/.test(hass.language) ? "," : ".") : "", t.price, "pa-price");
       price.inputMode = "decimal";
       const fields = el("div", "putfields");
@@ -433,9 +602,9 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
         }
         kind.value = r.kind;
         own.append(name, kind);
-        box.append(head, own, fields);
+        box.append(headline, own, fields);
       } else {
-        box.append(head, fields);
+        box.append(headline, fields);
       }
       if (!r.best_before && r.suggest) {
         const note = el("span", "sub suggest", r.suggest.source === "history" ? t.suggestHistory(r.suggest.days) : t.suggestTable(r.suggest.days));

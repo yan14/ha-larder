@@ -166,6 +166,96 @@ async def async_put_away_save(hass: HomeAssistant, rows: list[dict[str, Any]]) -
     return {"saved": saved}
 
 
+async def async_remove_packs(hass: HomeAssistant, device_id: str, count: int | None = None) -> dict[str, Any]:
+    """7.19.1: packs that were put away by mistake (read wrongly on a photo, scanned twice) go again without a trace.
+
+    Not a take: no consumption, no history, nothing thrown away, and the spending forgets them. `count` pieces, all of
+    the entry without it. The journal says *deleted*, so it can be undone.
+    """
+    from .disposable import async_dispose  # noqa: PLC0415 - avoids an import cycle
+    from .journal import journal_scope  # noqa: PLC0415
+    from .stock import DATA_QUIET  # noqa: PLC0415
+
+    pack = next((p for p in pack_entries(hass) if p["device_id"] == device_id), None)
+    entry = entry_of(hass, pack["cc"]) if pack else None
+    if entry is None:
+        return {"removed": 0, "left": 0}
+    removed = max(1, min(int(count or pack["count"]), pack["count"]))
+    left = pack["count"] - removed
+    stock = await async_get_stock(hass)
+    with journal_scope("removed"):
+        if left <= 0:
+            await async_dispose(hass, entry.entry_id, pack["content"], remember=False)
+        else:
+            quiet: set[str] = hass.data[DOMAIN].setdefault(DATA_QUIET, set())
+            quiet.add(pack["cc"])
+            try:
+                await entry.runtime_data.resettable["portions"].async_set_native_value(float(left))
+            finally:
+                quiet.discard(pack["cc"])
+    stock.unlog_put_away(device_id, removed)
+    key = product_key(pack["content"])
+    if not any(product_key(p["content"]) == key for p in pack_entries(hass)):
+        # not among "recently used" either, when nothing of it is there
+        stock.recent = [r for r in stock.recent if product_key(r.get("content")) != key]
+        stock.save_now()
+    return {"removed": removed, "left": left, "content": pack["content"]}
+
+
+async def _async_reopen(hass: HomeAssistant, stock: Stock, summaries: list[str]) -> int:
+    """The shopping list items a wrongly recognised product had ticked off are open again."""
+    from .shopping_mode import shopping_lists  # noqa: PLC0415 - avoids an import cycle
+
+    wanted = {s.strip() for s in summaries if s.strip()}
+    opened = 0
+    for entity_id in shopping_lists(hass, stock):
+        if not wanted:
+            break
+        try:
+            res = await hass.services.async_call(
+                "todo", "get_items", {"entity_id": entity_id, "status": "completed"}, blocking=True, return_response=True
+            )
+            for item in reversed(((res or {}).get(entity_id) or {}).get("items") or []):
+                if (summary := str(item.get("summary") or "").strip()) in wanted:
+                    await hass.services.async_call(
+                        "todo", "update_item", {"entity_id": entity_id, "item": item.get("uid") or summary, "status": "needs_action"}, blocking=True
+                    )
+                    wanted.discard(summary)
+                    opened += 1
+        except HomeAssistantError:
+            continue
+    return opened
+
+
+async def async_put_away_remove(hass: HomeAssistant, device_id: str, count: int | None, ticked: list[str]) -> dict[str, Any]:
+    result = await async_remove_packs(hass, device_id, count)
+    if result["removed"] and ticked:
+        result["reopened"] = await _async_reopen(hass, await async_get_stock(hass), ticked)
+    return result
+
+
+async def async_put_away_rename(hass: HomeAssistant, device_id: str, content: str, count: int) -> dict[str, Any]:
+    """7.19.1: the right name for what was just put away – only these packs, older ones of the entry keep theirs."""
+    from .disposable import async_create_items  # noqa: PLC0415 - avoids an import cycle
+
+    content = " ".join(content.split())
+    pack = next((p for p in pack_entries(hass) if p["device_id"] == device_id), None)
+    if pack is None or not content:
+        raise HomeAssistantError("entry not found")
+    if content == pack["content"]:
+        return {"device_id": device_id}
+    if count >= pack["count"]:
+        await async_put_away_save(hass, [{"device_id": device_id, "content": content}])
+        return {"device_id": device_id}
+    removed = (await async_remove_packs(hass, device_id, count))["removed"]
+    # brand, barcode and nutrition belong to the other product
+    item = {"content": content, "quantity": removed, "unit": "pieces", "product": {}}
+    created = await async_create_items(hass, pack["kind"], [item], pack["area_id"], pack["compartment"])
+    new_id = created[0]["device_id"]
+    (await async_get_stock(hass)).log_put_away(new_id, content, pack["kind"], removed)
+    return {"device_id": new_id}
+
+
 async def async_set_product_price(hass: HomeAssistant, content: str, price: float | None, store: str | None) -> int:
     """#170: price of one pack of a product, on all its packs (own price); without packs it is remembered."""
     key = product_key(content)
@@ -237,6 +327,47 @@ async def ws_put_away_save(hass: HomeAssistant, connection: websocket_api.Active
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/put_away_remove", vol.Optional("request_id"): REQUEST_ID,
+        vol.Required("device_id"): str,
+        vol.Optional("count"): vol.All(int, vol.Range(min=1, max=999)),  # else all of the entry
+        vol.Optional("ticked", default=list): vol.All([vol.All(str, vol.Length(max=255))], vol.Length(max=20)),
+    }
+)
+@idempotent
+@websocket_api.async_response
+@journal_user
+async def ws_put_away_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """7.19.1: delete a row of the put away lists (everyone in the household, like putting away)."""
+    try:
+        result = await async_put_away_remove(hass, msg["device_id"], msg.get("count"), msg["ticked"])
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "remove_failed", str(err))
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/put_away_rename", vol.Optional("request_id"): REQUEST_ID,
+        vol.Required("device_id"): str,
+        vol.Required("content"): vol.All(str, vol.Length(min=1, max=120)),
+        vol.Required("count"): vol.All(int, vol.Range(min=1, max=999)),
+    }
+)
+@idempotent
+@websocket_api.async_response
+@journal_user
+async def ws_put_away_rename(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    try:
+        result = await async_put_away_rename(hass, msg["device_id"], msg["content"], msg["count"])
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "rename_failed", str(err))
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/price_set",
         vol.Required("content"): vol.All(str, vol.Length(min=1, max=120)),
         vol.Optional("price"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=10000))),
@@ -259,5 +390,5 @@ def async_setup_put_away_websocket(hass: HomeAssistant) -> None:
     if domain_data.get("put_away_ws"):
         return
     domain_data["put_away_ws"] = True
-    for command in (ws_put_away_recent, ws_put_away_save, ws_price_set):
+    for command in (ws_put_away_recent, ws_put_away_save, ws_put_away_remove, ws_put_away_rename, ws_price_set):
         websocket_api.async_register_command(hass, command)
