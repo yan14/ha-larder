@@ -287,6 +287,12 @@
     },
     "not_enough": {
       "message": "Not enough “{product}” in stock: {have} there, {need} needed. Nothing was taken."
+    },
+    "no_shopping_list": {
+      "message": "No shopping list is set for this product (Larder → settings → shopping list)."
+    },
+    "shopping_list_failed": {
+      "message": "The shopping list did not take the entry: {error}"
     }
   },
   "options": {
@@ -914,6 +920,36 @@
           "description": "“undo_id” from the answer of larder.take, larder.get_history or the event larder_stock_changed."
         }
       }
+    },
+    "add_to_shopping_list": {
+      "name": "Add to the shopping list",
+      "description": "Puts a product on the list Larder uses for it: its own list, else the one for \"Genuss / Hobby\", else the default list. When it is on the list already, nothing is doubled – if more is needed, the amount goes up. Products of \"Genuss / Hobby\" only for administrators.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Name of the product."
+        },
+        "brand": {
+          "name": "Brand",
+          "description": "Shown in the entry; an entry of another brand counts as another product."
+        },
+        "packs": {
+          "name": "Packs",
+          "description": "How many packs are needed."
+        },
+        "grams": {
+          "name": "Grams",
+          "description": "Instead of packs: Larder converts with the pack size. Without a known size the entry names the grams."
+        },
+        "note": {
+          "name": "Note",
+          "description": "For example what it is for – shown with the entry."
+        },
+        "leisure": {
+          "name": "Genuss / Hobby",
+          "description": "For products Larder does not know yet: onto the list for \"Genuss / Hobby\"."
+        }
+      }
     }
   },
   "selector": {
@@ -1077,6 +1113,22 @@
           "nothing_to_fix": "Nothing left to fix."
         }
       }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "expires": "Expires in the chosen number of days",
+      "emptied": "Was emptied or used up",
+      "filled": "Was filled",
+      "opened": "Was opened"
+    },
+    "condition_type": {
+      "is_empty": "Is empty",
+      "expires_soon": "Expires within the chosen number of days",
+      "in_freezer": "Is in the freezer"
+    },
+    "extra_fields": {
+      "days": "Days until the best-before date"
     }
   }
 }

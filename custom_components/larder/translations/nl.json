@@ -287,6 +287,12 @@
     },
     "not_enough": {
       "message": "Te weinig „{product}” in voorraad: {have} aanwezig, {need} nodig. Er is niets uitgenomen."
+    },
+    "no_shopping_list": {
+      "message": "Voor dit product is geen boodschappenlijst ingesteld (Larder → instellingen → boodschappenlijst)."
+    },
+    "shopping_list_failed": {
+      "message": "De boodschappenlijst nam de regel niet aan: {error}"
     }
   },
   "options": {
@@ -914,6 +920,36 @@
           "description": "„undo_id” uit het antwoord van larder.take, uit larder.get_history of de gebeurtenis larder_stock_changed."
         }
       }
+    },
+    "add_to_shopping_list": {
+      "name": "Op de boodschappenlijst",
+      "description": "Zet een product op de lijst die Larder ervoor gebruikt: zijn eigen lijst, anders die voor „Genuss / Hobby”, anders de standaardlijst. Staat het er al op, dan komt niets dubbel – is er meer nodig, dan gaat de hoeveelheid omhoog. Producten in „Genuss / Hobby” alleen voor beheerders.",
+      "fields": {
+        "product": {
+          "name": "Product",
+          "description": "Naam van het product."
+        },
+        "brand": {
+          "name": "Merk",
+          "description": "Staat dan in de regel; een regel van een ander merk telt als ander product."
+        },
+        "packs": {
+          "name": "Verpakkingen",
+          "description": "Hoeveel verpakkingen er nodig zijn."
+        },
+        "grams": {
+          "name": "Gram",
+          "description": "In plaats van verpakkingen: Larder rekent om met de verpakkingsgrootte. Zonder bekende grootte staan de grammen in de regel."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Bijvoorbeeld waarvoor – staat bij de regel."
+        },
+        "leisure": {
+          "name": "Genuss / Hobby",
+          "description": "Voor producten die Larder nog niet kent: op de lijst voor „Genuss / Hobby”."
+        }
+      }
     }
   },
   "selector": {
@@ -1077,6 +1113,22 @@
           "nothing_to_fix": "Niets meer te herstellen."
         }
       }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "expires": "Verloopt over het gekozen aantal dagen",
+      "emptied": "Is geleegd of opgemaakt",
+      "filled": "Is gevuld",
+      "opened": "Is aangebroken"
+    },
+    "condition_type": {
+      "is_empty": "Is leeg",
+      "expires_soon": "Verloopt binnen het gekozen aantal dagen",
+      "in_freezer": "Ligt in de vriezer"
+    },
+    "extra_fields": {
+      "days": "Dagen tot de THT-datum"
     }
   }
 }

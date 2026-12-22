@@ -287,6 +287,12 @@
     },
     "not_enough": {
       "message": "Pas assez de « {product} » en stock : {have} présents, {need} nécessaires. Rien n'a été retiré."
+    },
+    "no_shopping_list": {
+      "message": "Aucune liste de courses n'est réglée pour ce produit (Larder → paramètres → liste de courses)."
+    },
+    "shopping_list_failed": {
+      "message": "La liste de courses n'a pas accepté l'entrée : {error}"
     }
   },
   "options": {
@@ -914,6 +920,36 @@
           "description": "« undo_id » de la réponse de larder.take, de larder.get_history ou de l'événement larder_stock_changed."
         }
       }
+    },
+    "add_to_shopping_list": {
+      "name": "Ajouter à la liste de courses",
+      "description": "Met un produit sur la liste que Larder utilise pour lui : sa propre liste, sinon celle de « Genuss / Hobby », sinon la liste par défaut. S'il y est déjà, rien n'est doublé – s'il en faut plus, la quantité augmente. Produits de « Genuss / Hobby » : administrateurs uniquement.",
+      "fields": {
+        "product": {
+          "name": "Produit",
+          "description": "Nom du produit."
+        },
+        "brand": {
+          "name": "Marque",
+          "description": "Affichée dans l'entrée ; une entrée d'une autre marque compte comme un autre produit."
+        },
+        "packs": {
+          "name": "Paquets",
+          "description": "Combien de paquets il faut."
+        },
+        "grams": {
+          "name": "Grammes",
+          "description": "Au lieu des paquets : Larder convertit avec la taille du paquet. Sans taille connue, l'entrée indique les grammes."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Par exemple pour quoi – affichée avec l'entrée."
+        },
+        "leisure": {
+          "name": "Genuss / Hobby",
+          "description": "Pour les produits que Larder ne connaît pas encore : sur la liste de « Genuss / Hobby »."
+        }
+      }
     }
   },
   "selector": {
@@ -1077,6 +1113,22 @@
           "nothing_to_fix": "Plus rien à corriger."
         }
       }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "expires": "Expire dans le nombre de jours choisi",
+      "emptied": "A été vidé ou terminé",
+      "filled": "A été rempli",
+      "opened": "A été entamé"
+    },
+    "condition_type": {
+      "is_empty": "Est vide",
+      "expires_soon": "Expire dans le nombre de jours choisi au plus",
+      "in_freezer": "Est au congélateur"
+    },
+    "extra_fields": {
+      "days": "Jours jusqu'à la date"
     }
   }
 }

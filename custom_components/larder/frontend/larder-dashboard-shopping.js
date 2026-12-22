@@ -1091,6 +1091,12 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     const kept = (data.items || []).filter((i) => i.kept); // 7.3 (#360): not got today – next time
     const total = data.items ? this._shopTotal(data.store ? all.filter((i) => i.here !== false) : all, t) : null;
     if (total) frag.append(total);
+    const finish = this.shopFinishButton ? this.shopFinishButton(data, packsOf) : null; // 7.17 (#414)
+    if (finish) {
+      const row = el("div", "bar");
+      row.append(finish);
+      frag.append(row);
+    }
     // 5.9: at a store, what is only bought elsewhere goes to the end (folded)
     const here = data.store ? all.filter((i) => i.here !== false) : all;
     // 7.11 (#379): "🏷 Only offers"

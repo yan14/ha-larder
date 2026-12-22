@@ -14,6 +14,8 @@ const TEXT = {
     going: "📣 Ich gehe einkaufen",
     goingDone: (store) => `📣 Dem Haushalt gesagt${store ? ` (${store})` : ""} – Neues erscheint hier sofort.`,
     goingFailed: "Konnte den Haushalt nicht benachrichtigen.",
+    finish: "🏁 Einkauf fertig",
+    finishDone: (count, total) => `🏁 Einkauf fertig: ${count} ${count === 1 ? "Eintrag" : "Einträge"}${total ? ` · ca. ${total}` : ""}.`,
     templatesLabel: "Vorlagen:",
     templatesMenu: "📋 Vorlagen",
     templatesTitle: "📋 Einkaufsvorlagen",
@@ -55,6 +57,8 @@ const TEXT = {
     going: "📣 I am going shopping",
     goingDone: (store) => `📣 Told the household${store ? ` (${store})` : ""} – new items show up here right away.`,
     goingFailed: "Could not notify the household.",
+    finish: "🏁 Shopping done",
+    finishDone: (count, total) => `🏁 Shopping done: ${count} ${count === 1 ? "item" : "items"}${total ? ` · about ${total}` : ""}.`,
     templatesLabel: "Templates:",
     templatesMenu: "📋 Templates",
     templatesTitle: "📋 Shopping templates",
@@ -96,6 +100,8 @@ const TEXT = {
     going: "📣 Je vais faire les courses",
     goingDone: (store) => `📣 Le foyer est prévenu${store ? ` (${store})` : ""} – les nouveaux articles apparaissent ici tout de suite.`,
     goingFailed: "Impossible de prévenir le foyer.",
+    finish: "🏁 Courses terminées",
+    finishDone: (count, total) => `🏁 Courses terminées : ${count} ${count === 1 ? "article" : "articles"}${total ? ` · env. ${total}` : ""}.`,
     templatesLabel: "Modèles :",
     templatesMenu: "📋 Modèles",
     templatesTitle: "📋 Modèles de courses",
@@ -137,6 +143,8 @@ const TEXT = {
     going: "📣 Ik ga boodschappen doen",
     goingDone: (store) => `📣 Het huishouden weet het${store ? ` (${store})` : ""} – nieuwe items verschijnen hier meteen.`,
     goingFailed: "Kon het huishouden niet laten weten.",
+    finish: "🏁 Boodschappen klaar",
+    finishDone: (count, total) => `🏁 Boodschappen klaar: ${count} ${count === 1 ? "artikel" : "artikelen"}${total ? ` · ca. ${total}` : ""}.`,
     templatesLabel: "Sjablonen:",
     templatesMenu: "📋 Sjablonen",
     templatesTitle: "📋 Boodschappensjablonen",
@@ -265,6 +273,31 @@ export function installTogether(Dashboard, { el, DOMAIN, isAdmin }) {
       }
     }
     return bar;
+  };
+
+  /** 7.17 (#414): "Shopping done" once something is ticked off – the event for automations, then a fresh list. */
+  proto.shopFinishButton = function shopFinishButton(data, packsOf) {
+    const t = togetherTexts(this._hass);
+    const done = this._shopDone || {};
+    const items = ((data && data.items) || []).filter((i) => done[i.uid] && !done[i.uid].busy);
+    const count = items.length + (this._shopExtra || []).length;
+    if (!count) return null;
+    const total = Math.round(items.reduce((sum, i) => sum + (i.price ? i.price * packsOf(i) : 0), 0) * 100) / 100;
+    const finish = button("", t.finish, async () => {
+      finish.disabled = true;
+      try {
+        await this._hass.callWS({ type: `${DOMAIN}/shopping_done`, count, ...(total ? { total } : {}), ...(data.store ? { store: data.store } : {}) });
+      } catch {
+        this.showNotice(t.goingFailed);
+        finish.disabled = false;
+        return;
+      }
+      const money = total ? new Intl.NumberFormat(this._hass.language || "de", { style: "currency", currency: "EUR" }).format(total) : null;
+      this.showNotice(t.finishDone(count, money));
+      await this.loadShopping();
+    });
+    finish.dataset.role = "shop-finish";
+    return finish;
   };
 
   proto.openTemplates = async function openTemplates() {

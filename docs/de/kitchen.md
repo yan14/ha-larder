@@ -110,9 +110,30 @@ Seit 7.1 kochst du ein Rezept aus dem Buch Schritt für Schritt: **👩‍🍳 K
 
 - **Groß und wach:** ein Schritt auf einmal in großer Schrift, **‹ Zurück** / **Weiter ›** (oder die Pfeiltasten), der Bildschirm bleibt an, solange der Kochmodus offen ist. Die Zutaten für deine Portionen klappen darunter auf.
 - **Timer aus den Schritten:** *Nudeln 10 Minuten kochen* bekommt **⏱ 10 Minuten**; **＋ Timer** stellt einen eigenen ein (*4 Minuten · Soße*). Mehrere laufen gleichzeitig, mit Namen und Restzeit oben. Ist einer fertig, klingelt und vibriert das Gerät; der Blueprint **Kochtimer** sagt es auf einem Lautsprecher an oder schickt einen Push (unter **Mehr → 🔔 Benachrichtigungen → Weitere Blueprints**).
+- **🔥 Vorheizen** (seit 7.17): Nennt ein Schritt Gerät und Temperatur (*Backofen auf 180 °C Umluft vorheizen*), zeigt er **🔥 180 °C vorheizen · Umluft**. Dafür wählt ein Administrator unter **Rezepte → 🔌 Küchengeräte → 🔥 Vorheizen aus dem Kochmodus** je Gerät ein Skript; es bekommt `temperature` (°C), `mode` (`fan`, `top_bottom`, `grill` oder leer), `equipment`, `recipe` und `step`. Ohne Skript kein Knopf, und nur dein Tipp startet es. Beispiel unter der Liste.
+- **Nach dem Kochen** (seit 7.17): Der Blueprint **Larder – after cooking** erinnert einige Zeit nach *Gekocht*, z. B. an die Spülmaschine, oder startet eine eigene Aktion.
 - **Überall derselbe Stand:** Kochmodus und Timer laufen in Home Assistant, nicht im Browser. Handy, Küchentablet und Sprachassistent zeigen und bewegen denselben Schritt; **Ausblenden** lässt ihn weiterlaufen (*👩‍🍳 Weiter kochen* auf der Startseite), **⏹ Beenden** stoppt ihn mit den Timern.
 - **Per Sprache** (mit dem Blueprint [Larder per Sprache](gut-zu-wissen.md#larder-per-sprache)): *Nächster Schritt*, *Einen Schritt zurück*, *Lies den Schritt noch mal vor*, *Wie viel Mehl brauche ich?* (die Menge für deine Portionen), *Kochtimer 10 Minuten für Nudeln*, *Wie lange laufen die Kochtimer?*. Home Assistants eigene Timer („Timer 10 Minuten“) bleiben davon unberührt.
 - **✓ Gekocht** am letzten Schritt öffnet den gewohnten *Gekocht*-Dialog.
+
+```yaml
+# Beispiel – die Aktion hängt von der Integration deines Backofens ab
+script:
+  backofen_vorheizen:
+    sequence:
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.backofen
+        data:
+          temperature: "{{ temperature }}"
+      - action: notify.notify
+        data:
+          message: "🔥 {{ recipe }}: Backofen heizt auf {{ temperature }} °C"
+```
+
+Blueprint **Larder – after cooking**:
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fafter_cooking.yaml)
 
 **Ersatz aus dem Vorrat** (seit 7.1): Fehlt im *Gekocht*-Dialog eine Zutat, bietet Larder an, was stattdessen da ist – zuerst das, was bald abläuft: *Fehlt – stattdessen da: Crème fraîche*. Grundlage ist eine eigene Tabelle (Sahne ↔ Crème fraîche, Schmand, saure Sahne · Butter ↔ Margarine · frische ↔ Trockenhefe mit *1 Würfel = 2 Päckchen* · Zwiebel ↔ Schalotte · Parmesan ↔ Grana Padano · Brühen · Nudeln, Reis …), ohne KI. Gebucht wird nur, was du auswählst.
 
@@ -359,6 +380,7 @@ Seit 6.20, alles auf der Seite **🛒 Einkaufen**:
 
 - **📋 Vorlagen** (unter **⋯ Mehr**): feste Sets wie *Grillen* oder *Pizza-Abend*, ein Eintrag pro Zeile; **Offene Einträge übernehmen** füllt die Vorlage aus der aktuellen Liste. Die Vorlagen stehen dann als Chips neben **📣 Ich gehe einkaufen** – ein Tipp setzt alles auf die Liste (jeden Eintrag auf seine eigene Liste), nur was noch nicht drauf steht.
 - **📣 Ich gehe einkaufen** sagt dem Haushalt Bescheid: *Yan ist bei Rewe – fehlt noch was?* (mit dem gewählten Laden). Den Text bekommen alle, die der Blueprint **Larder – shopping started** fragt (eine Automation je Person; wer losgeht, wird nicht gefragt). Was die anderen dann auf die Liste setzen, erscheint bei dir sofort. Ereignis `larder_shopping_started` (Person, Laden, Zahl der offenen Einträge) für eigene Automationen.
+- **🏁 Einkauf fertig** (seit 7.17) erscheint, sobald etwas abgehakt ist: Die Liste fängt neu an, und Automationen bekommen `larder_shopping_done` mit Laden, Anzahl und Summe ([Referenz](reference.md#dienste-und-ereignisse)). Gezählt wird, was auf diesem Gerät abgehakt wurde.
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fshopping_started.yaml)
 

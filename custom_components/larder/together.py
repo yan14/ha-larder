@@ -30,6 +30,7 @@ from .stock import async_get_stock, product_key
 _LOGGER = logging.getLogger(__name__)
 
 EVENT_SHOPPING_STARTED = f"{DOMAIN}_shopping_started"
+EVENT_SHOPPING_DONE = f"{DOMAIN}_shopping_done"  # 7.17 (#414)
 SERVICE_GET_SHOPPING_LIST = "get_shopping_list"
 DATA_TOGETHER = "together_setup"
 MAX_TEMPLATES = 30
@@ -222,12 +223,44 @@ async def ws_shopping_started(hass: HomeAssistant, connection: websocket_api.Act
     connection.send_result(msg["id"], data)
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/shopping_done", vol.Optional("request_id"): REQUEST_ID,
+        vol.Optional("store"): vol.Any(None, vol.All(str, vol.Length(max=60))),
+        vol.Required("count"): vol.All(vol.Coerce(int), vol.Range(min=1, max=1000)),
+        vol.Optional("total"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=100000))),
+    }
+)
+@idempotent
+@websocket_api.async_response
+@journal_user
+async def ws_shopping_done(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """7.17 (#414): "Shopping done" – an event with what was ticked off (total: as far as the prices are known)."""
+    store = _clean(msg.get("store") or "") or None
+    user = connection.user
+    try:
+        left = (await async_shopping_list(hass, store))["count"]
+    except Exception:  # noqa: BLE001 - a list that cannot be read must not stop the message
+        _LOGGER.debug("Einkaufsliste nicht lesbar", exc_info=True)
+        left = None
+    data = {
+        "user_id": getattr(user, "id", None),
+        "who": _clean(getattr(user, "name", "") or "") or None,
+        "store": store,
+        "count": msg["count"],
+        "total": round(msg["total"], 2) if msg.get("total") else None,
+        "open": left,
+    }
+    hass.bus.async_fire(EVENT_SHOPPING_DONE, data, context=connection.context(msg))
+    connection.send_result(msg["id"], data)
+
+
 def async_setup_together(hass: HomeAssistant) -> None:
     domain_data = hass.data.setdefault(DOMAIN, {})
     if domain_data.get(DATA_TOGETHER):
         return
     domain_data[DATA_TOGETHER] = True
-    for command in (ws_shopping_templates, ws_shopping_template_save, ws_shopping_template_delete, ws_shopping_template_apply, ws_shopping_started):
+    for command in (ws_shopping_templates, ws_shopping_template_save, ws_shopping_template_delete, ws_shopping_template_apply, ws_shopping_started, ws_shopping_done):
         websocket_api.async_register_command(hass, command)
 
     async def handle(call: ServiceCall) -> dict[str, Any]:

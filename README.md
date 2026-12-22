@@ -94,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.17:** Automations without templates: choose a container or pack as a **device** (*expires in N days*, *emptied*, *filled*, *opened*), events after cooking, putting away and shopping (**🏁 Shopping done**), **🔥 Preheat 180 °C** right from the cooking step, and `larder.add_to_shopping_list` for add-ons.
+>
 > **7.16:** **Larder in your dashboards** – a ready-made dashboard in one click, cards for the week plan, today's dish and batteries, badges, buttons on the tile card, new entities, and a complete interface for add-ons ([Dashboard in one click](docs/en/dashboard.md#a-whole-dashboard-in-one-click)).
 >
 > **7.15:** **Fill level and weights** – how much is left (¾, ½, ¼ or weighed), empty weight + full weight → content, scale sensors, a minimum amount in grams, *Cooked* takes the amount, *How much flour is left?* ([Fill level and weights](docs/en/containers.md#fill-level-and-weights)).
->
-> **7.14:** **Faster and easier to find** – best-before entities update faster, new section *Troubleshooting and reporting a bug*, more rows in *Where is what?*, one word for opened packs in every language ([Troubleshooting](docs/en/good-to-know.md#troubleshooting-and-reporting-a-bug)).
 
 
 

@@ -37,6 +37,10 @@ const TEXT = {
     equipmentTitle: "🔌 Küchengeräte im Haushalt",
     equipmentIntro: "Hake an, was ihr habt. Rezepte, die etwas anderes brauchen, bekommen einen Hinweis und fallen aus „Woche füllen“ und den Ideen. Solange nichts angehakt ist, fällt nichts weg.",
     equipmentOwn: "Eigene (mit Komma)",
+    equipmentHeat: "🔥 Vorheizen aus dem Kochmodus",
+    equipmentHeatHint: "Wähle je Gerät ein Skript. Nennt ein Schritt Gerät und Temperatur, zeigt der Kochmodus „🔥 180 °C vorheizen“. Das Skript bekommt temperature, mode (fan, top_bottom, grill oder leer), equipment, recipe und step.",
+    equipmentScript: (name) => `Skript für ${name}`,
+    equipmentNoScript: "kein Skript",
     equipmentSaved: "Küchengeräte gespeichert.",
     equipmentFailed: "Das ging nicht.",
     equipmentNeeds: "Braucht",
@@ -79,6 +83,10 @@ const TEXT = {
     equipmentTitle: "🔌 Kitchen equipment of the household",
     equipmentIntro: "Tick what you have. Recipes needing something else get a hint and are left out of Fill the week and the ideas. As long as nothing is ticked, nothing is left out.",
     equipmentOwn: "Own ones (with commas)",
+    equipmentHeat: "🔥 Preheat from the cooking mode",
+    equipmentHeatHint: "Choose a script per device. When a step names the device and a temperature, the cooking mode shows “🔥 Preheat 180 °C”. The script gets temperature, mode (fan, top_bottom, grill or empty), equipment, recipe and step.",
+    equipmentScript: (name) => `Script for ${name}`,
+    equipmentNoScript: "no script",
     equipmentSaved: "Equipment saved.",
     equipmentFailed: "That did not work.",
     equipmentNeeds: "Needs",
@@ -121,6 +129,10 @@ const TEXT = {
     equipmentTitle: "🔌 Appareils de cuisine du foyer",
     equipmentIntro: "Cochez ce que vous avez. Les recettes qui demandent autre chose sont signalées et écartées.",
     equipmentOwn: "Les vôtres (séparés par des virgules)",
+    equipmentHeat: "🔥 Préchauffer depuis le mode cuisine",
+    equipmentHeatHint: "Choisissez un script par appareil. Si une étape nomme l'appareil et une température, le mode cuisine affiche « 🔥 Préchauffer à 180 °C ». Le script reçoit temperature, mode (fan, top_bottom, grill ou vide), equipment, recipe et step.",
+    equipmentScript: (name) => `Script pour ${name}`,
+    equipmentNoScript: "aucun script",
     equipmentSaved: "Appareils enregistrés.",
     equipmentFailed: "Cela n'a pas fonctionné.",
     equipmentNeeds: "Demande",
@@ -163,6 +175,10 @@ const TEXT = {
     equipmentTitle: "🔌 Keukenapparaten van het huishouden",
     equipmentIntro: "Vink aan wat jullie hebben. Recepten die iets anders nodig hebben krijgen een hint en vallen weg.",
     equipmentOwn: "Eigen (met komma's)",
+    equipmentHeat: "🔥 Voorverwarmen vanuit de kookmodus",
+    equipmentHeatHint: "Kies per apparaat een script. Noemt een stap het apparaat en een temperatuur, dan toont de kookmodus „🔥 Voorverwarmen op 180 °C”. Het script krijgt temperature, mode (fan, top_bottom, grill of leeg), equipment, recipe en step.",
+    equipmentScript: (name) => `Script voor ${name}`,
+    equipmentNoScript: "geen script",
     equipmentSaved: "Apparaten opgeslagen.",
     equipmentFailed: "Dat lukte niet.",
     equipmentNeeds: "Nodig",
@@ -466,6 +482,41 @@ export function installCooking2(Dashboard, { el, DOMAIN, isAdmin, shrinkPicture,
     own.value = have.filter((e) => !EQUIPMENT.includes(e)).join(", ");
     const ownLabel = el("label", "", t.equipmentOwn);
     ownLabel.append(own);
+    // 7.17 (#415): a script per ticked device – only when Home Assistant has scripts
+    const chosen = () => [
+      ...[...wrap.querySelectorAll("input:checked")].map((b) => b.value),
+      ...own.value.split(",").map((s) => s.trim()).filter(Boolean),
+    ];
+    const states = (this._hass && this._hass.states) || {};
+    const scripts = { ...(this._equipmentScripts || {}) };
+    const known = Object.keys(states).filter((id) => id.startsWith("script.")).sort();
+    const heat = el("details", "equipmentheat");
+    heat.dataset.role = "equipment-heat";
+    heat.open = Object.keys(scripts).length > 0;
+    const rows = el("div", "checks");
+    const drawScripts = () => {
+      rows.replaceChildren(...chosen().map((key) => {
+        const label = el("label", "", t.equipmentScript(this.equipmentName(key)));
+        const select = el("select");
+        select.dataset.script = key;
+        const ids = scripts[key] && !known.includes(scripts[key]) ? [scripts[key], ...known] : known;
+        for (const id of ["", ...ids]) {
+          const state = states[id];
+          const option = el("option", "", id ? (state && state.attributes && state.attributes.friendly_name) || id : t.equipmentNoScript);
+          option.value = id;
+          select.append(option);
+        }
+        select.value = scripts[key] || "";
+        select.addEventListener("change", () => (scripts[key] = select.value));
+        label.append(select);
+        return label;
+      }));
+    };
+    heat.append(el("summary", "", t.equipmentHeat), el("p", "hint", t.equipmentHeatHint), rows);
+    heat.hidden = !known.length && !Object.keys(scripts).length;
+    drawScripts();
+    wrap.addEventListener("change", drawScripts);
+    own.addEventListener("change", drawScripts);
     const error = el("div", "error");
     error.setAttribute("role", "alert");
     const submit = el("button", "submit", t.save);
@@ -473,14 +524,14 @@ export function installCooking2(Dashboard, { el, DOMAIN, isAdmin, shrinkPicture,
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.cancel, () => this._closeDialog()), submit);
     this._submit = async () => {
-      const equipment = [
-        ...[...wrap.querySelectorAll("input:checked")].map((b) => b.value),
-        ...own.value.split(",").map((s) => s.trim()).filter(Boolean),
-      ];
+      const equipment = chosen();
+      const wanted = Object.fromEntries(Object.entries(scripts).filter(([key, id]) => id && equipment.includes(key)));
+      const send = Object.keys(wanted).length || Object.keys(this._equipmentScripts || {}).length ? { scripts: wanted } : {};
       submit.disabled = true;
       try {
-        const res = await this._hass.callWS({ type: `${DOMAIN}/equipment_save`, equipment });
+        const res = await this._hass.callWS({ type: `${DOMAIN}/equipment_save`, equipment, ...send });
         this._equipment = res.equipment || [];
+        this._equipmentScripts = res.equipment_scripts || {};
         this._closeDialog();
         this.showNotice(t.equipmentSaved);
         await this.loadRecipes(); // what is missing is worked out again
@@ -490,7 +541,7 @@ export function installCooking2(Dashboard, { el, DOMAIN, isAdmin, shrinkPicture,
         submit.disabled = false;
       }
     };
-    this._form.replaceChildren(el("h2", "", t.equipmentTitle), el("p", "hint", t.equipmentIntro), wrap, ownLabel, error, buttons);
+    this._form.replaceChildren(el("h2", "", t.equipmentTitle), el("p", "hint", t.equipmentIntro), wrap, ownLabel, heat, error, buttons);
     this._overlay.hidden = false;
   };
 

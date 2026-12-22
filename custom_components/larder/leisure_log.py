@@ -30,6 +30,7 @@ from .storage_guard import load_guarded
 API_VERSION = 1
 FEATURES = (
     "get_stock", "get_history", "undo", "set_weight", "mark_opened", "take_grams", "take_note", "take_strict", "event_stock_changed",
+    "add_to_shopping_list",  # 7.17 (#430)
 )
 EVENT_LEISURE_CHANGED = f"{DOMAIN}_stock_changed"
 SERVICE_GET_HISTORY = "get_history"

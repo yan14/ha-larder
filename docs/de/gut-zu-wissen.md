@@ -376,6 +376,24 @@ actions:
     response_variable: verlauf
 ```
 
+Auf die Einkaufsliste setzen, wenn etwas zur Neige geht (seit 7.17):
+
+```yaml
+actions:
+  - action: larder.add_to_shopping_list
+    data:
+      product: Al Fakher Mint
+      brand: Al Fakher     # optional
+      packs: 2             # oder grams: 400 – mit der Packungsgröße umgerechnet, aufgerundet
+      note: Für Summer evening
+    response_variable: liste
+  # liste → {"list": "todo.genuss", "item": "Al Fakher Mint (Al Fakher, 200 g)", "added": true, "already": false, "updated": false, "packs": 2, …}
+```
+
+- **Welche Liste:** die eigene Liste des Produkts, sonst die für *Genuss / Hobby*, sonst die Standardliste. Kennt Larder das Produkt noch nicht, setzt `leisure: true` es auf die Genuss-Liste.
+- **Nichts doppelt:** Steht es schon drauf, kommt `already: true`; ist mehr gewünscht als dort steht, steigt die Menge (`updated: true`). Derselbe Aufruf noch einmal ändert nichts. Eine andere `brand` ist ein eigener Eintrag.
+- Produkte in *Genuss / Hobby* nur für Administratoren, Automationen und andere Integrationen dürfen es. Ist keine Liste eingestellt, kommt ein Fehler. `features` nennt `add_to_shopping_list`.
+
 ### Wochenplan und Kalender
 
 **📅 Wochenplan als To-do-Liste:** `todo.larder_meal_plan` zeigt die geplanten Mahlzeiten ab heute (fällig: ihr Tag). **Abhaken = gekocht** – die Zutaten werden entnommen; Umbenennen, Verschieben auf einen anderen Tag und Löschen gehen auch, ein neuer Eintrag ist eine Notiz (*Mittag: Reste*). Damit steht der Plan in der Home-Assistant-App, in Widgets und bei Assist.

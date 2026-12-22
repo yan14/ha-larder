@@ -323,6 +323,7 @@ class Journal:
 
     async def _async_book(self, pending: dict[str, Any]) -> list[dict[str, Any]]:
         from .leisure_log import async_report  # noqa: PLC0415 - avoids an import cycle
+        from .stock_events import async_tell  # noqa: PLC0415
 
         parts: list[dict[str, Any]] = []
         for cc, before in pending["ccs"].items():
@@ -364,6 +365,7 @@ class Journal:
         self._prune()
         self._save()
         await async_report(self.hass, parts, pending, booked)
+        async_tell(self.hass, parts, pending, booked)  # 7.17 (#413, #414)
         return booked
 
     def _record(self, parts: list[dict[str, Any]], hint: str | None) -> dict[str, Any] | None:

@@ -19,6 +19,7 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 
 from .const import DOMAIN
@@ -116,8 +117,11 @@ class CookingMode:
 
     async def async_start(self, recipe: dict[str, Any], servings: int | None, user: str | None) -> dict[str, Any]:
         from .cooking import async_recipe_info  # noqa: PLC0415 - avoids an import cycle
+        from .preheat import step_heat  # noqa: PLC0415
+        from .recipe_book import async_get_recipe_book  # noqa: PLC0415
 
         info = await async_recipe_info(self.hass, recipe, servings)
+        book = await async_get_recipe_book(self.hass)
         self.stop(notify=False)
         steps = info.get("steps") or []
         self.session = {
@@ -127,7 +131,14 @@ class CookingMode:
             "lines": info.get("lines") or [],
             "parts": info.get("parts") or [],
             # 7.8 (#396): the ingredients a step names, with the scaled amount
-            "steps": [{"text": step, "timers": step_timers(step), "ingredients": step_ingredients(step, info.get("lines") or [])} for step in steps],
+            "steps": [
+                {
+                    "text": step, "timers": step_timers(step), "ingredients": step_ingredients(step, info.get("lines") or []),
+                    # 7.17 (#415): only for equipment with a script
+                    **({"heat": heat} if (heat := step_heat(step, book.equipment)) and heat["equipment"] in book.equipment_scripts else {}),
+                }
+                for step in steps
+            ],
             "step": 0,
             "timers": [],
             "user": user,
@@ -278,6 +289,33 @@ def ws_cooking_timer(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     connection.send_result(msg["id"], {"timer": mode.start_timer(msg["seconds"], msg.get("name"))})
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/cooking_heat", vol.Required("step"): vol.All(vol.Coerce(int), vol.Range(min=0, max=500))})
+@websocket_api.async_response
+async def ws_cooking_heat(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """7.17 (#415): run the script of the equipment a step names – with the rights of the person who tapped."""
+    from .recipe_book import async_get_recipe_book  # noqa: PLC0415
+
+    session = get_cooking(hass).session or {}
+    steps = session.get("steps") or []
+    heat = steps[msg["step"]].get("heat") if msg["step"] < len(steps) else None
+    script = (await async_get_recipe_book(hass)).equipment_scripts.get(heat["equipment"]) if heat else None
+    if not script or hass.states.get(script) is None:
+        connection.send_error(msg["id"], "no_script", "no script for this step")
+        return
+    try:
+        await hass.services.async_call(
+            "script",
+            "turn_on",
+            {"entity_id": script, "variables": {**heat, "recipe": session.get("title"), "step": msg["step"] + 1}},
+            blocking=True,
+            context=connection.context(msg),
+        )
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "script_failed", str(err))
+        return
+    connection.send_result(msg["id"], {"script": script, **heat})
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/cooking_stop"})
 @callback
 def ws_cooking_stop(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -301,5 +339,5 @@ def ws_cooking_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 def async_setup_cooking_mode(hass: HomeAssistant) -> None:
-    for command in (ws_cooking_start, ws_cooking_step, ws_cooking_timer, ws_cooking_stop, ws_cooking_subscribe):
+    for command in (ws_cooking_start, ws_cooking_step, ws_cooking_timer, ws_cooking_heat, ws_cooking_stop, ws_cooking_subscribe):
         websocket_api.async_register_command(hass, command)

@@ -3166,6 +3166,7 @@ export class LarderDashboard extends HTMLElement {
       this._recipes = Array.isArray(res && res.recipes) ? res.recipes : [];
       this._cookbooks = Array.isArray(res && res.cookbooks) ? res.cookbooks : []; // 7.7 (#391)
       this._equipment = Array.isArray(res && res.equipment) ? res.equipment : null; // 7.8 (#395)
+      this._equipmentScripts = (res && res.equipment_scripts) || {}; // 7.17 (#415)
     } catch {
       this._recipes = this._recipes || [];
     } finally {
@@ -4089,7 +4090,7 @@ export class LarderDashboard extends HTMLElement {
         // 7.8 (#394): also with nothing taken – "cooked" goes into the history
         const servings = this._recipeInfo && this._recipeInfo.for;
         res = await hass.callWS({
-          type: `${DOMAIN}/cook_done`, device_ids: ids, recipe_id: recipe.id,
+          type: `${DOMAIN}/cook_done`, device_ids: ids, recipe_id: recipe.id, ...(!recipe.id && recipe.title ? { title: recipe.title } : {}),
           ...(Object.keys(amounts).length ? { amounts } : {}), ...(Object.keys(grams).length ? { grams } : {}), ...(servings ? { servings } : {}),
         });
       } catch {

@@ -539,6 +539,7 @@ async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveCo
         # 7.15 (#405): the amount in g / ml to take per device (from `use` of cook_check)
         vol.Optional("grams", default=dict): {str: vol.All(vol.Coerce(float), vol.Range(min=0.1, max=100000))},
         vol.Optional("servings"): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
+        vol.Optional("title"): vol.All(str, vol.Length(max=255)),  # 7.17 (#414): a dish that is not in the book
     }
 )
 @idempotent
@@ -551,7 +552,7 @@ async def ws_cook_done(hass: HomeAssistant, connection: websocket_api.ActiveConn
     result = await async_use_up(hass, ccs, amounts, grams) if ccs else {"emptied": 0, "taken": 0}
     from .recipe_book import async_note_cooked  # noqa: PLC0415
 
-    await async_note_cooked(hass, msg.get("recipe_id"), msg.get("servings"))  # 7.8 (#394): also with nothing taken
+    await async_note_cooked(hass, msg.get("recipe_id"), msg.get("servings"), title=msg.get("title"), result=result)  # 7.8 (#394): also with nothing taken
     connection.send_result(msg["id"], result)
 
 

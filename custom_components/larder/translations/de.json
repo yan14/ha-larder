@@ -287,6 +287,12 @@
     },
     "not_enough": {
       "message": "Zu wenig „{product}“ im Vorrat: {have} da, {need} gebraucht. Es wurde nichts entnommen."
+    },
+    "no_shopping_list": {
+      "message": "Für dieses Produkt ist keine Einkaufsliste eingestellt (Larder → Einstellungen → Einkaufsliste)."
+    },
+    "shopping_list_failed": {
+      "message": "Die Einkaufsliste hat den Eintrag nicht angenommen: {error}"
     }
   },
   "options": {
@@ -914,6 +920,36 @@
           "description": "„undo_id“ aus der Antwort von larder.take, aus larder.get_history oder dem Ereignis larder_stock_changed."
         }
       }
+    },
+    "add_to_shopping_list": {
+      "name": "Auf die Einkaufsliste",
+      "description": "Setzt ein Produkt auf die Liste, die Larder dafür nimmt: seine eigene Liste, sonst die für „Genuss / Hobby“, sonst die Standardliste. Steht es schon drauf, kommt nichts doppelt – wird mehr gebraucht, steigt die Menge. Produkte in „Genuss / Hobby“ nur für Administratoren.",
+      "fields": {
+        "product": {
+          "name": "Produkt",
+          "description": "Name des Produkts."
+        },
+        "brand": {
+          "name": "Marke",
+          "description": "Steht dann im Eintrag; ein Eintrag einer anderen Marke zählt als anderes Produkt."
+        },
+        "packs": {
+          "name": "Packungen",
+          "description": "Wie viele Packungen gebraucht werden."
+        },
+        "grams": {
+          "name": "Gramm",
+          "description": "Statt der Packungen: Larder rechnet mit der Packungsgröße um. Ohne bekannte Größe stehen die Gramm im Eintrag."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Zum Beispiel wofür – steht beim Eintrag."
+        },
+        "leisure": {
+          "name": "Genuss / Hobby",
+          "description": "Für Produkte, die Larder noch nicht kennt: auf die Liste für „Genuss / Hobby“."
+        }
+      }
     }
   },
   "selector": {
@@ -1077,6 +1113,22 @@
           "nothing_to_fix": "Nichts mehr zu beheben."
         }
       }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "expires": "Läuft in den gewählten Tagen ab",
+      "emptied": "Wurde geleert oder aufgebraucht",
+      "filled": "Wurde befüllt",
+      "opened": "Wurde angebrochen"
+    },
+    "condition_type": {
+      "is_empty": "Ist leer",
+      "expires_soon": "Läuft in höchstens den gewählten Tagen ab",
+      "in_freezer": "Ist im Gefrierschrank"
+    },
+    "extra_fields": {
+      "days": "Tage bis zum MHD"
     }
   }
 }

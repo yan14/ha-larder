@@ -5,7 +5,7 @@
 <!-- toc -->
 - **[Settings](#settings)**
 - **[Repairs](#repairs)**
-- **[Reference](#reference)**: [Entities](#entities) · [Overview sensors](#overview-sensors) · [Services and events](#services-and-events) · [Webhook interface](#webhook-interface)
+- **[Reference](#reference)**: [Entities](#entities) · [Overview sensors](#overview-sensors) · [Services and events](#services-and-events) · [Device triggers](#device-triggers) · [Webhook interface](#webhook-interface)
 <!-- /toc -->
 
 ## Settings
@@ -159,6 +159,7 @@ Since 6.21 also: `todo.larder_meal_plan` (the meal plan as a to-do list, ticking
 | `larder.undo` | Take back a booking by its `undo_id`, administrators only (since 7.16) |
 | `larder.voice` | Answer a spoken question or carry out a spoken booking, returns `speech` (since 7.0); with `satellite`/`device_id` follow-up questions on the satellite and "here" (since 7.5, the question also as `ask`); `day` for the week plan (since 7.6), see [Larder by voice](good-to-know.md#larder-by-voice) |
 | `larder.add_missing_to_shopping_list` | Everything below its minimum stock onto the shopping list (since 6.21) |
+| `larder.add_to_shopping_list` | A product onto its shopping list (since 7.17), see [For add-ons](good-to-know.md#for-add-ons) |
 | `larder.battery_replaced` / `larder.charged` | Batteries of a device replaced / rechargeable charged (since 6.22), see [batteries & rechargeables](containers.md#batteries--rechargeables) |
 
 Items of `larder.get_expiring` carry `kind` (`container`, `bag`, `pack`). If the sticker of a bag that was already emptied is scanned, `larder_dose_scanned` fires with `retired: true` and a `message` instead of `cc` and `device_id`.
@@ -166,6 +167,24 @@ Items of `larder.get_expiring` carry `kind` (`container`, `bag`, `pack`). If the
 `larder_stock_changed` (since 7.16) reports every change in a *Genuss / Hobby* area, see [For add-ons](good-to-know.md#for-add-ons).
 
 The event `larder_dose_scanned` (`cc`, `device_id`, `name`, `scanned_by`) fires when a linked [NFC tag](scanning.md#nfc-tags) or one of [your own QR codes](scanning.md#your-own-qr-codes) is scanned (then with `source: qr`). `larder_temperature_warning` and `larder_temperature_ok` belong to the [temperature warning](#repairs), `larder_compartment_scanned` to [compartments](scanning.md#compartments), `larder_running_low`, `larder_recall` and `larder_replace_due` to [running low and recalls](kitchen.md#running-low-and-recalls); since 7.15 `larder_running_low` also fires below the [minimum amount](containers.md#fill-level-and-weights) (`reason: amount`, `amount`, `unit`, `min_amount`). `larder_auto_reorder` (`name`, `item`, `lasts_days`) fires when a product goes onto the list [by its consumption](containers.md#stock), `larder_notification_action_done` after a button in a [push](kitchen.md#daily-summary). Since 6.20: `larder_shopping_started` (`user_id`, `user`, `store`, `open`, `title`, `message`, `url`) on **📣 I am going shopping** ([shopping together](kitchen.md#shopping-together)), `larder_shortcut_scanned` (`tag_id`, `action`, `url`, `scanned_by`) when a [quick-access tag](good-to-know.md#quick-access) is scanned. Since 6.22: `larder_battery_low` (`device_id`, `name`, `level`, `type`, `count`, `in_stock`) and `larder_charge_due` (`id`, `name`, `last`, `overdue_days`, `cycles`), see [batteries & rechargeables](containers.md#batteries--rechargeables). Since 6.26: `larder_stocktake_due` (`area_id`, `compartment`, `place`, `count`, `last_checked`, `days`, `url`, `title`, `message`, `button`), see [Stocktake](containers.md#stocktake). Since 6.28 `larder_battery_low` and `larder_charge_due` also carry `title`, `message` and `url` (for the *batteries & rechargeables* blueprint). Since 6.31: `larder_change_scanned` (`key`, `name`, `last`, `scanned_by`) when the tag of a [change](containers.md#changes) is scanned; `larder_replace_due` also carries `key`, `months`, `due_by` (`date` or `sensor`) and `url`.
+
+Since 7.17, for automations with the trigger *Event*:
+
+| Event | When | Data |
+|---|---|---|
+| `larder_cooked` | after *Cooked* (recipe, week plan, voice, `larder.cooked`) | `recipe`, `recipe_id`, `servings`, `who`, `user_id`, `emptied` |
+| `larder_put_away` | something new came into the stock (per entry; not when moving or undoing) | `product`, `brand`, `count`, `kind`, `area`, `area_id`, `compartment`, `best_before`, `device_id`, `name`, `who`, `user_id`, `leisure` (*Genuss / Hobby* area) |
+| `larder_shopping_done` | **🏁 Shopping done** on the Shopping page | `store`, `count`, `total` (as far as prices are known), `open`, `who`, `user_id` |
+
+### Device triggers
+
+Since 7.17 no templates are needed: in an automation choose **Trigger → Device** and the container, bag or pack.
+
+- **Triggers:** *Expires in the chosen number of days* (checked every day at 8 am; when the date suddenly gets closer, e.g. by opening, the next check counts), *Was emptied or used up*, *Was filled* (containers only), *Was opened*. Moving and undoing do not trigger. *Emptied*, *filled* and *opened* come a few seconds after the booking.
+- **Conditions:** *Is empty* (containers only), *Expires within the chosen number of days* (also when expired already), *Is in the freezer*.
+- The actions can use `trigger.product`, `trigger.area` and `trigger.compartment`; for expiring `trigger.product`, `trigger.days_left` and `trigger.best_before`.
+
+Bags and packs disappear when they are empty – an automation for one is only for that very pack. For containers it stays.
 
 ### Webhook interface
 

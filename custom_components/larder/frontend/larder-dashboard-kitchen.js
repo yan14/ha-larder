@@ -31,6 +31,10 @@ const TEXT = {
     original: (text) => `Original: ${text}`,
     timerStart: (label) => `⏱ ${label}`,
     timerStartLabel: (label) => `Timer ${label} starten`,
+    heat: (temp) => `🔥 ${temp} °C vorheizen`,
+    heatDone: (temp) => `🔥 Skript gestartet: ${temp} °C.`,
+    heatFailed: "Das Skript zum Vorheizen lief nicht – gibt es es noch? (Rezepte → 🔌 Küchengeräte)",
+    heatMode: { fan: "Umluft", top_bottom: "Ober-/Unterhitze", grill: "Grill" },
     timerOwn: "＋ Timer",
     timerMinutes: "Minuten",
     timerName: "Wofür?",
@@ -79,6 +83,10 @@ const TEXT = {
     original: (text) => `Original: ${text}`,
     timerStart: (label) => `⏱ ${label}`,
     timerStartLabel: (label) => `Start timer ${label}`,
+    heat: (temp) => `🔥 Preheat ${temp} °C`,
+    heatDone: (temp) => `🔥 Script started: ${temp} °C.`,
+    heatFailed: "The script to preheat did not run – does it still exist? (Recipes → 🔌 Equipment)",
+    heatMode: { fan: "fan", top_bottom: "top and bottom heat", grill: "grill" },
     timerOwn: "＋ Timer",
     timerMinutes: "Minutes",
     timerName: "What for?",
@@ -127,6 +135,10 @@ const TEXT = {
     original: (text) => `Original : ${text}`,
     timerStart: (label) => `⏱ ${label}`,
     timerStartLabel: (label) => `Lancer le minuteur ${label}`,
+    heat: (temp) => `🔥 Préchauffer à ${temp} °C`,
+    heatDone: (temp) => `🔥 Script lancé : ${temp} °C.`,
+    heatFailed: "Le script de préchauffage n'a pas fonctionné – existe-t-il encore ? (Recettes → 🔌 Appareils)",
+    heatMode: { fan: "chaleur tournante", top_bottom: "chaleur statique", grill: "gril" },
     timerOwn: "＋ Minuteur",
     timerMinutes: "Minutes",
     timerName: "Pour quoi ?",
@@ -175,6 +187,10 @@ const TEXT = {
     original: (text) => `Origineel: ${text}`,
     timerStart: (label) => `⏱ ${label}`,
     timerStartLabel: (label) => `Timer ${label} starten`,
+    heat: (temp) => `🔥 Voorverwarmen op ${temp} °C`,
+    heatDone: (temp) => `🔥 Script gestart: ${temp} °C.`,
+    heatFailed: "Het script om voor te verwarmen liep niet – bestaat het nog? (Recepten → 🔌 Apparaten)",
+    heatMode: { fan: "hete lucht", top_bottom: "boven-/onderwarmte", grill: "grill" },
     timerOwn: "＋ Timer",
     timerMinutes: "Minuten",
     timerName: "Waarvoor?",
@@ -458,6 +474,21 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
       const stepIngredients = this.stepIngredientsNode ? this.stepIngredientsNode(step) : null; // 7.8 (#396)
       if (stepIngredients) body.append(stepIngredients);
       const timers = el("div", "cookstarts");
+      if (step.heat) {
+        // 7.17 (#415): the script of the equipment, only by tap
+        const mode = t.heatMode[step.heat.mode];
+        const heat = button("", `${t.heat(step.heat.temperature)}${mode ? ` · ${mode}` : ""}`, async () => {
+          heat.disabled = true;
+          try {
+            await this._hass.callWS({ type: `${DOMAIN}/cooking_heat`, step: at });
+            this.showNotice(t.heatDone(step.heat.temperature));
+          } catch {
+            this.showNotice(t.heatFailed);
+          }
+          heat.disabled = false;
+        }, "cook-heat");
+        timers.append(heat);
+      }
       for (const timer of step.timers || []) {
         const b = button("", t.timerStart(timer.label), () => this._cookTimer(timer.seconds, session.title), "cook-timer-start");
         b.setAttribute("aria-label", t.timerStartLabel(timer.label));

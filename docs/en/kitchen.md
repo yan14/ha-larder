@@ -110,9 +110,30 @@ Since 7.1 you cook a recipe of the book step by step: **👩‍🍳 Start cookin
 
 - **Large and awake:** one step at a time in large type, **‹ Back** / **Next ›** (or the arrow keys), the screen stays on while the cooking mode is open. The ingredients for your servings fold out below.
 - **Timers from the steps:** *Cook the pasta for 10 minutes* gets **⏱ 10 minutes**; **＋ Timer** sets your own (*4 minutes · sauce*). Several run at once, with names and the time left at the top. When one is done, the device rings and vibrates; the blueprint **Cooking timer** says it on a speaker or sends a push (under **More → 🔔 Notifications → More blueprints**).
+- **🔥 Preheat** (since 7.17): When a step names a device and a temperature (*Preheat the oven to 180 °C fan*), it shows **🔥 Preheat 180 °C · fan**. An administrator chooses a script per device under **Recipes → 🔌 Equipment → 🔥 Preheat from the cooking mode**; it gets `temperature` (°C), `mode` (`fan`, `top_bottom`, `grill` or empty), `equipment`, `recipe` and `step`. Without a script there is no button, and only your tap starts it. Example below the list.
+- **After cooking** (since 7.17): The blueprint **Larder – after cooking** reminds some time after *Cooked*, e.g. of the dishwasher, or runs an action of your own.
 - **The same everywhere:** the cooking mode and its timers run in Home Assistant, not in the browser. Phone, kitchen tablet and voice assistant show and move the same step; **Hide** keeps it running (*👩‍🍳 Continue cooking* on the start page), **⏹ Stop** ends it with its timers.
 - **By voice** (with the blueprint [Larder by voice](good-to-know.md#larder-by-voice)): *Next step*, *Go back a step*, *Read the step again*, *How much flour do I need?* (the amount for your servings), *Cooking timer 10 minutes for pasta*, *How long are the cooking timers?*. Home Assistant's own timers ("timer 10 minutes") are not affected.
 - **✓ Cooked** on the last step opens the usual *Cooked* dialog.
+
+```yaml
+# Example – the action depends on the integration of your oven
+script:
+  backofen_vorheizen:
+    sequence:
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.backofen
+        data:
+          temperature: "{{ temperature }}"
+      - action: notify.notify
+        data:
+          message: "🔥 {{ recipe }}: oven heats to {{ temperature }} °C"
+```
+
+Blueprint **Larder – after cooking**:
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fafter_cooking.yaml)
 
 **Substitutes from the stock** (since 7.1): if an ingredient is missing in the *Cooked* dialog, Larder offers what is there instead – what expires first first: *Missing – there instead: crème fraîche*. It uses its own table (cream ↔ crème fraîche, sour cream · butter ↔ margarine · fresh ↔ dry yeast with *1 cube = 2 sachets* · onion ↔ shallot · parmesan ↔ grana padano · stocks · pasta, rice …), without AI. Only what you choose is booked.
 
@@ -359,6 +380,7 @@ Since 6.20, all on the **🛒 Shopping** page:
 
 - **📋 Templates** (under **⋯ More**): fixed sets like *Barbecue* or *Pizza night*, one item per line; **Take the open items** fills the template from the current list. The templates then show as chips next to **📣 I am going shopping** – one tap puts all of them onto the list (each item onto its own list), only what is not on it yet.
 - **📣 I am going shopping** tells the household: *Yan is at Rewe – anything missing?* (with the chosen store). Everyone the blueprint **Larder – shopping started** asks gets it (one automation per person; whoever goes shopping is not asked). What the others add shows up for you right away. Event `larder_shopping_started` (person, store, number of open items) for your own automations.
+- **🏁 Shopping done** (since 7.17) appears once something is ticked off: the list starts afresh, and automations get `larder_shopping_done` with store, count and total ([reference](reference.md#services-and-events)). It counts what was ticked off on this device.
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fshopping_started.yaml)
 

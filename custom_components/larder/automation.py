@@ -233,7 +233,7 @@ async def async_cooked(hass: HomeAssistant, recipe_name: str, servings: int | No
         result = await async_use_up(hass, ccs, by_cc, grams_cc) if ccs else {"emptied": 0, "taken": 0}
         from .recipe_book import async_note_cooked  # noqa: PLC0415
 
-        await async_note_cooked(hass, recipe["id"], info.get("for") or servings, user_id)  # 7.8 (#394)
+        await async_note_cooked(hass, recipe["id"], info.get("for") or servings, user_id, recipe["title"], result)  # 7.8 (#394)
     return {"recipe": recipe["title"], "servings": info.get("servings"), **result, "missing": missing}
 
 

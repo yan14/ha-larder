@@ -376,6 +376,24 @@ actions:
     response_variable: history
 ```
 
+Put it on the shopping list when something runs low (since 7.17):
+
+```yaml
+actions:
+  - action: larder.add_to_shopping_list
+    data:
+      product: Al Fakher Mint
+      brand: Al Fakher     # optional
+      packs: 2             # or grams: 400 – converted with the pack size, rounded up
+      note: For Summer evening
+    response_variable: result
+  # result → {"list": "todo.genuss", "item": "Al Fakher Mint (Al Fakher, 200 g)", "added": true, "already": false, "updated": false, "packs": 2, …}
+```
+
+- **Which list:** the product's own list, else the one for *Genuss / Hobby*, else the default list. When Larder does not know the product yet, `leisure: true` puts it on the Genuss list.
+- **Nothing twice:** when it is on the list, `already: true` comes back; if more is wanted than it says there, the amount goes up (`updated: true`). The same call again changes nothing. Another `brand` is an entry of its own.
+- Products in *Genuss / Hobby* only for administrators; automations and other integrations may. Without a list there is an error. `features` names `add_to_shopping_list`.
+
 ### Meal plan and calendar
 
 **📅 Meal plan as a to-do list:** `todo.larder_meal_plan` shows the planned meals from today on (due: their day). **Ticking off = cooked** – the ingredients are taken out; renaming, moving to another day and deleting work too, a new item is a note (*Lunch: leftovers*). So the plan is in the Home Assistant app, in widgets and with Assist.

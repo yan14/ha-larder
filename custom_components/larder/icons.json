@@ -133,6 +133,9 @@
     },
     "set_weight": {
       "service": "mdi:scale"
+    },
+    "add_to_shopping_list": {
+      "service": "mdi:cart-plus"
     }
   }
 }

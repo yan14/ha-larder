@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.17.0
+
+Block 102 – automations without templates, preheating from the recipe, shopping list for add-ons.
+
+- **Device triggers and conditions** (#413): choose a container, bag or pack in an automation – *expires in N days*, *emptied*, *filled*, *opened*; conditions *is empty*, *expires within N days*, *is in the freezer*. Moving and undoing do not trigger.
+- **Events** (#414): `larder_cooked` (dish, servings, who), `larder_put_away` (product, count, place) and `larder_shopping_done` (store, count, total). New on the Shopping page: **🏁 Shopping done**, once something is ticked off. New blueprint **Larder – after cooking**: a reminder or an action some time after *Cooked*, e.g. for the dishwasher.
+- **Preheat from the cooking mode** (#415): a step that names a device and a temperature shows **🔥 Preheat 180 °C** and runs the script chosen for this device (Recipes → 🔌 Equipment) with `temperature` and `mode`. °F is converted; the core temperature of the food is left alone.
+- **`larder.add_to_shopping_list`** (#430): `product`, optional `brand`, `packs` or `grams`, `note`, `leisure`. It goes onto the product's own list, else the one for *Genuss / Hobby*, else the default list; what is on the list already is not doubled, only its amount goes up. `features` names it.
+
 ## 7.16.0
 
 Block 101 – Larder in the Home Assistant dashboard, and a complete interface for add-ons.

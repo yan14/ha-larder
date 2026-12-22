@@ -432,7 +432,7 @@ class MealPlan:
         self._save()
         from .recipe_book import async_note_cooked  # noqa: PLC0415
 
-        await async_note_cooked(self.hass, plan.get("recipe_id"), plan.get("servings"))  # 7.8 (#394)
+        await async_note_cooked(self.hass, plan.get("recipe_id"), plan.get("servings"), title=plan.get("title"), result=result)  # 7.8 (#394)
         return {"emptied": emptied, "taken": taken, **({"recipe_id": plan["recipe_id"]} if plan.get("recipe_id") else {})}
 
     def missing_ingredients(self, plan: dict[str, Any]) -> list[str]:

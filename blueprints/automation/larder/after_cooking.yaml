@@ -1,0 +1,75 @@
+blueprint:
+  name: Larder – after cooking
+  description: >
+    Some time after "Cooked" in Larder, a reminder: "Lasagne is cooked – start the dishwasher?". As a push
+    and/or an action of your own (a light, a script, an announcement). Uses the event larder_cooked
+    (recipe, servings, who). Cooking again in the meantime starts the waiting time anew.
+    Nach dem Kochen erinnern, zum Beispiel an die Spülmaschine.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/after_cooking.yaml
+  input:
+    minutes:
+      name: Wait
+      description: Minutes after "Cooked".
+      default: 45
+      selector:
+        number:
+          min: 0
+          max: 240
+          unit_of_measurement: min
+    message:
+      name: Text
+      description: "{recipe} is replaced by the dish."
+      default: "🍽 {recipe} – start the dishwasher?"
+      selector:
+        text:
+    notify_action:
+      name: Push notification (optional)
+      description: >
+        Notify action(s) of the phones, for example notify.mobile_app_annas_phone. Several are separated by commas.
+        Empty = no push.
+      default: ""
+      selector:
+        text:
+    conditions:
+      name: Only if (optional)
+      description: Checked after the waiting time, for example "the dishwasher is not running".
+      default: []
+      selector:
+        condition:
+    actions:
+      name: Your own actions (optional)
+      default: []
+      selector:
+        action:
+
+mode: restart
+
+variables:
+  text: !input message
+  notify_action: !input notify_action
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+
+triggers:
+  - trigger: event
+    event_type: larder_cooked
+
+actions:
+  - variables:
+      recipe: "{{ trigger.event.data.recipe or '' }}"
+      message: "{{ text | string | replace('{recipe}', recipe) }}"
+  - delay:
+      minutes: !input minutes
+  - condition: and
+    conditions: !input conditions
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            message: "{{ message }}"
+            data:
+              tag: larder-after-cooking
+          continue_on_error: true
+  - choose: []
+    default: !input actions
