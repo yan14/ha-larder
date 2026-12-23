@@ -9,7 +9,7 @@
 - **[Medikamente (Apotheke)](#medikamente-apotheke)**
 - **[Gutscheine](#gutscheine)**
 - **[Bereiche und Labels](#bereiche-und-labels)**: [Bilder von Bereichen und Fächern](#bilder-von-bereichen-und-fächern) · [Lebensmittel, Haushalt oder Apotheke](#lebensmittel-haushalt-oder-apotheke) · [Vorlage für das Bereichs-Label](#vorlage-für-das-bereichs-label)
-- **[Dosen befüllen](#dosen-befüllen)**: [Behältergrößen](#behältergrößen) · [Vorkochen](#vorkochen) · [Nährwerte](#nährwerte) · [Allergene im Haushalt](#allergene-im-haushalt) · [Mehrere Inhalte in einer Dose](#mehrere-inhalte-in-einer-dose)
+- **[Dosen befüllen](#dosen-befüllen)**: [Behältergrößen](#behältergrößen) · [Vorkochen](#vorkochen) · [Nährwerte](#nährwerte) · [Allergene im Haushalt](#allergene-im-haushalt) · [Mehrere Inhalte in einer Dose](#mehrere-inhalte-in-einer-dose) · [Eigene Mischungen](#eigene-mischungen)
 <!-- /toc -->
 
 ## Dose anlegen
@@ -443,3 +443,15 @@ In einer Dose kann Verschiedenes liegen, z. B. unterschiedliche Wurst. Trenne di
 - Die **Kategorie** bleibt, wenn alle Inhalte von derselben Art sind (Wurst), sonst ist sie **Gemischt**.
 
 Es gibt ein MHD pro Dose: Was darin liegt, wird zusammen verbraucht oder weggeworfen.
+
+### Eigene Mischungen
+
+Seit 7.22: Müsli, Gewürz- oder Backmischungen aus dem Vorrat in eine Dose. Unter **Rezepte → 🥣 Mischungen** legen Administratoren eine Mischung an, mit Zutaten in Prozent oder Gramm (es zählt das Verhältnis); mischen darf jeder im Haushalt.
+
+- **Mischen:** Menge eintippen (*800 g*), Larder zeigt für jede Zutat, was nötig und was da ist. Dann die Dose wählen: eine leere, oder eine mit dem Rest derselben Mischung zum Auffüllen. Genommen wird zuerst aus angebrochenen Packungen, dann nach dem nächsten MHD.
+- **Fehlt etwas,** wird nichts entnommen. **So viel wie möglich** mischt auf Wunsch die Menge, für die der Vorrat reicht, im gleichen Verhältnis.
+- **Die Dose bekommt** das früheste MHD der Zutaten (und des alten Rests), deren Allergene, die Nährwerte pro 100 g und den Preis. Nährwerte und Preis stehen nur da, wenn sie für die Zutaten bekannt sind. Allergene kommen aus den Angaben der Packungen – fehlt dort etwas, fehlt es auch in der Mischung.
+- **↩ Rückgängig** nimmt die ganze Mischung zurück, solange an den Einträgen seitdem nichts geändert wurde.
+- **Nochmal mischen:** Ist weniger als ein Fünftel der letzten Menge übrig, erinnert die Startseite daran.
+
+Larder nimmt nur Packungen, deren Größe bekannt ist (*500 g*), und Dosen, die in Gramm oder Milliliter gezählt werden; 1 ml zählt als 1 g. Die Zutaten zählen in der Statistik nicht als gegessen, im Journal stehen sie als *umgefüllt* mit dem Namen der Mischung. Für *Genuss / Hobby* gibt es das nicht.

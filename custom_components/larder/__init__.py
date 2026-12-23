@@ -51,6 +51,7 @@ from .learning import async_setup_learning_websocket
 from .leisure_log import async_get_leisure_log, async_setup_leisure_api
 from .leisure_stock import async_setup_get_stock
 from .mealie import async_setup_mealie
+from .mixes import async_setup_mixes_websocket
 from .nfc import async_get_nfc
 from .notify_actions import async_setup_notify_actions
 from .offers import async_setup_offers
@@ -68,6 +69,7 @@ from .plan_rules import async_setup_plan_rules_websocket
 from .product import async_setup_product_websocket
 from .product_history import async_setup_product_history_websocket
 from .put_away_review import async_setup_put_away_websocket
+from .reasons import async_setup_reasons_websocket
 from .recall import async_get_recalls, async_setup_recall_websocket
 from .receipt_photo import async_setup_receipt_photo
 from .recipe_book import async_setup_recipe_book_websocket
@@ -176,6 +178,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_plan_rules_websocket(hass)  # 7.4 (#353)
     async_setup_season_websocket(hass)  # 7.4 (#354)
     async_setup_photo_check_websocket(hass)  # 7.21 (Block 107)
+    async_setup_reasons_websocket(hass)  # 7.22 (#434)
+    async_setup_mixes_websocket(hass)  # 7.22 (#436)
     async_setup_place_pictures(hass)  # 7.8 (#403)
     async_setup_get_stock(hass)  # 7.9 (#421)
     async_setup_leisure_api(hass)  # 7.16 (#429)

@@ -625,7 +625,23 @@ async def async_monthly_report(hass: HomeAssistant, month: str | None = None) ->
         history.records, _current_fills(hass), month, hass.config.language or "en", history.rescues, soon_days(hass), waste_goal(hass)
     )
     report = _with_rescue(report, await async_rescue_overview(hass), review_lines, hass.config.language, month)
+    report = await _async_with_reasons(hass, report, month)
     return await _async_with_spending(hass, report, month)
+
+
+async def _async_with_reasons(hass: HomeAssistant, report: dict[str, Any], month: str) -> dict[str, Any]:
+    """7.22 (#434): why things were thrown away in the month of the report."""
+    from .estimate import feature_on  # noqa: PLC0415
+    from .reasons import async_reasons, report_lines  # noqa: PLC0415
+
+    if not feature_on(hass, "reasons"):
+        return report
+    year, mon = (int(x) for x in month.split("-"))
+    last = date(year + mon // 12, mon % 12 + 1, 1) - timedelta(days=1)
+    found = await async_reasons(hass, f"{month}-01", min(last, dt_util.now().date()).isoformat())
+    if not (lines := report_lines(found, hass.config.language)):
+        return report
+    return {**report, "reasons": found, "summary": "\n".join([report["summary"], *lines])}
 
 
 _SPENT_TEXT = {
@@ -659,6 +675,12 @@ async def async_statistics(hass: HomeAssistant, days: int | None = None) -> dict
 
     if (spending := await async_spending(hass)) is not None:
         result["spending"] = spending  # 7.19 (#336)
+    from .estimate import feature_on  # noqa: PLC0415
+    from .reasons import async_reasons  # noqa: PLC0415
+
+    since = (dt_util.now().date() - timedelta(days=days)).isoformat() if days else None
+    if feature_on(hass, "reasons") and (reasons := await async_reasons(hass, since)) is not None:
+        result["reasons"] = reasons  # 7.22 (#434)
     result["rescue"] = await async_rescue_overview(hass)  # 7.12 (#383): rate, streak, milestones
     return result
 

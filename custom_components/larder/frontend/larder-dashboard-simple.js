@@ -386,13 +386,13 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
   };
 
   /** #324: "Undo" (and for a pack taken out "It was thrown away") in the toast – the user's own last booking. */
-  proto.undoAction = function undoAction({ deviceId = null, thrown = false } = {}) {
+  proto.undoAction = function undoAction({ deviceId = null, thrown = false, content = "" } = {}) {
     const hass = this._hass;
     const t = simpleTexts(hass);
     const run = async (redo) => {
       try {
         await hass.callWS({ type: `${DOMAIN}/undo_recent`, ...(deviceId ? { device_id: deviceId } : {}), ...(redo ? { redo } : {}) });
-        this.showNotice(redo ? t.rethrown : t.undone);
+        this.showNotice(redo ? t.rethrown : t.undone, redo ? this.whyActions(content, "thrown") : null);
       } catch {
         this.showNotice(t.undoFailed);
       }
@@ -403,8 +403,10 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
   };
 
   /** #324: −1 on a pack card books "used" right away. */
-  proto.onTaken = function onTaken({ deviceId, content }) {
-    this.showNotice(simpleTexts(this._hass).taken(content), this.undoAction({ deviceId, thrown: true }));
+  proto.onTaken = function onTaken({ deviceId, content, outcome = "eaten" }) {
+    const t = simpleTexts(this._hass);
+    const thrown = outcome === "thrown"; // 7.22 (#434): then the reasons are offered
+    this.showNotice(thrown ? t.rethrown : t.taken(content), [...this.undoAction({ deviceId, thrown: !thrown, content }), ...this.whyActions(content, outcome, deviceId)]);
   };
 
   /** #325: today, tomorrow and the next five days by name – sets a date field. */

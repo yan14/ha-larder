@@ -1186,7 +1186,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         ev.currentTarget.disabled = true;
         await this._takeOne(entry, outcome);
         this._closeDialog();
-        this.showNotice(done(placeName(entry, t)));
+        this.showNotice(done(placeName(entry, t)), this.whyActions(res.name, outcome, entry.device_id)); // 7.22 (#434)
         if (this._view === "stock") this.loadStock();
       };
       const used = button(i === 0 ? "primary" : "", hh ? t.codeUsedPiece : t.codeUsed, take("eaten", hh ? t.codeUsedPieceDone : t.codeUsedDone));

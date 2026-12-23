@@ -445,14 +445,16 @@
               "feature_meal_plan": "Weekmenu",
               "feature_recipes": "Recepten",
               "feature_pictures": "Productfoto's",
-              "feature_containers": "Herbruikbare dozen"
+              "feature_containers": "Herbruikbare dozen",
+              "feature_reasons": "Doel en reden"
             },
             "data_description": {
               "feature_prices": "Prijzen, waarden en kosten in de voorraad, recepten en het weekmenu.",
               "feature_meal_plan": "Weekmenu, weekvoorstel en ontdooi-herinnering.",
               "feature_recipes": "Receptenboek en receptideeën.",
               "feature_pictures": "Een foto van het product (Open Food Facts of een eigen foto) in voorraad, productweergave en boodschappenlijst. Uit = geen foto's; eigen foto's worden verwijderd.",
-              "feature_containers": "Dozen met QR-code of NFC-tag (bijv. Zwilling Fresh & Save). Uit = alleen verpakkingen en zakjes: geen lege dozen, geen vooruit koken en geen doosmaten."
+              "feature_containers": "Dozen met QR-code of NFC-tag (bijv. Zwilling Fresh & Save). Uit = alleen verpakkingen en zakjes: geen lege dozen, geen vooruit koken en geen doosmaten.",
+              "feature_reasons": "Na het pakken of weggooien zeg je met één tik waarvoor of waarom – voor de statistiek en het maandrapport. Uit = geen vraag."
             }
           },
           "community": {

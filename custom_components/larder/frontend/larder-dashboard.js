@@ -30,6 +30,8 @@ const { installTogether, togetherTexts } = await import(`./larder-dashboard-toge
 const { installBatteries, batteryTexts } = await import(`./larder-dashboard-batteries.js${VERSION_QUERY}`);
 const { installPictures, shrinkPicture } = await import(`./larder-dashboard-pictures.js${VERSION_QUERY}`);
 const { installSafety } = await import(`./larder-dashboard-safety.js${VERSION_QUERY}`);
+const { installReasons } = await import(`./larder-dashboard-reasons.js${VERSION_QUERY}`); // 7.22 (#434, #435)
+const { installMixes } = await import(`./larder-dashboard-mixes.js${VERSION_QUERY}`); // 7.22 (#436)
 const { installPhotoCheck, photoCheckTexts } = await import(`./larder-dashboard-photocheck.js${VERSION_QUERY}`); // 7.21 (Block 107)
 const { installGroups } = await import(`./larder-dashboard-groups.js${VERSION_QUERY}`); // 7.20 (Block 108)
 const { installTranslate } = await import(`./larder-dashboard-translate.js${VERSION_QUERY}`); // 7.20 (#441)
@@ -554,6 +556,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadShopLists();
       this.loadMonth();
       this.loadSpending(); // 7.19 (#114)
+      this.loadMixes(); // 7.22 (#436)
       if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
       if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
       if (this.loadTidy) this.loadTidy(); // 6.26 (#182)
@@ -794,6 +797,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadDataGaps();
       this.loadMonth();
       this.loadSpending(); // 7.19 (#114)
+      this.loadMixes(); // 7.22 (#436)
       if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
       if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
       if (this.loadTidy) this.loadTidy(); // 6.26 (#182)
@@ -1664,6 +1668,7 @@ export class LarderDashboard extends HTMLElement {
 
   async _emptyMany(ids, outcome) {
     const t = texts(this._hass);
+    const only = this._rows().find((r) => r.id === ids[0]);
     let failed = 0;
     for (const id of ids) {
       try {
@@ -1677,6 +1682,7 @@ export class LarderDashboard extends HTMLElement {
       return;
     }
     this._closeDialog();
+    if (ids.length === 1 && only) this.showNotice((outcome === "thrown" ? t.tileThrownDone : ["household", "medicine"].includes(only.kind) ? t.tileUsedUpDone : t.tileEatenDone)(only.content), this.whyActions(only.content, outcome, only.id)); // 7.22 (#434)
     this._selected = new Set();
     if (this._inventory) this._inventory = { ...this._inventory, missing: this._inventory.missing.filter((id) => !ids.includes(id)) };
     this._update();
@@ -2801,6 +2807,7 @@ export class LarderDashboard extends HTMLElement {
     const todo = [
       this.goalLine(), // 6.17 (#287): the month against the goal
       this.budgetLine(), // 7.19 (#114)
+      this.mixLine(), // 7.22 (#436)
       this.putAwayReminder && this.putAwayReminder(), // 6.18 (#298): details left for later
       this.batteryReminder && this.batteryReminder(), // 6.22 (Block 70)
       this.stocktakeReminder && this.stocktakeReminder(), // 6.26 (#182)
@@ -2932,7 +2939,7 @@ export class LarderDashboard extends HTMLElement {
     const label = outcome === "thrown" ? t.tileThrown : usedUp ? t.tileUsedUp : t.tileEaten;
     act(`tile-${outcome}`, `${outcome === "thrown" ? "🗑" : usedUp ? "✅" : "😋"} ${label}`, label, async () => {
       await this._hass.callWS(pack ? { type: `${DOMAIN}/pack_take`, device_id: row.id, outcome } : { type: `${DOMAIN}/empty`, device_id: row.id, outcome });
-      this.showNotice((outcome === "thrown" ? t.tileThrownDone : usedUp ? t.tileUsedUpDone : t.tileEatenDone)(row.content));
+      this.showNotice((outcome === "thrown" ? t.tileThrownDone : usedUp ? t.tileUsedUpDone : t.tileEatenDone)(row.content), this.whyActions(row.content, outcome, row.id)); // 7.22 (#434)
     });
     if (this._freezable && this._freezable.has(row.id)) {
       act("tile-freeze", `🧊 ${t.tileFreeze}`, t.tileFreeze, async () => {
@@ -3729,6 +3736,8 @@ export class LarderDashboard extends HTMLElement {
       pick.addEventListener("click", () => this.startSelecting());
       bar.append(pick);
     }
+    const mixes = this.mixesButton(); // 7.22 (#436)
+    if (mixes) bar.append(mixes);
     if (isAdmin(this._hass) && this._canGenerate() && this._hass.fetchWithAuth) {
       // a recipe from a photo goes into the recipe book – that stays with the administrators
       const photo = el("button", "", `📷 ${t.photoShort}`);
@@ -4797,6 +4806,8 @@ export class LarderDashboard extends HTMLElement {
         ),
       ),
     );
+    const reasons = this.reasonsBox(st.reasons); // 7.22 (#434)
+    if (reasons) frag.append(reasons);
     const spending = this.spendingBox(st.spending); // 7.19 (#336)
     if (spending) frag.append(spending);
     if (!st.emptied) {
@@ -5284,6 +5295,8 @@ installTogether(LarderDashboard, { el, DOMAIN, isAdmin });
 installBatteries(LarderDashboard, { el, DOMAIN });
 installPictures(LarderDashboard, { el, DOMAIN });
 installSafety(LarderDashboard, { el, DOMAIN, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy), texts });
+installReasons(LarderDashboard, { el, DOMAIN });
+installMixes(LarderDashboard, { el, DOMAIN, isAdmin });
 installPhotoCheck(LarderDashboard, { el, DOMAIN, isAdmin });
 installGroups(LarderDashboard, { el, DOMAIN, isAdmin });
 installTranslate(LarderDashboard, { el, DOMAIN, isAdmin });

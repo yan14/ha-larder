@@ -406,6 +406,8 @@ class Journal:
             n = abs(delta)
             source = losing[0]["before"] if losing else parts[0]["before"] if used and kind in TAKING else None
             target = gaining[0]["after"] if gaining else None
+        if kind == "transfer" and used and not gaining and hint == "transfer":
+            n, target = 0, None  # 7.22 (#436): some grams for a mix, not a whole pack into a container
         main = next((s for s in (target, source) if s), parts[0]["after"] or parts[0]["before"])
         return {
             "id": uuid.uuid4().hex[:12],
@@ -414,7 +416,7 @@ class Journal:
             "content": main["content"],
             "item_kind": main.get("kind"),
             "n": n,
-            **({"grams" if used[1] == "g" else "ml": used[0]} if used and kind in ("taken", *TAKING) else {}),
+            **({"grams" if used[1] == "g" else "ml": used[0]} if used and (kind in ("taken", *TAKING) or (kind == "transfer" and not n)) else {}),
             "from": self._place_of(source) if kind in ("taken", "eaten", "thrown", "cooked", "moved", "opened", "transfer", "removed") else None,
             "to": self._place_of(target) if kind in ("added", "moved", "opened", "transfer") else None,
             "parts": parts,

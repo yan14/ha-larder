@@ -9,6 +9,8 @@
 /** Texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
+const { whyText } = await import(`./larder-dashboard-reasons.js${new URL(import.meta.url).search}`); // 7.22 (#434)
+
 export const JOURNAL_ICONS = { added: "📥", taken: "➖", eaten: "😋", thrown: "🗑", cooked: "🍳", moved: "↔️", opened: "🔓", transfer: "🥫", removed: "✖️" };
 const NON_FOOD = ["household", "medicine", "voucher"];
 
@@ -134,7 +136,7 @@ export function journalLine(r, t, lang = "en") {
     icon: JOURNAL_ICONS[r.kind] || "•",
     title: `${r.content}${r.n ? ` ${sign}${r.n}` : r.grams || r.ml ? ` −${String(r.grams || r.ml)} ${r.grams ? "g" : "ml"}` : ""}${r.note ? ` · ${r.note}` : ""}`,
     // 7.0 (#349): bookings by voice name the person and say "by voice"
-    sub: [label, where, r.user || (r.via === "voice" ? "" : t.nobody), r.via === "voice" ? t.byVoice : "", journalWhen(r.ts, t, lang)].filter(Boolean).join(" · "),
+    sub: [label, r.why && whyText(r, { language: lang }), where, r.user || (r.via === "voice" ? "" : t.nobody), r.via === "voice" ? t.byVoice : "", journalWhen(r.ts, t, lang)].filter(Boolean).join(" · "),
   };
 }
 
@@ -206,6 +208,8 @@ export function installJournal(Dashboard, { el, DOMAIN, isAdmin }) {
           const text = el("span", "text");
           text.append(el("span", "name", line.title), el("span", "sub", r.undone ? `${line.sub} · ${t.undone}` : line.sub));
           row.append(el("span", "ico", line.icon), text);
+          const why = this.whyJournalButton ? this.whyJournalButton(r, () => this.openJournal()) : null;
+          if (why) row.append(why);
           if (admin && r.can_undo) {
             const undo = button("link", t.undo, async () => {
               undo.disabled = true;

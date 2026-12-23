@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.22.0
+
+Block 105: what was it for?
+
+- **Reason with one tap, never required**: after throwing away *mouldy*, *bought too much*, *forgotten*, *did not taste good*; after taking out a small *What for?* with *for baking*, *given away* or own words, the last ones suggested. It can be added or changed in the journal (#434).
+- **Statistics and monthly report** show the most common reasons and a hint when one keeps coming back (*Bread: 4× bought too much – Buy smaller?*). A switch under *Features* turns all of this off (#434).
+- **Which dish used it**: *Cooked* writes the dish into the journal (*Flour −250 g · Pancakes*), the product view lists *Used in: Pancakes (4×), Pizza (2×)* (#435).
+- **🥣 Own mixes** (recipe page): muesli, spice or baking mixes from the stock into a container, with the earliest best-before date, allergens, nutrition and price. If something is missing, nothing is taken – or as much as possible on request. One undo for the whole mix, and a reminder when it runs low (#436).
+- Throwing a pack away on its card now offers the undo message as well.
+- For add-ons: entries of `larder.get_history` can have `why` (new, only when given); all existing fields are unchanged.
+
 ## 7.21.0
 
 Block 107: check the photo of the shopping before it is put away.

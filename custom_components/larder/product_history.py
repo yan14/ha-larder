@@ -134,6 +134,12 @@ async def ws_product_history(hass: HomeAssistant, connection: websocket_api.Acti
         (p for p in stock_overview(hass, minimums, stock) if p["key"] == key and (p["count"] or p["min"] or p.get("auto"))),
         None,
     )
+    # 7.22 (#435): the dishes and mixes it went into
+    from .leisure_log import async_get_leisure_log  # noqa: PLC0415
+    from .reasons import used_in  # noqa: PLC0415
+
+    if dishes := used_in((await async_get_leisure_log(hass)).entries, key):
+        result["used_in"] = dishes
     connection.send_result(msg["id"], result)
 
 

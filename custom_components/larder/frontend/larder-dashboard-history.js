@@ -202,6 +202,8 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
         parts.push(hint);
       }
     }
+    const dishes = this.usedInLine ? this.usedInLine(res.used_in) : null; // 7.22 (#435)
+    if (dishes) parts.push(dishes);
     if (res.price_history && res.price_history.length > 1) {
       const line = el("p", "sub", `${t.prices}: ${res.price_history.map((p) => `${money(p.price, de)}${p.store ? ` (${p.store})` : ""}`).join(" → ")}`);
       line.dataset.role = "history-prices";

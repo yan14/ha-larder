@@ -88,7 +88,7 @@ CONF_MILESTONES = "milestones"  # 7.12 (#383): household milestones (on by defau
 CONF_MONTHLY_BUDGET = "monthly_budget"  # 7.19 (#114): for food and household, 0 = none
 CONF_WASTE_GOAL = "waste_goal"  # 6.17 (#287): goal for the share thrown away in % (0 = none)
 # 6.16 (#263): features that can be switched off (the dashboard hides them; the data stays)
-FEATURES = ("medicines", "vouchers", "household", "prices", "meal_plan", "recipes", "pictures", "containers")
+FEATURES = ("medicines", "vouchers", "household", "prices", "meal_plan", "recipes", "pictures", "containers", "reasons")
 CONF_FEATURES = tuple(f"feature_{name}" for name in FEATURES)
 CONF_MEALS = "meals"  # 6.14 (#251): meals of a day in the meal plan (comma-separated; empty = by language)
 CONF_THAW_DAYS = "thaw_days"  # thaw reminder this many days before the planned day

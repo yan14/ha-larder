@@ -801,7 +801,7 @@ class DoseCard {
       const hass = this._panel.hass;
       try {
         await hass.callWS({ type: `${DOMAIN}/pack_take`, device_id: this.deviceId, outcome });
-        if (announce) {
+        if (announce || outcome === "thrown") {
           const content = this.inputs.content.value.trim();
           this._panel.dispatchEvent(new CustomEvent("larder-taken", { detail: { deviceId: this.deviceId, content, outcome }, bubbles: true, composed: true }));
         }
@@ -1069,11 +1069,13 @@ class DoseCard {
   async _empty(outcome) {
     const hass = this._panel.hass;
     if (!hass || !this.ids.button) return;
+    const content = this.inputs.content.value.trim();
     try {
       await hass.callWS({ type: `${DOMAIN}/empty`, device_id: this.deviceId, outcome });
     } catch {
       this._call("button", "press", { entity_id: this.ids.button });
     }
+    if (outcome && content) this._panel.dispatchEvent(new CustomEvent("larder-taken", { detail: { deviceId: this.deviceId, content, outcome }, bubbles: true, composed: true })); // 7.22 (#434)
     if (this.q("details.history").open) this.loadHistory();
   }
 

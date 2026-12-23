@@ -408,6 +408,18 @@ export const STYLE = `
   .placedhead select { flex: 0 1 140px; min-width: 0; }
   .placedplace select, .placedplace input { flex: 1 1 0; min-width: 0; }
   .placedrow .compchips { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+  /* 7.22 (Block 105): reasons and mixes */
+  .whychips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  form.dialog .whychips button.chip { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font: inherit; font-size: 14px; cursor: pointer; }
+  form.dialog .whychips button.chip[aria-pressed="true"] { border: 2px solid var(--primary-color); font-weight: 600; }
+  .notice button[data-role^="why-"] { min-height: 36px; margin-top: 6px; }
+  .mixpart { flex-wrap: nowrap; }
+  .mixpart input[data-f="part-product"] { flex: 1 1 0; min-width: 0; margin: 0; }
+  .groupedit.mixpart input[data-f="part-amount"] { flex: 0 0 84px; width: 84px; margin: 0; }
+  .mixpart button.icon { flex: 0 0 auto; min-width: 40px; min-height: 40px; border: 0; background: none; color: var(--secondary-text-color); font-size: 16px; cursor: pointer; }
+  .mixcheck { list-style: none; margin: 8px 0; padding: 0; }
+  .mixcheck li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 6px 0; border-bottom: 1px solid var(--divider-color); }
+  .mixcheck .sub { font-size: 13px; color: var(--secondary-text-color); }
   /* 7.21 (Block 107): check the photo of the shopping */
   .photocheck:not(:empty) { margin: 10px 0; }
   .photocheck h3 { margin: 0 0 2px; }

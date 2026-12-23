@@ -9,7 +9,7 @@
 - **[Medicines (pharmacy)](#medicines-pharmacy)**
 - **[Vouchers](#vouchers)**
 - **[Areas and labels](#areas-and-labels)**: [Pictures of areas and compartments](#pictures-of-areas-and-compartments) · [Food, household or pharmacy](#food-household-or-pharmacy) · [Template for the area label](#template-for-the-area-label)
-- **[Filling containers](#filling-containers)**: [Container sizes](#container-sizes) · [Batch cooking](#batch-cooking) · [Nutrition](#nutrition) · [Allergens in the household](#allergens-in-the-household) · [Several contents in one container](#several-contents-in-one-container)
+- **[Filling containers](#filling-containers)**: [Container sizes](#container-sizes) · [Batch cooking](#batch-cooking) · [Nutrition](#nutrition) · [Allergens in the household](#allergens-in-the-household) · [Several contents in one container](#several-contents-in-one-container) · [Own mixes](#own-mixes)
 <!-- /toc -->
 
 ## Adding a container
@@ -443,3 +443,15 @@ A container can hold several things, for example different cold cuts. Separate t
 - The **category** stays if all items are of the same kind (cold cuts), otherwise it is **Mixed**.
 
 There is one best-before date per container: everything in it is used up or thrown away together.
+
+### Own mixes
+
+Since 7.22: muesli, spice or baking mixes from the stock into one container. Under **Recipes → 🥣 Mixes** administrators create a mix with ingredients in percent or grams (only the proportion counts); everyone in the household may mix.
+
+- **Mix:** type the amount (*800 g*), Larder shows what is needed and what is there for every ingredient. Then choose the container: an empty one, or one with the rest of the same mix to top up. Opened packs are used first, then the earliest best-before date.
+- **If something is missing,** nothing is taken. **As much as possible** mixes the amount the stock allows, in the same proportions.
+- **The container gets** the earliest best-before date of the ingredients (and of the old rest), their allergens, the nutrition per 100 g and the price. Nutrition and price are only there when they are known for the ingredients. Allergens come from what the packs say – what is missing there is missing in the mix, too.
+- **↩ Undo** takes the whole mix back, as long as nothing has changed at the entries since.
+- **Mix again:** when less than a fifth of the last amount is left, the start page reminds you.
+
+Larder only takes packs with a known size (*500 g*) and containers counted in grams or millilitres; 1 ml counts as 1 g. The ingredients do not count as eaten in the statistics; the journal lists them as *transferred* with the name of the mix. *Genuss / Hobby* is left out.

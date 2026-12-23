@@ -507,7 +507,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
         const takeAs = (outcome) => async (ev) => {
           ev.currentTarget.disabled = true;
           await this._takeOne({ device_id: row.id, count }, outcome);
-          this.showNotice(outcome === "thrown" ? t.placeThrown(row.content) : t.placeTaken(row.content));
+          this.showNotice(outcome === "thrown" ? t.placeThrown(row.content) : t.placeTaken(row.content), this.whyActions(row.content, outcome, row.id)); // 7.22 (#434)
           setTimeout(() => this.openPlace(areaId, compartment), 300);
         };
         const step = Number(((states[row.dev.entities.text] || {}).attributes || {}).take_step) || 0; // 6.11 (#257)

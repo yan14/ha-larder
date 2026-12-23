@@ -268,12 +268,12 @@ def rank_recipes(recipes: list[dict[str, Any]], items: list[dict[str, Any]], soo
 
 
 async def async_use_up(
-    hass: HomeAssistant, ccs: list[str], amounts: dict[str, int] | None = None, grams: dict[str, float] | None = None
+    hass: HomeAssistant, ccs: list[str], amounts: dict[str, int] | None = None, grams: dict[str, float] | None = None, dish: str | None = None
 ) -> dict[str, Any]:
-    """6.16 (#262): one booking in the journal; see `_async_use_up`."""
+    """6.16 (#262): one booking in the journal; see `_async_use_up`. 7.22 (#435): `dish` is its note."""
     from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
 
-    with journal_scope("cooked") as scope:
+    with journal_scope("cooked", note=(dish or "").strip()[:120] or None) as scope:
         result: dict[str, Any] = await _async_use_up(hass, ccs, amounts, grams)
         # 7.19 (#433): what it really cost, from the bookings just made
         from .estimate import feature_on  # noqa: PLC0415
@@ -559,8 +559,11 @@ async def ws_cook_done(hass: HomeAssistant, connection: websocket_api.ActiveConn
     amounts = {cc: n for device_id, n in msg["amounts"].items() if (ccs := _ccs_of(hass, [device_id])) for cc in ccs}
     grams = {cc: g for device_id, g in msg["grams"].items() if (ccs := _ccs_of(hass, [device_id])) for cc in ccs}
     ccs = _ccs_of(hass, msg["device_ids"])
-    result = await async_use_up(hass, ccs, amounts, grams) if ccs else {"emptied": 0, "taken": 0}
-    from .recipe_book import async_note_cooked  # noqa: PLC0415
+    from .recipe_book import async_get_recipe_book, async_note_cooked  # noqa: PLC0415
+
+    recipe = (await async_get_recipe_book(hass)).get(msg.get("recipe_id"))
+    dish = (recipe or {}).get("title") or msg.get("title")
+    result = await async_use_up(hass, ccs, amounts, grams, dish) if ccs else {"emptied": 0, "taken": 0}
 
     await async_note_cooked(hass, msg.get("recipe_id"), msg.get("servings"), title=msg.get("title"), result=result)  # 7.8 (#394): also with nothing taken
     connection.send_result(msg["id"], result)

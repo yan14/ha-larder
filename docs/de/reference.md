@@ -48,7 +48,7 @@ Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** beim Ha
 | Notvorrat-Check | an | **Mehr → 🛟 Notvorrat**, siehe [Notvorrat](kitchen.md#notvorrat) |
 | Personen im Haushalt (Notvorrat) | 2 | Für so viele Personen rechnet der Notvorrat |
 | Tage Notvorrat | 10 | Das BBK empfiehlt 10 Tage |
-| Funktionen: Hausapotheke, Gutscheine, Haushaltsartikel, Preise, Wochenplan, Rezepte, Produktbilder (seit 6.24) | alle an | Seit 6.16: Was aus ist, verschwindet aus dem Dashboard (Reiter, Kacheln, Anlegen, Mehr) und aus den Erinnerungen; die Daten bleiben und sind beim Einschalten wieder da, siehe [Funktionen ausblenden](gut-zu-wissen.md#funktionen-ausblenden) |
+| Funktionen: Hausapotheke, Gutscheine, Haushaltsartikel, Preise, Wochenplan, Rezepte, Produktbilder (seit 6.24), Zweck und Grund (seit 7.22) | alle an | Seit 6.16: Was aus ist, verschwindet aus dem Dashboard (Reiter, Kacheln, Anlegen, Mehr) und aus den Erinnerungen; die Daten bleiben und sind beim Einschalten wieder da, siehe [Funktionen ausblenden](gut-zu-wissen.md#funktionen-ausblenden) |
 | Community: Benutzername, Passwort | leer | Open-Food-Facts-Konto (gilt auch für Open Prices), seit 6.19, siehe [Zurück an die Community](gut-zu-wissen.md#zurück-an-die-community) |
 | Community: Testserver | an | Alles geht an die Testserver von Open Food Facts und Open Prices, nicht in die echten Datenbanken |
 | Einkaufsliste für Genuss / Hobby (Einkaufen) | leer | Produkte aus [Genuss-/Hobby-Bereichen](containers.md#genuss--hobby) kommen auf diese Liste (seit 7.13) |

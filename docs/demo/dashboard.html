@@ -303,6 +303,27 @@ for (const [id, name] of [["todo.einkaufsliste", de ? "Einkaufsliste" : "Shoppin
 }
 let demoCooking = null;
 // 7.19 (#336, #114): sample spending, always for the months up to today
+// 7.22 (#436): own mixes
+const demoMixes = [
+  { id: "m1", name: de ? "Müsli" : "Muesli", unit: "percent", parts: [{ product: de ? "Haferflocken" : "Oats", amount: 60, percent: 60 }, { product: de ? "Nüsse" : "Nuts", amount: 25, percent: 25 }, { product: de ? "Rosinen" : "Raisins", amount: 15, percent: 15 }], left: 120, last_grams: 800, times: 3, boxes: [{ device_id: "demo-mix", name: de ? "Dose 11" : "Container 11", grams: 120 }], low: true, per_100g: 0.68 },
+  { id: "m2", name: de ? "Pizzagewürz" : "Pizza seasoning", unit: "grams", parts: [{ product: "Oregano", amount: 20, percent: 50 }, { product: de ? "Basilikum" : "Basil", amount: 20, percent: 50 }], left: 0, boxes: [], low: false },
+];
+function demoMixCall(msg) {
+  const mix = demoMixes.find((m) => m.id === msg.mix_id);
+  if (msg.type === "larder/mix_save") {
+    const sum = msg.parts.reduce((n, p) => n + p.amount, 0);
+    const parts = msg.parts.map((p) => ({ ...p, percent: Math.round((p.amount / sum) * 1000) / 10 }));
+    if (mix) Object.assign(mix, { name: msg.name, unit: msg.unit, parts });
+    else demoMixes.push({ id: `m${Date.now()}`, name: msg.name, unit: msg.unit, parts, left: 0, boxes: [], low: false });
+  }
+  if (msg.type === "larder/mix_delete" && mix) demoMixes.splice(demoMixes.indexOf(mix), 1);
+  if (msg.type === "larder/mix_check") return { grams: msg.grams, max: 1100, parts: mix.parts.map((p, i) => ({ product: p.product, percent: p.percent, need: Math.round((msg.grams * p.percent) / 100), have: Math.round((1100 * p.percent) / 100) + (i ? 0 : 340), short: msg.grams > 1100 && i > 0 })) };
+  const page = { mixes: demoMixes };
+  if (msg.type !== "larder/mix_make") return page;
+  const grams = Math.min(msg.grams, 1100);
+  return { ...page, grams, total: grams, cost: 5.4, undo: "demo" };
+}
+
 function demoSpending() {
   const now = new Date();
   const values = [[268, 41], [301, 22], [284, 35], [297, 18], [312, 44], [231.4, 26.9]];
@@ -381,7 +402,11 @@ const hass = {
         thaw: [{ cc: "X", device_id: "demo03", name: "Box 4", content: "Bolognese sauce", plan: "Spaghetti bolognese", date: iso(1), days_until: 1 }], meals: ["Lunch", "Dinner"] };
     }
     if (msg.type === "larder/spending") return demoSpending();
+    if (msg.type === "larder/take_why") return { id: "j4", why: msg.why };
+    if (msg.type === "larder/why_recent") return { recent: [{ text: de ? "für Oma" : "for Grandma", thrown: false }, { text: de ? "Picknick" : "Picnic", thrown: false }] };
+    if (msg.type === "larder/mixes" || msg.type.startsWith("larder/mix_")) return demoMixCall(msg);
     if (msg.type === "larder/statistics") return de ? {
+      reasons: { thrown: [{ why: "too_much", n: 4 }, { why: "mouldy", n: 2 }, { why: "forgotten", n: 1 }], taken: [{ why: "baking", n: 3 }], own: [{ text: "für Oma", n: 2 }], tips: [{ product: "Brot", why: "too_much", n: 4 }] },
       spending: demoSpending(),
       days: 90, emptied: 23, eaten: 19, thrown: 4, unknown: 0, waste_percent: 17, avg_days_stored: 9.4, thrown_co2: { kg: 3.1, count: 4, assumed: 2, estimate: true },
       top_thrown: [{ content: "Käse", count: 2 }, { content: "Gekochte Eier", count: 1 }, { content: "Suppe", count: 1 }],
@@ -392,6 +417,7 @@ const hass = {
       rescued: 7, rescued_value: 18.4, rescued_priced: 5, goal: { goal: 15, month: "2026-12", percent: 9, eaten: 10, thrown: 1, reached: true },
       rescue: { month: { month: "2026-12", rate: 91, eaten: 10, thrown: 1 }, months: [{ month: "2026-12", rate: 91, eaten: 10, thrown: 1 }, { month: "2026-11", rate: 75, eaten: 3, thrown: 1 }, { month: "2026-10", rate: 86, eaten: 6, thrown: 1 }], streak: { days: 12, best: 19, ever_thrown: true }, milestones: [{ id: "rescued_10", label: "🏅 10 Sachen gerettet" }, { id: "streak_7", label: "🔥 7 Tage nichts weggeworfen" }], new_milestones: [], next_milestone: { id: "rescued_50", label: "🏅 50 Sachen gerettet", missing: 43 } },
       trends: [{ category: "bread", thrown: 3, before: 1, trend: "up", share: 20, tip: "Kleiner kaufen oder die Hälfte einfrieren und scheibenweise auftauen." }, { category: "dairy", thrown: 2, before: 4, trend: "down", share: 8, tip: "Kleinere Packungen; Angebrochenes nach vorne stellen." }] } : {
+      reasons: { thrown: [{ why: "too_much", n: 4 }, { why: "mouldy", n: 2 }, { why: "forgotten", n: 1 }], taken: [{ why: "baking", n: 3 }], own: [{ text: "for Grandma", n: 2 }], tips: [{ product: "Bread", why: "too_much", n: 4 }] },
       spending: demoSpending(),
       days: 90, emptied: 23, eaten: 19, thrown: 4, unknown: 0, waste_percent: 17, avg_days_stored: 9.4, thrown_co2: { kg: 3.1, count: 4, assumed: 2, estimate: true },
       top_thrown: [{ content: "Cheese", count: 2 }, { content: "Boiled eggs", count: 1 }, { content: "Soup", count: 1 }],
@@ -426,12 +452,12 @@ const hass = {
         { id: "j4", ts: ago(12), kind: "eaten", content: "Joghurt", item_kind: "pack", n: 1, from: { area_id: "kitchen", area: "Küche", compartment: "Kühlschrank" }, user_id: "u1", user: "Yan", can_undo: true },
         { id: "j3", ts: ago(95), kind: "moved", content: "Ketchup", item_kind: "pack", n: 1, from: { area_id: "cellar", area: "Keller", compartment: "Regal" }, to: { area_id: "pantry", area: "Vorratskammer", compartment: "Schrank" }, user_id: "u2", user: "Anna", can_undo: true },
         { id: "j2", ts: ago(180), kind: "added", content: "Tomaten gehackt", item_kind: "pack", n: 6, to: { area_id: "cellar", area: "Keller", compartment: "Regal oben" }, user_id: "u1", user: "Yan", can_undo: false },
-        { id: "j1", ts: ago(1500), kind: "thrown", content: "Käse", item_kind: "pack", n: 1, from: { area_id: "kitchen", area: "Küche", compartment: "" }, user_id: null, user: null, can_undo: false },
+        { id: "j1", ts: ago(1500), kind: "thrown", why: "forgotten", content: "Käse", item_kind: "pack", n: 1, from: { area_id: "kitchen", area: "Küche", compartment: "" }, user_id: null, user: null, can_undo: false },
       ] : [
         { id: "j4", ts: ago(12), kind: "eaten", content: "Yoghurt", item_kind: "pack", n: 1, from: { area_id: "kitchen", area: "Kitchen", compartment: "Fridge" }, user_id: "u1", user: "Yan", can_undo: true },
         { id: "j3", ts: ago(95), kind: "moved", content: "Ketchup", item_kind: "pack", n: 1, from: { area_id: "cellar", area: "Basement", compartment: "Shelf" }, to: { area_id: "pantry", area: "Pantry", compartment: "Cupboard" }, user_id: "u2", user: "Anna", can_undo: true },
         { id: "j2", ts: ago(180), kind: "added", content: "Chopped tomatoes", item_kind: "pack", n: 6, to: { area_id: "cellar", area: "Basement", compartment: "Top shelf" }, user_id: "u1", user: "Yan", can_undo: false },
-        { id: "j1", ts: ago(1500), kind: "thrown", content: "Cheese", item_kind: "pack", n: 1, from: { area_id: "kitchen", area: "Kitchen", compartment: "" }, user_id: null, user: null, can_undo: false },
+        { id: "j1", ts: ago(1500), kind: "thrown", why: "forgotten", content: "Cheese", item_kind: "pack", n: 1, from: { area_id: "kitchen", area: "Kitchen", compartment: "" }, user_id: null, user: null, can_undo: false },
       ];
       return { records: r.filter((x) => !msg.kind || x.kind === msg.kind), users: [{ id: "u2", name: "Anna" }, { id: "u1", name: "Yan" }], areas: [], days: 30 };
     }
@@ -618,6 +644,7 @@ const hass = {
       name: msg.content || (de ? "Schinken" : "Ham"), // 6.35 (#337): the product that was tapped
       summary: { count: 6, per_year: 5, avg_days: 6, eaten: 4, thrown: 2, thrown_value: 4.98 },
       hint: { key: "thrown_often", thrown: 2, of: 6 },
+      used_in: [{ title: de ? "Pfannkuchen" : "Pancakes", n: 4 }, { title: "Pizza", n: 2 }], // 7.22 (#435)
       price_history: [{ price: 2.29 }, { price: 2.49 }, { price: 2.39 }],
       records: [
         { emptied: "2026-11-18T19:00:00+01:00", outcome: "eaten", name: de ? "Dose 7" : "Container 7", area: de ? "Kühlschrank" : "Fridge", days_stored: 5 },

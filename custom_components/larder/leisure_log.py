@@ -153,7 +153,7 @@ class LeisureLog:
                 "id": record["id"], "ts": record["ts"], "product": record["content"], "outcome": record["kind"], "packs": record.get("n") or 0,
                 "brand": (before.get("product") or {}).get("brand"), "area_id": source.get("area_id"), "area": source.get("area"),
                 "compartment": source.get("compartment"), "device_id": before.get("device_id"),
-                **{k: record.get(k) for k in ("grams", "ml", "note", "user", "via")}, **extra,
+                **{k: record.get(k) for k in ("grams", "ml", "note", "why", "user", "via")}, **extra,
             }
             self.entries.append({k: v for k, v in lean.items() if v not in (None, "")})
             return True
@@ -169,6 +169,7 @@ class LeisureLog:
                 "grams": record.get("grams"),
                 "ml": record.get("ml"),
                 "note": record.get("note"),
+                **({"why": record["why"]} if record.get("why") else {}),  # 7.22 (#434)
                 "area_id": source.get("area_id"),
                 "area": source.get("area"),
                 "compartment": source.get("compartment") or None,

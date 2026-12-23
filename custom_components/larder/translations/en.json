@@ -445,14 +445,16 @@
               "feature_meal_plan": "Meal plan",
               "feature_recipes": "Recipes",
               "feature_pictures": "Product pictures",
-              "feature_containers": "Reusable containers"
+              "feature_containers": "Reusable containers",
+              "feature_reasons": "Purpose and reason"
             },
             "data_description": {
               "feature_prices": "Prices, values and cost in the stock, recipes and meal plan.",
               "feature_meal_plan": "Meal plan, week suggestion and thaw reminder.",
               "feature_recipes": "Recipe book and recipe ideas.",
               "feature_pictures": "A picture of the product (Open Food Facts or an own photo) in stock, the product view and the shopping list. Off = no pictures; own photos are deleted.",
-              "feature_containers": "Containers with a QR code or NFC tag (e.g. Zwilling Fresh & Save). Off = only packs and bags: no empty containers, no batch cooking and no container sizes in the dashboard."
+              "feature_containers": "Containers with a QR code or NFC tag (e.g. Zwilling Fresh & Save). Off = only packs and bags: no empty containers, no batch cooking and no container sizes in the dashboard.",
+              "feature_reasons": "After taking something out or throwing it away, one tap says what for or why – for the statistics and the monthly report. Off = no question."
             }
           },
           "community": {
