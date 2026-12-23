@@ -87,3 +87,66 @@ test("#428 a container: its own empty weight and the content, no shares", async 
   assert.match(form.querySelector('[data-role="weight-now"]').textContent, /Noch ≈ 800 g/);
   el.remove();
 });
+
+const role = (form, name) => form.querySelector(`[data-role="weight-${name}"]`);
+
+test("7.23.1: a pack counted in grams – all weights at once, those of the full pack are marked as such", async () => {
+  const info = { product: "Tabak", kind: "pack", net_grams: 200, left_grams: 200, weights_source: { net: "amount" }, sensors: [], sensor: "" };
+  const { hass, sent } = weighHass(info);
+  const el = mount(hass);
+  await flush();
+  await el.openWeightDialog("dev4");
+  const form = el._form;
+  assert.equal(role(form, "net").placeholder, "–"); // not what is in it now
+  role(form, "weighed").value = "148";
+  role(form, "tare").value = "50";
+  role(form, "gross").value = "250";
+  role(form, "net").value = "200";
+  await el._submit();
+  assert.deepEqual(sent[0], { type: `${D}/pack_weight`, device_id: "dev4", tare: 50, gross: 250, net: 200, full: true, weighed: 148 });
+  el.remove();
+  const later = weighHass({ ...info, net_grams: 98, left_grams: 98, tare_grams: 50, gross_grams: 148, full_net_grams: 200, full_gross_grams: 250, full_source: { net: "entered", gross: "entered" }, weights_source: { net: "amount", tare: "calculated" } });
+  const again = mount(later.hass);
+  await flush();
+  await again.openWeightDialog("dev4");
+  assert.equal(role(again._form, "gross").value, "250");
+  assert.equal(role(again._form, "net").value, "200");
+  again._form.querySelector('[data-share="50"]').click();
+  assert.equal(role(again._form, "left").value, "100");
+  again.remove();
+});
+
+test("7.23.1: far less than the size of a closed pack – asks whether it is the rest", async () => {
+  const info = { product: "Tabak", kind: "pack", opened: false, size_grams: 200, tare_grams: 50, net_grams: 200, gross_grams: 250, weights_source: { tare: "remembered", net: "package", gross: "calculated" }, sensors: [], sensor: "" };
+  const start = async (extra = {}) => {
+    const { hass, sent } = weighHass({ ...info, ...extra });
+    const el = mount(hass);
+    await flush();
+    await el.openWeightDialog("dev5");
+    return { el, sent, form: el._form };
+  };
+  let { el, sent, form } = await start();
+  role(form, "gross").value = "148";
+  await el._submit();
+  assert.equal(sent.length, 0);
+  assert.match(form.querySelector(".error").textContent, /volle Packung hat 200 g. Sind 98 g der Rest/);
+  role(form, "rest-yes").click();
+  await flush();
+  assert.deepEqual(sent, [{ type: `${D}/pack_weight`, device_id: "dev5", left: 98 }]);
+  el.remove();
+  ({ el, sent, form } = await start());
+  role(form, "net").value = "100";
+  await el._submit();
+  role(form, "rest-no").click();
+  await flush();
+  assert.deepEqual(sent, [{ type: `${D}/pack_weight`, device_id: "dev5", net: 100 }]);
+  el.remove();
+  // nearly full, or opened already: no question
+  for (const [extra, value] of [[{}, "190"], [{ opened: true }, "100"]]) {
+    ({ el, sent, form } = await start(extra));
+    role(form, "net").value = value;
+    await el._submit();
+    assert.equal(sent.length, 1);
+    el.remove();
+  }
+});

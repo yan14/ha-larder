@@ -196,7 +196,9 @@ async def _set_container(hass: HomeAssistant, target: Target, new: dict[str, Any
 async def _set_pack(hass: HomeAssistant, target: Target, new: dict[str, Any], data: dict[str, Any]) -> None:
     measured = target.amount is not None
     if new:
-        if measured and set(new) - {"tare"}:
+        # 7.23.1: next to what is left (weighed or an amount), the weights are those of the full pack
+        full = data.get("full") or data.get("weighed") is not None or data.get("left") is not None
+        if measured and not full and set(new) - {"tare"}:
             # a pack counted in g / ml: its amount is the content – gross means weighed
             if new.get("gross") is not None and "weighed" not in data:
                 data = {**data, "weighed": new["gross"]}
@@ -224,7 +226,12 @@ async def _set_pack(hass: HomeAssistant, target: Target, new: dict[str, Any], da
         if left <= 0:
             await _use_up_one(hass, target.cc)
         else:
+            net = weights.get("full_net_grams")
+            if net and left > float(net) + 1 and data.get("weighed") is not None:
+                raise WeightError("weights_left_too_big")
             await target.set_amount(left)
+            if net and left < float(net) - 1:
+                await target.mark_opened()
         return
     net = weights.get("net_grams")
     if net and left > float(net) + 1:
@@ -621,6 +628,7 @@ def async_setup_weight_service(hass: HomeAssistant) -> None:
         vol.Required("device_id"): str,
         **WEIGHT_FIELDS,
         vol.Optional("clear"): [vol.In(("tare", "gross", "net"))],
+        vol.Optional("full"): bool,  # 7.23.1: gross and net are those of the full pack
         vol.Optional("sensor"): vol.Any("", vol.All(str, vol.Match(r"^sensor\.[a-z0-9_]+$"))),
     }
 )
@@ -660,6 +668,14 @@ async def ws_pack_weight_info(hass: HomeAssistant, connection: websocket_api.Act
         ({"entity_id": s.entity_id, "name": s.attributes.get("friendly_name") or s.entity_id, "grams": grams_of(s)} for s in hass.states.async_all("sensor") if grams_of(s) is not None),
         key=lambda s: s["name"].casefold(),
     )[:100]
+    # 7.23.1: to ask "is that the rest?" when a new weight is far below the size of the pack
+    target = Target(hass, cc)
+    result["opened"] = bool(target.product.get("opened"))
+    size = stock.size_of(target.name, target.product.get("package")) if stock is not None else None
+    if size and size["unit"] in ("g", "ml"):
+        result["size_grams"] = size["amount"]
+    elif start := result.get("full_net_grams"):
+        result["size_grams"] = start
     if (amount := product_amount(hass, result["product"])) is not None:
         result["product_amount"] = amount
     if stock is not None:

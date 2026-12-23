@@ -58,7 +58,7 @@ TAKING = ("eaten", "thrown", "cooked")
 PRODUCT_KEYS = (
     "brand", "package", "ean", "kcal_100g", "kcal_portion", "nutrients", "nutri_score", "allergens", "source",
     "opened", "price", "value", "value_initial", "price_source", "store", "pack_size", "piece", "pao", "table",
-    "tare", "gross", "net", "weights_entered", "left",  # 7.16: undo brings weights and what was left back
+    "tare", "gross", "net", "weights_entered", "left", "start_amount",  # 7.16: undo brings weights and what was left back
 )
 # attributes of the content that count as a change of the stock (7.16: also what is left and the weights)
 WATCHED_ATTRS = ("opened", "left", "tare", "gross", "net")

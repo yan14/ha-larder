@@ -9,6 +9,7 @@
  */
 
 /** Texts in the user's language; French and Dutch fall back to English for anything missing. */
+const { installLeisureKind } = await import(`./larder-dashboard-leisure-kind.js${new URL(import.meta.url).search}`); // 7.23.1
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 /** 6.27: "5. Dez." instead of "2026-12-05" (ISO day from the backend, shown in the user's language). */
@@ -44,7 +45,8 @@ const TEXT = {
     titleNow: "Eben eingeräumt",
     newName: "Name",
     newKind: "Art",
-    kinds: { pack: "Lebensmittel", household: "Haushalt", medicine: "Medikament" },
+    kinds: { pack: "Lebensmittel", household: "Haushalt", medicine: "Medikament", leisure: "Genuss / Hobby" },
+    leisureArea: (name) => `Bitte bei „${name}“ noch den Genuss-Bereich wählen.`,
     laterHint: "Keine Zeit? „Später“ – die Startseite erinnert an alles ohne MHD.",
     later: "Später",
     openReminder: (n) => `📝 ${n} eingeräumt ohne MHD – jetzt ergänzen`,
@@ -108,7 +110,8 @@ const TEXT = {
     titleNow: "Just put away",
     newName: "Name",
     newKind: "Kind",
-    kinds: { pack: "Food", household: "Household", medicine: "Medicine" },
+    kinds: { pack: "Food", household: "Household", medicine: "Medicine", leisure: "Leisure / hobby" },
+    leisureArea: (name) => `Please choose the leisure area for “${name}”.`,
     laterHint: "No time? \"Later\" – the start page reminds you of everything without a best-before date.",
     later: "Later",
     openReminder: (n) => `📝 ${n} put away without a best-before date – add it now`,
@@ -172,7 +175,8 @@ const TEXT = {
     titleNow: "Juste rangé",
     newName: "Nom",
     newKind: "Type",
-    kinds: { pack: "Aliment", household: "Ménage", medicine: "Médicament" },
+    kinds: { pack: "Aliment", household: "Ménage", medicine: "Médicament", leisure: "Plaisir / loisir" },
+    leisureArea: (name) => `Choisis encore la pièce plaisir pour « ${name} ».`,
     laterHint: "Pas le temps ? « Plus tard » – la page d'accueil rappelle tout ce qui n'a pas de DLUO.",
     later: "Plus tard",
     openReminder: (n) => `📝 ${n} rangés sans DLUO – compléter maintenant`,
@@ -236,7 +240,8 @@ const TEXT = {
     titleNow: "Net opgeborgen",
     newName: "Naam",
     newKind: "Soort",
-    kinds: { pack: "Voedsel", household: "Huishouden", medicine: "Medicijn" },
+    kinds: { pack: "Voedsel", household: "Huishouden", medicine: "Medicijn", leisure: "Genot / hobby" },
+    leisureArea: (name) => `Kies nog de genotruimte voor "${name}".`,
     laterHint: "Geen tijd? \"Later\" – de startpagina herinnert je aan alles zonder houdbaarheidsdatum.",
     later: "Later",
     openReminder: (n) => `📝 ${n} opgeborgen zonder houdbaarheidsdatum – nu aanvullen`,
@@ -317,7 +322,7 @@ export function changedRow(row, values) {
   return Object.keys(out).length > 2 ? out : null;
 }
 
-export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
+export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea = () => false }) {
   const proto = Dashboard.prototype;
   const button = (cls, text, onClick) => {
     const b = el("button", cls, text);
@@ -593,10 +598,11 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
       const fields = el("div", "putfields");
       fields.append(price);
       let date = null;
+      let photo = null;
       if (r.kind !== "household") {
         date = input("date", r.best_before || "", t.date, "pa-date"); // 7.19.2: a suggestion is never filled in by itself
         fields.append(date);
-        if (this._datePhotoButton) fields.append(this._datePhotoButton(date));
+        if (this._datePhotoButton) fields.append((photo = this._datePhotoButton(date)));
       }
       const area = el("select");
       area.dataset.f = "pa-area";
@@ -617,6 +623,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
       fields.append(area, compartment);
       let name = null;
       let kind = null;
+      let leisure = null;
       if (fresh.has(r.device_id)) {
         // 6.18 (#297): a new product – its name (from the product database) and what it is, in the same list
         const own = el("div", "putfields putnew");
@@ -633,14 +640,25 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
         }
         kind.value = r.kind;
         own.append(name, kind);
+        // 7.23.1: "Genuss / Hobby" too; it needs no best-before date
+        const known = [...area.options].filter((o) => o.value).map((o) => ({ id: o.value, name: o.textContent }));
+        const showDate = () => {
+          for (const node of [date, photo, box.querySelector(".suggestbox")]) if (node) node.hidden = leisure.isLeisure();
+        };
+        leisure = installLeisureKind({ el, kind, area, areas: () => known, isLeisureArea, label: t.kinds.leisure, noArea: t.noArea, original: r.kind, onChange: () => showDate() });
         box.append(headline, own, fields);
       } else {
         box.append(headline, fields);
       }
       if (!r.best_before && r.suggest) {
-        if (date) box.append(this.dateSuggestion(r.suggest, date));
+        if (date) {
+          const suggestion = this.dateSuggestion(r.suggest, date);
+          suggestion.classList.add("suggestbox");
+          box.append(suggestion);
+        }
       }
-      inputs.set(r.device_id, { row: r, price, date, area, compartment, name, kind });
+      if (leisure && date) for (const node of [date, photo, box.querySelector(".suggestbox")]) if (node) node.hidden = leisure.isLeisure();
+      inputs.set(r.device_id, { row: r, price, date, area, compartment, name, kind, leisure });
       return box;
     };
 
@@ -680,15 +698,20 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas }) {
       const changes = [];
       for (const [, i] of inputs) {
         if (!i.price.isConnected) continue;
+        if (i.leisure && i.leisure.missingArea()) {
+          status.textContent = t.leisureArea(i.name.value.trim() || i.row.content);
+          i.area.focus();
+          return;
+        }
         const change = changedRow(i.row, {
           price: i.price.value,
-          date: i.date ? i.date.value : "",
+          date: i.date && !(i.leisure && i.leisure.isLeisure()) ? i.date.value : "",
           guessed: !!(i.date && i.date.dataset.guessed),
           area_id: i.area.value,
           compartment: i.compartment.value,
           store,
           content: i.name ? i.name.value : null,
-          kind: i.kind ? i.kind.value : null,
+          kind: i.leisure ? i.leisure.value() : null,
         });
         if (change) changes.push(change);
       }

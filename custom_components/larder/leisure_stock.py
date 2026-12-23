@@ -99,11 +99,18 @@ def leisure_stock(
 
     products = {p["key"]: p for p in stock_overview(hass, stock.minimums, stock)} if stock is not None else {}
 
-    def pack_size(content: str | None, package: str | None, weights: dict[str, Any] | None = None) -> dict[str, Any]:
+    def pack_size(content: str | None, package: str | None, weights: dict[str, Any] | None = None, item: dict[str, Any] | None = None) -> dict[str, Any]:
         """7.16 (#429): the size of one full pack as a number – entered or calculated by weight, else of the package."""
         size = stock.size_of(content, package) if stock is not None and content else None
         amount, unit = (size["amount"], size["unit"]) if size and size["unit"] in ("g", "ml") else (None, "g")
-        amount = (weights or {}).get("net_grams") or amount
+        # 7.23.1: never what is in it now – a pack counted in g / ml knows its full size or what it held at first
+        # An opened one without either says nothing rather than something wrong.
+        weights = weights or {}
+        if measured := (item or {}).get("measured"):
+            unit = measured["unit"]
+            amount = weights.get("full_net_grams") or (None if (item or {}).get("opened") else measured["amount"])
+        else:
+            amount = weights.get("net_grams") or amount
         return {f"pack_{'grams' if unit == 'g' else 'ml'}": amount} if amount else {}
 
     def container(
@@ -135,7 +142,7 @@ def leisure_stock(
             "brand": item.get("brand"),
             "ean": item.get("ean"),
             "package": item.get("package"),
-            **({} if item.get("container") else pack_size(item.get("content"), item.get("package"), None if item.get("measured") else weights)),
+            **({} if item.get("container") else pack_size(item.get("content"), item.get("package"), weights, item)),
             "filled_at": item.get("filled_at"),
             "use_by": bool(date_state is not None and date_state.attributes.get("use_by")),  # use-by date, not best before
             "image": (products.get(product_key(item.get("content"))) or {}).get("image"),

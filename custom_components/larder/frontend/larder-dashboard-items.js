@@ -7,6 +7,7 @@
  */
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
+const { installLeisureKind } = await import(`./larder-dashboard-leisure-kind.js${new URL(import.meta.url).search}`); // 7.23.1
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const MAX_ITEMS = 30;
@@ -37,6 +38,9 @@ const TEXT = {
     titleHousehold: "Haushaltsartikel anlegen",
     kindVoucher: "Gutschein",
     kindVoucherHint: "Mit Wert und Ablaufdatum – damit keiner verfällt",
+    kindLeisure: "Genuss / Hobby",
+    kindLeisureHint: "Kommt in einen Genuss-Bereich, z. B. Wein, Shisha-Tabak, Bastelsachen",
+    leisureArea: (name) => `Bitte bei „${name}“ noch den Genuss-Bereich wählen.`,
     kindMedicine: "Medikament",
     kindMedicineHint: "Mit Verfallsdatum, z. B. Ibuprofen, Nasenspray, Pflaster",
     titleMedicine: "Medikamente anlegen",
@@ -287,6 +291,9 @@ const TEXT = {
     titleHousehold: "Add household items",
     kindVoucher: "Voucher",
     kindVoucherHint: "With value and expiry date – so none expires unused",
+    kindLeisure: "Leisure / hobby",
+    kindLeisureHint: "Goes into a leisure area, e.g. wine, shisha tobacco, craft supplies",
+    leisureArea: (name) => `Please choose the leisure area for “${name}”.`,
     kindMedicine: "Medicine",
     kindMedicineHint: "With an expiry date, e.g. ibuprofen, nasal spray, plasters",
     titleMedicine: "Add medicines",
@@ -537,6 +544,9 @@ const TEXT = {
     titleHousehold: "Ajouter des articles d'entretien",
     kindVoucher: "Bon d'achat",
     kindVoucherHint: "Avec valeur et date d'expiration – pour qu'aucun ne se perde",
+    kindLeisure: "Plaisir / loisir",
+    kindLeisureHint: "Va dans une pièce plaisir, par ex. vin, tabac à chicha, bricolage",
+    leisureArea: (name) => `Choisis encore la pièce plaisir pour « ${name} ».`,
     kindMedicine: "Médicament",
     kindMedicineHint: "Avec date d'expiration, par ex. ibuprofène, spray nasal, pansements",
     titleMedicine: "Ajouter des médicaments",
@@ -787,6 +797,9 @@ const TEXT = {
     titleHousehold: "Huishoudartikelen toevoegen",
     kindVoucher: "Tegoedbon",
     kindVoucherHint: "Met waarde en vervaldatum – zodat er geen ongebruikt verloopt",
+    kindLeisure: "Genot / hobby",
+    kindLeisureHint: "Gaat naar een genotruimte, bijv. wijn, shishatabak, knutselspullen",
+    leisureArea: (name) => `Kies nog de genotruimte voor "${name}".`,
     kindMedicine: "Medicijn",
     kindMedicineHint: "Met vervaldatum, bijv. ibuprofen, neusspray, pleisters",
     titleMedicine: "Medicijnen toevoegen",
@@ -1455,17 +1468,16 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       kind.value = p.kind || u.kind || "pack";
       const area = el("select");
       area.dataset.f = "placed-area";
-      const fillAreas = () => {
-        const current = area.value || p.area_id || "";
-        area.replaceChildren();
-        for (const a of [{ id: "", name: t.noArea }, ...listAreas(hass, this._classic.larderLabel, current, scopeOfKind(kind.value))]) {
-          const o = el("option", "", a.name);
-          o.value = a.id;
-          area.append(o);
-        }
-        area.value = [...area.options].some((o) => o.value === current) ? current : "";
-      };
-      fillAreas();
+      const areasFor = (scope) => listAreas(hass, this._classic.larderLabel, p.area_id || "", scope ? scopeOfKind(scope) : null);
+      for (const a of areasFor(null)) {
+        const o = el("option", "", a.name);
+        o.value = a.id;
+        area.append(o);
+      }
+      area.value = p.area_id || "";
+      let refresh = () => {};
+      // 7.23.1: "Genuss / Hobby" too
+      const leisure = installLeisureKind({ el, kind, area, areas: areasFor, isLeisureArea, label: t.kindLeisure, noArea: t.noArea, original: kind.value, onChange: () => refresh() });
       const compartment = el("input");
       compartment.type = "text";
       compartment.maxLength = 60;
@@ -1479,12 +1491,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       const place = el("div", "placedplace");
       place.append(area, compartment);
       row.append(head, place);
-      const refresh = attachCompartmentChips(compartment, () => knownCompartments(hass, this._classic._devices, area.value), () => {});
-      area.addEventListener("change", refresh);
-      kind.addEventListener("change", () => {
-        fillAreas();
-        refresh();
-      });
+      refresh = attachCompartmentChips(compartment, () => knownCompartments(hass, this._classic._devices, area.value), () => {});
       if (u.line || p.known || u.corrected) {
         // 6.13 (#280): what the receipt said and what Larder recognised
         const seen = el("div", "hint", [u.line ? `🧾 ${u.line} → ${name.value}` : null, u.corrected ? this.correctedText(u.read) : null, p.known ? t.placedKnown : t.placedNew].filter(Boolean).join(" · "));
@@ -1502,7 +1509,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         row.append(hint);
       }
       list.append(row);
-      lines.push({ u, p, name, shown: name.value, count, size, kind, area, compartment });
+      lines.push({ u, p, name, shown: name.value, count, size, leisure, area, compartment });
     });
     const packSizeOf = (l) => {
       const n = parseInt(l.size.value, 10);
@@ -1541,6 +1548,12 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
       buttonsRow(button("cancel", t.cancel, () => this._closeDialog()), submit),
     );
     this._submit = async () => {
+      const open = lines.find((l) => l.name.value.trim() && l.leisure.missingArea());
+      if (open) {
+        status.textContent = t.leisureArea(open.name.value.trim());
+        open.area.focus();
+        return;
+      }
       if (receipt) {
         // 6.13 (#280): one call – known products join their place (and the list is ticked off), new ones and
         // moved ones are created at the place of their line; the price goes to the store of the receipt
@@ -1549,7 +1562,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         for (const l of lines) {
           const content = l.name.value.trim();
           if (!content) continue;
-          const row = { content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, kind: l.kind.value, ...packSizeOf(l) };
+          const row = { content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, kind: l.leisure.value(), ...packSizeOf(l) };
           const atSuggested = l.area.value === (l.p.area_id || "") && l.compartment.value.trim() === (l.p.compartment || "");
           if (!(l.p.known && content === l.p.name && atSuggested)) {
             Object.assign(row, { area_id: l.area.value || null, compartment: l.compartment.value.trim() });
@@ -1593,9 +1606,9 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
           continue;
         }
         if (shop && l.u.price) l.u.product = { ...l.u.product, store: shop };
-        const key = JSON.stringify([l.kind.value, l.area.value, l.compartment.value.trim()]);
-        if (!groups.has(key)) groups.set(key, { kind: l.kind.value, area_id: l.area.value || null, compartment: l.compartment.value.trim(), items: [] });
-        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, ...packSizeOf(l), ...(l.u.best_before ? { best_before: l.u.best_before } : l.u.best_before_read && l.kind.value !== "household" ? { best_before_read: l.u.best_before_read } : {}) });
+        const key = JSON.stringify([l.leisure.value(), l.area.value, l.compartment.value.trim()]);
+        if (!groups.has(key)) groups.set(key, { kind: l.leisure.value(), area_id: l.area.value || null, compartment: l.compartment.value.trim(), items: [] });
+        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, ...packSizeOf(l), ...(l.u.best_before ? { best_before: l.u.best_before } : l.u.best_before_read && !l.leisure.isLeisure() && l.leisure.value() !== "household" ? { best_before_read: l.u.best_before_read } : {}) });
       }
       if (!groups.size && !known.length) return;
       submit.disabled = true;
@@ -2907,6 +2920,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     const on = (name) => !this.feature || this.feature(name);
     if (on("household")) choices.append(choice("add-household", "🧻", t.kindHousehold, t.kindHouseholdHint, () => this.openItemsDialog("household")));
     if (on("medicines")) choices.append(choice("add-medicine", "💊", t.kindMedicine, t.kindMedicineHint, () => this.openItemsDialog("medicine")));
+    if (this.leisureShown && this.leisureShown()) choices.append(choice("add-leisure", "🍷", t.kindLeisure, t.kindLeisureHint, () => this.openItemsDialog("pack", { leisure: true }))); // 7.23.1
     if (on("vouchers")) choices.append(choice("add-voucher", "🎟️", t.kindVoucher, t.kindVoucherHint, () => this.openVoucherDialog()));
     // 5.1 (#125): recently used products, one tap adds one pack at its usual place
     const recent = el("div", "recent");
@@ -2928,12 +2942,16 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
 
     const area = el("select");
     area.dataset.f = "area";
-    for (const a of [{ id: "", name: t.noArea }, ...listAreas(hass, this._classic.larderLabel, null, scopeOfKind(kind))]) {
+    for (const a of [{ id: "", name: t.noArea }, ...listAreas(hass, this._classic.larderLabel, null, scopeOfKind(kind)).filter((x) => !(preset && preset.leisure) || isLeisureArea(x.id))]) {
       const o = el("option", "", a.name);
       o.value = a.id;
       area.append(o);
     }
-    const remembered = preset && preset.area_id ? preset.area_id : (this._opts.itemArea || {})[kind] || "";
+    if (preset && preset.leisure && area.options.length > 1) {
+      area.options[0].remove(); // 7.23.1: "Genuss / Hobby" always has an area
+      area.value = area.options[0].value;
+    }
+    const remembered = preset && preset.area_id ? preset.area_id : (this._opts.itemArea || {})[preset && preset.leisure ? "leisure" : kind] || "";
     if ([...area.options].some((o) => o.value === remembered)) area.value = remembered;
     const compartment = el("input");
     compartment.type = "text";
@@ -3340,7 +3358,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
             await hass.callWS(msg).catch(() => {});
           }
         }
-        this._opts.itemArea = { ...(this._opts.itemArea || {}), [kind]: area.value };
+        this._opts.itemArea = { ...(this._opts.itemArea || {}), [preset && preset.leisure ? "leisure" : kind]: area.value };
         this._saveOptions();
         const contents = fromReceipt.length ? [] : items.map((i) => i.content);
         const created = ((res && res.items) || []).map((it, i) => ({ ...it, content: contents[i] || "" }));

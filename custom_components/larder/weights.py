@@ -160,12 +160,20 @@ def summary(
     if not content:
         return {}
     unit = amount[1] if amount else None
+    full: dict[str, Any] | None = None
     if is_container(kind):
         # the amount is the content; the empty weight belongs to the container (remembered there)
         entered, order = {}, []
     elif amount:
-        # a pack counted in g / ml: the amount is the content, an empty weight can be entered
-        entered, order = entered_of({k: v for k, v in attrs.items() if k in ("tare", "weights_entered")})
+        # a pack counted in g / ml: the amount is the content now. 7.23.1: the weights of the full pack can be entered
+        # as well; the empty weight comes from them
+        given, given_order = entered_of(attrs)
+        whole = defaults_for(stock, content, kind, cc, attrs.get("package"), None)
+        if "net" not in whole and (start := _num(attrs.get("start_amount"))):
+            whole["net"] = (start, "start")
+        full = combine(given, given_order, whole)
+        by_hand = full["source"].get("tare") in ("entered", "calculated")
+        entered, order = ({"tare": full["values"]["tare"]}, ["tare"]) if by_hand else ({}, [])
     else:
         entered, order = entered_of(attrs)
     defaults = defaults_for(stock, content, kind, cc, attrs.get("package"), amount)
@@ -173,6 +181,8 @@ def summary(
         unit = size["unit"] if size["unit"] in ("g", "ml") else None
     result = combine(entered, order, defaults)
     values, source = result["values"], result["source"]
+    if full is not None and entered:
+        source["tare"] = full["source"]["tare"]
     out: dict[str, Any] = {}
     for key in WEIGHT_KEYS:
         if key in values:
@@ -190,6 +200,14 @@ def summary(
         out["left_grams"] = _round(left)
         if amount is None and values.get("net"):
             out["fill_level"] = max(0, min(100, round(100 * left / values["net"])))
+    if full is not None and full["values"].get("net"):
+        # `net_grams` and `gross_grams` stay what the pack holds and weighs now
+        for key, name in (("net", "full_net_grams"), ("gross", "full_gross_grams")):
+            if key in full["values"]:
+                out[name] = full["values"][key]
+        out["full_source"] = {k: v for k, v in full["source"].items() if k != "tare"}
+        if (net := full["values"].get("net")) and amount[0] <= net + TOLERANCE:
+            out["fill_level"] = max(0, min(100, round(100 * amount[0] / net)))
     return out
 
 

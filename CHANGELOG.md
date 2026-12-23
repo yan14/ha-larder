@@ -3,6 +3,13 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.23.1
+
+- **Genuss / Hobby can be chosen when putting away**: next to food, household and medicine, in *Just put away*, in the list after a receipt or scan, and under **＋**. It offers only your *Genuss / Hobby* areas (the only one is chosen right away) and asks for no best-before date. Choosing such an area switches the kind along. It only shows when there is such an area and you may see it.
+- Fixed: for a pack counted in grams, the weight dialog took the *content of a full pack* for what is in it now – the pack stayed full although it had been weighed, and the *weight with content* was lost. Weighing counts now, the weights of the full pack are kept next to it, and the fill level follows (*98 g, 49 %*).
+- A closed pack with a new weight far below its size: Larder asks whether that is what is left. *Yes* keeps the size, stores the rest and marks the pack as opened.
+- For add-ons: `pack_grams` (`pack_ml`) in `larder.get_stock` is always the size of the full pack. A pack counted in grams keeps the amount it had before the first take; an opened one whose size is not known has no `pack_grams`. New fields `full_net_grams`, `full_gross_grams` and `full_source`; `net_grams` stays what is in it now.
+
 ## 7.23.0
 
 Block 106: an interface for every area. Everything is added; answers without the new fields stay as they are.

@@ -25,7 +25,7 @@ const TEXT = {
     tare: "Leergewicht (Packung, Dose)",
     gross: "Gewicht mit Inhalt",
     net: "Inhalt einer vollen Packung",
-    source: { entered: "eingegeben", calculated: "berechnet", remembered: "gemerkt", package: "Packungsangabe", own: "eigene Angabe", amount: "aktuelle Menge", packs: "aus den Packungen" },
+    source: { entered: "eingegeben", calculated: "berechnet", remembered: "gemerkt", package: "Packungsangabe", own: "eigene Angabe", amount: "aktuelle Menge", packs: "aus den Packungen", start: "Anfangsmenge" },
     estimate: "1 ml zählt als 1 g – ein Schätzwert.",
     now: (left, fill) => `Noch ≈ ${left}${fill !== undefined ? ` (${fill} %)` : ""}`,
     scale: "Waage",
@@ -42,6 +42,9 @@ const TEXT = {
     usedUp: "Aufgebraucht – die Packung ist ausgebucht.",
     failed: "Speichern hat nicht geklappt.",
     nothing: "Nichts geändert.",
+    restAsk: (v, size) => `Die volle Packung hat ${size}. Sind ${v} der Rest in dieser Packung?`,
+    restYes: "Ja, das ist der Rest",
+    restNo: (v) => `Nein, voll sind es ${v}`,
   },
   en: {
     title: "⚖ Weight & fill level",
@@ -58,7 +61,7 @@ const TEXT = {
     tare: "Empty weight (pack, container)",
     gross: "Weight with content",
     net: "Content of a full pack",
-    source: { entered: "entered", calculated: "calculated", remembered: "remembered", package: "package size", own: "own value", amount: "current amount", packs: "from the packs" },
+    source: { entered: "entered", calculated: "calculated", remembered: "remembered", package: "package size", own: "own value", amount: "current amount", packs: "from the packs", start: "starting amount" },
     estimate: "1 ml counts as 1 g – an estimate.",
     now: (left, fill) => `About ${left} left${fill !== undefined ? ` (${fill} %)` : ""}`,
     scale: "Scale",
@@ -75,6 +78,9 @@ const TEXT = {
     usedUp: "Used up – the pack is booked out.",
     failed: "Saving did not work.",
     nothing: "Nothing changed.",
+    restAsk: (v, size) => `The full pack has ${size}. Is ${v} what is left in this pack?`,
+    restYes: "Yes, that is what is left",
+    restNo: (v) => `No, a full pack has ${v}`,
   },
   fr: {
     title: "⚖ Poids et niveau",
@@ -91,7 +97,7 @@ const TEXT = {
     tare: "Poids à vide (paquet, boîte)",
     gross: "Poids avec contenu",
     net: "Contenu d'un paquet plein",
-    source: { entered: "saisi", calculated: "calculé", remembered: "retenu", package: "indication du paquet", own: "valeur propre", amount: "quantité actuelle", packs: "d'après les paquets" },
+    source: { entered: "saisi", calculated: "calculé", remembered: "retenu", package: "indication du paquet", own: "valeur propre", amount: "quantité actuelle", packs: "d'après les paquets", start: "quantité de départ" },
     estimate: "1 ml compte comme 1 g – une estimation.",
     now: (left, fill) => `Il reste environ ${left}${fill !== undefined ? ` (${fill} %)` : ""}`,
     scale: "Balance",
@@ -108,6 +114,9 @@ const TEXT = {
     usedUp: "Terminé – le paquet est sorti du stock.",
     failed: "L'enregistrement a échoué.",
     nothing: "Rien n'a changé.",
+    restAsk: (v, size) => `Le paquet plein contient ${size}. Est-ce que ${v} est le reste de ce paquet ?`,
+    restYes: "Oui, c'est le reste",
+    restNo: (v) => `Non, plein, il contient ${v}`,
   },
   nl: {
     title: "⚖ Gewicht en vulniveau",
@@ -124,7 +133,7 @@ const TEXT = {
     tare: "Leeggewicht (verpakking, bak)",
     gross: "Gewicht met inhoud",
     net: "Inhoud van een volle verpakking",
-    source: { entered: "ingevuld", calculated: "berekend", remembered: "onthouden", package: "verpakkingsgrootte", own: "eigen waarde", amount: "huidige hoeveelheid", packs: "uit de verpakkingen" },
+    source: { entered: "ingevuld", calculated: "berekend", remembered: "onthouden", package: "verpakkingsgrootte", own: "eigen waarde", amount: "huidige hoeveelheid", packs: "uit de verpakkingen", start: "beginhoeveelheid" },
     estimate: "1 ml telt als 1 g – een schatting.",
     now: (left, fill) => `Nog ongeveer ${left}${fill !== undefined ? ` (${fill} %)` : ""}`,
     scale: "Weegschaal",
@@ -141,6 +150,9 @@ const TEXT = {
     usedUp: "Op – de verpakking is uitgeboekt.",
     failed: "Opslaan is mislukt.",
     nothing: "Niets veranderd.",
+    restAsk: (v, size) => `De volle verpakking bevat ${size}. Is ${v} de rest in deze verpakking?`,
+    restYes: "Ja, dat is de rest",
+    restNo: (v) => `Nee, vol is het ${v}`,
   },
 };
 
@@ -217,7 +229,8 @@ export function installWeights(Dashboard, { el, DOMAIN }) {
         const chip = button("chip", t.shares[share], () => {
           fill = share;
           for (const other of shares.querySelectorAll("button")) other.setAttribute("aria-pressed", String(other === chip));
-          if (info.net_grams) left.value = String(Math.round((info.net_grams * share) / 10) / 10);
+          const whole = info.full_net_grams || info.net_grams;
+          if (whole) left.value = String(Math.round((whole * share) / 10) / 10);
         });
         chip.dataset.share = String(share);
         chip.setAttribute("aria-pressed", "false");
@@ -233,11 +246,14 @@ export function installWeights(Dashboard, { el, DOMAIN }) {
     parts.push(leftWrap, weighedWrap);
     // the three weights
     parts.push(el("h3", "", t.weightsTitle), el("p", "hint", t.weightsHint));
-    const src = info.weights_source || {};
+    // 7.23.1: a pack counted in g / ml – these are the weights of the full pack, not of what is in it now
+    const fullPack = !box && measured;
+    const src = fullPack ? { tare: (info.weights_source || {}).tare, ...(info.full_source || {}) } : info.weights_source || {};
+    const known = fullPack ? { tare: info.tare_grams, gross: info.full_gross_grams, net: info.full_net_grams } : { tare: info.tare_grams, gross: info.gross_grams, net: info.net_grams };
     const fields = {};
     for (const key of box ? ["tare"] : ["tare", "gross", "net"]) {
       const entered = src[key] === "entered" || (key === "tare" && box && src.tare === "remembered");
-      const input = numberInput(`weight-${key}`, entered ? info[`${key}_grams`] : undefined, info[`${key}_grams`] !== undefined ? String(info[`${key}_grams`]) : "–");
+      const input = numberInput(`weight-${key}`, entered ? known[key] : undefined, known[key] !== undefined ? String(known[key]) : "–");
       const wrap = el("label", "stockmin weightfield", t[key]);
       wrap.append(input);
       if (src[key] && !entered) {
@@ -279,6 +295,14 @@ export function installWeights(Dashboard, { el, DOMAIN }) {
     parts.push(error, el("div", "buttons"));
     parts[parts.length - 1].append(button("cancel", t.cancel, () => this._closeDialog()), submit);
     this._form.replaceChildren(...parts);
+    let answered = null;
+    this._form.oninput = () => (answered = null); // another value, another question
+    const likelyRest = (msg) => {
+      if (box || info.opened || !info.size_grams || ["left", "weighed", "fill"].some((k) => k in msg)) return null;
+      const tare = msg.tare ?? info.tare_grams;
+      const net = msg.net ?? (msg.gross !== undefined && tare !== undefined ? Math.round((msg.gross - tare) * 10) / 10 : null);
+      return net !== null && net > 0 && net < info.size_grams * 0.9 ? net : null;
+    };
     this._submit = async () => {
       const msg = { type: `${DOMAIN}/pack_weight`, device_id: deviceId };
       const clear = [];
@@ -290,6 +314,7 @@ export function installWeights(Dashboard, { el, DOMAIN }) {
         } else msg[key] = value;
       }
       if (clear.length) msg.clear = clear;
+      if (fullPack && ["gross", "net"].some((key) => key in msg || clear.includes(key))) msg.full = true;
       if (weighed.value !== "" && num(weighed) !== null) msg.weighed = num(weighed);
       else if (fill !== null && !info.net_grams) msg.fill = fill;
       else if (left.value !== "" && num(left) !== null && String(num(left)) !== String(measured ? info.left_grams : "")) msg.left = num(left);
@@ -300,6 +325,30 @@ export function installWeights(Dashboard, { el, DOMAIN }) {
         this._closeDialog();
         this.showNotice(t.nothing);
         return;
+      }
+      // 7.23.1: a closed pack with far less than its size – is that what is left?
+      const rest = likelyRest(msg);
+      if (rest !== null && !answered) {
+        const yes = button("submit", t.restYes, () => {
+          answered = "rest";
+          this._submit();
+        });
+        yes.dataset.role = "weight-rest-yes";
+        const no = button("", t.restNo(grams(rest, hass)), () => {
+          answered = "full";
+          this._submit();
+        });
+        no.dataset.role = "weight-rest-no";
+        const row = el("div", "buttons");
+        row.append(no, yes);
+        error.replaceChildren(el("p", "", t.restAsk(grams(rest, hass), grams(info.size_grams, hass))), row);
+        return;
+      }
+      if (rest !== null && answered === "rest") {
+        delete msg.net;
+        delete msg.gross;
+        delete msg.full;
+        msg.left = rest;
       }
       submit.disabled = true;
       error.textContent = "";

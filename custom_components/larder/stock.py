@@ -1040,7 +1040,7 @@ def pack_entries(hass: HomeAssistant, exclude: set[str] | None = None) -> list[d
                     else {}
                 ),
                 # 7.15 (#428, #404, #406): weights entered by hand, what is left of the opened pack, a linked scale
-                **{k: attrs[k] for k in ("tare", "gross", "net", "weights_entered", "left") if attrs.get(k) not in (None, "")},
+                **{k: attrs[k] for k in ("tare", "gross", "net", "weights_entered", "left", "start_amount") if attrs.get(k) not in (None, "")},
                 "battery": attrs.get("battery"),  # 6.22 (#307)
                 "image": attrs.get("image"),  # 6.24 (#309): front picture from Open Food Facts
                 "use_by": attrs.get("use_by"),  # 6.25 (#250): set by hand (True/False) or None
