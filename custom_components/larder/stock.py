@@ -1588,6 +1588,8 @@ async def _async_move_packs(
             and p["best_before"] == source["best_before"]
             and (p["area_id"] or None) == (area_id or None)
             and p["compartment"] == compartment
+            # 7.23.2: an amount (counted in g / ml, or the rest of an opened pack) would be lost in "2 pieces"
+            and not any(x.get("measured") or x.get("left") for x in (p, source))
         ),
         None,
     )
@@ -1862,6 +1864,20 @@ async def async_put_away(
     return result
 
 
+def _measured_size(hass: HomeAssistant, key: str, kind: str) -> tuple[int, str] | None:
+    """7.23.2: the size of a full pack of a product counted in g / ml, when one in stock knows it."""
+    from .weights import summary  # noqa: PLC0415 - avoids an import cycle
+
+    stock = hass.data.get(DOMAIN, {}).get("stock")
+    for pack in pack_entries(hass):
+        if product_key(pack["content"]) != key or pack["kind"] != kind or not (measured := pack.get("measured")):
+            continue
+        weights = summary(pack, stock=stock, content=pack["content"], kind=kind, cc=pack["cc"], amount=(measured["amount"], measured["unit"]))
+        if full := weights.get("full_net_grams"):
+            return max(1, round(full)), "grams" if measured["unit"] == "g" else "milliliters"
+    return None
+
+
 async def async_add_known(hass: HomeAssistant, known: dict[str, Any], packs: int = 1, fixed_place: bool = False, read: str | None = None) -> dict[str, Any]:
     """`packs` packs of a known product more, at its usual place (put away, shopping mode).
 
@@ -1881,7 +1897,7 @@ async def async_add_known(hass: HomeAssistant, known: dict[str, Any], packs: int
     target = next(
         (
             p for p in pack_entries(hass)
-            if product_key(p["content"]) == key and p["kind"] == known["kind"] and not p["best_before"] and not p["opened"]
+            if product_key(p["content"]) == key and p["kind"] == known["kind"] and not p["best_before"] and not p["opened"] and not p.get("measured")
             and (p["area_id"] or None) == (area_id or None) and p["compartment"] == compartment
         ),
         None,
@@ -1892,8 +1908,14 @@ async def async_add_known(hass: HomeAssistant, known: dict[str, Any], packs: int
         await entry.runtime_data.resettable["portions"].async_set_native_value(float(count))
         device_id = target["device_id"]
     else:
-        item = {"content": known["content"], "quantity": size, "unit": "pieces", "product": dict(known["product"])}
-        created = await async_create_items(hass, known["kind"], [item], area_id, compartment)
+        product = {k: v for k, v in known["product"].items() if k not in ("left", "start_amount", "opened")}
+        item = {"content": known["content"], "quantity": size, "unit": "pieces", "product": product}
+        items = [item]
+        if full := _measured_size(hass, key, known["kind"]):
+            # 7.23.2: the product is counted in g / ml – every new pack is one of its own with its full size
+            items = [{**item, "quantity": full[0], "unit": full[1], "product": dict(product)} for _ in range(packs)]
+            size = packs
+        created = await async_create_items(hass, known["kind"], items, area_id, compartment)
         count, device_id = size, created[0]["device_id"]
     stock = await async_get_stock(hass)
     stock.dismiss_product(known["content"])

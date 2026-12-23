@@ -539,7 +539,7 @@ class Journal:
             return
         if entry is None:
             # a bag or pack the booking removed: it comes back (with a new code)
-            item: dict[str, Any] = {"content": before["content"], "name": before["name"], "product": dict(before.get("product") or {})}
+            item: dict[str, Any] = {"content": before["content"], "name": before["name"], "product": dict(before.get("product") or {}), "restored": True}
             if before.get("count"):
                 item["quantity"] = before.get("amount") or before["count"]
                 if before.get("unit"):

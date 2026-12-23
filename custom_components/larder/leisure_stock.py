@@ -104,11 +104,11 @@ def leisure_stock(
         size = stock.size_of(content, package) if stock is not None and content else None
         amount, unit = (size["amount"], size["unit"]) if size and size["unit"] in ("g", "ml") else (None, "g")
         # 7.23.1: never what is in it now – a pack counted in g / ml knows its full size or what it held at first
-        # An opened one without either says nothing rather than something wrong.
+        # 7.23.2: without either (packs from before 7.23.1) it says nothing rather than something wrong.
         weights = weights or {}
         if measured := (item or {}).get("measured"):
             unit = measured["unit"]
-            amount = weights.get("full_net_grams") or (None if (item or {}).get("opened") else measured["amount"])
+            amount = weights.get("full_net_grams")
         else:
             amount = weights.get("net_grams") or amount
         return {f"pack_{'grams' if unit == 'g' else 'ml'}": amount} if amount else {}

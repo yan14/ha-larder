@@ -3,6 +3,12 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.23.2
+
+- Fixed: moving a pack counted in grams to a place where the same product already was made *2 pieces* of both, and the grams were lost. Such packs and opened ones with a known rest now stay entries of their own.
+- Fixed: putting away one more of a product counted in grams could turn *200 g* into *2 g*. It is a pack of its own now, with the size of the full pack.
+- For add-ons: `pack_grams` is left out while the size of a pack counted in grams is not known (packs from before 7.23.1), and a take no longer stores the rest as the size. The weight dialog asks for it, with one tap when the pack is still full.
+
 ## 7.23.1
 
 - **Genuss / Hobby can be chosen when putting away**: next to food, household and medicine, in *Just put away*, in the list after a receipt or scan, and under **＋**. It offers only your *Genuss / Hobby* areas (the only one is chosen right away) and asks for no best-before date. Choosing such an area switches the kind along. It only shows when there is such an area and you may see it.

@@ -150,3 +150,15 @@ test("7.23.1: far less than the size of a closed pack – asks whether it is the
     el.remove();
   }
 });
+
+test("7.23.2: unknown size of a pack counted in grams – asked once, one tap when it is still full", async () => {
+  const { hass, sent } = weighHass({ product: "Tabak", kind: "pack", net_grams: 150, left_grams: 150, weights_source: { net: "amount" }, sensors: [], sensor: "" });
+  const el = mount(hass);
+  await flush();
+  await el.openWeightDialog("dev6");
+  assert.match(role(el._form, "size-ask").textContent, /weiß Larder hier noch nicht.*Sie ist noch voll \(150 g\)/);
+  role(el._form, "size-full").click();
+  await el._submit();
+  assert.deepEqual(sent[0], { type: `${D}/pack_weight`, device_id: "dev6", net: 150, full: true });
+  el.remove();
+});

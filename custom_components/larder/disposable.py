@@ -223,6 +223,9 @@ async def async_create_items(
             await ents["portions"].async_set_native_value(float(quantity))
             if item.get("unit") in UNITS:
                 await ents["unit"].async_select_option(item["unit"])
+                if kind in PACK_KINDS and item["unit"] in ("grams", "milliliters") and not item.get("restored") and not ents["content"].product.get("opened"):
+                    # 7.23.2: a new pack counted in g / ml – what it holds now is the size of the full pack
+                    await ents["content"].async_set_product({"start_amount": float(quantity)}, replace=False)
         best_before = item.get("best_before")
         if best_before:
             await ents["best_before"].async_set_value(best_before)

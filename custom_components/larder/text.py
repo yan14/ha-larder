@@ -68,7 +68,7 @@ PRODUCT_FIELDS: dict[str, type] = {
     "tare": float,  # empty pack
     "gross": float,  # pack with its content
     "net": float,  # content
-    "start_amount": float,  # 7.23.1: g / ml of a pack counted that way before the first take
+    "start_amount": float,  # 7.23.1: g / ml of a pack counted that way when it was put away
     "weights_entered": str,  # e.g. "tare,gross" – the last two entered count
     "left": float,  # 7.15 (#404): what is left of the opened pack (g / ml)
 }

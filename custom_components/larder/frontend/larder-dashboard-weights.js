@@ -42,6 +42,8 @@ const TEXT = {
     usedUp: "Aufgebraucht – die Packung ist ausgebucht.",
     failed: "Speichern hat nicht geklappt.",
     nothing: "Nichts geändert.",
+    sizeAsk: "Wie groß die volle Packung ist, weiß Larder hier noch nicht. Trag es unten ein – oder:",
+    sizeFull: (v) => `Sie ist noch voll (${v})`,
     restAsk: (v, size) => `Die volle Packung hat ${size}. Sind ${v} der Rest in dieser Packung?`,
     restYes: "Ja, das ist der Rest",
     restNo: (v) => `Nein, voll sind es ${v}`,
@@ -78,6 +80,8 @@ const TEXT = {
     usedUp: "Used up – the pack is booked out.",
     failed: "Saving did not work.",
     nothing: "Nothing changed.",
+    sizeAsk: "Larder does not know the size of the full pack yet. Enter it below – or:",
+    sizeFull: (v) => `It is still full (${v})`,
     restAsk: (v, size) => `The full pack has ${size}. Is ${v} what is left in this pack?`,
     restYes: "Yes, that is what is left",
     restNo: (v) => `No, a full pack has ${v}`,
@@ -114,6 +118,8 @@ const TEXT = {
     usedUp: "Terminé – le paquet est sorti du stock.",
     failed: "L'enregistrement a échoué.",
     nothing: "Rien n'a changé.",
+    sizeAsk: "Larder ne connaît pas encore la taille du paquet plein. Indique-la plus bas – ou :",
+    sizeFull: (v) => `Il est encore plein (${v})`,
     restAsk: (v, size) => `Le paquet plein contient ${size}. Est-ce que ${v} est le reste de ce paquet ?`,
     restYes: "Oui, c'est le reste",
     restNo: (v) => `Non, plein, il contient ${v}`,
@@ -150,6 +156,8 @@ const TEXT = {
     usedUp: "Op – de verpakking is uitgeboekt.",
     failed: "Opslaan is mislukt.",
     nothing: "Niets veranderd.",
+    sizeAsk: "Larder weet nog niet hoe groot de volle verpakking is. Vul het hieronder in – of:",
+    sizeFull: (v) => `Hij is nog vol (${v})`,
     restAsk: (v, size) => `De volle verpakking bevat ${size}. Is ${v} de rest in deze verpakking?`,
     restYes: "Ja, dat is de rest",
     restNo: (v) => `Nee, vol is het ${v}`,
@@ -263,6 +271,18 @@ export function installWeights(Dashboard, { el, DOMAIN }) {
       }
       fields[key] = { input, entered, start: input.value };
       parts.push(wrap);
+    }
+    if (fullPack && !info.full_net_grams) {
+      // 7.23.2: packs from before 7.23.1 – asked once, then known
+      const ask = el("p", "hint", `${t.sizeAsk} `);
+      ask.dataset.role = "weight-size-ask";
+      const full = button("link", t.sizeFull(grams(info.net_grams, hass)), () => {
+        fields.net.input.value = String(info.net_grams);
+        ask.remove();
+      });
+      full.dataset.role = "weight-size-full";
+      ask.append(full);
+      parts.push(ask);
     }
     if (info.weights_estimate) parts.push(el("p", "hint", t.estimate));
     // a scale

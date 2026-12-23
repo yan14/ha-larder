@@ -41,8 +41,6 @@ class LarderPortions(NumberEntity, LarderResettable):
 
     async def async_set_native_value(self, value: float) -> None:
         before = self._attr_native_value
-        if self._kind in PACK_KINDS and 0 < value < (before or 0):
-            await self._async_remember_start(before)
         self._attr_native_value = value
         self.async_write_ha_state()
         if self._kind in PACK_KINDS and 0 < value < (before or 0):
@@ -55,18 +53,6 @@ class LarderPortions(NumberEntity, LarderResettable):
                 if self._cc not in domain_data.get("stock_quiet", set()) and (stock := domain_data.get("stock")):
                     stock.log_take(content.state, int(round((before or 0) - value)))
                 self.hass.async_create_task(async_check_stock(self.hass, content.state), f"{DOMAIN}_stock_{self._cc}")
-
-    async def _async_remember_start(self, amount: float) -> None:
-        """7.23.1: a pack counted in g / ml gets less – what it held at first is the size of the full pack."""
-        unit = self._sibling_state("select", "unit")
-        if unit is None or unit.state not in ("grams", "milliliters"):
-            return
-        from .devices import entry_of  # noqa: PLC0415 - avoids an import cycle
-
-        entry = entry_of(self.hass, self._cc)
-        content = entry.runtime_data.resettable.get("content") if entry is not None and getattr(entry, "runtime_data", None) else None
-        if content is not None and content.native_value and not content.product.get("start_amount"):
-            await content.async_set_product({"start_amount": float(amount)}, replace=False)
 
     async def async_reset(self) -> None:
         await self.async_set_native_value(0)

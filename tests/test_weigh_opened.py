@@ -43,7 +43,7 @@ async def test_counted_in_grams(hass: HomeAssistant, hass_ws_client) -> None:
     res = (await ask(gross=250, net=200, full=True))["result"]
     assert (res["left_grams"], res["tare_grams"], res["fill_level"], res["weights_source"]["tare"]) == (200, 50, 100, "calculated")
     res = (await ask(clear=["gross", "net"], full=True))["result"]
-    assert "full_net_grams" not in res and "fill_level" not in res and res["left_grams"] == 200
+    assert res["full_source"]["net"] == "start" and res["left_grams"] == 200
     # without `full` as before: net is the amount, gross is weighed
     assert (await ask(net=150))["result"]["left_grams"] == 150
     await ask(tare=50)
@@ -70,22 +70,30 @@ async def test_pack_grams_is_the_full_pack(hass: HomeAssistant, hass_ws_client) 
     pack = got["areas"][0]["containers"][0]
     assert (got["pack_grams"], got["grams"], pack["pack_grams"], pack["net_grams"], pack["fill_level"]) == (200, 147.5, 200, 147.5, 74)
     assert booked["undo_id"]
-    # opened, and nobody knows how much was in it: rather nothing than the rest
+    # a pack from before 7.23.1: nobody knows how big it was – not the rest, not even after the next take
     from custom_components.larder.devices import entry_of
 
     content = entry_of(hass, pack_entries(hass)[0]["cc"]).runtime_data.resettable["content"]
-    await content.async_set_product({"start_amount": None, "opened": "2026-12-01"}, replace=False)
+    await content.async_set_product({"start_amount": None}, replace=False)
     assert "pack_grams" not in await stock()
+    await take(10)
+    assert "pack_grams" not in await stock() and "start_amount" not in pack_entries(hass)[0]
     # the size entered by hand comes first
     await _ws(hass, hass_ws_client, type="larder/pack_weight", device_id=pack["device_id"], net=250, full=True)
     assert (await stock())["pack_grams"] == 250
 
 
-async def test_undo_forgets_the_first_amount(hass: HomeAssistant, hass_ws_client) -> None:
+async def test_undo_brings_the_size_back(hass: HomeAssistant, hass_ws_client) -> None:
     await _setup(hass, "AAAA")
     area = ar.async_get(hass).async_create("Keller")
     await _packs(hass, hass_ws_client, [{"content": "Tabak", "quantity": 200, "unit": "grams"}], area.id)
-    booked = await hass.services.async_call("larder", "take", {"product": "Tabak", "grams": 50}, blocking=True, return_response=True)
-    assert pack_entries(hass)[0]["start_amount"] == 200
+
+    async def take(grams):
+        return await hass.services.async_call("larder", "take", {"product": "Tabak", "grams": grams}, blocking=True, return_response=True)
+
+    await take(150)
+    booked = await take(50)  # used up
+    assert pack_entries(hass) == []
     await hass.services.async_call("larder", "undo", {"undo_id": booked["undo_id"]}, blocking=True, return_response=True)
-    assert "start_amount" not in pack_entries(hass)[0]
+    pack = pack_entries(hass)[0]
+    assert (pack["measured"]["amount"], pack["start_amount"]) == (50, 200)
