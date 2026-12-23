@@ -37,7 +37,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_CC, DATA_STOCK, DISPOSABLE_KINDS, DOMAIN, PACK_KINDS, larder_id
-from .devices import device_of
+from .devices import device_of, entry_of
 from .entity import kind_of
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
@@ -198,7 +198,7 @@ class Journal:
     def snapshot(self, cc: str) -> dict[str, Any] | None:
         """How an entry looks right now; None if it is gone (or not loaded: `{"loading": True}`)."""
         hass = self.hass
-        entry = next((e for e in hass.config_entries.async_entries(DOMAIN) if e.data.get(CONF_CC) == cc), None)
+        entry = entry_of(hass, cc)
         if entry is None:
             return None
         registry = er.async_get(hass)
@@ -276,6 +276,10 @@ class Journal:
         if (cc := self._cc_of_entity(entity_id)) is None:
             return
         old, new = event.data.get("old_state"), event.data.get("new_state")
+        if old is None and self.hass.state is not CoreState.running:
+            # 7.24.1: Home Assistant starts and the entries load – nothing happened; how they look is noted once it runs
+            self._known.setdefault(cc, {"loading": True})
+            return
         if old is not None and new is not None and old.state == new.state and all(old.attributes.get(k) == new.attributes.get(k) for k in WATCHED_ATTRS):
             return
         self._touch(cc, event.context.user_id)

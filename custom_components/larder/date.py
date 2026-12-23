@@ -46,6 +46,7 @@ from .estimate import (
 )
 from .expiry import soon_days
 from .shelf_life import format_duration
+from .tracking import track_place
 
 _LOGGER = logging.getLogger(__name__)
 # 7.14 (#427): an attribute update slower than this is logged once per entity, with the slow part
@@ -117,8 +118,6 @@ class LarderBestBefore(DateEntity, LarderResettable):
         @callback
         def _place_changed(event: Event) -> None:
             # moved into or out of the freezer, or an area renamed/relabelled: the attribute `storage` follows
-            if event.event_type == dr.EVENT_DEVICE_REGISTRY_UPDATED and event.data.get("device_id") != self.device_entry_id():
-                return
             # 7.14 (#427): an area change only for the containers in that area (not every container at once)
             # (without an own device area – area of an entity – every change still counts)
             if (
@@ -131,8 +130,7 @@ class LarderBestBefore(DateEntity, LarderResettable):
                 self._thawed = None  # back in the freezer (cooked first): not "thawed" any more
             self.async_write_ha_state()
 
-        self.async_on_remove(self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, _place_changed))
-        self.async_on_remove(self.hass.bus.async_listen(ar.EVENT_AREA_REGISTRY_UPDATED, _place_changed))
+        self.async_on_remove(track_place(self.hass, self._cc, _place_changed))
         if (last := await self._async_last_state()) is None:
             return
         self._thawed = last.attributes.get("thawed") if isinstance(last.attributes.get("thawed"), str) else None

@@ -7,19 +7,16 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfTime
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.event import (
-    TrackStates,
-    async_track_state_change_filtered,
-    async_track_time_change,
-)
+from homeassistant.helpers.event import async_track_time_change
 
 from .const import DOMAIN, SIGNAL_SETTINGS_CHANGED
 from .entity import LarderConfigEntry, LarderEntity, is_main
 from .expiry import days_left, soon_days, status_for
+from .tracking import track_date
 
 
 async def async_setup_entry(
@@ -49,11 +46,7 @@ class LarderDaysLeftSensor(SensorEntity, LarderEntity):
 
     async def async_added_to_hass(self) -> None:
         # The value follows from the date entity, nothing has to be restored.
-        self.async_on_remove(
-            async_track_state_change_filtered(
-                self.hass, TrackStates(False, set(), {"date"}), self._date_changed
-            ).async_remove
-        )
+        self.async_on_remove(track_date(self.hass, self._cc, self._refresh))
         # "Expires soon" is adjustable: rewrite the status when the settings change.
         self.async_on_remove(
             async_dispatcher_connect(self.hass, SIGNAL_SETTINGS_CHANGED, self.async_write_ha_state)
@@ -70,6 +63,7 @@ class LarderDaysLeftSensor(SensorEntity, LarderEntity):
             "date", DOMAIN, f"{self._cc}_best_before"
         )
 
+    @callback
     def _refresh(self) -> None:
         state = self.hass.states.get(self._date_entity_id) if self._date_entity_id else None
         best: date | None = None
@@ -81,11 +75,6 @@ class LarderDaysLeftSensor(SensorEntity, LarderEntity):
         self._best_before = best
         if self.hass is not None and self.entity_id:
             self.async_write_ha_state()
-
-    @callback
-    def _date_changed(self, event: Event[EventStateChangedData]) -> None:
-        if event.data["entity_id"] == self._date_entity_id:
-            self._refresh()
 
     @callback
     def _midnight(self, _now: Any) -> None:

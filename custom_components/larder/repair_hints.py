@@ -24,9 +24,7 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import (
-    TrackStates,
     async_call_later,
-    async_track_state_change_filtered,
     async_track_time_change,
 )
 
@@ -36,6 +34,7 @@ from .entity import kind_of
 from .estimate import storage_context
 from .expiry import days_left
 from .singleton import async_singleton
+from .tracking import track_domains
 
 DATA_REPAIRS = "repairs"
 LONG_EXPIRED_DAYS = 7
@@ -155,9 +154,7 @@ class Repairs:
             return
         hass = self.hass
         self._unsubs.append(
-            async_track_state_change_filtered(
-                hass, TrackStates(False, set(), {"date", "text"}), self._state_changed
-            ).async_remove
+            track_domains(hass, ("date", "text"), self._state_changed)
         )
         self._unsubs.append(hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._device_changed))
         self._unsubs.append(hass.bus.async_listen(ar.EVENT_AREA_REGISTRY_UPDATED, lambda _e: self.async_schedule()))

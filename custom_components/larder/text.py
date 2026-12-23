@@ -93,7 +93,7 @@ def clean_product(data: dict[str, Any]) -> dict[str, Any]:
                 number = round(float(str(value).replace(",", ".")), 2 if key in ("price", "value", "value_initial") else 1)
             except ValueError:
                 continue
-            if 0 <= number <= (100000 if key in ("tare", "gross", "net", "left") else 10000):
+            if 0 <= number <= (100000 if key in ("tare", "gross", "net", "left", "start_amount") else 10000):
                 out[key] = int(number) if number.is_integer() else number
         else:
             text = " ".join(str(value).split())[:_MAX_TEXT]

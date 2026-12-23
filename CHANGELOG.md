@@ -3,6 +3,12 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.24.1
+
+- **Much faster start of Home Assistant with many containers and packs.** Every entry watched the dates of all others and registered itself again with each new one, so the time exploded with their number. Now one listener serves all. In a test with 400 entries and a long history the start went from 17 to 2 seconds, with 800 entries (no history) from 29–151 to 5.
+- The words for recognising food are only prepared when their letters are in the name (before: 3,600 search patterns at each start), and the consumption of a product is found through an index.
+- The journal no longer checks every entry while Home Assistant is still loading.
+
 ## 7.24.0
 
 Block 109: calories, emergency supply, pets.

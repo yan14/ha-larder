@@ -673,28 +673,41 @@ _BY_ID = {e.id: e for e in reversed(ENTRIES)}  # 6.30: first row wins, as with n
 
 _KEYWORD_RES: dict[str, tuple[re.Pattern[str], re.Pattern[str]]] = {}
 _PLURAL = r"(?:e|en|n|s|es|er|ern)?"
-_UMLAUT_RES: dict[str, re.Pattern[str] | None] = {}
+_UMLAUT_RES: dict[str, re.Pattern[str]] = {}
+_UMLAUT_FORMS: dict[str, str | None] = {}
 # German plurals and diminutives with an umlaut: Wurst → Würste/Würstchen, Apfel → Äpfel, Nuss → Nüsse (ü → "ue")
 _UMLAUT_PLURAL = r"(?:e|en|er|ern|chen|lein)?"
 
 
-def _umlaut_pattern(part: str) -> re.Pattern[str] | None:
+def _umlaut_form(part: str) -> str | None:
+    """"wurst" → "wuerst": the last a/o/u (or au) as umlaut, None when there is none."""
+    if part not in _UMLAUT_FORMS:
+        vowels = [m for m in re.finditer(r"au|[aou]", part) if not part.startswith("e", m.end()) and part[max(m.start() - 1, 0):m.start()] not in ("e", "q")]
+        last = vowels[-1] if len(part) >= 4 and vowels else None
+        _UMLAUT_FORMS[part] = part[: last.start()] + ("aeu" if last.group() == "au" else last.group() + "e") + part[last.end():] if last else None
+    return _UMLAUT_FORMS[part]
+
+
+def _umlaut_pattern(part: str, text: str) -> re.Pattern[str] | None:
     """The part with its last a/o/u (or au) as umlaut, only as the end of a word – "wurst" also finds "bratwuerste"."""
-    if part in _UMLAUT_RES:
-        return _UMLAUT_RES[part]
-    pattern = None
-    vowels = [m for m in re.finditer(r"au|[aou]", part) if not part.startswith("e", m.end()) and part[max(m.start() - 1, 0):m.start()] not in ("e", "q")]
-    if len(part) >= 4 and vowels:
-        last = vowels[-1]
-        changed = part[: last.start()] + ("aeu" if last.group() == "au" else last.group() + "e") + part[last.end():]
-        pattern = re.compile(rf"(?:(?<![a-z0-9])|(?<=[a-z]{{3}})){re.escape(changed)}{_UMLAUT_PLURAL}(?![a-z0-9])")
-    _UMLAUT_RES[part] = pattern
-    return pattern
+    changed = _umlaut_form(part)
+    if changed is None or changed not in text:
+        return None
+    if part not in _UMLAUT_RES:
+        _UMLAUT_RES[part] = re.compile(rf"(?:(?<![a-z0-9])|(?<=[a-z]{{3}})){re.escape(changed)}{_UMLAUT_PLURAL}(?![a-z0-9])")
+    return _UMLAUT_RES[part]
 
 
 def _part_match(part: str, text: str) -> tuple[bool, bool]:
     """(matches, at the end of a word). Short parts only at the start of a word or as the base word at its end
     (reis ≠ kreis, but Milch|reis), long ones also in the middle of a word (Tomaten|suppe)."""
+    if part not in text:
+        # 7.24.1: nearly every keyword ends here, without a pattern – only an umlaut form can still match
+        if len(part) > 2 and ("ae" in text or "oe" in text or "ue" in text):
+            umlaut = _umlaut_pattern(part, text)
+            if umlaut is not None and umlaut.search(text):
+                return True, True
+        return False, False
     if (patterns := _KEYWORD_RES.get(part)) is None:
         word_start = re.compile(rf"(?<![a-z0-9]){re.escape(part)}")
         # base word: alone or after at least three letters (Milch|reis, but not K|reis)
@@ -708,7 +721,7 @@ def _part_match(part: str, text: str) -> tuple[bool, bool]:
     if at_end:
         return True, True
     if "ae" in text or "oe" in text or "ue" in text:
-        umlaut = _umlaut_pattern(part)
+        umlaut = _umlaut_pattern(part, text)
         if umlaut is not None and umlaut.search(text):
             return True, True
     if len(part) >= 5:
@@ -717,21 +730,23 @@ def _part_match(part: str, text: str) -> tuple[bool, bool]:
 
 
 def warm_up() -> None:
-    """6.11.1: compile the keyword patterns once, in the executor at setup.
+    """6.11.1: one lookup in the executor at setup, so the first state of an entry does not pay for the preparation.
 
-    Compiled lazily they took up to a second on a Raspberry Pi with the first state of a content entity
-    ("Updating state … took 0.4 seconds"); afterwards a lookup takes well under a millisecond.
+    7.24.1: patterns are only compiled for keywords whose letters are in the text – a handful instead of 3,600.
     """
     for text in ("warm up", "aufwärmen"):
-        # 6.30: past the result cache, so the patterns are compiled even when the text was looked up before
+        # 6.30: past the result cache
         _find_entry.__wrapped__(norm(text), "")
+
+
+_KEYWORDS: dict[str, tuple[bool, bool, tuple[str, ...]]] = {}  # weak, strict, parts
 
 
 def _keyword_score(keyword: str, text: str) -> tuple[bool, bool, int] | None:
     """(weak, at the end of a word, length) of the match, or None."""
-    weak = keyword.startswith("~")
-    strict = keyword.lstrip("~").startswith("=")
-    parts = keyword.lstrip("~=").split("+")
+    if (parsed := _KEYWORDS.get(keyword)) is None:
+        parsed = _KEYWORDS[keyword] = (keyword.startswith("~"), keyword.lstrip("~").startswith("="), tuple(keyword.lstrip("~=").split("+")))
+    weak, strict, parts = parsed
     at_end = False
     for part in parts:
         ok, end = _part_match(part, text)

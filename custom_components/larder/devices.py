@@ -24,6 +24,13 @@ def async_invalidate_entries(hass: HomeAssistant) -> None:
     hass.data.get(DOMAIN, {}).pop(DATA_BY_CC, None)
 
 
+@callback
+def async_note_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """An entry is set up: into the index (7.24.1 – not built anew for each of hundreds of entries at the start)."""
+    if (cc := entry.data.get(CONF_CC)) and (index := hass.data.get(DOMAIN, {}).get(DATA_BY_CC)) is not None:
+        index[cc] = entry
+
+
 def _index(hass: HomeAssistant) -> dict[str, ConfigEntry]:
     domain_data = hass.data.setdefault(DOMAIN, {})
     index = domain_data.get(DATA_BY_CC)

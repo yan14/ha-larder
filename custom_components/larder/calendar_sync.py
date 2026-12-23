@@ -41,9 +41,7 @@ from homeassistant.core import (
 )
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.event import (
-    TrackStates,
     async_call_later,
-    async_track_state_change_filtered,
 )
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
@@ -53,6 +51,7 @@ from .const import CONF_CC, DOMAIN, SERVICE_REBUILD_CALENDAR
 from .devices import entry_of
 from .estimate import async_get_estimator, storage_context
 from .singleton import async_singleton
+from .tracking import track_domains
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -150,9 +149,7 @@ class CalendarSync:
     @callback
     def async_start(self) -> None:
         if self._unsub_state is None:
-            self._unsub_state = async_track_state_change_filtered(
-                self.hass, TrackStates(False, set(), {"date", "text"}), self._state_changed
-            ).async_remove
+            self._unsub_state = track_domains(self.hass, ("date", "text"), self._state_changed)
         if self._unsub_started is None:
             self._unsub_started = async_at_started(self.hass, self._started)
 

@@ -113,6 +113,7 @@ class Stock:
         self.bought: list[dict[str, Any]] = []
         self.snoozed: dict[str, str] = {}  # product → until when "Again …?" is not suggested
         self.takes: list[dict[str, Any]] = []  # takes of packs: {"key", "day", "n"} (for the consumption)
+        self._takes_index: tuple[list[dict[str, Any]] | None, int, dict[Any, list[dict[str, Any]]]] = (None, 0, {})
         self.prices: dict[str, dict[str, Any]] = {}  # product → last known price per pack
         self.reorder_snoozed: dict[str, str] = {}  # product → until when "Running low" does not show it
         self.reorder_notified: list[str] = []  # products for which "Running low" was already reported
@@ -645,7 +646,17 @@ class Stock:
 
     def usage(self, content: str | None, package: str | None = None) -> dict[str, Any] | None:
         key = product_key(content)
-        return self.usage_of(key, [t for t in self.takes if t.get("key") == key], 0, 0, self.size_of(content, package)) if key else None
+        return self.usage_of(key, self.takes_of(key), 0, 0, self.size_of(content, package)) if key else None
+
+    def takes_of(self, key: str) -> list[dict[str, Any]]:
+        """7.24.1: the takes of a product through an index – asked for by every entry with every state."""
+        source, size, index = self._takes_index
+        if source is not self.takes or size != len(self.takes):
+            index = {}
+            for take in self.takes:
+                index.setdefault(take.get("key"), []).append(take)
+            self._takes_index = (self.takes, len(self.takes), index)
+        return index.get(key, [])
 
     def usage_of(self, key: str, takes: list[dict[str, Any]], count: int, amount: float | None, size: dict[str, Any] | None) -> dict[str, Any] | None:
         """7.19 (#432): by amount from the consumption log when it knows enough, else counted in packs as before."""

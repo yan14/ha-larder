@@ -35,7 +35,7 @@ from .cooking import async_setup_cooking_websocket
 from .cooking_mode import async_setup_cooking_mode
 from .datacare import async_setup_datacare_websocket
 from .date_photo import async_setup_date_photo
-from .devices import async_invalidate_entries, device_of
+from .devices import async_invalidate_entries, async_note_entry, device_of
 from .disposable import async_get_retired, async_setup_disposable_websocket
 from .entity import LarderConfigEntry, LarderRuntime, is_main
 from .estimate import async_get_estimator
@@ -110,7 +110,7 @@ from .weight_service import async_setup_weight_websocket
 async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bool:
     """Set up a container (the scan webhook is registered once for all containers)."""
     entry.runtime_data = LarderRuntime()
-    async_invalidate_entries(hass)  # 5.4: index ID → entry
+    async_note_entry(hass, entry)  # 5.4: index ID → entry
     shelf_life.set_default_language(hass.config.language)  # 6.2 (#172): words of the system language first
     # 6.11.1: the shelf-life keyword patterns compiled once outside the event loop (else the first state is slow)
     await async_singleton(hass, "shelf_life_warm", lambda: _async_warm_up(hass))
