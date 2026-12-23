@@ -94,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.24:** **🔥 calories** in the statistics, eaten and thrown away; **🔄 rotate the emergency supply** – eat what expires soon and buy it again with one tap; and if you like, switch on **🐾 pets** as a side of their own for food and litter.
+>
 > **7.23:** **🔌 An interface for every area** – automations read the stock and history of food and household too, book **by the gram** (18 g of coffee beans as soon as the machine is done), and a push gets **↩ Undo**. The blueprint *take one by tag* is repaired – please import it again.
 >
 > **7.22:** **🗒 What was it for?** One tap after throwing away (*bought too much*) or taking out (*for baking*), statistics and monthly report turn it into hints; the journal names the **dish** that used something; and **🥣 own mixes** like muesli go from the stock into a container with one tap.
->
-> **7.21:** **📸 Check the photo of the shopping first, then put away** – a list with ticks, the photo with marks above it, suggestions for unsure products, compared with the shopping list, and Larder remembers corrections (for the receipt too).
 
 
 

@@ -22,7 +22,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 - **[For automations](#for-automations)**: [For add-ons](#for-add-ons) · [For every area](#for-every-area) · [Meal plan and calendar](#meal-plan-and-calendar)
 - **[Storing safely: use-by date, thawed, do not refreeze](#storing-safely-use-by-date-thawed-do-not-refreeze)**
 - **[Hiding features](#hiding-features)**
-- **[Who may do what](#who-may-do-what)**
+- **[Who may do what](#who-may-do-what)**: [Pets](#pets)
 - **[Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers)**
 - **[Notifications: which blueprint for what?](#notifications-which-blueprint-for-what)**
 - **[Languages](#languages)**
@@ -524,6 +524,18 @@ No medicine cabinet, no prices? Under **Settings → Larder → Configure → Fe
 | Recipes into the recipe book (also from a photo, PDF or link), learned shelf lives | | ✓ |
 | Notifications: test message, watch a product / import blueprints | ✓ (📨 *Ask an admin* for the rest) | ✓ |
 | Voucher codes | | ✓ |
+
+### Pets
+
+Since 7.24, off by default: switch it on under **Settings → Larder → Configure → Features → Pets**. Then there is the side **🐾 Pets** for food, litter and treats next to household and pharmacy.
+
+- **Nothing to convert:** Larder recognises pet supplies by their name (*cat food*, *dog treats*, *cat litter*, well-known brands). What is there as a household item already moves to the new side by itself.
+- **Not recognised, or wrongly?** Tick or untick **🐾 For pets** in the product view. What you add with **＋ → 🐾 For pets** always belongs there.
+- **Put away as food?** The data care suggests making it a household item.
+- **Consumption and shopping** work as for household items: *lasts another … days*, minimum stock, cost per month in the statistics. The settings have a shopping list of its own under **Shopping**; without it the household list is used.
+- **Barcodes** are also looked up at Open Pet Food Facts.
+
+For automations they stay household items. When you switch the feature off, they are back there.
 
 ## Food, household, pharmacy, vouchers
 

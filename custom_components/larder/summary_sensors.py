@@ -134,7 +134,12 @@ async def _supply_days(hass: HomeAssistant) -> tuple[int | None, dict[str, Any]]
     if not estimator.supply_check:
         return None, {}
     report = supply_report(hass, int(estimator.supply_persons), int(estimator.supply_days), hass.config.language or "en")
-    return report["days_covered"], {"target_days": int(estimator.supply_days), "persons": int(estimator.supply_persons)}
+    return report["days_covered"], {
+        "target_days": int(estimator.supply_days),
+        "persons": int(estimator.supply_persons),
+        # 7.24 (#109): eat now and buy again
+        "rotate": [{k: r[k] for k in ("content", "best_before", "days_left", "buy")} for r in report["rotate"]],
+    }
 
 
 async def _rescue_rate(hass: HomeAssistant) -> tuple[int | None, dict[str, Any]]:

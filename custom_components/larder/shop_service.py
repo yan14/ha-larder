@@ -22,6 +22,7 @@ from homeassistant.helpers import config_validation as cv
 from .checkout import packs_of
 from .const import DOMAIN, KIND_PACK
 from .leisure_log import api_info, async_require_admin
+from .pets import is_pet, pets_list
 from .shopping import _base, default_list, is_leisure_product, leisure_list, product_list
 from .shopping_mode import TODO_SET_DESCRIPTION, description_text
 
@@ -64,7 +65,7 @@ async def async_add_product(
         known["brand"] = brand
     for_leisure = leisure or is_leisure_product(hass, name)
     kind = known.get("kind") or KIND_PACK
-    todo = product_list(hass, name) or (leisure_list(hass) if for_leisure else None) or default_list(hass, kind)
+    todo = product_list(hass, name) or (leisure_list(hass) if for_leisure else None) or (pets_list(hass) if kind == "household" and is_pet(hass, name) else None) or default_list(hass, kind)
     state = hass.states.get(todo) if todo else None
     if state is None:
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_shopping_list")

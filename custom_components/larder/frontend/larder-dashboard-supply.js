@@ -97,6 +97,7 @@ const TEXT = {
     ownDelete: "Löschen",
     ownDeleted: (name) => `„${name}“ gelöscht – die Produkte bekommen wieder ihren Vorschlag.`,
     title: "Notvorrat",
+    rotate: { title: "🔄 Jetzt essen, dann nachkaufen", intro: "Das läuft in den nächsten drei Monaten ab. Wer es rechtzeitig verbraucht und neu kauft, hat immer einen frischen Notvorrat.", until: (d) => `bis ${d}`, buy: "fehlt sonst im Notvorrat", recipes: "Rezeptideen damit", shop: "Nachkaufen: auf die Einkaufsliste", start: (n, d) => `🛟 Notvorrat: ${n === 1 ? "1 Sache läuft" : `${n} Sachen laufen`} bis ${d} ab – jetzt verbrauchen und nachkaufen` },
     intro: (p, d) => `Für ${p} ${p === 1 ? "Person" : "Personen"} und ${d} Tage, nach dem Beispielvorrat des BBK (Bundesamt für Bevölkerungsschutz und Katastrophenhilfe). Personen und Tage stellst du in den Einstellungen ein.`,
     covered: (n, d) => (n >= d ? `✅ Der Vorrat reicht für ${d} Tage.` : n > 0 ? `Der Vorrat reicht für etwa ${n} von ${d} Tagen.` : `Der Vorrat reicht noch keinen Tag (Ziel: ${d} Tage).`),
     food: "Getränke und Lebensmittel",
@@ -150,6 +151,7 @@ const TEXT = {
     ownDelete: "Delete",
     ownDeleted: (name) => `“${name}” deleted – its products get their suggestion again.`,
     title: "Emergency supply",
+    rotate: { title: "🔄 Eat now, then buy again", intro: "This expires within the next three months. Eat it in time and buy it again, and the supply always stays fresh.", until: (d) => `until ${d}`, buy: "then missing in the supply", recipes: "Recipe ideas with it", shop: "Buy again: onto the shopping list", start: (n, d) => `🛟 Emergency supply: ${n === 1 ? "1 thing expires" : `${n} things expire`} by ${d} – use now and buy again` },
     intro: (p, d) => `For ${p} ${p === 1 ? "person" : "persons"} and ${d} days, following the example supply of the German Federal Office of Civil Protection (BBK). Set persons and days in the settings.`,
     covered: (n, d) => (n >= d ? `✅ The supply lasts ${d} days.` : n > 0 ? `The supply lasts about ${n} of ${d} days.` : `The supply does not last a day yet (goal: ${d} days).`),
     food: "Drinks and food",
@@ -203,6 +205,7 @@ const TEXT = {
     ownDelete: "Supprimer",
     ownDeleted: (name) => `« ${name} » supprimé – ses produits reprennent la suggestion.`,
     title: "Réserve d'urgence",
+    rotate: { title: "🔄 À manger maintenant, puis à racheter", intro: "Cela périme dans les trois prochains mois. Consommé à temps et racheté, le stock d'urgence reste toujours frais.", until: (d) => `jusqu'au ${d}`, buy: "manquerait dans le stock", recipes: "Idées de recettes avec", shop: "Racheter : sur la liste de courses", start: (n, d) => `🛟 Stock d'urgence : ${n === 1 ? "1 chose périme" : `${n} choses périment`} d'ici le ${d} – à consommer et racheter` },
     intro: (p, d) => `Pour ${p} ${p === 1 ? "personne" : "personnes"} et ${d} jours, d'après la réserve type de l'Office fédéral allemand de protection civile (BBK). Personnes et jours se règlent dans les paramètres.`,
     covered: (n, d) => (n >= d ? `✅ La réserve tient ${d} jours.` : n > 0 ? `La réserve tient environ ${n} jours sur ${d}.` : `La réserve ne tient pas encore une journée (objectif : ${d} jours).`),
     food: "Boissons et aliments",
@@ -256,6 +259,7 @@ const TEXT = {
     ownDelete: "Verwijderen",
     ownDeleted: (name) => `„${name}” verwijderd – de producten krijgen weer hun voorstel.`,
     title: "Noodvoorraad",
+    rotate: { title: "🔄 Nu opeten, dan opnieuw kopen", intro: "Dit verloopt in de komende drie maanden. Op tijd opeten en opnieuw kopen houdt de noodvoorraad altijd vers.", until: (d) => `tot ${d}`, buy: "ontbreekt anders in de voorraad", recipes: "Receptideeën ermee", shop: "Opnieuw kopen: op de boodschappenlijst", start: (n, d) => `🛟 Noodvoorraad: ${n === 1 ? "1 ding verloopt" : `${n} dingen verlopen`} voor ${d} – nu opmaken en opnieuw kopen` },
     intro: (p, d) => `Voor ${p} ${p === 1 ? "persoon" : "personen"} en ${d} dagen, volgens de voorbeeldvoorraad van het Duitse Bundesamt für Bevölkerungsschutz (BBK). Personen en dagen stel je in bij de instellingen.`,
     covered: (n, d) => (n >= d ? `✅ De voorraad is genoeg voor ${d} dagen.` : n > 0 ? `De voorraad is genoeg voor ongeveer ${n} van ${d} dagen.` : `De voorraad is nog geen dag genoeg (doel: ${d} dagen).`),
     food: "Dranken en voedsel",
@@ -361,6 +365,74 @@ export function installSupply(Dashboard, { el, DOMAIN }) {
     }
   };
 
+  const shortDate = (hass, iso) => new Date(`${iso}T12:00:00`).toLocaleDateString((hass && hass.language) || "en", { day: "numeric", month: "long" });
+
+  /** 7.24 (#109): what of the supply expires in the coming months – recipe ideas, and onto the list again. */
+  proto._rotateBox = function _rotateBox(rows) {
+    if (!rows || !rows.length) return null;
+    const t = supplyTexts(this._hass);
+    const box = el("section", "stat supply");
+    box.dataset.role = "supply-rotate";
+    box.append(el("h3", "", t.rotate.title), el("p", "hint", t.rotate.intro));
+    for (const r of rows) {
+      const row = el("div", "boughtrow");
+      const text = el("span", "name");
+      text.append(el("span", "", r.content), el("span", "sub", [t.rotate.until(shortDate(this._hass, r.best_before)), r.area, r.buy ? t.rotate.buy : null].filter(Boolean).join(" · ")));
+      const act = (icon, label, role, run) => {
+        const b = button("", icon, run);
+        b.dataset.role = role;
+        b.title = label;
+        b.setAttribute("aria-label", `${label}: ${r.content}`);
+        return b;
+      };
+      row.append(text);
+      if (r.device_id && this._canGenerate && this._canGenerate() && (!this.feature || this.feature("recipes"))) {
+        row.append(act("🍳", t.rotate.recipes, "rotate-recipes", () => {
+          this.setView("recipes");
+          this.generateRecipes([r.device_id]);
+        }));
+      }
+      const shop = act("🛒", t.rotate.shop, "rotate-shop", async () => {
+        shop.disabled = true;
+        try {
+          const res = await this._hass.callWS({ type: `${DOMAIN}/stock_shop`, content: r.content });
+          this.showNotice(t.shopped((res && res.item) || r.content));
+        } catch {
+          this.showNotice(t.noList);
+          shop.disabled = false;
+        }
+      });
+      row.append(shop);
+      box.append(row);
+    }
+    return box;
+  };
+
+  /** Start page: only what expires within a month, and only when there is a supply to speak of. */
+  proto.loadRotation = async function loadRotation() {
+    if (this._supplyCheck === false) return;
+    try {
+      const data = (await this._hass.callWS({ type: `${DOMAIN}/supply` })) || {};
+      this._rotate = data.enabled !== false && data.days_covered > 0 ? (data.rotate || []).filter((r) => r.days_left <= 31) : [];
+    } catch {
+      this._rotate = [];
+    }
+    if (this._rotate.length) {
+      this._sig = "";
+      this._update();
+    }
+  };
+
+  proto.rotateLine = function rotateLine() {
+    const rows = this._supplyCheck === false ? [] : this._rotate || [];
+    if (!rows.length) return null;
+    const p = el("p", "goalline");
+    const b = button("link", supplyTexts(this._hass).rotate.start(rows.length, shortDate(this._hass, rows[rows.length - 1].best_before)), () => this.setView("supply"));
+    b.dataset.role = "supply-rotate-line";
+    p.append(b);
+    return p;
+  };
+
   proto._renderSupply = function _renderSupply() {
     const t = supplyTexts(this._hass);
     const data = this._supply;
@@ -374,6 +446,8 @@ export function installSupply(Dashboard, { el, DOMAIN }) {
     const covered = el("p", "lead", t.covered(data.days_covered, data.days));
     covered.dataset.role = "supply-covered";
     frag.append(covered);
+    const rotate = this._rotateBox(data.rotate);
+    if (rotate) frag.append(rotate);
     const food = el("section", "stat supply");
     food.dataset.role = "supply-food";
     food.append(el("h3", "", t.food));

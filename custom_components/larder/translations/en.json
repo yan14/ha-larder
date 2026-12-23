@@ -327,7 +327,8 @@
               "shopping_details": "Brand and package on the shopping list",
               "stock_lead_days": "Stock: days until the next shopping trip",
               "reorder_shopping": "Running low: add to the shopping list right away",
-              "todo_leisure": "Shopping list for Genuss / Hobby"
+              "todo_leisure": "Shopping list for Genuss / Hobby",
+              "todo_pets": "Shopping list for pets"
             },
             "data_description": {
               "todo_entity": "A to-do list of Home Assistant (e.g. “Shopping list”, Todoist, Bring!). Everything Larder puts on the shopping list goes here: emptied containers with the “Shopping list” switch, minimum stock, running low, meal plan ingredients (not twice). Single products can get another list on their card. Leave empty = off.",
@@ -336,7 +337,8 @@
               "shopping_details": "If the brand or package size of a container is known (e.g. after a barcode scan), it goes onto the list with the contents when emptying: \"Oats (Kölln, 500 g)\".",
               "stock_lead_days": "For the suggested minimum stock: as many packs as are used up in this time.",
               "reorder_shopping": "When a product with a minimum stock will only last the “days until the next shopping trip” according to the forecast, the start page lists it under “Running low” (event larder_running_low). With this on, it also goes onto the shopping list right away (once, not twice).",
-              "todo_leisure": "Optional: products from Genuss / Hobby areas (wine, tobacco, spirits …) go onto this list. Empty = the list as before. A list per product has priority."
+              "todo_leisure": "Optional: products from Genuss / Hobby areas (wine, tobacco, spirits …) go onto this list. Empty = the list as before. A list per product has priority.",
+              "todo_pets": "For food and litter while the feature “Pets” is on. Empty = the household list."
             }
           },
           "meal_plan": {
@@ -445,7 +447,9 @@
               "feature_recipes": "Recipes",
               "feature_pictures": "Product pictures",
               "feature_containers": "Reusable containers",
-              "feature_reasons": "Purpose and reason"
+              "feature_reasons": "Purpose and reason",
+              "feature_calories": "Calories in the statistics",
+              "feature_pets": "Pets"
             },
             "data_description": {
               "feature_prices": "Prices, values and cost in the stock, recipes and meal plan.",
@@ -453,7 +457,9 @@
               "feature_recipes": "Recipe book and recipe ideas.",
               "feature_pictures": "A picture of the product (Open Food Facts or an own photo) in stock, the product view and the shopping list. Off = no pictures; own photos are deleted.",
               "feature_containers": "Containers with a QR code or NFC tag (e.g. Zwilling Fresh & Save). Off = only packs and bags: no empty containers, no batch cooking and no container sizes in the dashboard.",
-              "feature_reasons": "After taking something out or throwing it away, one tap says what for or why – for the statistics and the monthly report. Off = no question."
+              "feature_reasons": "After taking something out or throwing it away, one tap says what for or why – for the statistics and the monthly report. Off = no question.",
+              "feature_calories": "Shows how many kilocalories were eaten and thrown away, as far as the nutrition is known.",
+              "feature_pets": "A side of its own 🐾 for food, litter and the like, with consumption, forecast and an own shopping list. Off by default."
             }
           },
           "community": {

@@ -244,6 +244,8 @@ template:
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fbudget.yaml)
 
+**🔥 Calories** (since 7.24): how many kilocalories were eaten and thrown away in the chosen period. Larder only calculates where nutrition **and** amount are known (grams or millilitres with kcal per 100 g, portions with kcal per portion), and says on how many takes that rests. Nothing is estimated, so the number is rather too low. Nutrition values come with scanning the barcode. Off: **Configure → Features → Calories in the statistics**.
+
 ## Export and import
 
 In the dashboard **More → 📦 Export and import** (administrators):

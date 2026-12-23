@@ -129,6 +129,7 @@ class Stock:
         self.price_history: dict[str, list[dict[str, Any]]] = {}
         # recently added products (5.1, #125), newest first: {"content", "kind", "product", "area_id", "compartment"}
         self.recent: list[dict[str, Any]] = []
+        self.pet_keys: dict[str, bool] = {}  # 7.24 (#103): said by the household, against the name
         # buy again by consumption (5.2, #128): product → {"name", "last": ISO date put on the list}
         self.auto_reorder: dict[str, dict[str, Any]] = {}
         self.opened_after: dict[str, dict[str, Any]] = {}  # 5.7: product → days after opening (from the pack)
@@ -183,6 +184,7 @@ class Stock:
         self.lists = {str(k): str(v) for k, v in (data.get("lists") or {}).items() if str(v).startswith("todo.")}
         # 7.13 (#425): products last seen in a "Genuss / Hobby" area (they keep going to its list once used up)
         self.leisure_keys = [str(k) for k in data.get("leisure_keys") or [] if k][-500:]
+        self.pet_keys = {str(k): v for k, v in (data.get("pet_keys") or {}).items() if isinstance(v, bool)}
         # 6.31 (#317/#319): weeks, months or a sensor
         self.intervals = {
             k: v for k, v in (data.get("intervals") or {}).items() if isinstance(v, dict) and (v.get("weeks") or v.get("months") or v.get("sensor"))
@@ -265,6 +267,7 @@ class Stock:
             "ean_names": self.ean_names,
             "lists": self.lists,
             "leisure_keys": self.leisure_keys,
+            **({"pet_keys": self.pet_keys} if self.pet_keys else {}),  # 7.24 (#103)
             "intervals": self.intervals,
             "sections": self.sections,
             "recurring": self.recurring,

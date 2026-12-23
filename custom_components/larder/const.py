@@ -73,6 +73,7 @@ CONF_NFC_NOTIFY = "nfc_notify"
 CONF_TODO_ENTITY = "todo_entity"  # default shopping list (food; also household without its own list)
 CONF_TODO_HOUSEHOLD = "todo_household"  # default shopping list for household items (optional)
 CONF_TODO_PHARMACY = "todo_pharmacy"  # default shopping list for medicines (optional)
+CONF_TODO_PETS = "todo_pets"  # 7.24 (#103): shopping list for pets (optional)
 CONF_TODO_LEISURE = "todo_leisure"  # 7.13 (#425): shopping list for "Genuss / Hobby" (optional)
 CONF_SECTION_ORDER = "section_order"  # order of the store sections on the shopping list (4.7)
 CONF_SUPPLY_CHECK = "supply_check"  # emergency supply check (4.7)
@@ -88,7 +89,8 @@ CONF_MILESTONES = "milestones"  # 7.12 (#383): household milestones (on by defau
 CONF_MONTHLY_BUDGET = "monthly_budget"  # 7.19 (#114): for food and household, 0 = none
 CONF_WASTE_GOAL = "waste_goal"  # 6.17 (#287): goal for the share thrown away in % (0 = none)
 # 6.16 (#263): features that can be switched off (the dashboard hides them; the data stays)
-FEATURES = ("medicines", "vouchers", "household", "prices", "meal_plan", "recipes", "pictures", "containers", "reasons")
+FEATURES = ("medicines", "vouchers", "household", "prices", "meal_plan", "recipes", "pictures", "containers", "reasons", "calories", "pets")
+FEATURES_OFF = ("pets",)  # 7.24 (#103): off until switched on
 CONF_FEATURES = tuple(f"feature_{name}" for name in FEATURES)
 CONF_MEALS = "meals"  # 6.14 (#251): meals of a day in the meal plan (comma-separated; empty = by language)
 CONF_THAW_DAYS = "thaw_days"  # thaw reminder this many days before the planned day

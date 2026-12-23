@@ -1129,7 +1129,7 @@ export function buildItems(kind, rows, vacuum = true) {
   return items;
 }
 
-export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, scopeOfKind, isLeisureArea = () => false, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion = null, preparePhoto = async (f) => f }) {
+export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), petsOn = () => false, petTexts = () => ({}), isPet = () => false, el, isAdmin, listAreas, todoLists, scopeOfKind, isLeisureArea = () => false, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion = null, preparePhoto = async (f) => f }) {
   const proto = Dashboard.prototype;
 
   const fmtDate = (hass, iso) => {
@@ -2640,6 +2640,8 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     if (inProduct && this._tableRowButton && scopeOfKind(p.kind) === "food") item.append(this._tableRowButton(p.name, () => onChanged({}))); // 6.3 (#174)
     if (inProduct && scopeOfKind(p.kind) === "food") item.append(...this._ownValues(p, onChanged));
     if (inProduct) item.append(...this._unitSettings(p, onChanged)); // 6.11 (Block 60)
+    const pet = inProduct && this.petToggle ? this.petToggle(p) : null; // 7.24 (#103)
+    if (pet) item.append(pet);
     if (!inProduct) item.append(this._historyLink(p.name, "stock-history"));
     const places = el("div", "places");
     for (const place of p.places) {
@@ -2726,7 +2728,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     frag.prepend(this._scopeSwitch());
     const leisureArea = (p) => (p.places || []).some((place) => isLeisureArea(place.area_id));
     const products = data.products.filter((p) =>
-      this._opts.scope === "leisure" ? leisureArea(p) : scopeOfKind(p.kind) === this._opts.scope, // #419
+      this._opts.scope === "leisure" ? leisureArea(p) : sideOf(p) === this._opts.scope, // #419
     );
     const groupBar = this.groupBarButtons(products, data.groups); // 7.20 (Block 108)
     if (groupBar.length) frag.querySelector(".bar").append(...groupBar);
@@ -2919,6 +2921,7 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
     // 6.16 (#263): only what is in use
     const on = (name) => !this.feature || this.feature(name);
     if (on("household")) choices.append(choice("add-household", "🧻", t.kindHousehold, t.kindHouseholdHint, () => this.openItemsDialog("household")));
+    if (petsOn()) choices.append(choice("add-pets", "🐾", petTexts(this._hass).add, petTexts(this._hass).addHint, () => this.openItemsDialog("household", { pets: true }))); // 7.24 (#103)
     if (on("medicines")) choices.append(choice("add-medicine", "💊", t.kindMedicine, t.kindMedicineHint, () => this.openItemsDialog("medicine")));
     if (this.leisureShown && this.leisureShown()) choices.append(choice("add-leisure", "🍷", t.kindLeisure, t.kindLeisureHint, () => this.openItemsDialog("pack", { leisure: true }))); // 7.23.1
     if (on("vouchers")) choices.append(choice("add-voucher", "🎟️", t.kindVoucher, t.kindVoucherHint, () => this.openVoucherDialog()));
@@ -3362,7 +3365,10 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
         this._saveOptions();
         const contents = fromReceipt.length ? [] : items.map((i) => i.content);
         const created = ((res && res.items) || []).map((it, i) => ({ ...it, content: contents[i] || "" }));
-        if (created.length) this._itemsCreated(kind, created);
+        const pets = preset && preset.pets ? items.map((i) => i.content) : [];
+        const unknown = [...new Set(pets.filter((content) => !isPet({ kind: "household", content })))];
+        if (unknown.length) await this.setPet(unknown, true); // 7.24 (#103): added as pet supplies, whatever the name
+        if (created.length) this._itemsCreated(kind, created, pets.length ? "pets" : null);
         else {
           this.setScope(scopeOfKind(kind));
           this.setView("containers");
@@ -3387,9 +3393,9 @@ export function installItems(Dashboard, { el, isAdmin, listAreas, todoLists, sco
   };
 
   /** After creating: label the bags (NFC stickers one after another or print labels). */
-  proto._itemsCreated = function _itemsCreated(kind, created) {
+  proto._itemsCreated = function _itemsCreated(kind, created, side = null) {
     const t = itemTexts(this._hass);
-    this.setScope(scopeOfKind(kind));
+    this.setScope(side || scopeOfKind(kind));
     this.setView("containers");
     if (kind !== "bag") {
       this._closeDialog();

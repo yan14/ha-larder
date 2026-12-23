@@ -30,6 +30,8 @@ const { installTogether, togetherTexts } = await import(`./larder-dashboard-toge
 const { installBatteries, batteryTexts } = await import(`./larder-dashboard-batteries.js${VERSION_QUERY}`);
 const { installPictures, shrinkPicture } = await import(`./larder-dashboard-pictures.js${VERSION_QUERY}`);
 const { installSafety } = await import(`./larder-dashboard-safety.js${VERSION_QUERY}`);
+const { installPets, isPet, petsOn, petTexts, setPets } = await import(`./larder-dashboard-pets.js${VERSION_QUERY}`); // 7.24 (#103)
+const { installCalories } = await import(`./larder-dashboard-calories.js${VERSION_QUERY}`); // 7.24 (#43)
 const { installReasons } = await import(`./larder-dashboard-reasons.js${VERSION_QUERY}`); // 7.22 (#434, #435)
 const { installMixes } = await import(`./larder-dashboard-mixes.js${VERSION_QUERY}`); // 7.22 (#436)
 const { installPhotoCheck, photoCheckTexts } = await import(`./larder-dashboard-photocheck.js${VERSION_QUERY}`); // 7.21 (Block 107)
@@ -167,6 +169,11 @@ export function describeDevices(hass, devices, now = new Date()) {
   });
 }
 
+/** The side of the dashboard an entry or product belongs to; 7.24 (#103): pet supplies have their own when switched on. */
+function sideOf(item) {
+  return isPet(item) ? "pets" : scopeOfKind(item.kind);
+}
+
 export function isSoon(row) {
   return row.content !== "" && row.days !== null && row.days <= (row.soon ?? SOON_DAYS);
 }
@@ -290,7 +297,7 @@ function loadOptions() {
       labelParts: raw.labelParts && typeof raw.labelParts === "object" ? raw.labelParts : { qr: true, name: true, content: false },
       labelLook: raw.labelLook && typeof raw.labelLook === "object" ? raw.labelLook : { color: "black", inverted: false, logo: false },
       itemArea: raw.itemArea && typeof raw.itemArea === "object" ? raw.itemArea : {},
-      scope: ["household", "pharmacy", "voucher"].includes(raw.scope) ? raw.scope : "food",
+      scope: ["household", "pharmacy", "voucher", "pets"].includes(raw.scope) ? raw.scope : "food",
       dataCareSeen: typeof raw.dataCareSeen === "string" ? raw.dataCareSeen : "", // 4.12: month the data care box was dismissed
       amounts: raw.amounts === "decimals" ? "decimals" : "fractions", // 7.8 (#397)
     };
@@ -557,6 +564,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadMonth();
       this.loadSpending(); // 7.19 (#114)
       this.loadMixes(); // 7.22 (#436)
+      this.loadRotation(); // 7.24 (#109)
       if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
       if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
       if (this.loadTidy) this.loadTidy(); // 6.26 (#182)
@@ -798,6 +806,7 @@ export class LarderDashboard extends HTMLElement {
       this.loadMonth();
       this.loadSpending(); // 7.19 (#114)
       this.loadMixes(); // 7.22 (#436)
+      this.loadRotation(); // 7.24 (#109)
       if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
       if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
       if (this.loadTidy) this.loadTidy(); // 6.26 (#182)
@@ -857,7 +866,7 @@ export class LarderDashboard extends HTMLElement {
   /** Only the rows of the chosen tab: food, household, pharmacy, vouchers or "Genuss / Hobby" (#419). */
   _scopeRows(rows) {
     const scope = this._opts.scope;
-    return rows.filter((r) => (scope === "leisure" ? !!r.leisure : !r.leisure && scopeOfKind(r.kind) === scope));
+    return rows.filter((r) => (scope === "leisure" ? !!r.leisure : !r.leisure && sideOf(r) === scope));
   }
 
   /** #419: may this user see "Genuss / Hobby", and is there such an area? */
@@ -1977,7 +1986,7 @@ export class LarderDashboard extends HTMLElement {
   _scopeSwitch(t = texts(this._hass)) {
     const box = el("div", "scope");
     box.setAttribute("role", "tablist");
-    const scopes = [["food", "🍎"], ["household", "🧻"], ["pharmacy", "💊"]].filter(([scope]) => this.scopesInUse().includes(scope)); // 6.16 (#263)
+    const scopes = [["food", "🍎"], ["household", "🧻"], ["pharmacy", "💊"], ["pets", "🐾"]].filter(([scope]) => this.scopesInUse().includes(scope)); // 6.16 (#263)
     // vouchers (4.8): only once there is one (not in the stock view and the statistics: no stock)
     if (this.feature("vouchers") && !["stock", "stats"].includes(this._view) && (this._opts.scope === "voucher" || this._rows().some((r) => r.kind === "voucher"))) scopes.push(["voucher", "🎟️"]);
     if (this.leisureShown() && this._view !== "stats") scopes.push(["leisure", "🍷"]); // 7.8.1 (#419): hidden until tapped
@@ -1999,12 +2008,12 @@ export class LarderDashboard extends HTMLElement {
   }
 
   setScope(scope) {
-    const next = ["household", "pharmacy", "voucher"].includes(scope) || (scope === "leisure" && this.leisureShown()) ? scope : "food";
+    const next = ["household", "pharmacy", "voucher"].includes(scope) || (scope === "pets" && petsOn()) || (scope === "leisure" && this.leisureShown()) ? scope : "food";
     if (next === "voucher") this.loadVoucherStats();
     if (next === this._opts.scope) return;
     this._opts.scope = next;
     saveOptions(this._opts);
-    if (this._view === "stats" && next === "household") this.loadHouseholdStats();
+    if (this._view === "stats" && ["household", "pets"].includes(next)) this.loadHouseholdStats(next);
     this._devicesCache = null; // #419: rows with or without "Genuss / Hobby"
     if (this._view === "stock" && (next === "leisure") !== !!this._stockLeisure) this.loadStock();
     // filters belong to the other scope (its areas and categories)
@@ -2052,7 +2061,7 @@ export class LarderDashboard extends HTMLElement {
     }
 
     // 6.29 (#328): the stock (all packs by product, minimum, prices) is a view of this page
-    if (this._opts.scope === "food" || this._opts.scope === "household") {
+    if (["food", "household", "pets"].includes(this._opts.scope)) {
       const toStock = el("button", "", `🗃️ ${this.stockTitle()}`);
       toStock.type = "button";
       toStock.dataset.role = "to-stock";
@@ -2778,12 +2787,12 @@ export class LarderDashboard extends HTMLElement {
       this._main.replaceChildren(frag);
       return;
     }
-    const scopeOf = (item) => scopeOfKind(item.kind);
+    const scopeOf = sideOf;
     // 6.29 (#327): thawed food has its own box – not twice on the start page
     const soon = sortRows(rows.filter((r) => scopeOf(r) === "food" && isSoon(r) && !(r.thawed && !r.frozen && this._thawedBox)), "date", this._lang());
     const isHh = (item) => scopeOf(item) !== "food";
     // household and pharmacy: expiring soon (with their longer warning), running low, bought
-    const others = ["household", "pharmacy", "voucher"].filter((scope) => this.scopesInUse().includes(scope)).map((scope) => ({
+    const others = ["household", "pets", "pharmacy", "voucher"].filter((scope) => this.scopesInUse().includes(scope)).map((scope) => ({
       scope,
       soon: sortRows(rows.filter((r) => scopeOf(r) === scope && isSoon(r)), "date", this._lang()),
       low: scope === "voucher" ? null : this._lowBox((item) => scopeOf(item) === scope),
@@ -2808,6 +2817,7 @@ export class LarderDashboard extends HTMLElement {
       this.goalLine(), // 6.17 (#287): the month against the goal
       this.budgetLine(), // 7.19 (#114)
       this.mixLine(), // 7.22 (#436)
+      this.rotateLine(), // 7.24 (#109)
       this.putAwayReminder && this.putAwayReminder(), // 6.18 (#298): details left for later
       this.batteryReminder && this.batteryReminder(), // 6.22 (Block 70)
       this.stocktakeReminder && this.stocktakeReminder(), // 6.26 (#182)
@@ -2844,7 +2854,7 @@ export class LarderDashboard extends HTMLElement {
     for (const [, node] of open) frag.append(node);
     for (const other of others) {
       const parts = [];
-      const head = el("h2", "section", `${{ pharmacy: "💊", voucher: "🎟️" }[other.scope] || "🧻"} ${t.scopes[other.scope]}`);
+      const head = el("h2", "section", `${{ pharmacy: "💊", voucher: "🎟️", pets: "🐾" }[other.scope] || "🧻"} ${t.scopes[other.scope]}`);
       head.dataset.role = `${other.scope}-section`;
       parts.push(head);
       if (other.soon.length) {
@@ -3215,7 +3225,12 @@ export class LarderDashboard extends HTMLElement {
         this._sig = "";
         this._update();
       }
+      if (setPets(res && res.pets)) {
+        this._sig = "";
+        this._update();
+      }
       this.applyFeatures((res && res.features) || {});
+      if (!this.scopesInUse().includes(this._opts.scope)) this.setScope("food"); // 7.24: pets switched off
       const everyone = !!(res && res.ai_everyone); // 6.38 (#343)
       if (everyone !== !!this._aiEveryone) {
         this._aiEveryone = everyone;
@@ -3253,6 +3268,7 @@ export class LarderDashboard extends HTMLElement {
     return [
       "food",
       ...[["household", "household"], ["pharmacy", "medicines"], ["voucher", "vouchers"]].filter(([, f]) => this.feature(f)).map(([s]) => s),
+      ...(petsOn() ? ["pets"] : []), // 7.24 (#103)
       ...(this.leisureShown() ? ["leisure"] : []), // 7.8.1 (#419)
     ];
   }
@@ -4708,11 +4724,11 @@ export class LarderDashboard extends HTMLElement {
   // ----- Statistik -----
 
   /** Household items: use and spending per month (#82). */
-  async loadHouseholdStats() {
+  async loadHouseholdStats(side = this._opts.scope) {
     const hass = this._hass;
     if (!hass || !hass.callWS) return;
     try {
-      this._hhStats = await hass.callWS({ type: `${DOMAIN}/household_statistics` });
+      this._hhStats = await hass.callWS({ type: `${DOMAIN}/household_statistics`, ...(petsOn() ? { pets: side === "pets" } : {}) });
     } catch {
       this._hhStats = { error: true };
     }
@@ -4723,7 +4739,7 @@ export class LarderDashboard extends HTMLElement {
   async loadStats() {
     const hass = this._hass;
     if (!hass || !hass.callWS) return;
-    if (this._opts.scope === "household") this.loadHouseholdStats();
+    if (["household", "pets"].includes(this._opts.scope)) this.loadHouseholdStats();
     const days = this._statsDays === undefined ? 90 : this._statsDays;
     this._statsDays = days;
     if (days === "year") {
@@ -4741,7 +4757,7 @@ export class LarderDashboard extends HTMLElement {
   _renderStats(t) {
     const frag = document.createDocumentFragment();
     frag.append(this._scopeSwitch(t));
-    if (this._opts.scope === "household") {
+    if (["household", "pets"].includes(this._opts.scope)) {
       this._renderHouseholdStats(t, frag);
       return;
     }
@@ -4806,6 +4822,8 @@ export class LarderDashboard extends HTMLElement {
         ),
       ),
     );
+    const calories = this.caloriesBox(st.calories, this._statsDays); // 7.24 (#43)
+    if (calories) frag.append(calories);
     const reasons = this.reasonsBox(st.reasons); // 7.22 (#434)
     if (reasons) frag.append(reasons);
     const spending = this.spendingBox(st.spending); // 7.19 (#336)
@@ -4899,13 +4917,13 @@ export class LarderDashboard extends HTMLElement {
     const de = this._lang().startsWith("de");
     const euro = (v) => (de ? `${v.toFixed(2).replace(".", ",")} €` : `€${v.toFixed(2)}`);
     if (!st.products.length) {
-      frag.append(el("p", "note", t.statsHhNone));
+      frag.append(el("p", "note", this._opts.scope === "pets" ? petTexts(this._hass).statsNone : t.statsHhNone));
       this._main.replaceChildren(frag);
       return;
     }
     const total = el("section", "stat");
     total.dataset.role = "hh-total";
-    total.append(el("h3", "", t.statsHhTitle));
+    total.append(el("h3", "", this._opts.scope === "pets" ? t.scopes.pets : t.statsHhTitle));
     const fig = el("div", "fig");
     fig.append(el("span", "num", st.cost_per_month ? euro(st.cost_per_month) : "–"), el("span", "lbl", t.statsHhPerMonth));
     const figs = el("div", "figs");
@@ -5281,7 +5299,7 @@ export class LarderDashboard extends HTMLElement {
   }
 }
 
-installItems(LarderDashboard, { el, isAdmin, listAreas, todoLists, scopeOfKind, isLeisureArea, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion, preparePhoto });
+installItems(LarderDashboard, { sideOf, petsOn, petTexts, isPet, el, isAdmin, listAreas, todoLists, scopeOfKind, isLeisureArea, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion, preparePhoto });
 installCook(LarderDashboard, { el, isAdmin, DOMAIN });
 installSupply(LarderDashboard, { el, DOMAIN });
 installDataCare(LarderDashboard, { el, DOMAIN, listAreas });
@@ -5295,6 +5313,8 @@ installTogether(LarderDashboard, { el, DOMAIN, isAdmin });
 installBatteries(LarderDashboard, { el, DOMAIN });
 installPictures(LarderDashboard, { el, DOMAIN });
 installSafety(LarderDashboard, { el, DOMAIN, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy), texts });
+installPets(LarderDashboard, { el, DOMAIN });
+installCalories(LarderDashboard, { el });
 installReasons(LarderDashboard, { el, DOMAIN });
 installMixes(LarderDashboard, { el, DOMAIN, isAdmin });
 installPhotoCheck(LarderDashboard, { el, DOMAIN, isAdmin });

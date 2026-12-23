@@ -327,7 +327,8 @@
               "shopping_details": "Marque et conditionnement sur la liste de courses",
               "stock_lead_days": "Stock : jours jusqu'aux prochaines courses",
               "reorder_shopping": "Bientôt épuisé : ajouter tout de suite à la liste de courses",
-              "todo_leisure": "Liste de courses Plaisir / Loisirs"
+              "todo_leisure": "Liste de courses Plaisir / Loisirs",
+              "todo_pets": "Liste de courses animaux"
             },
             "data_description": {
               "todo_entity": "Une liste de tâches de Home Assistant (par ex. « Liste de courses », Todoist, Bring!). Tout ce que Larder met sur la liste de courses y va : boîtes vidées avec l'interrupteur « Liste de courses », stock minimum, bientôt épuisé, ingrédients du plan de repas (pas en double). Certains produits peuvent avoir une autre liste sur leur carte. Vide = désactivé.",
@@ -336,7 +337,8 @@
               "shopping_details": "Si la marque ou le conditionnement d'une boîte est connu (par ex. après un scan de code-barres), il va sur la liste avec le contenu au moment de vider : « Flocons d'avoine (Kölln, 500 g) ».",
               "stock_lead_days": "Pour le stock minimum proposé : autant de paquets que ce qui est consommé pendant cette période.",
               "reorder_shopping": "Quand un produit avec stock minimum ne durera plus que les « jours jusqu'aux prochaines courses » selon la prévision, la page d'accueil l'affiche sous « Bientôt épuisé » (événement larder_running_low). Activé, il va aussi tout de suite sur la liste de courses (une fois, pas en double).",
-              "todo_leisure": "Facultatif : les produits des espaces Plaisir / Loisirs (vin, tabac, spiritueux …) vont sur cette liste. Vide = la liste comme avant. Une liste par produit a la priorité."
+              "todo_leisure": "Facultatif : les produits des espaces Plaisir / Loisirs (vin, tabac, spiritueux …) vont sur cette liste. Vide = la liste comme avant. Une liste par produit a la priorité.",
+              "todo_pets": "Pour nourriture et litière quand la fonction « Animaux » est activée. Vide = la liste de la maison."
             }
           },
           "meal_plan": {
@@ -445,7 +447,9 @@
               "feature_recipes": "Recettes",
               "feature_pictures": "Photos des produits",
               "feature_containers": "Boîtes réutilisables",
-              "feature_reasons": "But et raison"
+              "feature_reasons": "But et raison",
+              "feature_calories": "Calories dans les statistiques",
+              "feature_pets": "Animaux"
             },
             "data_description": {
               "feature_prices": "Prix, valeurs et coûts dans le stock, les recettes et le menu.",
@@ -453,7 +457,9 @@
               "feature_recipes": "Livre de recettes et idées de recettes.",
               "feature_pictures": "Une photo du produit (Open Food Facts ou propre photo) dans le stock, la fiche produit et la liste de courses. Désactivé = pas de photos ; les propres photos sont supprimées.",
               "feature_containers": "Boîtes avec code QR ou tag NFC (p. ex. Zwilling Fresh & Save). Désactivé = seulement des paquets et sachets : pas de boîtes vides, pas de cuisine en avance ni de tailles de boîtes.",
-              "feature_reasons": "Après avoir pris ou jeté quelque chose, un appui dit pour quoi ou pourquoi – pour les statistiques et le rapport mensuel. Désactivé = pas de question."
+              "feature_reasons": "Après avoir pris ou jeté quelque chose, un appui dit pour quoi ou pourquoi – pour les statistiques et le rapport mensuel. Désactivé = pas de question.",
+              "feature_calories": "Montre combien de kilocalories ont été mangées et jetées, si les valeurs nutritives sont connues.",
+              "feature_pets": "Un côté à part 🐾 pour nourriture, litière etc., avec consommation, prévision et liste de courses propre. Désactivé par défaut."
             }
           },
           "community": {

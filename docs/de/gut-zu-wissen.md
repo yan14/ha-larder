@@ -22,7 +22,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 - **[Für Automationen](#für-automationen)**: [Für Erweiterungen](#für-erweiterungen) · [Für alle Bereiche](#für-alle-bereiche) · [Wochenplan und Kalender](#wochenplan-und-kalender)
 - **[Sicher lagern: Verbrauchsdatum, aufgetaut, nicht wieder einfrieren](#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)**
 - **[Funktionen ausblenden](#funktionen-ausblenden)**
-- **[Wer darf was?](#wer-darf-was)**
+- **[Wer darf was?](#wer-darf-was)**: [Haustiere](#haustiere)
 - **[Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine)**
 - **[Benachrichtigungen: welcher Blueprint wofür?](#benachrichtigungen-welcher-blueprint-wofür)**
 - **[Sprachen](#sprachen)**
@@ -524,6 +524,18 @@ Ihr braucht keine Hausapotheke oder keine Preise? Unter **Einstellungen → Lard
 | Rezepte ins Rezeptbuch (auch aus Foto, PDF oder Link), gelernte Haltbarkeiten | | ✓ |
 | Benachrichtigungen: Testnachricht, Produkt beobachten / Blueprints importieren | ✓ (📨 *Admin fragen* für den Rest) | ✓ |
 | Gutschein-Codes | | ✓ |
+
+### Haustiere
+
+Seit 7.24, standardmäßig aus: Unter **Einstellungen → Larder → Konfigurieren → Funktionen → Haustiere** einschalten. Dann gibt es neben Haushalt und Apotheke die Seite **🐾 Haustiere** für Futter, Streu und Leckerlis.
+
+- **Nichts umbuchen:** Larder erkennt Haustiersachen am Namen (*Katzenfutter*, *Hundeleckerli*, *Katzenstreu*, bekannte Marken). Was schon als Haushaltsartikel da ist, wechselt von selbst auf die neue Seite.
+- **Nicht erkannt oder falsch erkannt?** In der Produktansicht **🐾 Für Haustiere** an- oder abhaken. Über **＋ → 🐾 Für Haustiere** Angelegtes gehört immer dazu.
+- **Als Lebensmittel eingeräumt?** Die Datenpflege schlägt vor, daraus einen Haushaltsartikel zu machen.
+- **Verbrauch und Einkauf** laufen wie bei Haushaltsartikeln: *reicht noch … Tage*, Mindestbestand, Kosten pro Monat in der Statistik. Unter **Einkaufen** in den Einstellungen gibt es eine eigene Einkaufsliste; ohne sie gilt die Haushaltsliste.
+- **Strichcodes** schlägt Larder auch bei Open Pet Food Facts nach.
+
+Für Automationen bleiben es Haushaltsartikel. Schaltest du die Funktion aus, stehen sie wieder dort.
 
 ## Lebensmittel, Haushalt, Apotheke, Gutscheine
 

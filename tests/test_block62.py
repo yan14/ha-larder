@@ -133,11 +133,11 @@ async def test_features_switched_off(hass: HomeAssistant, hass_ws_client) -> Non
     await hass.async_block_till_done()
     assert [i["content"] for i in collect_expiring(hass, None, medicines=True)] == ["Ibuprofen"]
     settings = (await _ws(hass, client, type="larder/settings"))["result"]
-    assert settings["features"] == dict.fromkeys(FEATURES, True)
+    assert settings["features"] == {**dict.fromkeys(FEATURES, True), "pets": False}
 
     await _options(hass, entry, feature_medicines=False, feature_meal_plan=False, feature_prices=False)
     settings = (await _ws(hass, client, type="larder/settings"))["result"]
-    assert settings["features"] == {**dict.fromkeys(FEATURES, True), "medicines": False, "meal_plan": False, "prices": False}
+    assert settings["features"] == {**dict.fromkeys(FEATURES, True), "medicines": False, "meal_plan": False, "prices": False, "pets": False}
     # no reminders for what is switched off; the data stays
     assert collect_expiring(hass, None, medicines=True) == []
     assert _pack(hass, "Ibuprofen")

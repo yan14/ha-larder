@@ -72,6 +72,7 @@ from .const import (
     CONF_TODO_ENTITY,
     CONF_TODO_HOUSEHOLD,
     CONF_TODO_LEISURE,
+    CONF_TODO_PETS,
     CONF_TODO_PHARMACY,
     CONF_VACUUM_DEFAULT,
     CONF_WASTE_GOAL,
@@ -90,6 +91,7 @@ from .const import (
     ESTIMATE_TABLE,
     ESTIMATE_TABLE_AI,
     FEATURES,
+    FEATURES_OFF,
     MAX_RECIPE_DAYS,
     MAX_SOON_DAYS,
     PLAN_SOURCES,
@@ -336,6 +338,7 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_TODO_HOUSEHOLD: ("todo_household", None, _entity),
     CONF_TODO_PHARMACY: ("todo_pharmacy", None, _entity),
     CONF_TODO_LEISURE: ("todo_leisure", None, _entity),  # 7.13 (#425)
+    CONF_TODO_PETS: ("todo_pets", None, _entity),  # 7.24 (#103)
     CONF_LONG_SOON_DAYS: ("long_soon_days", DEFAULT_LONG_SOON_DAYS, _number(1, 365)),
     CONF_NFC_NOTIFY: ("nfc_notify", True, _flag),
     CONF_REPAIR_HINTS: ("repair_hints", True, _flag),
@@ -371,7 +374,7 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_WASTE_GOAL: ("waste_goal", 0, _number(0, 50)),  # 6.17 (#287)
     CONF_MILESTONES: ("milestones", True, _flag),  # 7.12 (#383)
     # 6.16 (#263): features in use (all on by default)
-    **{key: (key, True, _flag) for key in CONF_FEATURES},
+    **{key: (key, key.removeprefix("feature_") not in FEATURES_OFF, _flag) for key in CONF_FEATURES},
 }
 
 # Upper limit for pure AI estimates per storage place (days); table and own values are not affected.
@@ -810,7 +813,7 @@ def estimate_best_before(filled: date, days: int) -> date:
 def feature_on(hass: HomeAssistant, name: str) -> bool:
     """6.16 (#263): is this feature in use? (On as long as the settings are not loaded.)"""
     estimator = hass.data.get(DOMAIN, {}).get("estimator")
-    return bool(getattr(estimator, f"feature_{name}", True))
+    return bool(getattr(estimator, f"feature_{name}", name not in FEATURES_OFF))
 
 
 def features(hass: HomeAssistant) -> dict[str, bool]:

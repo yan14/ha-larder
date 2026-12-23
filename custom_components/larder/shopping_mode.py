@@ -41,11 +41,13 @@ def shopping_lists(hass: HomeAssistant, stock, leisure: bool = True) -> list[str
 
     7.13 (#425): the list for "Genuss / Hobby" only for those who may see it (`leisure`).
     """
+    from .pets import pets_list  # noqa: PLC0415
     from .shopping import leisure_list  # noqa: PLC0415
 
     lists = [default_list(hass), default_list(hass, "household"), default_list(hass, "medicine")]
     if leisure:
         lists.append(leisure_list(hass))
+    lists.append(pets_list(hass))  # 7.24 (#103)
     lists += list(stock.lists.values())
     lists += [info.get("list") for info in stock.tracked.values()]
     lists += [r.get("list") for r in stock.recurring.values()]

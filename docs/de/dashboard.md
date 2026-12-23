@@ -244,6 +244,8 @@ template:
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fbudget.yaml)
 
+**🔥 Kalorien** (seit 7.24): wie viele Kilokalorien im gewählten Zeitraum gegessen und weggeworfen wurden. Larder rechnet nur, wo Nährwerte **und** Menge bekannt sind (Gramm oder Milliliter mit kcal pro 100 g, Portionen mit kcal pro Portion), und schreibt dazu, auf wie vielen Entnahmen das beruht. Geschätzt wird nichts; die Zahl ist also eher zu niedrig. Nährwerte kommen beim Scannen des Strichcodes dazu. Aus: **Konfigurieren → Funktionen → Kalorien in der Statistik**.
+
 ## Export und Import
 
 Im Dashboard **Mehr → 📦 Export und Import** (Administratoren):

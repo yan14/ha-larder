@@ -164,7 +164,11 @@ class LeisureLog:
         if not (record.get("content") and first):
             return False
         used = _pack_use(record)
+        from .calories import booking_kcal  # noqa: PLC0415 - avoids an import cycle
+
         extra = {"kind": before.get("kind"), **({"used": used} if used else {})}
+        if source.get("area_id") not in leisure and before.get("kind") not in (KIND_HOUSEHOLD, KIND_MEDICINE) and (kcal := booking_kcal(record)) is not None:
+            extra["kcal"] = kcal  # 7.24 (#43)
         if source.get("area_id") not in leisure:
             # food, household, medicine: only what is known, the log can get long
             lean = {

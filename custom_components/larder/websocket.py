@@ -19,6 +19,7 @@ from .entity import kind_of
 from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, features
 from .journal import journal_user
 from .nfc import SHORTCUTS, async_get_nfc
+from .pets import settings_info as pets_info
 from .qr import parse_qr
 from .sections import section_order
 from .shopping import any_list
@@ -247,6 +248,7 @@ async def ws_settings(
             "own_sections": dict((await async_get_stock(hass)).own_sections),
             # 6.16 (#263): features in use (what is off disappears from the dashboard)
             "features": features(hass),
+            **({"pets": pets} if (pets := pets_info(hass)) else {}),  # 7.24 (#103)
             # 6.38 (#343): the AI buttons for everyone, not only administrators
             "ai_everyone": bool(getattr(estimator, "ai_everyone", False)),
         },

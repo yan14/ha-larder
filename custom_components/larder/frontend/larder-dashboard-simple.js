@@ -699,7 +699,7 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
           type: `${DOMAIN}/stock_min`,
           content,
           min: value,
-          kind: this._opts && this._opts.scope === "household" ? "household" : "pack",
+          kind: this._opts && ["household", "pets"].includes(this._opts.scope) ? "household" : "pack",
         });
         this._closeDialog();
         this.showNotice(t.watchSaved(content, value));

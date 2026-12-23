@@ -9,6 +9,7 @@ lower bound. Missing things go onto the right shopping list with 🛒.
 
 from __future__ import annotations
 
+from datetime import date
 import re
 from typing import Any
 
@@ -17,6 +18,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
 from .const import CONF_CC, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, NON_FOOD_KINDS, pick
 from .entity import kind_of
@@ -34,6 +36,11 @@ FOOD_GROUPS: dict[str, tuple[float, str]] = {
     "fats": (0.357, "kg"),
 }
 PORTION_KG = 0.3
+ROTATE_DAYS = 92  # 7.24 (#109): "the coming months"
+ROTATE_LONG = 90  # days between filling and the date: food that keeps
+ROTATE_FRESH = 21  # bread, fruit and vegetables have a date this close even when bought today
+ROTATE_MAX = 30
+_KEEPS = re.compile(r"dose|konserve|haltbar|h-milch|eingelegt|getrocknet|knäcke|zwieback|canned|tinned|\bcan\b|uht|dried|conserve|boîte|blik|houdbar")
 
 _FOOD_WORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("drinks", ("wasser", "sprudel", "saft", "schorle", "limo", "eistee", "getränk", "water", "juice", "lemonade", "drink")),
@@ -122,6 +129,8 @@ def food_group(content: str | None) -> str | None:
     text = f" {' '.join((content or '').casefold().split())} "
     if not text.strip():
         return None
+    for oil in (" in öl ", " in olivenöl ", " in oil ", " in olive oil "):
+        text = text.replace(oil, " ")  # 7.24: tuna in oil is fish, not oil
     for group, words in _FOOD_WORDS:
         if any(w in text for w in words):
             return group
@@ -173,8 +182,62 @@ def _entries(hass: HomeAssistant) -> list[dict[str, Any]]:
             if kind in (KIND_HOUSEHOLD, KIND_MEDICINE):
                 packs = max(1, packs / max(1, int(attrs.get("pack_size") or 1)))
             amount = (package[0] * packs, package[1])
-        out.append({"content": content, "kind": kind, "amount": amount})
+        out.append({"content": content, "kind": kind, "amount": amount, "cc": cc, "opened": bool(attrs.get("opened"))})
     return out
+
+
+def _rotation(hass: HomeAssistant, entries: list[dict[str, Any]], spare: dict[str, float]) -> list[dict[str, Any]]:
+    """7.24 (#109): what of the emergency supply expires in the coming months – eat it now and buy it again.
+
+    Only what keeps long and is stored like that: not from the fridge or freezer, not opened, and with at least
+    `ROTATE_LONG` days between filling and its date – for packs, see below (fresh food expires soon anyway, the start page tells about it).
+    `buy`: without it the group is below the recommendation.
+    """
+    from .date import _storage_key  # noqa: PLC0415 - avoids an import cycle
+    from .devices import device_of  # noqa: PLC0415
+    from .estimate import storage_context  # noqa: PLC0415
+    from .household import leisure_area_ids  # noqa: PLC0415
+    from .shelf_life import FREEZER, FRIDGE, PANTRY, find_entry  # noqa: PLC0415
+
+    registry = er.async_get(hass)
+    today, leisure = dt_util.now().date(), leisure_area_ids(hass)
+    out: list[dict[str, Any]] = []
+    for item in entries:
+        if item["kind"] in NON_FOOD_KINDS or item["opened"] or not (group := food_group(item["content"])):
+            continue
+        try:
+            best = date.fromisoformat(_state(hass, registry, "date", item["cc"], "best_before") or "")
+        except ValueError:
+            continue
+        left = (best - today).days
+        if not 0 <= left <= ROTATE_DAYS:
+            continue
+        filled = dt_util.parse_datetime(_state(hass, registry, "datetime", item["cc"], "filled_at") or "")
+        if filled is not None:
+            if (best - dt_util.as_local(filled).date()).days < ROTATE_LONG:
+                continue
+        elif left <= ROTATE_FRESH and not _KEEPS.search(item["content"].lower()):
+            # packs do not say when they came. Outside the fridge a date weeks away means it keeps; closer to it the
+            # shelf-life table decides (it takes canned food for fresh, hence the words)
+            row = find_entry(item["content"])
+            if row is not None and (row.perishable or (row.days.get(PANTRY) or 0) < ROTATE_LONG):
+                continue
+        context = storage_context(hass, item["cc"])
+        if _storage_key(context.area_name, tuple(context.label_texts), context.storage_hint) in (FREEZER, FRIDGE):
+            continue
+        device = device_of(hass, item["cc"])
+        if device is not None and device.area_id in leisure:
+            continue
+        amount = item["amount"]
+        out.append(
+            {
+                "content": item["content"], "best_before": best.isoformat(), "days_left": left, "group": group,
+                "device_id": device.id if device else None, "area": context.area_name,
+                **({"amount": round(amount[0], 2), "unit": amount[1]} if amount else {}),
+                "buy": spare.get(group, 0) - (amount[0] if amount else 0) < 0,
+            }
+        )
+    return sorted(out, key=lambda r: (r["best_before"], r["content"].casefold()))[:ROTATE_MAX]
 
 
 def supply_report(hass: HomeAssistant, persons: int, days: int, language: str = "en") -> dict[str, Any]:
@@ -183,7 +246,8 @@ def supply_report(hass: HomeAssistant, persons: int, days: int, language: str = 
     sums = {g: 0.0 for g in FOOD_GROUPS}
     unknown = {g: 0 for g in FOOD_GROUPS}
     found: dict[str, list[str]] = {k: [] for k in ITEMS}
-    for item in _entries(hass):
+    entries = _entries(hass)
+    for item in entries:
         text = f" {item['content'].casefold()} "
         if item["kind"] not in NON_FOOD_KINDS:
             group = food_group(item["content"])
@@ -209,7 +273,9 @@ def supply_report(hass: HomeAssistant, persons: int, days: int, language: str = 
     food_share = min(g["share"] for g in groups if g["key"] != "drinks")
     drink_share = next(g["share"] for g in groups if g["key"] == "drinks")
     names = pick(SHOP_NAMES, language)
+    rotate = _rotation(hass, entries, {g["key"]: g["have"] - g["need"] for g in groups})
     return {
+        "rotate": rotate,  # 7.24 (#109)
         "persons": persons,
         "days": days,
         "groups": groups,

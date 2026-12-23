@@ -26,6 +26,7 @@ MIN_TAKES = 2  # used at least this often (in the remembered takes) → a minimu
 def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
     """Gaps per kind: {"no_price": [...], "no_date": [...], "opened_no_date": [...], "no_place": [...], "no_min": [...]}."""
     from .household import leisure_area_ids, looks_household  # noqa: PLC0415 - avoids an import cycle
+    from .pets import looks_pet, pets_on  # noqa: PLC0415
 
     leisure = leisure_area_ids(hass)  # 7.12 (#423): "Genuss / Hobby" needs no best-before date
     area_of: dict[str, str | None] = {}
@@ -46,7 +47,7 @@ def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
                "place": " · ".join(p for p in (item["area"], item["compartment"]) if p),
                "area_id": item["area_id"], "compartment": item["compartment"]}
         # 6.13 (#283): added as a food pack, but clearly a household item (deodorant, mouthwash …)
-        if item["kind"] == KIND_PACK and looks_household(item["content"]):
+        if item["kind"] == KIND_PACK and (looks_household(item["content"]) or (pets_on(hass) and looks_pet(item["content"]) and item["area_id"] not in leisure)):
             gaps["looks_household"].append({**row, **({"twin": True} if key in household_keys else {})})
             continue  # no best-before or shelf-life gaps for it
         if not item["price"] and key not in stock.prices and key not in seen_price and item["kind"] != KIND_MEDICINE:

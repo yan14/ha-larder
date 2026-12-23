@@ -409,6 +409,8 @@ Things you buy regularly but do not count go onto the list on their own: **🔁 
 
 **More → 🛟 Emergency supply** compares the stock with the example supply of the German Federal Office of Civil Protection (BBK) for 10 days: per person 20 l of drinks, 3.5 kg of grain, bread, potatoes, pasta and rice, 4 kg of vegetables and pulses, 2.5 kg of fruit and nuts, 2.6 kg of milk and dairy, 1.5 kg of fish, meat and eggs, and 0.36 kg of fats and oils. Below that it checks candles or a torch, batteries, a radio, toilet paper, soap, a first aid kit, pain relief, a thermometer and disinfectant by name.
 
+**🔄 Rotate (since 7.24):** at the top you see what of the emergency supply expires in the next three months – *Tuna, until January 10*. **🍳** makes recipe ideas with it, **🛒** puts it onto the shopping list again. *Then missing in the supply* means: without this pack the group is below the recommendation. When something expires within a month, the start page reminds you too. Only what keeps counts: nothing from the fridge or freezer, nothing opened, nothing fresh. For automations the same is in the attribute `rotate` of `sensor.larder_supply_days`.
+
 - **Persons** and **days** are settings (default 2 persons, 10 days); the amounts scale with them. The check can be switched off.
 - Counted is what has an amount: a package size such as *500 g* or *6 x 1.5 l* (times the number of packs), containers in grams or millilitres, portions as 300 g. Entries without an amount are shown as *+ n without an amount*, so the result is a lower bound.
 - The page says for how many days the supply lasts (the weakest group decides) and offers **🛒** for every gap: *Mineral water*, *Canned vegetables*, *Candles* … go onto the food, household or pharmacy list.

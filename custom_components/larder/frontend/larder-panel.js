@@ -464,7 +464,8 @@ export function setAreaScopes(scopes) {
 }
 
 /** May this area hold entries of this scope ("food", "household" or "pharmacy")? Unknown or unlabelled areas may. */
-export function areaAllows(areaId, scope) {
+export function areaAllows(areaId, side) {
+  const scope = side === "pets" ? "household" : side; // 7.24 (#103): pet supplies lie where household items do
   const s = AREA_SCOPES && AREA_SCOPES[areaId];
   if (s === "leisure") return LEISURE.allowed || !LEISURE.loaded; // 7.8.1 (#419): every kind, for those allowed
   return !scope || scope === "voucher" || !s || s === "both" || s === scope; // vouchers may lie anywhere

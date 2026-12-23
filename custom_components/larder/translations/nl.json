@@ -327,7 +327,8 @@
               "shopping_details": "Merk en verpakking op de boodschappenlijst",
               "stock_lead_days": "Voorraad: dagen tot de volgende boodschappen",
               "reorder_shopping": "Bijna op: meteen op de boodschappenlijst",
-              "todo_leisure": "Boodschappenlijst voor Genot / Hobby"
+              "todo_leisure": "Boodschappenlijst voor Genot / Hobby",
+              "todo_pets": "Boodschappenlijst huisdieren"
             },
             "data_description": {
               "todo_entity": "Een takenlijst van Home Assistant (bijv. „Boodschappenlijst”, Todoist, Bring!). Alles wat Larder op de boodschappenlijst zet, komt hier: geleegde dozen met de schakelaar „Boodschappenlijst”, minimumvoorraad, bijna op, ingrediënten van het weekmenu (niet dubbel). Losse producten kunnen op hun kaart een andere lijst krijgen. Leeg = uit.",
@@ -336,7 +337,8 @@
               "shopping_details": "Als merk of verpakkingsgrootte van een doos bekend is (bijv. na een barcodescan), komt die bij het legen met de inhoud op de lijst: „Havermout (Kölln, 500 g)”.",
               "stock_lead_days": "Voor de voorgestelde minimumvoorraad: zoveel verpakkingen als in deze tijd op gaan.",
               "reorder_shopping": "Als een product met minimumvoorraad volgens de voorspelling nog maar de „dagen tot de volgende boodschappen” meegaat, toont de startpagina het onder „Bijna op” (gebeurtenis larder_running_low). Aan: het komt ook meteen op de boodschappenlijst (één keer, niet dubbel).",
-              "todo_leisure": "Optioneel: producten uit Genot-/Hobby-ruimtes (wijn, tabak, sterke drank …) komen op deze lijst. Leeg = de lijst zoals voorheen. Een lijst per product gaat voor."
+              "todo_leisure": "Optioneel: producten uit Genot-/Hobby-ruimtes (wijn, tabak, sterke drank …) komen op deze lijst. Leeg = de lijst zoals voorheen. Een lijst per product gaat voor.",
+              "todo_pets": "Voor voer en strooisel als de functie „Huisdieren” aan is. Leeg = de huishoudlijst."
             }
           },
           "meal_plan": {
@@ -445,7 +447,9 @@
               "feature_recipes": "Recepten",
               "feature_pictures": "Productfoto's",
               "feature_containers": "Herbruikbare dozen",
-              "feature_reasons": "Doel en reden"
+              "feature_reasons": "Doel en reden",
+              "feature_calories": "Calorieën in de statistiek",
+              "feature_pets": "Huisdieren"
             },
             "data_description": {
               "feature_prices": "Prijzen, waarden en kosten in de voorraad, recepten en het weekmenu.",
@@ -453,7 +457,9 @@
               "feature_recipes": "Receptenboek en receptideeën.",
               "feature_pictures": "Een foto van het product (Open Food Facts of een eigen foto) in voorraad, productweergave en boodschappenlijst. Uit = geen foto's; eigen foto's worden verwijderd.",
               "feature_containers": "Dozen met QR-code of NFC-tag (bijv. Zwilling Fresh & Save). Uit = alleen verpakkingen en zakjes: geen lege dozen, geen vooruit koken en geen doosmaten.",
-              "feature_reasons": "Na het pakken of weggooien zeg je met één tik waarvoor of waarom – voor de statistiek en het maandrapport. Uit = geen vraag."
+              "feature_reasons": "Na het pakken of weggooien zeg je met één tik waarvoor of waarom – voor de statistiek en het maandrapport. Uit = geen vraag.",
+              "feature_calories": "Toont hoeveel kilocalorieën zijn gegeten en weggegooid, voor zover de voedingswaarden bekend zijn.",
+              "feature_pets": "Een eigen kant 🐾 voor voer, strooisel en dergelijke, met verbruik, voorspelling en eigen boodschappenlijst. Standaard uit."
             }
           },
           "community": {

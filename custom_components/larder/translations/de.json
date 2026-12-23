@@ -327,7 +327,8 @@
               "shopping_details": "Marke und Packung mit auf die Einkaufsliste",
               "stock_lead_days": "Vorrat: Tage bis zum nächsten Einkauf",
               "reorder_shopping": "Bald leer: gleich auf die Einkaufsliste",
-              "todo_leisure": "Einkaufsliste für Genuss / Hobby"
+              "todo_leisure": "Einkaufsliste für Genuss / Hobby",
+              "todo_pets": "Einkaufsliste Haustiere"
             },
             "data_description": {
               "todo_entity": "Eine To-do-Liste von Home Assistant (z. B. „Einkaufsliste“, Todoist, Bring!). Hierhin kommt alles, was Larder auf die Einkaufsliste setzt: geleerte Dosen mit Schalter „Einkaufsliste“, Mindestbestand, bald leer, Zutaten aus dem Wochenplan (nicht doppelt). Einzelne Produkte können auf ihrer Karte eine andere Liste bekommen. Leer = aus.",
@@ -336,7 +337,8 @@
               "shopping_details": "Sind Marke oder Packungsgröße einer Dose bekannt (z. B. nach einem Strichcode-Scan), kommen sie beim Leeren mit auf die Liste: „Haferflocken (Kölln, 500 g)“.",
               "stock_lead_days": "Für den Vorschlag zum Mindestbestand: so viele Packungen, wie in dieser Zeit verbraucht werden.",
               "reorder_shopping": "Reicht ein Produkt mit Mindestbestand laut Prognose nur noch die „Tage bis zum nächsten Einkauf“, steht es auf der Startseite unter „Bald leer“ (Ereignis larder_running_low). Ist das an, kommt es zusätzlich gleich auf die Einkaufsliste (einmal, nicht doppelt).",
-              "todo_leisure": "Optional: Produkte aus Genuss-/Hobby-Bereichen (Wein, Tabak, Spirituosen …) kommen auf diese Liste. Leer = die Liste wie bisher. Eine Liste je Produkt hat Vorrang."
+              "todo_leisure": "Optional: Produkte aus Genuss-/Hobby-Bereichen (Wein, Tabak, Spirituosen …) kommen auf diese Liste. Leer = die Liste wie bisher. Eine Liste je Produkt hat Vorrang.",
+              "todo_pets": "Für Futter und Streu, wenn die Funktion „Haustiere“ an ist. Leer = die Haushaltsliste."
             }
           },
           "meal_plan": {
@@ -445,7 +447,9 @@
               "feature_recipes": "Rezepte",
               "feature_pictures": "Produktbilder",
               "feature_containers": "Wiederverwendbare Dosen",
-              "feature_reasons": "Zweck und Grund"
+              "feature_reasons": "Zweck und Grund",
+              "feature_calories": "Kalorien in der Statistik",
+              "feature_pets": "Haustiere"
             },
             "data_description": {
               "feature_prices": "Preise, Werte und Kosten in Bestand, Rezepten und Wochenplan.",
@@ -453,7 +457,9 @@
               "feature_recipes": "Rezeptbuch und Rezeptideen.",
               "feature_pictures": "Bild vom Produkt (Open Food Facts oder eigenes Foto) in Bestand, Produkt und Einkaufsliste. Aus = keine Bilder; eigene Fotos werden gelöscht.",
               "feature_containers": "Dosen mit QR-Code oder NFC-Tag (z. B. Zwilling Fresh & Save). Aus = nur Packungen und Beutel: keine leeren Dosen, kein Vorkochen und keine Behältergrößen im Dashboard.",
-              "feature_reasons": "Nach dem Entnehmen und Wegwerfen kannst du mit einem Tipp sagen, wofür oder warum – für Statistik und Monatsbericht. Aus = keine Nachfrage."
+              "feature_reasons": "Nach dem Entnehmen und Wegwerfen kannst du mit einem Tipp sagen, wofür oder warum – für Statistik und Monatsbericht. Aus = keine Nachfrage.",
+              "feature_calories": "Zeigt, wie viele Kilokalorien gegessen und weggeworfen wurden, soweit die Nährwerte bekannt sind.",
+              "feature_pets": "Eigene Seite 🐾 für Futter, Streu und Ähnliches, mit Verbrauch, Vorhersage und eigener Einkaufsliste. Standardmäßig aus."
             }
           },
           "community": {

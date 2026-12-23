@@ -17,6 +17,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE
+from .pets import is_pet, pets_list
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -94,6 +95,8 @@ def shopping_list_for(hass: HomeAssistant, content: str | None, kind: str | None
         return own
     if (leisure := leisure_list(hass)) and is_leisure_product(hass, content):
         return leisure
+    if kind == KIND_HOUSEHOLD and (pets := pets_list(hass)) and is_pet(hass, content):
+        return pets  # 7.24 (#103)
     return default_list(hass, kind)
 
 
@@ -101,7 +104,7 @@ def any_list(hass: HomeAssistant) -> bool:
     """Is any shopping list set up (a default list or a list for a product)?"""
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     return bool(
-        default_list(hass) or default_list(hass, KIND_HOUSEHOLD) or default_list(hass, KIND_MEDICINE) or leisure_list(hass)
+        default_list(hass) or default_list(hass, KIND_HOUSEHOLD) or default_list(hass, KIND_MEDICINE) or leisure_list(hass) or pets_list(hass)
         or (getattr(stock, "lists", None) or {})
     )
 

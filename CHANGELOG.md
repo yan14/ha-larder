@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.24.0
+
+Block 109: calories, emergency supply, pets.
+
+- **Calories in the statistics**: eaten and thrown away per period, from the nutrition values of the products. It says on how many takes that rests; nothing is estimated. Can be switched off under *Features* (#43).
+- **Rotate the emergency supply**: what expires in the next three months, with recipe ideas and 🛒 to buy it again; the start page reminds you a month before. Also as the attribute `rotate` of `sensor.larder_supply_days` (#109).
+- **🐾 Pets** as a side of their own for food, litter and treats, with consumption, forecast, cost per month and a shopping list of its own. Off by default; recognised by name, nothing has to be converted, and for automations they stay household items (#103).
+- Fixed: tuna or vegetables *in oil* counted as fats in the emergency supply.
+
 ## 7.23.2
 
 - Fixed: moving a pack counted in grams to a place where the same product already was made *2 pieces* of both, and the grams were lost. Such packs and opened ones with a known rest now stay entries of their own.

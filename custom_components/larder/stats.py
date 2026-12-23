@@ -475,7 +475,9 @@ def household_statistics(takes: list[dict[str, Any]], names: dict[str, dict[str,
     }
 
 
-async def async_household_statistics(hass: HomeAssistant, months: int = 6) -> dict[str, Any]:
+async def async_household_statistics(hass: HomeAssistant, months: int = 6, pets: bool | None = None) -> dict[str, Any]:
+    """7.24 (#103): `pets` – only pet supplies, or all but those (None: everything)."""
+    from .pets import is_pet  # noqa: PLC0415
     from .stock import async_get_stock, pack_entries, product_key  # noqa: PLC0415 - avoids an import cycle
 
     stock = await async_get_stock(hass)
@@ -485,7 +487,11 @@ async def async_household_statistics(hass: HomeAssistant, months: int = 6) -> di
         names.setdefault(key, {})
         names[key]["name"] = names[key].get("name") or entry["content"]
         names[key]["piece"] = names[key].get("piece") or entry.get("piece")
-    return household_statistics(stock.takes, names, dt_util.now().date(), months)
+    takes = stock.takes
+    if pets is not None:
+        side = {key: is_pet(hass, (names.get(key) or {}).get("name") or key) for key in {t.get("key") for t in takes if t.get("hh")}}
+        takes = [t for t in takes if side.get(t.get("key")) == pets]
+    return household_statistics(takes, names, dt_util.now().date(), months)
 
 
 # ---------- Weekly review (5.2, #129) ----------
@@ -681,6 +687,12 @@ async def async_statistics(hass: HomeAssistant, days: int | None = None) -> dict
     since = (dt_util.now().date() - timedelta(days=days)).isoformat() if days else None
     if feature_on(hass, "reasons") and (reasons := await async_reasons(hass, since)) is not None:
         result["reasons"] = reasons  # 7.22 (#434)
+    if feature_on(hass, "calories"):
+        from .calories import async_calories  # noqa: PLC0415
+
+        first = dt_util.now().date() - timedelta(days=days - 1) if days else None
+        if (calories := await async_calories(hass, first)) is not None:
+            result["calories"] = calories  # 7.24 (#43)
     result["rescue"] = await async_rescue_overview(hass)  # 7.12 (#383): rate, streak, milestones
     return result
 
@@ -694,13 +706,13 @@ async def ws_statistics(hass: HomeAssistant, connection: websocket_api.ActiveCon
     connection.send_result(msg["id"], await async_statistics(hass, msg.get("days")))
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/household_statistics"})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/household_statistics", vol.Optional("pets"): bool})
 @websocket_api.async_response
 @journal_user
 async def ws_household_statistics(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    connection.send_result(msg["id"], await async_household_statistics(hass))
+    connection.send_result(msg["id"], await async_household_statistics(hass, pets=msg.get("pets")))
 
 
 def async_setup_statistics(hass: HomeAssistant) -> None:

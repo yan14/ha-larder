@@ -402,11 +402,13 @@ const hass = {
         thaw: [{ cc: "X", device_id: "demo03", name: "Box 4", content: "Bolognese sauce", plan: "Spaghetti bolognese", date: iso(1), days_until: 1 }], meals: ["Lunch", "Dinner"] };
     }
     if (msg.type === "larder/spending") return demoSpending();
+    if (msg.type === "larder/pet_set") return {};
     if (msg.type === "larder/take_why") return { id: "j4", why: msg.why };
     if (msg.type === "larder/why_recent") return { recent: [{ text: de ? "für Oma" : "for Grandma", thrown: false }, { text: de ? "Picknick" : "Picnic", thrown: false }] };
     if (msg.type === "larder/mixes" || msg.type.startsWith("larder/mix_")) return demoMixCall(msg);
     if (msg.type === "larder/statistics") return de ? {
       reasons: { thrown: [{ why: "too_much", n: 4 }, { why: "mouldy", n: 2 }, { why: "forgotten", n: 1 }], taken: [{ why: "baking", n: 3 }], own: [{ text: "für Oma", n: 2 }], tips: [{ product: "Brot", why: "too_much", n: 4 }] },
+      calories: { eaten: 48650, thrown: 2140, known: 61, total: 84, stock_known: 23, stock_total: 38, since: "2026-11-20" },
       spending: demoSpending(),
       days: 90, emptied: 23, eaten: 19, thrown: 4, unknown: 0, waste_percent: 17, avg_days_stored: 9.4, thrown_co2: { kg: 3.1, count: 4, assumed: 2, estimate: true },
       top_thrown: [{ content: "Käse", count: 2 }, { content: "Gekochte Eier", count: 1 }, { content: "Suppe", count: 1 }],
@@ -418,6 +420,7 @@ const hass = {
       rescue: { month: { month: "2026-12", rate: 91, eaten: 10, thrown: 1 }, months: [{ month: "2026-12", rate: 91, eaten: 10, thrown: 1 }, { month: "2026-11", rate: 75, eaten: 3, thrown: 1 }, { month: "2026-10", rate: 86, eaten: 6, thrown: 1 }], streak: { days: 12, best: 19, ever_thrown: true }, milestones: [{ id: "rescued_10", label: "🏅 10 Sachen gerettet" }, { id: "streak_7", label: "🔥 7 Tage nichts weggeworfen" }], new_milestones: [], next_milestone: { id: "rescued_50", label: "🏅 50 Sachen gerettet", missing: 43 } },
       trends: [{ category: "bread", thrown: 3, before: 1, trend: "up", share: 20, tip: "Kleiner kaufen oder die Hälfte einfrieren und scheibenweise auftauen." }, { category: "dairy", thrown: 2, before: 4, trend: "down", share: 8, tip: "Kleinere Packungen; Angebrochenes nach vorne stellen." }] } : {
       reasons: { thrown: [{ why: "too_much", n: 4 }, { why: "mouldy", n: 2 }, { why: "forgotten", n: 1 }], taken: [{ why: "baking", n: 3 }], own: [{ text: "for Grandma", n: 2 }], tips: [{ product: "Bread", why: "too_much", n: 4 }] },
+      calories: { eaten: 48650, thrown: 2140, known: 61, total: 84, stock_known: 23, stock_total: 38, since: "2026-11-20" },
       spending: demoSpending(),
       days: 90, emptied: 23, eaten: 19, thrown: 4, unknown: 0, waste_percent: 17, avg_days_stored: 9.4, thrown_co2: { kg: 3.1, count: 4, assumed: 2, estimate: true },
       top_thrown: [{ content: "Cheese", count: 2 }, { content: "Boiled eggs", count: 1 }, { content: "Soup", count: 1 }],
@@ -532,7 +535,8 @@ const hass = {
     if (msg.type === "larder/running_low_action") return { added: true, items: [] };
     if (msg.type === "larder/replace_due") return { items: q.get("alerts") ? [{ key: "w", name: de ? "Wasserfilter" : "Water filter", weeks: 4, last: "2026-10-23", due: "2026-11-20", days: 3 }] : [] };
     if (msg.type === "larder/replaced") return { taken: true, interval: null, due: [] };
-    if (msg.type === "larder/supply") return { enabled: true, persons: 2, days: 10, days_covered: 4, groups: [
+    if (msg.type === "larder/supply") return { enabled: true, persons: 2, days: 10, days_covered: 4,
+      rotate: [["Thunfisch", "Tuna", 18, "protein", true], [de ? "Haferflocken" : "Oats", "Oats", 40, "grain", false], ["H-Milch", "UHT milk", 71, "dairy", true]].map(([d, e, n, group, buy]) => ({ content: de ? d : e, days_left: n, best_before: new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), group, area: de ? "Vorratsschrank" : "Pantry", buy, device_id: `demo-${group}` })), groups: [
       { key: "drinks", unit: "l", need: 40, have: 18, unknown: 0, share: 0.45 },
       { key: "grain", unit: "kg", need: 7, have: 7.5, unknown: 1, share: 1 },
       { key: "vegetables", unit: "kg", need: 8, have: 3.2, unknown: 2, share: 0.4 },
