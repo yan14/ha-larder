@@ -282,9 +282,6 @@
     "weights_nothing": {
       "message": "Indiquez au moins une valeur : tare, gross, net, weighed, left ou fill."
     },
-    "grams_only_leisure": {
-      "message": "« {product} » : retirer une quantité exacte en grammes ne fonctionne que pour les paquets d'une zone « Genuss / Hobby »."
-    },
     "not_enough": {
       "message": "Pas assez de « {product} » en stock : {have} présents, {need} nécessaires. Rien n'a été retiré."
     },
@@ -427,11 +424,13 @@
             "name": "Avancé",
             "data": {
               "ai_task_entity": "Tâche IA (vide = celle par défaut de Home Assistant)",
-              "ai_everyone": "IA pour tout le foyer"
+              "ai_everyone": "IA pour tout le foyer",
+              "inventory_event": "Événement à chaque changement du stock"
             },
             "data_description": {
               "ai_task_entity": "Nécessaire seulement si plusieurs services d'IA sont configurés et qu'une option IA est choisie.",
-              "ai_everyone": "Désactivé : ticket, DLC par photo, photo des courses, idées de recettes et les autres boutons IA sont réservés aux administrateurs. Activé : pour tous ceux qui utilisent Larder (l'IA peut coûter de l'argent). Les réglages et les durées apprises restent aux administrateurs."
+              "ai_everyone": "Désactivé : ticket, DLC par photo, photo des courses, idées de recettes et les autres boutons IA sont réservés aux administrateurs. Activé : pour tous ceux qui utilisent Larder (l'IA peut coûter de l'argent). Les réglages et les durées apprises restent aux administrateurs.",
+              "inventory_event": "Déclenche larder_inventory_changed dès que quelque chose change dans les aliments, la maison ou la pharmacie. Pour tes propres automatisations ; cela peut arriver souvent."
             }
           },
           "features": {
@@ -673,7 +672,7 @@
         },
         "grams": {
           "name": "Grammes",
-          "description": "Quantité exacte en grammes (pas de 0,1) – uniquement administrateurs et paquets de « Genuss / Hobby » : d'abord le paquet entamé, puis le suivant est entamé."
+          "description": "Quantité exacte en grammes ou ml (pas de 0,1), des paquets et boîtes dont la quantité est connue : d'abord le paquet entamé, puis le suivant est entamé. De « Genuss / Hobby » uniquement pour les administrateurs."
         },
         "note": {
           "name": "Note",
@@ -682,6 +681,10 @@
         "strict": {
           "name": "Tout ou rien",
           "description": "Activé : s'il n'y en a pas assez, rien n'est enregistré et l'action échoue. Désactivé (par défaut) : ce qui reste est pris et « short » dans la réponse indique ce qui manquait."
+        },
+        "user_id": {
+          "name": "Personne",
+          "description": "ID utilisateur de la personne pour qui une automatisation enregistre, p. ex. trigger.event.context.user_id après un scan de tag. Cette personne peut annuler depuis la notification."
         }
       }
     },
@@ -814,8 +817,8 @@
       }
     },
     "get_stock": {
-      "name": "Obtenir le stock plaisir",
-      "description": "Renvoie le stock des pièces « Plaisir / loisir » pour les extensions : par produit et marque les paquets, grammes (ml pour les liquides) et la quantité par pièce. Administrateurs uniquement.",
+      "name": "Obtenir le stock",
+      "description": "Renvoie le stock pour les extensions, tableaux et automatisations : par produit et marque les paquets, grammes (ml pour les liquides) et la quantité par pièce. Sans étendue, seulement « Genuss / Hobby ». Administrateurs uniquement.",
       "fields": {
         "product": {
           "name": "Produit",
@@ -823,7 +826,11 @@
         },
         "area_id": {
           "name": "Pièce",
-          "description": "Seulement cette pièce « Plaisir / loisir »."
+          "description": "Seulement cette pièce."
+        },
+        "scope": {
+          "name": "Étendue",
+          "description": "Genuss / Hobby (par défaut), aliments, maison ou tout (avec la pharmacie)."
         }
       }
     },
@@ -894,8 +901,8 @@
       }
     },
     "get_history": {
-      "name": "Obtenir l'historique loisirs",
-      "description": "Renvoie ce qui a été retiré des zones « Genuss / Hobby » (jusqu'à deux ans), le plus récent d'abord : quantité en paquets et en grammes, consommé ou jeté, note, zone et l'ID pour larder.undo. Sans produit : tous. Administrateurs uniquement.",
+      "name": "Obtenir l'historique",
+      "description": "Renvoie ce qui a été retiré (jusqu'à deux ans), le plus récent d'abord : quantité en paquets et en grammes, consommé ou jeté, raison, note ou plat, zone et l'ID pour larder.undo. Sans étendue, seulement « Genuss / Hobby ». Sans produit : tous. Administrateurs uniquement.",
       "fields": {
         "product": {
           "name": "Produit",
@@ -903,7 +910,7 @@
         },
         "area_id": {
           "name": "Zone",
-          "description": "Seulement cette zone « Genuss / Hobby »."
+          "description": "Seulement cette pièce."
         },
         "since": {
           "name": "Depuis",
@@ -912,6 +919,10 @@
         "limit": {
           "name": "Au plus",
           "description": "Au plus ce nombre d'entrées ; « total » dans la réponse les compte toutes."
+        },
+        "scope": {
+          "name": "Étendue",
+          "description": "Genuss / Hobby (par défaut), aliments, maison ou tout (avec la pharmacie)."
         }
       }
     },
@@ -921,7 +932,7 @@
       "fields": {
         "undo_id": {
           "name": "Enregistrement",
-          "description": "« undo_id » de la réponse de larder.take, de larder.get_history ou de l'événement larder_stock_changed."
+          "description": "« undo_id » de la réponse de larder.take ou larder.cooked, de larder.get_history ou des événements larder_stock_changed et larder_inventory_changed."
         }
       }
     },
@@ -1047,6 +1058,14 @@
         "streak": "Quelle est notre série ?",
         "recipe_nutrition": "Combien de calories a … par portion ?",
         "how_much": "Combien de … reste-t-il ?"
+      }
+    },
+    "scope": {
+      "options": {
+        "leisure": "Genuss / Hobby",
+        "food": "Aliments",
+        "household": "Maison",
+        "all": "Tout"
       }
     }
   },

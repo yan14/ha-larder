@@ -39,6 +39,7 @@ from .const import (
     CONF_ESTIMATE_MODE,
     CONF_FEATURES,
     CONF_FREEZER_FIRST_WEEKS,
+    CONF_INVENTORY_EVENT,
     CONF_LEISURE_EVERYONE,
     CONF_LONG_SOON_DAYS,
     CONF_MEAL_CALENDAR,
@@ -338,6 +339,7 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_LONG_SOON_DAYS: ("long_soon_days", DEFAULT_LONG_SOON_DAYS, _number(1, 365)),
     CONF_NFC_NOTIFY: ("nfc_notify", True, _flag),
     CONF_REPAIR_HINTS: ("repair_hints", True, _flag),
+    CONF_INVENTORY_EVENT: ("inventory_event", False, _flag),  # 7.23 (#439)
     CONF_TEMPERATURE_WARNING: ("temperature_warning", True, _flag),
     CONF_MEAL_CALENDAR: ("meal_calendar", None, _entity),
     CONF_OWN_CALENDAR: ("own_calendar", None, lambda value, default: default if value is None else bool(value)),  # 6.21 (#306)

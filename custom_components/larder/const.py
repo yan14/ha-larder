@@ -94,6 +94,7 @@ CONF_MEALS = "meals"  # 6.14 (#251): meals of a day in the meal plan (comma-sepa
 CONF_THAW_DAYS = "thaw_days"  # thaw reminder this many days before the planned day
 DEFAULT_THAW_DAYS = 1
 CONF_TEMPERATURE_WARNING = "temperature_warning"  # warning if a storage place with a sensor is too warm
+CONF_INVENTORY_EVENT = "inventory_event"  # 7.23 (#439): larder_inventory_changed for food and household
 CONF_REPAIR_HINTS = "repair_hints"  # repair hints for containers without area, without date, long expired
 CONF_WATCH_ALLERGENS = "watch_allergens"  # allergens the household watches out for
 CONF_STOCK_LEAD_DAYS = "stock_lead_days"  # days until the next shopping trip (suggested minimum stock)

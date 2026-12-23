@@ -23,7 +23,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 
-from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, larder_id
+from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PACK_KINDS, larder_id
 from .journal import journal_scope
 
 SERVICE_TAKE = "take"
@@ -68,11 +68,15 @@ async def async_take(
     grams: float | None = None,
     note: str | None = None,
     strict: bool = False,
+    leisure_too: bool = True,
 ) -> dict[str, Any]:
-    from .journal import async_get_journal  # noqa: PLC0415
+    from .journal import async_get_journal, undo_id_of  # noqa: PLC0415
     from .leisure_log import api_info  # noqa: PLC0415
+    from .notify_actions import undo_action  # noqa: PLC0415
     from .stock import async_take_one, pack_entries  # noqa: PLC0415
 
+    if grams is not None:
+        return await _async_take_grams(hass, product, device_id, grams, outcome, user_id, note, strict, leisure_too)
     if device_id:
         cc = _cc_of_device(hass, device_id)
         source = next((p for p in pack_entries(hass) if p["cc"] == cc), None) if cc else None
@@ -82,14 +86,12 @@ async def async_take(
         source = _find_pack(hass, product or "")
         if source is None:
             raise _error("not_in_stock", product=product or "")
-    if grams is not None:
-        return await _async_take_grams(hass, source, grams, outcome, user_id, note, strict)
     if strict and amount and amount > source["count"]:
         raise _error("not_enough", product=source["content"], have=str(source["count"]), need=str(amount))
     with journal_scope(outcome, user_id, via=VIA, note=note) as scope:
         result = await async_take_one(hass, source["cc"], outcome, amount)
     # 7.16 (#429): booked right away, so the answer can name what `larder.undo` needs
-    booked = await (await async_get_journal(hass)).async_flush(scope["group"])
+    undo_id = undo_id_of(await (await async_get_journal(hass)).async_flush(scope["group"]))
     from .stock import product_key  # noqa: PLC0415
 
     # 7.13 (#424): how much of the product is left in all places (for "Taken – 7 left")
@@ -99,38 +101,123 @@ async def async_take(
     return {
         "product": source["content"], "device_id": source["device_id"], "taken": result.get("taken", amount or 1), "left": result["left"],
         "total_left": total, **({"piece": piece} if piece else {}),
-        "emptied": not result["left"], **({"undo_id": booked[0]["id"]} if booked else {}), **({"note": note} if note else {}), **api_info(),
+        "emptied": not result["left"], **({"undo_id": undo_id, "undo_action": undo_action(hass, undo_id)} if undo_id else {}), **({"note": note} if note else {}), **api_info(),
     }
 
 
-async def _async_take_grams(
-    hass: HomeAssistant, source: dict[str, Any], grams: float, outcome: str, user_id: str | None, note: str | None = None, strict: bool = False
-) -> dict[str, Any]:
-    """7.15 (#420): take an exact amount of a pack in "Genuss / Hobby" (e.g. what a shisha mix used)."""
+def _known_amounts(hass: HomeAssistant, leisure: bool) -> list[dict[str, Any]]:
+    """7.23 (#438): packs and containers with a known amount in g / ml, opened ones first, then the earliest date.
+
+    Either those in "Genuss / Hobby" or all others – an amount is never collected from both.
+    """
+    from .devices import device_of  # noqa: PLC0415
+    from .expiry import collect_expiring  # noqa: PLC0415
     from .household import leisure_area_ids  # noqa: PLC0415
-    from .journal import async_get_journal  # noqa: PLC0415
-    from .leisure_log import api_info  # noqa: PLC0415
-    from .weight_service import async_take_amount, product_amount  # noqa: PLC0415
+    from .stock import pack_entries  # noqa: PLC0415
+    from .weight_service import _amount  # noqa: PLC0415 - exact, `quantity` is rounded
     from .weights import entry_amount  # noqa: PLC0415
 
-    leisure = leisure_area_ids(hass)
-    if source.get("kind") not in (KIND_PACK, KIND_HOUSEHOLD) or source.get("area_id") not in leisure:
-        raise _error("grams_only_leisure", product=source["content"])
-    from .stock import pack_entries, product_key  # noqa: PLC0415
-
-    taken, remaining, result = 0.0, round(float(grams), 1), {}
-    current: dict[str, Any] | None = source
+    areas = leisure_area_ids(hass)
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
-    key = product_key(source["content"])
+    found = [
+        {**{k: p.get(k) for k in ("cc", "device_id", "content", "kind", "opened", "best_before", "area_id")}, "amount": amount}
+        for p in pack_entries(hass)
+        if (p["area_id"] in areas) == leisure and (amount := entry_amount(p, stock))
+    ]
+    for item in collect_expiring(hass, days=None, include_expired=True, include_undated=True, leisure=True, vouchers=False):
+        if item["kind"] in PACK_KINDS or not item.get("content") or not (amount := _amount(hass, item["cc"])) or amount[0] <= 0:
+            continue
+        device = device_of(hass, item["cc"])
+        if device is None or (device.area_id in areas) != leisure:
+            continue
+        best = str(item.get("best_before") or "")
+        found.append(
+            {"cc": item["cc"], "device_id": device.id, "content": item["content"], "kind": item["kind"], "opened": False, "best_before": best[:10] or None, "area_id": device.area_id, "amount": amount}
+        )
+    return sorted(found, key=lambda p: (not p["opened"], str(p["best_before"] or "9999")))
 
-    def packs() -> list[dict[str, Any]]:
-        """The packs an exact amount can come from (their content is known), opened ones first."""
-        rest = [p for p in pack_entries(hass) if product_key(p["content"]) == key and p["area_id"] in leisure and entry_amount(p, stock)]
-        return sorted(rest, key=lambda p: (not p["opened"], p["best_before"] or "9999"))
 
-    if strict and (have := round(sum(entry_amount(p, stock)[0] for p in packs()), 1)) < remaining - 0.05 and entry_amount(source, stock):
+def _find_amount(hass: HomeAssistant, product: str | None, device_id: str | None, leisure_too: bool) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Where an amount in g / ml starts, and everything it may come from.
+
+    A product in "Genuss / Hobby" comes from there, as before 7.23 – else from the other areas.
+    """
+    from .household import leisure_area_ids  # noqa: PLC0415
+    from .stock import product_key  # noqa: PLC0415
+
+    stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
+    key = product_key(product or "")
+    refused = False
+    for leisure in (True, False):
+        pool = _known_amounts(hass, leisure)
+        if leisure:
+            # as before: from the packs – a container only when there is no pack
+            packs = [p for p in pool if p["kind"] in PACK_KINDS]
+        if device_id:
+            cc = _cc_of_device(hass, device_id)
+            source = next((p for p in pool if p["cc"] == cc), None)
+        else:
+            own = [p for p in pool if product_key(p["content"]) == key]
+            if not own and stock is not None:
+                own = [p for p in pool if product_key(stock.group_of(p["content"]) or "") == key]
+            if leisure:
+                own = [p for p in own if p in packs] or own
+            source = own[0] if own else None
+        if source is None:
+            continue
+        if leisure and not leisure_too:
+            refused = True
+            continue
+        same = [p for p in pool if product_key(p["content"]) == product_key(source["content"])]
+        if leisure and source["kind"] in PACK_KINDS:
+            same = [p for p in same if p["kind"] in PACK_KINDS]
+        return source, same
+    if refused:
+        raise Unauthorized(permission="admin")
+    # it is there, but nobody knows how much is in it
+    if device_id:
+        from .stock import pack_entries  # noqa: PLC0415
+
+        cc = _cc_of_device(hass, device_id)
+        there = next((p for p in pack_entries(hass) if p["cc"] == cc), None) if cc else None
+    else:
+        there = _find_pack(hass, product or "")
+    if there is not None:
+        if not leisure_too and there["area_id"] in leisure_area_ids(hass):
+            raise Unauthorized(permission="admin")
+        raise _error("weights_need_net")
+    raise _error("not_in_stock", product=device_id or product or "")
+
+
+async def _async_take_grams(
+    hass: HomeAssistant, product: str | None, device_id: str | None, grams: float, outcome: str, user_id: str | None,
+    note: str | None = None, strict: bool = False, leisure_too: bool = True,
+) -> dict[str, Any]:
+    """7.15 (#420): take an exact amount (e.g. what a shisha mix used); 7.23 (#438): in every area, from containers too."""
+    from .household import leisure_area_ids  # noqa: PLC0415
+    from .journal import async_get_journal, undo_id_of  # noqa: PLC0415
+    from .leisure_log import api_info  # noqa: PLC0415
+    from .notify_actions import undo_action  # noqa: PLC0415
+    from .stock import product_key  # noqa: PLC0415
+    from .weight_service import async_take_amount, product_amount  # noqa: PLC0415
+
+    source, pool = _find_amount(hass, product, device_id, leisure_too)
+    taken, remaining, result = 0.0, round(float(grams), 1), {}
+
+    leisure = source["area_id"] in leisure_area_ids(hass)
+    packs_only = all(p["kind"] in PACK_KINDS for p in pool)
+
+    def rest_of() -> list[dict[str, Any]]:
+        return [
+            p for p in _known_amounts(hass, leisure)
+            if product_key(p["content"]) == product_key(source["content"]) and (not leisure or not packs_only or p["kind"] in PACK_KINDS)
+        ]
+
+    if strict and (have := round(sum(p["amount"][0] for p in pool), 1)) < remaining - 0.05:
         # 7.16 (#429): nothing is booked; without `strict` what is there is taken and `short` tells what was missing
-        raise _error("not_enough", product=source["content"], have=f"{have:g} g", need=f"{remaining:g} g")
+        unit = source["amount"][1]
+        raise _error("not_enough", product=source["content"], have=f"{have:g} {unit}", need=f"{remaining:g} {unit}")
+    current: dict[str, Any] | None = source
     used: list[dict[str, Any]] = []
     with journal_scope(outcome, user_id, via=VIA, note=note) as scope:
         while current is not None and remaining > 0:
@@ -138,11 +225,14 @@ async def _async_take_grams(
             taken += result["taken"]
             used.append({"device_id": current["device_id"], "grams": result["taken"], "left": result["left"], "emptied": bool(result.get("emptied"))})
             remaining = round(result.get("short") or 0, 1)
-            # an entry used up: the rest from the next pack of the product in "Genuss / Hobby" (opened ones first)
-            rest = packs() if remaining > 0 else []
+            # an entry used up: the rest from the next one of the product (opened ones first)
+            rest = rest_of() if remaining > 0 else []
             current = rest[0] if rest else None
-    booked = await (await async_get_journal(hass)).async_flush(scope["group"])
-    total = product_amount(hass, source["content"])
+    undo_id = undo_id_of(await (await async_get_journal(hass)).async_flush(scope["group"]))
+    if leisure and packs_only:
+        total = (product_amount(hass, source["content"]) or {}).get("amount")
+    else:
+        total = round(sum(p["amount"][0] for p in rest_of()), 1)
     return {
         "product": source["content"],
         "device_id": source["device_id"],
@@ -150,10 +240,10 @@ async def _async_take_grams(
         "left": result.get("left"),
         "unit": result.get("unit", "g"),
         **({"short": remaining} if remaining > 0 else {}),
-        **({"total_left": total["amount"]} if total else {}),
+        **({"total_left": total} if total is not None else {}),
         "emptied": any(u["emptied"] for u in used),
         "containers": used,  # 7.16 (#429): from which packs
-        **({"undo_id": booked[0]["id"]} if booked else {}),
+        **({"undo_id": undo_id, "undo_action": undo_action(hass, undo_id)} if undo_id else {}),
         **({"note": note} if note else {}),
         **api_info(),
     }
@@ -271,21 +361,28 @@ def async_setup_automation_services(hass: HomeAssistant) -> None:
     async def take(call: ServiceCall) -> dict[str, Any]:
         if not call.data.get("product") and not call.data.get("device_id"):
             raise _error("product_or_entry")
-        if call.data.get("grams") is not None and call.context.user_id:
-            # 7.15 (#420): only administrators – automations and other integrations (no user) may as usual
-            user = await hass.auth.async_get_user(call.context.user_id)
-            if user is None or not user.is_admin:
+        # 7.15 (#420): grams out of "Genuss / Hobby" only for administrators – automations and other integrations
+        # (no user) may as usual; 7.23 (#438): everyone in the other areas
+        user = await hass.auth.async_get_user(call.context.user_id) if call.context.user_id else None
+        admin = not call.context.user_id or bool(user and user.is_admin)
+        user_id = call.context.user_id
+        if wanted := call.data.get("user_id"):
+            # 7.23 (#440): an automation books for the person who scanned the tag
+            if not admin:
                 raise Unauthorized(context=call.context)
+            if await hass.auth.async_get_user(wanted) is not None:
+                user_id = wanted
         return await async_take(
             hass,
             call.data.get("product"),
             call.data.get("device_id"),
             call.data.get("amount"),
             call.data["outcome"],
-            call.context.user_id,
+            user_id,
             call.data.get("grams"),
             call.data.get("note"),
             call.data["strict"],
+            admin,
         )
 
     async def add_stock(call: ServiceCall) -> dict[str, Any]:
@@ -322,6 +419,7 @@ def async_setup_automation_services(hass: HomeAssistant) -> None:
                 vol.Optional("outcome", default="eaten"): vol.In(("eaten", "thrown")),
                 vol.Optional("note"): vol.All(cv.string, vol.Length(min=1, max=200)),  # 7.16 (#429)
                 vol.Optional("strict", default=False): cv.boolean,
+                vol.Optional("user_id"): vol.Any(None, vol.All(str, vol.Length(max=64))),  # 7.23 (#440)
             }
         ),
         supports_response=SupportsResponse.OPTIONAL,

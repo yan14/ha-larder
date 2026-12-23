@@ -48,7 +48,7 @@ async def test_cook_from_the_recipe_book(hass: HomeAssistant, hass_ws_client) ->
     ranking = (await _ws(hass, hass_ws_client, type="larder/cook_ranking"))["result"]["recipes"]
     assert ranking[0]["title"] == "Spaghetti Napoli" and (ranking[0]["have"], ranking[0]["total"]) == (2, 3)
     res = (await _ws(hass, hass_ws_client, type="larder/cook_done", device_ids=[p for p in picks if p], recipe_id=recipe_id))["result"]
-    assert res == {"emptied": 0, "taken": 2}
+    assert {k: res[k] for k in ("emptied", "taken")} == {"emptied": 0, "taken": 2} and res["undo_id"]
     # a portion of the sauce, a pack of spaghetti
     assert hass.states.get(_eid(hass, "number", "AAAA")).state == "2.0"
     assert [p["count"] for p in pack_entries(hass) if p["content"] == "Spaghetti"] == [1]

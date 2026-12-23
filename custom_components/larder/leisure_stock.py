@@ -2,8 +2,9 @@
 
 One line per product (and brand) with total packs and grams (ml for liquids) and the amount per area (name, packs,
 grams, compartments, device ids). Grams: packs × size per piece (#255, own or read from the package), containers their
-g/ml amount; `None` when no size is known. Only "Genuss / Hobby" areas, only administrators – a call without a user
-(automation, another integration) is allowed, as usual in Home Assistant. Read only.
+g/ml amount; `None` when no size is known. Only "Genuss / Hobby" areas unless `scope` (7.23, #437: food, household, all)
+asks for others; those answers name the `scope` of each product and the `kind` of each entry. Only administrators – a
+call without a user (automation, another integration) is allowed, as usual in Home Assistant. Read only.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import area_registry as ar, config_validation as cv, entity_registry as er
 
 from .const import DOMAIN, PACK_KINDS
-from .leisure_log import api_info, async_require_admin
+from .leisure_log import SCOPE_LEISURE, SCOPES, api_info, async_require_admin, in_scope, scope_of
 
 SERVICE_GET_STOCK = "get_stock"
 # 7.16 (#429): per product, as the stock view knows it
@@ -74,17 +75,24 @@ def _price(item: dict[str, Any], stock: Any) -> dict[str, Any] | None:
     return {"price": found["price"], "price_source": found["source"], **({"store": store} if store else {})}
 
 
-def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, area_id: str | None = None) -> list[dict[str, Any]]:
+def leisure_stock(
+    hass: HomeAssistant, stock: Any, product: str | None = None, area_id: str | None = None, scope: str = SCOPE_LEISURE
+) -> list[dict[str, Any]]:
     from .expiry import collect_expiring  # noqa: PLC0415
     from .household import leisure_area_ids  # noqa: PLC0415
     from .stock import pack_entries, product_key, stock_overview  # noqa: PLC0415
     from .weights import entry_amount, summary  # noqa: PLC0415
 
-    areas = leisure_area_ids(hass)
-    if area_id:
-        areas &= {area_id}
-    if not areas:
+    leisure = leisure_area_ids(hass)
+    only_leisure = scope == SCOPE_LEISURE
+    if only_leisure and not (leisure & {area_id} if area_id else leisure):
         return []
+
+    def wanted(kind: str | None, aid: str | None) -> str | None:
+        """The scope of an entry, when it is asked for."""
+        own = scope_of(kind, aid, leisure)
+        return own if in_scope(own, scope) and (not area_id or aid == area_id) else None
+
     registry = ar.async_get(hass)
     entities = er.async_get(hass)
     lines: dict[str, dict[str, Any]] = {}
@@ -131,14 +139,17 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
             "filled_at": item.get("filled_at"),
             "use_by": bool(date_state is not None and date_state.attributes.get("use_by")),  # use-by date, not best before
             "image": (products.get(product_key(item.get("content"))) or {}).get("image"),
+            **({} if only_leisure else {"kind": item.get("kind")}),
         }
 
-    def line(content: str, brand: str | None) -> dict[str, Any]:
-        key = f"{product_key(content)}|{(brand or '').casefold()}"
-        return lines.setdefault(key, {"product": content, "brand": brand or None, "packs": 0, "grams": None, "ml": None, "areas": {}})
+    def line(content: str, brand: str | None, own: str) -> dict[str, Any]:
+        key = f"{own}|{product_key(content)}|{(brand or '').casefold()}"
+        return lines.setdefault(
+            key, {"product": content, "brand": brand or None, **({} if only_leisure else {"scope": own}), "packs": 0, "grams": None, "ml": None, "areas": {}}
+        )
 
-    def place(entry: dict[str, Any], aid: str) -> dict[str, Any]:
-        area = registry.async_get_area(aid)
+    def place(entry: dict[str, Any], aid: str | None) -> dict[str, Any]:
+        area = registry.async_get_area(aid) if aid else None
         return entry["areas"].setdefault(
             aid,
             {"area_id": aid, "name": area.name if area else aid, "packs": 0, "grams": None, "ml": None, "compartments": [], "device_ids": [], "containers": []},
@@ -146,13 +157,14 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
 
     # packs: count × size per piece
     for item in pack_entries(hass):
-        if item["area_id"] not in areas or (product and not _matches(product, item["content"])):
+        own = wanted(item["kind"], item["area_id"])
+        if own is None or (product and not _matches(product, item["content"])):
             continue
         # 7.15 (#404): an opened pack counts with what is left of it
         known = entry_amount(item, stock)
         amount, unit = known if known else (None, None)
         weights = summary(item, stock=stock, content=item["content"], kind=item["kind"], cc=item["cc"], amount=(item["measured"]["amount"], item["measured"]["unit"]) if item.get("measured") else None)
-        entry = line(item["content"], item.get("brand"))
+        entry = line(item["content"], item.get("brand"), own)
         where = place(entry, item["area_id"])
         _add(entry, item["count"], amount, unit)
         _add(where, item["count"], amount, unit)
@@ -174,11 +186,12 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
             continue
         device = device_of(hass, item["cc"])
         aid = device.area_id if device else None
-        if aid not in areas or (product and not _matches(product, item["content"])):
+        own = wanted(item["kind"], aid)
+        if own is None or (product and not _matches(product, item["content"])):
             continue
         unit = {"grams": "g", "milliliters": "ml"}.get(item.get("unit") or "")
         amount = float(item["quantity"]) if unit and item.get("quantity") else None
-        entry = line(item["content"], None)
+        entry = line(item["content"], None, own)
         where = place(entry, aid)
         _add(entry, 1, amount, unit)
         _add(where, 1, amount, unit)
@@ -190,7 +203,7 @@ def leisure_stock(hass: HomeAssistant, stock: Any, product: str | None = None, a
         )
     out = []
     for entry in sorted(lines.values(), key=lambda e: (e["product"].casefold(), e["brand"] or "")):
-        places = sorted(entry.pop("areas").values(), key=lambda a: a["name"].casefold())
+        places = sorted(entry.pop("areas").values(), key=lambda a: (a["name"] or "").casefold())
         info = products.get(product_key(entry["product"])) or {}
         extra = {k: info[k] for k in PRODUCT_INFO if info.get(k) is not None and k not in entry}
         sizes = [{k: c[k] for k in ("pack_grams", "pack_ml") if c.get(k)} for a in places for c in a["containers"]]
@@ -207,13 +220,14 @@ def async_setup_get_stock(hass: HomeAssistant) -> None:
         await async_require_admin(hass, call)
         from .stock import async_get_stock  # noqa: PLC0415
 
-        products = leisure_stock(hass, await async_get_stock(hass), call.data.get("product"), call.data.get("area_id"))
-        return {"count": len(products), "products": products, **api_info()}
+        scope = call.data["scope"]
+        products = leisure_stock(hass, await async_get_stock(hass), call.data.get("product"), call.data.get("area_id"), scope)
+        return {"count": len(products), "products": products, **({"scope": scope} if scope != SCOPE_LEISURE else {}), **api_info()}
 
     hass.services.async_register(
         DOMAIN,
         SERVICE_GET_STOCK,
         handle,
-        schema=vol.Schema({vol.Optional("product"): cv.string, vol.Optional("area_id"): cv.string}),
+        schema=vol.Schema({vol.Optional("product"): cv.string, vol.Optional("area_id"): cv.string, vol.Optional("scope", default=SCOPE_LEISURE): vol.In(SCOPES)}),
         supports_response=SupportsResponse.ONLY,
     )

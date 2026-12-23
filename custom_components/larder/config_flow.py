@@ -47,6 +47,7 @@ from .const import (
     CONF_FEATURES,
     CONF_FREEZER_FIRST_WEEKS,
     CONF_INITIAL,
+    CONF_INVENTORY_EVENT,
     CONF_KIND,
     CONF_LONG_SOON_DAYS,
     CONF_MEAL_CALENDAR,
@@ -300,7 +301,7 @@ OPTION_SECTIONS: dict[str, tuple[str, ...]] = {
     "supply": (CONF_SUPPLY_CHECK, CONF_SUPPLY_PERSONS, CONF_SUPPLY_DAYS),
     "features": CONF_FEATURES,  # 6.16 (#263)
     "community": (CONF_OFF_USER, CONF_OFF_PASSWORD, CONF_OFF_TEST),  # 6.19 (Block 65)
-    "advanced": (CONF_AI_TASK_ENTITY, CONF_AI_EVERYONE),
+    "advanced": (CONF_AI_TASK_ENTITY, CONF_AI_EVERYONE, CONF_INVENTORY_EVENT),
 }
 
 
@@ -520,6 +521,7 @@ class LarderOptionsFlow(OptionsFlow):
                             EntitySelectorConfig(domain="ai_task")
                         ),
                         vol.Optional(CONF_AI_EVERYONE, default=False): BooleanSelector(),
+                        vol.Optional(CONF_INVENTORY_EVENT, default=False): BooleanSelector(),  # 7.23 (#439)
                         }
                     ),
                     {"collapsed": True},

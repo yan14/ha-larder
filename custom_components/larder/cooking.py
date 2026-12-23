@@ -277,11 +277,15 @@ async def async_use_up(
         result: dict[str, Any] = await _async_use_up(hass, ccs, amounts, grams)
         # 7.19 (#433): what it really cost, from the bookings just made
         from .estimate import feature_on  # noqa: PLC0415
-        from .journal import async_get_journal  # noqa: PLC0415
+        from .journal import async_get_journal, undo_id_of  # noqa: PLC0415
+        from .notify_actions import undo_action  # noqa: PLC0415
         from .spending import dish_cost  # noqa: PLC0415
 
+        booked = await (await async_get_journal(hass)).async_flush(scope["group"])
+        if undo_id := undo_id_of(booked):  # 7.23 (#440)
+            result.update({"undo_id": undo_id, "undo_action": undo_action(hass, undo_id)})
         if feature_on(hass, "prices"):
-            cost = dish_cost(hass, await (await async_get_journal(hass)).async_flush(scope["group"]))
+            cost = dish_cost(hass, booked)
             if cost["total"]:
                 result["cost"] = cost
         return result

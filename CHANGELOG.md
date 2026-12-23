@@ -3,6 +3,19 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.23.0
+
+Block 106: an interface for every area. Everything is added; answers without the new fields stay as they are.
+
+- **`scope`** for `larder.get_stock` and `larder.get_history`: `food`, `household` or `all`; without it still only *Genuss / Hobby*. With reason and dish from 7.22, and examples for a sensor, a spreadsheet and an AI assistant (#437).
+- **`larder.take` with `grams` in every area**, from packs with a known size and from containers in g / ml. Everyone may; out of *Genuss / Hobby* still only administrators (#438).
+- New blueprint **an appliance takes its share**: coffee machine, pet feeder or dishwasher done → a fixed amount leaves the stock (#438).
+- **Event `larder_inventory_changed`** for every change outside *Genuss / Hobby*, off by default (*Configure → Advanced*) (#439).
+- **↩ Undo from a push**: `larder.take`, `larder.cooked` and `larder_cooked` answer with a ready-made button (`undo_action`); a dish is undone as a whole. Only the person who booked it or an administrator (#440).
+- *Used up* and *Thrown away* in a push are booked for the person of the phone.
+- Fixed: the blueprint **take one by NFC tag or QR code** stopped with an error right after the scan. **Please import it again** (overwrite) – it now has the undo button too.
+- Fixed: the minimum by amount (*below 200 g → shopping list*) was only checked when weighing, not when taking something out.
+
 ## 7.22.0
 
 Block 105: what was it for?

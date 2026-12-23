@@ -88,6 +88,13 @@ def journal_scope(kind: str | None = None, user_id: str | None = None, via: str 
         _SCOPE.reset(token)
 
 
+def undo_id_of(booked: list[dict[str, Any]]) -> str | None:
+    """7.23 (#440): what `larder.undo` and the button in a push need for these bookings."""
+    if not booked:
+        return None
+    return booked[0]["id"] if len(booked) == 1 else booked[0].get("batch")
+
+
 def scope_user_id() -> str | None:
     """7.8: the person of the booking going on (WebSocket user, Assist, action) – None outside a scope."""
     return (_SCOPE.get() or {}).get("user_id")
@@ -361,6 +368,10 @@ class Journal:
                 record["note"] = pending["note"]
             self.records.append(record)
             booked.append(record)
+        if len(booked) > 1:  # 7.23 (#440): one dish, several products – undone together
+            batch = uuid.uuid4().hex[:12]
+            for record in booked:
+                record["batch"] = batch
         self.records.sort(key=lambda r: (str(r.get("ts", "")), int(r.get("seq") or 0)))  # in the order they began
         self._prune()
         self._save()
@@ -473,6 +484,23 @@ class Journal:
 
         (await async_get_leisure_log(self.hass)).mark_undone(record_id)
         return {k: v for k, v in record.items() if k != "parts"}
+
+    def booking(self, undo_id: str) -> list[dict[str, Any]]:
+        """7.23 (#440): the bookings an `undo_id` stands for – one, or all products of a dish."""
+        return [r for r in self.records if r.get("id") == undo_id] or [r for r in self.records if r.get("batch") == undo_id]
+
+    async def async_undo_booking(self, undo_id: str) -> list[dict[str, Any]]:
+        """Undo all of it, or nothing when one of them was changed since."""
+        await self.async_flush()
+        records = [r for r in self.booking(undo_id) if not r.get("undone") or r.get("id") == undo_id]
+        if not records:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="journal_not_found")
+        for record in records:
+            for part in record["parts"]:
+                self._known[part["cc"]] = self.snapshot(part["cc"])
+        if not all(self._undoable(r) for r in records):
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="journal_changed")
+        return [await self.async_undo(r["id"]) for r in reversed(records)][::-1]
 
     async def _async_take_back(self, record: dict[str, Any]) -> None:
         """Consumption and history records that came with the booking go too."""

@@ -282,9 +282,6 @@
     "weights_nothing": {
       "message": "Give at least one value: tare, gross, net, weighed, left or fill."
     },
-    "grams_only_leisure": {
-      "message": "“{product}”: taking an exact amount in grams works only for packs in a “Genuss / Hobby” area."
-    },
     "not_enough": {
       "message": "Not enough “{product}” in stock: {have} there, {need} needed. Nothing was taken."
     },
@@ -427,11 +424,13 @@
             "name": "Advanced",
             "data": {
               "ai_task_entity": "AI task (empty = Home Assistant default)",
-              "ai_everyone": "AI for everyone in the household"
+              "ai_everyone": "AI for everyone in the household",
+              "inventory_event": "Event for every stock change"
             },
             "data_description": {
               "ai_task_entity": "Only needed if you have set up more than one AI service and an AI option is chosen.",
-              "ai_everyone": "Off: receipt, best-before from a photo, shopping photo, recipe ideas and the other AI buttons are for administrators only. On: for everyone who uses Larder (AI may cost money). Settings and learned shelf lives stay with the administrators."
+              "ai_everyone": "Off: receipt, best-before from a photo, shopping photo, recipe ideas and the other AI buttons are for administrators only. On: for everyone who uses Larder (AI may cost money). Settings and learned shelf lives stay with the administrators.",
+              "inventory_event": "Fires larder_inventory_changed whenever something changes in food, household or the medicine cabinet. For your own automations; it can happen often."
             }
           },
           "features": {
@@ -673,7 +672,7 @@
         },
         "grams": {
           "name": "Grams",
-          "description": "Exact amount in grams (0.1 steps) – only administrators and only packs in “Genuss / Hobby”: from the opened pack first, then the next one is opened."
+          "description": "Exact amount in grams or ml (0.1 steps), from packs and containers with a known amount: from the opened pack first, then the next one is opened. Out of “Genuss / Hobby” only for administrators."
         },
         "note": {
           "name": "Note",
@@ -682,6 +681,10 @@
         "strict": {
           "name": "All or nothing",
           "description": "On: with too little in stock nothing is booked and the action fails. Off (default): what is there is taken, and “short” in the answer says how much was missing."
+        },
+        "user_id": {
+          "name": "Person",
+          "description": "User ID of the person an automation books for, e.g. trigger.event.context.user_id after a tag scan. This person may undo it from the push."
         }
       }
     },
@@ -814,8 +817,8 @@
       }
     },
     "get_stock": {
-      "name": "Get leisure stock",
-      "description": "Returns the stock of the \"Genuss / Hobby\" areas for add-ons: per product and brand the packs, grams (ml for liquids) and the amount per area. Administrators only.",
+      "name": "Get stock",
+      "description": "Returns the stock for add-ons, spreadsheets and automations: per product and brand the packs, grams (ml for liquids) and the amount per area. Without a scope only “Genuss / Hobby”. Administrators only.",
       "fields": {
         "product": {
           "name": "Product",
@@ -823,7 +826,11 @@
         },
         "area_id": {
           "name": "Area",
-          "description": "Only this \"Genuss / Hobby\" area."
+          "description": "Only this area."
+        },
+        "scope": {
+          "name": "Scope",
+          "description": "Genuss / Hobby (default), food, household or everything (then the medicine cabinet too)."
         }
       }
     },
@@ -894,8 +901,8 @@
       }
     },
     "get_history": {
-      "name": "Get leisure history",
-      "description": "Returns what was taken out of the “Genuss / Hobby” areas (up to two years back), newest first: amount in packs and grams, outcome, note, area and the ID for larder.undo. Without a product: all of them. Administrators only.",
+      "name": "Get history",
+      "description": "Returns what was taken out (up to two years back), newest first: amount in packs and grams, outcome, reason, note or dish, area and the ID for larder.undo. Without a scope only “Genuss / Hobby”. Without a product: all of them. Administrators only.",
       "fields": {
         "product": {
           "name": "Product",
@@ -903,7 +910,7 @@
         },
         "area_id": {
           "name": "Area",
-          "description": "Only this “Genuss / Hobby” area."
+          "description": "Only this area."
         },
         "since": {
           "name": "Since",
@@ -912,6 +919,10 @@
         "limit": {
           "name": "At most",
           "description": "At most so many entries; “total” in the answer counts all of them."
+        },
+        "scope": {
+          "name": "Scope",
+          "description": "Genuss / Hobby (default), food, household or everything (then the medicine cabinet too)."
         }
       }
     },
@@ -921,7 +932,7 @@
       "fields": {
         "undo_id": {
           "name": "Booking",
-          "description": "“undo_id” from the answer of larder.take, larder.get_history or the event larder_stock_changed."
+          "description": "“undo_id” from the answer of larder.take or larder.cooked, from larder.get_history or the events larder_stock_changed and larder_inventory_changed."
         }
       }
     },
@@ -1047,6 +1058,14 @@
         "streak": "What is our streak?",
         "recipe_nutrition": "How many calories does … have per portion?",
         "how_much": "How much … is left?"
+      }
+    },
+    "scope": {
+      "options": {
+        "leisure": "Genuss / Hobby",
+        "food": "Food",
+        "household": "Household",
+        "all": "Everything"
       }
     }
   },

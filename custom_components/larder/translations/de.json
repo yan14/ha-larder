@@ -282,9 +282,6 @@
     "weights_nothing": {
       "message": "Mindestens einen Wert angeben: tare, gross, net, weighed, left oder fill."
     },
-    "grams_only_leisure": {
-      "message": "„{product}“: Grammgenau entnehmen geht nur bei Packungen in einem Bereich „Genuss / Hobby“."
-    },
     "not_enough": {
       "message": "Zu wenig „{product}“ im Vorrat: {have} da, {need} gebraucht. Es wurde nichts entnommen."
     },
@@ -427,11 +424,13 @@
             "name": "Erweitert",
             "data": {
               "ai_task_entity": "KI-Aufgabe (leer = Standard von Home Assistant)",
-              "ai_everyone": "KI für alle im Haushalt"
+              "ai_everyone": "KI für alle im Haushalt",
+              "inventory_event": "Ereignis bei jeder Bestandsänderung"
             },
             "data_description": {
               "ai_task_entity": "Nur nötig, wenn du mehrere KI-Dienste eingerichtet hast und eine KI-Stufe gewählt ist.",
-              "ai_everyone": "Aus: Kassenbon, MHD vom Foto, Einkaufsfoto, Rezeptideen und andere KI-Knöpfe sehen nur Administratoren. An: alle, die Larder nutzen (KI kann Geld kosten). Einstellungen und gelernte Haltbarkeiten bleiben bei den Administratoren."
+              "ai_everyone": "Aus: Kassenbon, MHD vom Foto, Einkaufsfoto, Rezeptideen und andere KI-Knöpfe sehen nur Administratoren. An: alle, die Larder nutzen (KI kann Geld kosten). Einstellungen und gelernte Haltbarkeiten bleiben bei den Administratoren.",
+              "inventory_event": "Löst larder_inventory_changed aus, sobald sich bei Lebensmitteln, Haushalt oder Hausapotheke etwas ändert. Für eigene Automationen; das kann oft vorkommen."
             }
           },
           "features": {
@@ -673,7 +672,7 @@
         },
         "grams": {
           "name": "Gramm",
-          "description": "Genaue Menge in Gramm (in 0,1-Schritten) – nur Administratoren und nur Packungen in „Genuss / Hobby“: zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen."
+          "description": "Genaue Menge in Gramm oder ml (in 0,1-Schritten), aus Packungen und Dosen mit bekannter Menge: zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen. Aus „Genuss / Hobby“ nur für Administratoren."
         },
         "note": {
           "name": "Notiz",
@@ -682,6 +681,10 @@
         "strict": {
           "name": "Ganz oder gar nicht",
           "description": "An: Ist zu wenig da, wird nichts gebucht und die Aktion schlägt fehl. Aus (Standard): Es wird genommen, was da ist, und „short“ in der Antwort sagt, wie viel gefehlt hat."
+        },
+        "user_id": {
+          "name": "Person",
+          "description": "Benutzer-ID der Person, für die eine Automation bucht, z. B. trigger.event.context.user_id nach einem Tag-Scan. Diese Person darf aus der Push rückgängig machen."
         }
       }
     },
@@ -814,8 +817,8 @@
       }
     },
     "get_stock": {
-      "name": "Genuss-Vorrat abrufen",
-      "description": "Liefert den Vorrat der Bereiche „Genuss / Hobby“ für Erweiterungen: pro Produkt und Marke die Packungen, Gramm (ml bei Flüssigem) und die Menge je Bereich. Nur für Administratoren.",
+      "name": "Vorrat abrufen",
+      "description": "Liefert den Vorrat für Erweiterungen, Tabellen und Automationen: pro Produkt und Marke die Packungen, Gramm (ml bei Flüssigem) und die Menge je Bereich. Ohne Umfang nur „Genuss / Hobby“. Nur für Administratoren.",
       "fields": {
         "product": {
           "name": "Produkt",
@@ -823,7 +826,11 @@
         },
         "area_id": {
           "name": "Bereich",
-          "description": "Nur dieser Bereich „Genuss / Hobby“."
+          "description": "Nur dieser Bereich."
+        },
+        "scope": {
+          "name": "Umfang",
+          "description": "Genuss / Hobby (Standard), Lebensmittel, Haushalt oder alles (dann auch die Hausapotheke)."
         }
       }
     },
@@ -894,8 +901,8 @@
       }
     },
     "get_history": {
-      "name": "Genuss-Verlauf abrufen",
-      "description": "Liefert, was aus den Bereichen „Genuss / Hobby“ entnommen wurde (bis zu zwei Jahre zurück), das Neueste zuerst: Menge in Packungen und Gramm, verbraucht oder weggeworfen, Notiz, Bereich und die ID für larder.undo. Ohne Produkt: alle. Nur für Administratoren.",
+      "name": "Verlauf abrufen",
+      "description": "Liefert, was entnommen wurde (bis zu zwei Jahre zurück), das Neueste zuerst: Menge in Packungen und Gramm, verbraucht oder weggeworfen, Grund, Notiz oder Gericht, Bereich und die ID für larder.undo. Ohne Umfang nur „Genuss / Hobby“. Ohne Produkt: alle. Nur für Administratoren.",
       "fields": {
         "product": {
           "name": "Produkt",
@@ -903,7 +910,7 @@
         },
         "area_id": {
           "name": "Bereich",
-          "description": "Nur dieser Bereich „Genuss / Hobby“."
+          "description": "Nur dieser Bereich."
         },
         "since": {
           "name": "Seit",
@@ -912,6 +919,10 @@
         "limit": {
           "name": "Höchstens",
           "description": "Höchstens so viele Einträge; „total“ in der Antwort zählt alle."
+        },
+        "scope": {
+          "name": "Umfang",
+          "description": "Genuss / Hobby (Standard), Lebensmittel, Haushalt oder alles (dann auch die Hausapotheke)."
         }
       }
     },
@@ -921,7 +932,7 @@
       "fields": {
         "undo_id": {
           "name": "Buchung",
-          "description": "„undo_id“ aus der Antwort von larder.take, aus larder.get_history oder dem Ereignis larder_stock_changed."
+          "description": "„undo_id“ aus der Antwort von larder.take oder larder.cooked, aus larder.get_history oder den Ereignissen larder_stock_changed und larder_inventory_changed."
         }
       }
     },
@@ -1047,6 +1058,14 @@
         "streak": "Was ist unsere Serie?",
         "recipe_nutrition": "Wie viele Kalorien hat … pro Portion?",
         "how_much": "Wie viel … ist noch da?"
+      }
+    },
+    "scope": {
+      "options": {
+        "leisure": "Genuss / Hobby",
+        "food": "Lebensmittel",
+        "household": "Haushalt",
+        "all": "Alles"
       }
     }
   },

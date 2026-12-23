@@ -174,6 +174,17 @@ mealie_ideas:
           mode: box
 get_stock:
   fields:
+    scope:
+      required: false
+      default: leisure
+      selector:
+        select:
+          translation_key: scope
+          options:
+            - leisure
+            - food
+            - household
+            - all
     product:
       required: false
       example: Al Fakher Mint
@@ -221,6 +232,10 @@ take:
       default: false
       selector:
         boolean:
+    user_id:
+      required: false
+      selector:
+        text:
     outcome:
       required: false
       default: eaten
@@ -491,6 +506,17 @@ set_weight:
 
 get_history:
   fields:
+    scope:
+      required: false
+      default: leisure
+      selector:
+        select:
+          translation_key: scope
+          options:
+            - leisure
+            - food
+            - household
+            - all
     product:
       required: false
       example: Al Fakher Mint

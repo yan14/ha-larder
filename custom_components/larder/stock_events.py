@@ -110,5 +110,6 @@ def async_fire_cooked(
             "who": who,
             "user_id": user_id,
             "emptied": int((result or {}).get("emptied") or 0),
+            **{k: result[k] for k in ("undo_id", "undo_action") if (result or {}).get(k)},  # 7.23 (#440)
         },
     )

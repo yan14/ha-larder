@@ -70,7 +70,7 @@ For your own automations a linked scan fires the event `larder_dose_scanned` (`c
 
 ### Take one by tag
 
-Since 7.13: the blueprint **Larder – take one by NFC tag or QR code** takes one out with a scan, e.g. a roll of toilet paper. Create a tag under *Settings → Tags* (write it to an NFC sticker or print it as a QR code) and choose it in the blueprint with product and amount. On a scan **the phone that scanned** asks *Take 1× toilet paper?* – **Yes** books it out with `larder.take` and says *Toilet paper taken – 7 left*, **No** or no answer does nothing. Without the question it is taken right away.
+Since 7.13: the blueprint **Larder – take one by NFC tag or QR code** takes one out with a scan, e.g. a roll of toilet paper. Create a tag under *Settings → Tags* (write it to an NFC sticker or print it as a QR code) and choose it in the blueprint with product and amount. On a scan **the phone that scanned** asks *Take 1× toilet paper?* – **Yes** books it out with `larder.take` and says *Toilet paper taken – 7 left*, **No** or no answer does nothing. Without the question it is taken right away. Since 7.23 the confirmation has an **↩ Undo** button (for the person who scanned and for administrators), and the journal says who it was. **Important:** up to 7.22 the blueprint stopped with an error after the scan. Please import it once more (*overwrite*), your automation stays.
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Ftag_take.yaml)
 

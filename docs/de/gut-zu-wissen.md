@@ -19,7 +19,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 - **[Scannen: welche Codes Larder versteht](#scannen-welche-codes-larder-versteht)**
 - **[Schnellzugriff](#schnellzugriff)**
 - **[Larder per Sprache](#larder-per-sprache)**
-- **[Für Automationen](#für-automationen)**: [Für Erweiterungen](#für-erweiterungen) · [Wochenplan und Kalender](#wochenplan-und-kalender)
+- **[Für Automationen](#für-automationen)**: [Für Erweiterungen](#für-erweiterungen) · [Für alle Bereiche](#für-alle-bereiche) · [Wochenplan und Kalender](#wochenplan-und-kalender)
 - **[Sicher lagern: Verbrauchsdatum, aufgetaut, nicht wieder einfrieren](#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)**
 - **[Funktionen ausblenden](#funktionen-ausblenden)**
 - **[Wer darf was?](#wer-darf-was)**
@@ -303,10 +303,10 @@ Seit 6.21 bucht Larder auch ohne Dashboard – aus Automationen, Skripten, mit e
 
 | Aktion | Was sie tut |
 |---|---|
-| `larder.take` | Ein Produkt entnehmen (`product`, oder `device_id` für einen bestimmten Eintrag; `amount`, `outcome`: verbraucht/weggeworfen) – angebrochene zuerst, dann das früheste MHD; auch eine Gruppe (*Milch*). Seit 7.15 grammgenau mit `grams` (0,1-Schritte) – nur Administratoren und nur Packungen in *Genuss / Hobby*: zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen |
+| `larder.take` | Ein Produkt entnehmen (`product`, oder `device_id` für einen bestimmten Eintrag; `amount`, `outcome`: verbraucht/weggeworfen) – angebrochene zuerst, dann das früheste MHD; auch eine Gruppe (*Milch*). Seit 7.15 grammgenau mit `grams` (0,1-Schritte), seit 7.23 in jedem Bereich und auch aus Dosen (aus *Genuss / Hobby* nur Administratoren): zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen |
 | `larder.set_weight` | Leergewicht, Gewicht mit Inhalt, Inhalt (zwei reichen) und den Rest einer angebrochenen Packung setzen (`left`, `fill` in %, `weighed`), siehe [Füllstand und Gewichte](containers.md#füllstand-und-gewichte) (seit 7.15) |
 | `larder.add_stock` | Einlagern über `product` oder `code` (Strichcode, GS1 bringt das MHD mit), `packs`, optional `best_before`, `area_id`, `compartment`; ohne Ort an den üblichen Platz; der Eintrag auf der Einkaufsliste wird abgehakt |
-| `larder.cooked` | Ein Rezept gekocht (`recipe`: Name oder Teil davon, `servings`): nimmt die Zutaten wie **Gekocht** im Dashboard; *nur prüfen* und Grundzutaten bleiben |
+| `larder.cooked` | Ein Rezept gekocht (`recipe`: Name oder Teil davon, `servings`): nimmt die Zutaten wie **Gekocht** im Dashboard; *nur prüfen* und Grundzutaten bleiben. Seit 7.23 mit `undo_id` für das ganze Gericht |
 | `larder.add_missing_to_shopping_list` | Alles unter seinem Mindestbestand auf seine Einkaufsliste (`kind`: alles, Lebensmittel, Haushalt); was schon drauf steht, bleibt |
 
 Alle geben eine Antwort zurück (z. B. `left`, `added`, `missing`), die du in der Automation weiterverwenden kannst. Beispiel – NFC-Tag am Milchregal:
@@ -324,7 +324,7 @@ actions:
 
 ### Für Erweiterungen
 
-🍷 `larder.get_stock` liefert den Vorrat der Bereiche *Genuss / Hobby* (z. B. für einen Shisha-Mix-Planer): pro Produkt und Marke die Packungen, Gramm (ml bei Flüssigem: Packungen × Größe pro Stück, Dosen ihre Menge) und unter `areas` die Menge je Bereich mit Bereichsname, Fächern und Geräte-IDs. Optional `product` (unscharf wie die Suche) und `area_id`. Nur für Administratoren – Automationen und andere Integrationen (ohne Person) dürfen; andere Bereiche kommen nie vor, gebucht wird nichts.
+🍷 `larder.get_stock` liefert den Vorrat der Bereiche *Genuss / Hobby* (z. B. für einen Shisha-Mix-Planer): pro Produkt und Marke die Packungen, Gramm (ml bei Flüssigem: Packungen × Größe pro Stück, Dosen ihre Menge) und unter `areas` die Menge je Bereich mit Bereichsname, Fächern und Geräte-IDs. Optional `product` (unscharf wie die Suche) und `area_id`. Nur für Administratoren – Automationen und andere Integrationen (ohne Person) dürfen; gebucht wird nichts. Andere Bereiche kommen nur mit `scope` vor, siehe [Für alle Bereiche](#für-alle-bereiche).
 
 ```yaml
 actions:
@@ -336,7 +336,7 @@ actions:
   #   "areas": [{"name": "Bar", "packs": 1, "grams": 200, …}, {"name": "Humidor", "packs": 2, "grams": 400, …}]}
 ```
 
-Grammgenau buchen, was ein Mix verbraucht hat (seit 7.15, nur Administratoren und nur *Genuss / Hobby*) – zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen:
+Grammgenau buchen, was ein Mix verbraucht hat (seit 7.15; aus *Genuss / Hobby* nur Administratoren) – zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen:
 
 ```yaml
 actions:
@@ -354,7 +354,7 @@ actions:
 - **`larder.take`** nimmt mit `note` eine Notiz an (*Mix: Summer evening*). Die Antwort nennt mit `containers`, aus welchen Packungen wie viel kam, mit `emptied`, ob dabei eine Packung leer wurde, und mit `undo_id` die Buchung. Ist zu wenig da, wird wie bisher der Rest genommen und `short` sagt, was fehlte; mit `strict: true` wird dann nichts gebucht, und die Aktion schlägt fehl (`not_enough`).
 - **`larder.undo`** nimmt die Buchung mit ihrer `undo_id` zurück, solange sich an der Packung seitdem nichts geändert hat (bis zu 30 Tage).
 - **`larder.get_history`** liefert die Entnahmen aus *Genuss / Hobby*, das Neueste zuerst, bis zu zwei Jahre zurück (der erste Start mit 7.16 übernimmt die letzten 30 Tage aus dem Journal): `ts`, `product`, `brand`, `outcome`, `packs`, `grams`, `note`, `area`, `undo_id`. Ohne `product` alle; mit `since` ab einem Tag. Zurückgenommene Buchungen fehlen.
-- **Seit 7.19** führt Larder das Log für alle Bereiche (zwei Jahre, höchstens 20 000 Einträge) – die Grundlage für Prognose und Ausgaben. `larder.get_history` antwortet weiterhin nur mit *Genuss / Hobby*.
+- **Seit 7.19** führt Larder das Log für alle Bereiche (zwei Jahre, höchstens 20 000 Einträge) – die Grundlage für Prognose und Ausgaben. Ohne `scope` antwortet `larder.get_history` weiterhin nur mit *Genuss / Hobby*.
 - **Ereignis `larder_stock_changed`**: eine Meldung je Packung, sobald sich dort etwas ändert – nach `larder.take` sofort, sonst nach etwa zwei Sekunden. `reason` ist `take`, `put_away`, `opened`, `weighed`, `moved`, `removed`, `undo` oder `changed`; dazu `product`, `brand`, `device_id`, `area_id`, `area`, `packs_before`/`packs_after`, `grams_before`/`grams_after`, `outcome`, `note` und `undo_id`.
 
 ```yaml
@@ -394,6 +394,100 @@ actions:
 - **Welche Liste:** die eigene Liste des Produkts, sonst die für *Genuss / Hobby*, sonst die Standardliste. Kennt Larder das Produkt noch nicht, setzt `leisure: true` es auf die Genuss-Liste.
 - **Nichts doppelt:** Steht es schon drauf, kommt `already: true`; ist mehr gewünscht als dort steht, steigt die Menge (`updated: true`). Derselbe Aufruf noch einmal ändert nichts. Eine andere `brand` ist ein eigener Eintrag.
 - Produkte in *Genuss / Hobby* nur für Administratoren, Automationen und andere Integrationen dürfen es. Ist keine Liste eingestellt, kommt ein Fehler. `features` nennt `add_to_shopping_list`.
+
+### Für alle Bereiche
+
+Seit 7.23 gibt es die Schnittstelle auch für Lebensmittel und Haushalt. Wer nichts angibt, bekommt genau das Bisherige.
+
+- **`scope`** bei `larder.get_stock` und `larder.get_history`: `leisure` (Standard, *Genuss / Hobby*), `food`, `household` oder `all` (alles, auch die Hausapotheke; Gutscheine nie). Die Antworten haben dieselben Felder, dazu `scope` je Produkt bzw. Entnahme und `kind` je Packung. Der Verlauf nennt mit `why` den [Grund](dashboard.md#journal) und bei *Gekocht* mit `note` das Gericht. Nur für Administratoren und Automationen.
+- **`larder.take` mit `grams`** nimmt aus jeder Packung mit bekannter Größe und jeder Dose in Gramm oder ml – das Katzenfutter aus dem Automaten, 18 g Kaffeebohnen. Gibt es ein Produkt in *Genuss / Hobby* und in der Küche, kommt es wie bisher aus *Genuss / Hobby*.
+- **Ereignis `larder_inventory_changed`** meldet jede Änderung außerhalb von *Genuss / Hobby*, mit denselben Feldern wie `larder_stock_changed` und `scope`. Es ist aus: **Konfigurieren → Erweitert → Ereignis bei jeder Bestandsänderung**. Für *eine* Dose oder Packung ist der [Geräte-Auslöser](reference.md#geräte-auslöser) einfacher.
+- **Rückgängig aus der Push:** `larder.take`, `larder.cooked` und das Ereignis `larder_cooked` nennen mit `undo_action` einen fertigen Knopf. Er kommt in `data.actions` der Push, den Rest erledigt Larder. Zurücknehmen darf, wer gebucht hat, oder ein Administrator; `user_id` bei `larder.take` sagt, für wen eine Automation bucht. Danach kommt `larder_notification_action_done` mit `what: UNDO`, `undone` und, wenn es nicht ging, `reason` (`changed`, `not_allowed`, `already_undone`, `not_found`).
+
+```yaml
+# Nach „Gekocht“ eine Push mit ↩ Rückgängig
+triggers:
+  - trigger: event
+    event_type: larder_cooked
+conditions: "{{ trigger.event.data.undo_action is defined }}"
+actions:
+  - action: notify.mobile_app_dein_handy
+    data:
+      message: "{{ trigger.event.data.recipe }} gebucht."
+      data:
+        actions: "{{ [trigger.event.data.undo_action] }}"
+```
+
+**Ein Gerät bucht selbst:** Der Blueprint **Larder – an appliance takes its share** nimmt eine feste Menge, sobald ein Gerät fertig ist (Kaffeemaschine, Futterautomat, Spülmaschine), auf Wunsch mit Push und Rückgängig.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fappliance_take.yaml)
+
+Beispiele:
+
+```yaml
+# Sensor: wie viele Kaffeebohnen sind da? (configuration.yaml)
+template:
+  - triggers:
+      - trigger: time_pattern
+        minutes: "/30"
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: larder.get_stock
+        data:
+          product: Kaffeebohnen
+          scope: food
+        response_variable: vorrat
+    sensor:
+      - name: Kaffeebohnen
+        unit_of_measurement: g
+        state: "{{ vorrat.products | map(attribute='grams') | select('number') | sum }}"
+```
+
+```yaml
+# Einmal pro Woche: was verbraucht wurde, in eine Google-Tabelle
+actions:
+  - action: larder.get_history
+    data:
+      scope: all
+      since: "{{ (now() - timedelta(days=7)).isoformat() }}"
+    response_variable: verlauf
+  - repeat:
+      for_each: "{{ verlauf.entries }}"
+      sequence:
+        - action: google_sheets.append_sheet
+          data:
+            config_entry: DEINE_TABELLE
+            worksheet: Larder
+            data:
+              Tag: "{{ repeat.item.ts[:10] }}"
+              Produkt: "{{ repeat.item.product }}"
+              Wie: "{{ repeat.item.outcome }}"
+              Packungen: "{{ repeat.item.packs }}"
+              Gramm: "{{ repeat.item.grams or '' }}"
+              Grund: "{{ repeat.item.why or repeat.item.note or '' }}"
+```
+
+```yaml
+# Für einen KI-Assistenten: Skript anlegen und für Assist freigeben
+script:
+  larder_stock:
+    alias: Vorrat nachsehen
+    description: Sagt, was im Vorrat ist. Ohne Produkt alles.
+    fields:
+      product:
+        description: Name eines Produkts
+        selector:
+          text:
+    sequence:
+      - action: larder.get_stock
+        data: "{{ dict(scope='all', product=product) if product | default('') else dict(scope='all') }}"
+        response_variable: vorrat
+      - variables:
+          answer: "{{ {'products': vorrat.products | map(attribute='product') | list, 'packs': vorrat.products | map(attribute='packs') | list} }}"
+      - stop: fertig
+        response_variable: answer
+```
 
 ### Wochenplan und Kalender
 
@@ -461,6 +555,7 @@ Am schnellsten: **Mehr → Benachrichtigungen** – dort steht jeder Blueprint m
 | [Kochtimer](kitchen.md#kochmodus) | eine Ansage oder Push, wenn ein Timer im Kochmodus abgelaufen ist |
 | [Angebote, die ihr braucht](kitchen.md#angebote) | eine Push, wenn etwas von der Liste, Knappes oder oft Gekauftes im Angebot ist (seit 7.11) |
 | [Per Tag oder QR-Code entnehmen](scanning.md#ein-stück-per-tag-entnehmen) | fragt auf dem Handy, das gescannt hat, *1× Klopapier entnehmen?* und bucht es aus (seit 7.13) |
+| [Gerät bucht selbst](#für-alle-bereiche) | bucht eine feste Menge, sobald ein Gerät fertig ist, auf Wunsch mit Push und **↩ Rückgängig** (seit 7.23) |
 
 **Mehr → 🔔 Benachrichtigungen** (seit 6.28) importiert jeden dieser Blueprints mit einem Tipp, zeigt den Namen deines Handys zum Eintragen und schickt eine Testnachricht. Daneben bekommt das scannende Handy nach einem NFC-Scan eine Benachrichtigung (Einstellung *NFC: Handy benachrichtigen*), und die [Übersichts-Sensoren](reference.md#übersichts-sensoren) gehen in eigenen Automationen.
 

@@ -1,0 +1,100 @@
+blueprint:
+  name: Larder – an appliance takes its share
+  description: >
+    When an appliance has done something (the coffee machine brewed, the pet feeder ran, the dishwasher finished), take
+    a fixed amount out of Larder: 18 g of coffee beans, 60 g of cat food, 1 dishwasher tablet. Optionally with a push
+    that has an Undo button (for administrators). Needs Larder 7.23.
+    Ein Gerät ist fertig (Kaffeemaschine, Futterautomat, Spülmaschine): eine feste Menge aus dem Vorrat buchen.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/appliance_take.yaml
+  input:
+    trigger:
+      name: When
+      description: For example "state of the coffee machine changes from brewing to idle".
+      selector:
+        trigger:
+    conditions:
+      name: Only if (optional)
+      default: []
+      selector:
+        condition:
+    product:
+      name: Product
+      description: The product as it is called in Larder, e.g. Coffee beans / Kaffeebohnen.
+      selector:
+        text:
+    amount:
+      name: Amount
+      default: 18
+      selector:
+        number:
+          min: 0.1
+          max: 10000
+          step: 0.1
+          mode: box
+    unit:
+      name: Counted in
+      description: >
+        Grams (or ml) need a known content: a package size like 1000 g, or a container filled in grams.
+      default: grams
+      selector:
+        select:
+          options:
+            - label: Grams / ml
+              value: grams
+            - label: Pieces / packs
+              value: packs
+    note:
+      name: Note (optional)
+      description: Kept in the journal of Larder, e.g. Espresso.
+      default: ""
+      selector:
+        text:
+    notify_action:
+      name: Push notification (optional)
+      description: >
+        Notify action(s) of the phones, for example notify.mobile_app_annas_phone. Several are separated by commas.
+        Empty = no push.
+      default: ""
+      selector:
+        text:
+    message:
+      name: Text
+      description: "{product} and {left} are filled in. Deutsch z. B.: {product} gebucht – noch {left} da."
+      default: "{product} taken – {left} left."
+      selector:
+        text:
+
+mode: queued
+max: 10
+
+triggers: !input trigger
+
+conditions: !input conditions
+
+variables:
+  product: !input product
+  amount: !input amount
+  unit: !input unit
+  note: !input note
+  text: !input message
+  notify_action: !input notify_action
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+  request: >-
+    {% set base = {'product': product, 'grams': amount | float} if unit == 'grams' else {'product': product, 'amount': [amount | int, 1] | max} %}
+    {{ dict(base, note=note) if note | trim else base }}
+
+actions:
+  - action: larder.take
+    data: "{{ request }}"
+    response_variable: taken
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            message: >-
+              {% set left = (taken.total_left | default(taken.left)) ~ (' ' ~ taken.unit if taken.unit is defined else '') %}{{ text | replace('{product}', taken.product) | replace('{left}', left) }}
+            data: >-
+              {{ {'tag': 'larder-take-' ~ (product | slugify), 'actions': [taken.undo_action]} if taken.undo_action is defined else {'tag': 'larder-take-' ~ (product | slugify)} }}
+          continue_on_error: true

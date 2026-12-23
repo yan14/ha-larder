@@ -8,8 +8,9 @@
 The journal (journal.py) sees every change anyway; it hands them over here. What was taken is kept for two years (the
 journal itself only keeps 30 days).
 
-Since 7.19 (#431) the log covers every area: the base for the forecast by amount and for the spending. This interface
-still only answers with "Genuss / Hobby".
+Since 7.19 (#431) the log covers every area: the base for the forecast by amount and for the spending.
+Since 7.23 (Block 106) the other areas on request: `scope` in `get_stock` and `get_history` (without it still only
+"Genuss / Hobby", #437), and the event `larder_inventory_changed` for them (setting, off by default, #439).
 `API_VERSION` and `FEATURES` tell an add-on what this version can do.
 Only administrators – a call without a user (automation, another integration) is allowed, as usual in Home Assistant.
 """
@@ -27,7 +28,7 @@ from homeassistant.helpers import area_registry as ar, config_validation as cv
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, KIND_VOUCHER, PACK_KINDS
+from .const import DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, KIND_VOUCHER, PACK_KINDS
 from .singleton import async_singleton
 from .storage_guard import load_guarded
 
@@ -35,8 +36,10 @@ API_VERSION = 1
 FEATURES = (
     "get_stock", "get_history", "undo", "set_weight", "mark_opened", "take_grams", "take_note", "take_strict", "event_stock_changed",
     "add_to_shopping_list",  # 7.17 (#430)
+    "scope", "take_grams_everywhere", "event_inventory_changed", "undo_action",  # 7.23 (Block 106)
 )
 EVENT_LEISURE_CHANGED = f"{DOMAIN}_stock_changed"
+EVENT_INVENTORY_CHANGED = f"{DOMAIN}_inventory_changed"  # 7.23 (#439)
 SERVICE_GET_HISTORY = "get_history"
 SERVICE_UNDO = "undo"
 DATA_LEISURE_LOG = "leisure_log"
@@ -49,6 +52,10 @@ SAVE_DELAY = 10  # seconds: the file can get large (written at the latest when H
 TAKE_KINDS = ("eaten", "thrown", "cooked", "taken")
 LOG_KINDS = (*TAKE_KINDS, "transfer")  # into a container: out of the packs, but nothing was used up
 _INTERNAL = ("id", "used", "kind")  # not part of the answer of `larder.get_history`
+SCOPE_LEISURE, SCOPE_ALL = "leisure", "all"
+SCOPES = (SCOPE_LEISURE, "food", "household", SCOPE_ALL)  # 7.23 (#437)
+# every entry of a history has these, also the shorter ones of the other areas
+HISTORY_FIELDS = ("brand", "grams", "ml", "note", "area_id", "area", "compartment", "device_id", "user", "via")
 
 
 def api_info() -> dict[str, Any]:
@@ -60,6 +67,17 @@ async def async_require_admin(hass: HomeAssistant, call: ServiceCall) -> None:
         user = await hass.auth.async_get_user(call.context.user_id)
         if user is None or not user.is_admin:
             raise Unauthorized(context=call.context, permission="admin")
+
+
+def scope_of(kind: str | None, area_id: str | None, leisure: set[str]) -> str:
+    """7.23 (#437): what an entry belongs to: leisure, household, medicine, voucher or food."""
+    if area_id in leisure:
+        return SCOPE_LEISURE
+    return kind if kind in (KIND_HOUSEHOLD, KIND_MEDICINE, KIND_VOUCHER) else "food"
+
+
+def in_scope(own: str, wanted: str) -> bool:
+    return own != KIND_VOUCHER if wanted == SCOPE_ALL else own == wanted
 
 
 def _amounts(name: str, held: list[Any] | tuple[Any, Any] | None) -> dict[str, Any]:
@@ -241,16 +259,19 @@ async def async_report(hass: HomeAssistant, parts: list[dict[str, Any]], pending
     if records and log.add_all(records, leisure):
         log.save()
         _check_running_low(hass, records)
-    if not leisure:
+    # 7.23 (#439): the other areas have an event of their own, so add-ons get nothing they do not expect
+    everywhere = bool(getattr(hass.data.get(DOMAIN, {}).get("estimator"), "inventory_event", False))
+    if not leisure and not everywhere:
         return
-    touched = [p for p in parts if {(p["before"] or {}).get("area_id"), (p["after"] or {}).get("area_id")} & leisure]
+    touched = [(p, bool({(p["before"] or {}).get("area_id"), (p["after"] or {}).get("area_id")} & leisure)) for p in parts]
+    touched = [(p, own) for p, own in touched if own or everywhere]
     if not touched:
         return
     by_cc = {p["cc"]: r for r in records for p in r["parts"]}
-    for part in touched:
+    for part, own in touched:
         before, after = part["before"] or {}, part["after"] or {}
         snap = after if after.get("content") else before
-        if not snap.get("content"):
+        if not snap.get("content") or (not own and snap.get("kind") == KIND_VOUCHER):
             continue
         record = by_cc.get(part["cc"]) or {}
         kind = pending.get("kind") or record.get("kind")
@@ -263,7 +284,7 @@ async def async_report(hass: HomeAssistant, parts: list[dict[str, Any]], pending
                 held[i] = [0, other[1]]
         area = ar.async_get(hass).async_get_area(snap["area_id"]) if snap.get("area_id") else None
         hass.bus.async_fire(
-            EVENT_LEISURE_CHANGED,
+            EVENT_LEISURE_CHANGED if own else EVENT_INVENTORY_CHANGED,
             {
                 "api_version": API_VERSION,
                 "reason": _reason(part, kind, counts, (held[0], held[1])),
@@ -282,6 +303,7 @@ async def async_report(hass: HomeAssistant, parts: list[dict[str, Any]], pending
                 "outcome": kind if kind in TAKE_KINDS else None,
                 "note": pending.get("note"),
                 "undo_id": record.get("id"),
+                **({} if own else {"scope": scope_of(snap.get("kind"), snap.get("area_id"), leisure)}),
             },
         )
 
@@ -289,8 +311,12 @@ async def async_report(hass: HomeAssistant, parts: list[dict[str, Any]], pending
 def _check_running_low(hass: HomeAssistant, records: list[dict[str, Any]]) -> None:
     """7.19 (#432): some grams of an opened pack may bring a product below its days, too (whole packs: stock.log_take)."""
     from .stock import async_check_running_low  # noqa: PLC0415 - avoids an import cycle
+    from .weight_service import async_check_min_amount  # noqa: PLC0415
 
     for record in records:
+        if record.get("kind") in TAKE_KINDS and record.get("item_kind") in PACK_KINDS:
+            # 7.23: the minimum by amount counts for every take, not only for weighing
+            hass.async_create_task(async_check_min_amount(hass, record["content"]), f"{DOMAIN}_min_amount")
         if record.get("kind") in TAKE_KINDS and not record.get("n") and record.get("item_kind") in PACK_KINDS:
             hass.async_create_task(async_check_running_low(hass, record["content"]), f"{DOMAIN}_running_low")
 
@@ -319,23 +345,33 @@ def async_setup_leisure_api(hass: HomeAssistant) -> None:
         log = await async_get_leisure_log(hass)
         since = dt_util.parse_datetime(_since(call.data.get("since")) or "")
         product, area_id, leisure = call.data.get("product"), call.data.get("area_id"), leisure_area_ids(hass)
+        scope = call.data["scope"]
+
+        def own(entry: dict[str, Any]) -> str:
+            return scope_of(entry.get("kind"), entry.get("area_id"), leisure)
+
         found = [
-            {k: v for k, v in entry.items() if k not in _INTERNAL} | {"undo_id": entry.get("id")}
+            (dict.fromkeys(HISTORY_FIELDS) | {"scope": own(entry)} if scope != SCOPE_LEISURE else {})
+            | {k: v for k, v in entry.items() if k not in _INTERNAL}
+            | {"undo_id": entry.get("id")}
             for entry in reversed(log.entries)
-            if entry.get("area_id") in leisure
+            if in_scope(own(entry), scope)
             and entry.get("outcome") in TAKE_KINDS
             and (not area_id or entry.get("area_id") == area_id)
             and (not product or _matches(product, entry["product"]))
             and (since is None or ((ts := dt_util.parse_datetime(entry["ts"])) is not None and ts >= since))
         ]
         limit = call.data["limit"]
-        return {**api_info(), "count": len(found[:limit]), "total": len(found), "entries": found[:limit]}
+        return {**api_info(), **({"scope": scope} if scope != SCOPE_LEISURE else {}), "count": len(found[:limit]), "total": len(found), "entries": found[:limit]}
 
     async def undo(call: ServiceCall) -> dict[str, Any]:
         await async_require_admin(hass, call)
         from .journal import async_get_journal  # noqa: PLC0415
 
-        record = await (await async_get_journal(hass)).async_undo(call.data["undo_id"])
+        records = await (await async_get_journal(hass)).async_undo_booking(call.data["undo_id"])
+        if len(records) > 1:  # 7.23 (#440): a whole dish
+            return {"undone": True, "undo_id": call.data["undo_id"], "count": len(records), "products": [r["content"] for r in records], "outcome": records[0]["kind"]}
+        record = records[0]
         return {
             "undone": True, "undo_id": record["id"], "product": record["content"], "outcome": record["kind"], "packs": record.get("n") or 0,
             **{k: record[k] for k in ("grams", "ml", "note") if record.get(k) is not None},
@@ -350,6 +386,7 @@ def async_setup_leisure_api(hass: HomeAssistant) -> None:
                 vol.Optional("product"): cv.string,
                 vol.Optional("area_id"): cv.string,
                 vol.Optional("since"): vol.Any(cv.datetime, cv.date),
+                vol.Optional("scope", default=SCOPE_LEISURE): vol.In(SCOPES),  # 7.23 (#437)
                 vol.Optional("limit", default=500): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_ENTRIES)),
             }
         ),

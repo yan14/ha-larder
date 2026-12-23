@@ -3,8 +3,8 @@ blueprint:
   description: >
     Scan a tag (an NFC sticker or a Home Assistant tag printed as a QR code, e.g. at the toilet paper) and the phone
     that scanned asks "Take one toilet paper?" – Yes takes it out of Larder (larder.take) and answers with what is
-    left, No or no answer does nothing. Without the question it is taken right away. Create the tag under
-    Settings → Tags (write it to an NFC sticker or print its QR code).
+    left and an Undo button, No or no answer does nothing. Without the question it is taken right away. Create the tag under
+    Settings → Tags (write it to an NFC sticker or print its QR code). Needs Larder 7.23.
     Per NFC-Tag oder QR-Code ein Stück entnehmen – mit Rückfrage am Handy, das gescannt hat.
   domain: automation
   source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/tag_take.yaml
@@ -80,9 +80,28 @@ blueprint:
       default: "{product} is not in stock any more."
       selector:
         text:
+    undo:
+      name: Undo button
+      description: The confirmation has a button that puts it back – for the person who scanned and for administrators.
+      default: true
+      selector:
+        boolean:
+    undone:
+      name: Undone
+      description: "{product} is filled in. Deutsch z. B.: {product} ist wieder im Vorrat."
+      default: "{product} is back in stock."
+      selector:
+        text:
+    undo_failed:
+      name: Undo not possible
+      description: "{product} is filled in. Deutsch z. B.: {product}: Rückgängig ging nicht mehr."
+      default: "{product}: could not be undone any more."
+      selector:
+        text:
 
-mode: queued
-max: 5
+# parallel: waiting for a tap on Undo must not hold up the next scan
+mode: parallel
+max: 10
 
 triggers:
   - trigger: tag
@@ -98,12 +117,15 @@ variables:
   no_label: !input no_label
   done_text: !input done
   missing_text: !input missing
+  undo: !input undo
+  undone_text: !input undone
+  undo_failed_text: !input undo_failed
   phone: >-
     {% set f = (fixed or '') | string | trim %}
     {% if f %}{{ f if f.startswith('notify.') else 'notify.' ~ f }}{% else %}
     {% set name = device_attr(trigger.event.data.device_id, 'name') if trigger.event.data.device_id else '' %}
     {{ 'notify.mobile_app_' ~ (name | slugify) if name else '' }}{% endif %}
-  key: "{{ 'larder_take_' ~ context.id }}"
+  key: "{{ 'larder_take_' ~ trigger.event.context.id }}"
   question: "{{ question_text | replace('{product}', product) | replace('{amount}', amount | int) }}"
 
 actions:
@@ -142,6 +164,8 @@ actions:
     data:
       product: "{{ product }}"
       amount: "{{ amount | int }}"
+      # booked for the person who scanned, so this person may undo it
+      user_id: "{{ trigger.event.context.user_id or '' }}"
     response_variable: taken
     continue_on_error: true
   - if:
@@ -152,6 +176,24 @@ actions:
         data:
           message: >-
             {% if taken is defined and taken and taken.product is defined %}{{ done_text | replace('{product}', taken.product) | replace('{left}', taken.total_left) }}{% else %}{{ missing_text | replace('{product}', product) }}{% endif %}
+          data: >-
+            {% set buttons = [taken.undo_action] if undo and taken is defined and taken and taken.undo_action is defined else [] %}
+            {{ {'tag': key, 'actions': buttons} if buttons else {'tag': key} }}
+        continue_on_error: true
+      - condition: template
+        value_template: "{{ undo and taken is defined and taken and taken.undo_action is defined }}"
+      # Larder takes it back itself; this only says how it went
+      - wait_for_trigger:
+          - trigger: event
+            event_type: larder_notification_action_done
+            event_data:
+              action: "{{ taken.undo_action.action }}"
+        timeout:
+          minutes: 10
+        continue_on_timeout: false
+      - action: "{{ phone }}"
+        data:
+          message: "{{ (undone_text if wait.trigger.event.data.undone else undo_failed_text) | replace('{product}', taken.product) }}"
           data:
             tag: "{{ key }}"
         continue_on_error: true

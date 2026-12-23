@@ -94,11 +94,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.23:** **🔌 Schnittstelle für alle Bereiche** – Automationen lesen Vorrat und Verlauf auch von Lebensmitteln und Haushalt, buchen **grammgenau** (18 g Kaffeebohnen, sobald die Maschine fertig ist), und eine Push bekommt **↩ Rückgängig**. Der Blueprint *Per Tag entnehmen* ist repariert – bitte neu importieren.
+>
 > **7.22:** **🗒 Wofür war es?** Ein Tipp nach dem Wegwerfen (*zu viel gekauft*) oder Entnehmen (*zum Backen*), Statistik und Monatsbericht machen Hinweise daraus; das Journal nennt das **Gericht**, das etwas verbraucht hat; und **🥣 eigene Mischungen** wie Müsli kommen mit einem Tipp aus dem Vorrat in eine Dose.
 >
 > **7.21:** **📸 Einkaufsfoto erst prüfen, dann einräumen** – Liste mit Häkchen, das Foto mit Markierungen darüber, Vorschläge für Unsicheres, Abgleich mit der Einkaufsliste, und Larder merkt sich Korrekturen (auch beim Kassenbon).
->
-> **7.20:** **Gruppen auf einer Seite** – vorschlagen lassen (auch per KI), ändern, mit einem Tipp auflösen und rückgängig machen; mehrere Produkte auf einmal gruppieren. **🌐 Rezepte übersetzen** in die Systemsprache, das Original bleibt.
 
 
 
