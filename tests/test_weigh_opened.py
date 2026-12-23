@@ -97,3 +97,41 @@ async def test_undo_brings_the_size_back(hass: HomeAssistant, hass_ws_client) ->
     await hass.services.async_call("larder", "undo", {"undo_id": booked["undo_id"]}, blocking=True, return_response=True)
     pack = pack_entries(hass)[0]
     assert (pack["measured"]["amount"], pack["start_amount"]) == (50, 200)
+
+
+async def test_less_than_full_is_open(hass: HomeAssistant, hass_ws_client) -> None:
+    """7.24.2: a pack counted in g with less than its full size is open – the day only when it was opened just now."""
+    from custom_components.larder.weight_service import async_take_amount
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.util import dt as dt_util
+
+    await _setup(hass, "AAAA")
+    area = ar.async_get(hass).async_create("Keller")
+    for name in ("Taken", "Number", "Size later", "Full"):
+        await _packs(hass, hass_ws_client, [{"content": name, "quantity": 200, "unit": "grams"}], area.id)
+    packs = {p["content"]: p for p in pack_entries(hass)}
+    ask = lambda name, **msg: _ws(hass, hass_ws_client, device_id=packs[name]["device_id"], **msg)  # noqa: E731
+    today = dt_util.now().date().isoformat()
+
+    await async_take_amount(hass, packs["Taken"]["cc"], 50)
+    number = er.async_get(hass).async_get_entity_id("number", "larder", f"{packs['Number']['cc']}_portions")
+    await hass.services.async_call("number", "set_value", {"entity_id": number, "value": 150}, blocking=True)
+    await ask("Size later", type="larder/pack_weight", net=400, full=True)
+    await hass.async_block_till_done()
+    now = {p["content"]: p for p in pack_entries(hass)}
+    assert {k: p["opened"] for k, p in now.items()} == {"Taken": today, "Number": True, "Size later": True, "Full": None}
+    assert all(p["best_before"] == packs[k]["best_before"] for k, p in now.items())  # no date is made up
+
+    # taking or weighing more later does not say it was opened today
+    await async_take_amount(hass, packs["Number"]["cc"], 10)
+    await ask("Size later", type="larder/pack_weight", left=100)
+    await hass.async_block_till_done()
+    now = {p["content"]: p for p in pack_entries(hass)}
+    assert (now["Number"]["opened"], now["Size later"]["opened"]) == (True, True)
+    assert now["Size later"]["best_before"] == packs["Size later"]["best_before"]
+
+    res = await hass.services.async_call("larder", "get_stock", {"scope": "food"}, blocking=True, return_response=True)
+    found = {p["product"]: p["areas"][0]["containers"][0] for p in res["products"]}
+    assert {k: (c["opened"], c["opened_on"]) for k, c in found.items()} == {
+        "Taken": (True, today), "Number": (True, None), "Size later": (True, None), "Full": (False, None),
+    }

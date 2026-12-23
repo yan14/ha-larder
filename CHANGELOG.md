@@ -3,6 +3,13 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.24.2
+
+- Fixed: a pack counted in grams or millilitres now counts as **opened** as soon as it holds less than a full pack – also after taking an amount, changing the number or entering the full size later. The day is only shown when Larder knows it; the best-before date stays as it is. New attribute `opened_rest` for packs opened on an unknown day.
+- In *Genuss / Hobby* areas all products have the same symbol, also those stored as household items.
+- New products put away as *Genuss / Hobby* are always saved as packs.
+- The *Genuss* tab is there right away when the dashboard opens. So far it waited for an answer behind all other requests.
+
 ## 7.24.1
 
 - **Much faster start of Home Assistant with many containers and packs.** Every entry watched the dates of all others and registered itself again with each new one, so the time exploded with their number. Now one listener serves all. In a test with 400 entries and a long history the start went from 17 to 2 seconds, with 800 entries (no history) from 29–151 to 5.

@@ -484,7 +484,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     const lower = compartment.toLowerCase();
     const linked = links.find((l) => (l.area_id || "") === areaId && String(l.compartment || "").toLowerCase() === lower);
     const rows = rowsAtPlace(this._rows(), areaId, compartment).sort(
-      (a, b) => (b.opened ? 1 : 0) - (a.opened ? 1 : 0) || (a.days === null) - (b.days === null) || (a.days || 0) - (b.days || 0),
+      (a, b) => (b.opened || b.openedRest ? 1 : 0) - (a.opened || a.openedRest ? 1 : 0) || (a.days === null) - (b.days === null) || (a.days || 0) - (b.days || 0),
     );
     const list = el("div", "codelist placelist");
     if (!rows.length) list.append(el("p", "hint", t.placeEmpty));
@@ -499,7 +499,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
       const text = el("span", "text");
       text.append(
         el("span", "name", `${(iconOf ? iconOf(row) : CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other)} ${row.content}${["pack", "household", "medicine"].includes(row.kind) && count > 1 ? ` · ${count}` : ""}`),
-        el("span", "sub", [row.opened ? "🔓" : null, row.name, date ? t.bestBefore(date) : row.leisure ? null : t.noDate, !compartment && row.compartment ? row.compartment : null].filter(Boolean).join(" · ")),
+        el("span", "sub", [row.opened || row.openedRest ? "🔓" : null, row.name, date ? t.bestBefore(date) : row.leisure ? null : t.noDate, !compartment && row.compartment ? row.compartment : null].filter(Boolean).join(" · ")),
       );
       line.append(text);
       if (["pack", "household", "medicine"].includes(row.kind)) {
@@ -909,7 +909,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
       const text = el("span", "text");
       text.append(
         el("span", "name", row.content),
-        el("span", "sub", [row.name, row.compartment && !take.compartment ? row.compartment : null, row.opened ? "🔓" : null].filter(Boolean).join(" · ")),
+        el("span", "sub", [row.name, row.compartment && !take.compartment ? row.compartment : null, row.opened || row.openedRest ? "🔓" : null].filter(Boolean).join(" · ")),
       );
       item.append(el("span", "ico", (iconOf ? iconOf(row) : CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other)), text);
       const actions = el("span", "acts");

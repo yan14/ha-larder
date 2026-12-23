@@ -645,7 +645,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
         const showDate = () => {
           for (const node of [date, photo, box.querySelector(".suggestbox")]) if (node) node.hidden = leisure.isLeisure();
         };
-        leisure = installLeisureKind({ el, kind, area, areas: () => known, isLeisureArea, label: t.kinds.leisure, noArea: t.noArea, original: r.kind, onChange: () => showDate() });
+        leisure = installLeisureKind({ el, kind, area, areas: () => known, isLeisureArea, label: t.kinds.leisure, noArea: t.noArea, original: r.kind === "medicine" ? "medicine" : "pack", onChange: () => showDate() });
         box.append(headline, own, fields);
       } else {
         box.append(headline, fields);

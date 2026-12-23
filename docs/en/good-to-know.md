@@ -188,7 +188,7 @@ Details: [Household items](containers.md#household-items) · [Groups, contents a
 ## Best-before dates
 
 - **Printed or estimated:** for packs you enter the printed date (or 📷 reads it from a photo); for containers and bags Larder [estimates](best-before.md#best-before-estimate) it from the contents and the storage place (table, optionally AI) – the estimate never replaces a date you entered.
-- **Opened / Thawed** shorten the date (never extend it); an opened pack shows **🫙 opened …**, so it is clear why the date is shorter than printed.
+- **Opened / Thawed** shorten the date (never extend it); an opened pack shows **🫙 opened …**, so it is clear why the date is shorter than printed. Since 7.24.2 every pack counted in grams or millilitres that holds less than its full amount counts as opened too. When Larder does not know the day, it only says **🫙 opened**, and the date stays as it is.
 - **+1 day** moves a date by hand; **Best-before +2 days** in a push does the same from the notification.
 - Days are shown in words: **tomorrow**, **in 3 days**, **in 2 months**, **expired yesterday**.
 - **Where it is stored counts:** the estimate follows the **storage kind** of the area (fridge, 0 °C compartment, freezer, pantry). **More → 📍 Edit areas** shows what Larder recognised each area as and lets you choose the kind when nothing was recognised.

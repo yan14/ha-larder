@@ -57,7 +57,7 @@ def filled_places(hass: HomeAssistant, exclude_cc: str | None = None) -> list[tu
         comp_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_compartment")
         comp = hass.states.get(comp_id) if comp_id else None
         compartment = norm_compartment(comp.state if comp is not None and comp.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE) else "")
-        out.append((content.state.strip(), device.area_id if device else None, compartment, bool(content.attributes.get("opened")), counts.get(cc, 1)))
+        out.append((content.state.strip(), device.area_id if device else None, compartment, bool(content.attributes.get("opened") or content.attributes.get("opened_rest")), counts.get(cc, 1)))
     return out
 
 

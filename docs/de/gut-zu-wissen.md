@@ -188,7 +188,7 @@ Details: [Haushaltsartikel](containers.md#haushaltsartikel) · [Gruppen, Inhalt 
 ## MHD
 
 - **Aufgedruckt oder geschätzt:** Bei Packungen trägst du das aufgedruckte MHD ein (oder 📷 liest es vom Foto); bei Dosen und Beuteln [schätzt](best-before.md#mhd-schätzung) Larder es aus Inhalt und Lagerort (Tabelle, optional KI) – die Schätzung ersetzt nie ein Datum, das du eingetragen hast.
-- **Angebrochen / Aufgetaut** verkürzen das MHD (verlängern nie); eine angebrochene Packung zeigt **🫙 angebrochen seit …**, damit klar ist, warum das Datum kürzer ist als aufgedruckt.
+- **Angebrochen / Aufgetaut** verkürzen das MHD (verlängern nie); eine angebrochene Packung zeigt **🫙 angebrochen seit …**, damit klar ist, warum das Datum kürzer ist als aufgedruckt. Seit 7.24.2 gilt auch jede in Gramm oder Milliliter gezählte Packung als angebrochen, in der weniger als die volle Menge ist. Kennt Larder den Tag nicht, steht nur **🫙 angebrochen** da; das MHD bleibt dann, wie es ist.
 - **+1 Tag** verschiebt ein Datum von Hand; **MHD +2 Tage** in einer Push macht dasselbe aus der Benachrichtigung.
 - Die Tage stehen in Worten: **morgen**, **in 3 Tagen**, **in 2 Monaten**, **seit gestern abgelaufen**.
 - **Wo etwas lagert, zählt:** Die Schätzung richtet sich nach der **Lagerart** des Bereichs (Kühlschrank, 0-°C-Fach, Gefrierschrank, Vorrat). **Mehr → 📍 Bereiche bearbeiten** zeigt, als was Larder jeden Bereich erkannt hat, und lässt dich die Lagerart wählen, wenn nichts erkannt wurde.

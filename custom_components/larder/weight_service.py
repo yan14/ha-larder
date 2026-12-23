@@ -104,8 +104,8 @@ class Target:
         self.amount = (round(value, 1), unit)
 
     async def mark_opened(self) -> None:
-        if self.product.get("opened"):
-            return
+        if self.product.get("opened") or self.weights().get("opened_rest"):
+            return  # 7.24.2: open for longer already – today would be the wrong day
         from .opened_service import best_before_entity  # noqa: PLC0415
 
         date_id = er.async_get(self.hass).async_get_entity_id("date", DOMAIN, f"{self.cc}_best_before")
@@ -229,9 +229,9 @@ async def _set_pack(hass: HomeAssistant, target: Target, new: dict[str, Any], da
             net = weights.get("full_net_grams")
             if net and left > float(net) + 1 and data.get("weighed") is not None:
                 raise WeightError("weights_left_too_big")
-            await target.set_amount(left)
             if net and left < float(net) - 1:
-                await target.mark_opened()
+                await target.mark_opened()  # before the new amount: was it full until now?
+            await target.set_amount(left)
         return
     net = weights.get("net_grams")
     if net and left > float(net) + 1:
@@ -267,6 +267,9 @@ async def async_take_amount(hass: HomeAssistant, cc: str, amount: float, outcome
             else:
                 await _use_up_one(hass, cc, outcome)
             return {"taken": round(have, 1), "left": 0, "unit": target.amount[1], "short": round(remaining - have, 1) if remaining > have else 0, "emptied": 1}
+        if not is_container(target.kind) and not target.product.get("opened") and not target.weights().get("opened_rest"):
+            # 7.24.2: the first take opens it. The best-before date stays: nobody asked to change it
+            await target.content.async_set_product({"opened": dt_util.now().date().isoformat()}, replace=False)
         await target.set_amount(have - remaining)
         return {"taken": remaining, "left": round(have - remaining, 1), "unit": target.amount[1], "short": 0, "emptied": 0}
     weights = target.weights()

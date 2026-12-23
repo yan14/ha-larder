@@ -182,7 +182,7 @@ def _entries(hass: HomeAssistant) -> list[dict[str, Any]]:
             if kind in (KIND_HOUSEHOLD, KIND_MEDICINE):
                 packs = max(1, packs / max(1, int(attrs.get("pack_size") or 1)))
             amount = (package[0] * packs, package[1])
-        out.append({"content": content, "kind": kind, "amount": amount, "cc": cc, "opened": bool(attrs.get("opened"))})
+        out.append({"content": content, "kind": kind, "amount": amount, "cc": cc, "opened": bool(attrs.get("opened") or attrs.get("opened_rest"))})
     return out
 
 

@@ -61,7 +61,7 @@ test("choosing a leisure area switches the kind along, no date is asked for; bac
   assert.equal(sent("put_away_save").length, 0); // nothing changed in the end
 });
 
-test("several leisure areas: the area has to be chosen; what is there already keeps its kind", async () => {
+test("several leisure areas: the area has to be chosen; a new product there is a pack", async () => {
   const { el, sent } = await open({ leisure: ["shisha", "bar"] });
   await el.openPutAwayList(["n1"], { newIds: ["n1"] });
   change($(el, '[data-f="pa-kind"]'), "leisure");
@@ -75,7 +75,7 @@ test("several leisure areas: the area has to be chosen; what is there already ke
   $(there.el, '[data-f="pa-price"]').value = "20";
   $(there.el, '[data-role="putaway-save"]').click();
   await flush();
-  assert.deepEqual(there.sent("put_away_save")[0].rows, [{ device_id: "n1", added: 1, price: 20 }]);
+  assert.deepEqual(there.sent("put_away_save")[0].rows, [{ device_id: "n1", added: 1, price: 20, kind: "pack" }]);
 });
 
 test("without a leisure area nothing changes", async () => {
@@ -109,4 +109,13 @@ test("receipt and scan list: created as a pack in the leisure area", async () =>
   await flush();
   const made = sent("create_items")[0];
   assert.deepEqual([made.kind, made.area_id, made.items[0].content], ["pack", "shisha", "Almassiva Blaulicht"]);
+});
+
+test("7.24.2: a household item in a leisure area looks like the packs there; opened without a day", async () => {
+  const { el } = await open();
+  const row = { id: "x", name: "Packung 211", content: "Odinson Vitki", kind: "household", category: "hh_other", areaId: "shisha", days: null, allergens: [], opened: null, openedRest: true };
+  const tile = el._tile(row, el._texts ? el._texts() : (await import("../../custom_components/larder/frontend/larder-dashboard.js")).texts({ language: "de" }));
+  assert.equal(tile.querySelector(".ico").textContent, "📦");
+  assert.equal(tile.querySelector(".kindmark").textContent, "📦🔓");
+  assert.equal(tile.querySelector(".opened").textContent, "🫙 angebrochen");
 });

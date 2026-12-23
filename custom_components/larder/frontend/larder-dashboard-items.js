@@ -1477,7 +1477,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       area.value = p.area_id || "";
       let refresh = () => {};
       // 7.23.1: "Genuss / Hobby" too
-      const leisure = installLeisureKind({ el, kind, area, areas: areasFor, isLeisureArea, label: t.kindLeisure, noArea: t.noArea, original: kind.value, onChange: () => refresh() });
+      const leisure = installLeisureKind({ el, kind, area, areas: areasFor, isLeisureArea, label: t.kindLeisure, noArea: t.noArea, original: p.known || kind.value === "medicine" ? kind.value : "pack", onChange: () => refresh() });
       const compartment = el("input");
       compartment.type = "text";
       compartment.maxLength = 60;

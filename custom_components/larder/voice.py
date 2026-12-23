@@ -669,7 +669,7 @@ def entries(hass: HomeAssistant, include_leisure: bool = False) -> list[dict[str
                 "compartment": (comp.state if comp else "").strip(),
                 "best_before": best_before.isoformat() if best_before else None,
                 "days_left": (best_before - today).days if best_before else None,
-                "opened": bool(content_state and content_state.attributes.get("opened")),
+                "opened": bool(content_state and (content_state.attributes.get("opened") or content_state.attributes.get("opened_rest"))),
                 "group": stock.group_of(content) if stock is not None and content else None,
                 "area_id": area_id,
                 "frozen": area_id in freezers,

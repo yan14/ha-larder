@@ -54,7 +54,7 @@ def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
             seen_price.add(key)
             gaps["no_price"].append(row)
         if not item["best_before"] and item["area_id"] not in leisure:
-            if item["opened"]:
+            if item["opened"] and (item["opened"] is not True or item["kind"] == KIND_PACK):
                 gaps["opened_no_date"].append(row)
             elif item["kind"] == KIND_PACK:
                 gaps["no_date"].append(row)

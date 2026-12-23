@@ -1039,7 +1039,7 @@ def pack_entries(hass: HomeAssistant, exclude: set[str] | None = None) -> list[d
                 "brand": attrs.get("brand"),
                 "package": attrs.get("package"),
                 "ean": attrs.get("ean"),
-                "opened": attrs.get("opened"),
+                "opened": attrs.get("opened") or attrs.get("opened_rest"),  # 7.24.2: True = open, the day is not known
                 "price": attrs.get("price"),
                 "price_source": attrs.get("price_source"),
                 "store": attrs.get("store"),

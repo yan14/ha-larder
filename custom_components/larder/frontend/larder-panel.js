@@ -255,16 +255,41 @@ function hasShoppingList(state) {
 // 7.8.1 (#419): "Genuss / Hobby" areas and whether this user may see them (loaded once, see loadLeisure)
 const LEISURE = { areas: new Set(), allowed: false, everyone: false, loaded: null };
 
+const leisureKey = (hass) => (hass && hass.user && hass.user.id ? `larder-leisure-${hass.user.id}` : null);
+
+function setLeisure(res) {
+  LEISURE.areas = new Set((res && Array.isArray(res.areas) && res.areas) || []);
+  LEISURE.allowed = !!(res && res.allowed);
+  LEISURE.everyone = !!(res && res.everyone);
+}
+
+/** 7.24.2: what this user was told last time, so the tab is there at once; loadLeisure corrects it. */
+export function rememberedLeisure(hass) {
+  const key = leisureKey(hass);
+  if (!key || LEISURE.loaded) return;
+  try {
+    const last = JSON.parse(window.localStorage.getItem(key) || "null");
+    if (last) setLeisure(last);
+  } catch {
+    /* no storage: the tab appears with the answer */
+  }
+}
+
 /** #419: load the "Genuss / Hobby" areas once per page; resolves with {areas, allowed, everyone}. */
 export function loadLeisure(hass, again = false) {
   if (!hass || !hass.callWS) return Promise.resolve(LEISURE);
   if (LEISURE.loaded && !again) return LEISURE.loaded;
+  rememberedLeisure(hass);
   LEISURE.loaded = hass
     .callWS({ type: `${DOMAIN}/leisure` })
     .then((res) => {
-      LEISURE.areas = new Set((res && res.areas) || []);
-      LEISURE.allowed = !!(res && res.allowed);
-      LEISURE.everyone = !!(res && res.everyone);
+      setLeisure(res);
+      try {
+        const key = leisureKey(hass);
+        if (key) window.localStorage.setItem(key, JSON.stringify({ areas: [...LEISURE.areas], allowed: LEISURE.allowed, everyone: LEISURE.everyone }));
+      } catch {
+        /* no storage */
+      }
       return LEISURE;
     })
     .catch(() => LEISURE);
@@ -1333,7 +1358,7 @@ class DoseCard {
     const transfer = this.q("button.transfer");
     transfer.hidden = !(kind === "pack" && hasContentNow);
     transfer.textContent = t.transfer;
-    const opened = packLike && hasContentNow && text.attributes && text.attributes.opened;
+    const opened = packLike && hasContentNow && text.attributes && (text.attributes.opened || text.attributes.opened_rest);
     const openBtn = this.q("button.openpack");
     openBtn.hidden = !(packLike && hasContentNow && !opened);
     openBtn.textContent = t.openPack;
@@ -1354,7 +1379,7 @@ class DoseCard {
     const attrsNow = (text && text.attributes) || {};
     // 7.15 (#404): what is left of the opened pack
     const leftNow = opened && attrsNow.left_grams !== undefined && attrsNow.fill_level !== undefined ? t.openedLeft(attrsNow.left_grams, attrsNow.fill_level) : "";
-    openedLine.textContent = opened ? [t.openedSince(opened), leftNow].filter(Boolean).join(" · ") : "";
+    openedLine.textContent = opened ? [opened === true ? t.openedRest : t.openedSince(opened), leftNow].filter(Boolean).join(" · ") : "";
     const weigh = this.q("button.weigh");
     weigh.hidden = !(hasContentNow && kind !== "voucher" && this._panel.hasAttribute && this._panel.hasAttribute("embedded"));
     weigh.textContent = t.weigh;

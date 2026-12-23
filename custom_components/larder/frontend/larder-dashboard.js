@@ -7,7 +7,7 @@
  */
 // Load with the same version query as this module, so an older copy from the cache is never used.
 const VERSION_QUERY = new URL(import.meta.url).search;
-const { attachPlaceSuggestion, areaAllows, hassChanged, isLeisureArea, leisureInfo, loadLeisure, scopeOfKind, setAreaScopes, setCompartmentPictures, todoLists, attachCompartmentChips, collectDevices, daysUntil, isLarderLabel, knownCompartments, listAreas, rememberCompartment, soonDaysOf, SOON_DAYS } = await import(
+const { attachPlaceSuggestion, areaAllows, hassChanged, isLeisureArea, leisureInfo, loadLeisure, rememberedLeisure, scopeOfKind, setAreaScopes, setCompartmentPictures, todoLists, attachCompartmentChips, collectDevices, daysUntil, isLarderLabel, knownCompartments, listAreas, rememberCompartment, soonDaysOf, SOON_DAYS } = await import(
   `./larder-panel.js${VERSION_QUERY}`
 );
 const { installItems, fmtAmount } = await import(`./larder-dashboard-items.js${VERSION_QUERY}`);
@@ -61,6 +61,7 @@ export { TEXTS };
 const { foodIcon } = await import(`./larder-icons.js${VERSION_QUERY}`);
 /** 6.29.1: the icon of the table row if there is one, else that of the category. */
 export function iconOf(row) {
+  if (row && row.content && row.kind === "household" && isLeisureArea(row.areaId)) return CATEGORY_ICONS.other; // 7.24.2: as its neighbours there
   const food = row && row.content && !["household", "medicine", "voucher"].includes(row.kind) ? foodIcon(row.content, row.food) : null;
   return food || CATEGORY_ICONS[row && row.category] || CATEGORY_ICONS.other;
 }
@@ -165,7 +166,7 @@ export function describeDevices(hass, devices, now = new Date()) {
     const filled = states[dev.entities.datetime];
     const filledAt = isValid(filled) ? String(filled.state).slice(0, 10) : null;
     const kcal = attrs.kcal_portion !== undefined ? { value: attrs.kcal_portion, per: "portion" } : attrs.kcal_100g !== undefined ? { value: attrs.kcal_100g, per: "100g" } : null;
-    return { dev, id: dev.deviceId, name: dev.name, content, food: (content && attrs.food) || null, days, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, frozen, useBy, thawed, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
+    return { dev, id: dev.deviceId, name: dev.name, content, food: (content && attrs.food) || null, days, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, openedRest: !attrs.opened && !!attrs.opened_rest, frozen, useBy, thawed, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
   });
 }
 
@@ -545,8 +546,10 @@ export class LarderDashboard extends HTMLElement {
     this._hass = hass;
     this._classic.hass = hass;
     if (!this._hassMemo) this._hassMemo = {};
+    if (first) rememberedLeisure(hass); // 7.24.2: before the first drawing
     if (hassChanged(prev, hass, this._hassMemo)) this._update();
     if (first) {
+      this.loadLeisureInfo(); // 7.8.1 (#419); 7.24.2: first, it decides which tabs there are
       this.loadRecipes();
       this.loadPlans();
       this.loadBought();
@@ -558,7 +561,6 @@ export class LarderDashboard extends HTMLElement {
       this.loadDataGaps();
       this.loadSettings();
       this.loadPlacePictures(); // 7.8 (#403): photos of the compartments (tiles, chips)
-      this.loadLeisureInfo(); // 7.8.1 (#419)
       if (this.watchCooking) this.watchCooking(); // 7.1 (#351): a cooking mode started elsewhere
       this.loadShopLists();
       this.loadMonth();
@@ -951,7 +953,7 @@ export class LarderDashboard extends HTMLElement {
       this._filter,
       this._opts,
       t.title,
-      rows.map((r) => [r.id, r.name, r.content, r.days, r.category, r.areaId, r.areaName, r.compartment, r.kcal, r.allergens, r.kind, r.opened]),
+      rows.map((r) => [r.id, r.name, r.content, r.days, r.category, r.areaId, r.areaName, r.compartment, r.kcal, r.allergens, r.kind, r.opened, r.openedRest]),
       hass.user && hass.user.name,
       isAdmin(hass),
       this._canGenerate(),
@@ -1241,7 +1243,9 @@ export class LarderDashboard extends HTMLElement {
     tile.type = "button";
     tile.dataset.id = row.id;
     tile.append(el("span", "ico", iconOf(row)));
-    if (row.kind === "bag" || row.kind === "pack") tile.append(el("span", "kindmark", row.kind === "bag" ? "🛍" : row.opened ? "📦🔓" : "📦"));
+    const open = row.opened || row.openedRest; // 7.24.2: less than a full pack, the day is not known
+    const asPack = row.kind === "pack" || (row.kind === "household" && isLeisureArea(row.areaId));
+    if (row.kind === "bag" || asPack) tile.append(el("span", "kindmark", row.kind === "bag" ? "🛍" : open ? "📦🔓" : "📦"));
     // 6.7 (#203): up to three lines with proper hyphenation, the full name as tooltip
     tile.lang = this._lang();
     tile.append(el("span", "name", empty ? t.empty : row.content));
@@ -1253,7 +1257,7 @@ export class LarderDashboard extends HTMLElement {
     if (!empty && row.days !== null) tile.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy)));
     if (!empty && row.kcal) tile.append(el("span", "kcal", t.kcal(row.kcal, this._lang())));
     if (row.value) tile.append(el("span", "kcal", money(row.value, this._lang().startsWith("de"))));
-    if (!empty && row.opened) tile.append(el("span", "kcal opened", t.openedSince(fmtShort(row.opened, this._lang()))));
+    if (!empty && open) tile.append(el("span", "kcal opened", row.opened ? t.openedSince(fmtShort(row.opened, this._lang())) : t.openedRest));
     if (!empty && row.allergens.length) tile.append(el("span", "allergen", `⚠ ${row.allergens.join(", ")}`));
     this._markSelected(tile, row);
     this._longPress(tile, row);
@@ -1269,7 +1273,7 @@ export class LarderDashboard extends HTMLElement {
     const text = el("span", "text");
     text.append(el("span", "name", empty ? t.empty : row.content));
     if (!empty) btn.title = row.content; // 6.7 (#203)
-    text.append(el("span", "sub", [row.name, row.opened ? t.openedSince(fmtShort(row.opened, this._lang())) : null, row.value ? money(row.value, this._lang().startsWith("de")) : null, row.areaName || row.compartment ? `📍 ${[row.areaName, row.compartment].filter(Boolean).join(" · ")}` : null, row.size, !empty && row.kcal ? t.kcal(row.kcal, this._lang()) : null, !empty && row.allergens.length ? `⚠ ${row.allergens.join(", ")}` : null].filter(Boolean).join(" · ")));
+    text.append(el("span", "sub", [row.name, row.opened ? t.openedSince(fmtShort(row.opened, this._lang())) : row.openedRest ? t.openedRest : null, row.value ? money(row.value, this._lang().startsWith("de")) : null, row.areaName || row.compartment ? `📍 ${[row.areaName, row.compartment].filter(Boolean).join(" · ")}` : null, row.size, !empty && row.kcal ? t.kcal(row.kcal, this._lang()) : null, !empty && row.allergens.length ? `⚠ ${row.allergens.join(", ")}` : null].filter(Boolean).join(" · ")));
     btn.append(el("span", "ico", iconOf(row)), text);
     if (!empty && row.days !== null) btn.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy)));
     this._markSelected(btn, row);
@@ -3103,7 +3107,7 @@ export class LarderDashboard extends HTMLElement {
 
   /** 🔓 Opened (5.6, #152): what is open, since when and how long it keeps; the shortest first. */
   _openedBox(t, rows) {
-    const open = rows.filter((r) => r.opened && r.content);
+    const open = rows.filter((r) => (r.opened || r.openedRest) && r.content);
     if (!open.length) return null;
     const lang = this._lang();
     const today = new Date();
@@ -3122,7 +3126,7 @@ export class LarderDashboard extends HTMLElement {
       line.dataset.id = row.id;
       const text = el("span", "text");
       const days = since(row.opened);
-      text.append(el("span", "name", row.content), el("span", "sub", [t.openedFor(days, fmtShort(row.opened, lang)), row.areaName, row.compartment].filter(Boolean).join(" · ")));
+      text.append(el("span", "name", row.content), el("span", "sub", [row.opened ? t.openedFor(days, fmtShort(row.opened, lang)) : null, row.areaName, row.compartment].filter(Boolean).join(" · ")));
       line.append(el("span", "ico", "🔓"), text);
       if (row.days !== null) line.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy)));
       line.addEventListener("click", () => this.openContainer(row));

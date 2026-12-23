@@ -208,6 +208,8 @@ def summary(
         out["full_source"] = {k: v for k, v in full["source"].items() if k != "tare"}
         if (net := full["values"].get("net")) and amount[0] <= net + TOLERANCE:
             out["fill_level"] = max(0, min(100, round(100 * amount[0] / net)))
+            if kind in PACK_KINDS and amount[0] < net - TOLERANCE and not attrs.get("opened"):
+                out["opened_rest"] = True  # 7.24.2: less than a full pack, so it is open – nobody said since when
     return out
 
 
