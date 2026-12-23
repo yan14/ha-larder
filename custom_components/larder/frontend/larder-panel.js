@@ -706,7 +706,7 @@ class DoseCard {
         <div class="source" hidden></div>
       </details>
       <div class="nfcrow"><span class="nfcstate"></span><button class="nfcbtn" type="button"></button><button class="nfcwrite" type="button" hidden></button></div>
-      <div class="actions"><button class="fill" type="button"></button><button class="transfer" type="button" hidden></button><button class="move" type="button" hidden></button><button class="openpack" type="button" hidden></button><button class="weigh" type="button" hidden></button><select class="convert" hidden></select><button class="empty" type="button"></button><span class="spacer"></span><img class="qr" alt=""></div>
+      <div class="actions"><button class="fill" type="button"></button><button class="transfer" type="button" hidden></button><button class="move" type="button" hidden></button><button class="openpack" type="button" hidden></button><button class="takeamount" type="button" hidden></button><button class="weigh" type="button" hidden></button><select class="convert" hidden></select><button class="empty" type="button"></button><span class="spacer"></span><img class="qr" alt=""></div>
       <div class="outcomerow" hidden><span class="otext"></span><button class="eaten" type="button"></button><button class="thrown" type="button"></button><button class="ocancel" type="button"></button></div>
       <details class="more"><summary></summary></details>
       <details class="history"><summary></summary><ul></ul><button class="producthistory" type="button" hidden></button></details>`;
@@ -938,6 +938,10 @@ class DoseCard {
       this._panel.dispatchEvent(new CustomEvent("larder-open-pack", { detail: { deviceId: this.deviceId } }));
     });
     // 7.15 (#404, #428): weights, what is left, a scale – a dialog of the dashboard
+    // 7.25 (#470): an amount out of it, also a dialog of the dashboard
+    this.q("button.takeamount").addEventListener("click", () => {
+      this._panel.dispatchEvent(new CustomEvent("larder-take-amount", { detail: { deviceId: this.deviceId } }));
+    });
     this.q("button.weigh").addEventListener("click", () => {
       this._panel.dispatchEvent(new CustomEvent("larder-weigh", { detail: { deviceId: this.deviceId } }));
     });
@@ -1383,6 +1387,10 @@ class DoseCard {
     const weigh = this.q("button.weigh");
     weigh.hidden = !(hasContentNow && kind !== "voucher" && this._panel.hasAttribute && this._panel.hasAttribute("embedded"));
     weigh.textContent = t.weigh;
+    const takeAmount = this.q("button.takeamount");
+    const unitNow = (states[dev.entities.select] || {}).state;
+    takeAmount.hidden = weigh.hidden || !(["grams", "milliliters"].includes(unitNow) || Number(attrsNow.net_grams) > 0);
+    takeAmount.textContent = t.takeAmount;
     const move = this.q("button.move");
     move.hidden = !(packLike && hasContentNow);
     move.textContent = t.movePack;
@@ -2439,7 +2447,7 @@ class LarderPanel extends HTMLElement {
    * Barcode scanner of the app that stays open for one product after another (put away after shopping).
    * `onCode(code)` returns a short message that is shown in the scanner; `onClose()` runs when it is closed.
    */
-  scanBarcodeSeries(onCode, onClose = () => {}) {
+  scanBarcodeSeries(onCode, onClose = () => {}, texts = null) {
     const hass = this._hass;
     const external = hass && hass.auth && hass.auth.external;
     if (!this._hasBarcodeScanner() || typeof external.addCommandHandler !== "function" || this._barcodeScan) return false;
@@ -2460,7 +2468,7 @@ class LarderPanel extends HTMLElement {
     });
     external.fireMessage({
       type: "bar_code/scan",
-      payload: { title: t.putAwayTitle, description: t.putAwayDescription, alternative_option_label: t.putAwayDone },
+      payload: texts || { title: t.putAwayTitle, description: t.putAwayDescription, alternative_option_label: t.putAwayDone },
     });
     return true;
   }

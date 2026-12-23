@@ -642,6 +642,36 @@ export const STYLE = `
     background: var(--primary-color); color: var(--text-primary-color, #fff); }
   .takeplace { font-size: 16px; font-weight: 500; }
   .takelist { display: flex; flex-direction: column; gap: 6px; }
+  .shelfrow { flex-wrap: wrap; }
+  .shelfrow .ico { font-size: 22px; }
+  .shelfrow .name { overflow-wrap: anywhere; }
+  .shelfrow .text { min-width: 130px !important; }
+  .shelfrow button.link { padding: 0; border: 0; background: none; font-size: 12px; color: var(--primary-color); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .shelfrow button.link.expired { color: color-mix(in srgb, var(--error-color, #c62828) 70%, var(--primary-text-color)); font-weight: 600; }
+  .shelfrow .acts { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .shelfrow input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
+  .shelfrow .stepper { display: inline-flex; align-items: center; gap: 4px; }
+  .shelfrow .acts .stepper button { min-width: 44px; min-height: 44px; padding: 0 8px; font-size: 20px; line-height: 1; border-radius: 12px; }
+  .shelfrow .stepper button:disabled { opacity: .4; cursor: default; }
+  .shelfrow .acts .stepper input { width: 56px !important; min-height: 44px; box-sizing: border-box; font: inherit; font-size: 18px; text-align: center; padding: 4px; border-radius: 10px;
+    border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); appearance: textfield; -moz-appearance: textfield; }
+  .shelfrow .stepper input::-webkit-inner-spin-button { display: none; }
+  .shelfrow .stepper .unit { font-size: 13px; color: var(--secondary-text-color); }
+  .shelfrow .acts > button { min-width: 44px; min-height: 44px; }
+  .shelfrow button.state { border-color: transparent; }
+  .shelfmore { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .shelfmore button, .shelftools button { font: inherit; font-size: 14px; min-height: 40px; padding: 6px 12px; border-radius: 10px; cursor: pointer; border: 1px solid var(--primary-color); background: none; color: var(--primary-color); }
+  .shelfmore button.primary, .shelftools button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); }
+  .shelfmore button:disabled, .shelftools button:disabled { opacity: .5; cursor: default; }
+  .shelfmore input { font: inherit; min-height: 40px; box-sizing: border-box; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  .shelfmore .change { font-weight: 600; }
+  .shelffields { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; }
+  .shelffields input { flex: 1 1 110px; min-width: 0; }
+  .presetline { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--secondary-text-color); margin: 6px 0; }
+  .presetline select { font: inherit; min-height: 40px; padding: 4px 8px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  .shelftools { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+  .dialog button.placestart { font: inherit; padding: 12px; border-radius: 12px; cursor: pointer; border: 0; background: var(--primary-color); color: var(--text-primary-color, #fff); }
+  .dialog button.shelfhit { font: inherit; text-align: left; padding: 10px 12px; border-radius: 10px; cursor: pointer; border: 1px solid var(--divider-color); background: none; color: inherit; }
   .takerow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; flex-wrap: wrap;
     background: var(--card-background-color, #fff); border: 1px solid var(--divider-color); }
   .takerow.ok, .takerow.changed { border-color: var(--success-color, #2e7d32); }

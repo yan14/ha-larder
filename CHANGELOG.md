@@ -3,6 +3,22 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.25.0
+
+Block 110: stocktake and compartment view.
+
+- **One row for both**: − number ＋ (for containers, packs in grams and opened packs what is left), best-before date, and everything else behind ⋯. **📋 Start stocktake** is at the top of the compartment view and comes back to it at the end (#453).
+- **Why less?** *Used*, *thrown away* or *never there*; the last one is a correction and no consumption. One choice can be set for the whole stocktake (#460).
+- **More found** than expected, on request with a date and price of its own (#454); **＋ Missing here** adds a known or a new product to the compartment (#455).
+- **☑ Select** moves several entries, or parts of them, in one go (#456).
+- **Count by scanning**: three scans are three pieces, the scanner stays open (#457); what is stored elsewhere can be moved here (#458).
+- **Best-before date in the row**, expired ones marked, a tap changes it (#459).
+- **➖ Take an amount** in g / ml in the product view and in the row (#470).
+- *Genuss / Hobby* areas: opening something no longer sets an estimated best-before date, only the day is noted. `larder.mark_opened` answers with `days: null` there unless `days` is given (#471).
+- Every one of these bookings can be undone from the message.
+- Fixed: a new pack counted in grams was one booking of e.g. 1000 packs in the journal and the spending; it is one pack now.
+- Fixed: undoing a take right after changing the price or unit of a pack brought the old price or unit back.
+
 ## 7.24.2
 
 - Fixed: a pack counted in grams or millilitres now counts as **opened** as soon as it holds less than a full pack – also after taking an amount, changing the number or entering the full size later. The day is only shown when Larder knows it; the best-before date stays as it is. New attribute `opened_rest` for packs opened on an unknown day.

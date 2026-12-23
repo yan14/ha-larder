@@ -56,9 +56,9 @@ test("stocktaking: choose a place, tick off, correct the count, remove, scan, su
   hass.states["select.p1_einheit"].state = "pieces";
   const base = hass.callWS;
   hass.callWS = async (msg) => {
-    if (msg.type === `${D}/empty`) {
+    if (msg.type === `${D}/shelf_set`) {
       hass.wsCalls.push(msg);
-      return {};
+      return { device_id: msg.device_id, undo_id: "u1" };
     }
     if (msg.type === `${D}/resolve_code`) return { valid: true, cc: msg.code, device_id: msg.code === "QR-D4" ? "d4" : msg.code === "QR-D1" ? "d1" : null };
     return base(msg);
@@ -77,7 +77,10 @@ test("stocktaking: choose a place, tick off, correct the count, remove, scan, su
   assert.match($(el, "main p.count").textContent, /0 von 3 geprüft/);
   // container without administrator rights: no "Elsewhere"; a pack has it
   const row = (id) => $(el, `.takerow[data-id="${id}"]`);
+  const more = (id) => row(id).querySelector('[data-role="shelf-menu"]').click();
+  more("d3");
   assert.equal(row("d3").querySelector('[data-role="take-elsewhere"]'), null);
+  more("p1");
   assert.ok(row("p1").querySelector('[data-role="take-elsewhere"]'));
   // Anzahl korrigieren
   const count = row("p1").querySelector('[data-role="take-count"]');
@@ -85,7 +88,10 @@ test("stocktaking: choose a place, tick off, correct the count, remove, scan, su
   count.value = "3";
   count.dispatchEvent(new dom.window.Event("change"));
   await flush();
-  assert.deepEqual(hass.calls.at(-1), { domain: "number", service: "set_value", data: { entity_id: "number.p1_portionen", value: 3 } });
+  // 7.25: why less? wrongly counted is not consumption
+  row("p1").querySelector('[data-role="take-never"]').click();
+  await flush();
+  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/shelf_set`), { type: `${D}/shelf_set`, device_id: "p1", amount: 3, outcome: "never" });
   assert.ok(row("p1").classList.contains("changed"));
   // tick off by scanning (container 4 = rice); container 1 does not belong here
   await el.stocktakeScan("QR-D4");
@@ -93,10 +99,11 @@ test("stocktaking: choose a place, tick off, correct the count, remove, scan, su
   await el.stocktakeScan("QR-D1");
   assert.match($(el, ".notice").textContent, /Lachs gehört nicht in dieses Fach/);
   // austragen
+  more("d3");
   row("d3").querySelector('[data-role="take-gone"]').click();
   row("d3").querySelector('[data-role="take-thrown"]').click();
   await flush();
-  assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/empty`), { type: `${D}/empty`, device_id: "d3", outcome: "thrown" });
+  assert.ok(hass.wsCalls.some((m) => m.type === `${D}/shelf_set` && m.device_id === "d3" && m.amount === 0 && m.outcome === "thrown"));
   assert.ok(row("d3").classList.contains("gone"));
   assert.match($(el, "main p.count").textContent, /3 von 3 geprüft/);
   $(el, '[data-role="take-finish"]').click();
@@ -250,6 +257,10 @@ test("compartment via link (NFC notification): list oldest first, −1, link a t
   const base = hass.callWS;
   hass.callWS = async (msg) => {
     if (msg.type === `${D}/place_tags`) return { links };
+    if (msg.type === `${D}/shelf_set`) {
+      hass.wsCalls.push(msg);
+      return { undo_id: "u1" };
+    }
     if (msg.type === `${D}/place_link`) {
       hass.wsCalls.push(msg);
       links = [{ tag_id: msg.tag_id, area_id: msg.area_id, compartment: msg.compartment }];
@@ -265,15 +276,16 @@ test("compartment via link (NFC notification): list oldest first, −1, link a t
   };
   const form = $(el, "form.dialog");
   assert.equal(form.querySelector("h2").textContent, "Keller");
-  assert.deepEqual([...form.querySelectorAll(".placelist .name")].map((n) => n.textContent.replace(/^\S+ /, "")), ["Chili", "Reis", "Tomaten · 3"]);
+  assert.deepEqual([...form.querySelectorAll(".placelist .name")].map((n) => n.textContent), ["Chili", "Reis", "Tomaten"]);
   // pack: −1
-  form.querySelector('.coderow[data-id="p1"] [data-role="place-take"]').click();
+  form.querySelector('.coderow[data-id="p1"] [data-role="shelf-less"]').click();
   // 5.0: used up or thrown away
-  assert.ok(form.querySelector('.coderow[data-id="p1"] [data-role="place-take-thrown"]'));
-  form.querySelector('.coderow[data-id="p1"] [data-role="place-take-used"]').click();
+  assert.ok(form.querySelector('.coderow[data-id="p1"] [data-role="take-thrown"]'));
+  form.querySelector('.coderow[data-id="p1"] [data-role="take-eaten"]').click();
   await flush();
-  assert.ok(hass.wsCalls.some((m) => m.type === `${D}/pack_take` && m.device_id === "p1" && m.outcome === "eaten"));
-  // container: open instead of −1
+  assert.ok(hass.wsCalls.some((m) => m.type === `${D}/shelf_set` && m.device_id === "p1" && m.amount === 2 && m.outcome === "eaten"));
+  // everything else is behind the row
+  form.querySelector('.coderow[data-id="d3"] [data-role="shelf-menu"]').click();
   assert.ok(form.querySelector('.coderow[data-id="d3"] [data-role="place-open"]'));
   // link a tag: scan an existing tag
   form.querySelector('[data-role="place-tag"]').click();
@@ -289,6 +301,13 @@ test("compartment via link (NFC notification): list oldest first, −1, link a t
   assert.equal($(el, "h1").textContent, "Inventur");
   assert.deepEqual($$(el, ".takerow .name").map((n) => n.textContent).sort(), ["Chili", "Reis", "Tomaten"]);
   assert.ok($(el, '[data-role="take-place"]'));
+  // 7.25: at the end back to the compartment
+  $(el, '[data-role="take-finish"]').click();
+  $(el, "form.dialog button.submit").click();
+  await flush();
+  await flush();
+  assert.equal($(el, "form.dialog h2").textContent, "Keller");
+  assert.ok($(el, '[data-role="place-stocktake"]'));
   window.history.replaceState(null, "", "/");
 });
 

@@ -1547,6 +1547,11 @@ async def _async_open_pack(hass: HomeAssistant, cc: str, area_id: str | None = N
             best = printed
         device = device_of(hass, opened_cc)
         return {"device_id": device.id if device else None, "best_before": best.isoformat() if best else None, "split": opened_cc != cc}
+    from .date import in_leisure  # noqa: PLC0415 - avoids an import cycle
+
+    if in_leisure(hass, opened_cc):  # 7.25 (#471): no date is made up in Genuss / Hobby areas
+        device = device_of(hass, opened_cc)
+        return {"device_id": device.id if device else None, "best_before": printed.isoformat() if printed else None, "split": opened_cc != cc}
     # 5.5: shelf life after opening of the product (table from USDA FoodKeeper → AI → setting)
     days, _info = await best_entity.async_opened_days()
     best = dt_util.now().date() + timedelta(days=days)

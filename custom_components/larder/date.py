@@ -92,6 +92,15 @@ async def async_setup_entry(
     )
 
 
+def in_leisure(hass: HomeAssistant, cc: str) -> bool:
+    """Is the entry in a "Genuss / Hobby" area?"""
+    from .devices import device_of  # noqa: PLC0415
+    from .household import leisure_area_ids  # noqa: PLC0415 - avoids an import cycle
+
+    device = device_of(hass, cc)
+    return bool(device and device.area_id and device.area_id in leisure_area_ids(hass))
+
+
 class LarderBestBefore(DateEntity, LarderResettable):
     """Best-before date of the content."""
 
@@ -231,6 +240,11 @@ class LarderBestBefore(DateEntity, LarderResettable):
         else AI), only then the setting "shelf life after opening". Never longer than the date so far.
         """
         info: dict[str, Any] = {}
+        if days is None and in_leisure(self.hass, self._cc):
+            # 7.25 (#471): Genuss / Hobby needs no date, so none is made up; only the day is noted
+            await self._remember_opened()
+            current = self._attr_native_value
+            return {"best_before": current.isoformat() if current else None, "days": None, "shortened": False}
         if days is None:
             days, info = await self.async_opened_days()
         await self._remember_opened()

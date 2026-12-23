@@ -13,7 +13,8 @@ const { attachPlaceSuggestion, areaAllows, hassChanged, isLeisureArea, leisureIn
 const { installItems, fmtAmount } = await import(`./larder-dashboard-items.js${VERSION_QUERY}`);
 const { wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.34 (#333)
 const { makeDialogAccessible } = await import(`./larder-a11y.js${VERSION_QUERY}`); // 7.14 (#347)
-const { installCare } = await import(`./larder-dashboard-care.js${VERSION_QUERY}`);
+const { installShelf } = await import(`./larder-dashboard-shelf.js${VERSION_QUERY}`); // 7.25 (Block 110)
+const { installCare, rowsAtPlace } = await import(`./larder-dashboard-care.js${VERSION_QUERY}`);
 const { installCook } = await import(`./larder-dashboard-cook.js${VERSION_QUERY}`);
 const { installSupply, supplyTexts } = await import(`./larder-dashboard-supply.js${VERSION_QUERY}`);
 const { installVouchers, money } = await import(`./larder-dashboard-vouchers.js${VERSION_QUERY}`);
@@ -418,6 +419,7 @@ export class LarderDashboard extends HTMLElement {
     this._classic.addEventListener("larder-transfer", (ev) => this.openTransferDialog(ev.detail.deviceId));
     this._classic.addEventListener("larder-move", (ev) => this.openMoveDialog(ev.detail.deviceId));
     this._classic.addEventListener("larder-open-pack", (ev) => this.openOpenDialog(ev.detail.deviceId));
+    this._classic.addEventListener("larder-take-amount", (ev) => this.openTakeAmount(ev.detail.deviceId)); // 7.25 (#470)
     this._classic.addEventListener("larder-weigh", (ev) => this.openWeightDialog(ev.detail.deviceId)); // 7.15 (#428)
     // 6.9.1 (#240): "Only move (keep empty)" in the fill dialog
     this._classic.addEventListener("larder-move-places", (ev) => this.openMovePlaces(ev.detail.deviceIds || []));
@@ -5339,6 +5341,7 @@ installWeights(LarderDashboard, { el, DOMAIN });
 installCooking2(LarderDashboard, { el, DOMAIN, isAdmin, shrinkPicture, saveOptions, setCompartmentPictures });
 installRecipeBook(LarderDashboard, { el, DOMAIN, isAdmin, shrinkPicture, DIET_KEYS, DIET_ICONS, dietName: (hass, key) => texts(hass).diets[key] || key });
 installVouchers(LarderDashboard, { el, isAdmin, listAreas, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment });
+installShelf(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, isLeisureArea, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, iconOf, rowsAtPlace });
 installCare(LarderDashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS, iconOf });
 
 if (!customElements.get("larder-dashboard")) {

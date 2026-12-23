@@ -607,6 +607,8 @@ const hass = {
     if (msg.type === "larder/shopping_check") return msg.uid === "s0" ? { status: "unknown", name: msg.summary } : { status: "added", area: de ? "Vorratskammer" : "Pantry", compartment: de ? "Regal" : "Shelf", added: 1 };
     if (msg.type === "larder/recurring") return { items: [{ key: "w", name: de ? "Wasserkiste" : "Crate of water", weekdays: [4] }, { key: "m", name: de ? "Milch" : "Milk", every_days: 3 }] };
     // 7.15 (Block 100): weights, fill level and a scale of a pack or container
+    // 7.25 (Block 110): the row of the stocktake and the compartment view
+    if (msg.type.startsWith("larder/shelf_")) return { undo_id: "demo", device_id: msg.device_id || null, device_ids: [] };
     if (msg.type === "larder/pack_weight_info") return { product: de ? "Mehl" : "Flour", kind: "pack", device_id: msg.device_id, tare_grams: 40, net_grams: 1000, gross_grams: 1040, left_grams: 600, fill_level: 60, weights_source: { tare: "remembered", net: "package", gross: "calculated" }, sensor: "", sensors: [{ entity_id: "sensor.kuechenwaage", name: de ? "Küchenwaage" : "Kitchen scale", grams: 640 }], min_amount: 300 };
     if (msg.type === "larder/pack_weight") return { product: de ? "Mehl" : "Flour", left_grams: msg.left ?? 600, fill_level: msg.left ? Math.round(msg.left / 10) : 60 };
     if (msg.type === "larder/min_amount") return { amount: msg.amount, added: false };

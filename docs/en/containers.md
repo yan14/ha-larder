@@ -143,6 +143,7 @@ A bag works like a container (scan it, take a portion, **Opened**, **Thawed**, r
 **⚖ Weight** on the card of a pack or container (and in the barcode dialog) shows how much is left and takes three weights (since 7.15):
 
 - **How much is left?** One tap on **full**, **¾**, **½** or **¼** is enough – or enter what is **left** in grams or weigh the opened pack (**Weighed now, with the pack**: left = weighed − empty weight). The pack then counts as opened, the card shows *🔓 Opened on … · about 600 g left (60 %)*. For containers and packs in g/ml the amount itself is what is left. Since 7.23.1 you can enter everything at once, also for packs counted in grams: *Weighed now* decides what is left, *Weight with content* and *Content of a full pack* belong to the full pack. If a new weight of a closed pack is far below its size, Larder asks whether that is what is left.
+- **➖ Take an amount** (since 7.25, a button of its own next to it): type *10 g* out of a 200 g pack, Larder works out the rest. Counts as used or thrown away; the first take opens the pack.
 - **Three weights:** **empty weight** (pack, container), **weight with content** and **content of a full pack**. Two are enough, the third is calculated (*calculated*). Entering a third value replaces the oldest. Larder remembers the empty weight for the next pack of the product, for Larder containers for exactly that container (*remembered*). Otherwise the content comes from the package size (*package size*). For liquids 1 ml counts as 1 g (an estimate).
 - **Scale:** any sensor with a weight (g, kg, lb, oz – e.g. an ESPHome load cell under the flour jar) is linked to the pack or container. The fill level follows it: sensor value − empty weight.
 - **Minimum amount:** *below 300 g → shopping list*, next to the minimum stock in packs (also in the product view). Below it the product goes onto its shopping list and `larder_running_low` fires (`reason: amount`, `amount`, `min_amount`) – once, until there is enough again.
@@ -229,13 +230,22 @@ A match is a hint, not a certainty: batch and best-before date are in the origin
 
 ### Stocktake
 
-**More → 📋 Stocktake** (for everyone in the household) goes through one area, or one compartment of it. Larder lists everything that should be there; per line:
+**More → 📋 Stocktake** (for everyone in the household) goes through one area, or one compartment of it; **📋 Start stocktake** at the top of the [compartment view](scanning.md#compartments) exactly this compartment – at the end you are back there. Since 7.25 both show the same row, so a compartment can be put in order without a stocktake too:
 
-- **✓** it is there; for packs and bags correct the **count** right in the line,
-- **Gone** → eaten or thrown away (goes into the history),
-- **Elsewhere** moves it to another area or compartment (containers only for administrators).
+- **− number ＋** – this much is really there; for containers, packs in grams and opened packs what is left in g or ml. Nothing is booked before you say what happened.
+- **Less there?** **Used**, **🗑 Thrown away** or **✗ Never there** (counted wrong). Only the first two count as consumption and in the statistics. **What is missing was …** sets that for the whole stocktake.
+- **More there?** **✓ Found**, or **📅 Other date / price**: then it becomes a pack of its own. Both count as put away but not as bought today, so the learned shelf life stays right.
+- **✓** (stocktake only) – correct. Tapping *✓ correct* takes the tick away again.
+- **The best-before date** is in the row, expired ones are marked; a tap changes it, also with **📷**.
+- **⋯** – everything else: **➖ Take an amount**, **↔ Elsewhere**, **⚖ Weight**, **Open**, **🗑 Gone**.
 
-**📷 Scan** (Home Assistant app) ticks off what you scan, QR codes of containers and barcodes of packs; NFC tags tick off too while the stocktake is open. **＋ Missing pack** adds what is there but not in Larder. **Done** shows a short summary. **🏷 Compartment tag** gives the compartment its own [NFC tag or QR label](scanning.md#compartments): scanning it later opens the compartment to take something or start the stocktake.
+Above the list:
+
+- **📷 Scan** (Home Assistant app) counts: three scans are three pieces, the row shows *2 of 3 counted*, and **Only 2 here** takes that over. The scanner stays open; what needs an answer is asked afterwards: when the product is somewhere else according to Larder you can **move it here** or **add it here as well**, unknown ones are added right away. QR codes and NFC tags tick off.
+- **☑ Select** moves several entries at once, or only a part of each. Only administrators move containers.
+- **＋ Missing here** adds what is there but not in Larder: a known product (brand, size, barcode and price come along) or a new one.
+
+Every booking can be taken back with **↩ Undo** in the message. **Done** shows a short summary. **🏷 Compartment tag** gives the compartment its own [NFC tag or QR label](scanning.md#compartments): scanning it later opens the compartment to take something or start the stocktake.
 
 <p align="center"><img src="../images/dashboard-stocktake-en.png" width="250" alt="Stocktake"></p>
 

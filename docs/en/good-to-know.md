@@ -53,7 +53,7 @@ Short answers to the questions that come up most, and the rules Larder follows e
 | see which details are still missing | **More → 🧹 Data care**: per product what is missing, all in one dialog |
 | see what a product did over time | **📜 History** – in the stock view, the barcode dialog, or **📜 History of …** on a card |
 | see the stock with minimum stock and prices | **More → 🗃️ Stock** |
-| count what is really there | **More → 📋 Stocktake**, or **📋 Stocktake** in a compartment |
+| count what is really there | **More → 📋 Stocktake**, or **📋 Start stocktake** in a compartment |
 | link a tag or print a label for a compartment | scan a new tag right at the compartment, or **More → 🏷 Compartments & tags** |
 | see what is opened and how long it still keeps | **Start → 🔓 Opened** (*opened … days ago*), the card shows *keeps … after opening* ([Opened packs](containers.md#opened-packs)); weekly with [Opened items](kitchen.md#opened-items) |
 | enter how much is left, or weigh a pack (empty weight, scale, minimum amount in grams) | **⚖ Weight** on the card ([Fill level and weights](containers.md#fill-level-and-weights)) |
@@ -188,7 +188,7 @@ Details: [Household items](containers.md#household-items) · [Groups, contents a
 ## Best-before dates
 
 - **Printed or estimated:** for packs you enter the printed date (or 📷 reads it from a photo); for containers and bags Larder [estimates](best-before.md#best-before-estimate) it from the contents and the storage place (table, optionally AI) – the estimate never replaces a date you entered.
-- **Opened / Thawed** shorten the date (never extend it); an opened pack shows **🫙 opened …**, so it is clear why the date is shorter than printed. Since 7.24.2 every pack counted in grams or millilitres that holds less than its full amount counts as opened too. When Larder does not know the day, it only says **🫙 opened**, and the date stays as it is.
+- **Opened / Thawed** shorten the date (never extend it); an opened pack shows **🫙 opened …**, so it is clear why the date is shorter than printed. Since 7.24.2 every pack counted in grams or millilitres that holds less than its full amount counts as opened too. When Larder does not know the day, it only says **🫙 opened**, and the date stays as it is. In Genuss / Hobby areas opening never sets an estimated date since 7.25, Larder only notes the day.
 - **+1 day** moves a date by hand; **Best-before +2 days** in a push does the same from the notification.
 - Days are shown in words: **tomorrow**, **in 3 days**, **in 2 months**, **expired yesterday**.
 - **Where it is stored counts:** the estimate follows the **storage kind** of the area (fridge, 0 °C compartment, freezer, pantry). **More → 📍 Edit areas** shows what Larder recognised each area as and lets you choose the kind when nothing was recognised.

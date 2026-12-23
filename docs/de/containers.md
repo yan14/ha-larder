@@ -143,6 +143,7 @@ Ein Beutel funktioniert wie eine Dose (scannen, Portion entnehmen, **Geöffnet**
 **⚖ Gewicht** auf der Karte einer Packung oder Dose (und im Strichcode-Dialog) zeigt, wie viel noch drin ist, und nimmt drei Gewichte (seit 7.15):
 
 - **Wie viel ist noch drin?** Ein Antippen von **voll**, **¾**, **½** oder **¼** reicht – oder den **Rest** in Gramm eintragen oder die angebrochene Packung wiegen (**Jetzt gewogen, mit Packung**: Rest = gewogen − Leergewicht). Die Packung gilt dann als angebrochen, die Karte zeigt *🔓 Angebrochen am … · noch ≈ 600 g (60 %)*. Bei Dosen und Packungen in g/ml ist die Menge selbst der Rest. Seit 7.23.1 kannst du alles auf einmal eintragen, auch bei Packungen, die in Gramm gezählt werden: *Jetzt gewogen* bestimmt den Rest, *Gewicht mit Inhalt* und *Inhalt einer vollen Packung* gelten für die volle Packung. Liegt ein neues Gewicht bei einer geschlossenen Packung weit unter ihrer Größe, fragt Larder, ob das der Rest ist.
+- **➖ Menge entnehmen** (seit 7.25, eigener Knopf daneben): *10 g* aus einer 200-g-Packung eintippen, Larder rechnet den Rest aus. Zählt als verbraucht oder weggeworfen; die erste Entnahme bricht die Packung an.
 - **Drei Gewichte:** **Leergewicht** (Packung, Dose), **Gewicht mit Inhalt** und **Inhalt einer vollen Packung**. Zwei reichen, der dritte wird berechnet (*berechnet*). Wer einen dritten Wert einträgt, ersetzt den ältesten. Das Leergewicht merkt sich Larder für die nächste Packung des Produkts, bei Larder-Dosen für genau diese Dose (*gemerkt*). Der Inhalt kommt sonst aus der Packungsgröße (*Packungsangabe*). Bei Flüssigem zählt 1 ml als 1 g (Schätzwert).
 - **Waage:** Ein beliebiger Sensor mit Gewicht (g, kg, lb, oz – z. B. eine ESPHome-Wägezelle unter dem Mehlbehälter) wird mit der Packung oder Dose verknüpft. Der Füllstand folgt ihm: Sensorwert − Leergewicht.
 - **Mindestmenge:** *unter 300 g → Einkaufsliste*, zusätzlich zum Mindestbestand in Packungen (auch in der Produktansicht). Darunter kommt das Produkt auf seine Einkaufsliste, und `larder_running_low` wird ausgelöst (`reason: amount`, `amount`, `min_amount`) – einmal, bis wieder genug da ist.
@@ -229,13 +230,22 @@ Ein Treffer ist ein Hinweis, keine Gewissheit: Charge und MHD stehen in der Orig
 
 ### Inventur
 
-**Mehr → 📋 Inventur** (für alle im Haushalt) geht einen Bereich oder ein Fach darin durch. Larder listet alles, was dort sein sollte; pro Zeile:
+**Mehr → 📋 Inventur** (für alle im Haushalt) geht einen Bereich oder ein Fach darin durch, **📋 Inventur starten** oben in der [Fach-Ansicht](scanning.md#fächer) genau dieses Fach – am Ende landest du wieder dort. Beide zeigen seit 7.25 dieselbe Zeile, ein Fach lässt sich also auch ohne Inventur in Ordnung bringen:
 
-- **✓** ist da; bei Packungen und Beuteln die **Anzahl** direkt in der Zeile korrigieren,
-- **Weg** → gegessen oder weggeworfen (kommt in den Verlauf),
-- **Woanders** stellt es in einen anderen Bereich oder ein anderes Fach (Dosen nur für Administratoren).
+- **− Zahl ＋** – so viel ist wirklich da; bei Dosen, Packungen in Gramm und angebrochenen Packungen die Restmenge in g oder ml. Gebucht wird erst, wenn du sagst, was war.
+- **Weniger da?** **Verbraucht**, **🗑 Weggeworfen** oder **✗ War nie da** (falsch gezählt). Nur die ersten beiden zählen als Verbrauch und in der Statistik. Mit **Was fehlt, ist …** legst du das für die ganze Inventur fest.
+- **Mehr da?** **✓ Gefunden**, oder **📅 Anderes MHD / Preis**: Dann wird daraus eine eigene Packung. Beides zählt als eingeräumt, aber nicht als frisch gekauft, die gelernte Haltbarkeit bleibt also richtig.
+- **✓** (nur Inventur) – stimmt. Ein Tipp auf *✓ stimmt* nimmt den Haken wieder weg.
+- **Das MHD** steht in der Zeile, Abgelaufenes ist markiert; antippen ändert es, auch per **📷**.
+- **⋯** – alles Weitere: **➖ Menge entnehmen**, **↔ Woanders**, **⚖ Gewicht**, **Öffnen**, **🗑 Weg**.
 
-**📷 Scannen** (Home Assistant App) hakt ab, was du scannst, QR-Codes von Dosen und Strichcodes von Packungen; auch NFC-Tags haken ab, solange die Inventur offen ist. **＋ Packung, die fehlt** legt an, was da ist, aber nicht in Larder steht. **Fertig** zeigt eine kurze Zusammenfassung. **🏷 Fach-Tag** gibt dem Fach einen eigenen [NFC-Tag oder ein QR-Etikett](scanning.md#fächer): Später scannen öffnet das Fach, um etwas zu entnehmen oder die Inventur zu starten.
+Über der Liste:
+
+- **📷 Scannen** (Home Assistant App) zählt: dreimal scannen sind drei Stück, die Zeile zeigt *2 von 3 gezählt*, und **Nur 2 da** übernimmt das. Der Scanner bleibt offen; was eine Antwort braucht, fragt Larder danach: Liegt das Produkt laut Larder woanders, kannst du es **hierher umbuchen** oder **zusätzlich eintragen**, Unbekanntes legst du gleich an. QR-Codes und NFC-Tags haken ab.
+- **☑ Auswählen** lagert mehrere Einträge auf einmal um, von jedem auch nur einen Teil. Dosen lagern nur Administratoren um.
+- **＋ Fehlt hier** trägt ein, was da ist, aber nicht in Larder steht: ein bekanntes Produkt (Marke, Größe, Strichcode und Preis kommen mit) oder ein neues.
+
+Jede Buchung lässt sich in der Meldung mit **↩ Rückgängig** zurücknehmen. **Fertig** zeigt eine kurze Zusammenfassung. **🏷 Fach-Tag** gibt dem Fach einen eigenen [NFC-Tag oder ein QR-Etikett](scanning.md#fächer): Später scannen öffnet das Fach, um etwas zu entnehmen oder die Inventur zu starten.
 
 <p align="center"><img src="../images/dashboard-stocktake-de.png" width="250" alt="Inventur"></p>
 

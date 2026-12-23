@@ -53,7 +53,7 @@ Kurze Antworten auf die häufigsten Fragen und die Regeln, nach denen Larder üb
 | sehen, was noch an Angaben fehlt | **Mehr → 🧹 Datenpflege**: je Produkt, was fehlt, alles in einem Dialog |
 | sehen, was mit einem Produkt passiert ist | **📜 Verlauf** – in der Bestands-Ansicht, im Strichcode-Dialog oder **📜 Verlauf von …** auf einer Karte |
 | den Bestand mit Mindestbestand und Preisen sehen | **Mehr → 🗃️ Bestand** |
-| zählen, was wirklich da ist | **Mehr → 📋 Inventur** oder **📋 Inventur** in einem Fach |
+| zählen, was wirklich da ist | **Mehr → 📋 Inventur** oder **📋 Inventur starten** in einem Fach |
 | einem Fach einen Tag geben oder ein Etikett drucken | neuen Tag direkt am Fach scannen oder **Mehr → 🏷 Fächer & Tags** |
 | sehen, was angebrochen ist und wie lange es noch hält | **Start → 🔓 Angebrochen** (*seit … angebrochen*), die Karte zeigt *nach dem Öffnen … haltbar* ([Angebrochene Packungen](containers.md#angebrochene-packungen)); wöchentlich per [Angebrochenes](kitchen.md#angebrochenes) |
 | eintragen, wie viel noch drin ist, oder eine Packung wiegen (Leergewicht, Waage, Mindestmenge in Gramm) | **⚖ Gewicht** auf der Karte ([Füllstand und Gewichte](containers.md#füllstand-und-gewichte)) |
@@ -188,7 +188,7 @@ Details: [Haushaltsartikel](containers.md#haushaltsartikel) · [Gruppen, Inhalt 
 ## MHD
 
 - **Aufgedruckt oder geschätzt:** Bei Packungen trägst du das aufgedruckte MHD ein (oder 📷 liest es vom Foto); bei Dosen und Beuteln [schätzt](best-before.md#mhd-schätzung) Larder es aus Inhalt und Lagerort (Tabelle, optional KI) – die Schätzung ersetzt nie ein Datum, das du eingetragen hast.
-- **Angebrochen / Aufgetaut** verkürzen das MHD (verlängern nie); eine angebrochene Packung zeigt **🫙 angebrochen seit …**, damit klar ist, warum das Datum kürzer ist als aufgedruckt. Seit 7.24.2 gilt auch jede in Gramm oder Milliliter gezählte Packung als angebrochen, in der weniger als die volle Menge ist. Kennt Larder den Tag nicht, steht nur **🫙 angebrochen** da; das MHD bleibt dann, wie es ist.
+- **Angebrochen / Aufgetaut** verkürzen das MHD (verlängern nie); eine angebrochene Packung zeigt **🫙 angebrochen seit …**, damit klar ist, warum das Datum kürzer ist als aufgedruckt. Seit 7.24.2 gilt auch jede in Gramm oder Milliliter gezählte Packung als angebrochen, in der weniger als die volle Menge ist. Kennt Larder den Tag nicht, steht nur **🫙 angebrochen** da; das MHD bleibt dann, wie es ist. In Genuss-Bereichen setzt das Öffnen seit 7.25 nie ein geschätztes MHD, Larder merkt sich nur den Tag.
 - **+1 Tag** verschiebt ein Datum von Hand; **MHD +2 Tage** in einer Push macht dasselbe aus der Benachrichtigung.
 - Die Tage stehen in Worten: **morgen**, **in 3 Tagen**, **in 2 Monaten**, **seit gestern abgelaufen**.
 - **Wo etwas lagert, zählt:** Die Schätzung richtet sich nach der **Lagerart** des Bereichs (Kühlschrank, 0-°C-Fach, Gefrierschrank, Vorrat). **Mehr → 📍 Bereiche bearbeiten** zeigt, als was Larder jeden Bereich erkannt hat, und lässt dich die Lagerart wählen, wenn nichts erkannt wurde.

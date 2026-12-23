@@ -271,6 +271,12 @@ class Journal:
     @callback
     def _state_changed(self, event: Event) -> None:
         entity_id = event.data.get("entity_id", "")
+        if entity_id.startswith("select."):
+            if event.data.get("old_state") is not None and event.data.get("new_state") is not None:
+                entity = er.async_get(self.hass).async_get(entity_id)
+                if entity is not None and entity.platform == DOMAIN and (entity.unique_id or "").endswith("_unit"):
+                    self._refresh(entity.unique_id[: -len("_unit")])
+            return
         if not entity_id.startswith(("text.", "number.")):
             return
         if (cc := self._cc_of_entity(entity_id)) is None:
@@ -281,8 +287,23 @@ class Journal:
             self._known.setdefault(cc, {"loading": True})
             return
         if old is not None and new is not None and old.state == new.state and all(old.attributes.get(k) == new.attributes.get(k) for k in WATCHED_ATTRS):
+            if any(old.attributes.get(k) != new.attributes.get(k) for k in PRODUCT_KEYS):
+                self._refresh(cc)
             return
         self._touch(cc, event.context.user_id)
+
+    @callback
+    def _refresh(self, cc: str) -> None:
+        """7.25: the unit, the price … changed. No booking, but the next one starts (and its undo ends) with it."""
+        if (self._known.get(cc) or {}).get("loading") or cc not in self._known:
+            return
+        now = self.snapshot(cc)
+        if (now or {}).get("loading"):
+            return
+        last, self._known[cc] = self._known[cc], now
+        for pending in self._pending.values():
+            if cc in pending["after"] and pending["after"][cc] == last:  # not a booking before the last one
+                pending["after"][cc] = now
 
     @callback
     def _device_updated(self, event: Event) -> None:
@@ -396,7 +417,7 @@ class Journal:
         used = _used(parts)
         if kind in TAKING and delta >= 0 and not (delta == 0 and used):  # 7.16: some grams of an opened pack count too
             kind = None
-        if kind == "removed" and delta >= 0:
+        if kind == "removed" and delta >= 0 and not (delta == 0 and used):  # 7.25: some grams counted wrong
             kind = None
         if kind is None:
             if delta > 0:
@@ -419,7 +440,7 @@ class Journal:
             target = next((p["after"] for p in parts if (p["after"] or {}).get("product", {}).get("opened")), None) or (gaining[0]["after"] if gaining else parts[0]["after"])
         else:
             n = abs(delta)
-            source = losing[0]["before"] if losing else parts[0]["before"] if used and kind in TAKING else None
+            source = losing[0]["before"] if losing else parts[0]["before"] if used and kind in (*TAKING, "removed") else None
             target = gaining[0]["after"] if gaining else None
         if kind == "transfer" and used and not gaining and hint == "transfer":
             n, target = 0, None  # 7.22 (#436): some grams for a mix, not a whole pack into a container
@@ -431,7 +452,7 @@ class Journal:
             "content": main["content"],
             "item_kind": main.get("kind"),
             "n": n,
-            **({"grams" if used[1] == "g" else "ml": used[0]} if used and (kind in ("taken", *TAKING) or (kind == "transfer" and not n)) else {}),
+            **({"grams" if used[1] == "g" else "ml": used[0]} if used and (kind in ("taken", *TAKING) or (kind == "removed" and not n) or (kind == "transfer" and not n)) else {}),
             "from": self._place_of(source) if kind in ("taken", "eaten", "thrown", "cooked", "moved", "opened", "transfer", "removed") else None,
             "to": self._place_of(target) if kind in ("added", "moved", "opened", "transfer") else None,
             "parts": parts,

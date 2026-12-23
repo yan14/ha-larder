@@ -5,6 +5,8 @@
  */
 
 
+const { newShelfState, shelfTexts } = await import(`./larder-dashboard-shelf.js${new URL(import.meta.url).search}`); // 7.25 (Block 110)
+
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
@@ -468,7 +470,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
   };
 
   /** Compartment view: what is there (oldest first), −1 or open, stocktake, label, NFC tag. */
-  proto.openPlace = async function openPlace(areaId, compartment, message = "") {
+  proto.openPlace = async function openPlace(areaId, compartment, message = "", state = newShelfState()) {
     const hass = this._hass;
     const t = careTexts(hass);
     const states = hass.states || {};
@@ -483,68 +485,40 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     }
     const lower = compartment.toLowerCase();
     const linked = links.find((l) => (l.area_id || "") === areaId && String(l.compartment || "").toLowerCase() === lower);
-    const rows = rowsAtPlace(this._rows(), areaId, compartment).sort(
-      (a, b) => (b.opened || b.openedRest ? 1 : 0) - (a.opened || a.openedRest ? 1 : 0) || (a.days === null) - (b.days === null) || (a.days || 0) - (b.days || 0),
-    );
     const list = el("div", "codelist placelist");
-    if (!rows.length) list.append(el("p", "hint", t.placeEmpty));
-    for (const row of rows) {
-      const line = el("div", "coderow");
-      line.dataset.id = row.id;
-      const qtyState = states[row.dev.entities.number];
-      const unit = (states[row.dev.entities.select] || {}).state;
-      const count = qtyState && ["pieces", "portions"].includes(unit) ? Number(qtyState.state) || 1 : 1;
-      const best = states[row.dev.entities.date];
-      const date = best && best.state && best.state !== "unknown" && best.state !== "unavailable" ? fmt(hass, best.state) : "";
-      const text = el("span", "text");
-      text.append(
-        el("span", "name", `${(iconOf ? iconOf(row) : CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other)} ${row.content}${["pack", "household", "medicine"].includes(row.kind) && count > 1 ? ` · ${count}` : ""}`),
-        el("span", "sub", [row.opened || row.openedRest ? "🔓" : null, row.name, date ? t.bestBefore(date) : row.leisure ? null : t.noDate, !compartment && row.compartment ? row.compartment : null].filter(Boolean).join(" · ")),
-      );
-      line.append(text);
-      if (["pack", "household", "medicine"].includes(row.kind)) {
-        // 5.0 (#122): −1 asks used up or thrown away, like the barcode dialog and the card
-        const takeAs = (outcome) => async (ev) => {
-          ev.currentTarget.disabled = true;
-          await this._takeOne({ device_id: row.id, count }, outcome);
-          this.showNotice(outcome === "thrown" ? t.placeThrown(row.content) : t.placeTaken(row.content), this.whyActions(row.content, outcome, row.id)); // 7.22 (#434)
-          setTimeout(() => this.openPlace(areaId, compartment), 300);
-        };
-        const step = Number(((states[row.dev.entities.text] || {}).attributes || {}).take_step) || 0; // 6.11 (#257)
-        const take = button("primary", step > 1 ? `−${step}` : t.placeTake, () => {
-          const used = button("primary", t.placeUsed, takeAs("eaten"));
-          used.dataset.role = "place-take-used";
-          const thrown = button("", t.placeThrow, takeAs("thrown"));
-          thrown.dataset.role = "place-take-thrown";
-          take.replaceWith(used, thrown);
-        });
-        take.dataset.role = "place-take";
-        take.title = t.placeTakeLabel;
-        take.setAttribute("aria-label", t.placeTakeLabel);
-        line.append(take);
-      } else {
-        const open = button("", t.placeOpen, () => {
-          this._closeDialog();
-          if (this._view !== "containers") this.setView("containers");
-          this.openContainer(row);
-        });
-        open.dataset.role = "place-open";
-        line.append(open);
-      }
-      list.append(line);
-    }
+    // 7.25 (#453): the same row as in the stocktake; `state` keeps what is typed, unfolded, picked and counted
+    const ctx = {
+      mode: "place", areaId, compartment, state, okLabel: t.okLabel,
+      status: (id) => (state.marks || new Map()).get(id) || null,
+      statusText: (key) => t.status[key],
+      mark: (row, key) => {
+        if (!state.marks) state.marks = new Map();
+        if (key === "ok") state.marks.set(row.id, key);
+        else state.marks.delete(row.id);
+        ctx.refresh();
+      },
+      refresh: () => {
+        if (!list.isConnected && list.childNodes.length) return;
+        const rows = rowsAtPlace(this._rows(), areaId, compartment).sort(
+          (a, b) => (b.opened || b.openedRest ? 1 : 0) - (a.opened || a.openedRest ? 1 : 0) || (a.days === null) - (b.days === null) || (a.days || 0) - (b.days || 0),
+        );
+        list.replaceChildren(this.shelfTools(rows, ctx), ...(rows.length ? rows.map((row) => this.shelfRow(row, ctx, "coderow")) : [el("p", "hint", t.placeEmpty)]));
+      },
+      reopen: () => this.openPlace(areaId, compartment, "", state),
+      later: (again = false) => setTimeout(() => (again ? ctx.reopen() : this._shelfCtx && this._shelfCtx.refresh()), 300),
+      next: () => this.shelfNext(ctx),
+      notHere: (row) => (row ? t.notHere(row.content || row.name) : t.unknown),
+    };
+    this._shelfCtx = ctx;
+    ctx.refresh();
     const status = el("p", "hint", message);
     status.dataset.role = "place-status";
     status.setAttribute("role", "status");
-    const stocktake = button("", t.placeStocktake, () => {
+    const stocktake = button("primary placestart", shelfTexts(hass).startTake, () => {
+      classic.cancelCapture("place");
       this._closeDialog();
-      if (this.startStocktake) {
-        this.startStocktake(areaId, compartment);
-        return;
-      }
-      this._take = { areaId, compartment, started: true, status: new Map() };
-      this._take.items = this._takeRows();
-      this.setView("stocktake");
+      this.startStocktake(areaId, compartment);
+      this._take.back = true; // 7.25: at the end back to this compartment
     });
     stocktake.dataset.role = "place-stocktake";
     // 6.26 (#183): the contents of this compartment on paper
@@ -614,10 +588,11 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     this._form.replaceChildren(
       el("h2", "", this._placeName(areaId, compartment)),
       ...photo,
+      stocktake,
       tagRow,
       status,
       list,
-      buttonsRow(close, label, ...(print ? [print] : []), stocktake),
+      buttonsRow(close, label, ...(print ? [print] : [])),
     );
     this._submit = null;
     this._overlay.hidden = false;
@@ -790,7 +765,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
 
   proto.stocktakeSig = function stocktakeSig() {
     const take = this._take;
-    return take ? [take.areaId, take.compartment, take.started, [...take.status.entries()]] : null;
+    return take ? [take.areaId, take.compartment, take.started, [...take.status.entries()], take.shelf && [take.shelf.more, take.shelf.date]] : null;
   };
 
   proto._takeRows = function _takeRows() {
@@ -816,33 +791,37 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
 
   /** Tick off a scanned code (QR of a container, barcode of a pack) in the stocktake. */
   proto.stocktakeScan = async function stocktakeScan(code) {
-    const hass = this._hass;
+    return this.shelfScan(code, this._takeCtx()); // 7.25 (#457, #458): counts, asks about what lies elsewhere
+  };
+
+  /** 7.25 (#453): what the shared row (larder-dashboard-shelf.js) needs to know about the stocktake. */
+  proto._takeCtx = function _takeCtx() {
     const take = this._take;
-    let res = null;
-    try {
-      res = await hass.callWS({ type: `${DOMAIN}/resolve_code`, code });
-    } catch {
-      res = null;
-    }
-    if (res && res.device_id) {
-      this.stocktakeTick(res.device_id);
-      return;
-    }
-    if (/^\d{8,14}$/.test(String(code).trim())) {
-      try {
-        const found = await hass.callWS({ type: `${DOMAIN}/stock_code`, code: String(code).trim() });
-        const here = new Set(this._takeRows().map((r) => r.id));
-        const hit = (found.entries || []).find((e) => here.has(e.device_id) && !take.status.has(e.device_id))
-          || (found.entries || []).find((e) => here.has(e.device_id));
-        if (hit) {
-          this.stocktakeTick(hit.device_id);
-          return;
-        }
-      } catch {
-        /* below: note */
-      }
-    }
-    this.showNotice(careTexts(hass).unknown);
+    const t = careTexts(this._hass);
+    if (!take.shelf) take.shelf = newShelfState();
+    const refresh = () => {
+      this._sig = "";
+      this._update();
+    };
+    const ctx = {
+      mode: "take", areaId: take.areaId, compartment: take.compartment, state: take.shelf, okLabel: t.okLabel,
+      status: (id) => take.status.get(id) || null,
+      statusText: (key) => t.status[key],
+      mark: (row, key) => {
+        if (key) take.status.set(row.id, key);
+        else take.status.delete(row.id);
+        refresh();
+      },
+      refresh,
+      reopen: () => {
+        this._closeDialog();
+        refresh();
+      },
+      later: () => setTimeout(refresh, 300),
+      next: () => this.shelfNext(ctx),
+      notHere: (row) => (row ? t.notHere(row.content || row.name) : t.unknown),
+    };
+    return ctx;
   };
 
   proto._renderStocktake = function _renderStocktake() {
@@ -869,13 +848,14 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
       comp.placeholder = t.compartmentHint;
       comp.value = take.compartment;
       const start = button("primary", t.start, () => {
-        this._take = { areaId: area.value, compartment: comp.value.trim(), started: true, status: new Map() };
+        this._take = { areaId: area.value, compartment: comp.value.trim(), started: true, status: new Map(), shelf };
         this._take.items = this._takeRows(); // what should be there at the start (what was removed stays visible)
         this._sig = "";
         this._update();
       });
       start.dataset.role = "take-start";
-      form.append(field(t.area, area), field(t.compartment, comp), start);
+      const shelf = newShelfState();
+      form.append(field(t.area, area), field(t.compartment, comp), this.shelfPreset(shelf), start);
       frag.append(form);
       this._main.replaceChildren(frag);
       const refresh = attachCompartmentChips(comp, () => knownCompartments(hass, this._classic._devices, area.value), () => {});
@@ -892,108 +872,19 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     const placeBtn = button("", t.placeButton, () => this.openPlace(take.areaId, take.compartment));
     placeBtn.dataset.role = "take-place";
     head.append(placeBtn);
-    if (this._classic._hasBarcodeScanner && this._classic._hasBarcodeScanner()) {
-      const scan = button("", t.scan, () => this._classic.scanBarcodeRaw((code) => this.stocktakeScan(code)));
-      scan.dataset.role = "take-scan";
-      head.append(scan);
-    }
     frag.append(head);
     const checked = rows.filter((r) => take.status.has(r.id)).length;
     frag.append(el("p", "count", rows.length ? t.progress(checked, rows.length) : t.empty));
+    const ctx = this._takeCtx();
+    this._shelfCtx = ctx;
+    frag.append(this.shelfPreset(take.shelf), this.shelfTools(rows, ctx));
     const list = el("div", "takelist");
-    const states = hass.states || {};
-    for (const row of rows) {
-      const status = take.status.get(row.id);
-      const item = el("div", `takerow${status ? ` ${status}` : ""}`);
-      item.dataset.id = row.id;
-      const text = el("span", "text");
-      text.append(
-        el("span", "name", row.content),
-        el("span", "sub", [row.name, row.compartment && !take.compartment ? row.compartment : null, row.opened || row.openedRest ? "🔓" : null].filter(Boolean).join(" · ")),
-      );
-      item.append(el("span", "ico", (iconOf ? iconOf(row) : CATEGORY_ICONS[row.category] || CATEGORY_ICONS.other)), text);
-      const actions = el("span", "acts");
-      if (status && status !== "changed") {
-        actions.append(el("span", "state", t.status[status]));
-      } else {
-        const unit = (states[row.dev.entities.select] || {}).state;
-        const qtyState = states[row.dev.entities.number];
-        if (qtyState && row.kind !== "container" && ["pieces", "portions"].includes(unit)) {
-          const qty = el("input");
-          qty.type = "number";
-          qty.min = "1";
-          qty.max = "9999";
-          qty.inputMode = "numeric";
-          qty.dataset.role = "take-count";
-          qty.value = String(Number(qtyState.state) || 1);
-          qty.setAttribute("aria-label", t.count);
-          qty.addEventListener("change", () => {
-            const n = Math.max(1, Math.min(9999, parseInt(qty.value, 10) || 1));
-            hass.callService("number", "set_value", { entity_id: row.dev.entities.number, value: n });
-            take.status.set(row.id, "changed");
-            this._sig = "";
-            this._update();
-          });
-          actions.append(qty);
-        }
-        if (status === "changed") actions.append(el("span", "state", t.status.changed));
-        else {
-          const ok = button("primary", t.ok, () => this.stocktakeTick(row.id));
-          ok.dataset.role = "take-ok";
-          ok.title = t.okLabel;
-          ok.setAttribute("aria-label", t.okLabel);
-          actions.append(ok);
-        }
-        const gone = button("", t.gone, () => {
-          actions.replaceChildren(
-            ...[["eaten", ["household", "medicine"].includes(row.kind) ? t.placeUsed : t.eaten], ["thrown", t.thrown]].map(([outcome, label]) => {
-              const b = button("", label, async () => {
-                try {
-                  await hass.callWS({ type: `${DOMAIN}/empty`, device_id: row.id, outcome });
-                } catch {
-                  if (row.dev.entities.button) hass.callService("button", "press", { entity_id: row.dev.entities.button });
-                }
-                take.status.set(row.id, "gone");
-                this._sig = "";
-                this._update();
-              });
-              b.dataset.role = `take-${outcome}`;
-              return b;
-            }),
-            button("", t.cancel, () => {
-              this._sig = "";
-              this._update();
-            }),
-          );
-        });
-        gone.dataset.role = "take-gone";
-        actions.append(gone);
-        if (row.kind !== "container" || isAdmin(hass)) {
-          const away = button("", t.elsewhere, () => {
-            const done = () => {
-              take.status.set(row.id, "moved");
-              this._sig = "";
-              this._update();
-            };
-            if (row.kind === "container") this._relocateContainer(row, done);
-            else this.openMoveDialog(row.id, done);
-          });
-          away.dataset.role = "take-elsewhere";
-          actions.append(away);
-        }
-      }
-      item.append(actions);
-      list.append(item);
-    }
+    for (const row of rows) list.append(this.shelfRow(row, ctx, "takerow"));
     frag.append(list);
     const foot = el("div", "help");
-    const add = button("", t.addPack, () =>
-      this.openItemsDialog("pack", { area_id: take.areaId, compartment: take.compartment, rows: [] }),
-    );
-    add.dataset.role = "take-add";
     const finish = button("primary", t.finish, () => this._finishStocktake(rows));
     finish.dataset.role = "take-finish";
-    foot.append(add, finish);
+    foot.append(finish);
     frag.append(foot);
     this._main.replaceChildren(frag);
   };
@@ -1014,7 +905,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     this._form.replaceChildren(
       el("h2", "", t.summaryTitle),
       el("p", "", t.summary(counts)),
-      buttonsRow(Object.assign(button("submit", t.done, () => this._closeDialog()), { type: "button" })),
+      buttonsRow(button("submit", t.done, () => (take.back ? this.openPlace(take.areaId, take.compartment) : this._closeDialog()))),
     );
     this._submit = null;
     this._overlay.hidden = false;
