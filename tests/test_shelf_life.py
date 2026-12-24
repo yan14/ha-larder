@@ -697,7 +697,7 @@ async def test_max_storage_from_the_label_caps_ai_values_and_is_in_the_prompt(ha
         ("Ei gekocht", "egg_boiled"), ("Eier hart", "egg_boiled"), ("Hartgekochte Eier", "egg_boiled"),
         ("Eier", "egg"), ("Eiersalat", "salad_dish"), ("Rührei", "egg_cooked"),
         ("Lachsfilet", "fish"), ("Fischfilet", "fish"), ("Hähnchenfilet", "poultry"), ("Schweinefilet", "meat"), ("Filet", "meat"),
-        ("Spinat gehackt", "leafy"), ("Gehackte Tomaten", "vegetables"), ("Gehacktes", "ground_meat"), ("Rinderhack", "ground_meat"),
+        ("Spinat gehackt", "leafy"), ("Gehackte Tomaten", "acid_vegetables"), ("Gehacktes", "ground_meat"), ("Rinderhack", "ground_meat"),
         ("Milchreis", "dish"), ("Grießbrei", "dish"), ("Kartoffelpüree", "dish"), ("Reis gekocht", "dish"),
         ("TK Erbsen", "vegetables"), ("Edamame", "vegetables"), ("Mais", "vegetables"),
         ("Butterkekse", "cookies"), ("Zwiebelkuchen", "cake"), ("Gebäck", "cake"),

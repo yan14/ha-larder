@@ -85,6 +85,7 @@ from .const import (
     DEFAULT_THAWED_DAYS,
     DIETS,
     DOMAIN,
+    ESTIMATE_AI,
     ESTIMATE_MODES,
     ESTIMATE_OFF,
     ESTIMATE_TABLE,
@@ -574,9 +575,11 @@ class Estimator:
 
     async def async_estimate(
         self, *, content: str, context: StorageContext, vacuum: bool, filled: date, language: str | None = None,
-        entry_id: str | None = None,
+        entry_id: str | None = None, sealed: bool = True,
     ) -> Estimate:
-        """`language`: of the person asking (6.2, #172: the dashboard sends it); else the system language.
+        """`sealed` (7.29, #473): False for food in a container, a bag or an opened pack – canned food does not keep there
+        outside the fridge.
+        `language`: of the person asking (6.2, #172: the dashboard sends it); else the system language.
         `entry_id` (6.3): the table row chosen for the product (by you or from Open Food Facts)."""
         if not self.enabled:
             raise EstimateError("estimates_disabled")
@@ -595,6 +598,8 @@ class Estimator:
         if hit is not None and hit.get("source") == "table" and hit.get("table_version") != shelf_life.TABLE_VERSION:
             # table or detection was improved: look up again (own corrections stay)
             hit = None
+        if not sealed and self.mode != ESTIMATE_AI and (hit is None or hit.get("source") != "learned"):
+            self._check_unsealed(content, context, language or self.hass.config.language, entry_id)
         if hit is not None and self._is_stale(hit):
             # old AI estimate: estimate again; if that fails the old value still applies
             try:
@@ -620,7 +625,13 @@ class Estimator:
             )
         return await self._async_estimate_fresh(key, content, context, vacuum, filled, language, entry_id)
 
-    async def async_estimate_opened(self, *, content: str, context: StorageContext) -> Estimate:
+    @staticmethod
+    def _check_unsealed(content: str, context: StorageContext, language: str | None, entry_id: str | None) -> None:
+        storage = shelf_life.classify_storage(context.area_name, context.temperature_c, context.label_texts, context.storage_hint)
+        if storage is not None and storage.key == shelf_life.PANTRY and shelf_life.only_sealed(content, language, entry_id):
+            raise EstimateError("table_unsuitable", food=content.strip(), place=context.area_name or "")
+
+    async def async_estimate_opened(self, *, content: str, context: StorageContext, entry_id: str | None = None) -> Estimate:
         """Shelf life after opening a bought product, counted from today (5.5).
 
         Table (USDA FoodKeeper values after opening) → AI asked explicitly for "after opening" (mode
@@ -642,6 +653,7 @@ class Estimator:
                     language=language,
                     storage_hint=context.storage_hint,
                     opened=True,
+                    entry_id=entry_id,  # 7.29: the row chosen for the product counts here too
                 )
             except shelf_life.TableUnsuitable as err:
                 raise EstimateError("table_unsuitable", food=err.food, place=err.place) from err

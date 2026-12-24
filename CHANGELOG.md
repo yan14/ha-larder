@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.29.0
+
+Block 114: canned food and *Genuss / Hobby* recognised.
+
+- **Cans, jars, UHT milk and dried food have a shelf life of their own** (de / en / fr / nl): canned tomatoes, kidney beans or passata no longer count as fresh with 3 days in the pantry. Closed 1 to 2 years (UHT milk 90 days), opened 3 to 5 days in the fridge. Also dry mixes, milk powder, dried vegetables and crispbread. Dates already set, your own values and rows chosen by hand stay (#473).
+- Food that keeps only in the closed pack gets **no date in the pantry when it is in a container or opened** – this now also goes for canned fish and coconut milk.
+- The *Emergency supply* uses this table instead of a word list of its own; apple sauce counts as fruit, milk powder as dairy.
+- **Leisure / hobby recognised:** a new product whose brand or name is known from a leisure area is suggested for that area instead of as a household item – when putting away, after scanning and with ＋. Only for those who may see these areas (#474).
+- Fixed: a row chosen for a product did not count for the shelf life after opening.
+- Fixed: something new scanned in the shelf view of a leisure area opened the form for household items.
+
 ## 7.28.0
 
 Block 113: code review, larger points. Nothing changes in use; Larder opens and books faster.

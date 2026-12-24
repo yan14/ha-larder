@@ -13,6 +13,8 @@ export const FOOD_ICONS = {
   soup: "🍲", dish: "🍲", salad_dish: "🥗", sandwich: "🥪",
   berries: "🍓", apple: "🍎", citrus: "🍋", fruit: "🍑", leafy: "🥬", root: "🥕", mushroom: "🍄", herbs: "🌿", vegetables: "🥦",
   bacon: "🥓", deli: "🥓", sausage_raw: "🌭", poultry: "🍗", ground_meat: "🥩", meat: "🥩", marinated_meat: "🥩", game: "🥩",
+  acid_vegetables: "🥫", canned_vegetables: "🥫", canned_fruit: "🥫", canned_meat: "🥫", canned_dish: "🥫", // 7.29
+  uht_milk: "🥛", milk_powder: "🥛", dry_mix: "🥣", dried_vegetables: "🍄", crispbread: "🍞",
   fish: "🐟", smoked_fish: "🐟", canned_fish: "🐟",
 };
 

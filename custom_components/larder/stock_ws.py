@@ -15,6 +15,7 @@ from .devices import cc_of_device
 from .estimate import async_get_estimator
 from .journal import journal_user
 from .keys import product_key, store_key
+from .leisure_match import leisure_place
 from .product_units import SIZE_UNITS
 from .request_ids import REQUEST_ID, idempotent
 from .sections import section_key, section_of, section_order
@@ -215,7 +216,12 @@ async def ws_store_save(hass: HomeAssistant, connection: websocket_api.ActiveCon
 @websocket_api.async_response
 @journal_user
 async def ws_stock_code(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    connection.send_result(msg["id"], await async_find_by_code(hass, msg["code"], msg.get("content")))
+    result = await async_find_by_code(hass, msg["code"], msg.get("content"))
+    if not result["entries"] and result["name"]:
+        food = None if result["product_type"] is None else result["product_type"] == "food"
+        if place := leisure_place(hass, connection.user, result["name"], (result["product"] or {}).get("brand"), food):
+            result["leisure"] = place  # 7.29 (#474)
+    connection.send_result(msg["id"], result)
 
 
 @websocket_api.websocket_command(

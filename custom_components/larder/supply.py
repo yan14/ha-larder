@@ -41,7 +41,6 @@ ROTATE_DAYS = 92  # 7.24 (#109): "the coming months"
 ROTATE_LONG = 90  # days between filling and the date: food that keeps
 ROTATE_FRESH = 21  # bread, fruit and vegetables have a date this close even when bought today
 ROTATE_MAX = 30
-_KEEPS = re.compile(r"dose|konserve|haltbar|h-milch|eingelegt|getrocknet|knäcke|zwieback|canned|tinned|\bcan\b|uht|dried|conserve|boîte|blik|houdbar")
 
 _FOOD_WORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("drinks", ("wasser", "sprudel", "saft", "schorle", "limo", "eistee", "getränk", "water", "juice", "lemonade", "drink")),
@@ -64,6 +63,8 @@ _BY_CATEGORY = {
     "produce": "vegetables", "bread": "grain", "dry": "grain", "dairy": "dairy",
     "raw_meat": "protein", "fish": "protein", "deli": "protein", "egg": "protein", "plant": "protein",
 }
+
+_BY_ROW = {"canned_fruit": "fruit", "dried_fruit": "fruit", "dried_vegetables": "vegetables", "milk_powder": "dairy", "canned_dish": "grain"}  # 7.29
 
 # other items of the checklist: key → (keywords, kind of the shopping list)
 ITEMS: dict[str, tuple[tuple[str, ...], str | None]] = {
@@ -135,7 +136,10 @@ def food_group(content: str | None) -> str | None:
     for group, words in _FOOD_WORDS:
         if any(w in text for w in words):
             return group
-    from .shelf_life import category_for  # noqa: PLC0415 - large table, loaded on use
+    from .shelf_life import category_for, food_for  # noqa: PLC0415 - large table, loaded on use
+
+    if row := _BY_ROW.get(food_for(content or "") or ""):
+        return row
 
     return _BY_CATEGORY.get(category_for(content or "") or "")
 
@@ -207,9 +211,9 @@ def _rotation(hass: HomeAssistant, entries: list[dict[str, Any]], spare: dict[st
         if filled is not None:
             if (best - dt_util.as_local(filled).date()).days < ROTATE_LONG:
                 continue
-        elif left <= ROTATE_FRESH and not _KEEPS.search(item["content"].lower()):
+        elif left <= ROTATE_FRESH:
             # packs do not say when they came. Outside the fridge a date weeks away means it keeps; closer to it the
-            # shelf-life table decides (it takes canned food for fresh, hence the words)
+            # shelf-life table decides (7.29: it knows cans, jars, UHT and dried food)
             row = find_entry(item["content"])
             if row is not None and (row.perishable or (row.days.get(PANTRY) or 0) < ROTATE_LONG):
                 continue

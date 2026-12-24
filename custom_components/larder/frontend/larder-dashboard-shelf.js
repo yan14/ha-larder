@@ -540,7 +540,7 @@ export function installShelf(Dashboard, { el, isAdmin, listAreas, scopeOfKind, i
     const title = el("h2", "", t.addTitle(this._placeName(ctx.areaId, ctx.compartment)));
     const cancel = button("cancel", t.cancel, () => ctx.next());
     const create = (content, product = null, kind = "pack") => {
-      this.openItemsDialog(kind, { area_id: ctx.areaId, compartment: ctx.compartment, rows: content || product ? [{ content: content || "", quantity: 1, ...(product ? { product } : {}) }] : [], ...(isLeisureArea(ctx.areaId) ? { leisure: true } : {}) });
+      this.openItemsDialog(isLeisureArea(ctx.areaId) ? "pack" : kind, { area_id: ctx.areaId, compartment: ctx.compartment, rows: content || product ? [{ content: content || "", quantity: 1, ...(product ? { product } : {}) }] : [], ...(isLeisureArea(ctx.areaId) ? { leisure: true } : {}) });
     };
     if (chosen && !chosen.known) {
       create(chosen.content, chosen.product, chosen.kind);
@@ -664,7 +664,7 @@ export function installShelf(Dashboard, { el, isAdmin, listAreas, scopeOfKind, i
     }
     const digits = String((found && found.code) || code).replace(/\D/g, "");
     const name = (found && found.name) || "";
-    return ask({ title: name || digits, create: { content: name, kind: found && found.product_type && found.product_type !== "food" ? "household" : "pack", product: { ...((found && found.product) || {}), ean: digits } } });
+    return ask({ title: name || digits, create: { content: name, kind: found && found.product_type && found.product_type !== "food" && !found.leisure ? "household" : "pack", product: { ...((found && found.product) || {}), ean: digits } } });
   };
 
   /** #457: three scans are three pieces (a pack of several pieces: all of them). */

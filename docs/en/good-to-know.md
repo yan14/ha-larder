@@ -111,6 +111,8 @@ Since 6.1 (since 6.18 as the only list, with name and kind of the new products a
 
 Only **unknown** products open a dialog (see below). Since 6.13 **every product gets its own place** there – suggested from the group, the product or the shelf-life table (butter → fridge); opened packs do not count ([put away each to its place](containers.md#put-away-each-product-to-its-place)). Details: [Stock](containers.md#stock), [shopping mode](kitchen.md#shopping-mode).
 
+**Recognising leisure / hobby (since 7.29):** when a brand or product is already in a [leisure area](containers.md#genuss--hobby), Larder suggests that area for a new product instead of *household* – when putting away, after scanning and with **＋** (there as the button **🎉 Probably belongs to leisure / hobby**). It stays a suggestion, and only those who may see these areas get it. If the brand is in the kitchen, too, Larder does not guess.
+
 ## Taking things out
 
 - **−1** takes one pack (household items: one piece). Everywhere – on the card, in the compartment view, in the barcode dialog and in a push – it asks **Used up** or **🗑 Thrown away**.

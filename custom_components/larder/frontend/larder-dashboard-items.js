@@ -9,6 +9,7 @@
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { installLeisureKind } = await import(`./larder-dashboard-leisure-kind.js${new URL(import.meta.url).search}`); // 7.23.1
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
+const { parsePrice } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
 const MAX_ITEMS = 30;
 const UNITS = ["portions", "pieces", "slices", "grams", "milliliters"];
@@ -35,6 +36,7 @@ const TEXT = {
     kindHousehold: "Haushaltsartikel",
     kindHouseholdHint: "Ohne Haltbarkeit, z. B. Klopapier, Waschmittel, Batterien",
     asHousehold: "🧻 Sieht nach einem Haushaltsartikel aus – als Haushaltsartikel anlegen",
+    asLeisure: (area) => `🎉 Gehört wohl zu Genuss / Hobby – in „${area}“ anlegen`,
     titleHousehold: "Haushaltsartikel anlegen",
     kindVoucher: "Gutschein",
     kindVoucherHint: "Mit Wert und Ablaufdatum – damit keiner verfällt",
@@ -66,7 +68,7 @@ const TEXT = {
     placedCount: "Anzahl",
     placedKnown: "✓ bekannt",
     placedNew: "neu",
-    placedWhy: { same: "📍 wo es schon liegt", before: "📍 wo es zuletzt lag", free: "📍 Fach mit dem meisten Platz" },
+    placedWhy: { same: "📍 wo es schon liegt", before: "📍 wo es zuletzt lag", free: "📍 Fach mit dem meisten Platz", leisure: "📍 Marke oder Sorte liegt schon hier" },
     placedWhyGroup: (g) => `📍 wie deine ${g}`,
     placedWhyTable: (k) => `📍 laut Tabelle: ${k}`,
     storageKinds: { fridge: "Kühlschrank", zero: "0-Grad-Fach", freezer: "Gefrierschrank", pantry: "Vorratsschrank" },
@@ -284,6 +286,7 @@ const TEXT = {
     kindHousehold: "Household item",
     kindHouseholdHint: "No best-before date, e.g. toilet paper, detergent, batteries",
     asHousehold: "🧻 Looks like a household item – add it as a household item",
+    asLeisure: (area) => `🎉 Probably belongs to leisure / hobby – add it to “${area}”`,
     titleHousehold: "Add household items",
     kindVoucher: "Voucher",
     kindVoucherHint: "With value and expiry date – so none expires unused",
@@ -315,7 +318,7 @@ const TEXT = {
     placedCount: "Count",
     placedKnown: "✓ known",
     placedNew: "new",
-    placedWhy: { same: "📍 where it already is", before: "📍 where it was last time", free: "📍 compartment with the most room" },
+    placedWhy: { same: "📍 where it already is", before: "📍 where it was last time", free: "📍 compartment with the most room", leisure: "📍 this brand or product is already here" },
     placedWhyGroup: (g) => `📍 like your ${g}`,
     placedWhyTable: (k) => `📍 from the table: ${k}`,
     storageKinds: { fridge: "fridge", zero: "0 °C compartment", freezer: "freezer", pantry: "pantry" },
@@ -533,6 +536,7 @@ const TEXT = {
     kindHousehold: "Article d'entretien",
     kindHouseholdHint: "Sans date de péremption, par ex. papier toilette, lessive, piles",
     asHousehold: "🧻 On dirait un article ménager – l’ajouter comme article ménager",
+    asLeisure: (area) => `🎉 Va sans doute dans plaisir / loisir – l’ajouter dans « ${area} »`,
     titleHousehold: "Ajouter des articles d'entretien",
     kindVoucher: "Bon d'achat",
     kindVoucherHint: "Avec valeur et date d'expiration – pour qu'aucun ne se perde",
@@ -564,7 +568,7 @@ const TEXT = {
     placedCount: "Nombre",
     placedKnown: "✓ connu",
     placedNew: "nouveau",
-    placedWhy: { same: "📍 là où il est déjà", before: "📍 là où il était la dernière fois", free: "📍 compartiment le plus libre" },
+    placedWhy: { same: "📍 là où il est déjà", before: "📍 là où il était la dernière fois", free: "📍 compartiment le plus libre", leisure: "📍 cette marque ou ce produit est déjà ici" },
     placedWhyGroup: (g) => `📍 comme tes ${g}`,
     placedWhyTable: (k) => `📍 selon le tableau : ${k}`,
     storageKinds: { fridge: "réfrigérateur", zero: "compartiment 0 °C", freezer: "congélateur", pantry: "placard" },
@@ -782,6 +786,7 @@ const TEXT = {
     kindHousehold: "Huishoudartikel",
     kindHouseholdHint: "Zonder houdbaarheidsdatum, bijv. toiletpapier, wasmiddel, batterijen",
     asHousehold: "🧻 Lijkt een huishoudelijk artikel – als huishoudelijk artikel toevoegen",
+    asLeisure: (area) => `🎉 Hoort waarschijnlijk bij genot / hobby – toevoegen aan "${area}"`,
     titleHousehold: "Huishoudartikelen toevoegen",
     kindVoucher: "Tegoedbon",
     kindVoucherHint: "Met waarde en vervaldatum – zodat er geen ongebruikt verloopt",
@@ -813,7 +818,7 @@ const TEXT = {
     placedCount: "Aantal",
     placedKnown: "✓ bekend",
     placedNew: "nieuw",
-    placedWhy: { same: "📍 waar het al ligt", before: "📍 waar het de vorige keer lag", free: "📍 vak met de meeste ruimte" },
+    placedWhy: { same: "📍 waar het al ligt", before: "📍 waar het de vorige keer lag", free: "📍 vak met de meeste ruimte", leisure: "📍 dit merk of product ligt hier al" },
     placedWhyGroup: (g) => `📍 zoals je ${g}`,
     placedWhyTable: (k) => `📍 volgens de tabel: ${k}`,
     storageKinds: { fridge: "koelkast", zero: "0 °C-vak", freezer: "vriezer", pantry: "voorraadkast" },
@@ -1113,6 +1118,9 @@ export function buildItems(kind, rows, vacuum = true) {
   return items;
 }
 
+/** 7.29 (#474): what "＋" is opened with when Larder suggests a "Genuss / Hobby" area. */
+export const leisurePreset = (place) => (place ? { leisure: true, area_id: place.area_id, ...(place.compartment ? { compartment: place.compartment } : {}) } : {});
+
 export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), petsOn = () => false, petTexts = () => ({}), isPet = () => false, el, isAdmin, listAreas, todoLists, scopeOfKind, isLeisureArea = () => false, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion = null, preparePhoto = async (f) => f }) {
   const proto = Dashboard.prototype;
 
@@ -1146,7 +1154,9 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       if (res && res.name) {
         parts.push(el("p", "hint", t.codeNone(res.name)));
         const add = button("submit", t.codeAdd, () =>
-          this.openItemsDialog(res.product_type && res.product_type !== "food" ? "household" : "pack", {
+          // 7.29 (#474): a brand or product known from "Genuss / Hobby" goes there
+          this.openItemsDialog(res.product_type && res.product_type !== "food" && !res.leisure ? "household" : "pack", {
+            ...leisurePreset(res.leisure),
             rows: [{ content: res.name, quantity: 1, product: res.product }],
           }),
         );
@@ -1404,7 +1414,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     })).filter((u) => u.name);
     let plan = [];
     try {
-      plan = (await hass.callWS({ type: `${DOMAIN}/put_away_plan`, items: source.map((u) => ({ name: u.name, kind: u.kind, product_type: u.product_type })) })).items || [];
+      plan = (await hass.callWS({ type: `${DOMAIN}/put_away_plan`, items: source.map((u) => ({ name: u.name, kind: u.kind, product_type: u.product_type, ...(u.product.brand ? { brand: String(u.product.brand).slice(0, 120) } : {}) })) })).items || [];
     } catch {
       plan = [];
     }
@@ -3264,6 +3274,22 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       buttonsRow(button("cancel", t.cancel, () => this._closeDialog()), submit),
     );
     if (asHousehold) rows.after(asHousehold);
+    // 7.29 (#474): the same for "Genuss / Hobby", with the area
+    let leisurePlace = null;
+    const asLeisure = kind === "bag" || med || (preset && preset.leisure) ? null : button("link", "", () => {
+      const values = [...rows.children].map((row) => {
+        const v = (name) => (row.querySelector(`[data-i="${name}"]`) || {}).value || "";
+        const price = parsePrice(v("price"));
+        const size = v("unit") === "pieces" || hh ? Number(v("packSize")) || 0 : 0;
+        return { content: v("content"), quantity: Number(v("quantity")) || 1, product: { ...(row._product || {}), ...(size > 1 ? { pack_size: size } : {}) }, ...(price ? { price } : {}) };
+      });
+      this.openItemsDialog("pack", { ...(preset && preset.onCreated ? { onCreated: preset.onCreated } : {}), ...leisurePreset(leisurePlace), rows: values });
+    });
+    if (asLeisure) {
+      asLeisure.dataset.role = "as-leisure";
+      asLeisure.hidden = true;
+      rows.after(asLeisure);
+    }
     const chipsFor = () => knownCompartments(hass, this._classic._devices, area.value);
     const refreshChips = attachCompartmentChips(compartment, chipsFor, () => {});
     area.addEventListener("change", refreshChips);
@@ -3273,13 +3299,19 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
         const input = [...rows.querySelectorAll('[data-i="content"]')].find((i) => i.value.trim());
         return input ? input.value : "";
       };
+      const firstProduct = () => ([...rows.children].find((r) => r.querySelector('[data-i="content"]').value.trim()) || {})._product || null;
       // 7.19.2: the area of last time is no choice for this product (toilet paper after frozen pizza)
       let chosen = !!(preset && preset.area_id);
       area.addEventListener("change", () => (chosen = true));
       const onResult = (res) => {
-        if (asHousehold) asHousehold.hidden = !res.household || rows.children.length > 1;
+        if (asLeisure) {
+          leisurePlace = rows.children.length > 1 || isLeisureArea(area.value) ? null : res.leisure || null;
+          asLeisure.hidden = !leisurePlace;
+          if (leisurePlace) asLeisure.textContent = t.asLeisure(leisurePlace.area);
+        }
+        if (asHousehold) asHousehold.hidden = !res.household || !!res.leisure || rows.children.length > 1;
       };
-      const suggestPlace = attachPlaceSuggestion(hass, { area, compartment, getContent: firstContent, remembered: bag ? null : () => !chosen, onResult });
+      const suggestPlace = attachPlaceSuggestion(hass, { area, compartment, getContent: firstContent, getProduct: firstProduct, remembered: bag ? null : () => !chosen, onResult });
       suggestForScan = suggestPlace;
       if (firstContent()) suggestPlace();
       rows.addEventListener("change", (ev) => {

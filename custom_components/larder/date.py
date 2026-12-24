@@ -29,6 +29,7 @@ from homeassistant.util import dt as dt_util
 from . import shelf_life
 from .const import (
     DOMAIN,
+    KIND_PACK,
     SERVICE_CLEAR_BEST_BEFORE,
     SERVICE_ESTIMATE_BEST_BEFORE,
     SERVICE_MARK_THAWED,
@@ -36,7 +37,8 @@ from .const import (
     SOON_DAYS,
     lang_code,
 )
-from .entity import LarderConfigEntry, LarderResettable
+from .devices import entry_of
+from .entity import LarderConfigEntry, LarderResettable, kind_of
 from .estimate import (
     DATA_ESTIMATOR,
     EstimateError,
@@ -48,6 +50,7 @@ from .expiry import soon_days
 from .keys import product_key
 from .shelf_life import format_duration
 from .tracking import track_place
+from .weights import is_open
 
 _LOGGER = logging.getLogger(__name__)
 # 7.14 (#427): an attribute update slower than this is logged once per entity, with the slow part
@@ -327,9 +330,11 @@ class LarderBestBefore(DateEntity, LarderResettable):
             tip = {"de": f"Nach dem Öffnen: {when} ({origin}).", "en": f"After opening: {when} ({origin}).",
                    "fr": f"Après ouverture : {when} ({origin}).", "nl": f"Na openen: {when} ({origin})."}[lang]
             return days, {"source": "product", "tip": tip, "basis": own.get("name", content)}
+        content_state = self._sibling_state("text", "content")
+        row, _ = stock.table_row(content, dict(content_state.attributes) if content_state else None)
         try:
             estimate = await estimator.async_estimate_opened(
-                content=content, context=storage_context(self.hass, self._cc)
+                content=content, context=storage_context(self.hass, self._cc), entry_id=row
             )
         except EstimateError as err:
             return estimator.opened_days, {"source": "setting", "reason": err.translation_key}
@@ -353,6 +358,11 @@ class LarderBestBefore(DateEntity, LarderResettable):
             self._attr_native_value = new
             self.async_write_ha_state()
         return {"best_before": new.isoformat(), "days": days, "shortened": new != current}
+
+    def _sealed(self, content_state: Any) -> bool:
+        """7.29 (#473): a bought pack that is still closed."""
+        entry = entry_of(self.hass, self._cc)
+        return entry is not None and kind_of(entry) == KIND_PACK and not is_open(content_state.attributes if content_state else {})
 
     async def async_estimate_best_before(
         self, apply: bool = True, overwrite: bool = False, language: str | None = None
@@ -389,6 +399,7 @@ class LarderBestBefore(DateEntity, LarderResettable):
                 filled=filled,
                 language=language,
                 entry_id=row,
+                sealed=self._sealed(content_state),
             )
             best = estimate_best_before(filled, estimate.days)
             if apply:

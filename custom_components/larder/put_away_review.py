@@ -63,7 +63,7 @@ def suggest_best_before(
     # 6.3: the row chosen for the product (by you or from Open Food Facts) before the name
     row, _ = stock.table_row(content, {"table": pack.get("table")})
     entry = shelf_life.entry_by_id(row) or shelf_life.find_entry(content)
-    if entry is None or not (entry.perishable or entry.cat in TABLE_CATEGORIES):
+    if entry is None or entry.id in shelf_life.SEALED or not (entry.perishable or entry.cat in TABLE_CATEGORIES):
         return None
     context = storage_context(hass, cc)
     try:

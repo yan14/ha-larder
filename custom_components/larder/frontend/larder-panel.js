@@ -167,7 +167,7 @@ export function attachCompartmentChips(input, getList, onPick = null) {
  * `remembered()`: is the area only the one used last time (7.19.2)? Then what is known about the product beats it.
  * Returns `run()`: call it when the contents or the area change.
  */
-export function attachPlaceSuggestion(hass, { area, compartment, getContent, deviceId = null, remembered = null, onResult = null }) {
+export function attachPlaceSuggestion(hass, { area, compartment, getContent, deviceId = null, getProduct = null, remembered = null, onResult = null }) {
   if (!hass || !hass.callWS) return () => {};
   const t = strings(hass);
   let hint = compartment.parentElement && compartment.parentElement.querySelector('[data-role="place-hint"]');
@@ -197,8 +197,10 @@ export function attachPlaceSuggestion(hass, { area, compartment, getContent, dev
     if (!content || (compartment.value.trim() && compartment.value !== state.suggested)) return;
     const mine = ++state.seq;
     let res;
+    const product = (getProduct && getProduct()) || {}; // 7.29 (#474): brand and origin of a scanned product
+    const extra = { ...(product.brand ? { brand: String(product.brand).slice(0, 120) } : {}), ...(product.source ? { food: product.source === "openfoodfacts" } : {}) };
     try {
-      res = await hass.callWS({ type: "larder/place_suggest", content, area_id: (area && area.value) || null, ...(last ? { remembered: true } : {}), ...(deviceId ? { device_id: deviceId } : {}) });
+      res = await hass.callWS({ type: "larder/place_suggest", ...extra, content, area_id: (area && area.value) || null, ...(last ? { remembered: true } : {}), ...(deviceId ? { device_id: deviceId } : {}) });
     } catch {
       return;
     }

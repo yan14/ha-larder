@@ -199,6 +199,8 @@ def _area_kind_id(hass: HomeAssistant, area_id: str) -> str | None:
         # 7.19.2: the area was not chosen for this product, it is only the one used last time
         vol.Optional("remembered", default=False): bool,
         vol.Optional("device_id"): str,
+        vol.Optional("brand"): vol.Any(None, vol.All(str, vol.Length(max=120))),  # 7.29 (#474)
+        vol.Optional("food"): vol.Any(None, bool),
     }
 )
 @websocket_api.async_response
@@ -213,7 +215,9 @@ async def ws_place_suggest(hass: HomeAssistant, connection: websocket_api.Active
         device = dr.async_get(hass).async_get(msg["device_id"])
         exclude = larder_id(device) if device else None
     from .household import looks_household  # noqa: PLC0415 - avoids an import cycle
+    from .leisure_match import leisure_place  # noqa: PLC0415 - avoids an import cycle
 
+    leisure = leisure_place(hass, connection.user, msg["content"], msg.get("brand"), msg.get("food"))
     clear = False
     if msg["remembered"] and msg.get("area_id"):
         suggestion, clear = await _suggest_over_remembered(hass, msg["content"], msg["area_id"], exclude)
@@ -221,7 +225,8 @@ async def ws_place_suggest(hass: HomeAssistant, connection: websocket_api.Active
         suggestion = await async_suggest_place(hass, msg["content"], msg.get("area_id") or None, exclude)
     connection.send_result(
         msg["id"],
-        {"suggestion": suggestion, **({"clear_area": True} if clear else {}), **({"household": True} if looks_household(msg["content"]) else {})},
+        {"suggestion": suggestion, **({"clear_area": True} if clear else {}), **({"household": True} if looks_household(msg["content"]) else {}),
+         **({"leisure": leisure} if leisure else {})},
     )
 
 
@@ -234,6 +239,7 @@ async def ws_place_suggest(hass: HomeAssistant, connection: websocket_api.Active
                     vol.Required("name"): vol.All(str, vol.Length(min=1, max=120)),
                     vol.Optional("kind"): vol.Any(None, str),
                     vol.Optional("product_type"): vol.Any(None, str),
+                    vol.Optional("brand"): vol.Any(None, vol.All(str, vol.Length(max=120))),  # 7.29 (#474)
                 }
             ],
             vol.Length(max=60),
@@ -249,6 +255,7 @@ async def ws_put_away_plan(hass: HomeAssistant, connection: websocket_api.Active
     clearly one (deodorant, mouthwash); else a food pack. The place: group, product, last time, table (see above).
     """
     from .household import looks_household  # noqa: PLC0415 - avoids an import cycle
+    from .leisure_match import leisure_place  # noqa: PLC0415 - avoids an import cycle
     from .stock_view import stock_overview  # noqa: PLC0415 - avoids an import cycle
 
     areas = ar.async_get(hass)
@@ -272,6 +279,10 @@ async def ws_put_away_plan(hass: HomeAssistant, connection: websocket_api.Active
                     **{k: suggestion[k] for k in ("reason", "group", "storage") if suggestion.get(k)},
                 }
             )
+            continue
+        food = None if item.get("product_type") is None else item["product_type"] == "food"
+        if item.get("kind") != "medicine" and (place := leisure_place(hass, connection.user, name, item.get("brand"), food)):
+            out.append({"name": name, "kind": "pack", **place, "reason": "leisure"})  # 7.29 (#474)
             continue
         household = item.get("kind") == "household" or (item.get("product_type") or "food") not in ("food", "") or looks_household(name)
         suggestion = await async_suggest_place(hass, name) or {}

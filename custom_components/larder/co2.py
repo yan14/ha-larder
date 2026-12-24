@@ -61,6 +61,14 @@ BY_ROW: dict[str, float] = {
     "citrus": 0.3,
     "fruit": 0.4,
     "oil": 2.5,
+    # 7.29: as the food in them
+    "acid_vegetables": 0.2,
+    "canned_vegetables": 0.2,
+    "canned_fruit": 0.4,
+    "canned_meat": 4.6,
+    "uht_milk": 1.4,
+    "dried_vegetables": 0.5,
+    "crispbread": 0.7,
 }
 
 # average per group of the table (shelf_life categories), also for food Larder cannot place

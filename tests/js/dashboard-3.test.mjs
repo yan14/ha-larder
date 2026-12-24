@@ -931,7 +931,7 @@ test("Put away (4.3): scan one product after another, unknown ones are added at 
   await flush();
   await flush();
   const plan = hass.wsCalls.find((m) => m.type === `${D}/put_away_plan`);
-  assert.deepEqual(plan.items, [{ name: "Senf", kind: null, product_type: "food" }, { name: "Zahnpasta", kind: null, product_type: "beauty" }]);
+  assert.deepEqual(plan.items, [{ name: "Senf", kind: null, product_type: "food", brand: "Develey" }, { name: "Zahnpasta", kind: null, product_type: "beauty" }]);
   const made = hass.wsCalls.filter((m) => m.type === `${D}/create_items`);
   assert.deepEqual(made.map((m) => [m.kind, m.area_id, m.compartment, m.items.map((i) => i.content)]), [["pack", "cellar", "Regal", ["Senf"]], ["household", null, undefined, ["Zahnpasta"]]]);
   assert.deepEqual(made[0].items[0].product, { brand: "Develey", ean: "5000000000002" });

@@ -111,6 +111,8 @@ Seit 6.1 (seit 6.18 als einzige Liste, mit Name und Art der neuen Produkte und *
 
 Nur **unbekannte** Produkte öffnen einen Dialog (siehe unten). Seit 6.13 bekommt dort **jedes Produkt seinen eigenen Platz** – vorgeschlagen aus Gruppe, Produkt oder Haltbarkeitstabelle (Butter → Kühlschrank), angebrochene Packungen zählen nicht mit ([Einräumen pro Produkt](containers.md#einräumen-pro-produkt-an-seinen-platz)). Details: [Bestand](containers.md#bestand), [Einkaufsmodus](kitchen.md#einkaufsmodus).
 
+**Genuss / Hobby erkennen (seit 7.29):** Liegt eine Marke oder Sorte schon in einem [Genuss-Bereich](containers.md#genuss--hobby), schlägt Larder für ein neues Produkt diesen Bereich vor statt *Haushalt* – beim Einräumen, nach dem Scannen und bei **＋** (dort als Knopf **🎉 Gehört wohl zu Genuss / Hobby**). Es bleibt ein Vorschlag, und nur wer diese Bereiche sehen darf, bekommt ihn. Gibt es die Marke auch in der Küche, rät Larder nicht.
+
 ## Entnehmen
 
 - **−1** nimmt eine Packung (Haushaltsartikel: ein Stück). Überall – auf der Karte, in der Fach-Ansicht, im Strichcode-Dialog und in einer Push – fragt es **Verbraucht** oder **🗑 Weggeworfen**.

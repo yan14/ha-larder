@@ -53,6 +53,9 @@ _BY_ROW = {
     "flour": "baking", "nuts": "baking", "dried_fruit": "baking",
     "cereal": "breakfast", "nut_butter": "breakfast", "jam": "breakfast", "tea": "breakfast",
     "stable": "canned", "canned_fish": "canned",
+    # 7.29 (#473)
+    "acid_vegetables": "canned", "canned_vegetables": "canned", "canned_fruit": "canned", "canned_meat": "canned", "canned_dish": "canned",
+    "uht_milk": "dry", "milk_powder": "baking", "dry_mix": "dry", "dried_vegetables": "dry", "crispbread": "bakery",
     "curry_powder": "spices",
     "soy_sauce": "international", "hoisin": "international", "curry_paste": "international",
     "coconut_milk": "international", "yeast": "fridge",  # 6.29.1
