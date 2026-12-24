@@ -642,6 +642,16 @@ export const STYLE = `
     background: var(--primary-color); color: var(--text-primary-color, #fff); }
   .takeplace { font-size: 16px; font-weight: 500; }
   .takelist { display: flex; flex-direction: column; gap: 6px; }
+  .takeform label.presetline, .dialog label.presetline { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; font-size: 14px; }
+  .takehead { font-size: 15px; margin: 20px 0 8px; }
+  .takeplacerow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 12px; font: inherit; text-align: left; cursor: pointer;
+    border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  .takeplacerow .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .takeplacerow .sub { font-size: 12px; color: var(--secondary-text-color); }
+  .takeplacerow .duebadge { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 10px; border: 1px solid var(--warning-color, #ef6c00); }
+  .help button[data-role="take-pause"] { text-align: center; font: inherit; padding: 10px 16px; border-radius: 10px; cursor: pointer; border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); }
+  .dialog .presetline select, .dialog .coderow select { font: inherit; font-size: 14px; min-height: 40px; max-width: 46%; padding: 4px 6px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  .dialog .takevalue { font-weight: 600; white-space: nowrap; }
   .shelfrow { flex-wrap: wrap; }
   .shelfrow .ico { font-size: 22px; }
   .shelfrow .name { overflow-wrap: anywhere; }

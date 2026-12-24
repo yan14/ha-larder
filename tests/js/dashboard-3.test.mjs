@@ -303,6 +303,8 @@ test("compartment via link (NFC notification): list oldest first, −1, link a t
   assert.ok($(el, '[data-role="take-place"]'));
   // 7.25: at the end back to the compartment
   $(el, '[data-role="take-finish"]').click();
+  $(el, '[data-role="decide-go"]').click(); // 7.26: what was not checked stays open
+  await flush();
   $(el, "form.dialog button.submit").click();
   await flush();
   await flush();

@@ -174,7 +174,9 @@ export function installShelf(Dashboard, { el, isAdmin, listAreas, scopeOfKind, i
     const t = shelfTexts(hass);
     let res;
     try {
-      res = (await hass.callWS({ type: `${DOMAIN}/${type}`, ...msg })) || {};
+      // 7.26 (#463): inside a stocktake it belongs to its summary
+      const take = this._view === "stocktake" && this._take && this._take.started ? this._take.id : null;
+      res = (await hass.callWS({ type: `${DOMAIN}/${type}`, ...msg, ...(take ? { stocktake: take } : {}) })) || {};
     } catch (err) {
       this.showNotice((err && err.message) || t.failed);
       return null;
@@ -255,11 +257,11 @@ export function installShelf(Dashboard, { el, isAdmin, listAreas, scopeOfKind, i
     const acts = el("span", "acts");
     line.append(acts);
     if (over) {
-      acts.append(el("span", "state", ctx.statusText(status)));
+      acts.append(el("span", "state", ctx.statusText(status, row.id)));
       return line;
     }
     if (status === "ok") {
-      acts.append(button("state", ctx.statusText(status), () => ctx.mark(row, null), "shelf-again", `${ctx.statusText(status)} – ${t.again}`));
+      acts.append(button("state", ctx.statusText(status, row.id), () => ctx.mark(row, null), "shelf-again", `${ctx.statusText(status, row.id)} – ${t.again}`));
       return line;
     }
     const pending = state.pending.has(row.id) ? state.pending.get(row.id) : null;
@@ -287,7 +289,7 @@ export function installShelf(Dashboard, { el, isAdmin, listAreas, scopeOfKind, i
       stepper.append(less, value, ...(amount.unit ? [el("span", "unit", amount.unit)] : []), more);
       acts.append(stepper);
     }
-    if (status === "changed") acts.append(el("span", "state", ctx.statusText(status)));
+    if (status === "changed") acts.append(el("span", "state", ctx.statusText(status, row.id)));
     else if (ctx.mode === "take" && pending === null) acts.append(button("primary", "✓", () => ctx.mark(row, "ok"), "take-ok", ctx.okLabel));
     const unfolded = state.more === row.id;
     const menu = button("", "⋯", () => {
@@ -311,11 +313,7 @@ export function installShelf(Dashboard, { el, isAdmin, listAreas, scopeOfKind, i
       const attrs = ((hass.states || {})[row.dev.entities.text] || {}).attributes || {};
       if (amount && (amount.unit || Number(attrs.net_grams) > 0)) box.append(button("", t.take, () => this.openTakeAmount(row.id, () => ctx.reopen()), "shelf-take"));
       if (mayMove) {
-        const done = () => {
-          ctx.mark(row, "moved");
-          ctx.reopen();
-        };
-        box.append(button("", t.move, () => (row.kind === "container" ? this._relocateContainer(row, done) : this.openMoveDialog(row.id, done)), "take-elsewhere"));
+        box.append(button("", t.move, () => this.openShelfMove([row], ctx), "take-elsewhere"));
       }
       if (this.openWeightDialog && row.kind !== "voucher") box.append(button("", t.weigh, () => this.openWeightDialog(row.id), "shelf-weigh"));
       box.append(

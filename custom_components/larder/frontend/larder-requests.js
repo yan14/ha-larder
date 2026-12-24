@@ -15,6 +15,7 @@ export const BOOKINGS = new Set(
     "shopping_check", "shopping_done", "put_away_remove", "put_away_rename", "groups_change", "groups_undo", "take_why", "mix_make", "mix_undo", "bought_add", "transfer", "freeze", "thawed", "pack_open", "journal_undo", "undo_recent", "voucher_redeem",
     "stocktake_done", "supply_shop", "order_to_list", "plan_shopping", "plan_week_shopping", "shopping_template_apply",
     "recent_add", "running_low_action", "cook_again_action", "stock_shop", "pack_move", "shelf_set", "shelf_take", "shelf_add", "shelf_move", "shelf_undo",
+    "stocktake_start", "stocktake_mark", "stocktake_finish", "stocktake_undo", "stocktake_discard",
   ].map((t) => `larder/${t}`),
 );
 export const ANSWER_MS = 20000;

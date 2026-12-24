@@ -13,6 +13,7 @@ const { attachPlaceSuggestion, areaAllows, hassChanged, isLeisureArea, leisureIn
 const { installItems, fmtAmount } = await import(`./larder-dashboard-items.js${VERSION_QUERY}`);
 const { wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.34 (#333)
 const { makeDialogAccessible } = await import(`./larder-a11y.js${VERSION_QUERY}`); // 7.14 (#347)
+const { installStocktake } = await import(`./larder-dashboard-stocktake.js${VERSION_QUERY}`); // 7.26 (Block 111)
 const { installShelf } = await import(`./larder-dashboard-shelf.js${VERSION_QUERY}`); // 7.25 (Block 110)
 const { installCare, rowsAtPlace } = await import(`./larder-dashboard-care.js${VERSION_QUERY}`);
 const { installCook } = await import(`./larder-dashboard-cook.js${VERSION_QUERY}`);
@@ -463,6 +464,7 @@ export class LarderDashboard extends HTMLElement {
    * the setters of this class; the page would stay empty. Here they are applied afterwards.
    */
   connectedCallback() {
+    if (this._take && this._take.id && this._hass) this._watchTake(); // 7.26 (#462)
     for (const prop of ["narrow", "route", "panel", "hass"]) {
       if (Object.prototype.hasOwnProperty.call(this, prop)) {
         const value = this[prop];
@@ -503,6 +505,10 @@ export class LarderDashboard extends HTMLElement {
 
   disconnectedCallback() {
     if (this.unwatchCooking) this.unwatchCooking(); // 7.1 (#351)
+    if (this._take && typeof this._take.unsub === "function") {
+      this._take.unsub(); // 7.26: joined again when the page is back
+      this._take.unsub = null;
+    }
     if (this._onResize) {
       window.removeEventListener("resize", this._onResize);
       window.removeEventListener("orientationchange", this._onResize);
@@ -793,6 +799,7 @@ export class LarderDashboard extends HTMLElement {
     this._view = view;
     if (view === "stats") this.loadStats();
     if (view === "stock") this.loadStock();
+    if (view === "stocktake" && !(this._take && this._take.started)) this.loadTakePlaces(); // 7.26 (#464)
     if (view === "compartments") this.loadPlaceLinks();
     if (["compartments", "areas"].includes(view) && !this._placePictures) this.loadPlacePictures(); // 7.8 (#403)
     if (view === "supply") this.loadSupply();
@@ -995,7 +1002,7 @@ export class LarderDashboard extends HTMLElement {
       this._view === "areas" ? this._areaSig() : null,
       this._view === "compartments" ? this._placeLinks : null,
       ["compartments", "areas"].includes(this._view) ? this._placePictures || null : null,
-      this._view === "start" ? [this._month, this._putAwayOpen, this._batteries, this._tidy && this._tidy.due] : null,
+      this._view === "start" ? [this._month, this._putAwayOpen, this._batteries, this._tidy && [this._tidy.due, this._tidy.open]] : null,
       this._view === "recipes" ? this._recipeTab : null,
       this._view === "kitchen" ? this.kitchenSig() : null,
       this._view === "start" || this._view === "recipes" ? !!this._cooking : null,
@@ -2826,6 +2833,7 @@ export class LarderDashboard extends HTMLElement {
       this.rotateLine(), // 7.24 (#109)
       this.putAwayReminder && this.putAwayReminder(), // 6.18 (#298): details left for later
       this.batteryReminder && this.batteryReminder(), // 6.22 (Block 70)
+      this.openTakeLine(), // 7.26 (#462)
       this.stocktakeReminder && this.stocktakeReminder(), // 6.26 (#182)
       this.notifyReminder && this.notifyReminder(), // 6.28 (#321)
     ].filter(Boolean);
@@ -5327,6 +5335,7 @@ installPhotoCheck(LarderDashboard, { el, DOMAIN, isAdmin });
 installGroups(LarderDashboard, { el, DOMAIN, isAdmin });
 installTranslate(LarderDashboard, { el, DOMAIN, isAdmin });
 installTidy(LarderDashboard, { el, DOMAIN });
+installStocktake(LarderDashboard, { el, isAdmin, isLeisureArea, DOMAIN, iconOf });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });
 installVoice(LarderDashboard, { el, isAdmin });
 installKitchen(LarderDashboard, { el, DOMAIN, texts, scopeOfKind, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy) });

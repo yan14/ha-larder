@@ -692,6 +692,7 @@ test("6.26: stocktake of the week – start page line, finishing remembers the d
   assert.equal($(el, "h1").textContent, "Inventur");
   assert.deepEqual($$(el, ".takerow .name").map((n) => n.textContent).sort(), ["Chili", "Reis"]);
   $(el, '[data-role="take-finish"]').click();
+  $(el, '[data-role="decide-go"]').click(); // 7.26 (#461)
   await flush();
   assert.deepEqual(hass.wsCalls.filter((m) => m.type === `${D}/stocktake_done`), [{ type: `${D}/stocktake_done`, area_id: "cellar", compartment: "" }]);
   el.remove();

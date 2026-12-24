@@ -152,6 +152,7 @@ class Journal:
         self._pending: dict[str, dict[str, Any]] = {}  # group → {"ccs": {cc: before}, "kind", "user_id", "cancel"}
         self._watching = False
         self._seq = 0
+        self.grams_fixed = False  # 7.26 (#478): see journal_fix.py
 
     def _next_seq(self) -> int:
         self._seq += 1
@@ -163,11 +164,12 @@ class Journal:
     def _load_data(self, data: dict[str, Any]) -> None:
         """Read the stored data (also old or broken data, see storage_guard)."""
         self.records = [r for r in data.get("records", []) if isinstance(r, dict)]
+        self.grams_fixed = bool(data.get("grams_fixed"))
         self._seq = max((int(r.get("seq") or 0) for r in self.records), default=0)
         self._prune()
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"records": self.records}, 2)
+        self._store.async_delay_save(lambda: {"records": self.records, "grams_fixed": self.grams_fixed}, 2)
 
     def _prune(self) -> None:
         cutoff = (dt_util.now() - timedelta(days=KEEP_DAYS)).isoformat()
@@ -194,6 +196,10 @@ class Journal:
             if cc := entry.data.get(CONF_CC):
                 # an entry still loading is known, but how it looked is not: its first states book nothing
                 self._known[cc] = self.snapshot(cc)
+        if not self.grams_fixed and self.hass.state is CoreState.running:
+            from .journal_fix import async_fix_grams  # noqa: PLC0415 - only once
+
+            self.hass.async_create_background_task(async_fix_grams(self.hass, self), "larder journal grams")
 
     def snapshot(self, cc: str) -> dict[str, Any] | None:
         """How an entry looks right now; None if it is gone (or not loaded: `{"loading": True}`)."""
@@ -424,6 +430,8 @@ class Journal:
                 kind = "added"
             elif delta < 0:
                 kind = "taken"
+            elif hint == "added" and delta == 0 and _used([{"before": p["after"], "after": p["before"]} for p in parts]):
+                kind = "added"  # 7.26: some g / ml more than expected
             elif opened:
                 kind = "opened"
             elif moved or (losing and gaining):
@@ -527,6 +535,16 @@ class Journal:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="journal_changed")
         return [await self.async_undo(r["id"]) for r in reversed(records)][::-1]
 
+    def _renamed(self, old: str, new: str | None) -> None:
+        """7.26: a pack came back with a new code: the bookings before (4 → 2, then 2 → 0) can be undone after it."""
+        if not new:
+            return
+        for record in self.records:
+            if not record.get("undone"):
+                for part in record.get("parts") or []:
+                    if part["cc"] == old:
+                        part["cc"], part["was_cc"] = new, [*part.get("was_cc", []), old]
+
     async def _async_take_back(self, record: dict[str, Any]) -> None:
         """Consumption and history records that came with the booking go too."""
         from .history import async_get_history  # noqa: PLC0415 - avoids an import cycle
@@ -549,7 +567,7 @@ class Journal:
             (await async_get_stock(self.hass)).unlog_take(record["content"], record["n"], record["ts"][:10])
         if record["kind"] in ("taken", "eaten", "thrown", "cooked"):
             since = (dt_util.parse_datetime(record["ts"]) or dt_util.now()) - timedelta(seconds=SETTLE + 3)
-            (await async_get_history(self.hass)).remove_since({p["cc"] for p in record["parts"]}, since)
+            (await async_get_history(self.hass)).remove_since({cc for p in record["parts"] for cc in (p["cc"], *p.get("was_cc", []))}, since)
 
     async def _async_restore(self, cc: str, before: dict[str, Any] | None, after: dict[str, Any] | None) -> None:
         from .disposable import async_create_items, async_dispose  # noqa: PLC0415 - avoids an import cycle
@@ -571,7 +589,8 @@ class Journal:
                     item["unit"] = before["unit"]
             if before.get("best_before"):
                 item["best_before"] = date.fromisoformat(before["best_before"])
-            await async_create_items(hass, before["kind"], [item], before.get("area_id"), before.get("compartment") or None)
+            created = await async_create_items(hass, before["kind"], [item], before.get("area_id"), before.get("compartment") or None)
+            self._renamed(cc, created[0].get("cc") if created else None)
             return
         ents = entry.runtime_data.resettable
         quiet: set[str] = hass.data.setdefault(DOMAIN, {}).setdefault(DATA_QUIET, set())

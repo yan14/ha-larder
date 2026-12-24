@@ -3,6 +3,18 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.26.0
+
+Block 111: finish a stocktake properly.
+
+- **Decide at once** about everything that was not checked: there after all, used, thrown away, never there, elsewhere or leave open (#461).
+- **Pause and count together**: Home Assistant keeps the open stocktake, others see at once who checked what, and the start page reminds you of it (#462).
+- **Summary** with every difference (expected → counted) and its value, and **undo for the whole stocktake**; entries changed since stay as they are (#463).
+- **All compartments** in one list with the day of the last check, due ones first (#464).
+- Old bookings that counted the grams of a new pack as packs (before 7.25) are corrected once after the update, in the journal and in the spending (#478).
+- Finding more g / ml than expected is in the journal now and can be undone. A pack that was used up in two steps can be undone in both.
+- Fixed: the *stocktake of the week* could name a hidden *Genuss / Hobby* compartment to everyone.
+
 ## 7.25.0
 
 Block 110: stocktake and compartment view.

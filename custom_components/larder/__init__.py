@@ -94,6 +94,7 @@ from .sizes import async_get_sizes, async_setup_sizes_websocket
 from .spending import async_setup_spending
 from .stats import async_setup_statistics
 from .stock import async_get_stock, async_setup_stock_websocket
+from .stocktakes import async_setup_stocktakes
 from .supply import async_setup_supply_websocket
 from .table_rows import async_setup_table_rows_websocket
 from .temperature import async_get_temperature_watch
@@ -148,6 +149,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_setup_safety(hass)  # 6.25 (Block 52)
     async_setup_tidy(hass)  # 6.26 (Block 50)
     async_setup_shelf(hass)  # 7.25 (Block 110)
+    async_setup_stocktakes(hass)  # 7.26 (Block 111)
     async_setup_simple(hass)  # 6.28 (Block 75)
     async_setup_plan_websocket(hass)
     async_setup_product_websocket(hass)

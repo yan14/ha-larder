@@ -171,7 +171,12 @@ def place_name(area: str, compartment: str, lang: str) -> str:
 def stocktake_due(hass: HomeAssistant, stock, today: date) -> dict[str, Any] | None:
     """The compartment with content checked longest ago (never checked first) – None if all were checked recently."""
     places: dict[str, dict[str, Any]] = {}
+    from .household import leisure_area_ids  # noqa: PLC0415 - avoids an import cycle
+
+    leisure = leisure_area_ids(hass)  # 7.26: everybody gets this hint, so nothing hidden is named
     for item in stored_items(hass):
+        if item["area_id"] in leisure:
+            continue
         key = place_key(item["area_id"], item["compartment"])
         place = places.setdefault(key, {"area_id": item["area_id"], "area": item["area"], "compartment": item["compartment"], "count": 0})
         place["count"] += 1
@@ -424,7 +429,13 @@ async def ws_tidy(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     stock = await async_get_stock(hass)
     today = dt_util.now().date()
     untouched = untouched_items(hass, stock, today)
-    connection.send_result(msg["id"], {"due": stocktake_due(hass, stock, today), "untouched": untouched[:MAX_UNTOUCHED], "untouched_count": len(untouched)})
+    from .household import leisure_allowed, leisure_area_ids  # noqa: PLC0415
+    from .stocktakes import async_get_stocktakes  # noqa: PLC0415 - avoids an import cycle
+
+    hidden = set() if leisure_allowed(hass, connection.user) else leisure_area_ids(hass)
+    takes = await async_get_stocktakes(hass)
+    opened = [takes.brief(t) for t in takes.open.values() if t["area_id"] not in hidden]  # 7.26 (#462)
+    connection.send_result(msg["id"], {"due": stocktake_due(hass, stock, today), "open": opened, "untouched": untouched[:MAX_UNTOUCHED], "untouched_count": len(untouched)})
 
 
 @callback

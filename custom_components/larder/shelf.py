@@ -205,6 +205,7 @@ async def _async_booked(hass: HomeAssistant, group: str) -> dict[str, str]:
 
 _DATE = vol.All(str, date.fromisoformat)
 _PRICE = vol.All(vol.Coerce(float), vol.Range(min=0, max=100000))
+_TAKE = vol.All(str, vol.Length(min=1, max=64))
 _COMPARTMENT = vol.All(str, vol.Strip, vol.Length(max=60))
 
 
@@ -220,7 +221,12 @@ def _answer(run: Callable[[HomeAssistant, websocket_api.ActiveConnection, dict[s
             except HomeAssistantError as err:
                 connection.send_error(msg["id"], "shelf_failed", str(err))
                 return
-        connection.send_result(msg["id"], {**result, **await _async_booked(hass, scope["group"])})
+        booked = await _async_booked(hass, scope["group"])
+        if booked and msg.get("stocktake"):  # 7.26 (#463): for the summary and the undo of the whole stocktake
+            from .stocktakes import async_get_stocktakes  # noqa: PLC0415 - avoids an import cycle
+
+            (await async_get_stocktakes(hass)).book(msg["stocktake"], booked["undo_id"])
+        connection.send_result(msg["id"], {**result, **booked})
 
     return handler
 
@@ -233,7 +239,7 @@ def _entry_cc(hass: HomeAssistant, device_id: str) -> str:
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/shelf_set", vol.Optional("request_id"): REQUEST_ID,
+        vol.Required("type"): f"{DOMAIN}/shelf_set", vol.Optional("request_id"): REQUEST_ID, vol.Optional("stocktake"): _TAKE,
         vol.Required("device_id"): str,
         vol.Required("amount"): vol.All(vol.Coerce(float), vol.Range(min=0, max=100000)),
         vol.Optional("left", default=False): bool,
@@ -252,7 +258,7 @@ async def ws_shelf_set(hass: HomeAssistant, connection: websocket_api.ActiveConn
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/shelf_take", vol.Optional("request_id"): REQUEST_ID,
+        vol.Required("type"): f"{DOMAIN}/shelf_take", vol.Optional("request_id"): REQUEST_ID, vol.Optional("stocktake"): _TAKE,
         vol.Required("device_id"): str,
         vol.Required("amount"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=100000)),
         vol.Optional("outcome", default="eaten"): vol.In(("eaten", "thrown")),
@@ -270,7 +276,7 @@ async def ws_shelf_take(hass: HomeAssistant, connection: websocket_api.ActiveCon
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/shelf_add", vol.Optional("request_id"): REQUEST_ID,
+        vol.Required("type"): f"{DOMAIN}/shelf_add", vol.Optional("request_id"): REQUEST_ID, vol.Optional("stocktake"): _TAKE,
         vol.Required("content"): vol.All(str, vol.Length(min=1, max=255)),
         vol.Optional("packs", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=99)),
         vol.Optional("area_id"): vol.Any(str, None),
@@ -289,7 +295,7 @@ async def ws_shelf_add(hass: HomeAssistant, connection: websocket_api.ActiveConn
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/shelf_move", vol.Optional("request_id"): REQUEST_ID,
+        vol.Required("type"): f"{DOMAIN}/shelf_move", vol.Optional("request_id"): REQUEST_ID, vol.Optional("stocktake"): _TAKE,
         vol.Required("items"): vol.All(
             [{vol.Required("device_id"): str, vol.Optional("count"): vol.All(vol.Coerce(int), vol.Range(min=1, max=9999))}],
             vol.Length(min=1, max=MAX_MOVE),

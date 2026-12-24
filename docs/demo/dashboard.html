@@ -607,6 +607,24 @@ const hass = {
     if (msg.type === "larder/shopping_check") return msg.uid === "s0" ? { status: "unknown", name: msg.summary } : { status: "added", area: de ? "Vorratskammer" : "Pantry", compartment: de ? "Regal" : "Shelf", added: 1 };
     if (msg.type === "larder/recurring") return { items: [{ key: "w", name: de ? "Wasserkiste" : "Crate of water", weekdays: [4] }, { key: "m", name: de ? "Milch" : "Milk", every_days: 3 }] };
     // 7.15 (Block 100): weights, fill level and a scale of a pack or container
+    // 7.26 (Block 111): stocktakes kept in Home Assistant
+    if (msg.type === "larder/stocktake_start") return { stocktake: { id: "demo", area_id: msg.area_id || "", compartment: msg.compartment || "", items: [], marks: {} } };
+    if (msg.type === "larder/stocktake_places") return {
+      places: (de ? [["pantry", "Vorratskammer · Regal", 9, null], ["cellar", "Keller · Regal oben", 4, 41], ["kitchen", "Küche · Gefrierfach", 6, 12]] : [["pantry", "Pantry · Shelf", 9, null], ["cellar", "Basement · Top shelf", 4, 41], ["kitchen", "Kitchen · Freezer", 6, 12]])
+        .map(([area_id, place, count, days]) => ({ area_id, compartment: place.split(" · ")[1], place, count, days, due: days === null || days >= 28 })),
+      open: [{ id: "demo2", area_id: "kitchen", compartment: "", place: de ? "Küche" : "Kitchen", checked: 5, total: 12, users: ["Anna", "Yan"] }],
+      done: [{ id: "demo3", place: de ? "Keller" : "Basement", finished: `${day(-41)}T18:00:00` }],
+    };
+    if (["larder/stocktake_finish", "larder/stocktake_summary"].includes(msg.type)) return {
+      id: "demo", place: de ? "Keller" : "Basement", missing: 4.47, found: 1.29, unpriced: 0, due: null,
+      lines: [
+        { id: "a", content: de ? "Tomaten gehackt" : "Chopped tomatoes", kind: "eaten", before: 3, after: 1, unit: "", value: -1.98, user: "Yan" },
+        { id: "b", content: de ? "Haselnusscreme" : "Hazelnut spread", kind: "removed", before: 3, after: 2, unit: "", value: -2.49, user: "Anna" },
+        { id: "c", content: de ? "Mehl" : "Flour", kind: "added", before: 400, after: 1000, unit: "g", value: 1.29, user: "Yan" },
+        { id: "d", content: de ? "Batterien AA" : "AA batteries", kind: "moved", n: 2, to: de ? "Küche · Schublade" : "Kitchen · Drawer", user: "Yan" },
+      ],
+    };
+    if (msg.type.startsWith("larder/stocktake_")) return { undone: 4, kept: [], due: null };
     // 7.25 (Block 110): the row of the stocktake and the compartment view
     if (msg.type.startsWith("larder/shelf_")) return { undo_id: "demo", device_id: msg.device_id || null, device_ids: [] };
     if (msg.type === "larder/pack_weight_info") return { product: de ? "Mehl" : "Flour", kind: "pack", device_id: msg.device_id, tare_grams: 40, net_grams: 1000, gross_grams: 1040, left_grams: 600, fill_level: 60, weights_source: { tare: "remembered", net: "package", gross: "calculated" }, sensor: "", sensors: [{ entity_id: "sensor.kuechenwaage", name: de ? "Küchenwaage" : "Kitchen scale", grams: 640 }], min_amount: 300 };

@@ -245,7 +245,17 @@ Ein Treffer ist ein Hinweis, keine Gewissheit: Charge und MHD stehen in der Orig
 - **☑ Auswählen** lagert mehrere Einträge auf einmal um, von jedem auch nur einen Teil. Dosen lagern nur Administratoren um.
 - **＋ Fehlt hier** trägt ein, was da ist, aber nicht in Larder steht: ein bekanntes Produkt (Marke, Größe, Strichcode und Preis kommen mit) oder ein neues.
 
-Jede Buchung lässt sich in der Meldung mit **↩ Rückgängig** zurücknehmen. **Fertig** zeigt eine kurze Zusammenfassung. **🏷 Fach-Tag** gibt dem Fach einen eigenen [NFC-Tag oder ein QR-Etikett](scanning.md#fächer): Später scannen öffnet das Fach, um etwas zu entnehmen oder die Inventur zu starten.
+Jede Buchung lässt sich in der Meldung mit **↩ Rückgängig** zurücknehmen. **🏷 Fach-Tag** gibt dem Fach einen eigenen [NFC-Tag oder ein QR-Etikett](scanning.md#fächer): Später scannen öffnet das Fach, um etwas zu entnehmen oder die Inventur zu starten.
+
+**Abschließen (seit 7.26)**
+
+- **Fertig** fragt zuerst nach allem, was nicht geprüft wurde – für alle auf einmal oder einzeln: *ist doch da*, *verbraucht*, *weggeworfen*, *war nie da*, *liegt woanders* oder *offen lassen*. Nur halb Gezähltes (*2 von 3 da*) wird mit dieser Zahl gebucht.
+- Dann kommt die **Zusammenfassung**: jede Abweichung mit *erwartet → gezählt*, wer sie gebucht hat und dem Wert, wenn der Preis bekannt ist.
+- **↩ Ganze Inventur rückgängig** nimmt alle Buchungen zurück. Was inzwischen anders ist, bleibt und wird genannt; geänderte MHDs bleiben. Das geht auch später unter **Letzte Inventuren** (die letzten fünf, 30 Tage lang), für alle, die mitgezählt haben, und für Administratoren.
+
+**Pause und zu zweit (seit 7.26).** Home Assistant merkt sich die offene Inventur: **⏸ Pause** oder einfach die Seite verlassen und später weitermachen, auch auf einem anderen Gerät. Öffnen zwei Personen dasselbe Fach, zählen sie gemeinsam; jede sieht sofort, was die andere abgehakt hat (*✓ stimmt · Anna*). Solange eine Inventur offen ist, erinnert die Startseite daran. Unberührt verschwindet sie nach 30 Tagen.
+
+**Alle Fächer (seit 7.26)** stehen unter **Mehr → 📋 Inventur** mit der Zahl der Einträge und dem Tag der letzten Prüfung, **fällige** zuerst (nie oder seit vier Wochen nicht geprüft). Antippen startet die Inventur. Genuss-Fächer sehen dort nur die, die sie sehen dürfen; als *Inventur der Woche* werden sie nie vorgeschlagen.
 
 <p align="center"><img src="../images/dashboard-stocktake-de.png" width="250" alt="Inventur"></p>
 

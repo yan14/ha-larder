@@ -5,6 +5,7 @@
  */
 
 
+const { stocktakeTexts } = await import(`./larder-dashboard-stocktake.js${new URL(import.meta.url).search}`); // 7.26 (Block 111)
 const { newShelfState, shelfTexts } = await import(`./larder-dashboard-shelf.js${new URL(import.meta.url).search}`); // 7.25 (Block 110)
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
@@ -784,6 +785,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     }
     if (status === "ok" && take.status.get(deviceId) === "changed") return true;
     take.status.set(deviceId, status);
+    this._sendMarks([deviceId]);
     this._sig = "";
     this._update();
     return true;
@@ -805,11 +807,14 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     };
     const ctx = {
       mode: "take", areaId: take.areaId, compartment: take.compartment, state: take.shelf, okLabel: t.okLabel,
-      status: (id) => take.status.get(id) || null,
-      statusText: (key) => t.status[key],
+      // 7.26: used up elsewhere while the stocktake was open: gone, but no difference of the stocktake
+      status: (id) => take.status.get(id) || (take.id && !this._takeRows().some((r) => r.id === id) ? "gone" : null),
+      statusText: (key, id) => ((take.who || new Map()).has(id) && take.status.get(id) ? stocktakeTexts(this._hass).by(t.status[key], take.who.get(id)) : t.status[key]),
       mark: (row, key) => {
         if (key) take.status.set(row.id, key);
         else take.status.delete(row.id);
+        (take.who || new Map()).delete(row.id);
+        this._sendMarks([row.id]);
         refresh();
       },
       refresh,
@@ -848,24 +853,18 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
       comp.placeholder = t.compartmentHint;
       comp.value = take.compartment;
       const start = button("primary", t.start, () => {
-        this._take = { areaId: area.value, compartment: comp.value.trim(), started: true, status: new Map(), shelf };
-        this._take.items = this._takeRows(); // what should be there at the start (what was removed stays visible)
-        this._sig = "";
-        this._update();
+        this.startStocktake(area.value, comp.value.trim(), shelf);
       });
       start.dataset.role = "take-start";
       const shelf = newShelfState();
       form.append(field(t.area, area), field(t.compartment, comp), this.shelfPreset(shelf), start);
-      frag.append(form);
+      frag.append(form, this.takePlaces()); // 7.26: open ones, all compartments
       this._main.replaceChildren(frag);
       const refresh = attachCompartmentChips(comp, () => knownCompartments(hass, this._classic._devices, area.value), () => {});
       area.addEventListener("change", refresh);
       return;
     }
-    // list: what should be there at the start, with the current state
-    const current = new Map(this._takeRows().map((r) => [r.id, r]));
-    const rows = (take.items || []).map((r) => current.get(r.id) || r);
-    for (const r of current.values()) if (!rows.some((x) => x.id === r.id)) rows.push(r);
+    const rows = this._takeList();
     const areaName = take.areaId ? ((hass.areas || {})[take.areaId] || {}).name || take.areaId : t.noArea;
     const head = el("div", "bar");
     head.append(el("span", "grow takeplace", [areaName, take.compartment].filter(Boolean).join(" · ")));
@@ -873,9 +872,10 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     placeBtn.dataset.role = "take-place";
     head.append(placeBtn);
     frag.append(head);
-    const checked = rows.filter((r) => take.status.has(r.id)).length;
-    frag.append(el("p", "count", rows.length ? t.progress(checked, rows.length) : t.empty));
     const ctx = this._takeCtx();
+    const checked = rows.filter((r) => ctx.status(r.id)).length;
+    const company = this.takeCompany(take);
+    frag.append(el("p", "count", rows.length ? t.progress(checked, rows.length) : t.empty), ...(company ? [company] : []));
     this._shelfCtx = ctx;
     frag.append(this.shelfPreset(take.shelf), this.shelfTools(rows, ctx));
     const list = el("div", "takelist");
@@ -884,16 +884,35 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     const foot = el("div", "help");
     const finish = button("primary", t.finish, () => this._finishStocktake(rows));
     finish.dataset.role = "take-finish";
-    foot.append(finish);
+    const pause = this.pauseButton(take);
+    foot.append(...(pause ? [pause] : []), finish);
     frag.append(foot);
     this._main.replaceChildren(frag);
   };
 
-  proto._finishStocktake = function _finishStocktake(rows) {
+  /** What should be there at the start, with the current state, and what came since. */
+  proto._takeList = function _takeList() {
+    const current = new Map(this._takeRows().map((r) => [r.id, r]));
+    const rows = (this._take.items || []).map((r) => current.get(r.id) || r);
+    for (const r of current.values()) if (!rows.some((x) => x.id === r.id)) rows.push(r);
+    return rows;
+  };
+
+  proto._finishStocktake = function _finishStocktake(rows, decided = false) {
     const t = careTexts(this._hass);
     const take = this._take;
+    const status = this._takeCtx().status;
+    const open = rows.filter((r) => !status(r.id));
+    if (open.length && !decided) {
+      this.decideOpen(open, () => this._finishStocktake(this._takeList(), true)); // 7.26 (#461)
+      return;
+    }
     const counts = { ok: 0, changed: 0, gone: 0, moved: 0, open: 0 };
-    for (const row of rows) counts[take.status.get(row.id) || "open"] += 1;
+    for (const row of rows) counts[status(row.id) || "open"] += 1;
+    if (take.id) {
+      this.closeTake(take, rows.length ? t.summary(counts) : ""); // 7.26 (#463)
+      return;
+    }
     // 6.26 (#182): remember the day per compartment – the weekly rhythm picks the one checked longest ago
     if (this.stocktakeDone) {
       const places = new Map();
@@ -911,43 +930,5 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
     this._overlay.hidden = false;
     this._sig = "";
     this._update();
-  };
-
-  /** Put a container into another area/compartment (only administrators may change devices). */
-  proto._relocateContainer = function _relocateContainer(row, onDone) {
-    const hass = this._hass;
-    const t = careTexts(hass);
-    const area = el("select");
-    for (const a of [{ id: "", name: t.noArea }, ...listAreas(hass, this._classic.larderLabel, row.areaId, scopeOfKind(row.kind))]) {
-      const o = el("option", "", a.name);
-      o.value = a.id;
-      area.append(o);
-    }
-    area.value = row.areaId || "";
-    area.dataset.f = "area";
-    const comp = el("input");
-    comp.type = "text";
-    comp.maxLength = 60;
-    comp.dataset.f = "compartment";
-    comp.value = row.compartment || "";
-    const submit = button("submit", t.done);
-    submit.type = "submit";
-    this._form.replaceChildren(
-      el("h2", "", t.relocateTitle),
-      el("p", "nfcitem", `${row.content} · ${row.name}`),
-      field(t.area, area),
-      field(t.compartment.split(" (")[0], comp),
-      buttonsRow(button("cancel", t.cancel, () => this._closeDialog()), submit),
-    );
-    const refresh = attachCompartmentChips(comp, () => knownCompartments(hass, this._classic._devices, area.value), () => {});
-    area.addEventListener("change", refresh);
-    this._submit = async () => {
-      await hass.callWS({ type: "config/device_registry/update", device_id: row.id, area_id: area.value || null });
-      if (row.dev.entities.compartment) hass.callService("text", "set_value", { entity_id: row.dev.entities.compartment, value: comp.value.trim() });
-      rememberCompartment(area.value, comp.value);
-      this._closeDialog();
-      onDone();
-    };
-    this._overlay.hidden = false;
   };
 }

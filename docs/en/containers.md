@@ -245,7 +245,17 @@ Above the list:
 - **☑ Select** moves several entries at once, or only a part of each. Only administrators move containers.
 - **＋ Missing here** adds what is there but not in Larder: a known product (brand, size, barcode and price come along) or a new one.
 
-Every booking can be taken back with **↩ Undo** in the message. **Done** shows a short summary. **🏷 Compartment tag** gives the compartment its own [NFC tag or QR label](scanning.md#compartments): scanning it later opens the compartment to take something or start the stocktake.
+Every booking can be taken back with **↩ Undo** in the message. **🏷 Compartment tag** gives the compartment its own [NFC tag or QR label](scanning.md#compartments): scanning it later opens the compartment to take something or start the stocktake.
+
+**Finishing (since 7.26)**
+
+- **Done** first asks about everything that was not checked – for all at once or one by one: *is there after all*, *used*, *thrown away*, *never there*, *is elsewhere* or *leave open*. What was only half counted (*2 of 3 here*) is booked with that number.
+- Then comes the **summary**: every difference with *expected → counted*, who booked it, and its value when the price is known.
+- **↩ Undo the whole stocktake** takes all bookings back. What has changed since stays and is named; changed dates stay. This also works later under **Last stocktakes** (the last five, for 30 days), for everyone who counted and for administrators.
+
+**Pause and count together (since 7.26).** Home Assistant keeps the open stocktake: **⏸ Pause**, or just leave the page, and go on later, on another device too. When two people open the same compartment they count together; each sees at once what the other ticked off (*✓ correct · Anna*). While a stocktake is open, the start page reminds you. Untouched it goes away after 30 days.
+
+**All compartments (since 7.26)** are listed under **More → 📋 Stocktake** with the number of entries and the day of the last check, **due** ones first (never checked, or not within four weeks). A tap starts the stocktake. Genuss / Hobby compartments are only shown to those who may see them, and are never suggested as the *stocktake of the week*.
 
 <p align="center"><img src="../images/dashboard-stocktake-en.png" width="250" alt="Stocktake"></p>
 

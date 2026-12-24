@@ -116,13 +116,6 @@ export function installTidy(Dashboard, { el, DOMAIN }) {
     return b;
   };
 
-  /** Starts the stocktake of one compartment (place dialog, start page, `?stocktake=1`). */
-  proto.startStocktake = function startStocktake(areaId, compartment) {
-    this._take = { areaId: areaId || "", compartment: compartment || "", started: true, status: new Map() };
-    this._take.items = this._takeRows();
-    this.setView("stocktake");
-  };
-
   /** #182: remembers the day – the weekly rhythm starts with the compartment checked longest ago. */
   proto.stocktakeDone = async function stocktakeDone(areaId, compartment) {
     const hass = this._hass;
@@ -151,7 +144,7 @@ export function installTidy(Dashboard, { el, DOMAIN }) {
   /** One line on the start page: the compartment due this week (hidden for the week with "Not this week"). */
   proto.stocktakeReminder = function stocktakeReminder() {
     const due = this._tidy && this._tidy.due;
-    if (!due) return null;
+    if (!due || (this._tidy.open || []).length) return null; // 7.26: an open one is finished first
     let hidden = "";
     try {
       hidden = window.localStorage.getItem(HIDE_KEY) || "";

@@ -94,11 +94,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.26:** **📋 Inventur abschließen** – über alles nicht Gefundene auf einmal entscheiden, alle Abweichungen mit Wert sehen und bei Bedarf die ganze Inventur rückgängig machen. Sie lässt sich **pausieren** und **zu zweit** machen, und alle Fächer stehen in einer Liste, fällige zuerst.
+>
 > **7.25:** **📋 Inventur und Fach-Ansicht** mit derselben Zeile: − Zahl ＋, MHD antippen, durch Scannen zählen, mehreres umlagern, Fehlendes eintragen – und bei Differenzen *verbraucht*, *weggeworfen* oder *war nie da*. Dazu **➖ Menge entnehmen**, z. B. 10 g aus einer 200-g-Packung.
 >
 > **7.24:** **🔥 Kalorien** in der Statistik, gegessen und weggeworfen; **🔄 Notvorrat rotieren** – was bald abläuft, jetzt essen und mit einem Tipp nachkaufen; und wer mag, schaltet **🐾 Haustiere** als eigene Seite für Futter und Streu ein.
->
-> **7.23:** **🔌 Schnittstelle für alle Bereiche** – Automationen lesen Vorrat und Verlauf auch von Lebensmitteln und Haushalt, buchen **grammgenau** (18 g Kaffeebohnen, sobald die Maschine fertig ist), und eine Push bekommt **↩ Rückgängig**. Der Blueprint *Per Tag entnehmen* ist repariert – bitte neu importieren.
 
 
 
