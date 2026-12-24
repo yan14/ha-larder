@@ -1,6 +1,6 @@
 """Tests block 26 (4.12): data care – gaps in the data."""
 
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 

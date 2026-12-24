@@ -23,9 +23,10 @@ from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN, PANEL_URL_PATH, pick
 from .journal import journal_user
+from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
 from .shopping import async_add_to_shopping_list, shopping_list_for
-from .stock import async_get_stock, product_key
+from .stock_data import async_get_stock
 
 _LOGGER = logging.getLogger(__name__)
 

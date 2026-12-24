@@ -17,11 +17,12 @@ from homeassistant.components import websocket_api
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
+from homeassistant.helpers import area_registry as ar, device_registry as dr
 from homeassistant.helpers.storage import Store
 
 from .const import APP_URL_PREFIX, CONF_CC, DOMAIN, PANEL_URL_PATH
 from .devices import device_of
+from .entries import entity_id_of
 from .journal import journal_user
 from .singleton import async_singleton
 from .storage_guard import load_guarded
@@ -65,7 +66,6 @@ def place_name(hass: HomeAssistant, area_id: str | None, compartment: str | None
 
 def items_at(hass: HomeAssistant, area_id: str | None, compartment: str | None) -> list[str]:
     """Contents of all filled entries at this place (without a compartment: the whole area)."""
-    registry = er.async_get(hass)
     dr.async_get(hass)
     wanted = norm_compartment(compartment).casefold()
     out = []
@@ -74,12 +74,12 @@ def items_at(hass: HomeAssistant, area_id: str | None, compartment: str | None) 
         device = device_of(hass, cc) if cc else None
         if device is None or (device.area_id or None) != (area_id or None):
             continue
-        content_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+        content_id = entity_id_of(hass, "text", cc, "content")
         content = hass.states.get(content_id) if content_id else None
         if content is None or content.state in (STATE_UNKNOWN, STATE_UNAVAILABLE) or not content.state.strip():
             continue
         if wanted:
-            comp_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_compartment")
+            comp_id = entity_id_of(hass, "text", cc, "compartment")
             comp = hass.states.get(comp_id) if comp_id else None
             if comp is None or norm_compartment(comp.state).casefold() != wanted:
                 continue

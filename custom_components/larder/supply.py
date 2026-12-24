@@ -17,13 +17,14 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_CC, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, NON_FOOD_KINDS, pick
 from .entity import kind_of
+from .entries import entity_id_of, value_of
 from .journal import journal_user
 from .request_ids import REQUEST_ID, idempotent
+from .weights import is_open
 
 # per person and 10 days (BBK example supply): group → (amount, unit)
 FOOD_GROUPS: dict[str, tuple[float, str]] = {
@@ -139,14 +140,6 @@ def food_group(content: str | None) -> str | None:
     return _BY_CATEGORY.get(category_for(content or "") or "")
 
 
-def _state(hass: HomeAssistant, registry: er.EntityRegistry, platform: str, cc: str, key: str) -> str | None:
-    entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{cc}_{key}")
-    state = hass.states.get(entity_id) if entity_id else None
-    if state is None or state.state in ("unknown", "unavailable"):
-        return None
-    return state.state
-
-
 def _number(value: str | None) -> float:
     try:
         return max(0.0, float(value or 0))
@@ -156,19 +149,18 @@ def _number(value: str | None) -> float:
 
 def _entries(hass: HomeAssistant) -> list[dict[str, Any]]:
     """Everything with content: name, kind and amount (kg or l, None if unknown)."""
-    registry = er.async_get(hass)
     out: list[dict[str, Any]] = []
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get(CONF_CC)
         if not cc:
             continue
-        content = (_state(hass, registry, "text", cc, "content") or "").strip()
+        content = (value_of(hass, "text", cc, "content") or "").strip()
         if not content:
             continue
         kind = kind_of(entry)
-        quantity = _number(_state(hass, registry, "number", cc, "portions"))
-        unit = _state(hass, registry, "select", cc, "unit")
-        entity_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+        quantity = _number(value_of(hass, "number", cc, "portions"))
+        unit = value_of(hass, "select", cc, "unit")
+        entity_id = entity_id_of(hass, "text", cc, "content")
         attrs = hass.states.get(entity_id).attributes if entity_id and hass.states.get(entity_id) else {}
         amount: tuple[float, str] | None = None
         if unit == "grams" and quantity:
@@ -182,7 +174,7 @@ def _entries(hass: HomeAssistant) -> list[dict[str, Any]]:
             if kind in (KIND_HOUSEHOLD, KIND_MEDICINE):
                 packs = max(1, packs / max(1, int(attrs.get("pack_size") or 1)))
             amount = (package[0] * packs, package[1])
-        out.append({"content": content, "kind": kind, "amount": amount, "cc": cc, "opened": bool(attrs.get("opened") or attrs.get("opened_rest"))})
+        out.append({"content": content, "kind": kind, "amount": amount, "cc": cc, "opened": bool(is_open(attrs))})
     return out
 
 
@@ -199,20 +191,19 @@ def _rotation(hass: HomeAssistant, entries: list[dict[str, Any]], spare: dict[st
     from .household import leisure_area_ids  # noqa: PLC0415
     from .shelf_life import FREEZER, FRIDGE, PANTRY, find_entry  # noqa: PLC0415
 
-    registry = er.async_get(hass)
     today, leisure = dt_util.now().date(), leisure_area_ids(hass)
     out: list[dict[str, Any]] = []
     for item in entries:
         if item["kind"] in NON_FOOD_KINDS or item["opened"] or not (group := food_group(item["content"])):
             continue
         try:
-            best = date.fromisoformat(_state(hass, registry, "date", item["cc"], "best_before") or "")
+            best = date.fromisoformat(value_of(hass, "date", item["cc"], "best_before") or "")
         except ValueError:
             continue
         left = (best - today).days
         if not 0 <= left <= ROTATE_DAYS:
             continue
-        filled = dt_util.parse_datetime(_state(hass, registry, "datetime", item["cc"], "filled_at") or "")
+        filled = dt_util.parse_datetime(value_of(hass, "datetime", item["cc"], "filled_at") or "")
         if filled is not None:
             if (best - dt_util.as_local(filled).date()).days < ROTATE_LONG:
                 continue

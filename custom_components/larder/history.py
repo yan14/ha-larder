@@ -16,12 +16,12 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .devices import cc_of_device
+from .entries import entity_id_of
 from .journal import journal_user
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
@@ -171,7 +171,7 @@ async def async_get_history(hass: HomeAssistant) -> History:
 async def ws_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Empty a container and record whether the content was eaten or thrown away."""
     cc = cc_of_device(hass, msg["device_id"])
-    button = er.async_get(hass).async_get_entity_id("button", DOMAIN, f"{cc}_empty_container") if cc else None
+    button = entity_id_of(hass, "button", cc, "empty_container") if cc else None
     if not button:
         connection.send_error(msg["id"], "not_found", "container not found")
         return

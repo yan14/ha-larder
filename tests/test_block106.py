@@ -9,7 +9,7 @@ import yaml
 
 from custom_components.larder.estimate import async_get_estimator
 from custom_components.larder.leisure_log import HISTORY_FIELDS, scope_of
-from custom_components.larder.stock import pack_entries
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.components.blueprint.models import Blueprint, BlueprintInputs
 from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError, Unauthorized

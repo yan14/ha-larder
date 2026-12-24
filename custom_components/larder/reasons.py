@@ -23,6 +23,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN, lang_code
 from .devices import cc_of_device
 from .journal import async_get_journal
+from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
 
 WHY_THROWN = ("mouldy", "too_much", "forgotten", "taste")
@@ -52,8 +53,6 @@ def summarize(entries: list[dict[str, Any]], leisure: set[str], since: str | Non
 
     `tips` look further back than a short period: the same reason for a product `TIP_AFTER` times in `TIP_DAYS` days.
     """
-    from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
-
     last = until or dt_util.now().date().isoformat()
     tip_since = (dt_util.parse_date(last) - timedelta(days=TIP_DAYS)).isoformat()
     thrown: Counter[str] = Counter()
@@ -111,8 +110,6 @@ def report_lines(found: dict[str, Any] | None, language: str | None) -> list[str
 
 def used_in(entries: list[dict[str, Any]], key: str) -> list[dict[str, Any]]:
     """#435: the dishes (and own mixes) a product went into, most often first: {"title", "n"}."""
-    from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
-
     dishes: Counter[str] = Counter()
     for entry in entries:
         note = (entry.get("note") or "").strip()

@@ -6,7 +6,8 @@ from datetime import timedelta
 from custom_components.larder.journal import async_get_journal
 from custom_components.larder.journal_fix import async_fix_grams
 from custom_components.larder.leisure_log import async_get_leisure_log
-from custom_components.larder.stock import async_get_stock, pack_entries
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries
 from custom_components.larder.stocktakes import Stocktakes, async_get_stocktakes
 from custom_components.larder.tidy import stocktake_due
 from homeassistant.core import HomeAssistant

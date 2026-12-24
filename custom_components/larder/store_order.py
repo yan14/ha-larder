@@ -18,6 +18,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .journal import journal_user
+from .keys import store_key
 
 MAX_TRIPS = 8
 MAX_TICKS = 150
@@ -97,7 +98,7 @@ def suggest_order(trips: list[dict[str, Any]], order: list[str]) -> dict[str, An
 @journal_user
 async def ws_store_order_answer(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     from .sections import merge_order, section_order  # noqa: PLC0415
-    from .stock import async_get_stock, store_key  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     store = stock.stores.get(store_key(msg["store"]))

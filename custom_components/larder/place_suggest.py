@@ -26,38 +26,40 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import area_registry as ar, entity_registry as er
+from homeassistant.helpers import area_registry as ar
 
 from . import shelf_life
 from .area_storage import area_kind
 from .const import CONF_CC, DOMAIN
 from .devices import device_of
+from .entries import entity_id_of
 from .history import async_get_history
 from .journal import journal_user
+from .keys import product_key
 from .places import norm_compartment
-from .stock import async_get_stock, product_key
+from .stock_data import async_get_stock
+from .weights import is_open
 
 
 def filled_places(hass: HomeAssistant, exclude_cc: str | None = None) -> list[tuple[str, str | None, str, bool, int]]:
     """(content, area ID, compartment, opened, count) of every filled entry (count: packs of a pack, else 1)."""
-    from .stock import pack_entries  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import pack_entries  # noqa: PLC0415 - avoids an import cycle
 
     counts = {p["cc"]: p["count"] for p in pack_entries(hass)}
-    registry = er.async_get(hass)
     out: list[tuple[str, str | None, str, bool, int]] = []
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get(CONF_CC)
         if not cc or cc == exclude_cc:
             continue
-        content_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+        content_id = entity_id_of(hass, "text", cc, "content")
         content = hass.states.get(content_id) if content_id else None
         if content is None or content.state in (STATE_UNKNOWN, STATE_UNAVAILABLE) or not content.state.strip():
             continue
         device = device_of(hass, cc)
-        comp_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_compartment")
+        comp_id = entity_id_of(hass, "text", cc, "compartment")
         comp = hass.states.get(comp_id) if comp_id else None
         compartment = norm_compartment(comp.state if comp is not None and comp.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE) else "")
-        out.append((content.state.strip(), device.area_id if device else None, compartment, bool(content.attributes.get("opened") or content.attributes.get("opened_rest")), counts.get(cc, 1)))
+        out.append((content.state.strip(), device.area_id if device else None, compartment, bool(is_open(content.attributes)), counts.get(cc, 1)))
     return out
 
 
@@ -247,7 +249,7 @@ async def ws_put_away_plan(hass: HomeAssistant, connection: websocket_api.Active
     clearly one (deodorant, mouthwash); else a food pack. The place: group, product, last time, table (see above).
     """
     from .household import looks_household  # noqa: PLC0415 - avoids an import cycle
-    from .stock import stock_overview  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import stock_overview  # noqa: PLC0415 - avoids an import cycle
 
     areas = ar.async_get(hass)
     stock = await async_get_stock(hass)

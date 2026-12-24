@@ -4,7 +4,8 @@ from pathlib import Path
 
 from custom_components.larder.household import household_category, looks_household
 from custom_components.larder.place_suggest import async_suggest_place, table_storage
-from custom_components.larder.stock import async_get_stock, pack_entries
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 

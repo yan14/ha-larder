@@ -10,10 +10,12 @@ import yaml
 from custom_components.larder.const import DATA_STOCK
 from custom_components.larder.consumption import forecast_amount
 from custom_components.larder.estimate import async_get_estimator
+from custom_components.larder.keys import product_key
 from custom_components.larder.leisure_log import LeisureLog, async_get_leisure_log
 from custom_components.larder.recipe_book import async_get_recipe_book
 from custom_components.larder.spending import async_month_value, async_spending, overview
-from custom_components.larder.stock import async_get_stock, pack_entries, product_key, stock_overview
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries, stock_overview
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 

@@ -29,16 +29,11 @@ from .ai import ai_available, async_generate
 from .const import DOMAIN
 from .estimate import async_get_estimator
 from .journal import journal_user
+from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
-from .stock import (
-    SIGNAL_STOCK_CHANGED,
-    Stock,
-    async_check_group,
-    async_get_stock,
-    groups_overview,
-    product_key,
-    stock_overview,
-)
+from .stock import SIGNAL_STOCK_CHANGED, async_check_group, groups_overview
+from .stock_data import Stock, async_get_stock
+from .stock_view import stock_overview
 from .stock_ws import _without_areas
 
 _LOGGER = logging.getLogger(__name__)

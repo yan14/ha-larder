@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 from custom_components.larder.changes import EVENT_CHANGE_SCANNED, add_months, average_days
 from custom_components.larder.nfc import async_get_nfc
-from custom_components.larder.stock import EVENT_REPLACE_DUE, async_get_stock
+from custom_components.larder.stock_data import EVENT_REPLACE_DUE, async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.setup import async_setup_component

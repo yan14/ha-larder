@@ -19,7 +19,6 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import (
     area_registry as ar,
     device_registry as dr,
-    entity_registry as er,
 )
 from homeassistant.util import dt as dt_util
 
@@ -28,6 +27,7 @@ from .area_storage import area_kind
 from .const import DATA_STOCK, DOMAIN, PACK_KINDS, larder_id
 from .devices import device_of, entry_of, larder_devices
 from .entity import kind_of
+from .entries import entity_id_of
 from .estimate import storage_context
 from .journal import journal_user
 from .request_ids import REQUEST_ID, idempotent
@@ -52,8 +52,7 @@ def freezer_area(hass: HomeAssistant) -> str | None:
 
 
 def _row(hass: HomeAssistant, cc: str, content: str) -> shelf_life.Entry | None:
-    registry = er.async_get(hass)
-    content_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+    content_id = entity_id_of(hass, "text", cc, "content")
     state = hass.states.get(content_id) if content_id else None
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     row = stock.table_row(content, dict(state.attributes) if state else None)[0] if stock is not None else None
@@ -78,10 +77,9 @@ async def _async_log_rescue(hass: HomeAssistant, cc: str, entry, content: str, s
     """6.17 (#288): frozen within its "expires soon" days counts as rescued (with the value of the packs)."""
     from .expiry import days_left, soon_days  # noqa: PLC0415
     from .history import async_get_history  # noqa: PLC0415
-    from .stock import pack_entries  # noqa: PLC0415
+    from .stock_view import pack_of  # noqa: PLC0415
 
-    registry = er.async_get(hass)
-    date_id = registry.async_get_entity_id("date", DOMAIN, f"{cc}_best_before")
+    date_id = entity_id_of(hass, "date", cc, "best_before")
     best_state = hass.states.get(date_id) if date_id else None
     try:
         left = days_left(date.fromisoformat(best_state.state)) if best_state else None
@@ -89,7 +87,7 @@ async def _async_log_rescue(hass: HomeAssistant, cc: str, entry, content: str, s
         left = None
     if left is None or left < 0 or left > soon_days(hass):
         return
-    pack = next((p for p in pack_entries(hass) if p["cc"] == cc), None)
+    pack = pack_of(hass, cc)
     product: dict[str, Any] = {}
     if pack is not None and pack.get("price"):
         product["price"] = pack["price"]
@@ -101,14 +99,14 @@ async def _async_log_rescue(hass: HomeAssistant, cc: str, entry, content: str, s
 
 async def async_freeze(hass: HomeAssistant, cc: str) -> dict[str, Any]:
     """Move the entry to the freezer and give it the freezer date of the table (from today)."""
-    from .stock import async_move_packs, pack_entries  # noqa: PLC0415 - avoids an import cycle
+    from .stock import async_move_packs  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import pack_of  # noqa: PLC0415 - avoids an import cycle
 
     entry = entry_of(hass, cc)
     area_id = freezer_area(hass)
     if entry is None or area_id is None:
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
-    registry = er.async_get(hass)
-    content_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+    content_id = entity_id_of(hass, "text", cc, "content")
     state = hass.states.get(content_id) if content_id else None
     content = (state.state if state and state.state not in ("unknown", "unavailable") else "").strip()
     if not content:
@@ -118,7 +116,7 @@ async def async_freeze(hass: HomeAssistant, cc: str) -> dict[str, Any]:
     await _async_log_rescue(hass, cc, entry, content, state)
     target_cc = cc
     if kind_of(entry) in PACK_KINDS:
-        pack = next((p for p in pack_entries(hass) if p["cc"] == cc), None)
+        pack = pack_of(hass, cc)
         if pack is None:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
         moved = await async_move_packs(hass, cc, pack["count"], area_id, "")
@@ -145,7 +143,7 @@ async def async_freeze(hass: HomeAssistant, cc: str) -> dict[str, Any]:
     except (shelf_life.TableNoMatch, shelf_life.TableUnknownStorage, shelf_life.TableUnsuitable):
         best = None
     if best is not None:
-        date_id = registry.async_get_entity_id("date", DOMAIN, f"{target_cc}_best_before")
+        date_id = entity_id_of(hass, "date", target_cc, "best_before")
         if date_id:
             await hass.services.async_call("date", "set_value", {"entity_id": date_id, "date": best.isoformat()}, blocking=True)
     return {"what": "FREEZE", "content": content, "area": area.name if area else None, "best_before": best.isoformat() if best else None}

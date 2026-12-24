@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from custom_components.larder.consumption import OPEN_PRICES_URL, forecast, open_prices_median, suggested_minimum
 from custom_components.larder.receipt_photo import parse_items
 from custom_components.larder.stats import build_monthly_report, record_value
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.util import dt as dt_util

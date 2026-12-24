@@ -33,6 +33,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PANEL_URL_PATH, pick
 from .journal import journal_scope, journal_user
+from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
 
 _LOGGER = logging.getLogger(__name__)
@@ -119,7 +120,7 @@ def _battery_of(item: dict[str, Any]) -> str | None:
 
 def stock_by_type(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
     """Pieces in stock per battery type, with the products and the entries (to take from: opened, earliest first)."""
-    from .stock import pack_entries  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import pack_entries  # noqa: PLC0415 - avoids an import cycle
 
     out: dict[str, dict[str, Any]] = {}
     for item in pack_entries(hass):
@@ -273,7 +274,7 @@ def rechargeable_list(stock, today: date | None = None) -> list[dict[str, Any]]:
 
 
 async def async_overview(hass: HomeAssistant) -> dict[str, Any]:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     have = stock_by_type(hass)
@@ -304,7 +305,7 @@ async def async_overview(hass: HomeAssistant) -> dict[str, Any]:
 async def async_check(hass: HomeAssistant, fire: bool = True) -> list[str]:
     """Shopping list per type (minimum, low devices), `larder_battery_low` and `larder_charge_due` – each once."""
     from .shopping import async_add_to_shopping_list, shopping_list_for  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     have = stock_by_type(hass)
@@ -381,7 +382,8 @@ async def async_check(hass: HomeAssistant, fire: bool = True) -> list[str]:
 
 async def async_replaced(hass: HomeAssistant, device_id: str, user_id: str | None = None) -> dict[str, Any]:
     """New batteries in a device: take them from the stock (as far as there are) and remember the day."""
-    from .stock import async_get_stock, async_take_one  # noqa: PLC0415
+    from .stock import async_take_one  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     device = next((d for d in battery_devices(hass, stock) if d["device_id"] == device_id), None)
@@ -405,7 +407,7 @@ async def async_replaced(hass: HomeAssistant, device_id: str, user_id: str | Non
 
 
 async def async_charged(hass: HomeAssistant, key_or_name: str) -> dict[str, Any]:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     key = _find_rechargeable(stock, key_or_name)
@@ -420,7 +422,7 @@ async def async_charged(hass: HomeAssistant, key_or_name: str) -> dict[str, Any]
 
 async def async_empty(hass: HomeAssistant, key_or_name: str) -> dict[str, Any]:
     """6.23 (#315): used up – the box (or the battery) is empty until it is charged again."""
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     key = _find_rechargeable(stock, key_or_name)
@@ -442,7 +444,7 @@ def _find_rechargeable(stock, key_or_name: str) -> str:
 async def async_rechargeable_scanned(hass: HomeAssistant, key: str, scanner: str | None, notify: str | None) -> None:
     """6.23 (#314): the tag of a rechargeable was scanned – event, and a push with *Charged* / *Empty*."""
     from .const import panel_path  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     row = next((r for r in rechargeable_list(stock) if r["id"] == key), None)
@@ -498,7 +500,7 @@ async def ws_batteries(hass: HomeAssistant, connection: websocket_api.ActiveConn
 @journal_user
 async def ws_battery_device_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#308: type and number of batteries of a device (None: from another integration again)."""
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     own = stock.battery_devices.setdefault(msg["device_id"], {})
@@ -539,7 +541,7 @@ async def ws_battery_replaced(hass: HomeAssistant, connection: websocket_api.Act
 @journal_user
 async def ws_battery_minimum(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#307: minimum pieces of a type (0: none)."""
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     kind = normalize_type(msg["battery"])
@@ -558,7 +560,7 @@ async def ws_battery_minimum(hass: HomeAssistant, connection: websocket_api.Acti
 @websocket_api.async_response
 @journal_user
 async def ws_battery_threshold(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     stock.battery_threshold = msg["value"]
@@ -578,7 +580,8 @@ async def ws_battery_threshold(hass: HomeAssistant, connection: websocket_api.Ac
 @journal_user
 async def ws_battery_product_type(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#307: the battery type of a product, on all its entries (None: read from the name again)."""
-    from .stock import entry_of, pack_entries, product_key  # noqa: PLC0415
+    from .stock import entry_of  # noqa: PLC0415
+    from .stock_view import pack_entries  # noqa: PLC0415
 
     key = product_key(msg["content"])
     kind = normalize_type(msg["battery"])
@@ -611,7 +614,7 @@ async def ws_battery_product_type(hass: HomeAssistant, connection: websocket_api
 @journal_user
 async def ws_rechargeable_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#265: a rechargeable with its charge interval in days (0: no reminder)."""
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     key = msg.get("key") if msg.get("key") in stock.rechargeables else uuid.uuid4().hex[:10]
@@ -645,7 +648,7 @@ async def ws_rechargeable_save(hass: HomeAssistant, connection: websocket_api.Ac
 @websocket_api.async_response
 @journal_user
 async def ws_rechargeable_delete(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     if stock.rechargeables.pop(msg["key"], None) is not None:

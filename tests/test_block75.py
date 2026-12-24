@@ -8,7 +8,7 @@ import pytest
 
 from custom_components.larder.batteries import async_check
 from custom_components.larder.estimate import feature_on
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util

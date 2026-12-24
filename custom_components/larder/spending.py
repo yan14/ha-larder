@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PACK_KINDS
 from .days import local_day
 from .journal import journal_user
+from .keys import product_key
 
 EVENT_BUDGET = f"{DOMAIN}_budget"
 LEVELS = (100, 80)
@@ -75,8 +76,6 @@ def overview(
     buys: list[dict[str, Any]], prices: dict[str, dict[str, Any]], section: Any, today: date, months: int = MONTHS, budget: float = 0
 ) -> dict[str, Any]:
     """The months (newest last), the sections of this month next to the last one, and the budget."""
-    from .stock import product_key  # noqa: PLC0415
-
     keys = _month_keys(today, max(2, months))
     now, before = keys[-1], keys[-2]
     rows = {k: {"month": k, "food": 0.0, "household": 0.0, "unpriced": 0} for k in keys}
@@ -140,7 +139,7 @@ async def async_spending(hass: HomeAssistant, months: int = MONTHS, today: date 
     from .estimate import async_get_estimator, feature_on  # noqa: PLC0415
     from .leisure_log import async_get_leisure_log  # noqa: PLC0415
     from .sections import section_of  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     estimator = await async_get_estimator(hass)
     if not feature_on(hass, "prices"):
@@ -185,8 +184,6 @@ async def _async_tell(hass: HomeAssistant, month: str, budget: dict[str, Any]) -
 def dish_cost(hass: HomeAssistant, records: Iterable[dict[str, Any]]) -> dict[str, Any]:
     """{"total", "unpriced", "contents", "estimated"} of the bookings of one cooking."""
     from .journal import _count  # noqa: PLC0415 - avoids an import cycle
-    from .stock import product_key  # noqa: PLC0415
-
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     total, unpriced, estimated = 0.0, 0, False
     contents: list[str] = []

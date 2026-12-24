@@ -8,7 +8,7 @@ from custom_components.larder.meal_today import due_names
 from custom_components.larder.plan import async_get_plan
 from custom_components.larder.recipe_book import async_get_recipe_book
 from custom_components.larder.recipe_pictures import async_get_recipe_pictures
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
 from homeassistant.util import dt as dt_util

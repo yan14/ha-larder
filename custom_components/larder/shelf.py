@@ -27,16 +27,10 @@ from .const import DOMAIN, KIND_BAG, KIND_CONTAINER, PACK_KINDS
 from .devices import cc_of_device, device_of
 from .entity import kind_of
 from .journal import async_get_journal, journal_scope, journal_user, undo_id_of
+from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
-from .stock import (
-    DATA_QUIET,
-    _async_relocate,
-    async_move_packs,
-    async_take_one,
-    entry_of,
-    pack_entries,
-    product_key,
-)
+from .stock import DATA_QUIET, _async_relocate, async_move_packs, async_take_one, entry_of
+from .stock_view import pack_entries, pack_of
 from .weight_service import Target, _empty_container, async_take_amount
 
 NEVER = "never"
@@ -79,7 +73,7 @@ async def async_set(
     from .put_away_review import async_remove_packs  # noqa: PLC0415 - avoids an import cycle
 
     target = Target(hass, cc)
-    pack = next((p for p in pack_entries(hass) if p["cc"] == cc), None) if target.kind in PACK_KINDS else None
+    pack = pack_of(hass, cc) if target.kind in PACK_KINDS else None
     device = device_of(hass, cc)
     result = {"device_id": device.id if device else None}
     ents = target.entry.runtime_data.resettable

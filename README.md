@@ -94,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.28:** **⚡ Opens and books faster** – over a slow connection, e.g. on the go, the dashboard appears much sooner, and bookings are there at once even with many entries. Nothing changes in use.
+>
 > **7.27:** **⚡ Faster** – Larder is ready sooner after a restart of Home Assistant, above all with many entries; statistics and spending open faster, and every booking costs less computing time. Nothing changes in use.
 >
 > **7.26:** **📋 Finish a stocktake** – decide about everything not found at once, see all differences with their value and undo the whole stocktake if needed. It can be **paused** and done **by two people**, and all compartments are in one list, due ones first.
->
-> **7.25:** **📋 stocktake and compartment view** with the same row: − number ＋, tap the date, count by scanning, move several at once, add what is missing – and for differences *used*, *thrown away* or *never there*. Plus **➖ take an amount**, e.g. 10 g out of a 200 g pack.
 
 
 

@@ -6,7 +6,8 @@ from pathlib import Path
 
 from custom_components.larder.pictures import async_get_pictures
 from custom_components.larder.shopping_photo import URL as PHOTO_URL, build_instructions, parse_items
-from custom_components.larder.stock import async_get_stock, stock_overview
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import stock_overview
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 

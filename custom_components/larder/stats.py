@@ -14,14 +14,15 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
-from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, lang_code, pick
 from .days import local_day
+from .entries import entity_id_of
 from .expiry import collect_expiring, soon_days
 from .history import async_get_history
 from .journal import journal_user
+from .keys import product_key
 from .shelf_life import split_items
 
 SERVICE_GET_STATISTICS = "get_statistics"
@@ -65,8 +66,6 @@ def waste_top(hass: HomeAssistant, wasted: list[dict[str, Any]]) -> list[dict[st
     Exactly one product per entry (similar products are not merged)."""
     from . import shelf_life  # noqa: PLC0415
     from .const import DATA_STOCK  # noqa: PLC0415
-    from .stock import product_key  # noqa: PLC0415
-
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     groups: dict[str, list[dict[str, Any]]] = {}
     names: dict[str, str] = {}
@@ -199,11 +198,10 @@ def _previous_month(month: str) -> str:
 
 def _current_fills(hass: HomeAssistant) -> list[str]:
     """Fill date (local ISO date) of all entries filled right now."""
-    registry = er.async_get(hass)
     out: list[str] = []
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get("cc")
-        entity_id = registry.async_get_entity_id("datetime", DOMAIN, f"{cc}_filled_at") if cc else None
+        entity_id = entity_id_of(hass, "datetime", cc, "filled_at") if cc else None
         state = hass.states.get(entity_id) if entity_id else None
         parsed = dt_util.parse_datetime(state.state) if state else None
         if parsed:
@@ -478,7 +476,8 @@ def household_statistics(takes: list[dict[str, Any]], names: dict[str, dict[str,
 async def async_household_statistics(hass: HomeAssistant, months: int = 6, pets: bool | None = None) -> dict[str, Any]:
     """7.24 (#103): `pets` – only pet supplies, or all but those (None: everything)."""
     from .pets import is_pet  # noqa: PLC0415
-    from .stock import async_get_stock, pack_entries, product_key  # noqa: PLC0415 - avoids an import cycle
+    from .stock_data import async_get_stock  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import pack_entries  # noqa: PLC0415 - avoids an import cycle
 
     stock = await async_get_stock(hass)
     names: dict[str, dict[str, Any]] = {k: {"name": v.get("name"), "piece": (v.get("product") or {}).get("piece")} for k, v in stock.minimums.items()}

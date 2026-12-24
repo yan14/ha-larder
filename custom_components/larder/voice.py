@@ -26,14 +26,16 @@ import voluptuous as vol
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import area_registry as ar, config_validation as cv, entity_registry as er, intent
+from homeassistant.helpers import area_registry as ar, config_validation as cv, intent
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_CC, DATA_STOCK, DOMAIN, KIND_CONTAINER, KIND_VOUCHER, PACK_KINDS, pick
 from .devices import device_of
 from .entity import kind_of
+from .entries import entity_id_of
 from .estimate import feature_on, storage_context
 from .journal import journal_scope
+from .weights import is_open
 
 SERVICE_VOICE = "voice"
 DATA_VOICE = "voice_registered"
@@ -611,11 +613,10 @@ def entries(hass: HomeAssistant, include_leisure: bool = False) -> list[dict[str
     """Everything with content (containers, bags, packs, household items, medicines), switched-off kinds left out."""
     from .expiry import _FEATURE_OF  # noqa: PLC0415 - expiry imports a lot
 
-    registry = er.async_get(hass)
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
 
     def state(platform: str, cc: str, key: str):
-        entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{cc}_{key}")
+        entity_id = entity_id_of(hass, platform, cc, key)
         st = hass.states.get(entity_id) if entity_id else None
         return None if st is None or st.state in (STATE_UNKNOWN, STATE_UNAVAILABLE) else st
 
@@ -669,7 +670,7 @@ def entries(hass: HomeAssistant, include_leisure: bool = False) -> list[dict[str
                 "compartment": (comp.state if comp else "").strip(),
                 "best_before": best_before.isoformat() if best_before else None,
                 "days_left": (best_before - today).days if best_before else None,
-                "opened": bool(content_state and (content_state.attributes.get("opened") or content_state.attributes.get("opened_rest"))),
+                "opened": bool(content_state and is_open(content_state.attributes)),
                 "group": stock.group_of(content) if stock is not None and content else None,
                 "area_id": area_id,
                 "frozen": area_id in freezers,
@@ -1046,7 +1047,8 @@ async def _cook_mealie(hass, slots, lang, text) -> Answer:
 
 
 async def _running_low(hass, slots, lang, text) -> Answer:
-    from .stock import async_get_stock, stock_overview  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
+    from .stock_view import stock_overview  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     low = [item["name"] for item in stock_overview(hass, stock.minimums, stock) if item.get("low")]
@@ -1143,7 +1145,7 @@ async def _opened(hass, slots, lang, text) -> Answer:
     area_id = slots.get("_area")
     row = sorted(closed or rows, key=lambda r: (bool(area_id) and r.get("area_id") != area_id, r["best_before"] or "9999", r["area"].casefold()))[0]
     if closed:
-        date_id = er.async_get(hass).async_get_entity_id("date", DOMAIN, f"{row['cc']}_best_before")
+        date_id = entity_id_of(hass, "date", row["cc"], "best_before")
         if not date_id:
             return Answer(text["failed"], ok=False)
         result = await hass.services.async_call(
@@ -1157,7 +1159,9 @@ async def _opened(hass, slots, lang, text) -> Answer:
 
 async def _add_to_list(hass, slots, lang, text) -> Answer:
     from .shopping import async_add_to_shopping_list, shopping_list_for  # noqa: PLC0415
-    from .stock import async_get_stock, async_shop_product, stock_overview  # noqa: PLC0415
+    from .stock import async_shop_product  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
+    from .stock_view import stock_overview  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     known = [{"content": item["name"], "group": None, **item} for item in stock_overview(hass, stock.minimums, stock)]
@@ -1184,12 +1188,11 @@ async def _fill(hass, slots, lang, text) -> Answer:
         return Answer(text["no_container"](slots["container"]), ok=False)
     if row["content"]:
         return Answer(text["not_empty"](row["title"], row["content"]), ok=False)
-    registry = er.async_get(hass)
     cc = row["cc"]
     content = slots["content"][:1].upper() + slots["content"][1:]
-    text_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
-    filled_id = registry.async_get_entity_id("datetime", DOMAIN, f"{cc}_filled_at")
-    date_id = registry.async_get_entity_id("date", DOMAIN, f"{cc}_best_before")
+    text_id = entity_id_of(hass, "text", cc, "content")
+    filled_id = entity_id_of(hass, "datetime", cc, "filled_at")
+    date_id = entity_id_of(hass, "date", cc, "best_before")
     await hass.services.async_call("text", "set_value", {"entity_id": text_id, "value": content}, blocking=True)
     if filled_id:
         await hass.services.async_call("datetime", "set_value", {"entity_id": filled_id, "datetime": dt_util.now()}, blocking=True)

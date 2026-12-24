@@ -17,6 +17,7 @@ Only administrators – a call without a user (automation, another integration) 
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -28,7 +29,8 @@ from homeassistant.helpers import area_registry as ar, config_validation as cv
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, KIND_VOUCHER, PACK_KINDS
+from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, KIND_VOUCHER, PACK_KINDS
+from .keys import product_key
 from .singleton import async_singleton
 from .storage_guard import load_guarded
 
@@ -137,8 +139,6 @@ class LeisureLog:
     def uses(self, key: str) -> list[dict[str, Any]]:
         """7.19 (#432): what left the packs of a product, oldest first (`key`: product_key)."""
         if self._by_product is None:
-            from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
-
             self._by_product = {}
             for entry in self.entries:
                 if entry.get("kind") in PACK_KINDS:
@@ -152,7 +152,14 @@ class LeisureLog:
         added = [r for r in records if self.add_record(r, leisure)]
         buys = [b for r in records for b in bought(r, leisure)]
         self.buys += buys
+        self._touch(record.get("content") for record in records)
         return bool(added or buys)
+
+    def _touch(self, contents: Iterable[str | None]) -> None:
+        """7.28 (#479): the consumption of these products is another one now, their cards follow with the next signal."""
+        if (stock := self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)) is not None:
+            for content in contents:
+                stock.touch(product_key(content))
 
     def add_record(self, record: dict[str, Any], leisure: set[str]) -> bool:
         """A booking of the journal, when it took something out."""
@@ -207,6 +214,7 @@ class LeisureLog:
         kept = [e for e in self.entries if e.get("id") != record_id]
         buys = [b for b in self.buys if b.get("id") != record_id]
         if len(kept) != len(self.entries) or len(buys) != len(self.buys):
+            self._touch(e.get("product") for e in (*self.entries, *self.buys) if e.get("id") == record_id)
             self.entries, self.buys = kept, buys
             self.save()
 

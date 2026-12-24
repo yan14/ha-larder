@@ -400,7 +400,7 @@ async def _plan_fill(hass, slots, lang, text) -> Answer:
 
 async def _shop_list(hass, slots, lang, text) -> Answer:
     from .shopping_mode import async_shopping_view  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     t = pick(TEXT, lang)
     stock = await async_get_stock(hass)
@@ -466,7 +466,7 @@ def spoken_battery_type(spoken: str) -> str | None:
 async def _changed(hass, slots, lang, text) -> Answer:
     from .batteries import async_replaced as battery_replaced, battery_devices  # noqa: PLC0415
     from .changes import async_replaced  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     t = pick(TEXT, lang)
     stock = await async_get_stock(hass)
@@ -492,7 +492,7 @@ async def _changed(hass, slots, lang, text) -> Answer:
 
 async def _charged(hass, slots, lang, text) -> Answer:
     from .batteries import async_charged  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     t = pick(TEXT, lang)
     stock = await async_get_stock(hass)
@@ -505,7 +505,7 @@ async def _charged(hass, slots, lang, text) -> Answer:
 
 async def _battery_type(hass, slots, lang, text) -> Answer:
     from .batteries import battery_devices  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     t = pick(TEXT, lang)
     stock = await async_get_stock(hass)
@@ -520,7 +520,7 @@ async def _battery_type(hass, slots, lang, text) -> Answer:
 
 async def _battery_stock(hass, slots, lang, text) -> Answer:
     from .batteries import battery_devices, stock_by_type  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     t = pick(TEXT, lang)
     kind = spoken_battery_type(slots.get("_raw") or slots["product"])

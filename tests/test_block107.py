@@ -5,7 +5,8 @@ from http import HTTPStatus
 from custom_components.larder.photo_check import async_get_photo_check, listed_as, maybe_names
 from custom_components.larder.receipt_photo import URL as RECEIPT_URL
 from custom_components.larder.shopping_photo import URL as PHOTO_URL, build_instructions, parse_box, parse_items
-from custom_components.larder.stock import async_get_stock, pack_entries
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant, SupportsResponse
 from homeassistant.helpers import area_registry as ar
 

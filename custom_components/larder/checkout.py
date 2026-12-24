@@ -32,8 +32,8 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_CC, DOMAIN, KIND_VOUCHER
 from .journal import journal_user
+from .keys import product_key, store_key
 from .singleton import async_singleton
-from .stock import product_key, store_key
 from .storage_guard import load_guarded
 
 STORAGE_KEY = f"{DOMAIN}.checkout"
@@ -423,7 +423,7 @@ async def ws_loyalty_card_save(hass: HomeAssistant, connection: websocket_api.Ac
         connection.send_error(msg["id"], "too_many", f"at most {MAX_CARDS} cards")
         return
     if card["store"]:
-        from .stock import async_get_stock  # noqa: PLC0415
+        from .stock_data import async_get_stock  # noqa: PLC0415
 
         (await async_get_stock(hass)).learn_store(card["store"])
     connection.send_result(msg["id"], {"card": _card_out(card), "cards": [_card_out(c) for c in checkout.cards_for(None)]})
@@ -475,7 +475,7 @@ async def ws_checkout(hass: HomeAssistant, connection: websocket_api.ActiveConne
 async def ws_shopping_missed(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#360: not got here – keep it for the next trip, get it at another shop, or take the mark back."""
     from .shopping_mode import _base_name  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     checkout = await async_get_checkout(hass)
     today = dt_util.now().date()

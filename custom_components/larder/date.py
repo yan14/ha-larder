@@ -45,6 +45,7 @@ from .estimate import (
     storage_context,
 )
 from .expiry import soon_days
+from .keys import product_key
 from .shelf_life import format_duration
 from .tracking import track_place
 
@@ -260,7 +261,7 @@ class LarderBestBefore(DateEntity, LarderResettable):
 
     async def _own_storage(self, content_state: Any, filled: date, apply: bool) -> dict[str, Any] | None:
         """5.8 (#158): the own storage time of exactly this product at this place kind comes first."""
-        from .stock import async_get_stock  # noqa: PLC0415
+        from .stock_data import async_get_stock  # noqa: PLC0415
 
         content = (
             content_state.state
@@ -309,7 +310,7 @@ class LarderBestBefore(DateEntity, LarderResettable):
             else ""
         )
         # 5.7 (#154): what the pack itself says comes first – for exactly this product
-        from .stock import async_get_stock, product_key  # noqa: PLC0415
+        from .stock_data import async_get_stock  # noqa: PLC0415
 
         stock = await async_get_stock(self.hass)
         if content.strip() and (own := stock.opened_after.get(product_key(content))):
@@ -377,7 +378,7 @@ class LarderBestBefore(DateEntity, LarderResettable):
                 if content_state is not None and content_state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE)
                 else ""
             )
-            from .stock import async_get_stock  # noqa: PLC0415
+            from .stock_data import async_get_stock  # noqa: PLC0415
 
             # 6.3 (#173/#174): the row chosen for the product, by you or from Open Food Facts
             row, _ = (await async_get_stock(self.hass)).table_row(content, dict(content_state.attributes) if content_state else None)

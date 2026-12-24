@@ -17,13 +17,15 @@ from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, KIND_PACK
 from .journal import journal_user
-from .stock import async_get_stock, pack_entries, product_key, stock_overview
+from .keys import product_key
+from .stock_data import async_get_stock
+from .stock_view import pack_entries, product_names
 
 MAX_LISTED = 20
 MIN_TAKES = 2  # used at least this often (in the remembered takes) → a minimum stock is worth it
 
 
-def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
+def data_gaps(hass: HomeAssistant, stock, packs: list[dict[str, Any]] | None = None) -> dict[str, list[dict[str, Any]]]:
     """Gaps per kind: {"no_price": [...], "no_date": [...], "opened_no_date": [...], "no_place": [...], "no_min": [...]}."""
     from .household import leisure_area_ids, looks_household  # noqa: PLC0415 - avoids an import cycle
     from .pets import looks_pet, pets_on  # noqa: PLC0415
@@ -34,7 +36,7 @@ def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
     gaps: dict[str, list[dict[str, Any]]] = {
         k: [] for k in ("no_price", "no_date", "opened_no_date", "no_place", "no_min", "no_table", "looks_household")
     }
-    packs = pack_entries(hass)
+    packs = pack_entries(hass) if packs is None else packs
     household_keys = {product_key(i["content"]) for i in packs if i["kind"] == KIND_HOUSEHOLD}
     seen_price: set[str] = set()
     takes: dict[str, int] = {}
@@ -131,7 +133,8 @@ MAX_PRODUCTS = 40
 @websocket_api.async_response
 @journal_user
 async def ws_data_gaps(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    gaps = data_gaps(hass, await async_get_stock(hass))
+    packs = pack_entries(hass)
+    gaps = data_gaps(hass, await async_get_stock(hass), packs)
     counts = {k: len(v) for k, v in gaps.items()}
     if connection.user is not None and connection.user.is_admin:
         # 6.3 (#175): your own shelf life from the history (estimates suggestions) – found here, not only in Estimates
@@ -140,7 +143,7 @@ async def ws_data_gaps(hass: HomeAssistant, connection: websocket_api.ActiveConn
         counts["history"] = len(await (await async_get_learning(hass)).async_suggestions())
         # 6.12 (#269): products that look alike – suggested as a group, confirmed by hand
         stock = await async_get_stock(hass)
-        suggestions = stock.group_suggestions([p["name"] for p in stock_overview(hass, stock.minimums, stock)])
+        suggestions = stock.group_suggestions(product_names(stock, packs))
     else:
         suggestions = []
     products = by_product(gaps)
@@ -150,7 +153,7 @@ async def ws_data_gaps(hass: HomeAssistant, connection: websocket_api.ActiveConn
 
     from .tidy import MAX_UNTOUCHED, untouched_items  # noqa: PLC0415
 
-    untouched = untouched_items(hass, await async_get_stock(hass), dt_util.now().date())
+    untouched = untouched_items(hass, await async_get_stock(hass), dt_util.now().date(), packs)
     counts["untouched"] = len(untouched)
     counts["group_suggestions"] = len(suggestions)
     connection.send_result(

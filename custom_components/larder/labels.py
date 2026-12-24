@@ -22,10 +22,11 @@ import segno
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
 
 from .const import DOMAIN, NO_CODE_KINDS, lang_code, larder_ids, scan_app_url
 from .entity import kind_of
+from .entries import entity_id_of
 from .places import place_app_url, place_name
 
 URL = f"/api/{DOMAIN}/labels.pdf"
@@ -587,7 +588,6 @@ def collect_labels(
     with_best_before: bool | None = None,
 ) -> list[Label]:
     """Labels of the wanted containers (all if `codes` is empty), alphabetically by name."""
-    registry = er.async_get(hass)
     wanted = {c.upper() for c in codes or []}
     language = hass.config.language or "en"
     labels: list[Label] = []
@@ -599,7 +599,7 @@ def collect_labels(
             continue  # packs have no code: only on explicit request
         content = best = nutrition = ""
         if with_nutrition:
-            entity_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+            entity_id = entity_id_of(hass, "text", cc, "content")
             state = hass.states.get(entity_id) if entity_id else None
             if state is not None:
                 nutrition = nutrition_line(dict(state.attributes), language)
@@ -608,7 +608,7 @@ def collect_labels(
             wanted_parts.append(("date", "best_before"))
         if wanted_parts:
             for platform, key in wanted_parts:
-                entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{cc}_{key}")
+                entity_id = entity_id_of(hass, platform, cc, key)
                 state = hass.states.get(entity_id) if entity_id else None
                 value = state.state if state and state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE) else ""
                 if key == "content":

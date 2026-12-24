@@ -17,27 +17,27 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
 
 from . import shelf_life
 from .const import CONF_CC, DOMAIN, KIND_BAG, KIND_CONTAINER, KIND_PACK
 from .devices import device_of
 from .entity import kind_of
+from .entries import entity_id_of
 from .journal import journal_user
-from .stock import Stock, async_get_stock, product_key
+from .keys import product_key
+from .stock_data import Stock, async_get_stock
 
 FOOD_KINDS = (KIND_CONTAINER, KIND_BAG, KIND_PACK)
 
 
 def _content_entities(hass: HomeAssistant) -> list[tuple[Any, str, Any]]:
     """(config entry, cc, state of "Content") of every filled food entry."""
-    registry = er.async_get(hass)
     out = []
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get(CONF_CC)
         if not cc or kind_of(entry) not in FOOD_KINDS:
             continue
-        content_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+        content_id = entity_id_of(hass, "text", cc, "content")
         state = hass.states.get(content_id) if content_id else None
         if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE) or not state.state.strip():
             continue

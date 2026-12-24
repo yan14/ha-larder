@@ -6,7 +6,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 
 from custom_components.larder.journal import async_get_journal
 from custom_components.larder.shelf_life import find_entry
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import CoreState, HomeAssistant, State
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util

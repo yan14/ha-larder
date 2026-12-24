@@ -22,11 +22,11 @@ from typing import Any
 
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, PACK_KINDS, pick
 from .devices import entry_of
+from .entries import entity_id_of
 from .journal import async_get_journal, journal_scope, undo_id_of
 
 _LOGGER = logging.getLogger(__name__)
@@ -98,10 +98,6 @@ def parse_action(action: Any) -> tuple[str, str] | None:
     return (match.group(1), match.group(2)) if match else None
 
 
-def _entity(hass: HomeAssistant, platform: str, cc: str, key: str) -> str | None:
-    return er.async_get(hass).async_get_entity_id(platform, DOMAIN, f"{cc}_{key}")
-
-
 async def async_run_action(hass: HomeAssistant, what: str, cc: str) -> dict[str, Any]:
     """Carry out one button of a notification; raises HomeAssistantError if the entry is gone."""
     from .entity import kind_of  # noqa: PLC0415
@@ -111,7 +107,7 @@ async def async_run_action(hass: HomeAssistant, what: str, cc: str) -> dict[str,
     entry = entry_of(hass, cc)
     if entry is None:
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
-    content_id = _entity(hass, "text", cc, "content")
+    content_id = entity_id_of(hass, "text", cc, "content")
     state = hass.states.get(content_id) if content_id else None
     content = (state.state if state and state.state not in ("unknown", "unavailable") else "").strip()
     kind = kind_of(entry)
@@ -119,7 +115,7 @@ async def async_run_action(hass: HomeAssistant, what: str, cc: str) -> dict[str,
         outcome = "eaten" if what == "EATEN" else "thrown"
         if kind in PACK_KINDS:
             return {"what": what, "content": content, **(await async_take_one(hass, cc, outcome))}
-        button = _entity(hass, "button", cc, "empty_container")
+        button = entity_id_of(hass, "button", cc, "empty_container")
         if not button:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
         history = await async_get_history(hass)
@@ -134,7 +130,7 @@ async def async_run_action(hass: HomeAssistant, what: str, cc: str) -> dict[str,
 
         return await async_freeze(hass, cc)
     if what == "PLUS2":
-        date_id = _entity(hass, "date", cc, "best_before")
+        date_id = entity_id_of(hass, "date", cc, "best_before")
         date_state = hass.states.get(date_id) if date_id else None
         try:
             base = dt_util.parse_date(date_state.state) if date_state else None

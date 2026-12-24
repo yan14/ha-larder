@@ -102,7 +102,8 @@ def _expiring_both(hass: HomeAssistant) -> tuple[tuple[int, dict[str, Any]], tup
 
 
 async def _stock_value(hass: HomeAssistant) -> tuple[float | None, dict[str, Any]]:
-    from .stock import async_get_stock, stock_overview  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
+    from .stock_view import stock_overview  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     products = stock_overview(hass, stock.minimums, stock)
@@ -113,7 +114,7 @@ async def _stock_value(hass: HomeAssistant) -> tuple[float | None, dict[str, Any
 
 async def _shopping_open(hass: HomeAssistant) -> tuple[int, dict[str, Any]]:
     from .shopping_mode import shopping_lists  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     lists = shopping_lists(hass, await async_get_stock(hass))
     counts = {}

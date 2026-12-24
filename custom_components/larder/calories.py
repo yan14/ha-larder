@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import DATA_STOCK, DOMAIN, NON_FOOD_KINDS
 from .days import local_day
+from .keys import product_key
 
 EATEN = ("eaten", "cooked", "taken")
 
@@ -59,8 +60,6 @@ def booking_kcal(record: dict[str, Any]) -> int | None:
 def _known_products(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
     """product_key → today's nutrition values (in stock, recently used, watched)."""
     from .cooking import stock_items  # noqa: PLC0415 - avoids an import cycle
-    from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
-
     out: dict[str, dict[str, Any]] = {}
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     for info in [*(getattr(stock, "recent", None) or []), *(getattr(stock, "minimums", None) or {}).values()]:
@@ -77,7 +76,6 @@ async def async_calories(hass: HomeAssistant, since: date | None = None, until: 
     from .cooking import stock_items  # noqa: PLC0415 - avoids an import cycle
     from .household import leisure_area_ids  # noqa: PLC0415
     from .leisure_log import async_get_leisure_log  # noqa: PLC0415
-    from .stock import product_key  # noqa: PLC0415
 
     entries = (await async_get_leisure_log(hass)).entries
     leisure = leisure_area_ids(hass)

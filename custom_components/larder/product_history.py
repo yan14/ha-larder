@@ -24,8 +24,11 @@ from .const import DOMAIN
 from .days import local_day
 from .history import async_get_history
 from .journal import journal_user
+from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
-from .stock import async_add_known, async_get_stock, pack_entries, product_key
+from .stock import async_add_known
+from .stock_data import async_get_stock
+from .stock_view import pack_entries
 
 RECORDS_SHOWN = 50
 RECENT_SHOWN = 8
@@ -122,7 +125,7 @@ async def ws_product_history(hass: HomeAssistant, connection: websocket_api.Acti
     prices = stock.price_history.get(key)
     result = build_product_history(history.records, msg["content"], prices, dt_util.now().date())
     # 5.5 (#142): the product view also shows stock, places, minimum stock, buy again and price
-    from .stock import stock_overview  # noqa: PLC0415
+    from .stock_view import stock_overview  # noqa: PLC0415
 
     minimums = {k: v for k, v in stock.minimums.items() if k == key}
     # 5.8: own values of exactly this product, also for things only kept in containers
@@ -132,7 +135,7 @@ async def ws_product_history(hass: HomeAssistant, connection: websocket_api.Acti
         "storage_days": {k: v for k, v in own_storage.items() if k in ("fridge", "freezer", "pantry") and v},
     }
     result["product"] = next(
-        (p for p in stock_overview(hass, minimums, stock) if p["key"] == key and (p["count"] or p["min"] or p.get("auto"))),
+        (p for p in stock_overview(hass, minimums, stock, {key}) if p["key"] == key and (p["count"] or p["min"] or p.get("auto"))),
         None,
     )
     # 7.22 (#435): the dishes and mixes it went into

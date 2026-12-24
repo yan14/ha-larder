@@ -7,7 +7,7 @@ import shutil
 from custom_components.larder.plan import COOKED_ACTION, async_get_plan
 from custom_components.larder.product_units import base_name, line_count, scale_line
 from custom_components.larder.recipe_book import async_get_recipe_book
-from custom_components.larder.stock import pack_entries
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.setup import async_setup_component

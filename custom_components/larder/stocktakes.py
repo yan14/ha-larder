@@ -27,11 +27,13 @@ from homeassistant.util import dt as dt_util
 from .const import DATA_STOCK, DOMAIN
 from .devices import device_of
 from .journal import _count, async_get_journal, journal_user
+from .keys import product_key
 from .places import norm_compartment, place_key
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
 from .storage_guard import load_guarded
 from .tidy import DUE_AFTER_DAYS, async_mark_checked, place_name, stocktake_due, stored_items
+from .weights import full_weights
 
 DATA_STOCKTAKES = "stocktakes"
 DATA_WS = "stocktakes_ws"
@@ -196,8 +198,6 @@ class Stocktakes:
     def _worth(self, parts: list[dict[str, Any]], measured: bool) -> float | None:
         """Price of a pack × what changed; None when the price (or the size of a pack) is not known."""
         from .consumption import price_of  # noqa: PLC0415 - avoids an import cycle
-        from .stock import product_key  # noqa: PLC0415
-
         stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
         total = 0.0
         for part in parts:
@@ -207,7 +207,7 @@ class Stocktakes:
             if price is None:
                 return None
             if measured:
-                size = product.get("net") or product.get("start_amount")
+                size = full_weights(product, stock=stock, content=snap.get("content"), kind=snap.get("kind"))["values"].get("net")
                 if not size:
                     return None
                 had, has = (((part[side] or {}).get("held") or [0])[0] for side in ("before", "after"))
@@ -324,7 +324,7 @@ async def ws_finish(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     takes, take = await _find(hass, connection, msg)
     if take is None:
         return
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     now = dt_util.now()
     # every compartment that was looked at counts as checked, an empty one too
@@ -369,7 +369,7 @@ async def ws_discard(hass: HomeAssistant, connection: websocket_api.ActiveConnec
 
 @_command("stocktake_places")
 async def ws_places(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     hidden = _hidden(hass, connection)
     takes = await async_get_stocktakes(hass)

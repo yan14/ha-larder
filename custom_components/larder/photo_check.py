@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .journal import journal_user
+from .keys import product_key
 from .singleton import async_singleton
 from .storage_guard import load_guarded
 
@@ -128,7 +129,8 @@ async def async_get_photo_check(hass: HomeAssistant) -> PhotoCheck:
 async def async_known_names(hass: HomeAssistant, user: Any) -> list[str]:
     """The household's product names this user may see ("Genuss / Hobby" only with access)."""
     from .household import hidden_areas  # noqa: PLC0415 - avoids an import cycle
-    from .stock import async_get_stock, stock_overview  # noqa: PLC0415 - avoids an import cycle
+    from .stock_data import async_get_stock  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import stock_overview  # noqa: PLC0415 - avoids an import cycle
     from .stock_ws import _without_areas  # noqa: PLC0415 - avoids an import cycle
 
     stock = await async_get_stock(hass)
@@ -140,7 +142,7 @@ async def async_expected(hass: HomeAssistant, user: Any) -> list[dict[str, Any]]
     from .household import leisure_allowed  # noqa: PLC0415 - avoids an import cycle
     from .shopping import is_leisure_product, leisure_list  # noqa: PLC0415
     from .shopping_mode import _base_name, _open_items, shopping_lists  # noqa: PLC0415 - avoids an import cycle
-    from .stock import async_get_stock, product_key  # noqa: PLC0415 - avoids an import cycle
+    from .stock_data import async_get_stock  # noqa: PLC0415 - avoids an import cycle
 
     stock = await async_get_stock(hass)
     leisure = leisure_allowed(hass, user)
@@ -169,7 +171,6 @@ async def async_expected(hass: HomeAssistant, user: Any) -> list[dict[str, Any]]
 def listed_as(name: str, expected: list[dict[str, Any]], group: str | None = None) -> str | None:
     """The entry of the list this product fulfils: the same name, its group, or *Milch* for *Vollmilch*."""
     from .product_units import _has_base  # noqa: PLC0415
-    from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
 
     key = product_key(name)
     by_key = {product_key(e["name"]): e["name"] for e in expected}
@@ -197,7 +198,7 @@ def maybe_names(name: str, known: list[str], from_ai: Iterable[str] = ()) -> lis
 
 async def async_enrich(hass: HomeAssistant, items: list[dict[str, Any]], known: list[str], expected: list[dict[str, Any]]) -> None:
     """Corrections, suggestions and the shopping list for the items read from one photo (in place, only additions)."""
-    from .stock import async_get_stock  # noqa: PLC0415 - avoids an import cycle
+    from .stock_data import async_get_stock  # noqa: PLC0415 - avoids an import cycle
 
     check = await async_get_photo_check(hass)
     stock = await async_get_stock(hass)

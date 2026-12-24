@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from custom_components.larder.plan import async_get_plan
 from custom_components.larder.recipe_book import async_get_recipe_book
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from custom_components.larder.store_order import note_tick, suggest_order
 from homeassistant.components import todo as ha_todo
 from homeassistant.components.todo import TodoItemStatus

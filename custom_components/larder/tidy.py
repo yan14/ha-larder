@@ -22,16 +22,17 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
-from homeassistant.helpers import area_registry as ar, entity_registry as er
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, lang_code, pick
 from .devices import device_of
 from .entity import kind_of
+from .entries import value_of
 from .journal import journal_user
+from .keys import product_key
 from .places import norm_compartment, place_key, place_path
 from .request_ids import REQUEST_ID, idempotent
 
@@ -120,31 +121,22 @@ _TEXT: dict[str, dict[str, Any]] = {
 }
 
 
-def _value(hass: HomeAssistant, registry: er.EntityRegistry, platform: str, cc: str, key: str) -> str | None:
-    entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{cc}_{key}")
-    state = hass.states.get(entity_id) if entity_id else None
-    if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
-        return None
-    return state.state
-
-
 def stored_items(hass: HomeAssistant) -> list[dict[str, Any]]:
     """Every container and pack with content: area, compartment, content, amount and best-before date."""
-    registry = er.async_get(hass)
     areas = ar.async_get(hass)
     out: list[dict[str, Any]] = []
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get("cc")
         if not cc:
             continue
-        content = (_value(hass, registry, "text", cc, "content") or "").strip()
+        content = (value_of(hass, "text", cc, "content") or "").strip()
         if not content:
             continue
         device = device_of(hass, cc, entry)
         area_id = device.area_id if device else None
         area = areas.async_get_area(area_id) if area_id else None
         try:
-            amount = int(float(_value(hass, registry, "number", cc, "portions") or 0))
+            amount = int(float(value_of(hass, "number", cc, "portions") or 0))
         except ValueError:
             amount = 0
         out.append(
@@ -153,11 +145,11 @@ def stored_items(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "kind": kind_of(entry),
                 "content": content,
                 "amount": amount,
-                "unit": _value(hass, registry, "select", cc, "unit") or "",
-                "best_before": _value(hass, registry, "date", cc, "best_before"),
+                "unit": value_of(hass, "select", cc, "unit") or "",
+                "best_before": value_of(hass, "date", cc, "best_before"),
                 "area_id": area_id or "",
                 "area": area.name if area else "",
-                "compartment": norm_compartment(_value(hass, registry, "text", cc, "compartment")),
+                "compartment": norm_compartment(value_of(hass, "text", cc, "compartment")),
             }
         )
     return out
@@ -208,17 +200,17 @@ def stocktake_due(hass: HomeAssistant, stock, today: date) -> dict[str, Any] | N
     }
 
 
-def remember_packs(hass: HomeAssistant, stock, today: date) -> dict[str, date]:
+def remember_packs(hass: HomeAssistant, stock, today: date, packs: list[dict[str, Any]] | None = None) -> dict[str, date]:
     """Since when each pack holds its product: the fill date, else the first day Larder saw it with it.
 
     Packs have no fill date entity – Larder notes the day itself (packs that existed before 6.26 age from the update).
     """
-    from .stock import pack_entries, product_key  # noqa: PLC0415 - stock imports a lot
+    from .stock_view import pack_entries  # noqa: PLC0415 - stock imports a lot
 
     since: dict[str, date] = {}
     changed = False
     present: set[str] = set()
-    for item in pack_entries(hass):
+    for item in pack_entries(hass) if packs is None else packs:
         cc = item["cc"]
         present.add(cc)
         raw = item.get("filled_at")
@@ -243,19 +235,20 @@ def remember_packs(hass: HomeAssistant, stock, today: date) -> dict[str, date]:
     return since
 
 
-def untouched_items(hass: HomeAssistant, stock, today: date) -> list[dict[str, Any]]:
+def untouched_items(hass: HomeAssistant, stock, today: date, packs: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Packs stored at least UNTOUCHED_DAYS ago whose product was never taken from since – oldest first."""
-    from .stock import pack_entries, product_key  # noqa: PLC0415 - stock imports a lot
+    from .stock_view import pack_entries  # noqa: PLC0415 - stock imports a lot
 
     cutoff = today - timedelta(days=UNTOUCHED_DAYS)
-    since_of = remember_packs(hass, stock, today)
+    packs = pack_entries(hass) if packs is None else packs
+    since_of = remember_packs(hass, stock, today, packs)
     last_take: dict[str, str] = {}
     for take in stock.takes:
         key = take.get("key")
         if key and take.get("day", "") > last_take.get(key, ""):
             last_take[key] = take["day"]
     out: list[dict[str, Any]] = []
-    for item in pack_entries(hass):
+    for item in packs:
         since = since_of.get(item["cc"])
         if since is None or since > cutoff:
             continue
@@ -367,7 +360,7 @@ class ContentsPrintView(HomeAssistantView):
 
 
 async def async_mark_checked(hass: HomeAssistant, area_id: str | None, compartment: str | None, day: date | None = None) -> str:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     key = place_key(area_id, compartment)
@@ -378,7 +371,7 @@ async def async_mark_checked(hass: HomeAssistant, area_id: str | None, compartme
 
 async def async_check_due(hass: HomeAssistant, now: datetime | None = None, force: bool = False) -> dict[str, Any] | None:
     """Saturday morning: fire `larder_stocktake_due` for the due compartment – once per ISO week."""
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     now = dt_util.as_local(now or dt_util.now())
     if not force and now.weekday() != DUE_WEEKDAY:
@@ -412,7 +405,7 @@ async def async_check_due(hass: HomeAssistant, now: datetime | None = None, forc
 @websocket_api.async_response
 @journal_user
 async def ws_stocktake_done(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     await async_mark_checked(hass, msg.get("area_id"), msg.get("compartment"))
     due = stocktake_due(hass, await async_get_stock(hass), dt_util.now().date())
@@ -424,7 +417,7 @@ async def ws_stocktake_done(hass: HomeAssistant, connection: websocket_api.Activ
 @journal_user
 async def ws_tidy(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """For the start page: the due compartment and how many packs are long untouched."""
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     today = dt_util.now().date()
@@ -449,7 +442,7 @@ def async_setup_tidy(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, command)
 
     async def handle(call: ServiceCall) -> dict[str, Any]:
-        from .stock import async_get_stock  # noqa: PLC0415
+        from .stock_data import async_get_stock  # noqa: PLC0415
 
         due = stocktake_due(hass, await async_get_stock(hass), dt_util.now().date())
         return {"due": due is not None, **(due or {})}
@@ -465,7 +458,7 @@ def async_start_tidy(hass: HomeAssistant) -> None:
 
     async def tick(now: datetime) -> None:
         try:
-            from .stock import async_get_stock  # noqa: PLC0415
+            from .stock_data import async_get_stock  # noqa: PLC0415
 
             remember_packs(hass, await async_get_stock(hass), dt_util.as_local(now).date())  # #184: new packs start aging
             await async_check_due(hass, now)

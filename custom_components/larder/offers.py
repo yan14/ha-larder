@@ -35,6 +35,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .journal import journal_user
+from .keys import product_key
 from .singleton import async_singleton
 from .storage_guard import load_guarded
 
@@ -362,7 +363,8 @@ async def async_needed(hass: HomeAssistant) -> list[dict[str, Any]]:
     One entry per product: {key, name, reason, count, offer, stock_up?}.
     """
     from .shopping_mode import _base_name, _open_items, shopping_lists  # noqa: PLC0415
-    from .stock import async_get_stock, product_key, stock_overview  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
+    from .stock_view import stock_overview  # noqa: PLC0415
 
     offers = current_offers(hass)
     if not offers:
@@ -631,7 +633,6 @@ async def ws_offers(hass: HomeAssistant, connection: websocket_api.ActiveConnect
 async def ws_offer_dismiss(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#379: this offer does not fit this product – it is not shown for it again (for 30 days)."""
     from .shopping_mode import _base_name  # noqa: PLC0415
-    from .stock import product_key  # noqa: PLC0415
 
     store = await async_get_offers(hass)
     store.dismiss(product_key(_base_name(msg["product"])), offer_key(msg), dt_util.now().date())

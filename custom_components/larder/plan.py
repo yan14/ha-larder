@@ -19,13 +19,12 @@ import voluptuous as vol
 
 from homeassistant.components import calendar as ha_calendar, websocket_api
 from homeassistant.components.calendar import CalendarEntity
-from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_ON
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import (
     area_registry as ar,
     device_registry as dr,
-    entity_registry as er,
 )
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -34,8 +33,10 @@ from . import shelf_life
 from .area_storage import area_kind
 from .const import DATA_STOCK, DOMAIN, PANEL_URL_PATH, pick
 from .devices import cc_of_device, device_of
+from .entries import entity_id_of, value_of
 from .estimate import storage_context
 from .journal import journal_user
+from .keys import product_key
 from .plan_shopping import amount_of, async_link_line, async_put, async_unplan
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
@@ -66,14 +67,6 @@ def meals_of(hass: HomeAssistant) -> list[str]:
     own = [m.strip() for m in str(getattr(estimator, "meals", "") or "").split(",") if m.strip()]
     return own or pick(DEFAULT_MEALS, hass.config.language or "en")
 MARKER = "larder-plan:"
-
-
-def _state(hass: HomeAssistant, platform: str, cc: str, key: str) -> str | None:
-    entity_id = er.async_get(hass).async_get_entity_id(platform, DOMAIN, f"{cc}_{key}")
-    state = hass.states.get(entity_id) if entity_id else None
-    if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
-        return None
-    return state.state
 
 
 def storage_kind(hass: HomeAssistant, cc: str) -> str | None:
@@ -208,7 +201,7 @@ class MealPlan:
                     "cc": cc,
                     "device_id": device.id if device else None,
                     "name": (device.name_by_user or device.name) if device else cc,
-                    "content": _state(self.hass, "text", cc, "content") or "",
+                    "content": value_of(self.hass, "text", cc, "content") or "",
                     "frozen": storage_kind(self.hass, cc) == shelf_life.FREEZER,
                     "thawed": cc in plan.get("thawed", []),
                 }
@@ -314,7 +307,7 @@ class MealPlan:
     async def async_cost(self, plan: dict[str, Any], items: list[dict[str, Any]]) -> dict[str, Any] | None:
         """6.14 (#253): roughly what a plan costs – the dish from its ingredients, products by their price per piece."""
         from .cooking import recipe_cost  # noqa: PLC0415 - avoids an import cycle
-        from .stock import pack_entries, product_key, stock_overview  # noqa: PLC0415
+        from .stock_view import pack_entries, stock_overview  # noqa: PLC0415
 
         lines = await self.async_plan_lines(plan)
         if lines:
@@ -380,7 +373,6 @@ class MealPlan:
         """
         from .cooking import match_ingredients, stock_items  # noqa: PLC0415 - avoids an import cycle
         from .product_units import base_name, line_amount, line_count  # noqa: PLC0415
-        from .stock import product_key  # noqa: PLC0415
 
         today = dt_util.now().date()
         start = max(start or today, today)  # 7.6 (#373): from a day on ("What do I need for Friday?")
@@ -452,7 +444,7 @@ class MealPlan:
 
     def missing_ingredients(self, plan: dict[str, Any]) -> list[str]:
         """Ingredients of the plan that are in none of the chosen containers (rough comparison of words)."""
-        contents = [_state(self.hass, "text", cc, "content") or "" for cc in plan.get("ccs", [])]
+        contents = [value_of(self.hass, "text", cc, "content") or "" for cc in plan.get("ccs", [])]
         stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
         if stock is not None:  # 6.11 (#254): the group of a chosen product counts too ("Milch" for "Fettarme Milch")
             contents += [g for c in contents if (g := stock.group_of(c))]
@@ -555,7 +547,7 @@ class MealPlan:
             for cc in plan.get("ccs", []):
                 if cc in seen or cc in plan.get("thawed", []):
                     continue
-                content = _state(self.hass, "text", cc, "content")
+                content = value_of(self.hass, "text", cc, "content")
                 if not content or storage_kind(self.hass, cc) != shelf_life.FREEZER:
                     continue
                 seen.add(cc)
@@ -575,18 +567,17 @@ class MealPlan:
 
     async def async_mark_thawed(self, ccs: list[str]) -> int:
         """Mark as thawed: date as with the button "Thawed", variable containers to the fridge."""
-        registry = er.async_get(self.hass)
         devices = dr.async_get(self.hass)
         fridge = fridge_area(self.hass)
         done = 0
         for cc in dict.fromkeys(ccs):
-            date_id = registry.async_get_entity_id("date", DOMAIN, f"{cc}_best_before")
+            date_id = entity_id_of(self.hass, "date", cc, "best_before")
             if date_id:
                 try:
                     await self.hass.services.async_call(DOMAIN, "mark_thawed", {"entity_id": date_id}, blocking=True)
                 except HomeAssistantError:
                     _LOGGER.debug("Aufgetaut für %s nicht möglich", cc, exc_info=True)
-            if fridge and _state(self.hass, "switch", cc, "flexible") == STATE_ON:
+            if fridge and value_of(self.hass, "switch", cc, "flexible") == STATE_ON:
                 device = device_of(self.hass, cc)
                 if device is not None:
                     devices.async_update_device(device.id, area_id=fridge)

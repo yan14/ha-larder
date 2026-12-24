@@ -5,8 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.text import TextEntity
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -22,12 +21,13 @@ from .const import (
     SIGNAL_STOCK_CHANGED,
 )
 from .entity import LarderConfigEntry, LarderEntity, LarderResettable
+from .entries import entity_id_of
 from .estimate import DATA_ESTIMATOR, async_get_estimator
 from .household import household_category, medicine_category
+from .keys import product_key
 from .product import watched_allergens
 from .sections import section_of
 from .shelf_life import category_for, food_for
-from .stock import product_key
 
 
 async def async_setup_entry(
@@ -124,7 +124,14 @@ class LarderContent(TextEntity, LarderResettable):
             self._product = clean_product(dict(last.attributes))
         # allergens in the household changed: recalculate the warning
         self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_SETTINGS_CHANGED, self.async_write_ha_state))
-        self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_STOCK_CHANGED, self.async_write_ha_state))
+        self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_STOCK_CHANGED, self._stock_changed))
+
+    @callback
+    def _stock_changed(self) -> None:
+        """7.28 (#479): only when it concerns this product – before, every booking worked out all entries again."""
+        stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
+        if stock is None or stock.announced is None or product_key(self._attr_native_value) in stock.announced:
+            self.async_write_ha_state()
 
     @property
     def product(self) -> dict[str, Any]:
@@ -195,19 +202,13 @@ class LarderContent(TextEntity, LarderResettable):
 
     def _weights(self, stock: Any, value: str) -> dict[str, Any]:
         """7.15 (#428): the three weights and the fill level; containers and g / ml packs hold their amount."""
-        from .weights import summary  # noqa: PLC0415
+        from .weights import held_amount, summary  # noqa: PLC0415
 
-        registry = er.async_get(self.hass)
-        amount = None
-        unit_id = registry.async_get_entity_id("select", DOMAIN, f"{self._cc}_unit")
-        count_id = registry.async_get_entity_id("number", DOMAIN, f"{self._cc}_portions")
+        unit_id = entity_id_of(self.hass, "select", self._cc, "unit")
+        count_id = entity_id_of(self.hass, "number", self._cc, "portions")
         unit = self.hass.states.get(unit_id) if unit_id else None
         count = self.hass.states.get(count_id) if count_id else None
-        if unit is not None and count is not None and unit.state in ("grams", "milliliters"):
-            try:
-                amount = (float(count.state), "g" if unit.state == "grams" else "ml")
-            except ValueError:
-                amount = None
+        amount = held_amount(unit.state, count.state) if unit is not None and count is not None else None
         try:
             return summary(self._product, stock=stock, content=value, kind=self._kind, cc=self._cc, amount=amount)
         except Exception:  # noqa: BLE001 - never break the state because of the weights

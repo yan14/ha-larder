@@ -26,7 +26,9 @@ from .const import DOMAIN, KIND_MEDICINE, PANEL_URL_PATH, pick
 from .estimate import async_get_estimator
 from .journal import journal_user
 from .request_ids import REQUEST_ID, idempotent
-from .stock import async_get_stock, async_shop_product, stock_overview
+from .stock import async_shop_product
+from .stock_data import async_get_stock
+from .stock_view import stock_overview
 
 SERVICE_GET_DELIVERY = "get_delivery"
 

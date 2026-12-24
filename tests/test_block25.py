@@ -4,7 +4,7 @@ import uuid
 
 from custom_components.larder.sections import SECTIONS, suggest_section
 from custom_components.larder.shopping import async_add_to_shopping_list
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.components import todo as ha_todo
 from homeassistant.components.todo import TodoItem, TodoItemStatus, TodoListEntity, TodoListEntityFeature
 from homeassistant.core import HomeAssistant

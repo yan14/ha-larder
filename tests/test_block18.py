@@ -1,6 +1,6 @@
 """Tests Block 18 (4.1): several shopping lists, household statistics, recalls for household items."""
 
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.components import todo as ha_todo
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar

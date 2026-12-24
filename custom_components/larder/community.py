@@ -267,7 +267,7 @@ class CommunityView(HomeAssistantView):
 async def ws_community_status(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Whether an account is set up (and if it is the test server) – never the password."""
     acc = account(hass)
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     connection.send_result(msg["id"], {"account": bool(acc["user"] and acc["password"]), "user": acc["user"], "test": acc["test"], "shops": dict(stock.shop_locations)})
@@ -296,7 +296,7 @@ async def ws_shop_search(hass: HomeAssistant, connection: websocket_api.ActiveCo
 @websocket_api.async_response
 async def ws_shop_location(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The place of a shop (by its name on the receipt), remembered for the next receipts."""
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     stock.set_shop_location(msg["store"], {"osm_id": msg["osm_id"], "osm_type": msg["osm_type"], "name": msg["name"][:120]})

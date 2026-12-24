@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 from custom_components.larder.const import DOMAIN
 from custom_components.larder.order import order_text, prepare_order
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 

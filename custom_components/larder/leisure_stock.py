@@ -19,6 +19,8 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import area_registry as ar, config_validation as cv, entity_registry as er
 
 from .const import DOMAIN, PACK_KINDS
+from .entries import entity_id_of
+from .keys import product_key
 from .leisure_log import SCOPE_LEISURE, SCOPES, api_info, async_require_admin, in_scope, scope_of
 
 SERVICE_GET_STOCK = "get_stock"
@@ -30,7 +32,7 @@ PRODUCT_INFO = (
 
 
 def _filled_at(hass: HomeAssistant, entities: er.EntityRegistry, cc: str) -> str | None:
-    entity_id = entities.async_get_entity_id("datetime", DOMAIN, f"{cc}_filled_at")
+    entity_id = entity_id_of(hass, "datetime", cc, "filled_at")
     state = hass.states.get(entity_id) if entity_id else None
     return state.state if state is not None and state.state not in ("unknown", "unavailable") else None
 
@@ -63,8 +65,6 @@ def _is_date(text: str) -> bool:
 def _price(item: dict[str, Any], stock: Any) -> dict[str, Any] | None:
     """7.15.1: price per pack with its source (receipt, own, openprices) and the shop – own before remembered."""
     from .consumption import price_of  # noqa: PLC0415
-    from .stock import product_key  # noqa: PLC0415
-
     remembered = stock.prices.get(product_key(item.get("content"))) if stock is not None else None
     found = price_of({"price": item.get("price"), "price_source": item.get("price_source")}, remembered)
     if found is None:
@@ -80,7 +80,7 @@ def leisure_stock(
 ) -> list[dict[str, Any]]:
     from .expiry import collect_expiring  # noqa: PLC0415
     from .household import leisure_area_ids  # noqa: PLC0415
-    from .stock import pack_entries, product_key, stock_overview  # noqa: PLC0415
+    from .stock_view import pack_entries, stock_overview  # noqa: PLC0415
     from .weights import entry_amount, summary  # noqa: PLC0415
 
     leisure = leisure_area_ids(hass)
@@ -122,7 +122,7 @@ def leisure_stock(
         7.15 (#428): with its weights (tare / gross / net in grams, what is left, fill level) for set_weight.
         """
         item = item or {}
-        date_id = entities.async_get_entity_id("date", DOMAIN, f"{cc}_best_before")
+        date_id = entity_id_of(hass, "date", cc, "best_before")
         date_state = hass.states.get(date_id) if date_id else None
         best = str(best_before) if best_before and str(best_before) not in ("unknown", "unavailable", "None") else None
         return {
@@ -225,7 +225,7 @@ def async_setup_get_stock(hass: HomeAssistant) -> None:
 
     async def handle(call: ServiceCall) -> dict[str, Any]:
         await async_require_admin(hass, call)
-        from .stock import async_get_stock  # noqa: PLC0415
+        from .stock_data import async_get_stock  # noqa: PLC0415
 
         scope = call.data["scope"]
         products = leisure_stock(hass, await async_get_stock(hass), call.data.get("product"), call.data.get("area_id"), scope)

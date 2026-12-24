@@ -26,6 +26,7 @@ from homeassistant.helpers import config_validation as cv
 from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PACK_KINDS
 from .devices import cc_of_device
 from .journal import journal_scope
+from .keys import product_key
 
 SERVICE_TAKE = "take"
 SERVICE_ADD_STOCK = "add_stock"
@@ -41,7 +42,7 @@ def _error(key: str, **placeholders: str) -> ServiceValidationError:
 
 def _find_pack(hass: HomeAssistant, product: str) -> dict[str, Any] | None:
     """The pack to take of a product: by its name, else by its group; opened ones first, then the earliest date."""
-    from .stock import pack_entries, product_key  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import pack_entries  # noqa: PLC0415 - avoids an import cycle
 
     key = product_key(product)
     entries = pack_entries(hass)
@@ -69,13 +70,14 @@ async def async_take(
     from .journal import async_get_journal, undo_id_of  # noqa: PLC0415
     from .leisure_log import api_info  # noqa: PLC0415
     from .notify_actions import undo_action  # noqa: PLC0415
-    from .stock import async_take_one, pack_entries  # noqa: PLC0415
+    from .stock import async_take_one  # noqa: PLC0415
+    from .stock_view import pack_entries, pack_of  # noqa: PLC0415
 
     if grams is not None:
         return await _async_take_grams(hass, product, device_id, grams, outcome, user_id, note, strict, leisure_too)
     if device_id:
         cc = cc_of_device(hass, device_id)
-        source = next((p for p in pack_entries(hass) if p["cc"] == cc), None) if cc else None
+        source = pack_of(hass, cc) if cc else None
         if source is None:
             raise _error("not_in_stock", product=device_id)
     else:
@@ -88,8 +90,6 @@ async def async_take(
         result = await async_take_one(hass, source["cc"], outcome, amount)
     # 7.16 (#429): booked right away, so the answer can name what `larder.undo` needs
     undo_id = undo_id_of(await (await async_get_journal(hass)).async_flush(scope["group"]))
-    from .stock import product_key  # noqa: PLC0415
-
     # 7.13 (#424): how much of the product is left in all places (for "Taken – 7 left")
     key = product_key(source["content"])
     total = sum(p["count"] for p in pack_entries(hass) if product_key(p["content"]) == key)
@@ -109,7 +109,7 @@ def _known_amounts(hass: HomeAssistant, leisure: bool) -> list[dict[str, Any]]:
     from .devices import device_of  # noqa: PLC0415
     from .expiry import collect_expiring  # noqa: PLC0415
     from .household import leisure_area_ids  # noqa: PLC0415
-    from .stock import pack_entries  # noqa: PLC0415
+    from .stock_view import pack_entries  # noqa: PLC0415
     from .weight_service import _amount  # noqa: PLC0415 - exact, `quantity` is rounded
     from .weights import entry_amount  # noqa: PLC0415
 
@@ -139,8 +139,6 @@ def _find_amount(hass: HomeAssistant, product: str | None, device_id: str | None
     A product in "Genuss / Hobby" comes from there, as before 7.23 – else from the other areas.
     """
     from .household import leisure_area_ids  # noqa: PLC0415
-    from .stock import product_key  # noqa: PLC0415
-
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     key = product_key(product or "")
     refused = False
@@ -172,10 +170,10 @@ def _find_amount(hass: HomeAssistant, product: str | None, device_id: str | None
         raise Unauthorized(permission="admin")
     # it is there, but nobody knows how much is in it
     if device_id:
-        from .stock import pack_entries  # noqa: PLC0415
+        from .stock_view import pack_of  # noqa: PLC0415
 
         cc = cc_of_device(hass, device_id)
-        there = next((p for p in pack_entries(hass) if p["cc"] == cc), None) if cc else None
+        there = pack_of(hass, cc) if cc else None
     else:
         there = _find_pack(hass, product or "")
     if there is not None:
@@ -194,7 +192,6 @@ async def _async_take_grams(
     from .journal import async_get_journal, undo_id_of  # noqa: PLC0415
     from .leisure_log import api_info  # noqa: PLC0415
     from .notify_actions import undo_action  # noqa: PLC0415
-    from .stock import product_key  # noqa: PLC0415
     from .weight_service import async_take_amount, product_amount  # noqa: PLC0415
 
     source, pool = _find_amount(hass, product, device_id, leisure_too)
@@ -325,7 +322,9 @@ async def async_cooked(hass: HomeAssistant, recipe_name: str, servings: int | No
 
 async def async_add_missing(hass: HomeAssistant, kind: str) -> dict[str, Any]:
     """Everything below its minimum stock onto its shopping list (what is already on it stays as it is)."""
-    from .stock import async_get_stock, async_shop_product, product_key, stock_overview  # noqa: PLC0415
+    from .stock import async_shop_product  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
+    from .stock_view import stock_overview  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     on_list = {product_key(info.get("content")) for info in stock.tracked.values()}

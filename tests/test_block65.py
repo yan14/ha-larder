@@ -16,7 +16,7 @@ from custom_components.larder.community import (
     account,
     product_fields,
 )
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 
 from .test_disposable import _ws

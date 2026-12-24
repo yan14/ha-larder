@@ -4,7 +4,7 @@ gram-exact larder.take (#420)."""
 import pytest
 
 from custom_components.larder.conversions import need_amount
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from custom_components.larder.weights import WeightError, combine, update_entered
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError, Unauthorized

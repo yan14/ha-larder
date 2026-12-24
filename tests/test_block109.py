@@ -11,7 +11,8 @@ from custom_components.larder.leisure_log import async_get_leisure_log
 from custom_components.larder.pets import looks_pet
 from custom_components.larder.shopping import shopping_list_for
 from custom_components.larder.stats import async_statistics
-from custom_components.larder.stock import async_get_stock, pack_entries
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries
 from custom_components.larder.supply import supply_report
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar

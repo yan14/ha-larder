@@ -20,13 +20,14 @@ from typing import Any
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from . import shelf_life
 from .const import DOMAIN
 from .devices import device_of
+from .entries import entity_id_of
 from .estimate import storage_context
 from .singleton import async_singleton
 
@@ -63,7 +64,6 @@ class AreaInfo:
 def watched_areas(hass: HomeAssistant) -> dict[str, AreaInfo]:
     """Areas with containers, a temperature sensor and a known kind (freezer, fridge, 0 °C compartment)."""
     dr.async_get(hass)
-    registry = er.async_get(hass)
     areas: dict[str, AreaInfo] = {}
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get("cc")
@@ -78,7 +78,7 @@ def watched_areas(hass: HomeAssistant) -> dict[str, AreaInfo]:
         info = areas.get(device.area_id)
         if info is None:
             info = areas[device.area_id] = AreaInfo(device.area_id, context.area_name or "", context.temperature_c, limit, [])
-        content_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+        content_id = entity_id_of(hass, "text", cc, "content")
         content = hass.states.get(content_id) if content_id else None
         if content is not None and content.state not in ("", "unknown", "unavailable"):
             info.containers.append(f"{content.state} ({device.name_by_user or device.name or cc})")

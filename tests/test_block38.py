@@ -1,7 +1,7 @@
 """Tests block 38 (5.9): shopping by store – price per store, the receipt knows the store, "I am at …"."""
 
 from custom_components.larder.receipt_photo import parse_store
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 

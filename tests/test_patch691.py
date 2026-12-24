@@ -3,7 +3,7 @@
 from custom_components.larder.const import DOMAIN, KIND_BAG
 from custom_components.larder.devices import entry_of
 from custom_components.larder.entity import kind_of
-from custom_components.larder.stock import pack_entries
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 

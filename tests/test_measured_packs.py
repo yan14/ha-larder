@@ -1,6 +1,6 @@
 """7.23.2: packs counted in g / ml are never merged into pieces, and their full size is never guessed."""
 
-from custom_components.larder.stock import pack_entries
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 

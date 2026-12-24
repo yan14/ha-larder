@@ -49,6 +49,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_CC, DOMAIN, SERVICE_REBUILD_CALENDAR
 from .devices import entry_of
+from .entries import entity_id_of
 from .estimate import async_get_estimator, storage_context
 from .singleton import async_singleton
 from .tracking import track_domains
@@ -205,8 +206,7 @@ class CalendarSync:
 
     def _desired(self, cc: str) -> tuple[date, str, str] | None:
         """(Best-before date, title, description) from the container's entities, or None without a date."""
-        registry = er.async_get(self.hass)
-        date_id = registry.async_get_entity_id("date", DOMAIN, f"{cc}_best_before")
+        date_id = entity_id_of(self.hass, "date", cc, "best_before")
         state = self.hass.states.get(date_id) if date_id else None
         if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
             return None
@@ -217,7 +217,7 @@ class CalendarSync:
         entry = entry_of(self.hass, cc)
         if entry is None:
             return None
-        text_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+        text_id = entity_id_of(self.hass, "text", cc, "content")
         text_state = self.hass.states.get(text_id) if text_id else None
         content = (
             text_state.state.strip()
@@ -237,7 +237,7 @@ class CalendarSync:
 
     def _date_unavailable(self, cc: str) -> bool:
         """The container's date is not available (yet), e.g. right after start: change nothing then."""
-        date_id = er.async_get(self.hass).async_get_entity_id("date", DOMAIN, f"{cc}_best_before")
+        date_id = entity_id_of(self.hass, "date", cc, "best_before")
         state = self.hass.states.get(date_id) if date_id else None
         if state is None:
             # the container still exists but its date has no state (yet): do not treat as "no date"

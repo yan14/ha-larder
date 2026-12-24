@@ -5,7 +5,8 @@ from datetime import date, timedelta
 import pytest
 
 from custom_components.larder.shopping_photo import build_instructions, parse_items, proven
-from custom_components.larder.stock import async_get_stock, pack_entries
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.util import dt as dt_util

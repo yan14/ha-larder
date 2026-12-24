@@ -18,13 +18,14 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
-from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, UNITS, lang_code
 from .entity import kind_of
+from .entries import entity_id_of, value_of
 from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, cache_key, storage_context
 from .expiry import days_left, soon_days, status_for
 from .history import async_get_history
@@ -83,20 +84,12 @@ def _lang(hass: HomeAssistant) -> str:
     return lang_code(hass.config.language)  # 6.33: French and Dutch too
 
 
-def _value(hass: HomeAssistant, registry: er.EntityRegistry, platform: str, cc: str, key: str) -> str | None:
-    entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{cc}_{key}")
-    state = hass.states.get(entity_id) if entity_id else None
-    if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
-        return None
-    return state.state
-
-
 _PRODUCT_COLUMNS = ("brand", "package", "ean", "kcal_100g", "kcal_portion", "nutri_score", "allergens", "nutrients")
 
 
 def _product(hass: HomeAssistant, registry: er.EntityRegistry, cc: str) -> dict[str, Any]:
     """Product data and nutrition (attributes of the "Content" entity)."""
-    entity_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+    entity_id = entity_id_of(hass, "text", cc, "content")
     state = hass.states.get(entity_id) if entity_id else None
     if state is None:
         return {}
@@ -118,30 +111,30 @@ def inventory_rows(hass: HomeAssistant) -> list[dict[str, Any]]:
         cc = entry.data.get("cc")
         if not cc:
             continue
-        best = _value(hass, registry, "date", cc, "best_before")
+        best = value_of(hass, "date", cc, "best_before")
         left = None
         if best:
             try:
                 left = days_left(date.fromisoformat(best))
             except ValueError:
                 best = None
-        filled = _value(hass, registry, "datetime", cc, "filled_at")
+        filled = value_of(hass, "datetime", cc, "filled_at")
         if filled:
             parsed = dt_util.parse_datetime(filled)
             filled = dt_util.as_local(parsed).strftime("%Y-%m-%d %H:%M") if parsed else ""
         try:
-            quantity = int(float(_value(hass, registry, "number", cc, "portions") or 0))
+            quantity = int(float(value_of(hass, "number", cc, "portions") or 0))
         except ValueError:
             quantity = 0
-        unit = _value(hass, registry, "select", cc, "unit")
-        vacuum = _value(hass, registry, "switch", cc, "vacuum")
+        unit = value_of(hass, "select", cc, "unit")
+        vacuum = value_of(hass, "switch", cc, "vacuum")
         rows.append(
             {
                 "name": entry.title or cc,
                 "cc": cc,
                 "area": storage_context(hass, cc).area_name or "",
-                "compartment": _value(hass, registry, "text", cc, "compartment") or "",
-                "content": _value(hass, registry, "text", cc, "content") or "",
+                "compartment": value_of(hass, "text", cc, "compartment") or "",
+                "content": value_of(hass, "text", cc, "content") or "",
                 "quantity": quantity or "",
                 "unit": _UNITS[lang].get(unit, "") if quantity and unit in UNITS else "",
                 "filled_at": filled or "",

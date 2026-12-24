@@ -20,3 +20,10 @@ export function parsePrice(value) {
   const n = Number(text.replace(",", "."));
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
 }
+
+/** 7.28 (#481): the methods of `part` become methods of `Dashboard` – so a class can be split over several files. */
+export function addMethods(Dashboard, part) {
+  for (const name of Object.getOwnPropertyNames(part.prototype)) {
+    if (name !== "constructor") Object.defineProperty(Dashboard.prototype, name, Object.getOwnPropertyDescriptor(part.prototype, name));
+  }
+}

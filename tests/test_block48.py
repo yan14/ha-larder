@@ -3,7 +3,7 @@
 from custom_components.larder.const import DOMAIN
 from custom_components.larder.product import API
 from custom_components.larder.shelf_life import category_for, entry_from_off, lookup
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 

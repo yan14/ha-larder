@@ -21,7 +21,7 @@ from homeassistant.components import websocket_api
 from homeassistant.config_entries import SOURCE_IMPORT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -42,6 +42,7 @@ from .const import (
 )
 from .devices import cc_of_device, device_of
 from .entity import kind_of
+from .entries import entity_id_of
 from .estimate import async_get_estimator
 from .journal import journal_user
 from .nfc import async_get_nfc
@@ -212,7 +213,7 @@ async def async_create_items(
         if item.get("product"):
             await ents["content"].async_set_product(dict(item["product"]))
         if (piece := item.get("piece_size")) and kind in PACK_KINDS:
-            from .stock import async_get_stock  # noqa: PLC0415
+            from .stock_data import async_get_stock  # noqa: PLC0415
 
             (await async_get_stock(hass)).set_size(str(item["content"]), piece["amount"], piece["unit"])
         if "filled_at" in ents:
@@ -234,7 +235,7 @@ async def async_create_items(
             except HomeAssistantError:
                 _LOGGER.debug("MHD für %s nicht geschätzt", name, exc_info=True)
         if compartment and compartment.strip():
-            comp_id = er.async_get(hass).async_get_entity_id("text", DOMAIN, f"{entry.data[CONF_CC]}_compartment")
+            comp_id = entity_id_of(hass, "text", entry.data[CONF_CC], "compartment")
             if comp_id:
                 await hass.services.async_call(
                     "text", "set_value", {"entity_id": comp_id, "value": compartment.strip()}, blocking=True
@@ -242,7 +243,7 @@ async def async_create_items(
         device = device_of(hass, entry.data[CONF_CC])
         created.append({"device_id": device.id if device else None, "cc": entry.data[CONF_CC], "name": name})
     if kind in PACK_KINDS:
-        from .stock import async_get_stock  # noqa: PLC0415 - avoids an import cycle
+        from .stock_data import async_get_stock  # noqa: PLC0415 - avoids an import cycle
 
         stock = await async_get_stock(hass)
         for item in reversed(items):  # the first one ends up first
@@ -337,7 +338,7 @@ async def ws_create_items(
     """Create bags or packs (for all users: part of everyday use like filling)."""
     try:
         created = await async_create_items(hass, msg["kind"], msg["items"], msg.get("area_id"), msg.get("compartment"))
-        from .stock import async_get_stock  # noqa: PLC0415 - avoids an import cycle
+        from .stock_data import async_get_stock  # noqa: PLC0415 - avoids an import cycle
 
         stock = await async_get_stock(hass)
         if msg.get("shopping_list"):

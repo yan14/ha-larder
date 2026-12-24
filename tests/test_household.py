@@ -13,7 +13,7 @@ from custom_components.larder.household import (
 )
 from custom_components.larder.product import API, SIBLINGS, async_lookup
 from custom_components.larder.repair_hints import ISSUE_AREA_SCOPES, async_get_repairs
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, issue_registry as ir, label_registry as lr
 from homeassistant.util import dt as dt_util

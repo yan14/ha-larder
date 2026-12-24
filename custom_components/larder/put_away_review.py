@@ -24,11 +24,14 @@ from homeassistant.util import dt as dt_util
 
 from . import shelf_life
 from .const import DOMAIN, KIND_HOUSEHOLD, KIND_PACK
-from .devices import entry_of
+from .devices import cc_of_device, entry_of
 from .estimate import storage_context
 from .journal import journal_user
+from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
-from .stock import Stock, async_get_stock, async_move_packs, pack_entries, product_key
+from .stock import async_move_packs
+from .stock_data import Stock, async_get_stock
+from .stock_view import pack_entries, pack_of
 
 RECENT_DAYS = 7
 CHILLED_MAX = 120  # days: a longer "last purchase" for something in the fridge was another product of that name
@@ -53,7 +56,7 @@ def suggest_best_before(
         return {"best_before": (start + timedelta(days=days)).isoformat(), "days": days, "source": "history"}
     if kind != KIND_PACK:
         return None
-    pack = next((p for p in pack_entries(hass) if p["device_id"] == device_id), None)
+    pack = pack_of(hass, cc_of_device(hass, device_id))
     if pack is None:
         return None
     cc = pack["cc"]
@@ -85,7 +88,7 @@ def _read_date(stock: Stock, device_id: str | None) -> str | None:
 
 
 def _is_chilled(hass: HomeAssistant, device_id: str | None) -> bool:
-    pack = next((p for p in pack_entries(hass) if p["device_id"] == device_id), None) if device_id else None
+    pack = pack_of(hass, cc_of_device(hass, device_id)) if device_id else None
     if pack is None:
         return False
     context = storage_context(hass, pack["cc"])
@@ -164,14 +167,14 @@ async def async_put_away_save(hass: HomeAssistant, rows: list[dict[str, Any]]) -
             if area_id and ar.async_get(hass).async_get_area(area_id) is None:
                 raise HomeAssistantError("unknown area")
             if (area_id, compartment) != ((pack["area_id"] or None), pack["compartment"]):
-                moved = next((p for p in pack_entries(hass) if p["device_id"] == device_id), None)
+                moved = pack_of(hass, cc_of_device(hass, device_id))
                 if moved is not None:
                     # a date of its own split the new packs off: they move as a whole; else only what was put away
                     count = moved["count"] if device_id != pack["device_id"] else min(added, moved["count"])
                     await async_move_packs(hass, moved["cc"], count, area_id, compartment)
         # 6.18 (#297): renamed and the kind changed last (changing the kind reloads the entry)
         if row.get("content") or row.get("kind"):
-            current = next((p for p in pack_entries(hass) if p["device_id"] == device_id), None)
+            current = pack_of(hass, cc_of_device(hass, device_id))
             if current is not None:
                 content = " ".join(str(row.get("content") or "").split())
                 if content and content != current["content"]:
@@ -196,7 +199,7 @@ async def async_remove_packs(hass: HomeAssistant, device_id: str, count: int | N
     from .journal import journal_scope  # noqa: PLC0415
     from .stock import DATA_QUIET  # noqa: PLC0415
 
-    pack = next((p for p in pack_entries(hass) if p["device_id"] == device_id), None)
+    pack = pack_of(hass, cc_of_device(hass, device_id))
     entry = entry_of(hass, pack["cc"]) if pack else None
     if entry is None:
         return {"removed": 0, "left": 0}
@@ -259,7 +262,7 @@ async def async_put_away_rename(hass: HomeAssistant, device_id: str, content: st
     from .disposable import async_create_items  # noqa: PLC0415 - avoids an import cycle
 
     content = " ".join(content.split())
-    pack = next((p for p in pack_entries(hass) if p["device_id"] == device_id), None)
+    pack = pack_of(hass, cc_of_device(hass, device_id))
     if pack is None or not content:
         raise HomeAssistantError("entry not found")
     if content == pack["content"]:

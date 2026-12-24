@@ -28,6 +28,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .const import DOMAIN, SIGNAL_SETTINGS_CHANGED
 from .journal import journal_user
+from .keys import product_key
 
 URL = f"/api/{DOMAIN}/picture"
 FOLDER = "larder_pictures"
@@ -147,8 +148,6 @@ class PictureView(HomeAssistantView):
 @journal_user
 async def ws_product_picture(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#309: an own photo of a product (JPEG as base64, already small) – or None to remove it."""
-    from .stock import product_key  # noqa: PLC0415
-
     if not pictures_on(hass):
         connection.send_error(msg["id"], "off", "product pictures are switched off")
         return

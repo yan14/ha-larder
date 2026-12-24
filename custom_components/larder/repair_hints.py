@@ -14,7 +14,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any
 
-from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.helpers import (
     area_registry as ar,
@@ -31,6 +31,7 @@ from homeassistant.helpers.event import (
 from .const import DOMAIN, NO_CODE_KINDS, SIGNAL_SETTINGS_CHANGED, larder_id
 from .devices import device_of
 from .entity import kind_of
+from .entries import value_of
 from .estimate import storage_context
 from .expiry import days_left
 from .singleton import async_singleton
@@ -48,14 +49,6 @@ ISSUES = (ISSUE_NO_AREA, ISSUE_NO_DATE, ISSUE_LONG_EXPIRED)
 ISSUE_AREA_SCOPES = "area_scopes"  # 4.0: assign areas to food / household (automatic suggestion)
 
 
-def _state(hass: HomeAssistant, registry: er.EntityRegistry, platform: str, unique_id: str) -> str | None:
-    entity_id = registry.async_get_entity_id(platform, DOMAIN, unique_id)
-    state = hass.states.get(entity_id) if entity_id else None
-    if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
-        return None
-    return state.state
-
-
 # filter in the dashboard (link "Learn more"): /larder?problem=…
 DASHBOARD_FILTER = {ISSUE_NO_AREA: "noarea", ISSUE_NO_DATE: "nodate", ISSUE_LONG_EXPIRED: "longexpired"}
 
@@ -67,7 +60,6 @@ def find_problems(hass: HomeAssistant, today: date | None = None) -> dict[str, l
 
 def find_problem_containers(hass: HomeAssistant, today: date | None = None) -> dict[str, list[tuple[str, str]]]:
     """(Name, cc) of the affected containers per hint, alphabetically by name."""
-    registry = er.async_get(hass)
     found: dict[str, list[tuple[str, str]]] = {key: [] for key in ISSUES}
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get("cc")
@@ -77,8 +69,8 @@ def find_problem_containers(hass: HomeAssistant, today: date | None = None) -> d
         pack = kind_of(entry) in NO_CODE_KINDS  # stock without a container: area and date are optional
         if not pack and storage_context(hass, cc).area_name is None:
             found[ISSUE_NO_AREA].append((name, cc))
-        content = (_state(hass, registry, "text", f"{cc}_content") or "").strip()
-        best = _state(hass, registry, "date", f"{cc}_best_before")
+        content = (value_of(hass, "text", cc, "content") or "").strip()
+        best = value_of(hass, "date", cc, "best_before")
         if not content:
             continue
         if best is None:
@@ -106,7 +98,7 @@ _WORDS = {
 
 def item_label(hass: HomeAssistant, name: str, cc: str) -> str:
     """A field label that says what it is: contents and container (6.6.1)."""
-    content = (_state(hass, er.async_get(hass), "text", f"{cc}_content") or "").strip()
+    content = (value_of(hass, "text", cc, "content") or "").strip()
     return f"{content} ({name})" if content else name
 
 
@@ -115,11 +107,10 @@ def describe_items(hass: HomeAssistant, items: list[tuple[str, str]], language: 
     from .const import pick  # noqa: PLC0415
 
     words = pick(_WORDS, language)
-    registry = er.async_get(hass)
     lines = []
     for name, cc in items[:MAX_LISTED]:
-        content = _state(hass, registry, "text", f"{cc}_content") or ""
-        compartment = _state(hass, registry, "text", f"{cc}_compartment") or ""
+        content = value_of(hass, "text", cc, "content") or ""
+        compartment = value_of(hass, "text", cc, "compartment") or ""
         area = storage_context(hass, cc).area_name
         where = " · ".join(x for x in (area or words["no_area"], compartment.strip()) if x)
         device = device_of(hass, cc)

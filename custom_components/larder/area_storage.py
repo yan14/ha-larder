@@ -86,7 +86,7 @@ def area_overview(hass: HomeAssistant) -> list[dict[str, Any]]:
 @websocket_api.async_response
 @journal_user
 async def ws_area_storage(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     await async_get_stock(hass)
     connection.send_result(msg["id"], {"areas": area_overview(hass)})
@@ -103,7 +103,7 @@ async def ws_area_storage(hass: HomeAssistant, connection: websocket_api.ActiveC
 @websocket_api.async_response
 @journal_user
 async def ws_area_storage_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     if ar.async_get(hass).async_get_area(msg["area_id"]) is None:
         connection.send_error(msg["id"], "not_found", "Unknown area")

@@ -34,6 +34,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN, PANEL_URL_PATH, pick
 from .devices import cc_of_device
 from .journal import journal_user
+from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
 
 _LOGGER = logging.getLogger(__name__)
@@ -155,7 +156,7 @@ def interval_detail(hass: HomeAssistant, info: dict[str, Any]) -> dict[str, Any]
 
 def change_list(hass: HomeAssistant, stock: Any) -> list[dict[str, Any]]:
     """All change items, the due ones first."""
-    from .stock import pack_entries, product_key  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import pack_entries  # noqa: PLC0415 - avoids an import cycle
 
     counts: dict[str, int] = {}
     for pack in pack_entries(hass):
@@ -214,7 +215,7 @@ def assign_tag(stock: Any, tag_id: str | None, owner: dict[str, Any]) -> None:
 async def async_lookup_code(hass: HomeAssistant, code: str) -> dict[str, Any]:
     """#318: a scanned code – a rechargeable, a change item or nothing (then the product lookup goes on)."""
     from .batteries import rechargeable_list  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     if (key := rechargeable_by_code(stock, code)) is not None:
@@ -226,7 +227,9 @@ async def async_lookup_code(hass: HomeAssistant, code: str) -> dict[str, Any]:
 
 async def async_replaced(hass: HomeAssistant, key: str, by: str | None = None, device_id: str | None = None) -> dict[str, Any]:
     """Changed: one piece is taken (from this entry, else the oldest of the product) and the interval starts again."""
-    from .stock import async_get_stock, async_take_one, pack_entries, product_key  # noqa: PLC0415
+    from .stock import async_take_one  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
+    from .stock_view import pack_entries  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     content = (stock.intervals.get(product_key(key)) or {}).get("name") or key
@@ -248,7 +251,7 @@ async def async_replaced(hass: HomeAssistant, key: str, by: str | None = None, d
 
 async def async_change_scanned(hass: HomeAssistant, key: str, scanner: str | None, notify: str | None) -> None:
     """#318: the tag of a change item was scanned – event, and a push *Changed today?* with a button."""
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     info = stock.intervals.get(key)
@@ -311,7 +314,7 @@ def async_stop_sensors(hass: HomeAssistant) -> None:
 
 
 async def _overview(hass: HomeAssistant) -> dict[str, Any]:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     return {"changes": change_list(hass, await async_get_stock(hass))}
 
@@ -341,7 +344,8 @@ async def ws_changes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
 @journal_user
 async def ws_change_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """A change item: weeks or months, optionally a code and a sensor with a threshold. Without stock is fine."""
-    from .stock import SIGNAL_STOCK_CHANGED, async_dispatcher_send, async_get_stock, product_key  # noqa: PLC0415
+    from .stock import SIGNAL_STOCK_CHANGED, async_dispatcher_send  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     name = " ".join(msg["name"].split())
@@ -398,7 +402,7 @@ async def ws_change_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
 @websocket_api.async_response
 @journal_user
 async def ws_change_delete(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     if stock.intervals.pop(msg["key"], None) is not None:

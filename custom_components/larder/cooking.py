@@ -22,14 +22,15 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
 
 from .const import DATA_STOCK, DOMAIN, PACK_KINDS
 from .conversions import need_amount
 from .devices import device_of, entry_of
 from .entity import kind_of
+from .entries import entity_id_of
 from .expiry import collect_expiring
 from .journal import journal_user
+from .keys import product_key
 from .kitchen import celsius_in, substitutes_for, to_metric
 from .product_units import (
     base_name,
@@ -61,12 +62,11 @@ def _staple(line: str) -> bool:
 
 def stock_items(hass: HomeAssistant) -> list[dict[str, Any]]:
     """Everything filled with food (containers, bags, packs), earliest date first, without a date last."""
-    from .stock import pack_entries, product_key  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import pack_entries  # noqa: PLC0415 - avoids an import cycle
 
     items = [i for i in collect_expiring(hass, days=None, include_expired=True, include_undated=True, vouchers=False) if (i.get("content") or "").strip()]
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     packs = {p["cc"]: p for p in pack_entries(hass)}
-    registry = er.async_get(hass)
     for item in items:
         device = device_of(hass, item["cc"])
         item["device_id"] = device.id if device else None
@@ -77,7 +77,7 @@ def stock_items(hass: HomeAssistant) -> list[dict[str, Any]]:
         if stock is not None and (own := stock.conversions.get(product_key(item["content"]))):
             item["conversions"] = own  # 7.15 (#405): own spoon / piece weights  # 6.11 (#254): a recipe asking for the group accepts every member
         # 6.15 (#261): nutrition of the product (Open Food Facts), per 100 g
-        content_id = registry.async_get_entity_id("text", DOMAIN, f"{item['cc']}_content")
+        content_id = entity_id_of(hass, "text", item["cc"], "content")
         attrs = (hass.states.get(content_id).attributes if content_id and hass.states.get(content_id) else {}) or {}
         if attrs.get("kcal_100g") is not None:
             item["nutrition"] = {"kcal": float(attrs["kcal_100g"]), **parse_nutrients(attrs.get("nutrients"))}
@@ -303,12 +303,11 @@ async def _async_use_up(
     from .stock import async_take_one  # noqa: PLC0415
     from .weight_service import async_take_amount  # noqa: PLC0415
 
-    registry = er.async_get(hass)
     history = await async_get_history(hass)
     emptied = taken = 0
 
     def state(domain: str, cc: str, key: str) -> str | None:
-        entity_id = registry.async_get_entity_id(domain, DOMAIN, f"{cc}_{key}")
+        entity_id = entity_id_of(hass, domain, cc, key)
         st = hass.states.get(entity_id) if entity_id else None
         return st.state if st is not None and st.state not in ("unknown", "unavailable") else None
 
@@ -343,12 +342,12 @@ async def _async_use_up(
         except ValueError:
             quantity = 0
         unit = state("select", cc, "unit") or "portions"
-        number_id = registry.async_get_entity_id("number", DOMAIN, f"{cc}_portions")
+        number_id = entity_id_of(hass, "number", cc, "portions")
         if quantity > 1 and unit in ("portions", "pieces", "slices") and number_id:
             await hass.services.async_call("number", "set_value", {"entity_id": number_id, "value": quantity - 1}, blocking=True)
             taken += 1
             continue
-        button = registry.async_get_entity_id("button", DOMAIN, f"{cc}_empty_container")
+        button = entity_id_of(hass, "button", cc, "empty_container")
         if button:
             history.set_pending(cc, "eaten")
             try:
@@ -366,7 +365,7 @@ def recipe_cost(hass: HomeAssistant, lines: list[str], items: list[dict[str, Any
     Proportional when amount and size are known (200 g of a 500 g pack), by the piece for counts, else one pack.
     Lines without a known price count as `unpriced`; salt, pepper and the like are left out.
     """
-    from .stock import product_key, stock_overview  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import stock_overview  # noqa: PLC0415 - avoids an import cycle
 
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     if stock is None:

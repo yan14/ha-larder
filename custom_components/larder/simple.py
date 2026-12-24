@@ -20,6 +20,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .const import DOMAIN, FEATURES, SIGNAL_SETTINGS_CHANGED
 from .journal import journal_user
+from .keys import product_key
 
 DATA_SIMPLE = "simple_setup"
 MIN_QUERY = 3
@@ -28,7 +29,6 @@ MIN_QUERY = 3
 def related_contents(hass: HomeAssistant, query: str, groups: dict[str, str] | None = None) -> list[dict[str, str]]:
     """Stored contents that do not contain the query but belong to it (kind or group) – for the search."""
     from . import shelf_life  # noqa: PLC0415
-    from .stock import product_key  # noqa: PLC0415
     from .tidy import stored_items  # noqa: PLC0415
 
     q = " ".join(query.split()).casefold()
@@ -60,7 +60,7 @@ def related_contents(hass: HomeAssistant, query: str, groups: dict[str, str] | N
 @websocket_api.async_response
 @journal_user
 async def ws_search_related(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     connection.send_result(msg["id"], {"related": related_contents(hass, msg["q"], stock.groups)})

@@ -6,7 +6,7 @@ import shutil
 import pytest
 
 from custom_components.larder.nfc import EVENT_SHORTCUT_SCANNED, async_get_nfc
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from custom_components.larder.together import EVENT_SHOPPING_STARTED
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr

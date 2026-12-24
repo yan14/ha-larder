@@ -1,7 +1,7 @@
 """Tests Block 63 (6.12): groups in the stock."""
 
 from custom_components.larder.product_units import group_suggestions
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 

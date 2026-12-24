@@ -3,7 +3,7 @@
 from custom_components.larder.const import DOMAIN
 from custom_components.larder.estimate import async_get_estimator
 from custom_components.larder.repair_hints import ISSUE_LONG_EXPIRED, ISSUE_NO_AREA, async_get_repairs
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, device_registry as dr
 

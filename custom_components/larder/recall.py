@@ -27,7 +27,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
+from homeassistant.helpers import area_registry as ar, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
@@ -36,6 +36,7 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_CC, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, SIGNAL_STOCK_CHANGED
 from .devices import device_of
 from .entity import kind_of
+from .entries import entity_id_of
 from .estimate import async_get_estimator
 from .journal import journal_user
 from .singleton import async_singleton
@@ -176,18 +177,17 @@ def match(warning: dict[str, Any], item: dict[str, Any]) -> str | None:
 
 def stock_items(hass: HomeAssistant) -> list[dict[str, Any]]:
     """Everything with content: containers, bags, packs (content, brand, barcode, place)."""
-    registry = er.async_get(hass)
     dr.async_get(hass)
     out = []
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get(CONF_CC)
         if not cc or entry.data.get("kind") == "voucher":
             continue  # vouchers are never matched against recalls
-        entity_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+        entity_id = entity_id_of(hass, "text", cc, "content")
         state = hass.states.get(entity_id) if entity_id else None
         if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE) or not state.state.strip():
             continue
-        comp_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_compartment")
+        comp_id = entity_id_of(hass, "text", cc, "compartment")
         comp = hass.states.get(comp_id) if comp_id else None
         device = device_of(hass, cc)
         area = None
@@ -293,7 +293,7 @@ class Recalls:
         return [w for w in out if read is None or w["id"] not in read]
 
     async def async_notify(self) -> list[dict[str, Any]]:
-        from .stock import async_get_stock  # noqa: PLC0415 - avoids an import cycle
+        from .stock_data import async_get_stock  # noqa: PLC0415 - avoids an import cycle
 
         stock = await async_get_stock(self.hass)
         found = self.matches(stock.recalls_read)
@@ -345,7 +345,7 @@ async def async_get_recalls(hass: HomeAssistant) -> Recalls:
 @websocket_api.async_response
 @journal_user
 async def ws_recalls(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     recalls = await async_get_recalls(hass)
     stock = await async_get_stock(hass)
@@ -356,7 +356,7 @@ async def ws_recalls(hass: HomeAssistant, connection: websocket_api.ActiveConnec
 @websocket_api.async_response
 @journal_user
 async def ws_recall_read(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     recalls = await async_get_recalls(hass)
     stock = await async_get_stock(hass)

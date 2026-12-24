@@ -16,10 +16,11 @@ import voluptuous as vol
 
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import config_validation as cv, entity_registry as er
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_extract_entity_ids
 
 from .const import DOMAIN, SERVICE_MARK_OPENED
+from .entries import entity_id_of
 
 
 def _error(key: str, **placeholders: str) -> ServiceValidationError:
@@ -57,7 +58,7 @@ async def async_open_product(hass: HomeAssistant, product: str, days: int | None
         raise _error("not_in_stock", product=product)
     opened = [r for r in found if r["opened"]]
     row = sorted(opened or found, key=lambda r: (r["best_before"] or "9999", r["area"].casefold()))[0]
-    date_id = er.async_get(hass).async_get_entity_id("date", DOMAIN, f"{row['cc']}_best_before")
+    date_id = entity_id_of(hass, "date", row["cc"], "best_before")
     out = {"product": row["content"], "area": row["area"], "area_id": row["area_id"], "device_id": row["device_id"], "date_entity_id": date_id}
     if opened:
         return {**out, "already_open": True, "best_before": row["best_before"]}

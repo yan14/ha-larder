@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.28.0
+
+Block 113: code review, larger points. Nothing changes in use; Larder opens and books faster.
+
+- **The dashboard opens faster over a slow connection:** its parts are fetched at the same time instead of one after the other. Measured with a simulated delay per file: 60 ms 5.5 → 1.4 s, 150 ms 10.2 → 2.5 s (#482).
+- **A booking only works out its own product** instead of every entry: with 282 entries 56 → 6 ms, with 500 entries 80 → 10 ms. Once a day everything is worked out again. *Data gaps* takes half the time (#479).
+- **Full, rest and opened** of packs counted in g / ml are worked out in one place, with a test for putting away, taking, counting, moving and undo (#472).
+- The value of a difference in the **stocktake summary** is also known when the size of a full pack comes from its weights or the package.
+- The entities of an entry and their values are read in one place (#480).
+- **Large files split:** larder-dashboard.js 5,350 → 2,470 lines, stock.py 1,951 → 790 (#481).
+
 ## 7.27.0
 
 Block 112: code review. Nothing changes in use; Larder starts and answers faster.

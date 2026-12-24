@@ -32,6 +32,7 @@ from homeassistant.util import slugify
 
 from .const import CONF_CC, DATA_STOCK, DOMAIN, EVENT_DOSE_SCANNED, larder_ids, panel_path
 from .devices import device_of, entry_of
+from .entries import entity_id_of
 from .estimate import async_get_estimator
 from .singleton import async_singleton
 
@@ -249,7 +250,7 @@ class NfcTags:
                 await async_rechargeable_scanned(self.hass, key, scanner, self._notify_service(scanner))
                 return
             from .changes import async_change_scanned, change_by_code  # noqa: PLC0415
-            from .stock import async_get_stock  # noqa: PLC0415
+            from .stock_data import async_get_stock  # noqa: PLC0415
 
             if (key := change_by_code(await async_get_stock(self.hass), tag_id=tag_id)) is not None:
                 # 6.31 (#318): a change item – push "changed today?" to the scanning phone
@@ -421,12 +422,10 @@ class NfcTags:
 
     def _message(self, cc: str) -> str:
         from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
-        from homeassistant.helpers import entity_registry as er
 
-        registry = er.async_get(self.hass)
         parts: list[str] = []
         for domain, key in (("text", "content"), ("date", "best_before")):
-            entity_id = registry.async_get_entity_id(domain, DOMAIN, f"{cc}_{key}")
+            entity_id = entity_id_of(self.hass, domain, cc, key)
             state = self.hass.states.get(entity_id) if entity_id else None
             if state and state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE, ""):
                 label = ""

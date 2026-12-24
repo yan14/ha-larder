@@ -9,13 +9,14 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
-from homeassistant.helpers import config_validation as cv, entity_registry as er
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .const import CONF_CC, CONF_VACUUM_DEFAULT, DOMAIN, EVENT_DOSE_SCANNED, KIND_BAG, SIGNAL_SETTINGS_CHANGED
 from .devices import device_of
 from .disposable import DATA_RETIRED, retired_text
 from .entity import kind_of
+from .entries import entity_id_of
 from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, features
 from .journal import journal_user
 from .nfc import SHORTCUTS, async_get_nfc
@@ -23,7 +24,7 @@ from .pets import settings_info as pets_info
 from .qr import parse_qr
 from .sections import section_order
 from .shopping import any_list
-from .stock import async_get_stock
+from .stock_data import async_get_stock
 
 DATA_WS_REGISTERED = "websocket_registered"
 
@@ -270,13 +271,12 @@ async def ws_vacuum_answer(
     stock.save_now()
     changed = 0
     if not msg["has_sealer"]:
-        registry = er.async_get(hass)
         for entry in hass.config_entries.async_entries(DOMAIN):
             cc = entry.data.get(CONF_CC)
             if not cc:
                 continue
-            switch = registry.async_get_entity_id("switch", DOMAIN, f"{cc}_vacuum")
-            content = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+            switch = entity_id_of(hass, "switch", cc, "vacuum")
+            content = entity_id_of(hass, "text", cc, "content")
             state = hass.states.get(switch) if switch else None
             filled = hass.states.get(content) if content else None
             # only empty containers: what is stored keeps what it was stored with

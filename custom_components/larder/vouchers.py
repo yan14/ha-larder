@@ -19,12 +19,13 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_CC, DOMAIN, KIND_VOUCHER, larder_id
 from .entity import kind_of
+from .entries import entity_id_of
 from .journal import journal_user
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
@@ -92,7 +93,7 @@ async def _async_empty(hass: HomeAssistant, cc: str, outcome: str) -> None:
     """Empty the voucher like the card does: the history keeps content, date and value."""
     from .history import async_get_history  # noqa: PLC0415 - avoids an import cycle
 
-    button = er.async_get(hass).async_get_entity_id("button", DOMAIN, f"{cc}_empty_container")
+    button = entity_id_of(hass, "button", cc, "empty_container")
     (await async_get_history(hass)).set_pending(cc, outcome)
     await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
 
@@ -100,14 +101,13 @@ async def _async_empty(hass: HomeAssistant, cc: str, outcome: str) -> None:
 def voucher_stats(hass: HomeAssistant, records: list[dict[str, Any]], today: date | None = None) -> dict[str, Any]:
     """Open vouchers and their value; redeemed and expired value of the last 12 months (from the history)."""
     today = today or dt_util.now().date()
-    registry = er.async_get(hass)
     count = 0
     open_value = 0.0
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get(CONF_CC)
         if not cc or kind_of(entry) != KIND_VOUCHER:
             continue
-        entity_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+        entity_id = entity_id_of(hass, "text", cc, "content")
         state = hass.states.get(entity_id) if entity_id else None
         if state is None or not str(state.state).strip() or state.state in ("unknown", "unavailable"):
             continue

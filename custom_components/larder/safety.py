@@ -19,6 +19,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
 from .journal import journal_user
+from .keys import product_key
 
 
 @websocket_api.websocket_command(
@@ -32,8 +33,6 @@ from .journal import journal_user
 @journal_user
 async def ws_product_use_by(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#250: use-by (True) or best-before date (False) for all entries of a product; None: by the table again."""
-    from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
-
     key = product_key(msg["content"])
     changed = 0
     for entry in hass.config_entries.async_entries(DOMAIN):

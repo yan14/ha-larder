@@ -21,6 +21,7 @@ from homeassistant.helpers import config_validation as cv
 
 from .checkout import packs_of
 from .const import DOMAIN, KIND_PACK
+from .keys import product_key
 from .leisure_log import api_info, async_require_admin
 from .pets import is_pet, pets_list
 from .shopping import _base, default_list, is_leisure_product, leisure_list, product_list
@@ -49,7 +50,9 @@ async def async_add_product(
     note: str | None = None, leisure: bool = False,
 ) -> dict[str, Any]:
     from .estimate import async_get_estimator  # noqa: PLC0415
-    from .stock import _TRACKED_PRODUCT, async_get_stock, product_key, shopping_text, stock_overview  # noqa: PLC0415
+    from .stock import _TRACKED_PRODUCT, shopping_text  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
+    from .stock_view import stock_overview  # noqa: PLC0415
 
     estimator = await async_get_estimator(hass)
     stock = await async_get_stock(hass)
@@ -57,7 +60,7 @@ async def async_add_product(
     key = product_key(name)
     known = {
         **((stock.minimums.get(key) or {}).get("product") or {}),
-        **{k: v for k, v in (next((p for p in stock_overview(hass, stock.minimums, stock) if p["key"] == key), None) or {}).items() if v},
+        **{k: v for k, v in (next((p for p in stock_overview(hass, stock.minimums, stock, {key}) if p["key"] == key), None) or {}).items() if v},
     }
     name = known.get("name") or name
     if brand and brand.casefold() != str(known.get("brand") or "").casefold():
@@ -130,7 +133,7 @@ def async_setup_shop_service(hass: HomeAssistant) -> None:
         return
 
     async def add(call: ServiceCall) -> dict[str, Any]:
-        from .stock import async_get_stock  # noqa: PLC0415
+        from .stock_data import async_get_stock  # noqa: PLC0415
 
         await async_get_stock(hass)
         if call.data["leisure"] or is_leisure_product(hass, call.data["product"]):

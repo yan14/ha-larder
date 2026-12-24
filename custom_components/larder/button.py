@@ -14,6 +14,7 @@ from .devices import device_of
 from .entity import LarderConfigEntry, LarderEntity, LarderRuntime
 from .estimate import storage_context
 from .history import async_get_history, build_record
+from .keys import product_key
 from .shelf_life import split_items
 from .shopping import async_add_to_shopping_list, shopping_list_for
 
@@ -110,8 +111,6 @@ class LarderEmptyButton(ButtonEntity, LarderEntity):
         product = dict(self._product_data() or {})
         stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
         if "price" not in product and stock is not None and self._kind != "container":
-            from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
-
             if remembered := stock.prices.get(product_key(content)):
                 product["price"] = remembered["price"]
                 product["price_source"] = remembered.get("source")

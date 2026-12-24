@@ -9,7 +9,7 @@ import voluptuous as vol
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
-from homeassistant.helpers import config_validation as cv, entity_registry as er
+from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -25,6 +25,7 @@ from .const import (
     pick,
 )
 from .entity import kind_of
+from .entries import entity_id_of
 from .estimate import feature_on, storage_context
 
 DATA_SERVICE_REGISTERED = "get_expiring_registered"
@@ -450,7 +451,6 @@ def collect_expiring(
     from .household import leisure_area_ids  # noqa: PLC0415
 
     hidden = set() if leisure else leisure_area_ids(hass)
-    registry = er.async_get(hass)
     soon = soon_days(hass, "medicine" if medicines else None)
     if medicines and days is None:
         days = soon
@@ -467,7 +467,7 @@ def collect_expiring(
             continue  # 6.16 (#263): switched off – no reminders either
         if hidden and (device := device_of(hass, cc, entry)) is not None and device.area_id in hidden:
             continue
-        date_id = registry.async_get_entity_id("date", DOMAIN, f"{cc}_best_before")
+        date_id = entity_id_of(hass, "date", cc, "best_before")
         state = hass.states.get(date_id) if date_id else None
         best: date | None = None
         if state is not None and state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):
@@ -484,7 +484,7 @@ def collect_expiring(
             # expired vouchers are worth nothing any more: never in the reminder
             if (days is not None and left > days) or (left < 0 and (not include_expired or voucher)):
                 continue
-        content_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+        content_id = entity_id_of(hass, "text", cc, "content")
         content_state = hass.states.get(content_id) if content_id else None
         content = (
             content_state.state
@@ -492,13 +492,13 @@ def collect_expiring(
             and content_state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE)
             else ""
         )
-        quantity_id = registry.async_get_entity_id("number", DOMAIN, f"{cc}_portions")
+        quantity_id = entity_id_of(hass, "number", cc, "portions")
         quantity_state = hass.states.get(quantity_id) if quantity_id else None
         try:
             quantity = int(float(quantity_state.state)) if quantity_state is not None else 0
         except ValueError:
             quantity = 0
-        unit_id = registry.async_get_entity_id("select", DOMAIN, f"{cc}_unit")
+        unit_id = entity_id_of(hass, "select", cc, "unit")
         unit_state = hass.states.get(unit_id) if unit_id else None
         unit = unit_state.state if unit_state is not None and unit_state.state in UNITS else DEFAULT_UNIT
         items.append(

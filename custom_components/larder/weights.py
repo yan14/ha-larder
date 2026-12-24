@@ -18,6 +18,7 @@ from __future__ import annotations
 from typing import Any
 
 from .const import KIND_BAG, KIND_CONTAINER, PACK_KINDS
+from .keys import product_key
 
 WEIGHT_KEYS = ("tare", "gross", "net")
 MAX_GRAMS = 100000.0
@@ -125,8 +126,6 @@ def is_container(kind: str | None) -> bool:
 
 def defaults_for(stock: Any, content: str | None, kind: str | None, cc: str | None, package: str | None, amount: tuple[float, str] | None) -> dict[str, tuple[float, str]]:
     """Weights known without entering anything: remembered empty weight, package size or the amount itself."""
-    from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
-
     defaults: dict[str, tuple[float, str]] = {}
     if stock is not None:
         if is_container(kind) and cc and cc in stock.container_tares:
@@ -138,6 +137,33 @@ def defaults_for(stock: Any, content: str | None, kind: str | None, cc: str | No
     elif stock is not None and content and (size := stock.size_of(content, package)) and size["unit"] in ("g", "ml"):
         defaults["net"] = (size["amount"], size.get("source") or "package")
     return defaults
+
+
+# ---------- 7.28 (#472): full, rest and opened of packs counted in g / ml – worked out only here ----------
+
+
+def held_amount(unit: str | None, count: Any) -> tuple[float, str] | None:
+    """What an entry counted in g / ml holds (`unit`, `count`: the values of its two entities); None for pieces."""
+    if unit not in ("grams", "milliliters"):
+        return None
+    try:
+        return (float(count), "g" if unit == "grams" else "ml")
+    except (TypeError, ValueError):
+        return None
+
+
+def is_open(attrs: dict[str, Any], weights: dict[str, Any] | None = None) -> Any:
+    """The day a pack was opened; True when it holds less than a full one and nobody said since when (7.24.2)."""
+    return attrs.get("opened") or (attrs if weights is None else weights).get("opened_rest")
+
+
+def full_weights(attrs: dict[str, Any], *, stock: Any, content: str | None, kind: str | None, cc: str | None = None) -> dict[str, Any]:
+    """The weights of the full pack, however much is left: entered or calculated, else of the package, else what it held at first."""
+    given, order = entered_of(attrs)
+    whole = defaults_for(stock, content, kind, cc, attrs.get("package"), None)
+    if "net" not in whole and (start := _num(attrs.get("start_amount"))):
+        whole["net"] = (start, "start")
+    return combine(given, order, whole)
 
 
 def summary(
@@ -163,11 +189,7 @@ def summary(
     elif amount:
         # a pack counted in g / ml: the amount is the content now. 7.23.1: the weights of the full pack can be entered
         # as well; the empty weight comes from them
-        given, given_order = entered_of(attrs)
-        whole = defaults_for(stock, content, kind, cc, attrs.get("package"), None)
-        if "net" not in whole and (start := _num(attrs.get("start_amount"))):
-            whole["net"] = (start, "start")
-        full = combine(given, given_order, whole)
+        full = full_weights(attrs, stock=stock, content=content, kind=kind, cc=cc)
         by_hand = full["source"].get("tare") in ("entered", "calculated")
         entered, order = ({"tare": full["values"]["tare"]}, ["tare"]) if by_hand else ({}, [])
     else:

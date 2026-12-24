@@ -7,12 +7,13 @@ from typing import Any
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
 
 from . import shelf_life
-from .const import DOMAIN, larder_id
+from .const import larder_id
 from .devices import entry_of
 from .entity import is_main, kind_of
+from .entries import entity_id_of
 from .expiry import days_left
 
 CONF_DAYS = "days"
@@ -34,10 +35,9 @@ def read(hass: HomeAssistant, device_id: str) -> dict[str, Any] | None:
     """Content, best-before date and days left as they are now; None while the entry is not there (or loading)."""
     if (found := entry_kind(hass, device_id)) is None:
         return None
-    registry = er.async_get(hass)
 
     def value(platform: str, key: str) -> str | None:
-        entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{found[0]}_{key}")
+        entity_id = entity_id_of(hass, platform, found[0], key)
         state = hass.states.get(entity_id) if entity_id else None
         return state.state if state else None
 

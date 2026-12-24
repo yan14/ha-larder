@@ -2,7 +2,9 @@
 
 from custom_components.larder.cooking import match_ingredients, stock_items
 from custom_components.larder.product_units import amount_text, line_amount, parse_size, unit_price
-from custom_components.larder.stock import _shopping_entry, async_get_stock, pack_entries
+from custom_components.larder.stock import _shopping_entry
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, entity_registry as er
 

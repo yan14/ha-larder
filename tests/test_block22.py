@@ -1,7 +1,7 @@
 """Tests Block 22 (4.2): barcode dialog – used up / thrown away per pack, prefill for a new pack."""
 
 from custom_components.larder.history import async_get_history
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 

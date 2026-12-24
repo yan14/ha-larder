@@ -4,7 +4,8 @@ from datetime import timedelta
 import uuid
 
 from custom_components.larder.shopping_mode import async_check_recurring, recurring_due
-from custom_components.larder.stock import async_get_stock, pack_entries
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.components import todo as ha_todo
 from homeassistant.components.todo import TodoItem, TodoItemStatus, TodoListEntity, TodoListEntityFeature
 from homeassistant.core import HomeAssistant

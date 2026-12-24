@@ -21,7 +21,7 @@ from homeassistant.components import websocket_api
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import config_validation as cv, entity_registry as er
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
@@ -29,8 +29,10 @@ from homeassistant.util import dt as dt_util
 from .const import DATA_STOCK, DOMAIN, SIGNAL_STOCK_CHANGED
 from .devices import cc_of_device, device_of, entry_of
 from .entity import kind_of
+from .entries import entity_id_of, state_of
 from .journal import journal_user
-from .weights import WeightError, amount_text, entry_amount, is_container, summary, update_entered
+from .keys import product_key
+from .weights import WeightError, amount_text, entry_amount, held_amount, is_container, is_open, summary, update_entered
 
 _LOGGER = logging.getLogger(__name__)
 SERVICE_SET_WEIGHT = "set_weight"
@@ -49,21 +51,10 @@ def _stock(hass: HomeAssistant) -> Any:
     return hass.data.get(DOMAIN, {}).get(DATA_STOCK)
 
 
-def _state(hass: HomeAssistant, platform: str, cc: str, key: str) -> Any:
-    entity_id = er.async_get(hass).async_get_entity_id(platform, DOMAIN, f"{cc}_{key}")
-    st = hass.states.get(entity_id) if entity_id else None
-    return None if st is None or st.state in (STATE_UNKNOWN, STATE_UNAVAILABLE) else st
-
-
 def _amount(hass: HomeAssistant, cc: str) -> tuple[float, str] | None:
     """What a container or a pack counted in g / ml holds now."""
-    unit, count = _state(hass, "select", cc, "unit"), _state(hass, "number", cc, "portions")
-    if unit is None or count is None or unit.state not in ("grams", "milliliters"):
-        return None
-    try:
-        return (float(count.state), "g" if unit.state == "grams" else "ml")
-    except ValueError:
-        return None
+    unit, count = state_of(hass, "select", cc, "unit"), state_of(hass, "number", cc, "portions")
+    return held_amount(unit.state, count.state) if unit is not None and count is not None else None
 
 
 class Target:
@@ -104,11 +95,11 @@ class Target:
         self.amount = (round(value, 1), unit)
 
     async def mark_opened(self) -> None:
-        if self.product.get("opened") or self.weights().get("opened_rest"):
+        if is_open(self.product, self.weights()):
             return  # 7.24.2: open for longer already – today would be the wrong day
         from .opened_service import best_before_entity  # noqa: PLC0415
 
-        date_id = er.async_get(self.hass).async_get_entity_id("date", DOMAIN, f"{self.cc}_best_before")
+        date_id = entity_id_of(self.hass, "date", self.cc, "best_before")
         entity = best_before_entity(self.hass, date_id) if date_id else None
         if entity is not None:
             await entity.async_mark_opened(None)
@@ -118,8 +109,6 @@ class Target:
 
 def _remember_tare(hass: HomeAssistant, target: Target) -> None:
     """The empty weight for the next pack of the product, or for this container."""
-    from .stock import product_key  # noqa: PLC0415
-
     stock = _stock(hass)
     tare = target.weights().get("tare_grams")
     if stock is None or tare is None or (target.weights().get("weights_source") or {}).get("tare") == "remembered":
@@ -267,7 +256,7 @@ async def async_take_amount(hass: HomeAssistant, cc: str, amount: float, outcome
             else:
                 await _use_up_one(hass, cc, outcome)
             return {"taken": round(have, 1), "left": 0, "unit": target.amount[1], "short": round(remaining - have, 1) if remaining > have else 0, "emptied": 1}
-        if not is_container(target.kind) and not target.product.get("opened") and not target.weights().get("opened_rest"):
+        if not is_container(target.kind) and not is_open(target.product, target.weights()):
             # 7.24.2: the first take opens it. The best-before date stays: nobody asked to change it
             await target.content.async_set_product({"opened": dt_util.now().date().isoformat()}, replace=False)
         await target.set_amount(have - remaining)
@@ -314,7 +303,7 @@ async def async_take_amount(hass: HomeAssistant, cc: str, amount: float, outcome
 
 
 def _count(hass: HomeAssistant, cc: str) -> int:
-    portions = _state(hass, "number", cc, "portions")
+    portions = state_of(hass, "number", cc, "portions")
     try:
         return int(float(portions.state)) if portions is not None else 1
     except ValueError:
@@ -325,7 +314,7 @@ async def _empty_container(hass: HomeAssistant, cc: str, outcome: str) -> None:
     from .history import async_get_history  # noqa: PLC0415
 
     history = await async_get_history(hass)
-    button = er.async_get(hass).async_get_entity_id("button", DOMAIN, f"{cc}_empty_container")
+    button = entity_id_of(hass, "button", cc, "empty_container")
     if not button:
         return
     history.set_pending(cc, outcome)
@@ -340,7 +329,7 @@ async def _empty_container(hass: HomeAssistant, cc: str, outcome: str) -> None:
 
 def product_amount(hass: HomeAssistant, content: str | None) -> dict[str, Any] | None:
     """What all packs of a product hold together (opened ones: what is left); None when not known for every pack."""
-    from .stock import pack_entries, product_key  # noqa: PLC0415
+    from .stock_view import pack_entries  # noqa: PLC0415
 
     stock = _stock(hass)
     key = product_key(content)
@@ -362,7 +351,7 @@ def product_amount(hass: HomeAssistant, content: str | None) -> dict[str, Any] |
 
 def how_much(hass: HomeAssistant, rows: list[dict[str, Any]]) -> dict[str, Any]:
     """7.15 (#407): the amount of the entries a spoken name matched – opened packs, full packs, containers."""
-    from .stock import pack_entries  # noqa: PLC0415
+    from .stock_view import pack_entries  # noqa: PLC0415
 
     stock = _stock(hass)
     packs = {p["cc"]: p for p in pack_entries(hass)}
@@ -392,7 +381,7 @@ def how_much(hass: HomeAssistant, rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 async def async_check_min_amount(hass: HomeAssistant, content: str | None) -> bool:
     """Below the minimum by amount: onto the shopping list and `larder_running_low` (once until it is enough again)."""
-    from .stock import EVENT_RUNNING_LOW, async_shop_product, product_key, shopping_list_for  # noqa: PLC0415
+    from .stock import EVENT_RUNNING_LOW, async_shop_product, shopping_list_for  # noqa: PLC0415
 
     stock = _stock(hass)
     key = product_key(content)
@@ -438,8 +427,6 @@ async def async_check_min_amount(hass: HomeAssistant, content: str | None) -> bo
 
 
 def set_min_amount(hass: HomeAssistant, content: str, amount: float | None, unit: str | None = None) -> None:
-    from .stock import product_key  # noqa: PLC0415
-
     stock = _stock(hass)
     key = product_key(content)
     if stock is None or not key:
@@ -456,8 +443,6 @@ def set_min_amount(hass: HomeAssistant, content: str, amount: float | None, unit
 
 def set_conversion(hass: HomeAssistant, content: str, unit: str, grams: float | None) -> None:
     """#405: own weight of a spoon, a cup or a piece of a product (*1 Zwiebel ≈ 80 g*)."""
-    from .stock import product_key  # noqa: PLC0415
-
     stock = _stock(hass)
     key = product_key(content)
     if stock is None or not key or unit not in CONVERSION_UNITS:
@@ -673,8 +658,6 @@ async def ws_pack_weight_info(hass: HomeAssistant, connection: websocket_api.Act
     if (amount := product_amount(hass, result["product"])) is not None:
         result["product_amount"] = amount
     if stock is not None:
-        from .stock import product_key  # noqa: PLC0415
-
         if limit := stock.min_amounts.get(product_key(result["product"])):
             result["min_amount"] = limit["amount"]
     connection.send_result(msg["id"], result)
@@ -708,8 +691,6 @@ async def ws_min_amount(hass: HomeAssistant, connection: websocket_api.ActiveCon
 @journal_user
 async def ws_conversion_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     set_conversion(hass, msg["content"], msg["unit"], msg["grams"])
-    from .stock import product_key  # noqa: PLC0415
-
     stock = _stock(hass)
     connection.send_result(msg["id"], {"conversions": (stock.conversions.get(product_key(msg["content"])) if stock is not None else None) or {}})
 

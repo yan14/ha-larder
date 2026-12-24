@@ -8,7 +8,8 @@ from pytest_homeassistant_custom_component.common import async_capture_events
 import yaml
 
 from custom_components.larder.recall import FEED_URL, async_get_recalls, match, parse_feed
-from custom_components.larder.stock import async_check_running_low, async_get_stock
+from custom_components.larder.stock import async_check_running_low
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.util import dt as dt_util

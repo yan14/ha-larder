@@ -4,7 +4,7 @@ from custom_components.larder.product_groups import parse_groups
 from custom_components.larder.product_units import group_suggestions
 from custom_components.larder.recipe_book import async_get_recipe_book
 from custom_components.larder.recipe_translate import build_instructions, numbers
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 

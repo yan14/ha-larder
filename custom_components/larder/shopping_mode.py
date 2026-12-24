@@ -26,10 +26,13 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, KIND_PACK, PACK_KINDS
 from .journal import journal_user
+from .keys import product_key, store_key
 from .request_ids import REQUEST_ID, idempotent
 from .sections import merge_order, section_of, section_order
 from .shopping import async_add_to_shopping_list, default_list, shopping_list_for
-from .stock import _known_product, async_add_known, async_find_by_code, async_get_stock, pack_entries, product_key
+from .stock import _known_product, async_add_known, async_find_by_code
+from .stock_data import async_get_stock
+from .stock_view import pack_entries, pack_of
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -88,7 +91,6 @@ def known_for(
 def _picture(hass: HomeAssistant, content: str, fallback: str | None) -> str | None:
     """6.24 (#309): the own photo of the product, else the picture from Open Food Facts (None while switched off)."""
     from .pictures import DATA_PICTURES, pictures_on  # noqa: PLC0415
-    from .stock import product_key  # noqa: PLC0415
 
     if not pictures_on(hass):
         return None
@@ -115,7 +117,6 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None, lei
     """
     from .checkout import async_get_checkout, expected_total  # noqa: PLC0415
     from .season import async_get_season  # noqa: PLC0415
-    from .stock import store_key  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     checkout = await async_get_checkout(hass)
@@ -244,7 +245,6 @@ async def async_shopping_check(
     await hass.services.async_call(
         "todo", "update_item", {"entity_id": entity_id, "item": uid, "status": "completed"}, blocking=True
     )
-    from .stock import store_key  # noqa: PLC0415
     from .store_order import note_tick  # noqa: PLC0415
 
     if (skey := store_key(store)) and skey in stock.stores:  # 7.18 (#418): the way through the store
@@ -405,7 +405,7 @@ async def async_shopping_details(
     put_day = stock.put_away_day(device_id) or dt_util.now().date()
     if learn and "best_before" in ents:  # 7.19.2: an accepted estimate must not confirm itself
         stock.learn_buy_days(ents["content"].native_value or "", (best_before - put_day).days)
-    source = next((p for p in pack_entries(hass) if p["cc"] == cc), None)
+    source = pack_of(hass, cc)
     if source is None or source["count"] <= added:
         await ents["best_before"].async_set_value(best_before)
         return {"device_id": device_id}

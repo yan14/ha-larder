@@ -30,6 +30,7 @@ from .const import DATA_STOCK, DOMAIN, KIND_CONTAINER, PACK_KINDS, lang_code, la
 from .devices import entry_of
 from .entity import kind_of
 from .journal import async_get_journal, journal_scope, journal_user
+from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
 from .storage_guard import load_guarded
@@ -77,8 +78,6 @@ class Mixes:
         self._store.async_delay_save(lambda: {"mixes": list(self.mixes.values())}, 1)
 
     def put(self, mix_id: str | None, name: str, unit: str, parts: list[dict[str, Any]]) -> dict[str, Any]:
-        from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
-
         merged: dict[str, dict[str, Any]] = {}
         for part in parts:
             product = " ".join(part["product"].split())
@@ -113,7 +112,7 @@ async def async_get_mixes(hass: HomeAssistant) -> Mixes:
 
 def _sources(hass: HomeAssistant, items: list[dict[str, Any]], product: str, exclude: str | None) -> list[dict[str, Any]]:
     """Entries of the stock a part can come from, with a known amount: opened ones first, then the earliest date."""
-    from .stock import pack_entries, product_key  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import pack_entries  # noqa: PLC0415 - avoids an import cycle
 
     key = product_key(product)
     own = [i for i in items if product_key(i["content"]) == key] or [i for i in items if product_key(i.get("group")) == key]
@@ -160,8 +159,6 @@ def _attrs(hass: HomeAssistant, cc: str) -> dict[str, Any]:
 
 def _gram_price(hass: HomeAssistant, item: dict[str, Any], attrs: dict[str, Any]) -> float | None:
     """Euros per gram: the price of the pack (else the last known one) by its content."""
-    from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
-
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     price = attrs.get("price") or ((stock.prices.get(product_key(item["content"])) or {}).get("price") if stock is not None else None)
     size = stock.size_of(item["content"], attrs.get("package")) if stock is not None else None
@@ -209,8 +206,6 @@ def contents_of(used: list[dict[str, Any]], language: str | None) -> dict[str, A
 def _target(hass: HomeAssistant, device_id: str, name: str) -> tuple[str, Any, float]:
     """The container: empty, or with the rest of the same mix in grams. Returns cc, its entities and the rest."""
     from homeassistant.helpers import device_registry as dr  # noqa: PLC0415
-
-    from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
 
     device = dr.async_get(hass).async_get(device_id)
     cc = larder_id(device) if device else None
@@ -304,7 +299,7 @@ def _size(package: str | None) -> float | None:
 
 async def _async_take_back(hass: HomeAssistant, ids: list[str]) -> bool:
     """Undo these bookings together; False (nothing changed) when one of them was changed since."""
-    from .stock import async_get_stock  # noqa: PLC0415 - avoids an import cycle
+    from .stock_data import async_get_stock  # noqa: PLC0415 - avoids an import cycle
 
     journal = await async_get_journal(hass)
     await journal.async_flush()
@@ -325,8 +320,6 @@ async def _async_take_back(hass: HomeAssistant, ids: list[str]) -> bool:
 async def async_page(hass: HomeAssistant) -> dict[str, Any]:
     """All mixes with what is left of them; `low`: time to mix again."""
     from .cooking import stock_items  # noqa: PLC0415 - avoids an import cycle
-    from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
-
     held: dict[str, list[dict[str, Any]]] = {}
     for item in stock_items(hass):
         if item.get("kind") == KIND_CONTAINER and item.get("amount"):

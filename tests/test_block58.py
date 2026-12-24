@@ -1,7 +1,8 @@
 """Tests Block 58 (6.10): shopping list 2.0."""
 
 from custom_components.larder.shopping_mode import description_text
-from custom_components.larder.stock import async_get_stock, pack_entries
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 

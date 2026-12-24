@@ -20,13 +20,13 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 
 from .const import CONF_CC, DOMAIN, KIND_CONTAINER, SIGNAL_STOCK_CHANGED
 from .devices import cc_of_device
 from .entity import kind_of
+from .entries import entity_id_of
 from .journal import journal_user
 from .singleton import async_singleton
 from .storage_guard import load_guarded
@@ -132,7 +132,6 @@ class Sizes:
 
     def overview(self) -> list[dict[str, Any]]:
         """Per size: total, filled, free (fixed containers and loose boxes together)."""
-        registry = er.async_get(self.hass)
         rows: dict[str, dict[str, Any]] = {}
 
         def row(size: str) -> dict[str, Any]:
@@ -145,7 +144,7 @@ class Sizes:
             if not cc or kind_of(entry) != KIND_CONTAINER or cc not in self.containers:
                 continue
             info = self.containers[cc]
-            content_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content")
+            content_id = entity_id_of(self.hass, "text", cc, "content")
             state = self.hass.states.get(content_id) if content_id else None
             filled = state is not None and state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE) and bool(state.state.strip())
             if info.get("variable"):

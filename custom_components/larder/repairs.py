@@ -15,11 +15,12 @@ from homeassistant import data_entry_flow
 from homeassistant.components.repairs import RepairsFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.selector import AreaSelector
 
 from .const import DOMAIN
 from .devices import device_of
+from .entries import entity_id_of
 from .history import async_get_history
 from .repair_hints import (
     ISSUE_AREA_SCOPES,
@@ -105,9 +106,8 @@ class LarderFixFlow(RepairsFlow):
         if not items:
             return await self._done()
         if user_input is not None:
-            registry = er.async_get(self.hass)
             entity_ids = [
-                eid for _name, cc in items if (eid := registry.async_get_entity_id("date", DOMAIN, f"{cc}_best_before"))
+                eid for _name, cc in items if (eid := entity_id_of(self.hass, "date", cc, "best_before"))
             ]
             try:
                 await self.hass.services.async_call(
@@ -139,10 +139,9 @@ class LarderFixFlow(RepairsFlow):
         if not labels:
             return await self._done()
         if user_input is not None:
-            registry = er.async_get(self.hass)
             history = await async_get_history(self.hass)
             for cc in user_input.get("containers", []):
-                button = registry.async_get_entity_id("button", DOMAIN, f"{cc}_empty_container")
+                button = entity_id_of(self.hass, "button", cc, "empty_container")
                 if not button:
                     continue
                 history.set_pending(cc, "thrown")

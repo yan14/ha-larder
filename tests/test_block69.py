@@ -7,7 +7,7 @@ import pytest
 from custom_components.larder.journal import async_get_journal
 from custom_components.larder.plan import async_get_plan
 from custom_components.larder.recipe_book import async_get_recipe_book
-from custom_components.larder.stock import pack_entries
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import area_registry as ar

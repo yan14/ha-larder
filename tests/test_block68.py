@@ -6,7 +6,7 @@ from custom_components.larder.content_photo import sniff_type
 from custom_components.larder.gs1 import parse_gs1
 from custom_components.larder.product import API
 from custom_components.larder.receipt_photo import MAX_ITEMS, parse_items
-from custom_components.larder.stock import pack_entries
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 

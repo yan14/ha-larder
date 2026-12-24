@@ -5,7 +5,8 @@ from custom_components.larder.leisure_log import async_get_leisure_log
 from custom_components.larder.mixes import contents_of
 from custom_components.larder.reasons import report_lines, summarize, used_in
 from custom_components.larder.stats import async_monthly_report, async_statistics
-from custom_components.larder.stock import async_get_stock, pack_entries
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, device_registry as dr
 from homeassistant.util import dt as dt_util

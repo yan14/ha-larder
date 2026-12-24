@@ -9,11 +9,12 @@ import voluptuous as vol
 
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
-from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.util import dt as dt_util
 
 from .ai import ai_available, async_generate
 from .const import DIETS, DOMAIN, MAX_RECIPE_DAYS, SERVICE_SUGGEST_RECIPES, larder_ids
+from .entries import entity_id_of
 from .estimate import EstimateError, async_get_estimator
 from .expiry import _TEXT, collect_expiring, quantity_text
 from .product import allergen_name
@@ -160,7 +161,7 @@ def build_instructions(
 
 def _allergen_warning(hass: HomeAssistant, cc: str) -> list[str]:
     """Watched allergens of a container (attribute `allergen_warning` of the content entity)."""
-    entity_id = er.async_get(hass).async_get_entity_id("text", DOMAIN, f"{cc}_content")
+    entity_id = entity_id_of(hass, "text", cc, "content")
     state = hass.states.get(entity_id) if entity_id else None
     return list(state.attributes.get("allergen_warning") or []) if state else []
 

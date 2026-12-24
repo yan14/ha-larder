@@ -4,7 +4,7 @@ import pytest
 
 from custom_components.larder.recipe_print import build_recipe
 from custom_components.larder.recipe_text import parse_text
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import area_registry as ar, label_registry as lr

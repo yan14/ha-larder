@@ -17,6 +17,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .const import DATA_STOCK, DOMAIN, SIGNAL_STOCK_CHANGED
+from .keys import product_key
 
 # also used by the dashboard (sent with the settings): lower case, no look-behind (older iPhones)
 PATTERN = (
@@ -42,8 +43,6 @@ def looks_pet(content: str | None) -> bool:
 
 def is_pet(hass: HomeAssistant, content: str | None) -> bool:
     """For pets? What the household said about the product comes before its name."""
-    from .stock import product_key  # noqa: PLC0415 - avoids an import cycle
-
     own = getattr(hass.data.get(DOMAIN, {}).get(DATA_STOCK), "pet_keys", None) or {}
     key = product_key(content)
     return own[key] if key in own else looks_pet(content)
@@ -74,7 +73,7 @@ def settings_info(hass: HomeAssistant) -> dict[str, Any] | None:
 @websocket_api.async_response
 async def ws_pet_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Say of products that they are (not) for pets; only what the name does not say already is kept."""
-    from .stock import async_get_stock, product_key  # noqa: PLC0415 - avoids an import cycle
+    from .stock_data import async_get_stock  # noqa: PLC0415 - avoids an import cycle
 
     stock = await async_get_stock(hass)
     for content in msg["contents"]:

@@ -4,7 +4,8 @@ from custom_components.larder.history import async_get_history
 from custom_components.larder.journal import async_get_journal
 from custom_components.larder.leisure_log import async_get_leisure_log
 from custom_components.larder.spending import async_spending
-from custom_components.larder.stock import async_get_stock, pack_entries
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 
 from .test_block29 import _list

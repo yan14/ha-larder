@@ -6,7 +6,8 @@ from custom_components.larder.config_flow import OPTION_SECTIONS, flatten_option
 from custom_components.larder.datacare import by_product
 from custom_components.larder.estimate import storage_context
 from custom_components.larder.freezing import freezer_area
-from custom_components.larder.stock import async_get_stock, pack_entries
+from custom_components.larder.stock_data import async_get_stock
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import area_registry as ar, device_registry as dr

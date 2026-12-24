@@ -2,7 +2,7 @@
 
 from datetime import date, datetime, timedelta
 
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from custom_components.larder.tidy import (
     EMPTY_LINES,
     EVENT_STOCKTAKE_DUE,

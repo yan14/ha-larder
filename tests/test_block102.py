@@ -14,7 +14,7 @@ from custom_components.larder.journal import async_get_journal
 from custom_components.larder.plan import async_get_plan
 from custom_components.larder.preheat import step_heat
 from custom_components.larder.recipe_book import async_get_recipe_book
-from custom_components.larder.stock import async_get_stock
+from custom_components.larder.stock_data import async_get_stock
 from homeassistant.components import todo as ha_todo
 from homeassistant.components.device_automation import DeviceAutomationType
 from homeassistant.components.todo import TodoListEntityFeature
@@ -99,7 +99,7 @@ async def test_filled_and_emptied(hass: HomeAssistant, wanted: str) -> None:
 
 
 async def test_opened_and_used_up_pack(hass: HomeAssistant, hass_ws_client) -> None:
-    from custom_components.larder.stock import pack_entries
+    from custom_components.larder.stock_view import pack_entries
 
     await _setup(hass, "AAAA")
     await _packs(hass, hass_ws_client, [{"content": "Milch", "quantity": 1, "unit": "pieces", "product": {}}], None)

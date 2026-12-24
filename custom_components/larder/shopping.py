@@ -14,9 +14,10 @@ import logging
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
 
 from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE
+from .entries import entity_id_of
+from .keys import product_key
 from .pets import is_pet, pets_list
 
 _LOGGER = logging.getLogger(__name__)
@@ -56,19 +57,17 @@ def is_leisure_product(hass: HomeAssistant, content: str | None) -> bool:
 
     from .const import CONF_CC  # noqa: PLC0415
     from .household import leisure_area_ids  # noqa: PLC0415
-    from .stock import product_key  # noqa: PLC0415
-
     key = product_key(content or "")
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     remembered = set(getattr(stock, "leisure_keys", None) or [])
     leisure = leisure_area_ids(hass)
     if not key or not leisure:
         return False
-    registry, devices = er.async_get(hass), dr.async_get(hass)
+    devices = dr.async_get(hass)
     places: set[bool] = set()
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get(CONF_CC)
-        text_id = registry.async_get_entity_id("text", DOMAIN, f"{cc}_content") if cc else None
+        text_id = entity_id_of(hass, "text", cc, "content") if cc else None
         state = hass.states.get(text_id) if text_id else None
         if state is None or product_key(state.state or "") != key:
             continue

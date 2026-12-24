@@ -95,7 +95,7 @@ from .singleton import async_singleton
 from .sizes import async_get_sizes, async_setup_sizes_websocket
 from .spending import async_setup_spending
 from .stats import async_setup_statistics
-from .stock import async_get_stock
+from .stock_data import async_get_stock
 from .stock_ws import async_setup_stock_websocket
 from .stocktakes import async_setup_stocktakes
 from .supply import async_setup_supply_websocket

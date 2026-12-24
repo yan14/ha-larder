@@ -14,33 +14,27 @@ from .const import CONF_SECTION_ORDER, DOMAIN, KIND_HOUSEHOLD, KIND_PACK
 from .devices import cc_of_device
 from .estimate import async_get_estimator
 from .journal import journal_user
+from .keys import product_key, store_key
 from .product_units import SIZE_UNITS
 from .request_ids import REQUEST_ID, idempotent
 from .sections import section_key, section_of, section_order
 from .shopping import any_list, async_add_to_shopping_list, shopping_list_for
 from .stock import (
-    DATA_WS,
-    MAX_MIN,
-    STORAGE_PLACES,
-    Stock,
     _async_fill_open_prices,
     async_check_auto_reorder,
     async_check_group,
     async_cook_again,
     async_find_by_code,
-    async_get_stock,
     async_move_packs,
     async_open_pack,
     async_put_away,
     async_shop_product,
     async_take_one,
     groups_overview,
-    pack_entries,
-    product_key,
     running_low,
-    stock_overview,
-    store_key,
 )
+from .stock_data import DATA_WS, MAX_MIN, STORAGE_PLACES, Stock, async_get_stock
+from .stock_view import pack_entries, stock_overview
 
 
 def _without_areas(products: list[dict[str, Any]], hidden: set[str]) -> list[dict[str, Any]]:

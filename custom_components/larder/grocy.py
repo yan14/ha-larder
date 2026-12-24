@@ -152,7 +152,7 @@ def build_preview(hass: HomeAssistant, data: dict[str, list[dict[str, Any]]]) ->
 async def async_import(hass: HomeAssistant, preview: dict[str, Any], areas: dict[str, str | None]) -> dict[str, Any]:
     """Create one pack per Grocy stock entry, at the area chosen for its Grocy location."""
     from .disposable import async_create_items  # noqa: PLC0415
-    from .stock import async_get_stock  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415
 
     known_areas = {a.id for a in ar.async_get(hass).async_list_areas()}
     by_area: dict[str | None, list[dict[str, Any]]] = {}

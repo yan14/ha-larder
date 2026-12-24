@@ -39,9 +39,12 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_CC, DATA_STOCK, DISPOSABLE_KINDS, DOMAIN, PACK_KINDS, larder_id
 from .devices import cc_of_device, device_of, entry_of
 from .entity import kind_of
+from .entries import entity_id_of
+from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
 from .storage_guard import load_guarded
+from .weights import held_amount
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -207,10 +210,9 @@ class Journal:
         entry = entry_of(hass, cc)
         if entry is None:
             return None
-        registry = er.async_get(hass)
 
         def state(platform: str, key: str):
-            entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{cc}_{key}")
+            entity_id = entity_id_of(hass, platform, cc, key)
             return hass.states.get(entity_id) if entity_id else None
 
         content = state("text", "content")
@@ -230,11 +232,8 @@ class Journal:
         kind, unit = kind_of(entry), value("select", "unit")
         product = {k: content.attributes[k] for k in PRODUCT_KEYS if content.attributes.get(k) not in (None, "")}
         amount = None
-        if unit in ("grams", "milliliters"):
-            try:
-                amount = float(value("number", "portions") or 0)
-            except ValueError:
-                amount = None
+        if (counted := held_amount(unit, value("number", "portions") or 0)) is not None:
+            amount = counted[0]
         return {
             "cc": cc,
             "device_id": device.id if device else None,
@@ -257,7 +256,7 @@ class Journal:
         if not content:
             return None
         if amount is not None:
-            return [amount, "g" if unit == "grams" else "ml"] if amount > 0 else None
+            return list(held_amount(unit, amount) or ()) if amount > 0 else None
         if kind not in PACK_KINDS:
             return None
         from .weights import entry_amount  # noqa: PLC0415 - avoids an import cycle
@@ -548,11 +547,11 @@ class Journal:
     async def _async_take_back(self, record: dict[str, Any]) -> None:
         """Consumption and history records that came with the booking go too."""
         from .history import async_get_history  # noqa: PLC0415 - avoids an import cycle
-        from .stock import async_get_stock  # noqa: PLC0415
+        from .stock_data import async_get_stock  # noqa: PLC0415
 
         if record["kind"] == "removed":
             # 7.19.1: back in the list "Recently put away" (a removed pack came back with a new code)
-            from .stock import pack_entries, product_key  # noqa: PLC0415
+            from .stock_view import pack_entries  # noqa: PLC0415
 
             for part in record["parts"]:
                 before = part.get("before") or {}
@@ -741,7 +740,8 @@ async def ws_undo_recent(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 async def _async_redo_thrown(hass: HomeAssistant, record: dict[str, Any]) -> None:
-    from .stock import async_take_one, pack_entries, product_key  # noqa: PLC0415 - avoids an import cycle
+    from .stock import async_take_one  # noqa: PLC0415 - avoids an import cycle
+    from .stock_view import pack_entries  # noqa: PLC0415 - avoids an import cycle
 
     key = product_key(record.get("content") or "")
     for part in record.get("parts") or []:

@@ -1,7 +1,7 @@
 """Tests block 76 (6.29): simpler II – undo in the toast, search by generic terms."""
 
 from custom_components.larder.history import async_get_history
-from custom_components.larder.stock import pack_entries
+from custom_components.larder.stock_view import pack_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 
