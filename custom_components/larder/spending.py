@@ -20,6 +20,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
 from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PACK_KINDS
+from .days import local_day
 from .journal import journal_user
 
 EVENT_BUDGET = f"{DOMAIN}_budget"
@@ -84,10 +85,8 @@ def overview(
     estimated = False
     names: dict[str, str] = {}
     for buy in buys:
-        parsed = dt_util.parse_datetime(str(buy.get("ts") or ""))
-        if parsed is None:
+        if (day := local_day(buy.get("ts"))) is None:
             continue
-        day = dt_util.as_local(parsed).date()
         if (row := rows.get(month := day.strftime("%Y-%m"))) is None:
             continue
         price, est = buy.get("price"), bool(buy.get("est"))

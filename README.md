@@ -94,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.27:** **⚡ Faster** – Larder is ready sooner after a restart of Home Assistant, above all with many entries; statistics and spending open faster, and every booking costs less computing time. Nothing changes in use.
+>
 > **7.26:** **📋 Finish a stocktake** – decide about everything not found at once, see all differences with their value and undo the whole stocktake if needed. It can be **paused** and done **by two people**, and all compartments are in one list, due ones first.
 >
 > **7.25:** **📋 stocktake and compartment view** with the same row: − number ＋, tap the date, count by scanning, move several at once, add what is missing – and for differences *used*, *thrown away* or *never there*. Plus **➖ take an amount**, e.g. 10 g out of a 200 g pack.
->
-> **7.24:** **🔥 calories** in the statistics, eaten and thrown away; **🔄 rotate the emergency supply** – eat what expires soon and buy it again with one tap; and if you like, switch on **🐾 pets** as a side of their own for food and litter.
 
 
 

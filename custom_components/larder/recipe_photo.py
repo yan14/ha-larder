@@ -9,7 +9,6 @@ checks in the dashboard and only then saves.
 
 from __future__ import annotations
 
-import asyncio
 from http import HTTPStatus
 import logging
 from pathlib import Path
@@ -22,6 +21,7 @@ from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
+from .ai import ai_available, async_generate
 from .ai_access import refuse_ai
 from .const import DOMAIN
 from .estimate import EstimateError, async_get_estimator
@@ -129,7 +129,7 @@ async def async_recipe_from_files(
     """Give files (MIME type, content) to the AI and return the recipe draft it read."""
     if not files:
         raise EstimateError("recipe_photo_none")
-    if not hass.services.has_service("ai_task", "generate_data"):
+    if not ai_available(hass):
         raise EstimateError("ai_unavailable")
     key, media = _media_dir(hass)
     folder = media / SUBDIR
@@ -146,28 +146,19 @@ async def async_recipe_from_files(
             path.unlink(missing_ok=True)
 
     language = hass.config.language
-    data: dict[str, Any] = {
-        "task_name": "Larder: recipe from photo",
-        "instructions": build_instructions(language, len(files), hint),
-        "structure": STRUCTURE,
-        "attachments": [
-            {
-                "media_content_id": f"media-source://media_source/{key}/{SUBDIR.as_posix()}/{path.name}",
-                "media_content_type": mime,
-            }
-            for path, (mime, _) in zip(paths, files, strict=True)
-        ],
-    }
-    estimator = await async_get_estimator(hass)
-    if estimator.ai_task_entity:
-        data["entity_id"] = estimator.ai_task_entity
+    instructions = build_instructions(language, len(files), hint)
+    attachments = [
+        {
+            "media_content_id": f"media-source://media_source/{key}/{SUBDIR.as_posix()}/{path.name}",
+            "media_content_type": mime,
+        }
+        for path, (mime, _) in zip(paths, files, strict=True)
+    ]
+    entity = (await async_get_estimator(hass)).ai_task_entity
 
     await hass.async_add_executor_job(write)
     try:
-        async with asyncio.timeout(TIMEOUT):
-            response = await hass.services.async_call(
-                "ai_task", "generate_data", data, blocking=True, return_response=True
-            )
+        answer = await async_generate(hass, entity, "Larder: recipe from photo", instructions, STRUCTURE, TIMEOUT, attachments)
     except TimeoutError as err:
         raise EstimateError("recipe_photo_failed", error="timeout") from err
     except HomeAssistantError as err:
@@ -180,7 +171,7 @@ async def async_recipe_from_files(
     finally:
         await hass.async_add_executor_job(cleanup)
 
-    return parse_recipe((response or {}).get("data"), language)
+    return parse_recipe(answer, language)
 
 
 class RecipePhotoView(HomeAssistantView):

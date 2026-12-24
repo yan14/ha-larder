@@ -7,7 +7,6 @@ configuration having to be regenerated.
 
 from __future__ import annotations
 
-import asyncio
 from pathlib import Path
 
 from homeassistant.components import frontend, panel_custom
@@ -16,6 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN, PANEL_URL_PATH
+from .singleton import async_singleton
 
 PANEL_ELEMENT = "larder-dashboard"
 STATIC_URL = f"/{DOMAIN}_static"
@@ -24,17 +24,13 @@ FRONTEND_DIR = Path(__file__).parent / "frontend"
 DATA_PANEL = "panel_registered"
 DATA_STATIC = "static_registered"
 DATA_CARD = "card_url"
-DATA_PANEL_LOCK = "panel_lock"
 
 
 async def async_setup_panel(hass: HomeAssistant) -> None:
     """Register the panel once (idempotent, no matter how many containers there are)."""
     domain_data = hass.data.setdefault(DOMAIN, {})
-    lock: asyncio.Lock = domain_data.setdefault(DATA_PANEL_LOCK, asyncio.Lock())
-    async with lock:
-        if domain_data.get(DATA_PANEL):
-            return
 
+    async def create() -> bool:
         if not domain_data.get(DATA_STATIC):
             await hass.http.async_register_static_paths(
                 [StaticPathConfig(STATIC_URL, str(FRONTEND_DIR), cache_headers=False)]
@@ -56,7 +52,9 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             module_url=f"{STATIC_URL}/{PANEL_ELEMENT}.js?v={integration.version}",
             require_admin=False,
         )
-        domain_data[DATA_PANEL] = True
+        return True
+
+    await async_singleton(hass, DATA_PANEL, create)
 
 
 def async_teardown_panel(hass: HomeAssistant) -> None:

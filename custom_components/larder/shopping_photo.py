@@ -241,10 +241,6 @@ async def async_read_shopping(hass: HomeAssistant, mime: str, content: bytes, us
     return {"items": items, "expected": expected, "direct": (await async_get_photo_check(hass)).direct}
 
 
-async def async_items_from_photo(hass: HomeAssistant, mime: str, content: bytes) -> list[dict[str, Any]]:
-    return (await async_read_shopping(hass, mime, content))["items"]
-
-
 class ShoppingPhotoView(HomeAssistantView):
     url = URL
     name = f"api:{DOMAIN}:shopping_photo"

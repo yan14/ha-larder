@@ -22,6 +22,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, lang_code, pick
+from .days import local_day
 from .shelf_life import category_for, split_items
 
 DATA_BALANCE = "balance_registered"
@@ -30,11 +31,6 @@ NON_FOOD = ("household", "medicine", "voucher")
 TREND_MONTHS = 3  # the last three months against the three before
 TREND_MIN = 2  # a category needs this many thrown away to show
 TOP = 5
-
-
-def _day(value: Any) -> date | None:
-    parsed = dt_util.parse_datetime(str(value or ""))
-    return dt_util.as_local(parsed).date() if parsed else None
 
 
 def _food(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -55,7 +51,7 @@ def is_rescued(record: dict[str, Any], soon: int) -> bool:
     """Eaten within the last `soon` days before its date (not after it)."""
     if record.get("outcome") != "eaten" or not record.get("best_before"):
         return False
-    emptied = _day(record.get("emptied"))
+    emptied = local_day(record.get("emptied"))
     try:
         best = date.fromisoformat(str(record["best_before"]))
     except ValueError:
@@ -65,13 +61,13 @@ def is_rescued(record: dict[str, Any], soon: int) -> bool:
 
 def rescued(records: list[dict[str, Any]], rescues: list[dict[str, Any]], soon: int, start: date, end: date) -> list[dict[str, Any]]:
     """Everything rescued between `start` and `end` (both included): eaten just in time and frozen just in time."""
-    inside = lambda r: (d := _day(r.get("emptied"))) is not None and start <= d <= end  # noqa: E731
+    inside = lambda r: (d := local_day(r.get("emptied"))) is not None and start <= d <= end  # noqa: E731
     return [r for r in _food(records) if inside(r) and is_rescued(r, soon)] + [r for r in _food(rescues) if inside(r)]
 
 
 def balance(records: list[dict[str, Any]], rescues: list[dict[str, Any]], soon: int, start: date, end: date) -> dict[str, Any]:
     """Eaten, rescued and thrown away in a period, with values and the share thrown away."""
-    chosen = [r for r in _food(records) if (d := _day(r.get("emptied"))) is not None and start <= d <= end]
+    chosen = [r for r in _food(records) if (d := local_day(r.get("emptied"))) is not None and start <= d <= end]
     eaten = [r for r in chosen if r.get("outcome") == "eaten"]
     thrown = [r for r in chosen if _wasted(r)]
     saved = rescued(records, rescues, soon, start, end)
@@ -202,7 +198,7 @@ def category_trends(records: list[dict[str, Any]], today: date, language: str) -
     before: Counter[str] = Counter()
     eaten: Counter[str] = Counter()
     for r in _food(records):
-        day = _day(r.get("emptied"))
+        day = local_day(r.get("emptied"))
         if day is None:
             continue
         months_ago = _month_index(day, today)

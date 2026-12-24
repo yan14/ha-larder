@@ -8,6 +8,7 @@
  */
 
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
+const { norm } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.27
 
 const TEXT = {
   de: {
@@ -188,7 +189,6 @@ export function photoCheckTexts(hass) {
   return pickLang(TEXT, hass);
 }
 
-const norm = (s) => String(s || "").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 
 /** The entry of the shopping list a (renamed) product fulfils: the same name, or *Milch* for *Vollmilch*. */
 export function listEntry(name, expected) {

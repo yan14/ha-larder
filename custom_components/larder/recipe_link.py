@@ -25,6 +25,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .ai import ai_available, async_generate
 from .const import DOMAIN
 from .journal import journal_user
 
@@ -212,14 +213,10 @@ async def async_recipe_by_ai(hass: HomeAssistant, text: str) -> dict[str, Any]:
             text,
         ]
     )
-    data: dict[str, Any] = {"task_name": "Larder: recipe from a web page", "instructions": instructions, "structure": STRUCTURE}
-    estimator = await async_get_estimator(hass)
-    if estimator.ai_task_entity:
-        data["entity_id"] = estimator.ai_task_entity
+    entity = (await async_get_estimator(hass)).ai_task_entity
     try:
-        async with asyncio.timeout(AI_TIMEOUT):
-            response = await hass.services.async_call("ai_task", "generate_data", data, blocking=True, return_response=True)
-        recipe = parse_ai((response or {}).get("data"), language)
+        answer = await async_generate(hass, entity, "Larder: recipe from a web page", instructions, STRUCTURE, AI_TIMEOUT)
+        recipe = parse_ai(answer, language)
     except EstimateError as err:
         raise RecipeLinkError("no_recipe") from err
     except Exception as err:  # noqa: BLE001 - provider and schema errors: report as "not read"
@@ -249,7 +246,7 @@ async def async_recipe_from_url(hass: HomeAssistant, url: str) -> dict[str, Any]
     except RecipeLinkError:
         if looks_blocked(page):
             raise RecipeLinkError("blocked", "protection page") from None
-        if not hass.services.has_service("ai_task", "generate_data") or not (text := page_text(page)):
+        if not ai_available(hass) or not (text := page_text(page)):
             raise
         recipe = await async_recipe_by_ai(hass, text)
     if not recipe.get("image_url") and (image := og_image(page)):

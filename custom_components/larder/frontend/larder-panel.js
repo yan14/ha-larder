@@ -13,6 +13,7 @@ const VERSION_QUERY = new URL(import.meta.url).search;
 
 const { STRINGS } = await import(`./larder-panel-strings.js${VERSION_QUERY}`);
 const { friendlyError, wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.37 (#342)
+const { isAdmin, navigate } = await import(`./larder-tools.js${VERSION_QUERY}`); // 7.27
 const { makeDialogAccessible } = await import(`./larder-a11y.js${VERSION_QUERY}`);
 const { SECTION_NAMES, ownSections, setOwnSections } = await import(`./larder-dashboard-supply.js${VERSION_QUERY}`);
 export { STRINGS };
@@ -466,10 +467,6 @@ function aiAllowed(hass) {
   return !!(hass && hass.services && hass.services.ai_task && (isAdmin(hass) || aiEveryone));
 }
 
-function isAdmin(hass) {
-  return !!(hass && hass.user && hass.user.is_admin);
-}
-
 /**
  * Areas of the hass object as a sorted list [{id, name}].
  * With `labelIds` (labels "Larder" or "Larder: …", one ID or a list) only areas with one of
@@ -580,11 +577,6 @@ export function listAreas(hass, labelIds = null, keep = null, scope = null) {
 export function isLarderLabel(label) {
   const name = String((label && label.name) || "").trim().toLowerCase();
   return name === "larder" || name.startsWith("larder:") || (label && label.label_id === "larder");
-}
-
-function navigate(path) {
-  window.history.pushState(null, "", path);
-  window.dispatchEvent(new Event("location-changed"));
 }
 
 const { STYLE } = await import(`./larder-panel-style.js${VERSION_QUERY}`);

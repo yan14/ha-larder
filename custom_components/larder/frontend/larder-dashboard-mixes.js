@@ -4,6 +4,7 @@
  */
 
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
+const { norm } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.27
 
 const TEXT = {
   de: {
@@ -204,7 +205,6 @@ export function mixTexts(hass) {
   return pickLang(TEXT, hass);
 }
 
-const norm = (s) => String(s || "").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 const number = (v) => Number(String(v || "").replace(",", ".")) || 0;
 
 export function installMixes(Dashboard, { el, DOMAIN, isAdmin }) {

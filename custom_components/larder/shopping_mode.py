@@ -205,7 +205,7 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None, lei
     rank = {s: n for n, s in enumerate(order)}
     items.sort(key=lambda i: rank.get(i["section"], len(order)))
     chosen = default_list(hass)
-    from .stock import stores_overview  # noqa: PLC0415
+    from .stock_ws import stores_overview  # noqa: PLC0415
 
     # 7.3 (#361): what the list costs here, remembered for the day (a receipt read later is compared with it)
     shown = [i for i in items if i.get("here") is not False and not i.get("kept")] if skey else items

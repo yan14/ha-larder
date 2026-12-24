@@ -22,7 +22,6 @@ const TEXT = {
   de: {
     cookedTimes: (n) => `🍳 ${n}× gekocht`,
     cookedLast: (ago) => `zuletzt ${ago}`,
-    cookedNever: "noch nie gekocht",
     history: "Gekocht",
     historyBy: (by) => `von ${by}`,
     historyServings: (n) => `${n} Port.`,
@@ -81,7 +80,6 @@ const TEXT = {
   en: {
     cookedTimes: (n) => `🍳 cooked ${n}×`,
     cookedLast: (ago) => `last ${ago}`,
-    cookedNever: "never cooked",
     history: "Cooked",
     historyBy: (by) => `by ${by}`,
     historyServings: (n) => `${n} serv.`,
@@ -140,7 +138,6 @@ const TEXT = {
   fr: {
     cookedTimes: (n) => `🍳 cuisiné ${n}×`,
     cookedLast: (ago) => `dernière fois ${ago}`,
-    cookedNever: "jamais cuisiné",
     history: "Cuisiné",
     historyBy: (by) => `par ${by}`,
     historyServings: (n) => `${n} port.`,
@@ -199,7 +196,6 @@ const TEXT = {
   nl: {
     cookedTimes: (n) => `🍳 ${n}× gekookt`,
     cookedLast: (ago) => `laatst ${ago}`,
-    cookedNever: "nog nooit gekookt",
     history: "Gekookt",
     historyBy: (by) => `door ${by}`,
     historyServings: (n) => `${n} port.`,

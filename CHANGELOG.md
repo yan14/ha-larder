@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.27.0
+
+Block 112: code review. Nothing changes in use; Larder starts and answers faster.
+
+- **Start:** the entries no longer queue up one behind the other. With 282 entries and a busy Home Assistant the start takes about a quarter of the time (measured on a test system: 14.3 → 3.5 s, very busy 39.8 → 7.9 s; idle 1.6 → 1.5 s) (#465).
+- **Faster answers** with 282 entries and two years of history: spending 110 → 11 ms, statistics 350 → 125 ms, changing an amount 100 → 50 ms. The day of a stored time and the section of a product are worked out once instead of thousands of times (#467).
+- **One place instead of copies:** asking the AI (seven copies), the ID of a device (six), and helpers of the dashboard for prices, names and rights (#466).
+- **Unused code removed:** functions and texts nobody used any more. Actions, events, fields and stored data stay as they are (#468).
+- The requests of the dashboard about the stock are in a file of their own (#469).
+- Fixed: a price typed as *1.234,50* became 1.23 when putting away and was refused at *Data gaps*.
+
 ## 7.26.0
 
 Block 111: finish a stocktake properly.

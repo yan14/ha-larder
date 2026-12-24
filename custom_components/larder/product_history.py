@@ -21,6 +21,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .days import local_day
 from .history import async_get_history
 from .journal import journal_user
 from .request_ids import REQUEST_ID, idempotent
@@ -33,7 +34,7 @@ HINT_MIN_RECORDS = 3
 
 def _day(value: Any) -> date | None:
     try:
-        return dt_util.as_local(dt_util.parse_datetime(str(value))).date() if "T" in str(value) else date.fromisoformat(str(value))
+        return local_day(value) if "T" in str(value) else date.fromisoformat(str(value))
     except (TypeError, ValueError, AttributeError):
         return None
 

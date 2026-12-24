@@ -128,7 +128,8 @@ async def async_get_photo_check(hass: HomeAssistant) -> PhotoCheck:
 async def async_known_names(hass: HomeAssistant, user: Any) -> list[str]:
     """The household's product names this user may see ("Genuss / Hobby" only with access)."""
     from .household import hidden_areas  # noqa: PLC0415 - avoids an import cycle
-    from .stock import _without_areas, async_get_stock, stock_overview  # noqa: PLC0415 - avoids an import cycle
+    from .stock import async_get_stock, stock_overview  # noqa: PLC0415 - avoids an import cycle
+    from .stock_ws import _without_areas  # noqa: PLC0415 - avoids an import cycle
 
     stock = await async_get_stock(hass)
     return [p["name"] for p in _without_areas(stock_overview(hass, stock.minimums, stock), hidden_areas(hass, user, True))]

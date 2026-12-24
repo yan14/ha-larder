@@ -6,6 +6,8 @@ so the dashboard is there right away; installations from before get it automatic
 
 from __future__ import annotations
 
+import asyncio
+
 from homeassistant.config_entries import SOURCE_IMPORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, device_registry as dr
@@ -43,7 +45,7 @@ from .expiry import async_setup_services
 from .export import async_setup_export
 from .freezing import async_setup_freezing_websocket
 from .grocy import async_setup_grocy_websocket
-from .history import async_setup_history_websocket
+from .history import async_get_history, async_setup_history_websocket
 from .household import async_setup_household_websocket
 from .journal import async_get_journal, async_setup_journal_websocket
 from .labels import async_setup_labels
@@ -60,7 +62,7 @@ from .order import async_setup_order
 from .panel import async_setup_panel, async_teardown_panel
 from .pets import async_setup_pets_websocket
 from .photo_check import async_setup_photo_check_websocket
-from .pictures import async_setup_pictures
+from .pictures import async_get_pictures, async_setup_pictures
 from .place_pictures import async_setup_place_pictures
 from .place_suggest import async_setup_place_suggest_websocket
 from .places import async_get_places, async_setup_place_websocket
@@ -93,7 +95,8 @@ from .singleton import async_singleton
 from .sizes import async_get_sizes, async_setup_sizes_websocket
 from .spending import async_setup_spending
 from .stats import async_setup_statistics
-from .stock import async_get_stock, async_setup_stock_websocket
+from .stock import async_get_stock
+from .stock_ws import async_setup_stock_websocket
 from .stocktakes import async_setup_stocktakes
 from .supply import async_setup_supply_websocket
 from .table_rows import async_setup_table_rows_websocket
@@ -115,8 +118,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     async_note_entry(hass, entry)  # 5.4: index ID → entry
     shelf_life.set_default_language(hass.config.language)  # 6.2 (#172): words of the system language first
     # 6.11.1: the shelf-life keyword patterns compiled once outside the event loop (else the first state is slow)
-    await async_singleton(hass, "shelf_life_warm", lambda: _async_warm_up(hass))
-    await async_get_estimator(hass)
+    # 7.27: and everything stored read side by side – one after the other each file waited for a turn of the busy loop
+    await async_singleton(hass, "stores_loaded", lambda: _async_load_stores(hass))
     async_setup_websocket(hass)
     async_setup_services(hass)
     async_setup_recipe_service(hass)
@@ -218,6 +221,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _async_apply_initial_area(hass, entry)
     _async_ensure_main(hass)
+    return True
+
+
+async def _async_load_stores(hass: HomeAssistant) -> bool:
+    await asyncio.gather(
+        _async_warm_up(hass), async_get_estimator(hass), async_get_journal(hass), async_get_retired(hass), async_get_places(hass),
+        async_get_sizes(hass), async_get_stock(hass), async_get_plan(hass), async_get_calendar_sync(hass), async_get_nfc(hass),
+        async_get_history(hass), async_get_vouchers(hass), async_setup_webhook(hass), async_setup_panel(hass),
+    )
+    await asyncio.gather(async_get_leisure_log(hass), async_get_pictures(hass), async_setup_offers(hass))  # build on the ones above
     return True
 
 

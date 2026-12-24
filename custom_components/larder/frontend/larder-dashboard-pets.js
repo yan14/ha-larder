@@ -5,6 +5,7 @@
  */
 
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
+const { norm } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.27
 
 const TEXT = {
   de: {
@@ -42,7 +43,6 @@ export function petTexts(hass) {
 }
 
 const PETS = { re: null, own: {} };
-const norm = (s) => String(s || "").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 
 /** From the settings; null = the feature is off. True when something changed. */
 export function setPets(info) {

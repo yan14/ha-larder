@@ -7,7 +7,6 @@ answers with a link that the shortcut opens in the Home Assistant app.
 
 from __future__ import annotations
 
-import asyncio
 import json
 from typing import Any
 from urllib.parse import quote
@@ -23,11 +22,11 @@ from .changes import norm_code
 from .const import APP_URL_PREFIX, DOMAIN, PANEL_URL_PATH, device_app_url, device_path, panel_app_url, panel_path
 from .devices import device_of
 from .qr import parse_qr
+from .singleton import async_singleton
 
 STORAGE_VERSION = 1
 STORAGE_KEY = f"{DOMAIN}.webhook"
 
-DATA_LOCK = "lock"
 DATA_WEBHOOK_ID = "webhook_id"
 
 
@@ -52,22 +51,15 @@ def webhook_urls(hass: HomeAssistant, webhook_id: str) -> tuple[str, str]:
 
 async def async_setup_webhook(hass: HomeAssistant) -> None:
     """Register the webhook once (idempotent, no matter how many containers there are)."""
-    domain_data = hass.data.setdefault(DOMAIN, {})
-    lock: asyncio.Lock = domain_data.setdefault(DATA_LOCK, asyncio.Lock())
-    async with lock:
-        if domain_data.get(DATA_WEBHOOK_ID):
-            return
+
+    async def create() -> str:
         webhook_id = await async_get_webhook_id(hass)
         webhook.async_register(
-            hass,
-            DOMAIN,
-            "Larder",
-            webhook_id,
-            _async_handle_webhook,
-            local_only=False,
-            allowed_methods=["GET", "POST"],
+            hass, DOMAIN, "Larder", webhook_id, _async_handle_webhook, local_only=False, allowed_methods=["GET", "POST"]
         )
-        domain_data[DATA_WEBHOOK_ID] = webhook_id
+        return webhook_id
+
+    await async_singleton(hass, DATA_WEBHOOK_ID, create)
 
 
 def async_teardown_webhook(hass: HomeAssistant) -> None:

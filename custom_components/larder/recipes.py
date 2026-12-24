@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from typing import Any
 
@@ -13,6 +12,7 @@ from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 
+from .ai import ai_available, async_generate
 from .const import DIETS, DOMAIN, MAX_RECIPE_DAYS, SERVICE_SUGGEST_RECIPES, larder_ids
 from .estimate import EstimateError, async_get_estimator
 from .expiry import _TEXT, collect_expiring, quantity_text
@@ -281,7 +281,7 @@ async def async_suggest_recipes(
     items = items[:MAX_INGREDIENTS]
     if not items:
         return {"count": 0, "days": days, "ingredients": [], "recipes": [], "summary": "", "speech": ""}
-    if not hass.services.has_service("ai_task", "generate_data"):
+    if not ai_available(hass):
         raise EstimateError("ai_unavailable")
 
     from .equipment import equipment_names  # noqa: PLC0415
@@ -290,30 +290,23 @@ async def async_suggest_recipes(
 
     book = await async_get_recipe_book(hass)
     language = hass.config.language
-    data: dict[str, Any] = {
-        "task_name": "Larder: recipe ideas",
-        "instructions": build_instructions(
-            items,
-            language=language,
-            servings=servings,
-            max_recipes=max_recipes,
-            all_containers=all_containers,
-            chosen=chosen is not None,
-            avoid=[allergen_name(key, "en") for key in estimator.watch_allergens],
-            diets=list(getattr(estimator, "diets", []) or []),
-            seasonal=(await async_get_season(hass)).now(dt_util.now().month, language),
-            equipment=equipment_names(book.equipment),
-            favorites=[r["title"] for r in book.as_list() if r.get("favorite") or int(r.get("rating") or 0) >= 4],
-        ),
-        "structure": STRUCTURE,
-    }
-    if estimator.ai_task_entity:
-        data["entity_id"] = estimator.ai_task_entity
+    instructions = build_instructions(
+        items,
+        language=language,
+        servings=servings,
+        max_recipes=max_recipes,
+        all_containers=all_containers,
+        chosen=chosen is not None,
+        avoid=[allergen_name(key, "en") for key in estimator.watch_allergens],
+        diets=list(getattr(estimator, "diets", []) or []),
+        seasonal=(await async_get_season(hass)).now(dt_util.now().month, language),
+        equipment=equipment_names(book.equipment),
+        favorites=[r["title"] for r in book.as_list() if r.get("favorite") or int(r.get("rating") or 0) >= 4],
+    )
     try:
-        async with asyncio.timeout(TIMEOUT):
-            response = await hass.services.async_call(
-                "ai_task", "generate_data", data, blocking=True, return_response=True
-            )
+        answer = await async_generate(
+            hass, estimator.ai_task_entity, "Larder: recipe ideas", instructions, STRUCTURE, TIMEOUT
+        )
     except HomeAssistantError as err:
         raise EstimateError("recipes_failed", error=str(err)) from err
     except TimeoutError as err:
@@ -322,7 +315,7 @@ async def async_suggest_recipes(
         _LOGGER.debug("AI recipe task failed", exc_info=True)
         raise EstimateError("recipes_failed", error=str(err)) from err
 
-    recipes = parse_recipes((response or {}).get("data"), max_recipes)
+    recipes = parse_recipes(answer, max_recipes)
     return {
         "count": len(items),
         "days": days,

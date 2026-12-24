@@ -18,6 +18,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, lang_code, pick
+from .days import local_day
 from .expiry import collect_expiring, soon_days
 from .history import async_get_history
 from .journal import journal_user
@@ -35,8 +36,7 @@ def _was_wasted(record: dict[str, Any]) -> bool:
 
 
 def _emptied_day(record: dict[str, Any]) -> date | None:
-    parsed = dt_util.parse_datetime(record.get("emptied") or "")
-    return dt_util.as_local(parsed).date() if parsed else None
+    return local_day(record.get("emptied"))
 
 
 def record_value(records: list[dict[str, Any]]) -> tuple[float | None, int]:
@@ -334,8 +334,8 @@ def build_monthly_report(
         return round(100 * thrown / (eaten + thrown)) if eaten + thrown else None
 
     def filled_on(record: dict[str, Any]) -> str:
-        parsed = dt_util.parse_datetime(record.get("filled_at") or "")
-        return dt_util.as_local(parsed).date().isoformat() if parsed else ""
+        day = local_day(record.get("filled_at"))
+        return day.isoformat() if day else ""
 
     items = emptied_in(month)
     previous = _previous_month(month)

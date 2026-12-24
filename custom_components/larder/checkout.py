@@ -44,7 +44,6 @@ FORMATS = ("ean13", "code128", "qr")
 MAX_CARDS = 30
 MISSED_KEEP_DAYS = 180
 MISSED_PER_STORE = 10
-OFTEN_MISSING = 2  # missing this often at a shop (within OFTEN_DAYS) → suggest another shop
 OFTEN_DAYS = 90
 EXPECTED_DAYS = 2  # a receipt within this many days is compared with the expected total
 

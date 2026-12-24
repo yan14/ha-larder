@@ -7,7 +7,6 @@ suggestion for the "Content" field comes back; it is saved only with "Save" in t
 
 from __future__ import annotations
 
-import asyncio
 from http import HTTPStatus
 import logging
 from typing import Any
@@ -19,6 +18,7 @@ from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
+from .ai import ai_available, async_generate
 from .ai_access import refuse_ai
 from .const import DOMAIN
 from .estimate import EstimateError, async_get_estimator
@@ -57,7 +57,7 @@ async def async_ask_photo(
     hass: HomeAssistant, mime: str, content: bytes, task_name: str, instructions: str, structure: dict[str, Any]
 ) -> Any:
     """Give a photo with instructions and an answer schema to "AI Task"; returns `data` of the answer."""
-    if not hass.services.has_service("ai_task", "generate_data"):
+    if not ai_available(hass):
         raise EstimateError("ai_unavailable")
     key, media = _media_dir(hass)
     folder = media / SUBDIR
@@ -67,24 +67,14 @@ async def async_ask_photo(
         folder.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
 
-    data: dict[str, Any] = {
-        "task_name": task_name,
-        "instructions": instructions,
-        "structure": structure,
-        "attachments": [
-            {
-                "media_content_id": f"media-source://media_source/{key}/{SUBDIR.as_posix()}/{path.name}",
-                "media_content_type": mime,
-            }
-        ],
+    attachment = {
+        "media_content_id": f"media-source://media_source/{key}/{SUBDIR.as_posix()}/{path.name}",
+        "media_content_type": mime,
     }
-    estimator = await async_get_estimator(hass)
-    if estimator.ai_task_entity:
-        data["entity_id"] = estimator.ai_task_entity
+    entity = (await async_get_estimator(hass)).ai_task_entity
     await hass.async_add_executor_job(write)
     try:
-        async with asyncio.timeout(TIMEOUT):
-            response = await hass.services.async_call("ai_task", "generate_data", data, blocking=True, return_response=True)
+        return await async_generate(hass, entity, task_name, instructions, structure, TIMEOUT, [attachment])
     except TimeoutError as err:
         raise EstimateError("recipe_photo_failed", error="timeout") from err
     except HomeAssistantError as err:
@@ -96,7 +86,6 @@ async def async_ask_photo(
         raise EstimateError("recipe_photo_failed", error=str(err)) from err
     finally:
         await hass.async_add_executor_job(lambda: path.unlink(missing_ok=True))
-    return (response or {}).get("data")
 
 
 async def async_content_from_photo(hass: HomeAssistant, mime: str, content: bytes) -> str:

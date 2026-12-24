@@ -34,13 +34,14 @@ def data_gaps(hass: HomeAssistant, stock) -> dict[str, list[dict[str, Any]]]:
     gaps: dict[str, list[dict[str, Any]]] = {
         k: [] for k in ("no_price", "no_date", "opened_no_date", "no_place", "no_min", "no_table", "looks_household")
     }
-    household_keys = {product_key(i["content"]) for i in pack_entries(hass) if i["kind"] == KIND_HOUSEHOLD}
+    packs = pack_entries(hass)
+    household_keys = {product_key(i["content"]) for i in packs if i["kind"] == KIND_HOUSEHOLD}
     seen_price: set[str] = set()
     takes: dict[str, int] = {}
     for take in stock.takes:
         takes[take.get("key")] = takes.get(take.get("key"), 0) + int(take.get("n") or 1)
     seen_min: set[str] = set()
-    for item in pack_entries(hass):
+    for item in packs:
         key = product_key(item["content"])
         area_of[item["device_id"]] = item["area_id"]
         row = {"device_id": item["device_id"], "content": item["content"], "kind": item["kind"],

@@ -12,6 +12,7 @@ const { attachPlaceSuggestion, areaAllows, hassChanged, isLeisureArea, leisureIn
 );
 const { installItems, fmtAmount } = await import(`./larder-dashboard-items.js${VERSION_QUERY}`);
 const { wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.34 (#333)
+const { isAdmin, navigate } = await import(`./larder-tools.js${VERSION_QUERY}`); // 7.27
 const { makeDialogAccessible } = await import(`./larder-a11y.js${VERSION_QUERY}`); // 7.14 (#347)
 const { installStocktake } = await import(`./larder-dashboard-stocktake.js${VERSION_QUERY}`); // 7.26 (Block 111)
 const { installShelf } = await import(`./larder-dashboard-shelf.js${VERSION_QUERY}`); // 7.25 (Block 110)
@@ -139,10 +140,6 @@ export function texts(hass) {
   return TEXT_CACHE[lang] || (TEXT_CACHE[lang] = { ...TEXTS.en, ...TEXTS[lang] });
 }
 
-function isAdmin(hass) {
-  return !!(hass && hass.user && hass.user.is_admin);
-}
-
 function isValid(state) {
   return !!state && state.state !== "unknown" && state.state !== "unavailable";
 }
@@ -227,11 +224,6 @@ function fmtShort(iso, lang) {
   const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return "";
   return new Date(y, m - 1, d).toLocaleDateString(lang, lang.startsWith("de") ? { day: "2-digit", month: "2-digit" } : { month: "short", day: "numeric" });
-}
-
-function navigate(path) {
-  window.history.pushState(null, "", path);
-  window.dispatchEvent(new Event("location-changed"));
 }
 
 /** Period for recipe ideas: setting of the integration, fixed days or "all" (no period). */

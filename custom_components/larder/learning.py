@@ -25,6 +25,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .days import local_day
 from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, cache_key, parse_key
 from .history import async_get_history
 from .journal import journal_user
@@ -42,9 +43,8 @@ STORAGE_KEY = f"{DOMAIN}.learning"
 def _day(value: str | None) -> date | None:
     if not value:
         return None
-    parsed = dt_util.parse_datetime(value)
-    if parsed is not None:
-        return dt_util.as_local(parsed).date()
+    if (day := local_day(value)) is not None:
+        return day
     try:
         return date.fromisoformat(value[:10])
     except ValueError:

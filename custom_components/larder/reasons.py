@@ -21,6 +21,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, lang_code
+from .devices import cc_of_device
 from .journal import async_get_journal
 from .request_ids import REQUEST_ID, idempotent
 
@@ -138,8 +139,6 @@ def used_in(entries: list[dict[str, Any]], key: str) -> list[dict[str, Any]]:
 async def ws_take_why(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The reason of a booking: by its id (from the journal), else the person's newest take of the last minutes."""
     from .leisure_log import async_get_leisure_log  # noqa: PLC0415 - avoids an import cycle
-    from .stock import _cc_of  # noqa: PLC0415 - avoids an import cycle
-
     user = connection.user
     journal = await async_get_journal(hass)
     await journal.async_flush()
@@ -149,7 +148,7 @@ async def ws_take_why(hass: HomeAssistant, connection: websocket_api.ActiveConne
     else:
         cutoff = dt_util.now() - timedelta(minutes=RECENT_MINUTES)
         mine = [r for r in mine if (dt_util.parse_datetime(r.get("ts") or "") or cutoff) > cutoff]
-        if cc := _cc_of(hass, msg["device_id"]) if msg.get("device_id") else None:
+        if cc := cc_of_device(hass, msg["device_id"]) if msg.get("device_id") else None:
             mine = [r for r in mine if any(p.get("cc") == cc for p in r.get("parts") or [])]
         record = max(mine, key=lambda r: (r.get("ts") or "", r.get("seq") or 0), default=None)
     note = " ".join((msg.get("note") or "").split())

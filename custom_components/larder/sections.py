@@ -9,6 +9,7 @@ Lists that cannot move items stay as they are.
 
 from __future__ import annotations
 
+from functools import lru_cache
 import logging
 import re
 from typing import Any
@@ -100,6 +101,14 @@ def suggest_section(content: str | None, kind: str | None = None, category: str 
         return "drugstore"
     if kind == KIND_MEDICINE:
         return "pharmacy"
+    from . import shelf_life  # noqa: PLC0415 - large table, loaded on use
+
+    return _suggest(content or "", category, shelf_life.DEFAULT_LANGUAGE)
+
+
+@lru_cache(maxsize=4096)
+def _suggest(content: str, category: str | None, _language: str | None) -> str:
+    """7.27: asked for with every state of every entry, and the words and the table do not change."""
     text = _norm(content)
     for section, words in _KEYWORDS:
         if any(_matches(text, w) for w in words):

@@ -20,6 +20,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, lang_code
+from .days import local_day
 from .singleton import async_singleton
 from .storage_guard import load_guarded
 
@@ -34,11 +35,11 @@ GOOD_RATE = 90
 
 def _food_days(records: list[dict[str, Any]]) -> tuple[list[date], list[date]]:
     """The days food was used up, and the days something was thrown away."""
-    from .balance import _day, _food, _wasted  # noqa: PLC0415
+    from .balance import _food, _wasted  # noqa: PLC0415
 
     used, thrown = [], []
     for record in _food(records):
-        if (day := _day(record.get("emptied"))) is None:
+        if (day := local_day(record.get("emptied"))) is None:
             continue
         used.append(day)
         if _wasted(record):

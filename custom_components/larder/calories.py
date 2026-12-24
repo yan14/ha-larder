@@ -12,9 +12,9 @@ from datetime import date
 from typing import Any
 
 from homeassistant.core import HomeAssistant
-from homeassistant.util import dt as dt_util
 
 from .const import DATA_STOCK, DOMAIN, NON_FOOD_KINDS
+from .days import local_day
 
 EATEN = ("eaten", "cooked", "taken")
 
@@ -88,7 +88,7 @@ async def async_calories(hass: HomeAssistant, since: date | None = None, until: 
     first, last = since.isoformat() if since else "", until.isoformat() if until else "9999"
     for entry in entries:
         side = "thrown" if entry.get("outcome") == "thrown" else "eaten" if entry.get("outcome") in EATEN else None
-        day = dt_util.as_local(ts).date().isoformat() if (ts := dt_util.parse_datetime(entry["ts"])) else ""
+        day = local.isoformat() if (local := local_day(entry["ts"])) else ""
         if side is None or not first <= day <= last or entry.get("kind") in NON_FOOD_KINDS or entry.get("area_id") in leisure:
             continue
         total[side] += 1

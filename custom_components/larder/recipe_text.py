@@ -15,7 +15,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.components import websocket_api
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
 from .journal import journal_user
@@ -154,8 +154,3 @@ async def ws_recipe_from_text(hass: HomeAssistant, connection: websocket_api.Act
         connection.send_error(msg["id"], "no_recipe", "no recipe found")
         return
     connection.send_result(msg["id"], {"recipe": recipe})
-
-
-@callback
-def async_setup_recipe_text_websocket(hass: HomeAssistant) -> None:
-    websocket_api.async_register_command(hass, ws_recipe_from_text)

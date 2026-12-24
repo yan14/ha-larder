@@ -32,8 +32,8 @@ from homeassistant.util import dt as dt_util
 
 from . import shelf_life
 from .area_storage import area_kind
-from .const import DATA_STOCK, DOMAIN, PANEL_URL_PATH, larder_id, pick
-from .devices import device_of
+from .const import DATA_STOCK, DOMAIN, PANEL_URL_PATH, pick
+from .devices import cc_of_device, device_of
 from .estimate import storage_context
 from .journal import journal_user
 from .plan_shopping import amount_of, async_link_line, async_put, async_unplan
@@ -66,13 +66,6 @@ def meals_of(hass: HomeAssistant) -> list[str]:
     own = [m.strip() for m in str(getattr(estimator, "meals", "") or "").split(",") if m.strip()]
     return own or pick(DEFAULT_MEALS, hass.config.language or "en")
 MARKER = "larder-plan:"
-
-
-def _cc_of_device(hass: HomeAssistant, device_id: str) -> str | None:
-    device = dr.async_get(hass).async_get(device_id)
-    if device is None:
-        return None
-    return larder_id(device)
 
 
 def _state(hass: HomeAssistant, platform: str, cc: str, key: str) -> str | None:
@@ -686,7 +679,7 @@ async def ws_plan_add(hass: HomeAssistant, connection: websocket_api.ActiveConne
     except ValueError:
         connection.send_error(msg["id"], "invalid_date", "invalid date")
         return
-    ccs = [cc for d in msg["device_ids"] if (cc := _cc_of_device(hass, d))]
+    ccs = [cc for d in msg["device_ids"] if (cc := cc_of_device(hass, d))]
     plan = await async_get_plan(hass)
     added = await plan.async_add(day, msg["title"], ccs, msg.get("recipe_id"), msg["ingredients"], msg.get("meal"), msg.get("servings"), msg["steps"])
     from .mealie import async_plan_in_mealie  # noqa: PLC0415
@@ -711,7 +704,7 @@ async def ws_plan_delete(hass: HomeAssistant, connection: websocket_api.ActiveCo
 @websocket_api.async_response
 @journal_user
 async def ws_thawed(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    ccs = [cc for d in msg["device_ids"] if (cc := _cc_of_device(hass, d))]
+    ccs = [cc for d in msg["device_ids"] if (cc := cc_of_device(hass, d))]
     plan = await async_get_plan(hass)
     connection.send_result(msg["id"], {"thawed": await plan.async_mark_thawed(ccs)})
 

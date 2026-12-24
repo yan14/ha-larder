@@ -37,7 +37,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_CC, DATA_STOCK, DISPOSABLE_KINDS, DOMAIN, PACK_KINDS, larder_id
-from .devices import device_of, entry_of
+from .devices import cc_of_device, device_of, entry_of
 from .entity import kind_of
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
@@ -714,9 +714,7 @@ async def ws_undo_recent(hass: HomeAssistant, connection: websocket_api.ActiveCo
     cutoff = dt_util.now() - timedelta(seconds=UNDO_RECENT_SECONDS)
     ccs: set[str] | None = None
     if device_id := msg.get("device_id"):
-        from .stock import _cc_of  # noqa: PLC0415 - avoids an import cycle
-
-        cc = _cc_of(hass, device_id)
+        cc = cc_of_device(hass, device_id)
         ccs = {cc} if cc else None  # a removed pack: the newest booking of the user
     candidates = [
         r

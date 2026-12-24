@@ -16,11 +16,12 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, larder_id
+from .const import DOMAIN
+from .devices import cc_of_device
 from .journal import journal_user
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
@@ -157,13 +158,6 @@ async def async_get_history(hass: HomeAssistant) -> History:
     return await async_singleton(hass, DATA_HISTORY, create)
 
 
-def _cc_of_device(hass: HomeAssistant, device_id: str) -> str | None:
-    device = dr.async_get(hass).async_get(device_id)
-    if device is None:
-        return None
-    return larder_id(device)
-
-
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/empty", vol.Optional("request_id"): REQUEST_ID,
@@ -176,7 +170,7 @@ def _cc_of_device(hass: HomeAssistant, device_id: str) -> str | None:
 @journal_user
 async def ws_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Empty a container and record whether the content was eaten or thrown away."""
-    cc = _cc_of_device(hass, msg["device_id"])
+    cc = cc_of_device(hass, msg["device_id"])
     button = er.async_get(hass).async_get_entity_id("button", DOMAIN, f"{cc}_empty_container") if cc else None
     if not button:
         connection.send_error(msg["id"], "not_found", "container not found")
@@ -209,7 +203,7 @@ async def ws_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
 @journal_user
 async def ws_history(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     history = await async_get_history(hass)
-    cc = _cc_of_device(hass, msg["device_id"]) if msg.get("device_id") else None
+    cc = cc_of_device(hass, msg["device_id"]) if msg.get("device_id") else None
     if msg.get("device_id") and cc is None:
         connection.send_result(msg["id"], {"records": []})
         return

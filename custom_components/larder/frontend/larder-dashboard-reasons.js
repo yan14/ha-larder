@@ -11,7 +11,6 @@ const TAKEN = ["baking", "gift"];
 const TEXT = {
   de: {
     why: { mouldy: "🦠 verschimmelt", too_much: "🛒 zu viel gekauft", forgotten: "💭 vergessen", taste: "👎 schmeckte nicht", baking: "🧁 zum Backen", gift: "🎁 verschenkt" },
-    askThrown: "Warum?",
     askTaken: "🗒 Wofür?",
     more: "anderer Grund …",
     titleThrown: (p) => `Warum weggeworfen: ${p}`,
@@ -35,7 +34,6 @@ const TEXT = {
   },
   en: {
     why: { mouldy: "🦠 mouldy", too_much: "🛒 bought too much", forgotten: "💭 forgotten", taste: "👎 did not taste good", baking: "🧁 for baking", gift: "🎁 given away" },
-    askThrown: "Why?",
     askTaken: "🗒 What for?",
     more: "another reason …",
     titleThrown: (p) => `Why thrown away: ${p}`,
@@ -59,7 +57,6 @@ const TEXT = {
   },
   fr: {
     why: { mouldy: "🦠 moisi", too_much: "🛒 trop acheté", forgotten: "💭 oublié", taste: "👎 pas bon", baking: "🧁 pour la pâtisserie", gift: "🎁 offert" },
-    askThrown: "Pourquoi ?",
     askTaken: "🗒 Pour quoi ?",
     more: "autre raison …",
     titleThrown: (p) => `Pourquoi jeté : ${p}`,
@@ -83,7 +80,6 @@ const TEXT = {
   },
   nl: {
     why: { mouldy: "🦠 beschimmeld", too_much: "🛒 te veel gekocht", forgotten: "💭 vergeten", taste: "👎 niet lekker", baking: "🧁 om te bakken", gift: "🎁 weggegeven" },
-    askThrown: "Waarom?",
     askTaken: "🗒 Waarvoor?",
     more: "andere reden …",
     titleThrown: (p) => `Waarom weggegooid: ${p}`,

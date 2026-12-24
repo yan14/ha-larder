@@ -27,7 +27,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from .const import DATA_STOCK, DOMAIN, SIGNAL_STOCK_CHANGED
-from .devices import device_of, entry_of
+from .devices import cc_of_device, device_of, entry_of
 from .entity import kind_of
 from .journal import journal_user
 from .weights import WeightError, amount_text, entry_amount, is_container, summary, update_entered
@@ -561,15 +561,6 @@ WEIGHT_FIELDS = {
 }
 
 
-def _cc_of_device(hass: HomeAssistant, device_id: str) -> str | None:
-    from homeassistant.helpers import device_registry as dr  # noqa: PLC0415
-
-    from .const import larder_id  # noqa: PLC0415
-
-    device = dr.async_get(hass).async_get(device_id)
-    return larder_id(device) if device else None
-
-
 async def _find(hass: HomeAssistant, product: str, area_id: str | None, device_id: str | None, leisure: bool) -> str:
     from .voice import entries, match  # noqa: PLC0415
 
@@ -602,7 +593,7 @@ def async_setup_weight_service(hass: HomeAssistant) -> None:
                 leisure = bool(user and user.is_admin)
             cc = await _find(hass, call.data["product"], call.data.get("area_id"), call.data.get("device_id"), leisure)
         elif call.data.get("device_id"):
-            cc = _cc_of_device(hass, call.data["device_id"])
+            cc = cc_of_device(hass, call.data["device_id"])
             if not cc:
                 raise _error("not_in_stock", product=call.data["device_id"])
         else:
@@ -638,7 +629,7 @@ def async_setup_weight_service(hass: HomeAssistant) -> None:
 @websocket_api.async_response
 @journal_user
 async def ws_pack_weight(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    cc = _cc_of_device(hass, msg["device_id"])
+    cc = cc_of_device(hass, msg["device_id"])
     if not cc:
         connection.send_error(msg["id"], "not_found", "unknown device")
         return
@@ -657,7 +648,7 @@ async def ws_pack_weight(hass: HomeAssistant, connection: websocket_api.ActiveCo
 @websocket_api.async_response
 async def ws_pack_weight_info(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The weights of one entry, its scale and the sensors that can be one."""
-    cc = _cc_of_device(hass, msg["device_id"])
+    cc = cc_of_device(hass, msg["device_id"])
     try:
         result = Target(hass, cc).info() if cc else None
     except ServiceValidationError:

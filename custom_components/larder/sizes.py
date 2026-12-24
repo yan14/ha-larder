@@ -20,11 +20,12 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 
-from .const import CONF_CC, DOMAIN, KIND_CONTAINER, SIGNAL_STOCK_CHANGED, larder_id
+from .const import CONF_CC, DOMAIN, KIND_CONTAINER, SIGNAL_STOCK_CHANGED
+from .devices import cc_of_device
 from .entity import kind_of
 from .journal import journal_user
 from .singleton import async_singleton
@@ -169,11 +170,6 @@ async def async_get_sizes(hass: HomeAssistant) -> Sizes:
     return await async_singleton(hass, DATA_SIZES, create)
 
 
-def _cc_of(hass: HomeAssistant, device_id: str) -> str | None:
-    device = dr.async_get(hass).async_get(device_id)
-    return larder_id(device)
-
-
 def _result(sizes: Sizes) -> dict[str, Any]:
     return {"overview": sizes.overview(), "loose": sizes.loose, "known": sizes.known()}
 
@@ -200,7 +196,7 @@ _SIZE = vol.All(str, vol.Length(max=MAX_SIZE))
 @journal_user
 async def ws_size_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Set the fixed size or "variable size" of a container."""
-    cc = _cc_of(hass, msg["device_id"])
+    cc = cc_of_device(hass, msg["device_id"])
     if not cc:
         connection.send_error(msg["id"], "not_found", "unknown container")
         return
@@ -216,7 +212,7 @@ async def ws_size_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
 @journal_user
 async def ws_size_fill(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Size of the current filling of a variable container (from the fill dialog)."""
-    cc = _cc_of(hass, msg["device_id"])
+    cc = cc_of_device(hass, msg["device_id"])
     if not cc:
         connection.send_error(msg["id"], "not_found", "unknown container")
         return

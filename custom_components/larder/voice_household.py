@@ -22,6 +22,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
 from .const import pick
+from .devices import cc_of_device
 from .voice import (
     _OR,
     BATTERY_STOCK,
@@ -375,7 +376,7 @@ async def _cooked(hass, slots, lang, text) -> Answer:
 
 
 async def _plan_fill(hass, slots, lang, text) -> Answer:
-    from .plan import _cc_of_device as cc_of_device, async_get_plan  # noqa: PLC0415
+    from .plan import async_get_plan  # noqa: PLC0415
     from .plan_rules import async_fill_week  # noqa: PLC0415
 
     t = pick(TEXT, lang)

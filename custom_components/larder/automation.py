@@ -21,9 +21,10 @@ import voluptuous as vol
 
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
-from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers import config_validation as cv
 
-from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PACK_KINDS, larder_id
+from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PACK_KINDS
+from .devices import cc_of_device
 from .journal import journal_scope
 
 SERVICE_TAKE = "take"
@@ -36,11 +37,6 @@ VIA = "automation"
 
 def _error(key: str, **placeholders: str) -> ServiceValidationError:
     return ServiceValidationError(translation_domain=DOMAIN, translation_key=key, translation_placeholders=placeholders or None)
-
-
-def _cc_of_device(hass: HomeAssistant, device_id: str) -> str | None:
-    device = dr.async_get(hass).async_get(device_id)
-    return larder_id(device) if device else None
 
 
 def _find_pack(hass: HomeAssistant, product: str) -> dict[str, Any] | None:
@@ -78,7 +74,7 @@ async def async_take(
     if grams is not None:
         return await _async_take_grams(hass, product, device_id, grams, outcome, user_id, note, strict, leisure_too)
     if device_id:
-        cc = _cc_of_device(hass, device_id)
+        cc = cc_of_device(hass, device_id)
         source = next((p for p in pack_entries(hass) if p["cc"] == cc), None) if cc else None
         if source is None:
             raise _error("not_in_stock", product=device_id)
@@ -154,7 +150,7 @@ def _find_amount(hass: HomeAssistant, product: str | None, device_id: str | None
             # as before: from the packs – a container only when there is no pack
             packs = [p for p in pool if p["kind"] in PACK_KINDS]
         if device_id:
-            cc = _cc_of_device(hass, device_id)
+            cc = cc_of_device(hass, device_id)
             source = next((p for p in pool if p["cc"] == cc), None)
         else:
             own = [p for p in pool if product_key(p["content"]) == key]
@@ -178,7 +174,7 @@ def _find_amount(hass: HomeAssistant, product: str | None, device_id: str | None
     if device_id:
         from .stock import pack_entries  # noqa: PLC0415
 
-        cc = _cc_of_device(hass, device_id)
+        cc = cc_of_device(hass, device_id)
         there = next((p for p in pack_entries(hass) if p["cc"] == cc), None) if cc else None
     else:
         there = _find_pack(hass, product or "")

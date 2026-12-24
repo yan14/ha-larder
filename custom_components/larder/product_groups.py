@@ -14,7 +14,6 @@ Changing is for administrators (as before), everyone else sees the groups.
 
 from __future__ import annotations
 
-import asyncio
 from collections import Counter, OrderedDict
 import logging
 from typing import Any
@@ -26,6 +25,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
+from .ai import ai_available, async_generate
 from .const import DOMAIN
 from .estimate import async_get_estimator
 from .journal import journal_user
@@ -33,13 +33,13 @@ from .request_ids import REQUEST_ID, idempotent
 from .stock import (
     SIGNAL_STOCK_CHANGED,
     Stock,
-    _without_areas,
     async_check_group,
     async_get_stock,
     groups_overview,
     product_key,
     stock_overview,
 )
+from .stock_ws import _without_areas
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -263,7 +263,7 @@ async def _page(hass: HomeAssistant, stock: Stock, user: Any, leisure: bool) -> 
         "products": [{"name": p["name"], "kind": p.get("kind"), "group": p.get("group")} for p in products],
         "suggestions": stock.group_suggestions([p["name"] for p in products], limit=200),
         "declined": [_declined(key) for key in stock.group_dismissed],
-        "ai": hass.services.has_service("ai_task", "generate_data"),
+        "ai": ai_available(hass),
     }
 
 
@@ -372,7 +372,7 @@ async def ws_groups_declined(hass: HomeAssistant, connection: websocket_api.Acti
 @journal_user
 async def ws_groups_suggest_ai(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#449: the AI looks for groups the names do not show. It only gets product names; nothing is changed."""
-    if not hass.services.has_service("ai_task", "generate_data"):
+    if not ai_available(hass):
         connection.send_error(msg["id"], "ai_unavailable", "no AI task")
         return
     from .household import hidden_areas  # noqa: PLC0415 - avoids an import cycle
@@ -385,21 +385,15 @@ async def ws_groups_suggest_ai(hass: HomeAssistant, connection: websocket_api.Ac
     if not names or (len(names) < 2 and not existing):
         connection.send_result(msg["id"], {"suggestions": []})
         return
-    data: dict[str, Any] = {
-        "task_name": "Larder: product groups",
-        "instructions": build_instructions(hass.config.language, names, existing),
-        "structure": STRUCTURE,
-    }
-    if entity := (await async_get_estimator(hass)).ai_task_entity:
-        data["entity_id"] = entity
+    entity = (await async_get_estimator(hass)).ai_task_entity
+    instructions = build_instructions(hass.config.language, names, existing)
     try:
-        async with asyncio.timeout(AI_TIMEOUT):
-            response = await hass.services.async_call("ai_task", "generate_data", data, blocking=True, return_response=True)
+        answer = await async_generate(hass, entity, "Larder: product groups", instructions, STRUCTURE, AI_TIMEOUT)
     except Exception as err:  # noqa: BLE001 - provider and schema errors: report cleanly
         _LOGGER.debug("AI group suggestions failed", exc_info=True)
         connection.send_error(msg["id"], "ai_failed", str(err) or type(err).__name__)
         return
-    found = parse_groups((response or {}).get("data"), {n: kinds[n] for n in names}, existing, set(stock.group_dismissed))
+    found = parse_groups(answer, {n: kinds[n] for n in names}, existing, set(stock.group_dismissed))
     connection.send_result(msg["id"], {"suggestions": found})
 
 

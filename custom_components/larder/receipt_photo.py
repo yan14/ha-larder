@@ -138,11 +138,6 @@ def parse_total(answer: Any) -> float | None:
     return total if total and 0 < total < 100000 else None
 
 
-async def async_items_from_receipt(hass: HomeAssistant, mime: str, content: bytes, user: Any = None) -> tuple[list[dict[str, Any]], str | None]:
-    items, store, _total = await async_read_receipt(hass, mime, content, user)
-    return items, store
-
-
 async def async_read_receipt(hass: HomeAssistant, mime: str, content: bytes, user: Any = None) -> tuple[list[dict[str, Any]], str | None, float | None]:
     from .photo_check import async_get_photo_check, async_known_names  # noqa: PLC0415 - avoids an import cycle
 

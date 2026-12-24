@@ -44,7 +44,6 @@ DATA_CACHE = "mealie_cache"
 DATA_SYNC = "mealie_sync"
 DATA_WS = "mealie_ws_registered"
 SERVICE_IDEAS = "mealie_ideas"
-ENTRY_TYPES = ("breakfast", "lunch", "dinner", "side", "dessert", "snack", "drink")
 
 _MEAL_WORDS = {
     "breakfast": ("frühstück", "breakfast", "petit-déjeuner", "petit déjeuner", "ontbijt"),

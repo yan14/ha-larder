@@ -8,6 +8,7 @@
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
+const { parsePrice } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.27
 
 const { groupTexts } = await import(`./larder-dashboard-groups.js${new URL(import.meta.url).search}`); // 7.20
 
@@ -246,12 +247,6 @@ const TEXT = {
 
 export function dataCareTexts(hass) {
   return pickLang(TEXT, hass);
-}
-
-/** "1,99" or "1.99 €" → 1.99 (null when empty or not a number). */
-function parsePrice(text) {
-  const value = Number(String(text || "").replace(/[^0-9,.]/g, "").replace(",", "."));
-  return Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : null;
 }
 
 function month(now = new Date()) {

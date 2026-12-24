@@ -11,7 +11,6 @@ take precedence over table and AI.
 
 from __future__ import annotations
 
-import asyncio
 from dataclasses import dataclass
 from datetime import date, timedelta
 import logging
@@ -29,6 +28,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from . import shelf_life
+from .ai import ai_available, async_generate
 from .area_storage import own_hint
 from .const import (
     CONF_AI_EVERYONE,
@@ -85,7 +85,6 @@ from .const import (
     DEFAULT_THAWED_DAYS,
     DIETS,
     DOMAIN,
-    ESTIMATE_AI,
     ESTIMATE_MODES,
     ESTIMATE_OFF,
     ESTIMATE_TABLE,
@@ -101,6 +100,7 @@ from .const import (
 from .devices import device_of
 from .product import ALLERGEN_KEYS
 from .sections import SECTIONS, normalize_order
+from .singleton import async_singleton
 from .storage_guard import load_guarded
 
 _LOGGER = logging.getLogger(__name__)
@@ -108,7 +108,6 @@ _LOGGER = logging.getLogger(__name__)
 STORAGE_VERSION = 1
 STORAGE_KEY = f"{DOMAIN}.estimator"
 DATA_ESTIMATOR = "estimator"
-DATA_ESTIMATOR_LOCK = "estimator_lock"
 
 MIN_DAYS = 1
 MAX_DAYS = 3650
@@ -440,10 +439,6 @@ class Estimator:
     def enabled(self) -> bool:
         return self.mode != ESTIMATE_OFF
 
-    @property
-    def ai_enabled(self) -> bool:
-        return self.mode in (ESTIMATE_TABLE_AI, ESTIMATE_AI)
-
     def settings(self) -> dict[str, Any]:
         return {conf: getattr(self, attr) for conf, (attr, _default, _normalize) in SETTINGS.items()}
 
@@ -729,32 +724,21 @@ class Estimator:
         language: str,
         opened: bool = False,
     ) -> Estimate:
-        if not self.hass.services.has_service("ai_task", "generate_data"):
+        if not ai_available(self.hass):
             raise EstimateError("ai_unavailable")
 
-        data: dict[str, Any] = {
-            "task_name": "Larder: best-before estimate",
-            "instructions": build_instructions(
-                content=content.strip(),
-                context=context,
-                vacuum=vacuum,
-                filled=filled,
-                language=language,
-                opened=opened,
-            ),
-            "structure": STRUCTURE,
-        }
-        if self.ai_task_entity:
-            data["entity_id"] = self.ai_task_entity
+        instructions = build_instructions(
+            content=content.strip(),
+            context=context,
+            vacuum=vacuum,
+            filled=filled,
+            language=language,
+            opened=opened,
+        )
         try:
-            async with asyncio.timeout(90):
-                response = await self.hass.services.async_call(
-                    "ai_task",
-                    "generate_data",
-                    data,
-                    blocking=True,
-                    return_response=True,
-                )
+            result = await async_generate(
+                self.hass, self.ai_task_entity, "Larder: best-before estimate", instructions, STRUCTURE, 90
+            )
         except HomeAssistantError as err:
             raise EstimateError("ai_failed", error=str(err)) from err
         except TimeoutError as err:
@@ -763,7 +747,6 @@ class Estimator:
             _LOGGER.debug("AI task failed", exc_info=True)
             raise EstimateError("ai_failed", error=str(err)) from err
 
-        result = (response or {}).get("data")
         try:
             days = round(float(result["shelf_life_days"]))
         except (TypeError, KeyError, ValueError, OverflowError) as err:
@@ -796,14 +779,13 @@ class Estimator:
 
 async def async_get_estimator(hass: HomeAssistant) -> Estimator:
     """Shared instance loaded once (idempotent, no matter how many containers there are)."""
-    domain_data = hass.data.setdefault(DOMAIN, {})
-    lock: asyncio.Lock = domain_data.setdefault(DATA_ESTIMATOR_LOCK, asyncio.Lock())
-    async with lock:
-        if (estimator := domain_data.get(DATA_ESTIMATOR)) is None:
-            estimator = Estimator(hass)
-            await estimator.async_load()
-            domain_data[DATA_ESTIMATOR] = estimator
+
+    async def create() -> Estimator:
+        estimator = Estimator(hass)
+        await estimator.async_load()
         return estimator
+
+    return await async_singleton(hass, DATA_ESTIMATOR, create)
 
 
 def estimate_best_before(filled: date, days: int) -> date:

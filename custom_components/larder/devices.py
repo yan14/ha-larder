@@ -13,7 +13,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 
-from .const import CONF_CC, DOMAIN
+from .const import CONF_CC, DOMAIN, larder_id
 
 DATA_BY_CC = "entries_by_cc"
 
@@ -70,3 +70,9 @@ def device_of(hass: HomeAssistant, cc: str | None, entry: ConfigEntry | None = N
         return None
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     return next((d for d in devices if (DOMAIN, cc) in d.identifiers), devices[0] if devices else None)
+
+
+def cc_of_device(hass: HomeAssistant, device_id: str) -> str | None:
+    """The other way round: the ID of a device, None when it is gone or not one of Larder (7.27, was there six times)."""
+    device = dr.async_get(hass).async_get(device_id)
+    return larder_id(device) if device else None

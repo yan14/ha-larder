@@ -7,7 +7,6 @@ line whose numbers differ after the translation keeps its original text. The ori
 
 from __future__ import annotations
 
-import asyncio
 from collections import Counter
 import logging
 import re
@@ -18,6 +17,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 
+from .ai import ai_available, async_generate
 from .const import DOMAIN
 from .estimate import EstimateError, async_get_estimator
 from .journal import journal_user
@@ -95,22 +95,16 @@ def parse_translation(data: Any, title: str, ingredients: list[str], steps: list
 
 
 async def async_translate(hass: HomeAssistant, title: str, ingredients: list[str], steps: list[str]) -> dict[str, Any]:
-    if not hass.services.has_service("ai_task", "generate_data"):
+    if not ai_available(hass):
         raise EstimateError("ai_unavailable")
-    data: dict[str, Any] = {
-        "task_name": "Larder: translate a recipe",
-        "instructions": build_instructions(hass.config.language, title, ingredients, steps),
-        "structure": STRUCTURE,
-    }
-    if entity := (await async_get_estimator(hass)).ai_task_entity:
-        data["entity_id"] = entity
+    entity = (await async_get_estimator(hass)).ai_task_entity
+    instructions = build_instructions(hass.config.language, title, ingredients, steps)
     try:
-        async with asyncio.timeout(TIMEOUT):
-            response = await hass.services.async_call("ai_task", "generate_data", data, blocking=True, return_response=True)
+        answer = await async_generate(hass, entity, "Larder: translate a recipe", instructions, STRUCTURE, TIMEOUT)
     except Exception as err:  # noqa: BLE001 - provider and schema errors: report cleanly
         _LOGGER.debug("AI translation failed", exc_info=True)
         raise EstimateError("ai_failed", error=str(err) or type(err).__name__) from err
-    return parse_translation((response or {}).get("data"), title, ingredients, steps)
+    return parse_translation(answer, title, ingredients, steps)
 
 
 def _swap_checks(recipe: dict[str, Any], old: list[str], new: list[str]) -> None:

@@ -119,10 +119,6 @@ def update_entered(attrs: dict[str, Any], new: dict[str, float | None]) -> dict[
     }
 
 
-def is_pack(kind: str | None) -> bool:
-    return kind in PACK_KINDS
-
-
 def is_container(kind: str | None) -> bool:
     return kind in (KIND_CONTAINER, KIND_BAG)
 

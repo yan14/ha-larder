@@ -39,9 +39,8 @@ from .const import (
     KIND_VOUCHER,
     PACK_KINDS,
     UNITS,
-    larder_id,
 )
-from .devices import device_of
+from .devices import cc_of_device, device_of
 from .entity import kind_of
 from .estimate import async_get_estimator
 from .journal import journal_user
@@ -318,11 +317,6 @@ _ITEM = vol.Schema(
 )
 
 
-def _cc_of(hass: HomeAssistant, device_id: str) -> str | None:
-    device = dr.async_get(hass).async_get(device_id)
-    return larder_id(device)
-
-
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/create_items", vol.Optional("request_id"): REQUEST_ID,
@@ -372,7 +366,7 @@ async def ws_create_items(
 async def ws_transfer(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    pack, target = _cc_of(hass, msg["device_id"]), _cc_of(hass, msg["target"])
+    pack, target = cc_of_device(hass, msg["device_id"]), cc_of_device(hass, msg["target"])
     try:
         if not pack or not target:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="transfer_invalid")

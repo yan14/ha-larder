@@ -32,6 +32,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, PANEL_URL_PATH, pick
+from .devices import cc_of_device
 from .journal import journal_user
 from .request_ids import REQUEST_ID, idempotent
 
@@ -225,12 +226,12 @@ async def async_lookup_code(hass: HomeAssistant, code: str) -> dict[str, Any]:
 
 async def async_replaced(hass: HomeAssistant, key: str, by: str | None = None, device_id: str | None = None) -> dict[str, Any]:
     """Changed: one piece is taken (from this entry, else the oldest of the product) and the interval starts again."""
-    from .stock import _cc_of, async_get_stock, async_take_one, pack_entries, product_key  # noqa: PLC0415
+    from .stock import async_get_stock, async_take_one, pack_entries, product_key  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
     content = (stock.intervals.get(product_key(key)) or {}).get("name") or key
     wanted = product_key(content)
-    cc = _cc_of(hass, device_id) if device_id else None
+    cc = cc_of_device(hass, device_id) if device_id else None
     if cc is None:
         entries = sorted((p for p in pack_entries(hass) if product_key(p["content"]) == wanted), key=lambda p: (not p["opened"], p["best_before"] or "9999"))
         cc = entries[0]["cc"] if entries else None

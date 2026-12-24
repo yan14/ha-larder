@@ -24,14 +24,13 @@ from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import area_registry as ar
 
 from .const import DOMAIN, KIND_BAG, KIND_CONTAINER, PACK_KINDS
-from .devices import device_of
+from .devices import cc_of_device, device_of
 from .entity import kind_of
 from .journal import async_get_journal, journal_scope, journal_user, undo_id_of
 from .request_ids import REQUEST_ID, idempotent
 from .stock import (
     DATA_QUIET,
     _async_relocate,
-    _cc_of,
     async_move_packs,
     async_take_one,
     entry_of,
@@ -175,7 +174,7 @@ async def async_move(hass: HomeAssistant, items: list[dict[str, Any]], area_id: 
     """#456: all of it or nothing is checked first, then everything moves as one booking."""
     todo = []
     for item in items:
-        cc = _cc_of(hass, item["device_id"])
+        cc = cc_of_device(hass, item["device_id"])
         entry = entry_of(hass, cc) if cc else None
         if entry is None or kind_of(entry) not in (*PACK_KINDS, KIND_BAG, KIND_CONTAINER):
             raise _invalid()
@@ -232,7 +231,7 @@ def _answer(run: Callable[[HomeAssistant, websocket_api.ActiveConnection, dict[s
 
 
 def _entry_cc(hass: HomeAssistant, device_id: str) -> str:
-    if not (cc := _cc_of(hass, device_id)):
+    if not (cc := cc_of_device(hass, device_id)):
         raise _invalid()
     return cc
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import date, timedelta
+from functools import lru_cache
 import logging
 import math
 from statistics import median
@@ -24,6 +25,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .days import local_day
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,8 +40,15 @@ DATA_OPEN_PRICES = "open_prices_cache"
 USER_AGENT = "HomeAssistant-Larder/1 (https://github.com/yan14/ha-larder)"
 
 
+@lru_cache(maxsize=1024)
 def _weight(age: int) -> float:
     return 0.5 ** (age / HALF_LIFE)
+
+
+@lru_cache(maxsize=1024)
+def _exposure(span: int) -> float:
+    """7.27: sum of the weights of a period – the same for every product, asked for with every state."""
+    return sum(_weight(age) for age in range(span))
 
 
 def forecast(takes: list[dict[str, Any]], count: int, today: date | None = None) -> dict[str, Any] | None:
@@ -68,7 +77,7 @@ def forecast(takes: list[dict[str, Any]], count: int, today: date | None = None)
     # observed period: not longer than the window and not before the first known take
     span = max(MIN_SPAN, min(window, (today - first).days + 1))
     taken = sum(n * _weight((today - d).days) for d, n in inside)
-    exposure = sum(_weight(age) for age in range(span))
+    exposure = _exposure(span)
     per_day = taken / exposure if exposure else 0
     if per_day <= 0:
         return None
@@ -92,8 +101,7 @@ def forecast_amount(uses: list[dict[str, Any]], have: float, size: dict[str, Any
     unit, per_pack = size["unit"], float(size["amount"])
     days: list[tuple[date, float]] = []
     for use in uses:
-        parsed = dt_util.parse_datetime(str(use.get("ts") or ""))
-        if parsed is None or (age := (today - (day := dt_util.as_local(parsed).date())).days) < 0 or age >= WINDOWS[-1]:
+        if (day := local_day(use.get("ts"))) is None or (age := (today - day).days) < 0 or age >= WINDOWS[-1]:
             continue
         if used := use.get("used"):
             if used[1] != unit:
@@ -112,7 +120,7 @@ def forecast_amount(uses: list[dict[str, Any]], have: float, size: dict[str, Any
     else:
         return None
     span = max(MIN_SPAN, min(window, (today - min(d for d, _ in days)).days + 1))
-    per_day = sum(n * _weight((today - d).days) for d, n in inside) / sum(_weight(age) for age in range(span))
+    per_day = sum(n * _weight((today - d).days) for d, n in inside) / _exposure(span)
     if per_day <= 0:
         return None
     return {
