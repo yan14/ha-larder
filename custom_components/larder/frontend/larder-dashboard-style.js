@@ -399,6 +399,8 @@ export const STYLE = `
   @keyframes larder-flash { 0% { background: var(--primary-color); color: var(--text-primary-color, #fff); } 100% { background: transparent; } }
   /* 6.13 (#272): a place per new product */
   .placedlist { display: flex; flex-direction: column; gap: 10px; }
+  .barcoderow { display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 44px; padding: 8px 0; text-align: left; font: inherit; color: var(--primary-text-color); background: none; border: 0; border-bottom: 1px solid var(--divider-color); cursor: pointer; }
+  .barcoderow .sub { font-size: 12px; color: var(--secondary-text-color); }
   .placedrow { border: 1px solid var(--divider-color); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
   .placedhead, .placedplace { display: flex; gap: 6px; flex-wrap: wrap; }
   .placedhead input[data-f="placed-name"] { flex: 1 1 140px; min-width: 0; }

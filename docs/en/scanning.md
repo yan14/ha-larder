@@ -4,6 +4,7 @@
 
 <!-- toc -->
 - **[Scanning in the app](#scanning-in-the-app)**
+- **[Barcode list](#barcode-list)**
 - **[Your own QR codes](#your-own-qr-codes)**: [Label sheet](#label-sheet)
 - **[NFC tags](#nfc-tags)**: [Take one by tag](#take-one-by-tag) · [Compartments](#compartments)
 - **[iOS Shortcut for the original Zwilling codes](#ios-shortcut-for-the-original-zwilling-codes)**: [1. Find the webhook URL](#1-find-the-webhook-url) · [2. Create the Shortcut (once)](#2-create-the-shortcut-once) · [3. Use it](#3-use-it)
@@ -23,6 +24,29 @@ In the Home Assistant app (**iOS and Android**) the dashboard has **one 📷 but
 - **Anything else:** the scanner says "Not a Larder code" and stays open for the next try.
 
 The button only appears in the app on a device with a camera, not in a desktop browser. Outside the app, use the camera app for your own codes and the [iOS Shortcut](#ios-shortcut-for-the-original-zwilling-codes) for Zwilling codes.
+
+## Barcode list
+
+**More → 🔖 Barcode list** (administrators, since 7.31): Larder remembers the product of every barcode. After a scan this order counts:
+
+1. your **own list** (entered, confirmed or learned when putting away)
+2. an **imported list**
+3. **Open Food Facts** as before
+
+The first two also work offline. A hit is always a suggestion you can change before saving; nothing in stock is renamed.
+
+**Bought again?** The barcode remembers content and empty weight of the *full* pack, whether it is counted in grams or pieces, its kind, area and compartment. The next time you put it away everything is there again (*💾 remembered: 200 g · empty 35 g*), even if none was left. 200 g and 1 kg of the same product keep their own values. The newest value always counts. Opening date, rest, best-before date and price belong to the single pack and are not remembered. Products without a barcode are recognised by their name.
+
+**Filling it:** new packs are added by themselves when you put them away. After the update one button takes over all barcodes in stock, once. If two different products in stock carry the same barcode, the list names them.
+
+**Read a file** takes CSV or JSON:
+
+```csv
+ean,brand,name,pack_grams,aromas
+4000000000006,Example Brand,Example Mint,200,"mint,lemon"
+```
+
+`ean` and `name` are required, `pack_grams` is the content of the full pack. The **preview** shows what is new, what is already known and what contradicts – you decide per barcode. Invalid barcodes (check digit) and doubles are named and not taken over. Columns Larder does not know (like `aromas`) are kept and come back with **Save as CSV**. Larder ships no list and downloads none.
 
 ## Your own QR codes
 

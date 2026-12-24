@@ -12,7 +12,7 @@ const FETCH_BEGAN = (globalThis.performance && performance.getEntriesByName && (
 // 7.28 (#482): fetch every part at the same time; the imports below then find them there (one after the other took long
 // over a slow connection, above all after an update). A test keeps the list complete.
 export const PARTS = `
-  larder-a11y larder-dashboard-areas larder-dashboard-balance larder-dashboard-batteries larder-dashboard-calories larder-dashboard-care
+  larder-a11y larder-dashboard-areas larder-dashboard-balance larder-dashboard-barcodes larder-dashboard-batteries larder-dashboard-calories larder-dashboard-care
   larder-dashboard-checkout larder-dashboard-community larder-dashboard-cook larder-dashboard-cooking2 larder-dashboard-data
   larder-dashboard-datacare larder-dashboard-diagnosis larder-dashboard-groups larder-dashboard-history larder-dashboard-items larder-dashboard-journal
   larder-dashboard-kitchen larder-dashboard-leisure-kind larder-dashboard-mealie larder-dashboard-mixes larder-dashboard-offers
@@ -32,6 +32,7 @@ const { wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.
 const { isAdmin, mark, navigate } = await import(`./larder-tools.js${VERSION_QUERY}`); // 7.27
 mark("files", FETCH_BEGAN);
 const { diagnosisTexts, installDiagnosis } = await import(`./larder-dashboard-diagnosis.js${VERSION_QUERY}`); // 7.30 (#475)
+const { barcodeTexts, installBarcodes } = await import(`./larder-dashboard-barcodes.js${VERSION_QUERY}`); // 7.31 (Block 116)
 const { makeDialogAccessible } = await import(`./larder-a11y.js${VERSION_QUERY}`); // 7.14 (#347)
 const { installAreas } = await import(`./larder-dashboard-areas.js${VERSION_QUERY}`); // 7.28 (#481)
 const { installStart } = await import(`./larder-dashboard-start.js${VERSION_QUERY}`); // 7.28 (#481)
@@ -1210,6 +1211,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-sections", st.sectionsMenu, admin, () => this.openSectionsDialog()],
         ["menu-sizes", cook.sizes, admin && this.feature("containers"), () => this.openSizesDialog()],
         ["menu-data", `📦 ${t.menuData}`, admin, () => this.openDataDialog()],
+        ["menu-barcodes", barcodeTexts(hass).menu, admin, () => this.openBarcodes()], // 7.31 (#477)
         // 6.7 (#201): one icon per entry (no second 📥, 📋 or 🛟)
         ["menu-grocy", `🔄 ${t.grocyMenu}`, admin, () => this.openGrocyImport()],
         ["menu-recipe-import", `📚 ${mealieTexts(this._hass).importMenu}`, admin && this.feature("recipes"), () => this.openRecipeImport(), mealieTexts(this._hass).importSub], // 7.10 (#376)
@@ -2460,6 +2462,7 @@ installGroups(LarderDashboard, { el, DOMAIN, isAdmin });
 installTranslate(LarderDashboard, { el, DOMAIN, isAdmin });
 installTidy(LarderDashboard, { el, DOMAIN });
 installDiagnosis(LarderDashboard, { el });
+installBarcodes(LarderDashboard, { el, DOMAIN, isAdmin });
 installStocktake(LarderDashboard, { el, isAdmin, isLeisureArea, DOMAIN, iconOf });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });
 installVoice(LarderDashboard, { el, isAdmin });

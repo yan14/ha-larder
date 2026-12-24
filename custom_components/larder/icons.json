@@ -136,6 +136,9 @@
     },
     "add_to_shopping_list": {
       "service": "mdi:cart-plus"
+    },
+    "get_barcodes": {
+      "service": "mdi:barcode"
     }
   }
 }

@@ -172,6 +172,13 @@ mealie_ideas:
           min: 1
           max: 20
           mode: box
+get_barcodes:
+  fields:
+    ean:
+      required: false
+      example: "4000000000006"
+      selector:
+        text:
 get_stock:
   fields:
     scope:

@@ -20,6 +20,7 @@ from homeassistant.helpers import area_registry as ar, device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
+from .barcodes import code_key, complete, learn_pack, product_of, suggestion_of
 from .const import (
     CONF_CC,
     DATA_STOCK,
@@ -555,17 +556,24 @@ async def async_find_by_code(hass: HomeAssistant, code: str, content: str | None
     # 6.18 (#301): a GS1 2D code carries the GTIN (and the date) – the product is found by its EAN
     digits = gs1["gtin"] if (gs1 := parse_gs1(code)) else "".join(ch for ch in code if ch.isdigit())
     packs = pack_entries(hass)
-    found = [p for p in packs if digits and str(p.get("ean") or "") == digits]
+    found = [p for p in packs if digits and p.get("ean") and code_key(p["ean"]) == code_key(digits)]
     if content:
         found = [p for p in packs if product_key(p["content"]) == product_key(content)]
         digits = ""
     lookup: dict[str, Any] = {}
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
-    own = stock.ean_names.get(digits) if stock is not None and digits else None
+    # 7.31 (Block 116): the own list, then the imported one, then the product databases
+    listed = (stock.barcodes.get(digits) if digits else stock.barcodes.for_product(None, content)) if stock is not None else None
+    own = (listed["name"] if listed else stock.ean_names.get(digits)) if stock is not None and digits else None
     if not found and own:
         # created with this barcode before (possibly renamed): by the own name
         found = [p for p in packs if product_key(p["content"]) == product_key(own)]
-    if not found and digits:
+    if not found and digits and listed and complete(listed):
+        lookup = {
+            "found": True, "name": listed["name"], "product": product_of(listed, digits),
+            "product_type": "product" if listed.get("kind") == KIND_HOUSEHOLD else "food",
+        }
+    elif not found and digits:
         lookup = await async_lookup(hass, digits)
         if lookup.get("found"):
             key = product_key(lookup["name"])
@@ -584,15 +592,19 @@ async def async_find_by_code(hass: HomeAssistant, code: str, content: str | None
         # unknown in the stock: data for "add as a pack"
         "product": product,
         # found: what "＋ New pack" is prefilled with (product data, kind and where it already is)
-        "known": _known_product(found, digits) if found else None,
+        "known": _known_product(found, digits, listed) if found else None,
+        # 7.31 (#483): from the barcode list – size, weights, how it is counted, kind and place
+        **({"remembered": suggestion_of(hass, listed)} if listed and not found else {}),
         # food, beauty, product or petfood: anything but food is offered as a household item
         "product_type": lookup.get("product_type") if lookup.get("found") else None,
         "error": lookup.get("error"),
     }
 
 
-def _known_product(found: list[dict[str, Any]], code: str) -> dict[str, Any]:
+def _known_product(found: list[dict[str, Any]], code: str, listed: dict[str, Any] | None = None) -> dict[str, Any]:
     first = found[0]
+    # 7.31 (#483): the same product in another size – size, package and barcode are those of the scanned pack
+    other_size = bool(listed and code and not any(p.get("ean") and code_key(p["ean"]) == code_key(code) for p in found))
 
     def value(key: str) -> Any:
         return next((p[key] for p in found if p.get(key)), None)
@@ -600,7 +612,9 @@ def _known_product(found: list[dict[str, Any]], code: str) -> dict[str, Any]:
     product = {k: v for k in ("brand", "package", "piece", "price", "image") if (v := value(k))}
     if (size := max(p.get("pack_size", 1) for p in found)) > 1:
         product["pack_size"] = size
-    ean = next((p["ean"] for p in found if p.get("ean")), None) or (code if len(code) >= 8 else None)
+    if other_size:
+        product = {k: v for k, v in product.items() if k not in ("package", "price", "pack_size")} | product_of(listed, None)
+    ean = (code if other_size else None) or next((p["ean"] for p in found if p.get("ean")), None) or (code if len(code) >= 8 else None)
     if ean:
         product["ean"] = ean
     # the place where most of it already is
@@ -641,6 +655,7 @@ async def _async_take_one(hass: HomeAssistant, cc: str, outcome: str, amount: in
     step = amount or (stock.step_of(source["content"]) if stock is not None else None) or 1
     step = max(1, int(round(step)))
     if source["count"] <= step:
+        learn_pack(hass, cc)  # 7.31 (#483): the last one – its barcode keeps size, weights and place
         button = entity_id_of(hass, "button", cc, "empty_container")
         history.set_pending(cc, outcome)
         try:
@@ -693,6 +708,8 @@ async def async_put_away(
     known = found.get("known")
     if not known:
         unknown = {"status": "unknown", **{k: found.get(k) for k in ("code", "name", "product", "product_type")}}
+        if found.get("remembered"):
+            unknown["remembered"] = found["remembered"]  # 7.31 (#483)
         if gs1:
             if gs1.get("gtin"):
                 unknown["code"] = gs1["gtin"]
@@ -713,17 +730,29 @@ async def async_put_away(
     return result
 
 
-def _measured_size(hass: HomeAssistant, key: str, kind: str) -> tuple[int, str] | None:
-    """7.23.2: the size of a full pack of a product counted in g / ml, when one in stock knows it."""
+def _measured_size(hass: HomeAssistant, key: str, kind: str, ean: Any = None) -> tuple[int, str] | None:
+    """7.23.2: the size of a full pack of a product counted in g / ml, when one in stock knows it (7.31: or the barcode)."""
     from .weights import full_weights  # noqa: PLC0415 - avoids an import cycle
 
     stock = hass.data.get(DOMAIN, {}).get("stock")
+    listed = stock.barcodes.get(ean) if stock is not None and ean else None
+    if listed and listed.get("net") and listed.get("counted") in ("g", "ml"):
+        return max(1, round(listed["net"])), "grams" if listed["counted"] == "g" else "milliliters"
     for pack in pack_entries(hass):
         if product_key(pack["content"]) != key or pack["kind"] != kind or not (measured := pack.get("measured")):
             continue
         if full := full_weights(pack, stock=stock, content=pack["content"], kind=kind, cc=pack["cc"])["values"].get("net"):
             return max(1, round(full)), "grams" if measured["unit"] == "g" else "milliliters"
     return None
+
+
+def _other_size(hass: HomeAssistant, one: Any, two: Any) -> bool:
+    """7.31 (#483): two barcodes whose packs differ in size (200 g and 1 kg) do not share an entry."""
+    stock = hass.data.get(DOMAIN, {}).get("stock")
+    if stock is None or not one or not two or code_key(one) == code_key(two):
+        return False
+    sizes = [stock.barcodes.net_of(e) for e in (one, two)]
+    return None not in sizes and sizes[0] != sizes[1]
 
 
 async def async_add_known(hass: HomeAssistant, known: dict[str, Any], packs: int = 1, fixed_place: bool = False, read: str | None = None) -> dict[str, Any]:
@@ -747,6 +776,7 @@ async def async_add_known(hass: HomeAssistant, known: dict[str, Any], packs: int
             p for p in pack_entries(hass)
             if product_key(p["content"]) == key and p["kind"] == known["kind"] and not p["best_before"] and not p["opened"] and not p.get("measured")
             and (p["area_id"] or None) == (area_id or None) and p["compartment"] == compartment
+            and not _other_size(hass, p.get("ean"), known["product"].get("ean"))
         ),
         None,
     )
@@ -759,7 +789,7 @@ async def async_add_known(hass: HomeAssistant, known: dict[str, Any], packs: int
         product = {k: v for k, v in known["product"].items() if k not in ("left", "start_amount", "opened")}
         item = {"content": known["content"], "quantity": size, "unit": "pieces", "product": product}
         items = [item]
-        if full := _measured_size(hass, key, known["kind"]):
+        if full := _measured_size(hass, key, known["kind"], known["product"].get("ean")):
             # 7.23.2: the product is counted in g / ml – every new pack is one of its own with its full size
             items = [{**item, "quantity": full[0], "unit": full[1], "product": dict(product)} for _ in range(packs)]
             size = packs

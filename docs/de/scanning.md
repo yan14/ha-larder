@@ -4,6 +4,7 @@
 
 <!-- toc -->
 - **[Scannen in der App](#scannen-in-der-app)**
+- **[Barcode-Liste](#barcode-liste)**
 - **[Eigene QR-Codes](#eigene-qr-codes)**: [Etikettenbogen](#etikettenbogen)
 - **[NFC-Tags](#nfc-tags)**: [Ein Stück per Tag entnehmen](#ein-stück-per-tag-entnehmen) · [Fächer](#fächer)
 - **[iOS-Kurzbefehl für die originalen Zwilling-Codes](#ios-kurzbefehl-für-die-originalen-zwilling-codes)**: [1. Webhook-URL herausfinden](#1-webhook-url-herausfinden) · [2. Kurzbefehl anlegen (einmalig)](#2-kurzbefehl-anlegen-einmalig) · [3. Benutzen](#3-benutzen)
@@ -23,6 +24,29 @@ In der Home Assistant App (**iOS und Android**) hat das Dashboard **einen 📷-K
 - **Alles andere:** der Scanner meldet „Kein Larder-Code“ und bleibt für den nächsten Versuch offen.
 
 Der Knopf erscheint nur in der App auf einem Gerät mit Kamera, nicht im Browser am PC. Außerhalb der App nimmst du für eigene Codes die Kamera-App und für Zwilling-Codes den [iOS-Kurzbefehl](#ios-kurzbefehl-für-die-originalen-zwilling-codes).
+
+## Barcode-Liste
+
+**Mehr → 🔖 Barcode-Liste** (Administratoren, seit 7.31): Larder merkt sich zu jedem Barcode das Produkt. Nach dem Scannen gilt der Reihe nach:
+
+1. deine **eigene Liste** (eingetragen, bestätigt oder beim Einräumen gelernt)
+2. eine **importierte Liste**
+3. **Open Food Facts** wie bisher
+
+Die ersten beiden gehen auch ohne Internet. Ein Treffer ist immer ein Vorschlag, den du vor dem Speichern ändern kannst; im Vorrat wird nichts umbenannt.
+
+**Nachgekauft?** Der Barcode merkt sich Inhalt und Leergewicht der *vollen* Packung, ob in Gramm oder Stück gezählt wird, die Art, den Bereich und das Fach. Beim nächsten Einräumen steht alles wieder da (*💾 gemerkt: 200 g · leer 35 g*), auch wenn nichts mehr im Vorrat war. 200 g und 1 kg desselben Produkts behalten ihre eigenen Werte. Es zählt immer der neueste Wert. Öffnungsdatum, Rest, MHD und Preis gehören zur einzelnen Packung und werden nicht gemerkt. Produkte ohne Barcode erkennt Larder am Namen.
+
+**Füllen:** Neue Packungen kommen beim Einräumen von selbst dazu. Nach dem Update übernimmt ein Knopf einmalig alle Barcodes aus dem Vorrat. Tragen zwei verschiedene Produkte im Vorrat denselben Barcode, nennt die Liste sie.
+
+**Datei einlesen** nimmt CSV oder JSON:
+
+```csv
+ean,brand,name,pack_grams,aromas
+4000000000006,Beispielmarke,Beispiel Minze,200,"mint,lemon"
+```
+
+`ean` und `name` sind Pflicht, `pack_grams` ist der Inhalt der vollen Packung. Die **Vorschau** zeigt, was neu ist, was schon bekannt ist und was widerspricht – bei Widersprüchen entscheidest du je Barcode. Ungültige Barcodes (Prüfziffer) und doppelte werden genannt und nicht übernommen. Spalten, die Larder nicht kennt (wie `aromas`), bleiben erhalten und stehen beim **Speichern als CSV** wieder in der Datei. Larder liefert keine Liste mit und lädt keine herunter.
 
 ## Eigene QR-Codes
 

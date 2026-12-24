@@ -971,6 +971,16 @@
           "description": "Für Produkte, die Larder noch nicht kennt: auf die Liste für „Genuss / Hobby“."
         }
       }
+    },
+    "get_barcodes": {
+      "name": "Barcode-Liste abrufen",
+      "description": "Liefert die eigene Barcode-Liste für andere Integrationen: Barcode, Marke, Name, Gramm je Packung, Aromen und ob etwas davon da ist – auch von Produkten, die gerade aufgebraucht sind. Nur für Administratoren.",
+      "fields": {
+        "ean": {
+          "name": "Barcode",
+          "description": "Nur dieser Barcode."
+        }
+      }
     }
   },
   "selector": {

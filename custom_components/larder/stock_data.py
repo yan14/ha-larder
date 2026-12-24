@@ -16,6 +16,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .barcodes import Barcodes
 from .changes import CHANGE_HISTORY, interval_detail, sensor_value
 from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, PACK_KINDS, PANEL_URL_PATH, SIGNAL_STOCK_CHANGED
 from .consumption import forecast, forecast_amount
@@ -116,6 +117,7 @@ class Stock:
         self.sizes: dict[str, dict[str, Any]] = {}  # 6.11 (#255): product → own size per piece {"amount", "unit"}
         self.steps: dict[str, float] = {}  # 6.11 (#257): product → amount per tap (−1)
         self.group_dismissed: list[str] = []  # 6.12 (#269): group suggestions declined (group keys)
+        self.barcodes = Barcodes(hass)  # 7.31 (Block 116): a file of its own
         self._unsub = None
         self._unsub_daily = None
 
@@ -309,6 +311,7 @@ class Stock:
             self.sizes[key] = {"amount": round(float(amount), 1), "unit": unit}
         else:
             self.sizes.pop(key, None)
+        self.barcodes.set_net(content, amount, unit)  # 7.31 (#483)
         self._save(key)
         self.announce()
 
@@ -959,6 +962,7 @@ async def async_get_stock(hass: HomeAssistant) -> Stock:
     async def create() -> Stock:
         stock = Stock(hass)
         await stock.async_load()
+        await stock.barcodes.async_load()
         return stock
 
     return await async_singleton(hass, DATA_STOCK, create)

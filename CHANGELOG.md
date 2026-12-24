@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.31.0
+
+Block 116: own barcode list.
+
+- **More → 🔖 Barcode list** (administrators): Larder recognises products by their barcode from a list of its own – also offline and when Open Food Facts does not know them. Order: your own entries, an imported list, then Open Food Facts as before. Import (CSV or JSON) with a preview where you decide on contradictions, export in the same format `ean,brand,name,pack_grams,aromas`; other columns are kept (#477, #487).
+- **Bought again:** size, empty weight, grams or pieces, kind, area and compartment belong to the barcode and are filled in again, also when nothing of it was left. 200 g and 1 kg of the same product keep their own size and empty weight and no longer share an entry. Opening date, rest, best-before date and price stay with the single pack (#483).
+- Packs put away or corrected are added to the list by themselves; once, the barcodes in stock can be taken over. Nothing in stock is renamed.
+- New action `larder.get_barcodes` for other integrations, named in `features`: barcode, brand, name, grams per pack, aromas, in stock or not. Existing answers stay as they are (#487).
+
 ## 7.30.0
 
 Block 115: Larder measures itself.

@@ -206,6 +206,15 @@ async def ws_store_save(hass: HomeAssistant, connection: websocket_api.ActiveCon
     connection.send_result(msg["id"], {"stores": stores_overview(stock)})
 
 
+def _hide_leisure_place(hass: HomeAssistant, user: Any, result: dict[str, Any]) -> None:
+    """7.31 (#483): a "Genuss / Hobby" area remembered for a barcode only for those who may see it."""
+    from .household import leisure_allowed, leisure_area_ids  # noqa: PLC0415 - avoids an import cycle
+
+    remembered = result.get("remembered")
+    if remembered and remembered.get("area_id") in leisure_area_ids(hass) and not leisure_allowed(hass, user):
+        result["remembered"] = {k: v for k, v in remembered.items() if k not in ("area_id", "area", "compartment")}
+
+
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/stock_code",
@@ -217,6 +226,7 @@ async def ws_store_save(hass: HomeAssistant, connection: websocket_api.ActiveCon
 @journal_user
 async def ws_stock_code(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     result = await async_find_by_code(hass, msg["code"], msg.get("content"))
+    _hide_leisure_place(hass, connection.user, result)
     if not result["entries"] and result["name"]:
         food = None if result["product_type"] is None else result["product_type"] == "food"
         if place := leisure_place(hass, connection.user, result["name"], (result["product"] or {}).get("brand"), food):
@@ -378,6 +388,7 @@ async def ws_put_away(hass: HomeAssistant, connection: websocket_api.ActiveConne
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "put_away_failed", str(err))
         return
+    _hide_leisure_place(hass, connection.user, result)
     connection.send_result(msg["id"], result)
 
 

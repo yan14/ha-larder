@@ -9,6 +9,7 @@
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { installLeisureKind } = await import(`./larder-dashboard-leisure-kind.js${new URL(import.meta.url).search}`); // 7.23.1
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
+const { rememberedText } = await import(`./larder-dashboard-barcodes.js${new URL(import.meta.url).search}`); // 7.31 (#483)
 const { parsePrice } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
 const MAX_ITEMS = 30;
@@ -1153,11 +1154,13 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       if (link) link.dataset.role = "code-link";
       if (res && res.name) {
         parts.push(el("p", "hint", t.codeNone(res.name)));
+        const memory = res.remembered || {}; // 7.31 (#483): bought again – size, kind and place of the barcode
+        if (rememberedText(hass, memory)) parts.push(el("p", "hint", rememberedText(hass, memory)));
         const add = button("submit", t.codeAdd, () =>
           // 7.29 (#474): a brand or product known from "Genuss / Hobby" goes there
-          this.openItemsDialog(res.product_type && res.product_type !== "food" && !res.leisure ? "household" : "pack", {
-            ...leisurePreset(res.leisure),
-            rows: [{ content: res.name, quantity: 1, product: res.product }],
+          this.openItemsDialog((!res.leisure && memory.kind) || (res.product_type && res.product_type !== "food" && !res.leisure ? "household" : "pack"), {
+            ...(memory.area_id ? { area_id: memory.area_id, compartment: memory.compartment, leisure: isLeisureArea(memory.area_id) } : leisurePreset(res.leisure)),
+            rows: [{ content: res.name, quantity: 1, product: res.product, remembered: res.remembered }],
           }),
         );
         add.dataset.role = "code-add";
@@ -1414,7 +1417,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     })).filter((u) => u.name);
     let plan = [];
     try {
-      plan = (await hass.callWS({ type: `${DOMAIN}/put_away_plan`, items: source.map((u) => ({ name: u.name, kind: u.kind, product_type: u.product_type, ...(u.product.brand ? { brand: String(u.product.brand).slice(0, 120) } : {}) })) })).items || [];
+      plan = (await hass.callWS({ type: `${DOMAIN}/put_away_plan`, items: source.map((u) => ({ name: u.name, kind: u.kind, product_type: u.product_type, ...(u.product.brand ? { brand: String(u.product.brand).slice(0, 120) } : {}), ...(u.product.ean ? { ean: String(u.product.ean) } : {}) })) })).items || [];
     } catch {
       plan = [];
     }
@@ -1497,6 +1500,12 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
         row.append(seen);
       }
       const why = p.reason === "group" ? t.placedWhyGroup(p.group) : p.reason === "table" ? t.placedWhyTable(t.storageKinds[p.storage] || p.storage) : t.placedWhy[p.reason] || "";
+      const memory = rememberedText(hass, p.remembered);
+      if (memory) {
+        const hint = el("div", "hint", memory);
+        hint.dataset.role = "placed-remembered";
+        row.append(hint);
+      }
       if (why) {
         const hint = el("div", "hint placehint", why);
         hint.dataset.role = "placed-why";
@@ -1556,7 +1565,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
         for (const l of lines) {
           const content = l.name.value.trim();
           if (!content) continue;
-          const row = { content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, kind: l.leisure.value(), ...packSizeOf(l) };
+          const row = { content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, kind: l.leisure.value(), ...packSizeOf(l), ...(l.p.remembered ? { remembered: true } : {}) };
           const atSuggested = l.area.value === (l.p.area_id || "") && l.compartment.value.trim() === (l.p.compartment || "");
           if (!(l.p.known && content === l.p.name && atSuggested)) {
             Object.assign(row, { area_id: l.area.value || null, compartment: l.compartment.value.trim() });
@@ -1602,7 +1611,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
         if (shop && l.u.price) l.u.product = { ...l.u.product, store: shop };
         const key = JSON.stringify([l.leisure.value(), l.area.value, l.compartment.value.trim()]);
         if (!groups.has(key)) groups.set(key, { kind: l.leisure.value(), area_id: l.area.value || null, compartment: l.compartment.value.trim(), items: [] });
-        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, ...packSizeOf(l), ...(l.u.best_before ? { best_before: l.u.best_before } : l.u.best_before_read && !l.leisure.isLeisure() && l.leisure.value() !== "household" ? { best_before_read: l.u.best_before_read } : {}) });
+        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, ...packSizeOf(l), ...(l.p.remembered ? { remembered: true } : {}), ...(l.u.best_before ? { best_before: l.u.best_before } : l.u.best_before_read && !l.leisure.isLeisure() && l.leisure.value() !== "household" ? { best_before_read: l.u.best_before_read } : {}) });
       }
       if (!groups.size && !known.length) return;
       submit.disabled = true;
@@ -2974,6 +2983,23 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     const status = el("p", "hint");
     status.dataset.role = "item-status";
     status.hidden = true;
+    // 7.31 (#483): a pack bought again is counted as before – in g / ml with the size of a full one
+    const remember = (row, r) => {
+      if (kind !== "pack" || !r) return;
+      if (r.counted) {
+        const unit = row.querySelector('[data-i="unit"]');
+        unit.value = r.counted === "g" ? "grams" : "milliliters";
+        unit.dispatchEvent(new Event("change"));
+        row.querySelector('[data-i="packSize"]').value = String(r.net);
+      }
+      const text = rememberedText(hass, r);
+      const old = row.querySelector('[data-role="item-remembered"]');
+      if (old) old.remove();
+      if (!text) return;
+      const hint = el("div", "hint", text);
+      hint.dataset.role = "item-remembered";
+      row.append(hint);
+    };
     const addRow = (values = {}) => {
       const row = el("div", "itemrow");
       const input = (name, type, placeholder) => {
@@ -3093,6 +3119,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       // this way a later scan of the same barcode finds the pack again
       row._product = values.product || null;
       rows.append(row);
+      remember(row, values.remembered);
       return row;
     };
     if (preset && preset.rows && preset.rows.length) for (const values of preset.rows) addRow(values);
@@ -3134,7 +3161,12 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
           const row = free || addRow();
           row.querySelector('[data-i="content"]').value = res.name;
           row._product = res.product || null;
-          suggestForScan();
+          remember(row, res.remembered);
+          const place = res.remembered || {};
+          if (place.area_id && !compartment.value.trim() && [...area.options].some((o) => o.value === place.area_id)) {
+            area.value = place.area_id;
+            compartment.value = place.compartment || "";
+          } else suggestForScan();
         });
       });
       scan.dataset.role = "item-scan";

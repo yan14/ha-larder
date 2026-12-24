@@ -30,6 +30,7 @@ from homeassistant.helpers import area_registry as ar
 
 from . import shelf_life
 from .area_storage import area_kind
+from .barcodes import suggestion_of
 from .const import CONF_CC, DOMAIN
 from .devices import device_of
 from .entries import entity_id_of
@@ -240,6 +241,7 @@ async def ws_place_suggest(hass: HomeAssistant, connection: websocket_api.Active
                     vol.Optional("kind"): vol.Any(None, str),
                     vol.Optional("product_type"): vol.Any(None, str),
                     vol.Optional("brand"): vol.Any(None, vol.All(str, vol.Length(max=120))),  # 7.29 (#474)
+                    vol.Optional("ean"): vol.Any(None, vol.All(str, vol.Length(max=20))),  # 7.31 (#483)
                 }
             ],
             vol.Length(max=60),
@@ -280,9 +282,26 @@ async def ws_put_away_plan(hass: HomeAssistant, connection: websocket_api.Active
                 }
             )
             continue
+        listed = stock.barcodes.for_product(item.get("ean"), name)
+        remembered = suggestion_of(hass, listed, connection.user, check_user=True) if listed else {}
+        if remembered:
+            # 7.31 (#483): bought again – the group comes first, else kind and place of the barcode
+            suggestion = await async_suggest_place(hass, name) or {}
+            if remembered.get("area_id") and suggestion.get("reason") != "group":
+                suggestion = {**{k: remembered[k] for k in ("area_id", "compartment")}, "reason": "before"}
+            if suggestion.get("area_id") and remembered.get("kind") in ("pack", "household", "medicine"):
+                area = areas.async_get_area(suggestion["area_id"])
+                out.append(
+                    {
+                        "name": name, "kind": remembered["kind"], "area_id": suggestion["area_id"], "area": area.name if area else None,
+                        "compartment": suggestion.get("compartment") or "", "remembered": remembered,
+                        **{k: suggestion[k] for k in ("reason", "group", "storage") if suggestion.get(k)},
+                    }
+                )
+                continue
         food = None if item.get("product_type") is None else item["product_type"] == "food"
         if item.get("kind") != "medicine" and (place := leisure_place(hass, connection.user, name, item.get("brand"), food)):
-            out.append({"name": name, "kind": "pack", **place, "reason": "leisure"})  # 7.29 (#474)
+            out.append({"name": name, "kind": "pack", **place, "reason": "leisure", **({"remembered": remembered} if remembered else {})})  # 7.29 (#474)
             continue
         household = item.get("kind") == "household" or (item.get("product_type") or "food") not in ("food", "") or looks_household(name)
         suggestion = await async_suggest_place(hass, name) or {}
@@ -294,6 +313,7 @@ async def ws_put_away_plan(hass: HomeAssistant, connection: websocket_api.Active
                 "area_id": suggestion.get("area_id"),
                 "area": area.name if area else None,
                 "compartment": suggestion.get("compartment") or "",
+                **({"remembered": remembered} if remembered else {}),
                 **{k: suggestion[k] for k in ("reason", "group", "storage") if suggestion.get(k)},
             }
         )

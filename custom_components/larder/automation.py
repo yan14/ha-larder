@@ -23,6 +23,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import config_validation as cv
 
+from .barcodes import expand_remembered
 from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PACK_KINDS
 from .devices import cc_of_device
 from .journal import journal_scope
@@ -269,11 +270,16 @@ async def async_add_stock(
             name = (found.get("name") or product or "").strip()
             if not name:
                 raise _error("unknown_product", product=code or "")
-            kind = KIND_HOUSEHOLD if found.get("product_type") in ("product", "beauty", "petfood") else KIND_PACK
+            remembered = found.get("remembered") or {}
+            kind = remembered.get("kind") or (KIND_HOUSEHOLD if found.get("product_type") in ("product", "beauty", "petfood") else KIND_PACK)
             item = {"content": name, "quantity": packs, "unit": "pieces", "product": dict(found.get("product") or {})}
             if found.get("code"):
                 item["product"]["ean"] = found["code"]
-            created = await async_create_items(hass, kind, [item], area_id, compartment or "")
+            if remembered and not area_id:
+                # 7.31 (#483): bought again – at the place of its barcode
+                area_id, compartment = remembered.get("area_id"), remembered.get("compartment")
+            items = expand_remembered(hass, [{**item, "remembered": True}])
+            created = await async_create_items(hass, kind, items, area_id, compartment or "")
             device_id, added = created[0]["device_id"], packs
         if best_before is not None and kind != KIND_HOUSEHOLD:
             details = await async_shopping_details(hass, device_id, added, None, best_before)

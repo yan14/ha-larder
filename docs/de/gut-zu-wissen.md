@@ -401,6 +401,7 @@ actions:
 
 Seit 7.23 gibt es die Schnittstelle auch für Lebensmittel und Haushalt. Wer nichts angibt, bekommt genau das Bisherige.
 
+- **`larder.get_barcodes`** (seit 7.31, in `features`): `{count, barcodes: [{ean, brand, name, pack_grams, aromas: [], in_stock, packs, list}]}` – auch Produkte, die gerade nicht da sind. `list` ist `own` oder `imported`.
 - **`scope`** bei `larder.get_stock` und `larder.get_history`: `leisure` (Standard, *Genuss / Hobby*), `food`, `household` oder `all` (alles, auch die Hausapotheke; Gutscheine nie). Die Antworten haben dieselben Felder, dazu `scope` je Produkt bzw. Entnahme und `kind` je Packung. Der Verlauf nennt mit `why` den [Grund](dashboard.md#journal) und bei *Gekocht* mit `note` das Gericht. Nur für Administratoren und Automationen.
 - **`larder.take` mit `grams`** nimmt aus jeder Packung mit bekannter Größe und jeder Dose in Gramm oder ml – das Katzenfutter aus dem Automaten, 18 g Kaffeebohnen. Gibt es ein Produkt in *Genuss / Hobby* und in der Küche, kommt es wie bisher aus *Genuss / Hobby*.
 - **Ereignis `larder_inventory_changed`** meldet jede Änderung außerhalb von *Genuss / Hobby*, mit denselben Feldern wie `larder_stock_changed` und `scope`. Es ist aus: **Konfigurieren → Erweitert → Ereignis bei jeder Bestandsänderung**. Für *eine* Dose oder Packung ist der [Geräte-Auslöser](reference.md#geräte-auslöser) einfacher.

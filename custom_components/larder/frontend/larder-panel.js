@@ -2540,7 +2540,7 @@ class LarderPanel extends HTMLElement {
       input.value = res.name;
       input.dispatchEvent(new Event("input"));
       this._scannedProduct = res.product || null;
-      status.textContent = t.barcodeFound(res.name, res.code) + (res.product && res.product.kcal_100g !== undefined ? ` ${t.barcodeNutrition}` : "") + ` ${t.offSource}`;
+      status.textContent = t.barcodeFound(res.name, res.code) + (res.product && res.product.kcal_100g !== undefined ? ` ${t.barcodeNutrition}` : "") + (res.remembered && !(res.product && String(res.product.source || "").startsWith("open")) ? "" : ` ${t.offSource}`);
     } else if (res && res.error === "unavailable") {
       status.textContent = t.barcodeOffline;
     } else {

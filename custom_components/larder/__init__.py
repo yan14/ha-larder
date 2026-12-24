@@ -16,6 +16,7 @@ from . import shelf_life
 from .area_storage import async_setup_area_storage_websocket
 from .automation import async_setup_automation_services
 from .balance import async_setup_balance
+from .barcodes_ws import async_setup_barcodes
 from .batteries import async_setup_batteries, async_start_batteries, async_stop_batteries
 from .calendar_sync import async_get_calendar_sync, async_setup_calendar_service
 from .changes import async_setup_changes, async_stop_sensors, async_watch_sensors
@@ -157,6 +158,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     await async_setup_pictures(hass)  # 6.24 (#309)
     async_setup_safety(hass)  # 6.25 (Block 52)
     async_setup_tidy(hass)  # 6.26 (Block 50)
+    async_setup_barcodes(hass)  # 7.31 (Block 116)
     async_setup_measure(hass)  # 7.30 (Block 115)
     async_setup_shelf(hass)  # 7.25 (Block 110)
     async_setup_stocktakes(hass)  # 7.26 (Block 111)

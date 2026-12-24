@@ -124,18 +124,31 @@ def is_container(kind: str | None) -> bool:
     return kind in (KIND_CONTAINER, KIND_BAG)
 
 
-def defaults_for(stock: Any, content: str | None, kind: str | None, cc: str | None, package: str | None, amount: tuple[float, str] | None) -> dict[str, tuple[float, str]]:
-    """Weights known without entering anything: remembered empty weight, package size or the amount itself."""
+def defaults_for(
+    stock: Any, content: str | None, kind: str | None, cc: str | None, package: str | None, amount: tuple[float, str] | None, ean: Any = None
+) -> dict[str, tuple[float, str]]:
+    """Weights known without entering anything: remembered empty weight, package size or the amount itself.
+
+    7.31 (#483): size and empty weight of the barcode come first, 200 g and 1 kg of a product keep their own.
+    """
     defaults: dict[str, tuple[float, str]] = {}
+    codes = getattr(stock, "barcodes", None) if kind in PACK_KINDS else None
+    known = codes.for_product(ean, content) if codes is not None else None
     if stock is not None:
         if is_container(kind) and cc and cc in stock.container_tares:
             defaults["tare"] = (stock.container_tares[cc], "remembered")
-        elif content and (tare := stock.tares.get(product_key(content))) is not None:
+        elif known and ean and known.get("tare"):
+            defaults["tare"] = (float(known["tare"]), "remembered")
+        elif content and (tare := stock.tares.get(product_key(content))) is not None and not (ean and codes is not None and codes.tare_elsewhere(ean, content, tare)):
             defaults["tare"] = (tare, "remembered")
     if amount and amount[1] in ("g", "ml"):
         defaults["net"] = (amount[0], "amount")
+    elif known and ean and known.get("net"):
+        defaults["net"] = (float(known["net"]), "remembered")
     elif stock is not None and content and (size := stock.size_of(content, package)) and size["unit"] in ("g", "ml"):
         defaults["net"] = (size["amount"], size.get("source") or "package")
+    elif known and (net := codes.net_of(ean, content)):
+        defaults["net"] = (net[0], "remembered")
     return defaults
 
 
@@ -160,8 +173,12 @@ def is_open(attrs: dict[str, Any], weights: dict[str, Any] | None = None) -> Any
 def full_weights(attrs: dict[str, Any], *, stock: Any, content: str | None, kind: str | None, cc: str | None = None) -> dict[str, Any]:
     """The weights of the full pack, however much is left: entered or calculated, else of the package, else what it held at first."""
     given, order = entered_of(attrs)
-    whole = defaults_for(stock, content, kind, cc, attrs.get("package"), None)
-    if "net" not in whole and (start := _num(attrs.get("start_amount"))):
+    whole = defaults_for(stock, content, kind, cc, attrs.get("package"), None, attrs.get("ean"))
+    start = _num(attrs.get("start_amount"))
+    if whole.get("net", (0, ""))[1] == "remembered" and (not attrs.get("ean") or (start and start >= whole["net"][0] - TOLERANCE)):
+        # 7.31: this pack knows it itself; by the name alone nobody knows which size this one was
+        whole.pop("net")
+    if "net" not in whole and start:
         whole["net"] = (start, "start")
     return combine(given, order, whole)
 
@@ -194,7 +211,7 @@ def summary(
         entered, order = ({"tare": full["values"]["tare"]}, ["tare"]) if by_hand else ({}, [])
     else:
         entered, order = entered_of(attrs)
-    defaults = defaults_for(stock, content, kind, cc, attrs.get("package"), amount)
+    defaults = defaults_for(stock, content, kind, cc, attrs.get("package"), amount, attrs.get("ean"))
     if not unit and stock is not None and (size := stock.size_of(content, attrs.get("package"))):
         unit = size["unit"] if size["unit"] in ("g", "ml") else None
     result = combine(entered, order, defaults)

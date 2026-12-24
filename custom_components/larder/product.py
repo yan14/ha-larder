@@ -215,11 +215,34 @@ async def async_lookup(hass: HomeAssistant, code: str) -> dict[str, Any]:
     return result
 
 
+async def async_lookup_listed(hass: HomeAssistant, code: str, user: Any = None) -> dict[str, Any]:
+    """7.31 (#477): the own barcode list first, then the imported one, then the product databases."""
+    from .barcodes import complete, product_of, suggestion_of  # noqa: PLC0415 - avoids an import cycle
+    from .gs1 import parse_gs1  # noqa: PLC0415
+    from .stock_data import async_get_stock  # noqa: PLC0415 - avoids an import cycle
+
+    digits = gs1["gtin"] if (gs1 := parse_gs1(code)) and gs1.get("gtin") else "".join(ch for ch in code if ch.isdigit())
+    entry = (await async_get_stock(hass)).barcodes.get(digits)
+    if entry is None:
+        return await async_lookup(hass, code)
+    remembered = suggestion_of(hass, entry, user, check_user=True)
+    if not complete(entry):
+        found = await async_lookup(hass, code)
+        return {**found, "found": True, "code": digits, "name": entry["name"], "product": found.get("product") or {"ean": digits}, "remembered": remembered}
+    household = entry.get("kind") == "household"
+    product = product_of(entry, digits)
+    return {
+        "found": True, "code": digits, "name": entry["name"], "brand": product.get("brand") or "", "quantity": product.get("package") or "",
+        "category": household_category(entry["name"]) if household else category_for(entry["name"], product.get("table")),
+        "product_type": "product" if household else "food", "product": product, "remembered": remembered,
+    }
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/product", vol.Required("code"): str})
 @websocket_api.async_response
 @journal_user
 async def ws_product(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    connection.send_result(msg["id"], await async_lookup(hass, msg["code"]))
+    connection.send_result(msg["id"], await async_lookup_listed(hass, msg["code"], connection.user))
 
 
 def _content_entity(hass: HomeAssistant, device_id: str):

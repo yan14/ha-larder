@@ -39,6 +39,7 @@ FEATURES = (
     "get_stock", "get_history", "undo", "set_weight", "mark_opened", "take_grams", "take_note", "take_strict", "event_stock_changed",
     "add_to_shopping_list",  # 7.17 (#430)
     "scope", "take_grams_everywhere", "event_inventory_changed", "undo_action",  # 7.23 (Block 106)
+    "get_barcodes",  # 7.31 (#487)
 )
 EVENT_LEISURE_CHANGED = f"{DOMAIN}_stock_changed"
 EVENT_INVENTORY_CHANGED = f"{DOMAIN}_inventory_changed"  # 7.23 (#439)

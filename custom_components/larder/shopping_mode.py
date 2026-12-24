@@ -24,6 +24,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
+from .barcodes import expand_remembered
 from .const import DOMAIN, KIND_PACK, PACK_KINDS
 from .journal import journal_user
 from .keys import product_key, store_key
@@ -746,6 +747,7 @@ async def async_receipt_add(
     created: list[dict[str, Any]] = []
     stock = await async_get_stock(hass)
     for (kind, place_area, place_compartment), rows in new_rows.items():
+        rows = expand_remembered(hass, rows)  # 7.31 (#483)
         made_rows = await async_create_items(hass, kind, rows, place_area, place_compartment or None)
         created += made_rows
         for made, item in zip(made_rows, rows, strict=False):

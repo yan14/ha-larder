@@ -25,6 +25,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .barcodes import expand_remembered, learn_pack
 from .const import (
     CONF_AREA,
     CONF_CC,
@@ -240,6 +241,8 @@ async def async_create_items(
                 await hass.services.async_call(
                     "text", "set_value", {"entity_id": comp_id, "value": compartment.strip()}, blocking=True
                 )
+        if kind in PACK_KINDS:
+            learn_pack(hass, entry.data[CONF_CC])  # 7.31 (#477, #483)
         device = device_of(hass, entry.data[CONF_CC])
         created.append({"device_id": device.id if device else None, "cc": entry.data[CONF_CC], "name": name})
     if kind in PACK_KINDS:
@@ -309,6 +312,8 @@ _ITEM = vol.Schema(
         vol.Optional("product"): dict,
         # 6.16 (#292): `quantity` counts packs of this many pieces (Kinder bars 5, a crate 6 bottles)
         vol.Optional("pack_size"): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),
+        # 7.31 (#483): counted the way its barcode remembers (g / ml: one entry per pack with its full size)
+        vol.Optional("remembered"): bool,
         # 7.9.1: the content of one pack ("2 × 200 g") – becomes the size per piece of the product (#255)
         vol.Optional("piece_size"): {
             vol.Required("amount"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=99999)),
@@ -337,6 +342,8 @@ async def ws_create_items(
 ) -> None:
     """Create bags or packs (for all users: part of everyday use like filling)."""
     try:
+        if msg["kind"] in PACK_KINDS:
+            msg = {**msg, "items": expand_remembered(hass, msg["items"])}
         created = await async_create_items(hass, msg["kind"], msg["items"], msg.get("area_id"), msg.get("compartment"))
         from .stock_data import async_get_stock  # noqa: PLC0415 - avoids an import cycle
 

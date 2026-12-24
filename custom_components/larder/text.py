@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .barcodes import learn_pack
 from .const import (
     DATA_STOCK,
     DOMAIN,
@@ -224,6 +225,8 @@ class LarderContent(TextEntity, LarderResettable):
         self.async_write_ha_state()
         stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
         self._remember_ean(stock)
+        if stock is not None and self._kind in PACK_KINDS and self._product and (self._attr_native_value or "").strip():
+            learn_pack(self.hass, self._cc)  # 7.31 (#483): size and weights belong to the barcode
         if stock is not None and self._kind in PACK_KINDS and self._product.get("price") and self._attr_native_value:
             # remember the price for the next purchase of this product (estimates from Open Prices only if there is nothing)
             stock.remember_price(
@@ -241,6 +244,7 @@ class LarderContent(TextEntity, LarderResettable):
         """Remember barcode → own name (a later scan finds the product even after renaming)."""
         if stock is not None and self._kind in PACK_KINDS and self._product.get("ean") and (self._attr_native_value or "").strip():
             stock.remember_ean(str(self._product["ean"]), self._attr_native_value)
+            stock.barcodes.learn(self._product["ean"], self._attr_native_value, {})  # 7.31 (#477)
 
     async def async_reset(self) -> None:
         self._product = {}

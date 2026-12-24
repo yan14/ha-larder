@@ -971,6 +971,16 @@
           "description": "Voor producten die Larder nog niet kent: op de lijst voor „Genuss / Hobby”."
         }
       }
+    },
+    "get_barcodes": {
+      "name": "Barcodelijst ophalen",
+      "description": "Geeft de eigen barcodelijst voor andere integraties: barcode, merk, naam, gram per verpakking, aroma's en of er iets van in huis is – ook van producten die op zijn. Alleen voor beheerders.",
+      "fields": {
+        "ean": {
+          "name": "Barcode",
+          "description": "Alleen deze barcode."
+        }
+      }
     }
   },
   "selector": {

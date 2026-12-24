@@ -971,6 +971,16 @@
           "description": "Pour les produits que Larder ne connaît pas encore : sur la liste de « Genuss / Hobby »."
         }
       }
+    },
+    "get_barcodes": {
+      "name": "Obtenir la liste des codes-barres",
+      "description": "Renvoie la liste de codes-barres pour d'autres intégrations : code-barres, marque, nom, grammes par paquet, arômes et présence en stock – même pour les produits épuisés. Réservé aux administrateurs.",
+      "fields": {
+        "ean": {
+          "name": "Code-barres",
+          "description": "Seulement ce code-barres."
+        }
+      }
     }
   },
   "selector": {

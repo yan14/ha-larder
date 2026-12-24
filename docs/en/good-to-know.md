@@ -401,6 +401,7 @@ actions:
 
 Since 7.23 the interface covers food and household too. If you ask for nothing special, you get exactly what you got before.
 
+- **`larder.get_barcodes`** (since 7.31, in `features`): `{count, barcodes: [{ean, brand, name, pack_grams, aromas: [], in_stock, packs, list}]}` – also products that are not there right now. `list` is `own` or `imported`.
 - **`scope`** for `larder.get_stock` and `larder.get_history`: `leisure` (default, *Genuss / Hobby*), `food`, `household` or `all` (everything, the medicine cabinet too; never vouchers). The answers have the same fields, plus `scope` per product or take and `kind` per pack. The history names the [reason](dashboard.md#journal) in `why`, and the dish of *Cooked* in `note`. Administrators and automations only.
 - **`larder.take` with `grams`** takes from every pack with a known size and every container in grams or ml – the cat food from the feeder, 18 g of coffee beans. If a product is in *Genuss / Hobby* and in the kitchen, it comes from *Genuss / Hobby* as before.
 - **Event `larder_inventory_changed`** reports every change outside *Genuss / Hobby*, with the same fields as `larder_stock_changed` and `scope`. It is off: **Configure → Advanced → Event for every stock change**. For *one* container or pack the [device trigger](reference.md#device-triggers) is easier.

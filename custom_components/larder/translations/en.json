@@ -971,6 +971,16 @@
           "description": "For products Larder does not know yet: onto the list for \"Genuss / Hobby\"."
         }
       }
+    },
+    "get_barcodes": {
+      "name": "Get barcode list",
+      "description": "Returns the own barcode list for other integrations: barcode, brand, name, grams per pack, aromas and whether some of it is there – also for products that are used up. Only for administrators.",
+      "fields": {
+        "ean": {
+          "name": "Barcode",
+          "description": "Only this barcode."
+        }
+      }
     }
   },
   "selector": {

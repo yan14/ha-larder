@@ -262,6 +262,15 @@ class ExportView(HomeAssistantView):
             body, ctype, name = inventory_csv(hass), "text/csv", f"larder-containers-{stamp}.csv"
         elif kind == "history.csv":
             body, ctype, name = await history_csv(hass), "text/csv", f"larder-history-{stamp}.csv"
+        elif kind == "barcodes.csv":
+            from .barcodes import write_csv  # noqa: PLC0415
+            from .stock_data import async_get_stock  # noqa: PLC0415
+
+            user = request.get("hass_user")
+            if user is None or not user.is_admin:
+                return self.json_message("admin required", HTTPStatus.UNAUTHORIZED)
+            text = write_csv((await async_get_stock(hass)).barcodes.rows())
+            body, ctype, name = text.encode(), "text/csv", f"larder-barcodes-{stamp}.csv"
         elif kind == "estimates.json":
             user = request.get("hass_user")
             if user is None or not user.is_admin:
