@@ -7,12 +7,14 @@
  */
 // Load with the same version query as this module, so an older copy from the cache is never used.
 const VERSION_QUERY = new URL(import.meta.url).search;
+// 7.30 (#475): when the browser began to fetch this file (else now) – the page's own times count from here
+const FETCH_BEGAN = (globalThis.performance && performance.getEntriesByName && (performance.getEntriesByName(import.meta.url)[0] || {}).startTime) || (globalThis.performance ? performance.now() : 0);
 // 7.28 (#482): fetch every part at the same time; the imports below then find them there (one after the other took long
 // over a slow connection, above all after an update). A test keeps the list complete.
 export const PARTS = `
   larder-a11y larder-dashboard-areas larder-dashboard-balance larder-dashboard-batteries larder-dashboard-calories larder-dashboard-care
   larder-dashboard-checkout larder-dashboard-community larder-dashboard-cook larder-dashboard-cooking2 larder-dashboard-data
-  larder-dashboard-datacare larder-dashboard-groups larder-dashboard-history larder-dashboard-items larder-dashboard-journal
+  larder-dashboard-datacare larder-dashboard-diagnosis larder-dashboard-groups larder-dashboard-history larder-dashboard-items larder-dashboard-journal
   larder-dashboard-kitchen larder-dashboard-leisure-kind larder-dashboard-mealie larder-dashboard-mixes larder-dashboard-offers
   larder-dashboard-pets larder-dashboard-photocheck larder-dashboard-pictures larder-dashboard-plan larder-dashboard-putaway
   larder-dashboard-reasons larder-dashboard-recipebook larder-dashboard-recipes larder-dashboard-recipes2 larder-dashboard-rescue
@@ -27,7 +29,9 @@ const { attachPlaceSuggestion, areaAllows, hassChanged, isLeisureArea, leisureIn
 );
 const { installItems, fmtAmount } = await import(`./larder-dashboard-items.js${VERSION_QUERY}`);
 const { wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.34 (#333)
-const { isAdmin, navigate } = await import(`./larder-tools.js${VERSION_QUERY}`); // 7.27
+const { isAdmin, mark, navigate } = await import(`./larder-tools.js${VERSION_QUERY}`); // 7.27
+mark("files", FETCH_BEGAN);
+const { diagnosisTexts, installDiagnosis } = await import(`./larder-dashboard-diagnosis.js${VERSION_QUERY}`); // 7.30 (#475)
 const { makeDialogAccessible } = await import(`./larder-a11y.js${VERSION_QUERY}`); // 7.14 (#347)
 const { installAreas } = await import(`./larder-dashboard-areas.js${VERSION_QUERY}`); // 7.28 (#481)
 const { installStart } = await import(`./larder-dashboard-start.js${VERSION_QUERY}`); // 7.28 (#481)
@@ -570,6 +574,7 @@ export class LarderDashboard extends HTMLElement {
     if (first) rememberedLeisure(hass); // 7.24.2: before the first drawing
     if (hassChanged(prev, hass, this._hassMemo)) this._update();
     if (first) {
+      mark("shown");
       this.loadLeisureInfo(); // 7.8.1 (#419); 7.24.2: first, it decides which tabs there are
       this.loadRecipes();
       this.loadPlans();
@@ -1209,6 +1214,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-grocy", `🔄 ${t.grocyMenu}`, admin, () => this.openGrocyImport()],
         ["menu-recipe-import", `📚 ${mealieTexts(this._hass).importMenu}`, admin && this.feature("recipes"), () => this.openRecipeImport(), mealieTexts(this._hass).importSub], // 7.10 (#376)
         ["menu-estimates", `🧠 ${t.menuEstimates}`, admin, () => this.setView("estimates"), t.menuEstimatesSub],
+        ["menu-diagnosis", diagnosisTexts(hass).menu, admin, () => this.openDiagnosis()], // 7.30 (#475)
         ["menu-settings", `⚙ ${t.menuSettings}`, admin, () => navigate(`/config/integrations/integration/${DOMAIN}`)],
       ]],
     ];
@@ -2453,6 +2459,7 @@ installPhotoCheck(LarderDashboard, { el, DOMAIN, isAdmin });
 installGroups(LarderDashboard, { el, DOMAIN, isAdmin });
 installTranslate(LarderDashboard, { el, DOMAIN, isAdmin });
 installTidy(LarderDashboard, { el, DOMAIN });
+installDiagnosis(LarderDashboard, { el });
 installStocktake(LarderDashboard, { el, isAdmin, isLeisureArea, DOMAIN, iconOf });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });
 installVoice(LarderDashboard, { el, isAdmin });

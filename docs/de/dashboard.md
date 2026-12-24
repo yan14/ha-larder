@@ -3,7 +3,7 @@
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/dashboard.md)
 
 <!-- toc -->
-- **[Dashboard „Larder“](#dashboard-larder)**: [Mehrere Dosen auswählen](#mehrere-dosen-auswählen) · [Karte für deine Dashboards](#karte-für-deine-dashboards) · [Ein ganzes Dashboard mit einem Klick](#ein-ganzes-dashboard-mit-einem-klick) · [Badges und Kachel-Knöpfe](#badges-und-kachel-knöpfe) · [Journal](#journal) · [Datenpflege](#datenpflege) · [Produktverlauf](#produktverlauf)
+- **[Dashboard „Larder“](#dashboard-larder)**: [Mehrere Dosen auswählen](#mehrere-dosen-auswählen) · [Karte für deine Dashboards](#karte-für-deine-dashboards) · [Ein ganzes Dashboard mit einem Klick](#ein-ganzes-dashboard-mit-einem-klick) · [Badges und Kachel-Knöpfe](#badges-und-kachel-knöpfe) · [Journal](#journal) · [Datenpflege](#datenpflege) · [Produktverlauf](#produktverlauf) · [Diagnose](#diagnose)
 - **[Statistik](#statistik)**
 - **[Export und Import](#export-und-import)**: [Aus Grocy übernehmen](#aus-grocy-übernehmen)
 <!-- /toc -->
@@ -39,7 +39,7 @@ Eine Leiste unten wechselt zwischen fünf Seiten: **Start · Vorrat · Einkaufen
 - **MHD schätzen** (wenn die [Schätzung](best-before.md#mhd-schätzung) aktiv ist, ein Inhalt eingetragen und das MHD leer ist),
 - **Vakuum**, **Beim Leeren auf die Einkaufsliste** (sobald eine [Einkaufsliste](kitchen.md#einkaufsliste) gewählt ist), **Variabler Lagerort** mit **Nach dem Leeren zurück in** (siehe [Dosen befüllen](containers.md#dosen-befüllen)), der **NFC-Tag** einer Dose (unter dem MHD: **NFC-Tag verknüpfen** für einen beschriebenen Tag, **✍ Neuen Sticker beschreiben** für einen leeren, oder lösen; siehe [NFC-Tags](scanning.md#nfc-tags)), und unter **Mehr** **In Home Assistant öffnen**. Seit 6.7 heißt die Karte nach ihrem **Inhalt** (*Lachs*, darunter klein *Dose 1*; leer: *Leer · Dose 1*), und unten stehen **Inhalt ist weg? 😋 Gegessen · 🗑 Weggeworfen** statt eines großen Knopfs *Behälter leeren* oben; die Antwort kommt in den **Verlauf** der Dose (aufklappbare Liste unten auf der Karte, die letzten zehn Befüllungen).
 
-**Mehr** (bis 4.12 das Menü **⋮**) sammelt alles Weitere in Abschnitten: *Alltag* (📥 Einkauf einräumen, 📝 Zuletzt eingeräumt, 📋 Inventur, Vorkochen, Schnellzugriff, 🔔 Benachrichtigungen, [🗣 Per Sprache](gut-zu-wissen.md#larder-per-sprache)), *Drucken* (🖨 Etiketten, 📄 Inhaltsliste, 🗓 Wochenplan), *Haushalt* (🔋 Batterien, Akkus & Wechsel), *Überblick* (🗃️ Bestand, 📊 Statistik, 🧊 Gefrierschrank (erscheint, sobald etwas eingefroren ist) – alles Eingefrorene, am längsten zuerst, mit *eingefroren seit* und *beste Qualität bis* (seit 5.8), ♻️ Retten diese Woche, 🛟 Notvorrat, 🧹 Datenpflege) und *Einrichtung* (🏷 Fächer & Tags für alle; für Administratoren 📍 Bereiche bearbeiten, 🏪 Abteilungen, Dosengrößen, 📦 Export und Import, 🔄 Aus Grocy übernehmen, 📚 Rezepte importieren, 🧠 Haltbarkeiten (gelernt) – die [gemerkten Schätzungen](best-before.md#gemerkte-schätzungen-verwalten) – und die Einstellungen der Integration). Alte Links wie `?view=areas` funktionieren weiter. Das ☰ links ist die Seitenleiste von Home Assistant.
+**Mehr** (bis 4.12 das Menü **⋮**) sammelt alles Weitere in Abschnitten: *Alltag* (📥 Einkauf einräumen, 📝 Zuletzt eingeräumt, 📋 Inventur, Vorkochen, Schnellzugriff, 🔔 Benachrichtigungen, [🗣 Per Sprache](gut-zu-wissen.md#larder-per-sprache)), *Drucken* (🖨 Etiketten, 📄 Inhaltsliste, 🗓 Wochenplan), *Haushalt* (🔋 Batterien, Akkus & Wechsel), *Überblick* (🗃️ Bestand, 📊 Statistik, 🧊 Gefrierschrank (erscheint, sobald etwas eingefroren ist) – alles Eingefrorene, am längsten zuerst, mit *eingefroren seit* und *beste Qualität bis* (seit 5.8), ♻️ Retten diese Woche, 🛟 Notvorrat, 🧹 Datenpflege) und *Einrichtung* (🏷 Fächer & Tags für alle; für Administratoren 📍 Bereiche bearbeiten, 🏪 Abteilungen, Dosengrößen, 📦 Export und Import, 🔄 Aus Grocy übernehmen, 📚 Rezepte importieren, [⏱ Diagnose](#diagnose), 🧠 Haltbarkeiten (gelernt) – die [gemerkten Schätzungen](best-before.md#gemerkte-schätzungen-verwalten) – und die Einstellungen der Integration). Alte Links wie `?view=areas` funktionieren weiter. Das ☰ links ist die Seitenleiste von Home Assistant.
 
 <p>
 <img src="../images/dashboard-more-de.png" width="250" alt="Mehr">
@@ -190,6 +190,17 @@ Einmal im Monat, solange etwas fehlt, zeigt die Startseite **🧹 Datenpflege** 
 <p align="center"><img src="../images/dashboard-history-de.png" width="250" alt="Produktverlauf"></p>
 
 **Zuletzt verwendet.** **＋** und die leere 🔍 Suche zeigen die zuletzt angelegten Produkte als Chips. Ein Tipp legt eine Packung an ihren üblichen Ort (wo sie jetzt liegt, sonst wo sie zuletzt lag), auch wenn keine mehr da ist; danach Preis und MHD wie beim Einräumen.
+
+### Diagnose
+
+**Mehr → ⏱ Diagnose** (Administratoren, seit 7.30) zeigt, wie lange Larder braucht – nützlich, wenn etwas langsam wirkt:
+
+- **Start mit Home Assistant**: Sekunden für alle Einträge, dazu die letzten zehn Starts mit Version. Gemessen wird beim Neustart von Home Assistant, nicht beim Neuladen eines Eintrags.
+- **Dashboard auf diesem Gerät**: wann die Dateien geladen waren, wann die Startseite sichtbar und wann alles da war.
+- **Langsamste Anfragen**: mittlere Zeit in Larder und auf diesem Gerät (mit Verbindung). Fotos, Rezeptideen und neue Strichcodes warten auf die KI oder das Internet und stehen deshalb oft oben.
+- **Daten**: Zahl der Einträge je Art, Umfang von Verlauf und Journal, Größe der gespeicherten Dateien.
+
+**📋 Kopieren** legt einen kurzen Text in die Zwischenablage, z. B. für eine Fehlermeldung auf GitHub – ohne Namen von Produkten, Orten oder Personen. Larder sendet nichts davon irgendwohin.
 
 ## Statistik
 

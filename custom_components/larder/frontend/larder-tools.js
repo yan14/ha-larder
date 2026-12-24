@@ -27,3 +27,38 @@ export function addMethods(Dashboard, part) {
     if (name !== "constructor") Object.defineProperty(Dashboard.prototype, name, Object.getOwnPropertyDescriptor(part.prototype, name));
   }
 }
+
+/** 7.30 (#475): times of this page on this device, for *Diagnosis*. Kept in memory only, names of commands and times. */
+export const MEASURE = { began: null, files: null, shown: null, complete: null, open: 0, requests: new Map() };
+
+const now = () => (globalThis.performance ? globalThis.performance.now() : Date.now());
+
+/** A request of the page: `ask()` sends it, its answer is passed on untouched. */
+export function measured(type, ask) {
+  const started = now();
+  MEASURE.open += 1;
+  const done = () => {
+    const ms = now() - started;
+    MEASURE.open -= 1;
+    const row = MEASURE.requests.get(type) || { count: 0, sum: 0, longest: 0 };
+    MEASURE.requests.set(type, { count: row.count + 1, sum: row.sum + ms, longest: Math.max(row.longest, ms) });
+    // the start page is complete when everything it asked for at first has arrived
+    if (MEASURE.shown !== null && MEASURE.complete === null && MEASURE.open === 0) MEASURE.complete = now();
+  };
+  let answer;
+  try {
+    answer = ask();
+  } catch (err) {
+    done();
+    throw err;
+  }
+  if (answer && typeof answer.then === "function") answer.then(done, done);
+  else done();
+  return answer;
+}
+
+/** "files" (all parts loaded) or "shown" (first drawing): the first time counts. */
+export function mark(what, began = null) {
+  if (began !== null && MEASURE.began === null) MEASURE.began = began;
+  if (MEASURE[what] === null) MEASURE[what] = now();
+}

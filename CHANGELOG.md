@@ -3,6 +3,14 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.30.0
+
+Block 115: Larder measures itself.
+
+- New page **More → ⏱ Diagnosis** for administrators: how long Larder needs to start with Home Assistant (and the last ten starts), how fast the dashboard appears on this device, the slowest requests, the number of entries and the size of the stored data. **📋 Copy** makes a short text without names of products, places or people. Nothing is sent anywhere (#475).
+- New WebSocket command `larder/diagnosis` (administrators). Nothing existing changed.
+- Tests for parts no test had run so far: an order onto the shopping list, the battery threshold, own weights of pieces and spoons, a meal ticked off by mistake, the repair hint for area uses, dates of offer sensors (#476).
+
 ## 7.29.0
 
 Block 114: canned food and *Genuss / Hobby* recognised.

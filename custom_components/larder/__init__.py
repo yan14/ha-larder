@@ -53,6 +53,7 @@ from .learning import async_setup_learning_websocket
 from .leisure_log import async_get_leisure_log, async_setup_leisure_api
 from .leisure_stock import async_setup_get_stock
 from .mealie import async_setup_mealie
+from .measure import async_get_measure, async_setup_measure
 from .mixes import async_setup_mixes_websocket
 from .nfc import async_get_nfc
 from .notify_actions import async_setup_notify_actions
@@ -114,6 +115,11 @@ from .weight_service import async_setup_weight_websocket
 
 async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bool:
     """Set up a container (the scan webhook is registered once for all containers)."""
+    with async_get_measure(hass).setup():  # 7.30 (#475)
+        return await _async_setup_entry(hass, entry)
+
+
+async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bool:
     entry.runtime_data = LarderRuntime()
     async_note_entry(hass, entry)  # 5.4: index ID → entry
     shelf_life.set_default_language(hass.config.language)  # 6.2 (#172): words of the system language first
@@ -151,6 +157,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> bo
     await async_setup_pictures(hass)  # 6.24 (#309)
     async_setup_safety(hass)  # 6.25 (Block 52)
     async_setup_tidy(hass)  # 6.26 (Block 50)
+    async_setup_measure(hass)  # 7.30 (Block 115)
     async_setup_shelf(hass)  # 7.25 (Block 110)
     async_setup_stocktakes(hass)  # 7.26 (Block 111)
     async_setup_simple(hass)  # 6.28 (Block 75)

@@ -94,11 +94,11 @@ In English, German, [French and Dutch](docs/en/good-to-know.md#languages) (Frenc
 
 ## What's new?
 
+> **7.30:** **⏱ Diagnosis** under *More* (administrators) – shows how long Larder needs to start, how fast the dashboard appears and which requests take longest. To copy without product names; nothing is sent.
+>
 > **7.29:** **🥫 Cans, jars, UHT milk & co.** have a shelf life of their own – canned tomatoes no longer count as fresh. And Larder recognises new **leisure** products by their brand and suggests the right area.
 >
 > **7.28:** **⚡ Opens and books faster** – over a slow connection, e.g. on the go, the dashboard appears much sooner, and bookings are there at once even with many entries. Nothing changes in use.
->
-> **7.27:** **⚡ Faster** – Larder is ready sooner after a restart of Home Assistant, above all with many entries; statistics and spending open faster, and every booking costs less computing time. Nothing changes in use.
 
 
 

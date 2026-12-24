@@ -3,7 +3,7 @@
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/dashboard.md)
 
 <!-- toc -->
-- **[Dashboard "Larder"](#dashboard-larder)**: [Selecting several containers](#selecting-several-containers) · [Card for your dashboards](#card-for-your-dashboards) · [A whole dashboard in one click](#a-whole-dashboard-in-one-click) · [Badges and tile buttons](#badges-and-tile-buttons) · [Journal](#journal) · [Data care](#data-care) · [Product history](#product-history)
+- **[Dashboard "Larder"](#dashboard-larder)**: [Selecting several containers](#selecting-several-containers) · [Card for your dashboards](#card-for-your-dashboards) · [A whole dashboard in one click](#a-whole-dashboard-in-one-click) · [Badges and tile buttons](#badges-and-tile-buttons) · [Journal](#journal) · [Data care](#data-care) · [Product history](#product-history) · [Diagnosis](#diagnosis)
 - **[Statistics](#statistics)**
 - **[Export and import](#export-and-import)**: [Import from Grocy](#import-from-grocy)
 <!-- /toc -->
@@ -39,7 +39,7 @@ A bar at the bottom switches between five pages: **Start · Larder · Shopping �
 - **Estimate best before** (when [estimating](best-before.md#best-before-estimate) is on, contents are entered and the date is empty),
 - **Vacuum**, **Add to shopping list when emptied** (once a [shopping list](kitchen.md#shopping-list) is chosen), **Flexible storage place** with **After emptying, back to** (see [Filling containers](containers.md#filling-containers)), the **NFC tag** of a container (below the date: **Link NFC tag** for a written tag, **✍ Write a new sticker** for a blank one, or unlink; see [NFC tags](scanning.md#nfc-tags)), and under **More** **Open in Home Assistant**. Since 6.7 the card is titled by its **contents** (*Salmon*, below it small *Dose 1*; empty: *Empty · Dose 1*), and at the bottom **Contents gone? 😋 Eaten · 🗑 Thrown away** replace the big *Empty container* button at the top; the answer goes into the container's **History** (fold-out list at the bottom of the card, the last ten fillings).
 
-**More** (the **⋮** menu up to 4.12) collects everything else in sections: *Everyday* (📥 Put the shopping away, 📝 Recently put away, 📋 Stocktake, batch cooking, quick access, 🔔 Notifications, [🗣 By voice](good-to-know.md#larder-by-voice)), *Print* (🖨 labels, 📄 contents list, 🗓 meal plan), *Household* (🔋 Batteries, rechargeables & changes), *Overview* (🗃️ Stock, 📊 Statistics, 🧊 Freezer (appears once something is frozen) – everything frozen, longest first, with *frozen since* and *best quality until* (since 5.8), ♻️ Rescue this week, 🛟 Emergency supply, 🧹 Data care) and *Setup* (🏷 Compartments & tags for everyone; for administrators 📍 Edit areas, 🏪 Store sections, container sizes, 📦 Export and import, 🔄 Import from Grocy, 📚 Import recipes, 🧠 Shelf lives (learned) – the [remembered estimates](best-before.md#managing-remembered-estimates) – and the integration settings). Old links like `?view=areas` keep working. The ☰ on the left is the Home Assistant sidebar.
+**More** (the **⋮** menu up to 4.12) collects everything else in sections: *Everyday* (📥 Put the shopping away, 📝 Recently put away, 📋 Stocktake, batch cooking, quick access, 🔔 Notifications, [🗣 By voice](good-to-know.md#larder-by-voice)), *Print* (🖨 labels, 📄 contents list, 🗓 meal plan), *Household* (🔋 Batteries, rechargeables & changes), *Overview* (🗃️ Stock, 📊 Statistics, 🧊 Freezer (appears once something is frozen) – everything frozen, longest first, with *frozen since* and *best quality until* (since 5.8), ♻️ Rescue this week, 🛟 Emergency supply, 🧹 Data care) and *Setup* (🏷 Compartments & tags for everyone; for administrators 📍 Edit areas, 🏪 Store sections, container sizes, 📦 Export and import, 🔄 Import from Grocy, 📚 Import recipes, [⏱ Diagnosis](#diagnosis), 🧠 Shelf lives (learned) – the [remembered estimates](best-before.md#managing-remembered-estimates) – and the integration settings). Old links like `?view=areas` keep working. The ☰ on the left is the Home Assistant sidebar.
 
 <p>
 <img src="../images/dashboard-more-en.png" width="250" alt="More">
@@ -190,6 +190,17 @@ Once a month, while something is missing, the start page shows **🧹 Data care*
 <p align="center"><img src="../images/dashboard-history-en.png" width="250" alt="Product history"></p>
 
 **Recently used.** **＋** and the empty 🔍 search show the last products added as chips. One tap adds one pack at its usual place (where it is now, otherwise where it was last), even when none is left; then price and date as after putting away.
+
+### Diagnosis
+
+**More → ⏱ Diagnosis** (administrators, since 7.30) shows how long Larder needs – useful when something feels slow:
+
+- **Start with Home Assistant**: seconds for all entries, and the last ten starts with their version. Measured when Home Assistant restarts, not when an entry is reloaded.
+- **Dashboard on this device**: when the files were loaded, when the start page was visible and when everything was there.
+- **Slowest requests**: average time inside Larder and on this device (with the connection). Photos, recipe ideas and new barcodes wait for the AI or the internet, so they are often at the top.
+- **Data**: number of entries per kind, extent of history and journal, size of the stored files.
+
+**📋 Copy** puts a short text on the clipboard, e.g. for a report on GitHub – without names of products, places or people. Larder sends none of it anywhere.
 
 ## Statistics
 

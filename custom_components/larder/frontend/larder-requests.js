@@ -6,6 +6,7 @@
 // - Offline and error codes become plain messages in the user's language.
 
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
+const { measured } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.30 (#475)
 
 /** WebSocket commands that book something – the backend marks them @idempotent. */
 export const BOOKINGS = new Set(
@@ -72,7 +73,7 @@ export function friendlyError(err, lang) {
 export function wrapHass(hass, state = { open: new Map() }) {
   if (!hass || hass.__larderWrapped) return hass;
   const callWS = async (msg) => {
-    const raw = hass.callWS.bind(hass);
+    const raw = (m) => measured((m && m.type) || "", () => hass.callWS(m));
     const lang = String(hass.language || "en");
     if (!msg || !BOOKINGS.has(msg.type)) return raw(msg);
     const key = JSON.stringify(msg);

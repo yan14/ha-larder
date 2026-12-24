@@ -94,11 +94,11 @@ In Deutsch, Englisch, [Französisch und Niederländisch](docs/de/gut-zu-wissen.m
 
 ## Was ist neu?
 
+> **7.30:** **⏱ Diagnose** unter *Mehr* (Administratoren) – zeigt, wie lange Larder zum Starten braucht, wie schnell das Dashboard da ist und welche Anfragen am längsten dauern. Zum Kopieren ohne Produktnamen; nichts wird gesendet.
+>
 > **7.29:** **🥫 Dosen, Gläser, H-Milch & Co.** haben eigene Haltbarkeiten – gehackte Tomaten gelten nicht mehr als frisch. Dazu erkennt Larder neue **Genuss**-Produkte an der Marke und schlägt gleich den richtigen Bereich vor.
 >
 > **7.28:** **⚡ Schneller öffnen und buchen** – das Dashboard erscheint bei langsamer Verbindung, z. B. unterwegs, deutlich früher, und Buchungen sind auch mit vielen Einträgen sofort da. An der Bedienung ändert sich nichts.
->
-> **7.27:** **⚡ Schneller** – nach einem Neustart von Home Assistant ist Larder früher bereit, vor allem mit vielen Einträgen; Statistik und Ausgaben öffnen sich schneller, und jede Buchung kostet weniger Rechenzeit. An der Bedienung ändert sich nichts.
 
 
 

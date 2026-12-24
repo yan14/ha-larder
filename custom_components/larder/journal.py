@@ -22,6 +22,7 @@ from contextvars import ContextVar
 from datetime import date, datetime, timedelta
 import functools
 import logging
+import time
 from typing import Any
 import uuid
 
@@ -41,6 +42,7 @@ from .devices import cc_of_device, device_of, entry_of
 from .entity import kind_of
 from .entries import entity_id_of
 from .keys import product_key
+from .measure import async_get_measure
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
 from .storage_guard import load_guarded
@@ -110,8 +112,10 @@ def journal_user(
 
     @functools.wraps(func)
     async def wrapper(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+        started = time.monotonic()
         with journal_scope(user_id=connection.user.id if connection.user else None):
             await func(hass, connection, msg)
+        async_get_measure(hass).note(msg["type"].split("/", 1)[-1], time.monotonic() - started)  # 7.30 (#475)
 
     return wrapper
 
