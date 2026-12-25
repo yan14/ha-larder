@@ -1,0 +1,153 @@
+# Benachrichtigungen
+
+[← Übersicht](../../README.de.md) · [🇬🇧 English](../en/notifications.md)
+
+Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Handys, schickt eine Testnachricht und importiert jeden Blueprint mit einem Tipp.
+
+<!-- toc -->
+- **[Benachrichtigungen: welcher Blueprint wofür?](#benachrichtigungen-welcher-blueprint-wofür)**
+- **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**
+- **[Bald leer und Rückrufe](#bald-leer-und-rückrufe)**
+- **[Angebrochenes](#angebrochenes)**
+- **[Retten-Liste der Woche](#retten-liste-der-woche)**
+- **[Ablaufende Medikamente](#ablaufende-medikamente)**
+- **[Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern)**
+- **[Wochenrückblick](#wochenrückblick)**
+- **[Monatsbericht](#monatsbericht)**
+- **[Jahresrückblick](#jahresrückblick)**
+- **[MHD im Kalender](#mhd-im-kalender)**
+<!-- /toc -->
+
+## Benachrichtigungen: welcher Blueprint wofür?
+
+<p align="center"><img src="../images/dashboard-notify-de.png" width="250" alt="Benachrichtigungen"></p>
+
+| Blueprint | Schickt |
+|---|---|
+| [Tägliche Zusammenfassung](#tägliche-zusammenfassung) | was bald abläuft, auf Wunsch eine Push je Eintrag mit den Knöpfen **Verbraucht · Weggeworfen · MHD +2 Tage · Auf die Liste** (und **🧊 Einfrieren** für Einfrierbares), Rezeptideen, Sprachausgabe |
+| [Wochenrückblick](#wochenrückblick) | letzte Woche gegessen / weggeworfen (Wert), was nächste Woche abläuft, eine Rezeptidee |
+| [Angebrochenes](#angebrochenes) | einmal pro Woche alles Angebrochene, das bald abläuft, mit „seit … angebrochen“ |
+| [Liefertag](shopping.md#online-bestellung) | am Liefertag deiner Online-Bestellung, mit **Einräumen** |
+| [Einkauf gestartet](shopping.md#gemeinsam-einkaufen) | *Yan ist bei Rewe – fehlt noch was?*, wenn jemand **📣 Ich gehe einkaufen** tippt |
+| [Erinnerung im Laden](shopping.md#gemeinsam-einkaufen) | beim Betreten der Zone eines Ladens, was dort noch offen ist |
+| [Retten-Liste der Woche](#retten-liste-der-woche) | einmal pro Woche, was diese Woche weg muss und nicht eingeplant ist, mit **In den Wochenplan** |
+| [Was gibt's heute?](meal-plan.md#wochenplan) | am Nachmittag das heute geplante Gericht, was fehlt oder noch auftauen muss, mit **Gekocht** und **Morgen** |
+| [Monatsbericht](#monatsbericht) | den Vormonat im Vergleich zum Monat davor |
+| [Jahresrückblick](#jahresrückblick) | am 1. Januar das Vorjahr: gegessen, gerettet, weggeworfen |
+| [Ablaufende Medikamente](#ablaufende-medikamente) | Medikamente, Haushaltsartikel mit Datum und Gutscheine an gewählten Wochentagen |
+| [Bald leer und Rückrufe](#bald-leer-und-rückrufe) | bald leer, Rückrufwarnungen, Wechsel fällig |
+| [Batterien & Akkus](household.md#batterien--akkus) | wenn ein Gerät fast leere Batterien hat oder ein Akku geladen werden muss |
+| [Inventur der Woche](stocktake.md#inventur) | samstags das Fach, das am längsten nicht geprüft wurde, mit **Inventur starten** |
+| [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) | eine Ansage, wenn die Kühlschranktür aufgeht und heute etwas abläuft; was in einem gescannten Fach liegt |
+| [Kochtimer](recipes.md#kochmodus) | eine Ansage oder Push, wenn ein Timer im Kochmodus abgelaufen ist |
+| [Angebote, die ihr braucht](shopping.md#angebote) | eine Push, wenn etwas von der Liste, Knappes oder oft Gekauftes im Angebot ist (seit 7.11) |
+| [Per Tag oder QR-Code entnehmen](scanning.md#ein-stück-per-tag-entnehmen) | fragt auf dem Handy, das gescannt hat, *1× Klopapier entnehmen?* und bucht es aus (seit 7.13) |
+| [Gerät bucht selbst](automations.md#für-alle-bereiche) | bucht eine feste Menge, sobald ein Gerät fertig ist, auf Wunsch mit Push und **↩ Rückgängig** (seit 7.23) |
+| [Geräte und Garantien](appliances.md) | Geräte, deren Garantie bald endet, an gewählten Wochentagen (seit 7.34) |
+| [Monatsbudget](dashboard.md#statistik) | wenn die Ausgaben des Monats sich dem Budget nähern oder es überschreiten (seit 7.19) |
+| [Nach dem Kochen](recipes.md#kochmodus) | einige Zeit nach *Gekocht* eine Erinnerung (Spülmaschine) oder eine eigene Aktion (seit 7.17) |
+
+Daneben bekommt das scannende Handy nach einem NFC-Scan eine Benachrichtigung (Einstellung *NFC: Handy benachrichtigen*), und die [Übersichts-Sensoren](reference.md#übersichts-sensoren) gehen in eigenen Automationen.
+
+## Tägliche Zusammenfassung
+
+Das mitgelieferte Blueprint schickt eine **tägliche Zusammenfassung** dessen, was bald abläuft. Läuft nichts ab, kommt nichts. Abgelaufene Dosen werden mit ihrem Dosennamen und dem Hinweis **sollte geleert werden** genannt, damit du weißt, welche du ausräumen musst. Geschlossene Konserven und Trockenes heißen dagegen *oft noch gut – prüfen* ([warum](best-before.md#das-mhd-ist-kein-wegwerfdatum)). Dosen, die für ein [geplantes Gericht](meal-plan.md#wochenplan) aufgetaut werden müssen, kommen zuerst, mit dem Knopf **Aufgetaut**. Für diesen Knopf das Blueprint neu importieren.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fexpiry_notification.yaml)
+
+| Option | Wirkung |
+|---|---|
+| **Push notification** | Eine oder mehrere notify-Aktionen, durch Komma getrennt (`notify.mobile_app_dein_iphone, notify.mobile_app_partner`), oder eine notify-Gruppe. Leer lassen für nur Sprache. |
+| **Buttons in the push** | **Rezepte** öffnet die Rezeptseite des Dashboards, **Dashboard** öffnet Larder. Antippen der Benachrichtigung selbst öffnet ebenfalls das Dashboard. |
+| **One push per entry with buttons** | Statt einer Zusammenfassung eine Push je ablaufendem Eintrag (höchstens die gewählte Zahl, der Rest wird in einer letzten Push gezählt) mit den Knöpfen **Verbraucht · Weggeworfen · MHD +2 Tage · Auf die Liste**. Antippen erledigt es sofort, ohne die App zu öffnen: eine Packung weniger, eine Dose geleert (mit der Antwort im Verlauf), das MHD zwei Tage später oder das Produkt auf seiner Einkaufsliste. Android zeigt die ersten drei Knöpfe. |
+| **Voice output** | notify-Aktionen, die die Zusammenfassung vorlesen, z. B. `notify.alexa_media_kueche` (Alexa Media Player) oder eine Gruppe von Lautsprechern. Der Sprechtext ist zum Zuhören gemacht: „Heute läuft Lachs ab. Morgen läuft Gouda ab. Pizza in Dose 3 ist abgelaufen und sollte geleert werden.“ (höchstens sechs Dosen, der Rest wird gezählt). Mit Rezeptideen kommt „Idee: …“ dazu. |
+| **Voice options** | Zusatzdaten für die Sprachausgabe. Alexa Media Player braucht den Typ, z. B. `type: announce` (mit Gong) oder `type: tts`. |
+| **Speak only when someone is home** | Personen, Gruppen oder Zonen; ist niemand zu Hause, entfällt die Sprachausgabe. Der Push kommt immer. |
+| **Time** und **Motion sensors** | Ohne Bewegungsmelder kommt die Zusammenfassung zur Uhrzeit. Mit Bewegungsmeldern (z. B. Küche) kommt sie bei der **ersten Bewegung nach dieser Uhrzeit**, einmal am Tag, und spätestens zur **Latest time**, falls niemand vorbeikam. |
+| **Days ahead**, **Include expired**, **Add recipe ideas** | Wie viele Tage im Voraus, ob schon Abgelaufenes mitkommt, und ob die KI Rezeptideen dazuschreibt. Rezeptideen brauchen die Integration *AI Task*; fällt die KI aus, kommt die Nachricht trotzdem. |
+
+**Am einfachsten:** **Mehr → 🔔 Benachrichtigungen** im Dashboard zeigt den Namen deines Handys zum Eintragen (`notify.mobile_app_…`), schickt eine Testnachricht und importiert jeden Blueprint mit einem Tipp. Blueprints importieren dürfen nur Administratoren; alle anderen sehen oben, was sie selbst tun können (Testnachricht, 👁 Produkt beobachten), und neben jedem Blueprint **📨 Admin fragen** – das schickt (Teilen-Menü des Handys) oder kopiert eine fertige Nachricht mit Import-Link und dem eigenen Handy. Die Namen der Optionen sind englisch (mit deutschem Zusatz bei den wichtigsten), die Nachrichten kommen in der Sprache von Home Assistant.
+
+**Ohne Blueprint:** Der Service `larder.get_expiring` liefert dieselben Daten für eigene Automationen:
+
+```yaml
+action: larder.get_expiring
+data:
+  days: 3               # Dosen, die innerhalb von 3 Tagen ablaufen (Standard: „Läuft bald ab“ aus den Einstellungen)
+  include_expired: true
+response_variable: result
+# result.count, result.expired, result.summary (Text mit Aufzählung für den Push),
+# result.speech (Sätze zum Vorlesen), result.labels (Texte der Knöpfe),
+# result.items (name, content, quantity, unit, area, best_before, days_left, status,
+#   line: der Text eines Eintrags, actions: seine Knöpfe für eine Push)
+```
+
+Die Knöpfe gehen auch in eigenen Automationen: `result.items[i].actions` in `data.actions` einer Push an die Home Assistant App. Larder hört auf das Ereignis `mobile_app_notification_action` mit den Aktionen `LARDER_EATEN_<ID>`, `LARDER_THROWN_<ID>`, `LARDER_PLUS2_<ID>` und `LARDER_SHOP_<ID>` und löst danach `larder_notification_action_done` aus. Seit 7.23 gehört *Gegessen* oder *Weggeworfen* der Person, deren Handy es war, und das Ereignis bringt mit `undo_action` einen Knopf **↩ Rückgängig** für die nächste Push mit.
+
+Auch `larder.suggest_recipes` liefert `speech` („Idee: …“). Für eigene Dashboards gibt es außerdem den Sensor **Tage bis MHD** an jeder Dose.
+
+**Kurzfassung.** Die Blueprints *tägliche Zusammenfassung*, *Wochenrückblick*, *Monatsbericht*, *Angebrochenes* und *ablaufende Medikamente* haben die Option **Short version**: eine kurze Zeile pro Eintrag, nur was und wann (*• Lachs: morgen*), ohne Dose, Menge und Ort. Die Dienste liefern sie als `summary_short` (Einträge von `get_expiring` als `line_short`).
+
+**Gefrierschrank.** Eingefroren bleibt Essen sicher; das Datum einer Dose im Gefrierschrank ist das Ende der **besten Qualität**. Danach schreibt die Zusammenfassung *beste Qualität seit 10 Tagen vorbei, bald verbrauchen* statt *abgelaufen, sollte geleert werden* (Einträge tragen `frozen: true`), und das Dashboard zeigt *Qualität ↓* in Orange statt Rot.
+
+## Bald leer und Rückrufe
+
+Der Blueprint schickt einen Push, wenn ein Produkt [bald leer](stock.md#bestand) ist und wenn eine [Rückrufwarnung](stock.md#rückrufwarnungen) zu etwas im Vorrat passt; beides lässt sich einzeln ein- und ausschalten. Er erinnert auf Wunsch auch, wenn ein Haushaltsartikel [gewechselt werden sollte](household.md#haushaltsartikel) (Ereignis `larder_replace_due` mit `name`, `due`, `weeks`, `title`, `message`, `key`, `months`, `due_by`, `url` – und mit dem Knopf **🔁 Gewechselt** in der Push, siehe [Wechsel](household.md#wechsel)). Antippen öffnet die Startseite von Larder. Die Ereignisse `larder_running_low` (`name`, `count`, `min`, `lasts_days`, `message`) und `larder_recall` (`title`, `reason`, `link`, `products`, `places`, `message`) gehen auch für eigene Automationen. Von Hand ausgeführt, schickt die Automation eine Test-Benachrichtigung.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fstock_alerts.yaml)
+
+## Angebrochenes
+
+Der Blueprint **Larder – opened items** schickt einmal pro Woche (Standard Samstag 10:00) eine Push mit allem **Angebrochenen**, das in den nächsten Tagen (Standard 7) verbraucht werden muss: wie lange es schon angebrochen ist und wann es abläuft, z. B. *Mayonnaise (1 Stück, seit 8 Wochen angebrochen, Kühlschrank): in 5 Tagen*. Geschlossenes bleibt draußen (dafür gibt es die tägliche Zusammenfassung); läuft nichts Angebrochenes ab, kommt nichts.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fopened_reminder.yaml)
+
+## Retten-Liste der Woche
+
+Der Blueprint **Larder – rescue list of the week** schickt einmal pro Woche (Standard Sonntag 17:00) eine kurze Push mit allem, was diese Woche weg muss und noch nicht eingeplant ist: was in 7 Tagen abläuft und Eingefrorenes in den letzten Wochen seiner besten Qualität ([Tiefkühl zuerst](meal-plan.md#wochenvorschlag)). Der Knopf **In den Wochenplan** öffnet den Wochenvorschlag. **Mehr → ♻️ Retten diese Woche** zeigt dieselbe Liste im Dashboard, mit **🧊 Einfrieren** für das, was sich einfrieren lässt. Der Dienst `larder.get_rescue_list` liefert `count`, `items`, `title`, `summary`, `summary_short`, `button` und `url`.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Frescue_list.yaml)
+
+**Einfrieren statt wegwerfen**: Was im Kühlschrank in 2 Tagen abläuft und sich einfrieren lässt (die Tabelle hat einen Gefrier-Wert), bekommt in der Push je Eintrag der täglichen Zusammenfassung und in der Retten-Liste den Knopf **🧊 Einfrieren**. Ein Tipp stellt es in den Gefrierschrank-Bereich und gibt ihm das Gefrier-MHD der Tabelle, ab heute gerechnet.
+
+## Ablaufende Medikamente
+
+Medikamente und Haushaltsartikel mit Datum (z. B. Sonnencreme) warnen viel früher als Lebensmittel (standardmäßig 60 Tage) und stehen deshalb nicht in der täglichen Zusammenfassung. Ein eigener Blueprint erinnert an den gewählten Wochentagen (z. B. jeden Montag um 9:00): Push an ein oder mehrere Handys und optional als Ansage auf Alexa (Alexa Media Player, z. B. `notify.alexa_media_kitchen` mit `type: announce`). Abgelaufene werden mit *entsorgen* genannt. Er nennt auch [Gutscheine](household.md#gutscheine), die bald ablaufen, mit ihrem Wert (Schalter *Include vouchers*; abgelaufene Gutscheine nie). Ist nichts fällig, kommt nichts; von Hand ausgeführt kommt die Nachricht trotzdem, als Test.
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmedicine_reminder.yaml)
+
+Für eigene Automationen: `larder.get_expiring_medicines` (optional `days`, `include_expired`, `include_vouchers`) liefert `count`, `expired`, `items`, `summary` und `speech`.
+
+## Am Kühlschrank und an den Fächern
+
+Zwei Blueprints: **Kühlschranktür-Erinnerung** – geht die Kühlschranktür auf (Kontaktsensor) und läuft heute etwas ab oder ist abgelaufen, sagt ein Lautsprecher *Bitte zuerst aufbrauchen: Lachs, Gouda* (optional nur für einen Bereich, höchstens alle paar Stunden). **Sagen, was im Fach liegt** – wird der NFC-Tag oder das QR-Etikett eines [Fachs](scanning.md#fächer) gescannt, sagt ein Lautsprecher, was darin liegt (*Gefrierschrank · Schublade 2: Lachs, Erbsen*); optional nur für bestimmte Fächer.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Ffridge_door.yaml) [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fcompartment_announce.yaml)
+
+## Wochenrückblick
+
+Der Blueprint schickt einen **Wochenrückblick** am gewählten Tag zur gewählten Zeit (Standard Sonntag 18:00): gegessen und weggeworfen in den letzten 7 Tagen, ungefähr wie viel das Weggeworfene wert war, was in den nächsten 7 Tagen abläuft und optional eine Rezeptidee dazu (AI Task). Als Push und optional als Sprachausgabe. Der Dienst `larder.get_weekly_review` liefert dasselbe (`eaten`, `thrown`, `thrown_value`, `thrown_items`, `expiring`, `title`, `summary`, `speech`).
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fweekly_review.yaml)
+
+## Monatsbericht
+
+Der Blueprint schickt am gewählten Tag einen **Monatsbericht** für den Vormonat: befüllte und geleerte Dosen, gegessen und weggeworfen, der Anteil Weggeworfenes im Vergleich zum Vormonat, was am häufigsten weggeworfen wurde und – bei Packungen mit Preis – ca. wie viel Euro. Als Push (Antippen öffnet die Statistik) und optional als Sprachausgabe. Für einen Monat ohne Bewegung wird nichts geschickt. Derselbe Bericht steht oben in der [Statistik](dashboard.md#statistik) und kommt vom Dienst `larder.get_monthly_report` (`month`: `JJJJ-MM`, Standard: Vormonat).
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmonthly_report.yaml)
+
+## Jahresrückblick
+
+<p align="center"><img src="../images/dashboard-year-de.png" width="250" alt="Jahresrückblick"></p>
+
+Der Blueprint schickt am **1. Januar** den **Jahresrückblick** für das Vorjahr: gegessen, **gerettet** (in den letzten Tagen vor dem Datum gegessen, gekocht oder eingefroren) und weggeworfen – mit Anzahl und Wert –, was am meisten gegessen und weggeworfen wurde und der Anteil Weggeworfenes im Vergleich zum Vorjahr. Als Push und optional als Sprachausgabe. Derselbe Rückblick steht in der [Statistik](dashboard.md#statistik) unter dem Zeitraum **📅 Jahresrückblick** und kommt von der Aktion `larder.get_year_review` (`year` optional; ohne: im Januar das Vorjahr, sonst das laufende Jahr). Monatsbericht und Wochenrückblick nennen auch, was gerettet wurde und wie der Monat zum **🎯 Ziel** steht (Einstellung *Ziel: weggeworfen unter … %*).
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fyear_review.yaml)
+
+## MHD im Kalender
+
+Unter Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** kannst du einen vorhandenen **Kalender** wählen (Google, *Lokaler Kalender* …). Jede Dose bekommt dann einen Ganztags-Termin „MHD: Pizza“ am Tag des MHD. Der Termin wird angelegt, sobald ein Datum gesetzt ist, verschoben, wenn sich Datum oder Inhalt ändern, und gelöscht, wenn das Datum gelöscht, die Dose geleert oder entfernt oder ein anderer Kalender gewählt wird. Eigene Termine werden an einer Kennung in der Beschreibung erkannt, andere Termine werden nie angefasst.
+
+**Aufräumen.** Bei jedem Start und beim Speichern der Einstellungen prüft Larder den ganzen Kalender, behält pro Dose genau einen Termin und entfernt Doppelte. Der Dienst `larder.rebuild_calendar` macht das auf Knopfdruck und entfernt zusätzlich Termine von Dosen, die es nicht mehr gibt. Mit `include_unmarked: true` werden außerdem Termine „MHD: …“ / „Best before: …“ ohne Larder-Kennung entfernt (für Kalender, die die Beschreibung verwerfen) und neu angelegt.
+
+Der Kalender muss Termine anlegen **und** löschen können. Reine Lese-Kalender (z. B. ein iCal-Link) gehen nicht und werden beim Speichern der Einstellungen abgelehnt; die Integration *Lokaler Kalender* ist eine gute Wahl, wenn du keinen anderen hast. **CalDAV** (iCloud, Nextcloud …) geht nicht: Der CalDAV-Kalender von Home Assistant kann nur Termine anlegen. Termine aus der Zeit vor 4.10.3 bleiben dort stehen; lösche sie bei Bedarf.

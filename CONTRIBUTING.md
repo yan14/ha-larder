@@ -1,6 +1,6 @@
 # Contributing
 
-Bug reports, ideas and corrections of the translations are welcome as an [issue](https://github.com/yan14/ha-larder/issues); how to report a bug with the right details is in [Troubleshooting](docs/en/good-to-know.md#troubleshooting-and-reporting-a-bug).
+Bug reports, ideas and corrections of the translations are welcome as an [issue](https://github.com/yan14/ha-larder/issues); how to report a bug with the right details is in [Troubleshooting](docs/en/troubleshooting.md#troubleshooting-and-reporting-a-bug).
 
 ## Tests
 

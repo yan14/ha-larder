@@ -8,6 +8,8 @@
 - **[Eigene QR-Codes](#eigene-qr-codes)**: [Etikettenbogen](#etikettenbogen)
 - **[NFC-Tags](#nfc-tags)**: [Ein Stück per Tag entnehmen](#ein-stück-per-tag-entnehmen) · [Fächer](#fächer)
 - **[iOS-Kurzbefehl für die originalen Zwilling-Codes](#ios-kurzbefehl-für-die-originalen-zwilling-codes)**: [1. Webhook-URL herausfinden](#1-webhook-url-herausfinden) · [2. Kurzbefehl anlegen (einmalig)](#2-kurzbefehl-anlegen-einmalig) · [3. Benutzen](#3-benutzen)
+- **[QR-Codes und NFC-Tags kurz erklärt](#qr-codes-und-nfc-tags-kurz-erklärt)**
+- **[Scannen: welche Codes Larder versteht](#scannen-welche-codes-larder-versteht)**
 <!-- /toc -->
 
 Es gibt vier Wege, von einer Dose zu ihrem Eintrag im Dashboard zu kommen. Sie lassen sich beliebig mischen. Für eine Inventur wählt der [Serien-Scan](dashboard.md#mehrere-dosen-auswählen) viele Dosen nacheinander aus.
@@ -81,7 +83,7 @@ Statt einen QR-Code zu drucken, kannst du einen NFC-Tag auf die Dose kleben. Daf
 
 **Sticker beschreiben** (5.3.1). Überall, wo Larder einen neuen Sticker beschreibt – *＋ → Neuen NFC-Tag beschreiben*, **✍ Neuen Sticker beschreiben** auf der Karte einer Dose ohne Tag, **✍ Sticker beschreiben** in einem Fach, NFC für mehrere Beutel –, kommt ein eigener Schritt: **📡 Jetzt beschreiben** öffnet das Fenster der App, **📡 Nochmal beschreiben**, falls keins aufging, **Fertig** geht weiter (bei einer neuen Dose zum Befüllen). Einen leeren Sticker kann man nicht *scannen* (das Handy liest nur beschriebene Tags); *NFC-Tag scannen* weist darauf hin und verweist aufs Beschreiben.
 
-**Neuer Tag? Einfach scannen** (5.3). Ein Tag, den Larder noch nicht kennt, fragt **📡 Neuer NFC-Tag – wofür ist er?**: für ein **Fach** (Bereich und Fach, mit den benutzten Fächern als Vorschlag), für eine **Dose** (Administratoren), seit 6.23 **🔌 Als Akku** (siehe [Batterien & Akkus](containers.md#batterien--akkus)), seit 6.20 **📲 Als Schnellzugriff** (öffnet Einräumen, Entnehmen, Hinzufügen oder Einkaufen, siehe [Schnellzugriff](gut-zu-wissen.md#schnellzugriff)) oder **Ignorieren** (nie wieder fragen). Ist das Dashboard offen, erscheint die Frage dort, sonst bekommt das scannende Handy eine Benachrichtigung, die sie öffnet (Einstellung *NFC: Handy benachrichtigen*). Dazu wird das Ereignis `larder_unknown_tag` (`tag_id`, `scanned_by`) ausgelöst.
+**Neuer Tag? Einfach scannen** (5.3). Ein Tag, den Larder noch nicht kennt, fragt **📡 Neuer NFC-Tag – wofür ist er?**: für ein **Fach** (Bereich und Fach, mit den benutzten Fächern als Vorschlag), für eine **Dose** (Administratoren), seit 6.23 **🔌 Als Akku** (siehe [Batterien & Akkus](household.md#batterien--akkus)), seit 6.20 **📲 Als Schnellzugriff** (öffnet Einräumen, Entnehmen, Hinzufügen oder Einkaufen, siehe [Schnellzugriff](gut-zu-wissen.md#schnellzugriff)) oder **Ignorieren** (nie wieder fragen). Ist das Dashboard offen, erscheint die Frage dort, sonst bekommt das scannende Handy eine Benachrichtigung, die sie öffnet (Einstellung *NFC: Handy benachrichtigen*). Dazu wird das Ereignis `larder_unknown_tag` (`tag_id`, `scanned_by`) ausgelöst.
 
 **Der schnellste Weg (in der Home-Assistant-App):** Dashboard öffnen, **＋** auf der Seite **Vorrat** **→ Neuen NFC-Tag beschreiben** wählen, einen Namen eingeben und **Hinzufügen** drücken. Larder legt die Dose an, erstellt einen neuen Tag in Home Assistant und verknüpft beides. Danach öffnet die App das Beschreiben: Handy an einen leeren NFC-Tag halten, fertig. Die Option erscheint nur in der Companion-App auf einem Handy, das NFC-Tags beschreiben kann (nicht im Browser am Rechner).
 
@@ -104,7 +106,7 @@ Seit 7.13: Der Blueprint **Larder – take one by NFC tag or QR code** nimmt mit
 
 <p align="center"><img src="../images/dashboard-place-de.png" width="250" alt="Fach"></p>
 
-Ein **Fach** (Bereich mit Fach, z. B. *Keller · Regal oben*, oder ein ganzer Bereich) kann einen eigenen NFC-Tag oder ein QR-Etikett bekommen. Scannen öffnet das Fach: alles, was dort liegt, das älteste MHD zuerst, in jeder Zeile mit **− Zahl ＋**, MHD und **⋯** für alles Weitere, dazu **📷 Scannen**, **☑ Auswählen**, **＋ Fehlt hier** und **📋 Inventur starten** genau für dieses Fach (seit 7.25, siehe [Inventur](containers.md#inventur)).
+Ein **Fach** (Bereich mit Fach, z. B. *Keller · Regal oben*, oder ein ganzer Bereich) kann einen eigenen NFC-Tag oder ein QR-Etikett bekommen. Scannen öffnet das Fach: alles, was dort liegt, das älteste MHD zuerst, in jeder Zeile mit **− Zahl ＋**, MHD und **⋯** für alles Weitere, dazu **📷 Scannen**, **☑ Auswählen**, **＋ Fehlt hier** und **📋 Inventur starten** genau für dieses Fach (seit 7.25, siehe [Inventur](stocktake.md#inventur)).
 
 - **Einrichten:** Am einfachsten einen neuen Tag am Fach scannen (siehe *Neuer Tag? Einfach scannen* oben). Sonst das Fach öffnen – **Mehr → 🏷 Fächer & Tags** listet alle Fächer mit Tag-Status, **🏷** neben dem Fach auf einer Karte oder neben jeder Überschrift im Vorrat (sortiert nach *Bereich und Fach*) öffnet es direkt. Oben in der Fach-Ansicht verknüpft **📡 NFC-Tag** einen schon beschriebenen Tag (Handy daran halten) oder **✍ Sticker beschreiben** verknüpft sofort und lässt die App einen leeren Sticker beschreiben; **🖨 Etikett** druckt ein QR-Etikett für das Fach; in *Fächer & Tags* kannst du mehrere Fächer ankreuzen und ihre Etiketten auf einmal drucken. Das kann jeder im Haushalt.
 - **Scannen:** Ist das Dashboard offen, zeigt es das Fach sofort; sonst bekommt das scannende Handy eine Benachrichtigung, die es öffnet (Einstellung *NFC: Handy benachrichtigen*). Ein QR-Etikett scannst du mit **📷** im Dashboard oder mit der Handykamera.
@@ -151,3 +153,27 @@ Kurzbefehl starten, QR-Code auf der Dose scannen. Die Home-Assistant-App öffnet
 - **Dose neu:** im Dashboard „Larder“. Dort öffnet sich der Dialog **Dose hinzufügen** mit bereits eingetragenem Code. Optional Name und Bereich eingeben und **Hinzufügen** tippen. Das geht nur mit einem Administrator-Konto, andere Nutzer sehen einen Hinweis mit dem gescannten Code.
 
 Hast du mehrere Home-Assistant-Server in der App, fragt sie beim Öffnen, welcher gemeint ist.
+
+## QR-Codes und NFC-Tags kurz erklärt
+
+- **Dosen** tragen ihren eigenen QR-Code (oder den originalen Zwilling-Code) oder einen NFC-Tag; **Fächer** (eine Schublade, eine Box, ein Regal) bekommen einen eigenen Tag oder ein QR-Etikett, damit ein Scan zeigt, was dort liegt.
+- **Leere Sticker lassen sich nicht scannen** – das Handy liest nur beschriebene Tags. Wähle **Neuen NFC-Tag beschreiben** / **✍ Neuen Sticker beschreiben**: Ein eigener Schritt öffnet das Fenster der App (**Nochmal beschreiben**, falls keins aufging).
+- **Einen neuen, schon beschriebenen Tag** kannst du einfach scannen: Larder fragt, ob er für ein Fach, eine Dose, ein [Schnellzugriff](gut-zu-wissen.md#schnellzugriff) ist oder ignoriert werden soll.
+- **Tags mit einem Namen unter Einstellungen → Tags** gehören zu etwas anderem und werden nie angefasst.
+- Details: [Scannen](scanning.md).
+
+## Scannen: welche Codes Larder versteht
+
+Ein Scan mit **📷** im Dashboard (Scanner der Home Assistant App) prüft der Reihe nach:
+
+| Code | Wofür | So geht's |
+|---|---|---|
+| **Eigener QR-Code von Larder** | Dose, Beutel, Fach | Etikett drucken unter **Mehr → Drucken** ([Eigene QR-Codes](#eigene-qr-codes)) |
+| **Code eines Akkus oder eines Wechsels** | *Geladen oder leer?* bzw. *Heute gewechselt?* | im Bearbeiten-Dialog **📷 Code scannen** ([Akkus](household.md#batterien--akkus), [Wechsel](household.md#wechsel)) |
+| **Strichcode (EAN/UPC)** auf gekaufter Ware | Produkt finden, entnehmen oder einräumen | einfach scannen – Open Food Facts & Co. kennen den Namen |
+| **Zwilling-Code** auf Zwilling-Dosen | die Dose mit Typ und Größe | einfach scannen |
+
+- **Der Code, den ein Gerät schon hat, zählt auch** – nichts aufkleben: der kleine **Data-Matrix-Code** mit Seriennummer auf einem Werkzeug-Akku (z. B. *Einhell Power X-Change: Art.-Nr. 45.113.99, Ser.-Nr. 4WUMFZX*), ein QR-Code oder Strichcode mit Seriennummer auf einem Gerät oder Filter. Larder vergleicht den ganzen Inhalt; ein Code gehört immer genau zu einem Akku oder Wechsel.
+- **Formate**: Der Scanner der Home Assistant App (iPhone und Android) liest QR, **Data Matrix**, Aztec, PDF417 und die üblichen Strichcodes (EAN-8/13, UPC, Code 39/93/128, ITF). Sehr kleine Data-Matrix-Codes brauchen gutes Licht und etwas Abstand, bis das Bild scharf ist.
+- **NFC-Tags** werden nicht mit 📷 gelesen, sondern einfach ans Handy gehalten; einen neuen Tag ordnet Larder beim ersten Scan zu – Dose, Fach, [Schnellzugriff](gut-zu-wissen.md#schnellzugriff), Akku oder Wechsel. Der QR-Code eines Home-Assistant-Tags (*…/tag/…*) gilt als derselbe Tag.
+- **Ohne App** (Kurzbefehl, anderer Scanner): Der [Scan-Webhook](scanning.md) versteht dieselben Codes und öffnet Akku oder Wechsel im Dashboard.

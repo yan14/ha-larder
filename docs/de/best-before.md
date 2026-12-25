@@ -7,6 +7,9 @@
 - **[KI (optional)](#ki-optional)**: [Wer die KI nutzen darf](#wer-die-ki-nutzen-darf)
 - **[Benutzen](#benutzen)**
 - **[Gemerkte Schätzungen verwalten](#gemerkte-schätzungen-verwalten)**
+- **[MHD kurz erklärt](#mhd-kurz-erklärt)**
+- **[Weniger wegwerfen](#weniger-wegwerfen)**
+- **[Sicher lagern: Verbrauchsdatum, aufgetaut, nicht wieder einfrieren](#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)**
 <!-- /toc -->
 
 Die Integration kann dir ein Mindesthaltbarkeitsdatum vorschlagen. Es gibt zwei Quellen, und du entscheidest, welche genutzt wird (Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren**):
@@ -27,7 +30,7 @@ Von dir korrigierte Werte haben immer Vorrang (siehe „Merken“).
 So wird eine Dose zugeordnet:
 
 - **Inhalt:** über Stichwörter auf Deutsch und Englisch, z. B. „Tomatensuppe“, „Penne“, „leftover chicken curry“. Der genaueste Treffer gewinnt („gekochte Eier“ schlägt „Eier“), die Reihenfolge der Wörter ist egal („Eier gekocht“ = „gekochte Eier“), und bei zusammengesetzten Wörtern zählt das Grundwort („Butterkekse“ sind Kekse, „Lachsfilet“ ist Fisch). Wird die Tabelle verbessert, werden gemerkte Tabellenwerte beim nächsten Gebrauch neu berechnet; deine eigenen Korrekturen bleiben. Bereits gesetzte MHDs an den Dosen ändern sich nicht: bei Bedarf neu schätzen (mit *Überschreiben*).
-- **Lagerort:** aus dem Bereich. Zuerst ein Temperatursensor am Bereich, dann die Zeile `Storage` oder `Temperature` im [Bereichs-Label](containers.md#vorlage-für-das-bereichs-label), dann eine Temperatur im Label oder im Bereichsnamen (z. B. „ca. -18 °C“), dann Wörter wie *Kühlschrank*, *0-Grad-Fach*, *Gefrierschrank*, *Gefrierfach* (etwas weniger kalt, daher kürzer), *Vorrat*, *Keller*. Kann sie den Bereich nicht einordnen, sagt sie es, statt zu raten.
+- **Lagerort:** aus dem Bereich. Zuerst ein Temperatursensor am Bereich, dann die Zeile `Storage` oder `Temperature` im [Bereichs-Label](areas.md#vorlage-für-das-bereichs-label), dann eine Temperatur im Label oder im Bereichsnamen (z. B. „ca. -18 °C“), dann Wörter wie *Kühlschrank*, *0-Grad-Fach*, *Gefrierschrank*, *Gefrierfach* (etwas weniger kalt, daher kürzer), *Vorrat*, *Keller*. Kann sie den Bereich nicht einordnen, sagt sie es, statt zu raten.
 - **Vakuum** verlängert die Zeit (rund +30 % gekühlt, +50 % im Gefrierschrank und im Vorrat). Leicht verderbliche Speisen im Kühlschrank (Hack, Fisch, Wurst, Reste, Weichkäse, …) bekommen **keinen** Bonus, denn Vakuum macht sie nicht sicherer.
 
 **Nach dem Öffnen (seit 5.5).** Für gekaufte Produkte kennt die Tabelle auch, wie lange sie **angebrochen** halten, nach dem **USDA FoodKeeper** (*refrigerated after opening* / *pantry after opening*; bei einer Spanne der untere Wert): Ketchup, Chili- und Cocktailsoße 6 Monate im Kühlschrank (1 Monat im Vorrat), Senf 1 Jahr, Mayonnaise 2 Monate, Sojasoße 1 Monat, Worcestershiresoße 1 Jahr, Grillsoße 4 Monate, scharfe Soße 6 Monate, Dressing aus der Flasche 1 Monat, Meerrettich 3 Monate, Hoisin- und Austernsoße 3 Monate, Oliven 2 Wochen, Gewürzgurken 1 Monat, Marmelade 6 Monate, Erdnussbutter 3 Monate, Fischkonserven 3 Tage, Milch, Saft, Joghurt und Weichkäse 1 Woche, Hartkäse 3 Wochen, Aufschnitt 3 Tage. **Geöffnet** auf einer Karte und **Anbrechen** bei einer Packung nehmen diese Werte für den Ort (ab heute, nie länger als das aufgedruckte MHD); der Tipp nennt die Quelle. Ohne Wert wird die KI ausdrücklich nach der Zeit *nach dem Öffnen* gefragt (Modus Tabelle + KI oder KI), erst danach gilt *Haltbarkeit nach dem Öffnen* aus den Einstellungen. Produkte, die angebrochen kalt gehören (z. B. Mayonnaise), bekommen im Vorrat kein Datum. Frisches und Reste nutzen die normalen Werte.
@@ -81,13 +84,13 @@ Der KI-Modus nutzt die Funktion **AI Task** von Home Assistant und arbeitet desh
 Die KI bekommt den Bereichsnamen und versteht deshalb „0-Grad-Fach“ oder „Gefrierschrank“ von selbst. Genauere Hinweise kannst du so mitgeben:
 
 - **Temperatursensor am Bereich:** In den Bereichseinstellungen lässt sich ein Temperatursensor zuweisen. Hat er einen gültigen Wert, wird er mitgegeben (z. B. die echte Temperatur im Gefrierschrank). Auch die Tabelle nutzt ihn.
-- **Label mit Beschreibung:** Weise dem Bereich ein Label zu und schreibe einen Hinweis in seine Beschreibung, z. B. „ca. -18 °C, Fleisch und Fisch“, oder nutze die [Vorlage](containers.md#vorlage-für-das-bereichs-label). Name und Beschreibung werden mitgegeben.
+- **Label mit Beschreibung:** Weise dem Bereich ein Label zu und schreibe einen Hinweis in seine Beschreibung, z. B. „ca. -18 °C, Fleisch und Fisch“, oder nutze die [Vorlage](areas.md#vorlage-für-das-bereichs-label). Name und Beschreibung werden mitgegeben.
 
 Gesendet werden nur der Inhaltstext, der Bereichsname mit seinen Hinweisen, Vakuum Ja/Nein und das Befüll-Datum, und zwar an den KI-Dienst, den du gewählt hast. Je nach Anbieter kann das einen kleinen Betrag kosten. Im Modus „Nur Tabelle“ wird nichts gesendet.
 
 ### Wer die KI nutzen darf
 
-Seit 6.38 entscheidest du, wer im Haushalt die ✨-Knöpfe bekommt: Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** → *Erweitert* → **KI für alle im Haushalt**.
+Du entscheidest, wer im Haushalt die ✨-Knöpfe bekommt: Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** → *Erweitert* → **KI für alle im Haushalt**.
 
 - **Aus** (Standard, weil KI Geld kosten kann): Kassenbon und PDF-Rechnung, Foto vom Einkauf, MHD vom Foto, Inhalt vom Foto, Gutschein vom Foto, ✨ Ideen aus Resten und KI im Wochenplan-Vorschlag gibt es nur für Administratoren.
 - **An:** dieselben Knöpfe für alle, die Larder nutzen – zum Beispiel für die Person, die meistens einkauft, aber kein Administrator ist.
@@ -114,7 +117,7 @@ Das Ergebnis enthält `best_before`, `days`, `tip` (ein kurzer Lagertipp), `sour
 
 **Merken.** Jedes Ergebnis wird für die Kombination *Inhalt + Bereich + Vakuum* gespeichert und nicht erneut berechnet oder abgefragt. Änderst du ein vorgeschlagenes Datum danach selbst, merkt sich die Integration deinen Wert für dieselbe Kombination, und er gewinnt gegen Tabelle und KI. Die Daten liegen in `.storage/larder.estimator` von Home Assistant.
 
-**Grenzen für KI-Werte.** Eine reine KI-Schätzung wird je Lagerort begrenzt (Kühlschrank 60 Tage, 0-°C-Fach 90 Tage, Gefrierschrank 18 Monate, Vorrat 3 Jahre, unbekannter Ort 1 Jahr); der Tipp nennt die Begrenzung. KI-Schätzungen, die du nie korrigiert hast, werden nach 12 Monaten neu abgefragt (ist die KI nicht erreichbar, gilt der alte Wert weiter). Tabellenwerte und deine eigenen Korrekturen werden durch diese Vorgaben nie begrenzt oder erneuert. Eine eigene Grenze pro Bereich setzt du im [Bereichs-Label](containers.md#vorlage-für-das-bereichs-label) (`Max storage: 3 years`); sie gilt für Tabellen- und KI-Werte.
+**Grenzen für KI-Werte.** Eine reine KI-Schätzung wird je Lagerort begrenzt (Kühlschrank 60 Tage, 0-°C-Fach 90 Tage, Gefrierschrank 18 Monate, Vorrat 3 Jahre, unbekannter Ort 1 Jahr); der Tipp nennt die Begrenzung. KI-Schätzungen, die du nie korrigiert hast, werden nach 12 Monaten neu abgefragt (ist die KI nicht erreichbar, gilt der alte Wert weiter). Tabellenwerte und deine eigenen Korrekturen werden durch diese Vorgaben nie begrenzt oder erneuert. Eine eigene Grenze pro Bereich setzt du im [Bereichs-Label](areas.md#vorlage-für-das-bereichs-label) (`Max storage: 3 years`); sie gilt für Tabellen- und KI-Werte.
 
 ## Gemerkte Schätzungen verwalten
 
@@ -134,3 +137,27 @@ Die Vorschläge stehen oben in der Liste mit **Übernehmen** oder **Ignorieren**
 Die eingebaute Tabelle selbst wird hier nicht bearbeitet. Eigene und geänderte Einträge haben nur für genau diese Kombination Vorrang vor ihr.
 
 **Update von 0.5:** War „Per KI schätzen“ an, wird daraus **Nur KI** (wie bisher); war es aus, wird es **Nur Tabelle**.
+
+## MHD kurz erklärt
+
+- **Aufgedruckt oder geschätzt:** Bei Packungen trägst du das aufgedruckte MHD ein (oder 📷 liest es vom Foto); bei Dosen und Beuteln [schätzt](#mhd-schätzung) Larder es aus Inhalt und Lagerort (Tabelle, optional KI) – die Schätzung ersetzt nie ein Datum, das du eingetragen hast.
+- **Angebrochen / Aufgetaut** verkürzen das MHD (verlängern nie); eine angebrochene Packung zeigt **🫙 angebrochen seit …**, damit klar ist, warum das Datum kürzer ist als aufgedruckt. Seit 7.24.2 gilt auch jede in Gramm oder Milliliter gezählte Packung als angebrochen, in der weniger als die volle Menge ist. Kennt Larder den Tag nicht, steht nur **🫙 angebrochen** da; das MHD bleibt dann, wie es ist. In Genuss-Bereichen setzt das Öffnen seit 7.25 nie ein geschätztes MHD, Larder merkt sich nur den Tag.
+- **+1 Tag** verschiebt ein Datum von Hand; **MHD +2 Tage** in einer Push macht dasselbe aus der Benachrichtigung.
+- Die Tage stehen in Worten: **morgen**, **in 3 Tagen**, **in 2 Monaten**, **seit gestern abgelaufen**.
+- **Wo etwas lagert, zählt:** Die Schätzung richtet sich nach der **Lagerart** des Bereichs (Kühlschrank, 0-°C-Fach, Gefrierschrank, Vorrat). **Mehr → 📍 Bereiche bearbeiten** zeigt, als was Larder jeden Bereich erkannt hat, und lässt dich die Lagerart wählen, wenn nichts erkannt wurde.
+- **Unbekanntes Produkt:** Kennt die Haltbarkeitstabelle ein Produkt nicht, steht es in der **Datenpflege**; dort (oder in der Produktansicht unter **🧭 Art für die Haltbarkeit**) wählst du, wie Larder es behandeln soll.
+- **Vakuum:** Beim ersten Befüllen fragt Larder, ob ihr ein Vakuumiergerät habt; ohne Gerät sind neue Dosen nicht als vakuumiert vorbelegt (das MHD wäre sonst zu lang).
+
+## Weniger wegwerfen
+
+- **🧊 Einfrieren statt wegwerfen:** Was im Kühlschrank in 2 Tagen abläuft und sich einfrieren lässt, bekommt **🧊 Einfrieren** – auf der Startseiten-Kachel, in der Push und in der Retten-Liste. Es wandert in den Gefrierschrank und bekommt das Tiefkühl-Datum.
+- **♻️ Retten diese Woche:** **Mehr → ♻️ Retten diese Woche** (und auf Wunsch sonntags als Push) zeigt, was diese Woche weg muss und noch nicht eingeplant ist, mit **In den Wochenplan**.
+- **Tiefkühl zuerst:** Eingefrorenes, dessen beste Qualität bald endet, kommt in Wochenvorschlag und Rezeptideen nach vorne (Einstellung *Tiefkühl vorziehen*).
+- **Was ihr am meisten wegwerft:** steht in der [Statistik](dashboard.md#statistik), mit einem Tipp je Produkt.
+
+## Sicher lagern: Verbrauchsdatum, aufgetaut, nicht wieder einfrieren
+
+- **Verbrauchsdatum statt MHD** für rohes Hackfleisch, Geflügel, Fleisch, Wild, rohe Bratwurst und rohen Fisch (laut Haltbarkeitstabelle): Die Karte zeigt **verbrauchen: morgen**, danach **⛔ nicht mehr essen** – kein „noch gut“, in der täglichen Zusammenfassung *nicht mehr essen*, und in der Push gibt es kein **MHD +2 Tage** und kein Einfrieren mehr, nur *Weggeworfen* und *Verbraucht*. Im Gefrierschrank gilt weiter die beste Qualität. In der **Produkt-Ansicht** stellst du unter **Datum** um: automatisch, Verbrauchsdatum oder MHD (z. B. für Rohschinken mit MHD).
+- **🧊 Aufgetaut – bald essen:** Was du als aufgetaut markierst (Knopf *Aufgetaut*, Wochenplan, Push), merkt sich Larder mit dem Tag; die Startseite listet alles Aufgetaute mit bis wann.
+- **Nicht wieder einfrieren:** Willst du etwas Aufgetautes, Rohes wieder einfrieren (🧊 *Einfrieren* auf der Startseite oder in der Rettungsliste, *Verschieben* in einen Gefrierbereich), fragt Larder nach: *erst garen, dann einfrieren*. Bei Gekochtem (Gerichte, Reste) nicht.
+- **Reste beschriftet:** Nach *Gekocht* → *Reste einlagern* steht im Inhalt *Lasagne (Rest vom 5. Dez.)* – auch auf dem Etikett – und das Datum ist 3 Tage später (änderbar im Dialog).

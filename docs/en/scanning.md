@@ -8,6 +8,8 @@
 - **[Your own QR codes](#your-own-qr-codes)**: [Label sheet](#label-sheet)
 - **[NFC tags](#nfc-tags)**: [Take one by tag](#take-one-by-tag) · [Compartments](#compartments)
 - **[iOS Shortcut for the original Zwilling codes](#ios-shortcut-for-the-original-zwilling-codes)**: [1. Find the webhook URL](#1-find-the-webhook-url) · [2. Create the Shortcut (once)](#2-create-the-shortcut-once) · [3. Use it](#3-use-it)
+- **[QR codes and NFC tags in short](#qr-codes-and-nfc-tags-in-short)**
+- **[Scanning: which codes Larder understands](#scanning-which-codes-larder-understands)**
 <!-- /toc -->
 
 There are four ways to get from a container to its entry in the dashboard. They can be mixed freely. For an inventory, the [serial scan](dashboard.md#selecting-several-containers) selects many containers in a row.
@@ -81,7 +83,7 @@ Instead of printing a QR code you can stick an NFC tag on the container. This us
 
 **Writing a sticker** (5.3.1). Wherever Larder writes a new sticker – *＋ → Write a new NFC tag*, **✍ Write a new sticker** on the card of a container without a tag, **✍ Write sticker** in a compartment, NFC for several bags – a step of its own comes up: **📡 Write now** opens the app's writer, **📡 Write again** if no window opened, **Done** goes on (after a new container: to the fill dialog). A blank sticker cannot be *scanned* (the phone only reads written tags); *Scan NFC tag* says so and points to writing instead.
 
-**New tag? Just scan it** (5.3). A tag Larder does not know yet asks **📡 New NFC tag – what is it for?**: a **compartment** (area and compartment, with the compartments in use as suggestions), a **container** (administrators), since 6.23 **🔌 As a rechargeable** (see [batteries & rechargeables](containers.md#batteries--rechargeables)), since 6.20 **📲 As a shortcut** (opens put away, take out, add or shopping, see [quick access](good-to-know.md#quick-access)) or **Ignore** (never ask again). With the dashboard open the question appears there, otherwise the scanning phone gets a notification that opens it (setting *NFC: notify the phone*). The event `larder_unknown_tag` (`tag_id`, `scanned_by`) fires as well.
+**New tag? Just scan it** (5.3). A tag Larder does not know yet asks **📡 New NFC tag – what is it for?**: a **compartment** (area and compartment, with the compartments in use as suggestions), a **container** (administrators), since 6.23 **🔌 As a rechargeable** (see [batteries & rechargeables](household.md#batteries--rechargeables)), since 6.20 **📲 As a shortcut** (opens put away, take out, add or shopping, see [quick access](good-to-know.md#quick-access)) or **Ignore** (never ask again). With the dashboard open the question appears there, otherwise the scanning phone gets a notification that opens it (setting *NFC: notify the phone*). The event `larder_unknown_tag` (`tag_id`, `scanned_by`) fires as well.
 
 **Quickest way (in the Home Assistant app):** open the dashboard, press **＋** on the **Larder** page **→ Write a new NFC tag**, enter a name and press **Add**. Larder creates the container, creates a new tag in Home Assistant, links the two, and the app opens its tag writer: hold the phone to an empty NFC tag, done. The option only appears in the Companion app on a phone that can write NFC tags (not in a desktop browser).
 
@@ -104,7 +106,7 @@ Since 7.13: the blueprint **Larder – take one by NFC tag or QR code** takes on
 
 <p align="center"><img src="../images/dashboard-place-en.png" width="250" alt="Compartment"></p>
 
-A **compartment** (an area with a compartment, e.g. *Cellar · top shelf*, or a whole area) can get its own NFC tag or QR label. Scanning it opens the compartment: everything that is there, the oldest best-before date first, each row with **− number ＋**, date and **⋯** for everything else, plus **📷 Scan**, **☑ Select**, **＋ Missing here** and **📋 Start stocktake** for exactly this compartment (since 7.25, see [Stocktake](containers.md#stocktake)).
+A **compartment** (an area with a compartment, e.g. *Cellar · top shelf*, or a whole area) can get its own NFC tag or QR label. Scanning it opens the compartment: everything that is there, the oldest best-before date first, each row with **− number ＋**, date and **⋯** for everything else, plus **📷 Scan**, **☑ Select**, **＋ Missing here** and **📋 Start stocktake** for exactly this compartment (since 7.25, see [Stocktake](stocktake.md#stocktake)).
 
 - **Set up:** the easiest way is to scan a new tag at the compartment (see *New tag? Just scan it* above). Otherwise open the compartment – **More → 🏷 Compartments & tags** lists every compartment with its tag status, **🏷** next to the compartment on a card or next to each heading of the Larder page sorted by *area and compartment* opens it directly. At the top of the compartment view **📡 NFC tag** links a tag that is already written (hold the phone to it) or **✍ Write sticker** links right away and lets the app write a blank sticker; **🖨 Label** prints a QR label for the compartment; in *Compartments & tags* you can tick several compartments and print their labels at once. Everyone in the household can do this.
 - **Scan:** with the dashboard open it shows the compartment right away; otherwise the scanning phone gets a notification that opens it (setting *NFC: notify the phone*). A QR label is scanned with **📷** in the dashboard or the phone camera.
@@ -151,3 +153,27 @@ Run the Shortcut and scan the QR code on the container. The Home Assistant app t
 - **Container new:** on the dashboard "Larder", where the **Add container** dialog opens with the scanned code already filled in. Optionally enter a name and area and tap **Add**. This needs an administrator account; other users get a note with the scanned code.
 
 If you have several Home Assistant servers in the app, it asks which one you mean when opening.
+
+## QR codes and NFC tags in short
+
+- **Containers** carry their own QR code (or the original Zwilling code) or an NFC tag; **compartments** (a drawer, a box, a shelf) get a tag or QR label of their own, so a scan shows everything that is there.
+- **Blank stickers cannot be scanned** – the phone only reads written tags. Choose **Write a new NFC tag** / **✍ Write a new sticker**: a step of its own opens the app's writer (**Write again** if no window opened).
+- **A new tag that is already written** can simply be scanned: Larder asks whether it is for a compartment, a container, a [quick access](good-to-know.md#quick-access) or should be ignored.
+- **Tags with a name in Settings → Tags** belong to something else and are never touched.
+- Details: [Scanning](scanning.md).
+
+## Scanning: which codes Larder understands
+
+A scan with **📷** in the dashboard (the scanner of the Home Assistant app) checks in this order:
+
+| Code | What for | How |
+|---|---|---|
+| **Larder's own QR code** | container, bag, compartment | print labels under **More → Print** ([Your own QR codes](#your-own-qr-codes)) |
+| **Code of a rechargeable or a change** | *Charged or empty?* or *Changed today?* | **📷 Scan code** in the edit dialog ([Rechargeables](household.md#batteries--rechargeables), [Changes](household.md#changes)) |
+| **Barcode (EAN/UPC)** on bought goods | find, take out or put away the product | just scan – Open Food Facts & co. know the name |
+| **Zwilling code** on Zwilling containers | the container with type and size | just scan |
+
+- **The code a device already has counts too** – nothing to stick on: the small **Data Matrix code** with the serial number on a power-tool battery (e.g. *Einhell Power X-Change: Art.-Nr. 45.113.99, Ser.-Nr. 4WUMFZX*), a QR code or barcode with the serial number on a device or filter. Larder compares the whole content; a code always belongs to exactly one rechargeable or change.
+- **Formats**: the scanner of the Home Assistant app (iPhone and Android) reads QR, **Data Matrix**, Aztec, PDF417 and the usual barcodes (EAN-8/13, UPC, Code 39/93/128, ITF). Very small Data Matrix codes need good light and a little distance until the picture is sharp.
+- **NFC tags** are not read with 📷 but held to the phone; Larder assigns a new tag at its first scan – container, compartment, [quick access](good-to-know.md#quick-access), rechargeable or change. The QR code of a Home Assistant tag (*…/tag/…*) counts as the same tag.
+- **Without the app** (Shortcut, another scanner): the [scan webhook](scanning.md) understands the same codes and opens the rechargeable or change in the dashboard.

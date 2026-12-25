@@ -52,11 +52,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.35:** **📖 Documentation reorganised** – short pages by topic instead of three very long ones, old links keep working.
+>
 > **7.34:** **🛡 Appliances and warranties** – with a photo of the receipt, the manual and a reminder before the warranty ends.
 >
 > **7.33:** **⚡ Fast recipe book** – and closed cans, jars and dry goods no longer count as expired after their best-before date.
->
-> **7.32:** **📴 Shopping offline** – the list stays visible, ticks wait on the phone and are made up for, nothing twice.
 
 All versions: [changelog](CHANGELOG.md).
 
@@ -64,16 +64,27 @@ All versions: [changelog](CHANGELOG.md).
 
 | Page | What it is about |
 |---|---|
-| [Installation and getting started](docs/en/installation.md) | special cases, moving over, setup in detail |
+| [Installation and first steps](docs/en/installation.md) | special cases, switching, setup in detail |
+| [**Good to know**](docs/en/good-to-know.md) | where to find what, quick access, who may do what |
 | [All features](docs/en/features.md) | the whole list by topic |
-| [Good to know](docs/en/good-to-know.md) | where is what, putting in, taking out, notifications, [troubleshooting](docs/en/good-to-know.md#troubleshooting-and-reporting-a-bug) |
-| [Containers, bags, packs and household](docs/en/containers.md) | stock, stocktake, areas, batteries, medicines, vouchers |
-| [Appliances and warranties](docs/en/appliances.md) | Purchase date, warranty, receipt, manual, reminder |
-| [Recipes, meal plan and shopping](docs/en/kitchen.md) | cooking, planning, shopping, daily summary |
-| [Dashboard, statistics and data](docs/en/dashboard.md) | pages, cards, journal, export and import |
-| [Best-before estimate](docs/en/best-before.md) | where the date comes from: table, AI, remembered values |
+| [Putting away](docs/en/putting-away.md) | barcode, receipt, photo, by hand |
+| [Stock: bags and packs](docs/en/stock.md) | overview, taking out, opened packs, weights, groups, recalls, emergency supply |
+| [Containers](docs/en/containers.md) | adding, filling, batch cooking, nutrition |
+| [Areas and compartments](docs/en/areas.md) | kind of storage, what an area is for, leisure / hobby |
+| [Stocktake](docs/en/stocktake.md) | counting, pausing, counting together, printing a contents list |
+| [Best-before estimate](docs/en/best-before.md) | where the date comes from, storing safely, throwing away less |
+| [Shopping](docs/en/shopping.md) | shopping list, in the shop, offers, buying again |
+| [Recipes and cooking](docs/en/recipes.md) | recipe book, cooking mode, ideas from leftovers |
+| [Meal plan](docs/en/meal-plan.md) | planning, thawing, seasonal calendar |
+| [Household](docs/en/household.md) | toilet paper & co., batteries, changes, medicines, vouchers |
+| [Appliances and warranties](docs/en/appliances.md) | purchase date, warranty, receipt, manual, reminder |
+| [Notifications](docs/en/notifications.md) | daily summary, reports, all blueprints |
+| [By voice](docs/en/voice.md) | Assist, Voice PE, Alexa |
 | [Scanning](docs/en/scanning.md) | barcodes, QR codes, labels, NFC tags |
+| [Dashboard, statistics and data](docs/en/dashboard.md) | pages, cards, journal, export and import |
+| [For automations](docs/en/automations.md) | actions, events, examples |
 | [Settings and reference](docs/en/reference.md) | settings, entities, actions, events |
+| [Troubleshooting](docs/en/troubleshooting.md) | messages, reporting a bug, where your data is |
 
 ## Good to know
 

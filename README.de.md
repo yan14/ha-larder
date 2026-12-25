@@ -52,11 +52,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.35:** **📖 Doku neu geordnet** – kurze Seiten nach Themen statt drei sehr langer, alte Links funktionieren weiter.
+>
 > **7.34:** **🛡 Geräte und Garantien** – mit Kassenbon-Foto, Anleitung und Erinnerung, bevor die Garantie endet.
 >
 > **7.33:** **⚡ Schnelles Rezeptbuch** – und Dosen, Gläser und Trockenes gelten nach dem MHD nicht mehr als abgelaufen.
->
-> **7.32:** **📴 Einkaufen ohne Netz** – die Liste bleibt sichtbar, Häkchen warten auf dem Handy und werden nachgeholt, nichts doppelt.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 
@@ -65,15 +65,26 @@ Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 | Seite | Darum geht es |
 |---|---|
 | [Installation und erste Schritte](docs/de/installation.md) | Sonderfälle, Umstieg, Einrichtung im Detail |
+| [**Gut zu wissen**](docs/de/gut-zu-wissen.md) | wo finde ich was, Schnellzugriff, wer darf was |
 | [Alle Funktionen](docs/de/features.md) | die ganze Liste nach Themen |
-| [Gut zu wissen](docs/de/gut-zu-wissen.md) | wo ist was, Einlagern, Entnehmen, Benachrichtigungen, [Probleme lösen](docs/de/gut-zu-wissen.md#probleme-lösen-und-fehler-melden) |
-| [Dosen, Beutel, Packungen und Haushalt](docs/de/containers.md) | Vorrat, Inventur, Bereiche, Batterien, Medikamente, Gutscheine |
+| [Einräumen](docs/de/putting-away.md) | Strichcode, Kassenbon, Foto, von Hand |
+| [Vorrat: Beutel und Packungen](docs/de/stock.md) | Bestand, Entnehmen, Angebrochenes, Gewichte, Gruppen, Rückrufe, Notvorrat |
+| [Dosen](docs/de/containers.md) | anlegen, befüllen, Vorkochen, Nährwerte |
+| [Bereiche und Fächer](docs/de/areas.md) | Lagerart, wofür ein Bereich da ist, Genuss / Hobby |
+| [Inventur](docs/de/stocktake.md) | zählen, Pause, zu zweit, Inhaltsliste drucken |
+| [MHD-Schätzung](docs/de/best-before.md) | woher das MHD kommt, sicher lagern, weniger wegwerfen |
+| [Einkaufen](docs/de/shopping.md) | Einkaufsliste, im Laden, Angebote, Nachkaufen |
+| [Rezepte und Kochen](docs/de/recipes.md) | Rezeptbuch, Kochmodus, Ideen aus Resten |
+| [Wochenplan](docs/de/meal-plan.md) | planen, auftauen, Saisonkalender |
+| [Haushalt](docs/de/household.md) | Klopapier & Co., Batterien, Wechsel, Medikamente, Gutscheine |
 | [Geräte und Garantien](docs/de/appliances.md) | Kaufdatum, Garantie, Beleg, Anleitung, Erinnerung |
-| [Rezepte, Wochenplan und Einkauf](docs/de/kitchen.md) | kochen, planen, einkaufen, tägliche Zusammenfassung |
-| [Dashboard, Statistik und Daten](docs/de/dashboard.md) | Seiten, Karten, Journal, Export und Import |
-| [MHD-Schätzung](docs/de/best-before.md) | woher das MHD kommt: Tabelle, KI, gemerkte Werte |
+| [Benachrichtigungen](docs/de/notifications.md) | tägliche Zusammenfassung, Berichte, alle Blueprints |
+| [Per Sprache](docs/de/voice.md) | Assist, Voice PE, Alexa |
 | [Scannen](docs/de/scanning.md) | Strichcodes, QR-Codes, Etiketten, NFC-Tags |
+| [Dashboard, Statistik und Daten](docs/de/dashboard.md) | Seiten, Karten, Journal, Export und Import |
+| [Für Automationen](docs/de/automations.md) | Aktionen, Ereignisse, Beispiele |
 | [Einstellungen und Referenz](docs/de/reference.md) | Einstellungen, Entitäten, Aktionen, Ereignisse |
+| [Probleme lösen](docs/de/troubleshooting.md) | Meldungen, Fehler melden, wo deine Daten liegen |
 
 ## Gut zu wissen
 

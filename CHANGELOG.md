@@ -3,6 +3,14 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.35.0
+
+Block 120: the documentation by topic. No change to how Larder works.
+
+- **Short pages instead of three very long ones** (#489): putting away, stock, containers, areas, stocktake, household, recipes, meal plan, shopping, notifications, by voice, for automations and troubleshooting each have their own page, in German and English with the same structure. Every page starts with the most important thing.
+- **Old links keep working:** the old pages list where each topic went, and every old anchor is still there.
+- Explanations that stood in two or three places now stand in one; notes such as "since 5.8" are gone from these pages. The list of blueprints also names *warranties ending*, *after cooking* and the *budget* alert.
+
 ## 7.34.0
 
 Block 119: appliances and warranties.

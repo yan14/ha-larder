@@ -29,56 +29,56 @@ Was du nicht brauchst, kannst du [ausblenden](gut-zu-wissen.md#funktionen-ausble
 - die Einkaufsliste wird dabei abgehakt
 - eigene [Barcode-Liste](scanning.md#barcode-liste) 🔑: erkennt Produkte auch ohne Internet und merkt sich Größe, Leergewicht und Platz
 
-Mehr: [Einlagern](gut-zu-wissen.md#einlagern-überall-dieselben-regeln)
+Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 
 ## ⏰ Sehen, was bald abläuft
 
 - auf der Startseite und in der täglichen Push
 - Larder [schätzt das MHD](best-before.md#mhd-schätzung) aus einer Haltbarkeitstabelle (optional ✨), auch vom Foto ✨; eigene Haltbarkeit pro Produkt 🔑
 - [das MHD ist kein Wegwerfdatum](best-before.md#das-mhd-ist-kein-wegwerfdatum): bei geschlossenen Dosen, Gläsern und Trockenem sagt Larder, worauf du achten solltest
-- [Angebrochenes](containers.md#angebrochene-packungen): wie lange etwas nach dem Öffnen hält
-- [sicher lagern](gut-zu-wissen.md#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren): Verbrauchsdatum für rohes Fleisch und Fisch, *aufgetaut – nicht wieder einfrieren*
-- *Einfrieren statt wegwerfen* und mehr zum [Wegwerfen vermeiden](gut-zu-wissen.md#weniger-wegwerfen)
-- [Rückrufwarnungen](containers.md#rückrufwarnungen)
+- [Angebrochenes](stock.md#angebrochene-packungen): wie lange etwas nach dem Öffnen hält
+- [sicher lagern](best-before.md#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren): Verbrauchsdatum für rohes Fleisch und Fisch, *aufgetaut – nicht wieder einfrieren*
+- *Einfrieren statt wegwerfen* und mehr zum [Wegwerfen vermeiden](best-before.md#weniger-wegwerfen)
+- [Rückrufwarnungen](stock.md#rückrufwarnungen)
 
 ## 🥫 Vorrat im Blick
 
-- [Bestand](containers.md#bestand) über alle Orte zusammengezählt, mit Mindestbestand, *reicht noch …*, Preisen und Grundpreis
+- [Bestand](stock.md#bestand) über alle Orte zusammengezählt, mit Mindestbestand, *reicht noch …*, Preisen und Grundpreis
 - Gruppen wie *Milch*
-- [Inventur](containers.md#inventur), auch im Wochenrhythmus, und Inhaltsliste zum Ausdrucken
+- [Inventur](stocktake.md#inventur), auch im Wochenrhythmus, und Inhaltsliste zum Ausdrucken
 - lange unberührte Packungen in der Datenpflege
 - Produkte an Open Food Facts melden 🔑
-- [Genuss / Hobby](containers.md#genuss--hobby): ein eigener, ausgeblendeter Bereich für Wein, Tabak oder Spirituosen
+- [Genuss / Hobby](areas.md#genuss--hobby): ein eigener, ausgeblendeter Bereich für Wein, Tabak oder Spirituosen
 
 ## 🛒 Einkaufen
 
-- eine [Liste](kitchen.md#einkaufsliste) nach den Abteilungen deines Ladens; Abhaken legt es gleich in den Vorrat
-- [abhaken ohne Netz](kitchen.md#ohne-verbindung): wird nachgeholt, sobald die Verbindung wieder da ist
-- mehrere Zeilen auf einmal einfügen, Vorlagen wie *Grillen*, [wiederkehrende Einkäufe](kitchen.md#wiederkehrende-einkäufe)
-- Preise je Laden und [Angebote](kitchen.md#angebote) aus Prospekt-Integrationen
-- Erinnerung, sobald du im Laden bist; [gemeinsam einkaufen](kitchen.md#gemeinsam-einkaufen)
-- [Online-Bestellung](kitchen.md#online-bestellung) vorbereiten, [Notvorrat](kitchen.md#notvorrat) prüfen
+- eine [Liste](shopping.md#einkaufsliste-einrichten) nach den Abteilungen deines Ladens; Abhaken legt es gleich in den Vorrat
+- [abhaken ohne Netz](shopping.md#ohne-verbindung): wird nachgeholt, sobald die Verbindung wieder da ist
+- mehrere Zeilen auf einmal einfügen, Vorlagen wie *Grillen*, [wiederkehrende Einkäufe](shopping.md#wiederkehrende-einkäufe)
+- Preise je Laden und [Angebote](shopping.md#angebote) aus Prospekt-Integrationen
+- Erinnerung, sobald du im Laden bist; [gemeinsam einkaufen](shopping.md#gemeinsam-einkaufen)
+- [Online-Bestellung](shopping.md#online-bestellung) vorbereiten, [Notvorrat](stock.md#notvorrat) prüfen
 
 ## 🍳 Kochen und planen
 
-- [Rezeptbuch](kitchen.md#rezeptbuch) mit *Passt zum Vorrat* und Ersatz aus dem Vorrat
+- [Rezeptbuch](recipes.md#rezeptbuch) mit *Passt zum Vorrat* und Ersatz aus dem Vorrat
 - Rezepte aus Foto ✨, PDF ✨ oder Link, Ideen aus Resten ✨
-- [Kochmodus](kitchen.md#kochmodus) Schritt für Schritt mit Timern, auch per Sprache, und [Küchen-Ansicht](kitchen.md#küchen-ansicht) fürs Wandtablet
+- [Kochmodus](recipes.md#kochmodus) Schritt für Schritt mit Timern, auch per Sprache, und [Küchen-Ansicht](recipes.md#küchen-ansicht) fürs Wandtablet
 - Portionen umrechnen, Nährwerte pro Portion, Ernährung und Allergene
-- [Wochenplan](kitchen.md#wochenplan) mit Einkaufsliste, Kosten und Auftau-Erinnerung
+- [Wochenplan](meal-plan.md#wochenplan) mit Einkaufsliste, Kosten und Auftau-Erinnerung
 - *Gekocht* nimmt die Zutaten aus dem Vorrat, Reste kommen in eine Dose
 
 ## 🧻 Haushalt, Batterien, Apotheke, Gutscheine
 
-- [Haushaltsartikel](containers.md#haushaltsartikel) wie Klopapier in Stück und Packungen
-- [Wechsel](containers.md#wechsel): Wasserfilter, Entkalken, Rauchmelder – nach Kalender, Code-Scan oder Sensor
-- [Batterien](containers.md#batterien--akkus) der Geräte in Home Assistant, Akkus mit Lade-Erinnerung
+- [Haushaltsartikel](household.md#haushaltsartikel) wie Klopapier in Stück und Packungen
+- [Wechsel](household.md#wechsel): Wasserfilter, Entkalken, Rauchmelder – nach Kalender, Code-Scan oder Sensor
+- [Batterien](household.md#batterien--akkus) der Geräte in Home Assistant, Akkus mit Lade-Erinnerung
 - Medikamente und Gutscheine mit Ablaufdatum
 - [Geräte und Garantien](appliances.md) mit Beleg, Anleitung und Erinnerung vor dem Ende
 
 ## 🥡 Dosen, Beutel und Fächer
 
-- [wiederverwendbare Dosen und Beutel](containers.md#beutel-und-packungen), auch Vakuumbeutel vom Metzger
+- [wiederverwendbare Dosen und Beutel](stock.md#beutel-und-packungen), auch Vakuumbeutel vom Metzger
 - [eigene QR-Codes](scanning.md#eigene-qr-codes) und Etiketten, [NFC-Tags](scanning.md#nfc-tags), die originalen Zwilling-Codes
 - Fach-Tags für Schubladen
 - alles [mit einem Scan](scanning.md#scannen-in-der-app) wiederfinden
@@ -90,15 +90,15 @@ Mehr: [Einlagern](gut-zu-wissen.md#einlagern-überall-dieselben-regeln)
 - mit Assist (Deutsch, Englisch, Französisch, Niederländisch), mit jedem KI-Assistenten ohne Einrichtung und mit festen Fragen auf Alexa
 - Buchungen stehen im Journal und lassen sich rückgängig machen
 
-Mehr: [Larder per Sprache](gut-zu-wissen.md#larder-per-sprache)
+Mehr: [Larder per Sprache](voice.md#larder-per-sprache)
 
 ## 🔔 Benachrichtigungen und Automationen
 
-- [Blueprints](gut-zu-wissen.md#benachrichtigungen-welcher-blueprint-wofür) für tägliche Zusammenfassung, Wochen- und Monatsbericht, Medikamente, Kühlschranktür und mehr
+- [Blueprints](notifications.md#benachrichtigungen-welcher-blueprint-wofür) für tägliche Zusammenfassung, Wochen- und Monatsbericht, Medikamente, Kühlschranktür und mehr
 - Schnellzugriff für Widgets und NFC-Tags (Tag am Kühlschrank → Einräumen)
 - Warnung, wenn Kühl- oder Gefrierschrank zu warm ist
 - eigener Kalender, Sensoren und Karten
-- Aktionen [für eigene Automationen](gut-zu-wissen.md#für-automationen)
+- Aktionen [für eigene Automationen](automations.md#für-automationen)
 
 ## 📊 Überblick und Daten
 
