@@ -53,6 +53,7 @@ def _words(text: str) -> list[str]:
     return list(word_tuple(text))
 
 
+@lru_cache(maxsize=32768)  # 7.33.1: every line of the planned dishes against everything in stock, each time
 def uses_content(line: str, content: str) -> bool:
     """Does this ingredient line name the content of a container? (all words of the content, also as the start of a word)"""
     words = word_tuple(content)

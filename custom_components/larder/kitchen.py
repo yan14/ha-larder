@@ -160,7 +160,8 @@ NOTES: dict[tuple[str, str], dict[str, str]] = {
 
 
 def _contains(text: str, word: str) -> bool:
-    return re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text) is not None
+    # 7.33.1: nearly always the word is not there at all – that is quick to see
+    return word in text and re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text) is not None
 
 
 def substitute_set(name: str) -> tuple[str, ...] | None:

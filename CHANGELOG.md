@@ -3,6 +3,11 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.33.1
+
+- **The recipe book really opens fast now.** 7.33.0 was measured with recipes that share few words; with the many different words of a real recipe book the first opening after a start still took over a second. The season calendar is now looked up instead of compared word by word. Measured with 300 recipes of 1,500 different words: 0.94 s → 0.03 s, with exactly the same results.
+- The week plan compares the ingredients with the stock faster, too.
+
 ## 7.33.0
 
 Block 118: shelf life, part 2, and a fast recipe book.

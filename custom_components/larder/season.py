@@ -105,22 +105,45 @@ def _words(text: str) -> list[str]:
     return words(text)
 
 
-def _close(a: str, b: str) -> bool:
-    """The same word up to a plural ending: "tomate"/"tomaten", "erdbeere"/"erdbeeren"."""
-    short, long_ = sorted((a, b), key=len)
-    return len(short) >= 4 and long_.startswith(short) and len(long_) - len(short) <= 2
+class _Index:
+    """The words of the calendar, prepared so that a word of a text is looked up instead of compared with each of them (7.33.1).
 
-
-def _hit(w: str, h: str) -> bool:
-    """Does the word `h` of a text name the word `w` of an entry?
-
-    `w` may also be the end of a compound ("Rinderhack" no, "Speisekartoffeln" yes: ≥ 5 letters).
+    A word names a calendar word when both are the same up to a plural ending ("Tomate"/"Tomaten": at least 4 letters, up to
+    2 more), or when it ends with one of at least 5 letters: "Speisekartoffeln", "Salatgurke" (not "Apfelsaft", "Tomatenmark").
     """
-    if h == w or _close(w, h):
-        return True
-    # the end of a compound: "Speisekartoffeln", "Salatgurke" (not "Apfelsaft", "Tomatenmark")
-    return len(w) >= 5 and any(h[: len(h) - cut].endswith(w[: len(w) - wcut]) and len(h) - cut > len(w) - wcut
-                               for cut in (0, 1, 2) for wcut in (0, 1, 2) if len(w) - wcut >= 5)
+
+    def __init__(self, entries: list[dict[str, Any]]) -> None:
+        from .week_plan import word_tuple  # noqa: PLC0415 - avoids an import cycle
+
+        self.entries = [(e, [w for name in e["names"] if (w := word_tuple(name))]) for e in entries]
+        self.where: dict[str, set[int]] = {}  # word → entries with it
+        for n, (_, names) in enumerate(self.entries):
+            for name in names:
+                for word in name:
+                    self.where.setdefault(word, set()).add(n)
+        self._short: dict[str, set[str]] = {}  # the word without its last 0-2 letters → words
+        for word in self.where:
+            for cut in (0, 1, 2):
+                if len(stem := word[: len(word) - cut]) >= 4:
+                    self._short.setdefault(stem, set()).add(word)
+        self._hits: dict[str, frozenset[str]] = {}
+
+    def hits(self, word: str) -> frozenset[str]:
+        """The calendar words that a word of a text names."""
+        if (known := self._hits.get(word)) is not None:
+            return known
+        found = {word} if word in self.where else set()
+        found |= self._short.get(word, set())  # the calendar word is up to 2 letters longer
+        for cut in (0, 1, 2):
+            stem = word[: len(word) - cut]
+            if cut and len(stem) >= 4 and stem in self.where:  # … or shorter
+                found.add(stem)
+            for start in range(1, len(stem) - 4):  # the end of a compound
+                found |= {w for w in self._short.get(stem[start:], ()) if len(w) >= 5}
+        if len(self._hits) >= MAX_MATCHES:
+            self._hits.clear()
+        self._hits[word] = frozenset(found)
+        return self._hits[word]
 
 
 class Season:
@@ -131,9 +154,7 @@ class Season:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.own: dict[str, dict[str, Any]] = {}  # id → {"name", "months"} (own entries and changed months)
         self.removed: set[str] = set()
-        # 7.33 (#490): per language the entries with the words of their names, all these words …
-        self._entries: dict[str, tuple[list[tuple[dict[str, Any], list[tuple[str, ...]]]], frozenset[str]]] = {}
-        self._hits: dict[tuple[str, str], frozenset[str]] = {}  # … which of them a word of a text names
+        self._entries: dict[str, _Index] = {}  # 7.33 (#490): per language …
         self._matches: dict[tuple[str, int, str], dict[str, Any] | None] = {}  # … and what a line named
 
     async def async_load(self) -> None:
@@ -149,7 +170,7 @@ class Season:
         self._changed()
 
     def _changed(self) -> None:
-        self._entries, self._hits, self._matches = {}, {}, {}
+        self._entries, self._matches = {}, {}
 
     def _save(self) -> None:
         self._changed()
@@ -185,20 +206,20 @@ class Season:
             return self._matches[key]
         from .week_plan import word_tuple  # noqa: PLC0415 - avoids an import cycle
 
-        if (prepared := self._entries.get(lang)) is None:
-            entries = [(e, [w for name in e["names"] if (w := word_tuple(name))]) for e in self.entries(lang)]
-            prepared = self._entries[lang] = (entries, frozenset(w for _, names in entries for name in names for w in name))
-        entries, wanted = prepared
+        if (index := self._entries.get(lang)) is None:
+            index = self._entries[lang] = _Index(self.entries(lang))
         if len(self._matches) >= MAX_MATCHES:
             self._matches.clear()
-            self._hits.clear()
         named: set[str] = set()
         for word in word_tuple(text):
-            if (hits := self._hits.get((lang, word))) is None:
-                hits = self._hits[lang, word] = frozenset(w for w in wanted if _hit(w, word))
-            named |= hits
-        # an entry is named when every word of one of its names is there
-        found = next((e for e, names in entries if month in e["months"] and any(named.issuperset(n) for n in names)), None) if named else None
+            named |= index.hits(word)
+        # an entry is named when every word of one of its names is there; the first one of the calendar counts
+        found = None
+        for n in sorted({n for word in named for n in index.where[word]}):
+            entry, names = index.entries[n]
+            if month in entry["months"] and any(named.issuperset(name) for name in names):
+                found = entry
+                break
         self._matches[key] = found
         return found
 

@@ -127,13 +127,10 @@ async def test_large_recipe_book(hass: HomeAssistant, hass_ws_client) -> None:
     foods = ["Kürbis", "Spargel", "Erdbeeren", "Tomaten", "Mehl", "Lauch", "Äpfel", "Reis"]
     ids = [(await book.async_save(title=f"Gericht {n}", ingredients=[f"{100 + n} g {food}" for food in foods], steps=["Kochen"]))["id"] for n in range(120)]
     season = await async_get_season(hass)
-    real, asked = season_module._hit, []
-    with patch.object(season_module, "_hit", side_effect=lambda w, h: asked.append(h) or real(w, h)):
-        first = (await _ws(hass, hass_ws_client, type="larder/recipes"))["result"]["recipes"]
-        # every word is compared once, however many recipes name it
-        assert len(first) == 120 and set(asked) >= {"kürbis", "mehl"} and all(asked.count(w) == asked.count("mehl") for w in ("kürbis", "reis"))
-        asked.clear()
-        assert (await _ws(hass, hass_ws_client, type="larder/recipes"))["result"]["recipes"] == first and asked == []
+    first = (await _ws(hass, hass_ws_client, type="larder/recipes"))["result"]["recipes"]
+    assert len(first) == 120
+    with patch.object(season_module._Index, "hits", side_effect=AssertionError("asked again")):
+        assert (await _ws(hass, hass_ws_client, type="larder/recipes"))["result"]["recipes"] == first
     # a change in the calendar counts at once
     month = dt_util.now().month
     assert season.match("200 g Mehl", month) is None
@@ -160,3 +157,25 @@ async def test_diagnosis_counts_the_journal(hass: HomeAssistant, hass_ws_client)
     await _ws(hass, hass_ws_client, type="larder/pack_take", device_id=device, outcome="eaten")
     listed = (await _ws(hass, hass_ws_client, type="larder/journal"))["result"]["records"]
     assert listed and (await _ws(hass, hass_ws_client, type="larder/diagnosis"))["result"]["records"]["journal"] >= len(listed)
+
+
+def _slow_hit(w: str, h: str) -> bool:
+    """The rule written out: does the word `h` of a text name the word `w` of the calendar?"""
+    short, long_ = sorted((w, h), key=len)
+    if h == w or (len(short) >= 4 and long_.startswith(short) and len(long_) - len(short) <= 2):
+        return True
+    return len(w) >= 5 and any(h[: len(h) - cut].endswith(w[: len(w) - wcut]) and len(h) - cut > len(w) - wcut
+                               for cut in (0, 1, 2) for wcut in (0, 1, 2) if len(w) - wcut >= 5)
+
+
+async def test_season_index_finds_what_the_rule_says(hass: HomeAssistant) -> None:
+    """7.33.1: the calendar is looked up instead of compared word by word – with exactly the same result."""
+    await _setup(hass, "AAAA")
+    season = await async_get_season(hass)
+    other = ["speisekartoffeln", "salatgurke", "apfelsaft", "tomatenmark", "rinderhack", "mehl", "ei", "erdbeermarmelade", "x" * 40]
+    for language in ("de", "en", "fr", "nl"):
+        index = season_module._Index(season.entries(language))
+        words = list(index.where)
+        tried = {*other, *words, *(f"{w}{end}" for w in words for end in ("n", "en", "ern")), *(f"speise{w}" for w in words), *(w[:-cut] for w in words for cut in (1, 2))} - {""}
+        for h in tried:
+            assert index.hits(h) == {w for w in words if _slow_hit(w, h)}, (language, h)
