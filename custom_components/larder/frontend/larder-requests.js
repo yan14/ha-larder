@@ -13,13 +13,15 @@ export const BOOKINGS = new Set(
   [
     "pack_take", "take_step", "empty", "create_items", "put_away_save", "receipt_add", "cook_done", "plan_cooked", "change_done",
     "replaced", "rechargeable_charged", "rechargeable_empty", "battery_replaced", "shopping_add", "shopping_add_many",
-    "shopping_check", "shopping_done", "put_away_remove", "put_away_rename", "groups_change", "groups_undo", "take_why", "mix_make", "mix_undo", "bought_add", "transfer", "freeze", "thawed", "pack_open", "journal_undo", "undo_recent", "voucher_redeem",
+    "shopping_check", "shopping_undo", "shopping_done", "put_away_remove", "put_away_rename", "groups_change", "groups_undo", "take_why", "mix_make", "mix_undo", "bought_add", "transfer", "freeze", "thawed", "pack_open", "journal_undo", "undo_recent", "voucher_redeem",
     "stocktake_done", "supply_shop", "order_to_list", "plan_shopping", "plan_week_shopping", "shopping_template_apply",
     "recent_add", "running_low_action", "cook_again_action", "stock_shop", "pack_move", "shelf_set", "shelf_take", "shelf_add", "shelf_move", "shelf_undo",
     "stocktake_start", "stocktake_mark", "stocktake_finish", "stocktake_undo", "stocktake_discard",
   ].map((t) => `larder/${t}`),
 );
 export const ANSWER_MS = 20000;
+// 7.32 (#484): a tick is kept and made up for – no need to wait long in the store
+const ANSWER_BY = { "larder/shopping_check": 8000 };
 const KEEP_MS = 10 * 60 * 1000;
 
 export const REQUEST_TEXTS = {
@@ -53,7 +55,7 @@ export const REQUEST_TEXTS = {
   },
 };
 
-const randomId = () =>
+export const randomId = () =>
   globalThis.crypto && globalThis.crypto.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 /** A plain message for an error of callWS; `kind` tells whether the booking may have been lost on the way. */
@@ -80,16 +82,17 @@ export function wrapHass(hass, state = { open: new Map() }) {
     const now = Date.now();
     for (const [k, v] of state.open) if (now - v.at > KEEP_MS) state.open.delete(k);
     // the same booking again (after a lost connection): the same id, so it is booked once
-    const id = (state.open.get(key) || {}).id || randomId();
+    const id = msg.request_id || (state.open.get(key) || {}).id || randomId();
     state.open.set(key, { id, at: now });
     const fail = (err) => {
       const friendly = friendlyError(err, lang);
       if (friendly.kind === "other") state.open.delete(key);
-      else if (state.onLost) state.onLost(friendly.message);
+      else if (state.onLost && msg.type !== "larder/shopping_check") state.onLost(friendly.message); // 7.32: ticks wait instead
       const out = new Error(friendly.message);
       out.code = (err && err.code) ?? friendly.kind;
       out.kind = friendly.kind;
       out.original = err;
+      out.requestId = id;
       throw out;
     };
     if (globalThis.navigator && globalThis.navigator.onLine === false) fail({ code: "offline" });
@@ -98,7 +101,7 @@ export function wrapHass(hass, state = { open: new Map() }) {
       const answer = await Promise.race([
         raw({ ...msg, request_id: id }),
         new Promise((_resolve, reject) => {
-          timer = setTimeout(() => reject({ code: "timeout" }), state.answerMs || ANSWER_MS);
+          timer = setTimeout(() => reject({ code: "timeout" }), state.answerMs || ANSWER_BY[msg.type] || ANSWER_MS);
         }),
       ]);
       state.open.delete(key);

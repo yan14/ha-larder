@@ -581,6 +581,10 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     const hass = this._hass;
     if (!hass || !hass.callWS) return;
     const before = this._shopping;
+    // 7.32 (#484): no connection – the list stays (or the one last seen on this device comes back)
+    if (this.shopOffline() && this._shopFromDevice(before)) return;
+    // with a list at hand nobody waits long for one that does not come
+    const within = (promise) => (this._shopHasCopy(before) ? this._shopWithin(promise) : promise);
     try {
       // 5.9 (#140): "I am at …" – only what is bought there, in that store's order
       if (this._shopStore === undefined) {
@@ -592,14 +596,16 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       }
       // 6.10 (#243): chips and names to type – fetched first, so the page is never drawn half loaded
       try {
-        this._shopSuggest = await hass.callWS({ type: `${DOMAIN}/shopping_suggest` });
+        this._shopSuggest = await within(hass.callWS({ type: `${DOMAIN}/shopping_suggest` }));
       } catch {
         this._shopSuggest = null;
       }
       if (this.loadTemplates) await this.loadTemplates(); // 6.20 (#247)
-      this._shopping = await hass.callWS(this._shopStore ? { type: `${DOMAIN}/shopping_mode`, store: this._shopStore } : { type: `${DOMAIN}/shopping_mode` });
+      this._shopping = await within(hass.callWS(this._shopStore ? { type: `${DOMAIN}/shopping_mode`, store: this._shopStore } : { type: `${DOMAIN}/shopping_mode` }));
+      this._shopKeepCopy(this._shopping);
       if (this.loadOfferMatches) await this.loadOfferMatches(this._shopping); // 7.11 (#379)
     } catch (err) {
+      if (this._shopIsLost(err) && this._shopFromDevice(before)) return;
       this._shopping = { items: [], error: (err && err.message) || true };
     }
     if (keep && before && Array.isArray(before.items) && this._shopping && Array.isArray(this._shopping.items)) {
@@ -611,6 +617,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       this._shopUnknown = [];
       this._shopExtra = [];
     }
+    this._shopMarkWaiting();
     this._shopSeen = this._shopListSig();
     this._sig = "";
     this._update();
@@ -678,7 +685,10 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
 
   proto._shopCheck = async function _shopCheck(item) {
     const t = shoppingTexts(this._hass);
+    if (this._shopDone[item.uid] && this._shopDone[item.uid].waiting) return this._shopUnwait(item); // 7.32 (#484)
     if (this._shopDone[item.uid]) return;
+    const wait = { list: item.list, uid: item.uid, summary: item.summary, packs: packsOf(item), store: this._shopStore || null };
+    if (this.shopOffline()) return this._shopWait(wait);
     this._shopDone[item.uid] = { busy: true };
     this._sig = "";
     this._update();
@@ -694,12 +704,17 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
         const name = res.content || item.summary;
         this.showNotice(t.tickedNotice(name, res), { label: t.undo, run: () => this._shopUndo(item, this._shopDone[item.uid]) });
       }
-    } catch {
+    } catch (err) {
+      if (this._shopIsLost(err)) return this._shopWait({ ...wait, id: err.requestId, sent: true });
       delete this._shopDone[item.uid];
       this.showNotice(t.failed);
     }
     this._sig = "";
     this._update();
+  };
+
+  proto.shopAddedText = function shopAddedText(res) {
+    return shoppingTexts(this._hass).added(res);
   };
 
   /** 6.9.3 (#242): strike an item off its list; Undo puts it back on the same list. */
@@ -942,7 +957,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
   };
 
   proto.shoppingSig = function shoppingSig() {
-    return [this._shopping, this._shopDone, this._shopUnknown, this._shopExtra, this._shopTemplates];
+    return [this._shopping, this._shopDone, this._shopUnknown, this._shopExtra, this._shopTemplates, this.shopWaitingSig()];
   };
 
   /** 4.11: a barcode scanned in the store – ticks off the matching item, else into stock or collected. */
@@ -1120,6 +1135,8 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     bar.append(more);
     frag.append(bar);
     this._shopAutoRefresh();
+    const waiting = this.shopWaitingBox(); // 7.32 (#484)
+    if (waiting) frag.append(waiting);
     if (!data) {
       frag.append(el("p", "hint", t.loading));
       this._main.replaceChildren(frag);
@@ -1203,10 +1220,11 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       const done = this._shopDone[item.uid];
       const row = el("div", `boughtrow${done && !done.busy ? " done" : ""}`);
       row.dataset.uid = item.uid;
-      const check = button(done ? "on" : "", done ? "✓" : "○", () => this._shopCheck(item));
+      const check = button(done ? (done.waiting ? "on waiting" : "on") : "", done ? (done.waiting ? "⏳" : "✓") : "○", () => this._shopCheck(item));
       check.dataset.role = "shop-check";
       check.setAttribute("aria-label", t.check);
-      check.disabled = !!done;
+      if (done && done.waiting) check.setAttribute("aria-label", this.shopWaitingLabel(item.summary));
+      check.disabled = !!done && !done.waiting;
       const text = el("span", "name");
       text.append(el("span", "", item.summary));
       // 6.10 (#244): amount and note; tapping the name edits them
@@ -1263,9 +1281,10 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
         row.dataset.uid = item.uid;
         const text = el("span", "name");
         text.append(el("span", "", item.summary), el("span", "sub", t.boughtAt(item.stores.join(", "))));
-        const check = button("", "○", () => this._shopCheck(item));
+        const waits = this._shopDone[item.uid] && this._shopDone[item.uid].waiting;
+        const check = button(waits ? "on waiting" : "", waits ? "⏳" : "○", () => this._shopCheck(item));
         check.dataset.role = "shop-check";
-        check.setAttribute("aria-label", t.check);
+        check.setAttribute("aria-label", waits ? this.shopWaitingLabel(item.summary) : t.check);
         row.append(check, text);
         other.append(row);
       }

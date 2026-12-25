@@ -601,7 +601,7 @@ Seit 6.33:
 Seit 6.34:
 
 - **Kein doppeltes Buchen**: Reißt die Verbindung ab, während du auf *Gegessen*, *Einräumen*, *Abhaken* oder *Gewechselt* tippst, bleibt der Dialog offen und sagt *Keine Verbindung zu Home Assistant – bitte gleich erneut tippen*. Tippst du nochmal, erkennt Larder dieselbe Buchung wieder: Kam die erste doch an, wird nichts doppelt gebucht.
-- **Offline**: Ist das Handy ohne Netz, sagt Larder das sofort, statt still nichts zu tun. Kommt nach 20 Sekunden keine Antwort, gilt das ebenso als *keine Verbindung*.
+- **Offline**: Ist das Handy ohne Netz, sagt Larder das sofort, statt still nichts zu tun. Kommt nach 20 Sekunden keine Antwort, gilt das ebenso als *keine Verbindung*. Nur in der Einkaufsliste geht das Abhaken weiter: [Ohne Verbindung](kitchen.md#ohne-verbindung).
 - **Verständliche Fehler**: statt Fehlercodes ein Satz – *Das dürfen nur Administratoren*, *Eine Eingabe passt nicht*, *Details stehen im Home-Assistant-Protokoll*.
 - **Alte oder kaputte Daten**: Ein Update von einer alten Version liest alles mit, was es kennt. Ist ein einzelner gespeicherter Eintrag kaputt, wird nur er übersprungen (mit einer Warnung im Protokoll) – Larder startet trotzdem, alles andere bleibt.
 - **Geschwindigkeit**: Ein Messtest mit 120 Packungen bzw. 150 Dosen läuft bei jeder Änderung mit und schlägt an, wenn Larder spürbar langsamer würde.

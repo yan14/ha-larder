@@ -612,6 +612,9 @@ export const STYLE = `
   .supplybar { display: block; height: 6px; border-radius: 3px; background: var(--divider-color); margin-top: 4px; overflow: hidden; }
   .supplybar > span { display: block; height: 100%; background: var(--primary-color); }
   .boughtrow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--divider-color); }
+  .shop .boughtrow button.waiting { background: none; border-style: dashed; color: var(--primary-text-color); }
+  .shopwaiting .note button.link { min-height: 32px; }
+  .shopwaiting [data-role="shop-report"] p { margin: 6px 0 0; }
   .boughtrow:first-of-type { border-top: 0; }
   .boughtrow .name { flex: 1; min-width: 0; }
   .boughtrow button[data-role="bought-dismiss"], .boughtrow button[data-role="again-dismiss"] { border: 0; color: var(--secondary-text-color); padding: 6px 8px; }

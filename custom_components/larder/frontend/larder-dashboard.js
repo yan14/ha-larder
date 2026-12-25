@@ -15,7 +15,7 @@ export const PARTS = `
   larder-a11y larder-dashboard-areas larder-dashboard-balance larder-dashboard-barcodes larder-dashboard-batteries larder-dashboard-calories larder-dashboard-care
   larder-dashboard-checkout larder-dashboard-community larder-dashboard-cook larder-dashboard-cooking2 larder-dashboard-data
   larder-dashboard-datacare larder-dashboard-diagnosis larder-dashboard-groups larder-dashboard-history larder-dashboard-items larder-dashboard-journal
-  larder-dashboard-kitchen larder-dashboard-leisure-kind larder-dashboard-mealie larder-dashboard-mixes larder-dashboard-offers
+  larder-dashboard-kitchen larder-dashboard-leisure-kind larder-dashboard-mealie larder-dashboard-mixes larder-dashboard-offers larder-dashboard-offline
   larder-dashboard-pets larder-dashboard-photocheck larder-dashboard-pictures larder-dashboard-plan larder-dashboard-putaway
   larder-dashboard-reasons larder-dashboard-recipebook larder-dashboard-recipes larder-dashboard-recipes2 larder-dashboard-rescue
   larder-dashboard-safety larder-dashboard-search larder-dashboard-season larder-dashboard-shelf larder-dashboard-shopping larder-dashboard-simple
@@ -76,6 +76,7 @@ const { installRecipeBook, recipeBookTexts, sectionOf } = await import(`./larder
 const { installCooking2, cooking2Texts } = await import(`./larder-dashboard-cooking2.js${VERSION_QUERY}`); // 7.8 (Block 93)
 const { installRecipes2, recipes2Texts } = await import(`./larder-dashboard-recipes2.js${VERSION_QUERY}`); // 7.9 (Block 94)
 const { installMealie, mealieTexts } = await import(`./larder-dashboard-mealie.js${VERSION_QUERY}`); // 7.10 (Block 95)
+const { installOffline } = await import(`./larder-dashboard-offline.js${VERSION_QUERY}`); // 7.32 (#484)
 const { installOffers } = await import(`./larder-dashboard-offers.js${VERSION_QUERY}`); // 7.11 (Block 96)
 const { installRescue } = await import(`./larder-dashboard-rescue.js${VERSION_QUERY}`); // 7.12 (Block 97)
 const { installWeights } = await import(`./larder-dashboard-weights.js${VERSION_QUERY}`); // 7.15 (Block 100)
@@ -573,7 +574,8 @@ export class LarderDashboard extends HTMLElement {
     this._classic.hass = hass;
     if (!this._hassMemo) this._hassMemo = {};
     if (first) rememberedLeisure(hass); // 7.24.2: before the first drawing
-    if (hassChanged(prev, hass, this._hassMemo)) this._update();
+    if (hassChanged(prev, hass, this._hassMemo) || (prev && prev.connected !== hass.connected && this._view === "shopping")) this._update();
+    this.shopWaitingTick(); // 7.32 (#484): ticks that wait for a connection
     if (first) {
       mark("shown");
       this.loadLeisureInfo(); // 7.8.1 (#419); 7.24.2: first, it decides which tabs there are
@@ -2467,6 +2469,7 @@ installStocktake(LarderDashboard, { el, isAdmin, isLeisureArea, DOMAIN, iconOf }
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });
 installVoice(LarderDashboard, { el, isAdmin });
 installKitchen(LarderDashboard, { el, DOMAIN, texts, scopeOfKind, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy) });
+installOffline(LarderDashboard, { el, DOMAIN });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installCheckout(LarderDashboard, { el, DOMAIN, isAdmin, sectionNames });
 installSeason(LarderDashboard, { el, DOMAIN });

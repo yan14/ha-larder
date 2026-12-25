@@ -6,7 +6,7 @@
 - **[Rezepte](#rezepte)**: [Rezeptideen](#rezeptideen) · [Rezeptbuch](#rezeptbuch) · [Fotos, Sterne und Ordnung](#fotos-sterne-und-ordnung) · [Suchen, Text, teilen und drucken](#suchen-text-teilen-und-drucken) · [Mealie und Rezepte aus anderen Apps](#mealie-und-rezepte-aus-anderen-apps) · [Gekocht, Küchengeräte und Mengen](#gekocht-küchengeräte-und-mengen) · [Kochmodus](#kochmodus) · [Küchen-Ansicht](#küchen-ansicht)
 - **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Monatsbericht](#monatsbericht) · [Jahresrückblick](#jahresrückblick) · [Wochenrückblick](#wochenrückblick) · [Angebrochenes](#angebrochenes) · [Retten-Liste der Woche](#retten-liste-der-woche) · [Ablaufende Medikamente](#ablaufende-medikamente) · [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) · [Bald leer und Rückrufe](#bald-leer-und-rückrufe)
 - **[Wochenplan](#wochenplan)**: [Wochenvorschlag](#wochenvorschlag) · [Woche füllen nach Regeln](#woche-füllen-nach-regeln) · [Saisonkalender](#saisonkalender)
-- **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [An der Kasse](#an-der-kasse) · [Angebote](#angebote) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
+- **[Einkaufsliste](#einkaufsliste)**: [Abteilungen im Laden](#abteilungen-im-laden) · [Einkaufsmodus](#einkaufsmodus) · [Ohne Verbindung](#ohne-verbindung) · [An der Kasse](#an-der-kasse) · [Angebote](#angebote) · [Online-Bestellung](#online-bestellung) · [Gemeinsam einkaufen](#gemeinsam-einkaufen) · [Wiederkehrende Einkäufe](#wiederkehrende-einkäufe)
 - **[Notvorrat](#notvorrat)**
 - **[MHD im Kalender](#mhd-im-kalender)**
 <!-- /toc -->
@@ -348,6 +348,17 @@ Die Seite **🛒 Einkaufen** *ist* der Einkaufsmodus – es gibt keinen eigenen 
 - **📷 Scannen** (Home-Assistant-App): den Strichcode im Laden scannen. Der passende Eintrag auf der Liste wird abgehakt und kommt in den Vorrat; ein bekanntes Produkt, das nicht auf der Liste steht, kommt trotzdem in den Vorrat (*Gescannt, nicht auf der Liste*); ein unbekanntes wird mit seinem Namen aus Open Food Facts gesammelt.
 - **€ / MHD** neben einem abgehakten Eintrag: **Preis** (kommt in den Preisverlauf) und **MHD** eintragen. Ist die Packung zu einem Eintrag mit weiteren Packungen dazugekommen, bekommt sie einen eigenen, damit die anderen ihr Datum behalten.
 - **📥 Einräumen** öffnet die drei Wege zum Einräumen, darunter **🧾 Kassenbon oder Rechnung**; liest stattdessen einen Kassenbon (siehe [Packungen](containers.md#beutel-und-packungen)).
+
+### Ohne Verbindung
+
+Kein Netz im Laden? Seit 7.32 bleibt die Einkaufsliste sichtbar und du hakst weiter ab:
+
+- Abgehaktes zeigt **⏳**, oben steht, wie viele Häkchen warten. Nochmal antippen nimmt den Haken zurück.
+- Die Häkchen bleiben auf dem Gerät gespeichert, auch wenn du die Seite schließt. Sobald die Verbindung wieder da ist, holt Larder sie nach – oder du tippst auf **Jetzt senden**.
+- **Nichts wird doppelt gebucht.** Hat jemand anderes den Eintrag inzwischen abgehakt, passiert nichts weiter.
+- Was nicht klappt, nennt Larder unter **Beim Nachholen aufgefallen**: Der Eintrag stand nicht mehr auf der Liste, Larder kennt das Produkt noch nicht, oder die Liste ließ sich nicht ändern. Es bleibt stehen, bis du es bestätigst.
+
+**Grenze:** Larder muss schon offen sein, bevor das Netz weg ist – ohne Verbindung lädt Home Assistant selbst nicht. Öffne die Einkaufsliste also vor dem Laden. Alles andere (hinzufügen, streichen, scannen) braucht weiter eine Verbindung.
 
 ### An der Kasse
 

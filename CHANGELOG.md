@@ -3,6 +3,14 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.32.0
+
+Block 117: shopping without a connection.
+
+- **The shopping list stays visible without a connection and ticking goes on.** Waiting ticks are marked with ⏳ and counted, can be taken back, stay on the device when the page is closed and are made up for as soon as the connection is back. Nothing is booked twice: Larder asks the list first, so an item somebody else ticked off meanwhile is no error. What could not be booked is named and stays until you confirm it. Larder has to be open before the connection is lost (#484).
+- `larder/shopping_check` takes the optional fields `late` and `probe`, `larder/shopping_undo` an optional `request_id`; without them nothing changes.
+- **Shorter README:** the most important things first; all features, the installation in detail and notes for contributors have pages of their own (#488).
+
 ## 7.31.0
 
 Block 116: own barcode list.

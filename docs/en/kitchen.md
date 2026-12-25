@@ -6,7 +6,7 @@
 - **[Recipes](#recipes)**: [Recipe ideas](#recipe-ideas) · [Recipe book](#recipe-book) · [Photos, stars and order](#photos-stars-and-order) · [Search, text, share and print](#search-text-share-and-print) · [Mealie and recipes from other apps](#mealie-and-recipes-from-other-apps) · [Cooked, equipment and amounts](#cooked-equipment-and-amounts) · [Cooking mode](#cooking-mode) · [Kitchen view](#kitchen-view)
 - **[Daily summary](#daily-summary)**: [Monthly report](#monthly-report) · [Year review](#year-review) · [Weekly review](#weekly-review) · [Opened items](#opened-items) · [Rescue list of the week](#rescue-list-of-the-week) · [Medicines expiring](#medicines-expiring) · [At the fridge and the compartments](#at-the-fridge-and-the-compartments) · [Running low and recalls](#running-low-and-recalls)
 - **[Meal plan](#meal-plan)**: [Week suggestion](#week-suggestion) · [Fill the week by rules](#fill-the-week-by-rules) · [Seasonal calendar](#seasonal-calendar)
-- **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [At the checkout](#at-the-checkout) · [Offers](#offers) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
+- **[Shopping list](#shopping-list)**: [Store sections](#store-sections) · [Shopping mode](#shopping-mode) · [Without a connection](#without-a-connection) · [At the checkout](#at-the-checkout) · [Offers](#offers) · [Online order](#online-order) · [Shopping together](#shopping-together) · [Recurring purchases](#recurring-purchases)
 - **[Emergency supply](#emergency-supply)**
 - **[Best-before dates in your calendar](#best-before-dates-in-your-calendar)**
 <!-- /toc -->
@@ -348,6 +348,17 @@ The **🛒 Shopping** page *is* the shopping mode – there is no separate switc
 - **📷 Scan** (Home Assistant app): scan the barcode in the store. The matching item on the list is ticked off and put into stock; a known product that is not on the list goes into stock anyway (*Scanned, not on the list*); an unknown one is collected with its name from Open Food Facts.
 - **€ / date** next to a ticked-off item: enter the **price** (goes into the price history) and the **best-before date**. If the pack joined an entry with more packs, it gets an entry of its own, so the others keep their date.
 - **📥 Put away** opens the three ways to put things away, among them **🧾 Receipt or invoice**; reads a receipt instead (see [Packs](containers.md#bags-and-packs)).
+
+### Without a connection
+
+No network in the store? Since 7.32 the shopping list stays visible and you go on ticking off:
+
+- What you ticked shows **⏳**, and the top of the page says how many ticks are waiting. Tap again to untick.
+- The ticks are kept on the device, also when you close the page. As soon as the connection is back Larder makes up for them – or tap **Send now**.
+- **Nothing is booked twice.** If somebody else ticked the item off meanwhile, nothing more happens.
+- What did not work is named under **Noticed while making up for it**: the item was not on the list any more, Larder does not know the product yet, or the list could not be changed. It stays until you confirm it.
+
+**Limit:** Larder has to be open before the network is gone – without a connection Home Assistant itself does not load. So open the shopping list before you enter the store. Everything else (adding, striking off, scanning) still needs a connection.
 
 ### At the checkout
 

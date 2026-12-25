@@ -1,0 +1,118 @@
+# All features
+
+[← Overview](../../README.md) · [🇩🇪 Deutsch](../de/features.md)
+
+<!-- toc -->
+- **[📥 Putting away](#-putting-away)**
+- **[⏰ Seeing what expires soon](#-seeing-what-expires-soon)**
+- **[🥫 Stock at a glance](#-stock-at-a-glance)**
+- **[🛒 Shopping](#-shopping)**
+- **[🍳 Cooking and planning](#-cooking-and-planning)**
+- **[🧻 Household, batteries, pharmacy, vouchers](#-household-batteries-pharmacy-vouchers)**
+- **[🥡 Containers, bags and compartments](#-containers-bags-and-compartments)**
+- **[🗣 By voice](#-by-voice)**
+- **[🔔 Notifications and automations](#-notifications-and-automations)**
+- **[📊 Overview and data](#-overview-and-data)**
+- **[Languages](#languages)**
+- **[Why this project?](#why-this-project)**
+<!-- /toc -->
+
+✨ needs an [AI in Home Assistant](best-before.md#ai-optional); without AI these buttons are hidden. Non-administrators see them when [*AI for everyone in the household*](best-before.md#who-may-use-the-ai) is on.
+🔑 administrators only, hidden for others.
+
+What you do not need can be [hidden](good-to-know.md#hiding-features).
+
+## 📥 Putting away
+
+- by barcode, receipt ✨, PDF invoice ✨, a photo of the shopping ✨ or by hand
+- each product goes to its usual place, with price and best-before date right away
+- the shopping list is ticked off on the way
+- your own [barcode list](scanning.md#barcode-list) 🔑: recognises products offline, too, and remembers size, empty weight and place
+
+More: [Putting things into stock](good-to-know.md#putting-things-into-stock-the-same-rules-everywhere)
+
+## ⏰ Seeing what expires soon
+
+- on the start page and in the daily push
+- Larder [estimates the date](best-before.md#best-before-estimate) from a shelf-life table (optionally ✨), also from a photo ✨; your own shelf life per product 🔑
+- [opened items](containers.md#opened-packs): how long something keeps once opened
+- [storing safely](good-to-know.md#storing-safely-use-by-date-thawed-do-not-refreeze): use-by dates for raw meat and fish, *thawed – do not refreeze*
+- *freeze instead of throwing away* and more on [throwing away less](good-to-know.md#throwing-away-less)
+- [recall warnings](containers.md#recall-warnings)
+
+## 🥫 Stock at a glance
+
+- [stock](containers.md#stock) added up across all places, with minimum stock, *lasts about …*, prices and unit prices
+- groups like *milk*
+- [stocktake](containers.md#stocktake), also in a weekly rhythm, and a printable contents list
+- long untouched packs in data care
+- report products to Open Food Facts 🔑
+- [Genuss / Hobby](containers.md#genuss--hobby): an area of its own, hidden by default, for wine, tobacco or spirits
+
+## 🛒 Shopping
+
+- one [list](kitchen.md#shopping-list) in the order of your store's sections; ticking off puts it straight into stock
+- [ticking off offline](kitchen.md#without-a-connection): made up for as soon as the connection is back
+- pasting several lines at once, templates like *barbecue*, [recurring purchases](kitchen.md#recurring-purchases)
+- prices per store and [offers](kitchen.md#offers) from leaflet integrations
+- a reminder as soon as you are at the store; [shopping together](kitchen.md#shopping-together)
+- preparing an [online order](kitchen.md#online-order), checking the [emergency supply](kitchen.md#emergency-supply)
+
+## 🍳 Cooking and planning
+
+- [recipe book](kitchen.md#recipe-book) with *fits the stock* and substitutes from the stock
+- recipes from a photo ✨, PDF ✨ or link, ideas from leftovers ✨
+- [cooking mode](kitchen.md#cooking-mode) step by step with timers, also by voice, and a [kitchen view](kitchen.md#kitchen-view) for a wall tablet
+- scaling portions, nutrition per serving, diets and allergens
+- [meal plan](kitchen.md#meal-plan) with shopping list, costs and thawing reminder
+- *Cooked* takes the ingredients out of stock, leftovers go into a container
+
+## 🧻 Household, batteries, pharmacy, vouchers
+
+- [household items](containers.md#household-items) like toilet paper in pieces and packs
+- [changes](containers.md#changes): water filter, descaling, smoke detector – by calendar, code scan or sensor
+- [batteries](containers.md#batteries--rechargeables) of your Home Assistant devices, rechargeables with a charging reminder
+- medicines and vouchers with expiry dates
+
+## 🥡 Containers, bags and compartments
+
+- [reusable containers and bags](containers.md#bags-and-packs), also vacuum bags from the butcher
+- [your own QR codes](scanning.md#your-own-qr-codes) and labels, [NFC tags](scanning.md#nfc-tags), the original Zwilling codes
+- compartment tags for drawers
+- find everything [with a scan](scanning.md#scanning-in-the-app)
+
+## 🗣 By voice
+
+- *Do we have milk?*, *Where is the ketchup?*, *What expires soon?*
+- *I ate the yoghurt*, *Put butter on the shopping list*
+- with Assist (English, German, French, Dutch), with any AI assistant without setup and with fixed questions on Alexa
+- bookings are in the journal and can be undone
+
+More: [Larder by voice](good-to-know.md#larder-by-voice)
+
+## 🔔 Notifications and automations
+
+- [blueprints](good-to-know.md#notifications-which-blueprint-for-what) for the daily summary, weekly and monthly report, medicines, fridge door and more
+- quick access for widgets and NFC tags (tag on the fridge → put away)
+- a warning when the fridge or freezer is too warm
+- an own calendar, sensors and cards
+- actions [for your own automations](good-to-know.md#for-automations)
+
+## 📊 Overview and data
+
+- [statistics](dashboard.md#statistics) with a goal for the share thrown away, rescue rate and streak *🔥 nothing thrown away*
+- [journal](dashboard.md#journal) of all bookings with *Undo*
+- data care, export and [import from Grocy](dashboard.md#import-from-grocy) 🔑
+- [diagnosis](dashboard.md#diagnosis) 🔑: how fast Larder starts and answers
+
+## Languages
+
+English, German, [French and Dutch](good-to-know.md#languages). French and Dutch are translations without native speakers – corrections are welcome.
+
+## Why this project?
+
+It all started with buying the Zwilling Fresh & Save Family Box. I noticed the QR code on the lids, which links each box to the management system in the Zwilling app. Then I found out that the app and its functions will be discontinued on 31 December 2026.
+
+So I needed a replacement, and since I already run Home Assistant, building an integration there was the obvious choice.
+
+Then came a second idea: why not give ordinary boxes a QR code too? Printing those is tedious, though, and I still had a few NFC stickers lying around. That is how the NFC tag integration was born.

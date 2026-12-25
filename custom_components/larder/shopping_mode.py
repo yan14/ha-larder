@@ -257,6 +257,20 @@ async def async_shopping_check(
     return result
 
 
+async def _item_status(hass: HomeAssistant, entity_id: str, uid: str) -> str:
+    """"open", "already" (ticked off) or "gone" (not on the list any more) – asked before a late tick (7.32, #484)."""
+    try:
+        response = await hass.services.async_call(
+            "todo", "get_items", {"entity_id": entity_id, "status": ["needs_action", "completed"]}, blocking=True, return_response=True
+        )
+    except Exception as err:  # noqa: BLE001 - any list may fail in its own way
+        raise HomeAssistantError(f"{entity_id} cannot be read: {err}") from err
+    item = next((i for i in ((response or {}).get(entity_id) or {}).get("items") or [] if i.get("uid") == uid), None)
+    if item is None:
+        return "gone"
+    return "already" if item.get("status") == "completed" else "open"
+
+
 async def async_bought_add(hass: HomeAssistant, item_id: str) -> dict[str, Any]:
     """"Bought – into stock?" (5.0, #120): a known product goes straight to its usual place, like the shopping mode.
 
@@ -491,6 +505,10 @@ async def ws_shopping_mode(hass: HomeAssistant, connection: websocket_api.Active
         vol.Required("summary"): vol.All(str, vol.Length(min=1, max=255)),
         vol.Optional("packs"): vol.All(vol.Coerce(int), vol.Range(min=1, max=50)),
         vol.Optional("store"): vol.Any(None, vol.All(str, vol.Length(max=60))),  # 7.18 (#418)
+        # 7.32 (#484): made up for after a lost connection – what somebody ticked off meanwhile is not booked again
+        vol.Optional("late", default=False): bool,
+        # … and with "probe" nothing is booked at all: did the tick arrive? (it was taken back meanwhile)
+        vol.Optional("probe", default=False): bool,
     }
 )
 @idempotent
@@ -498,6 +516,11 @@ async def ws_shopping_mode(hass: HomeAssistant, connection: websocket_api.Active
 @journal_user
 async def ws_shopping_check(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
+        if msg["late"] or msg["probe"]:
+            status = await _item_status(hass, msg["list"], msg["uid"])
+            if status != "open" or msg["probe"]:
+                connection.send_result(msg["id"], {"status": status, "name": _base_name(msg["summary"])})
+                return
         result = await async_shopping_check(hass, msg["list"], msg["uid"], msg["summary"], msg.get("packs"), msg.get("store"))
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "check_failed", str(err))
@@ -648,13 +671,14 @@ async def ws_shopping_remove(hass: HomeAssistant, connection: websocket_api.Acti
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/shopping_undo",
+        vol.Required("type"): f"{DOMAIN}/shopping_undo", vol.Optional("request_id"): REQUEST_ID,  # 7.32 (#484)
         vol.Required("list"): vol.All(str, vol.Match(r"^todo\.")),
         vol.Required("uid"): str,
         vol.Optional("device_id"): vol.Any(None, str),
         vol.Optional("added", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),
     }
 )
+@idempotent
 @websocket_api.async_response
 @journal_user
 async def ws_shopping_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
