@@ -6,15 +6,13 @@
 
 **Larder knows what is in your fridge, freezer, pantry and household.** It reminds you before something expires, keeps the shopping list up to date and helps you throw away less – with its own dashboard in Home Assistant, made for the phone. No special containers needed.
 
+▶ **[Try it online](#try-it-online)** · [Installation](#installation) · [Documentation](#documentation)
+
 <p align="center">
 <img src="docs/images/dashboard-start-en.png" width="250" alt="Start page (demo data)">
 <img src="docs/images/dashboard-containers-en.png" width="250" alt="Larder as tiles">
 <img src="docs/images/dashboard-cards-en.png" width="250" alt="Cards with all details">
 </p>
-
-<img src="docs/images/demo-qr.png" width="90" align="right" alt="QR code for the online demo">
-
-▶ **[Try it online](https://yan14.github.io/ha-larder/)** or **[with a short tour](https://yan14.github.io/ha-larder/?tour=1)** – the real dashboard with sample data, no installation and no Home Assistant needed. Nothing is saved.
 
 ## What Larder does
 
@@ -28,6 +26,17 @@
 - 🗣 **By voice** – ask and book: *Do we have milk?*
 
 **[All features →](docs/en/features.md)**
+
+## Try it online
+
+<img src="docs/images/demo-qr.png" width="110" align="right" alt="QR code for the online demo">
+
+The real dashboard with sample data, no installation and no Home Assistant needed. Nothing is saved.
+
+- ▶ **[Start the demo](https://yan14.github.io/ha-larder/)**
+- 🧭 **[Demo with a short tour](https://yan14.github.io/ha-larder/?tour=1)** – shows you the most important things step by step
+
+On a computer? The QR code opens the demo on your phone.
 
 ## Installation
 

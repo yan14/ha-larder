@@ -6,15 +6,13 @@
 
 **Larder weiß, was in Kühlschrank, Gefrierschrank, Vorratsschrank und Haushalt liegt.** Es erinnert dich, bevor etwas abläuft, hält die Einkaufsliste aktuell und hilft, weniger wegzuwerfen – mit eigenem Dashboard in Home Assistant, gemacht fürs Handy. Spezialdosen brauchst du nicht.
 
+▶ **[Online ausprobieren](#online-ausprobieren)** · [Installation](#installation) · [Dokumentation](#dokumentation)
+
 <p align="center">
 <img src="docs/images/dashboard-start-de.png" width="250" alt="Startseite (Demo-Daten)">
 <img src="docs/images/dashboard-containers-de.png" width="250" alt="Vorrat als Kacheln">
 <img src="docs/images/dashboard-cards-de.png" width="250" alt="Karten mit allen Details">
 </p>
-
-<img src="docs/images/demo-qr.png" width="90" align="right" alt="QR-Code zur Online-Demo">
-
-▶ **[Online ausprobieren](https://yan14.github.io/ha-larder/?lang=de)** oder **[mit kurzer Tour](https://yan14.github.io/ha-larder/?lang=de&tour=1)** – das echte Dashboard mit Beispieldaten, ohne Installation und ohne Home Assistant. Gespeichert wird nichts.
 
 ## Was Larder kann
 
@@ -28,6 +26,17 @@
 - 🗣 **Per Sprache** fragen und buchen: *Haben wir noch Milch?*
 
 **[Alle Funktionen →](docs/de/features.md)**
+
+## Online ausprobieren
+
+<img src="docs/images/demo-qr.png" width="110" align="right" alt="QR-Code zur Online-Demo">
+
+Das echte Dashboard mit Beispieldaten, ohne Installation und ohne Home Assistant. Gespeichert wird nichts.
+
+- ▶ **[Demo starten](https://yan14.github.io/ha-larder/?lang=de)**
+- 🧭 **[Demo mit kurzer Tour](https://yan14.github.io/ha-larder/?lang=de&tour=1)** – zeigt dir das Wichtigste Schritt für Schritt
+
+Am Computer? Der QR-Code öffnet die Demo auf dem Handy.
 
 ## Installation
 
