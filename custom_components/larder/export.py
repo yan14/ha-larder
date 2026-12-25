@@ -262,6 +262,10 @@ class ExportView(HomeAssistantView):
             body, ctype, name = inventory_csv(hass), "text/csv", f"larder-containers-{stamp}.csv"
         elif kind == "history.csv":
             body, ctype, name = await history_csv(hass), "text/csv", f"larder-history-{stamp}.csv"
+        elif kind == "appliances.csv":
+            from .appliances import appliances_csv  # noqa: PLC0415
+
+            body, ctype, name = await appliances_csv(hass), "text/csv", f"larder-appliances-{stamp}.csv"
         elif kind == "barcodes.csv":
             from .barcodes import write_csv  # noqa: PLC0415
             from .stock_data import async_get_stock  # noqa: PLC0415

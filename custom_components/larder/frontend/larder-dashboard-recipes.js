@@ -50,6 +50,7 @@ export function installRecipes(Dashboard, deps) {
         this._update();
       }
       this.applyFeatures((res && res.features) || {});
+      this.setWarranties(res && res.warranties); // 7.34 (Block 119)
       if (!this.scopesInUse().includes(this._opts.scope)) this.setScope("food"); // 7.24: pets switched off
       const everyone = !!(res && res.ai_everyone); // 6.38 (#343)
       if (everyone !== !!this._aiEveryone) {

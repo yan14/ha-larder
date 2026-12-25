@@ -12,6 +12,7 @@ from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
+from .appliances import async_ending
 from .const import CONF_CC, CONF_VACUUM_DEFAULT, DOMAIN, EVENT_DOSE_SCANNED, KIND_BAG, SIGNAL_SETTINGS_CHANGED
 from .devices import device_of
 from .disposable import DATA_RETIRED, retired_text
@@ -252,6 +253,8 @@ async def ws_settings(
             **({"pets": pets} if (pets := pets_info(hass)) else {}),  # 7.24 (#103)
             # 6.38 (#343): the AI buttons for everyone, not only administrators
             "ai_everyone": bool(getattr(estimator, "ai_everyone", False)),
+            # 7.34 (Block 119): for the start page, without a request of its own
+            "warranties": await async_ending(hass),
         },
     )
 

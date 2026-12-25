@@ -23,7 +23,7 @@
 - 🥫 **Vorrat im Blick** – wie viel ist noch da, wo liegt es, wie lange reicht es
 - 🛒 **Einkaufen** nach den Abteilungen deines Ladens, auch ohne Netz; Abgehaktes liegt gleich im Vorrat
 - 🍳 **Kochen und planen** – Rezepte, die zum Vorrat passen, Kochmodus und Wochenplan
-- 🧻 **Haushalt** – Klopapier, Batterien, Filterwechsel, Medikamente, Gutscheine
+- 🧻 **Haushalt** – Klopapier, Batterien, Filterwechsel, Medikamente, Gutscheine, Geräte mit Garantie
 - 🥡 **Dosen wiederfinden** – mit QR-Code oder NFC-Tag, z. B. Zwilling Fresh & Save (optional)
 - 🗣 **Per Sprache** fragen und buchen: *Haben wir noch Milch?*
 
@@ -52,11 +52,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.34:** **🛡 Geräte und Garantien** – mit Kassenbon-Foto, Anleitung und Erinnerung, bevor die Garantie endet.
+>
 > **7.33:** **⚡ Schnelles Rezeptbuch** – und Dosen, Gläser und Trockenes gelten nach dem MHD nicht mehr als abgelaufen.
 >
 > **7.32:** **📴 Einkaufen ohne Netz** – die Liste bleibt sichtbar, Häkchen warten auf dem Handy und werden nachgeholt, nichts doppelt.
->
-> **7.31:** **🔖 Eigene Barcode-Liste** – beim Nachkaufen stehen Größe, Leergewicht und Platz wieder da, auch ohne Internet.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 
@@ -68,6 +68,7 @@ Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 | [Alle Funktionen](docs/de/features.md) | die ganze Liste nach Themen |
 | [Gut zu wissen](docs/de/gut-zu-wissen.md) | wo ist was, Einlagern, Entnehmen, Benachrichtigungen, [Probleme lösen](docs/de/gut-zu-wissen.md#probleme-lösen-und-fehler-melden) |
 | [Dosen, Beutel, Packungen und Haushalt](docs/de/containers.md) | Vorrat, Inventur, Bereiche, Batterien, Medikamente, Gutscheine |
+| [Geräte und Garantien](docs/de/appliances.md) | Kaufdatum, Garantie, Beleg, Anleitung, Erinnerung |
 | [Rezepte, Wochenplan und Einkauf](docs/de/kitchen.md) | kochen, planen, einkaufen, tägliche Zusammenfassung |
 | [Dashboard, Statistik und Daten](docs/de/dashboard.md) | Seiten, Karten, Journal, Export und Import |
 | [MHD-Schätzung](docs/de/best-before.md) | woher das MHD kommt: Tabelle, KI, gemerkte Werte |

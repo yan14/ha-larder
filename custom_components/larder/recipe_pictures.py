@@ -63,7 +63,8 @@ class PictureFolder:
         version = self.keys.get(name)
         if version is None:
             return None
-        return async_sign_path(self.hass, f"{self.base_url}/{name}", SIGNED_FOR) + f"&v={version}"
+        # 7.34: the version belongs into the signed address – added afterwards, Home Assistant refuses it (401)
+        return async_sign_path(self.hass, f"{self.base_url}/{name}?v={version}", SIGNED_FOR)
 
     async def async_save(self, recipe_id: str, data: bytes | None) -> str | None:
         name = _file_name(recipe_id)
@@ -100,13 +101,13 @@ async def async_get_recipe_pictures(hass: HomeAssistant) -> PictureFolder:
     return pictures
 
 
-def decode_jpeg(data: str) -> bytes | None:
+def decode_jpeg(data: str, limit: int = MAX_BYTES) -> bytes | None:
     """A small JPEG from a data URL / base64 – None when it is none."""
     try:
         raw = base64.b64decode(data.split(",", 1)[-1], validate=False)
     except (binascii.Error, ValueError):
         return None
-    return raw if raw.startswith(b"\xff\xd8") and len(raw) <= MAX_BYTES else None
+    return raw if raw.startswith(b"\xff\xd8") and len(raw) <= limit else None
 
 
 class RecipePictureView(HomeAssistantView):

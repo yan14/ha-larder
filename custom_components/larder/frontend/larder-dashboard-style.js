@@ -401,6 +401,17 @@ export const STYLE = `
   .placedlist { display: flex; flex-direction: column; gap: 10px; }
   .barcoderow { display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 44px; padding: 8px 0; text-align: left; font: inherit; color: var(--primary-text-color); background: none; border: 0; border-bottom: 1px solid var(--divider-color); cursor: pointer; }
   .barcoderow .sub { font-size: 12px; color: var(--secondary-text-color); }
+  .barcoderow .sub.warranty.soon { color: var(--primary-text-color); font-weight: 600; }
+  .barcoderow .sub.warranty.soon::before, .lead.warranty.soon::before { content: "⏳ "; }
+  .applianceinfo { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .applianceinfo p { margin: 0; font-size: 14px; }
+  .applianceinfo p.lead { padding-bottom: 6px; font-size: 16px; }
+  .applianceinfo a.pdf { margin: 8px 0; }
+  details[data-role="appliance-more"] > label { margin-top: 12px; }
+  .exportlink { display: inline-block; padding: 12px 0; color: var(--primary-color); font-size: 14px; }
+  .appliancephotos { display: flex; flex-wrap: wrap; gap: 12px; }
+  .appliancephoto { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .appliancephoto img { display: block; max-width: 150px; max-height: 200px; border-radius: 8px; border: 1px solid var(--divider-color); }
   .placedrow { border: 1px solid var(--divider-color); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
   .placedhead, .placedplace { display: flex; gap: 6px; flex-wrap: wrap; }
   .placedhead input[data-f="placed-name"] { flex: 1 1 140px; min-width: 0; }

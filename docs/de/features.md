@@ -74,6 +74,7 @@ Mehr: [Einlagern](gut-zu-wissen.md#einlagern-überall-dieselben-regeln)
 - [Wechsel](containers.md#wechsel): Wasserfilter, Entkalken, Rauchmelder – nach Kalender, Code-Scan oder Sensor
 - [Batterien](containers.md#batterien--akkus) der Geräte in Home Assistant, Akkus mit Lade-Erinnerung
 - Medikamente und Gutscheine mit Ablaufdatum
+- [Geräte und Garantien](appliances.md) mit Beleg, Anleitung und Erinnerung vor dem Ende
 
 ## 🥡 Dosen, Beutel und Fächer
 

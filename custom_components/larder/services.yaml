@@ -590,3 +590,18 @@ add_to_shopping_list:
       default: false
       selector:
         boolean:
+get_appliances:
+  fields:
+    only_ending:
+      required: false
+      default: true
+      selector:
+        boolean:
+    days:
+      required: false
+      example: 30
+      selector:
+        number:
+          min: 0
+          max: 3650
+          mode: box

@@ -449,7 +449,8 @@
               "feature_containers": "Wiederverwendbare Dosen",
               "feature_reasons": "Zweck und Grund",
               "feature_calories": "Kalorien in der Statistik",
-              "feature_pets": "Haustiere"
+              "feature_pets": "Haustiere",
+              "feature_appliances": "Geräte und Garantien"
             },
             "data_description": {
               "feature_prices": "Preise, Werte und Kosten in Bestand, Rezepten und Wochenplan.",
@@ -459,7 +460,8 @@
               "feature_containers": "Dosen mit QR-Code oder NFC-Tag (z. B. Zwilling Fresh & Save). Aus = nur Packungen und Beutel: keine leeren Dosen, kein Vorkochen und keine Behältergrößen im Dashboard.",
               "feature_reasons": "Nach dem Entnehmen und Wegwerfen kannst du mit einem Tipp sagen, wofür oder warum – für Statistik und Monatsbericht. Aus = keine Nachfrage.",
               "feature_calories": "Zeigt, wie viele Kilokalorien gegessen und weggeworfen wurden, soweit die Nährwerte bekannt sind.",
-              "feature_pets": "Eigene Seite 🐾 für Futter, Streu und Ähnliches, mit Verbrauch, Vorhersage und eigener Einkaufsliste. Standardmäßig aus."
+              "feature_pets": "Eigene Seite 🐾 für Futter, Streu und Ähnliches, mit Verbrauch, Vorhersage und eigener Einkaufsliste. Standardmäßig aus.",
+              "feature_appliances": "Geräte mit Kaufdatum, Garantieende, Beleg und Anleitung (Mehr → 🛡 Geräte), mit Erinnerung vor dem Ende der Garantie."
             }
           },
           "community": {
@@ -979,6 +981,20 @@
         "ean": {
           "name": "Barcode",
           "description": "Nur dieser Barcode."
+        }
+      }
+    },
+    "get_appliances": {
+      "name": "Geräte und Garantien abrufen",
+      "description": "Liefert die Geräte, deren Garantie bald endet, mit fertigem Text für eine Benachrichtigung – oder alle Geräte. Ohne Preis, Seriennummer und Fotos.",
+      "fields": {
+        "only_ending": {
+          "name": "Nur bald endende",
+          "description": "Aus = alle Geräte, auch ohne Garantie oder mit abgelaufener."
+        },
+        "days": {
+          "name": "Tage voraus",
+          "description": "Leer = die Erinnerung, die beim Gerät eingestellt ist (sonst 30 Tage)."
         }
       }
     }

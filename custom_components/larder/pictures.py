@@ -64,7 +64,8 @@ class Pictures:
         version = self.keys.get(name)
         if version is None:
             return None
-        return async_sign_path(self.hass, f"{URL}/{name}", SIGNED_FOR) + f"&v={version}"
+        # 7.34: the version belongs into the signed address – added afterwards, Home Assistant refuses it (401)
+        return async_sign_path(self.hass, f"{URL}/{name}?v={version}", SIGNED_FOR)
 
     async def async_save(self, key: str, data: bytes | None) -> str | None:
         name = _file_name(key)

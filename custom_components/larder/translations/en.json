@@ -449,7 +449,8 @@
               "feature_containers": "Reusable containers",
               "feature_reasons": "Purpose and reason",
               "feature_calories": "Calories in the statistics",
-              "feature_pets": "Pets"
+              "feature_pets": "Pets",
+              "feature_appliances": "Appliances and warranties"
             },
             "data_description": {
               "feature_prices": "Prices, values and cost in the stock, recipes and meal plan.",
@@ -459,7 +460,8 @@
               "feature_containers": "Containers with a QR code or NFC tag (e.g. Zwilling Fresh & Save). Off = only packs and bags: no empty containers, no batch cooking and no container sizes in the dashboard.",
               "feature_reasons": "After taking something out or throwing it away, one tap says what for or why – for the statistics and the monthly report. Off = no question.",
               "feature_calories": "Shows how many kilocalories were eaten and thrown away, as far as the nutrition is known.",
-              "feature_pets": "A side of its own 🐾 for food, litter and the like, with consumption, forecast and an own shopping list. Off by default."
+              "feature_pets": "A side of its own 🐾 for food, litter and the like, with consumption, forecast and an own shopping list. Off by default.",
+              "feature_appliances": "Appliances with purchase date, end of warranty, receipt and manual (More → 🛡 Appliances), with a reminder before the warranty ends."
             }
           },
           "community": {
@@ -979,6 +981,20 @@
         "ean": {
           "name": "Barcode",
           "description": "Only this barcode."
+        }
+      }
+    },
+    "get_appliances": {
+      "name": "Get appliances and warranties",
+      "description": "Returns the appliances whose warranty ends soon, with a ready text for a notification – or all of them. Without price, serial number and photos.",
+      "fields": {
+        "only_ending": {
+          "name": "Only ending soon",
+          "description": "Off = all appliances, also without a warranty or with one that has ended."
+        },
+        "days": {
+          "name": "Days ahead",
+          "description": "Empty = the reminder set for the appliance (otherwise 30 days)."
         }
       }
     }

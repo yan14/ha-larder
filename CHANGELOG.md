@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.34.0
+
+Block 119: appliances and warranties.
+
+- **New page More → 🛡 Appliances & warranties:** purchase date, warranty (years from the purchase or until a date), brand, model, serial number, shop, price, room, where the receipt is kept, link to the manual, note, and a photo each of the receipt and the name plate – large enough to read (#266, #106).
+- **Reminder before a warranty ends:** on the start page, in `calendar.larder` and with the new blueprint *warranties ending* as a push; how early is set per appliance (30 days unless changed).
+- Export as CSV, e.g. for the insurance. New action `larder.get_appliances` for own automations, without price, serial number and photos.
+- Appliances create no entities, so the start of Home Assistant does not get slower. The feature can be switched off in the settings.
+- **Fixed: own photos of products, recipes and compartments did not show.** Home Assistant refused their addresses, because the version was added after signing them. The photos themselves were always stored and show again without doing anything.
+
 ## 7.33.1
 
 - **The recipe book really opens fast now.** 7.33.0 was measured with recipes that share few words; with the many different words of a real recipe book the first opening after a start still took over a second. The season calendar is now looked up instead of compared word by word. Measured with 300 recipes of 1,500 different words: 0.94 s → 0.03 s, with exactly the same results.

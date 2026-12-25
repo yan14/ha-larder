@@ -12,7 +12,7 @@ const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).se
 const REPO = "https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/";
 export const BLUEPRINTS = ["expiry_notification", "battery_alerts", "stocktake_due", "medicine_reminder", "weekly_review", "rescue_list", "meal_today", "stock_alerts"];
 /** 6.32 (#330): the other blueprints, behind "More blueprints" – so the dialog really has every one. */
-export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce", "cooking_timer", "offer_alerts", "tag_take", "appliance_take", "after_cooking", "budget"];
+export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce", "cooking_timer", "offer_alerts", "warranty_reminder", "tag_take", "appliance_take", "after_cooking", "budget"];
 
 /** my.home-assistant.io link that opens the import dialog of a Larder blueprint. */
 export function blueprintImportUrl(name) {
@@ -81,6 +81,7 @@ const TEXT = {
       fridge_door: ["Ansage am Kühlschrank", "Wenn die Kühlschranktür aufgeht und heute etwas weg muss."],
       compartment_announce: ["Ansage an den Fächern", "Ein Lautsprecher sagt, was in einem Fach liegt, wenn sein Tag oder Etikett gescannt wird."],
       cooking_timer: ["Kochtimer", "Ansage oder Push, wenn ein Timer im Kochmodus abgelaufen ist."],
+      warranty_reminder: ["Garantien", "Bevor die Garantie eines Geräts endet."],
       tag_take: ["Per Tag oder QR-Code entnehmen", "Tag scannen (z. B. am Klopapier) – das Handy fragt „1× Klopapier entnehmen?“, Ja bucht es aus und sagt, wie viel noch da ist."],
       appliance_take: ["Gerät bucht selbst", "Kaffeemaschine, Futterautomat oder Spülmaschine fertig – eine feste Menge (z. B. 18 g Kaffeebohnen) geht aus dem Vorrat, auf Wunsch mit Push und ↩ Rückgängig."],
       after_cooking: ["Nach dem Kochen", "Einige Zeit nach „Gekocht“ eine Erinnerung, z. B. „Lasagne – Spülmaschine starten?“, oder eine eigene Aktion."],
@@ -161,6 +162,7 @@ const TEXT = {
       fridge_door: ["Announcement at the fridge", "When the fridge door opens and something must go today."],
       compartment_announce: ["Announcement at the compartments", "A speaker says what is in a compartment when its tag or label is scanned."],
       cooking_timer: ["Cooking timer", "An announcement or push when a timer of the cooking mode is done."],
+      warranty_reminder: ["Warranties", "Before the warranty of an appliance ends."],
       tag_take: ["Take by tag or QR code", "Scan a tag (e.g. at the toilet paper) – the phone asks “Take 1× toilet paper?”, Yes takes it out and says how much is left."],
       appliance_take: ["Appliance books itself", "Coffee machine, pet feeder or dishwasher done – a fixed amount (e.g. 18 g of coffee beans) leaves the stock, with a push and ↩ Undo if you like."],
       after_cooking: ["After cooking", "Some time after “Cooked” a reminder, e.g. “Lasagne – start the dishwasher?”, or an action of your own."],
@@ -251,6 +253,7 @@ const TEXT = {
       fridge_door: ["Annonce au réfrigérateur", "Quand la porte du réfrigérateur s'ouvre et que quelque chose doit partir aujourd'hui."],
       compartment_announce: ["Annonce aux compartiments", "Un haut-parleur dit ce que contient un compartiment quand son tag ou son étiquette est scanné."],
       cooking_timer: ["Minuteur cuisine", "Une annonce ou un push quand un minuteur du mode cuisine est terminé."],
+      warranty_reminder: ["Garanties", "Avant la fin de la garantie d'un appareil."],
       tag_take: ["Prendre par tag ou QR code", "Scanne un tag (p. ex. au papier toilette) – le téléphone demande « Prendre 1× papier toilette ? », Oui le retire et dit ce qui reste."],
       appliance_take: ["Un appareil enregistre", "Machine à café, distributeur de croquettes ou lave-vaisselle terminé – une quantité fixe (p. ex. 18 g de café) quitte le stock, avec notification et ↩ Annuler si tu veux."],
       after_cooking: ["Après la cuisine", "Quelque temps après « Cuisiné », un rappel, p. ex. « Lasagnes – lancer le lave-vaisselle ? », ou une action à toi."],
@@ -331,6 +334,7 @@ const TEXT = {
       fridge_door: ["Melding bij de koelkast", "Als de koelkastdeur opengaat en er vandaag iets op moet."],
       compartment_announce: ["Melding bij de vakken", "Een speaker zegt wat er in een vak ligt als de tag of het etiket wordt gescand."],
       cooking_timer: ["Kooktimer", "Een melding of push als een timer van de kookmodus klaar is."],
+      warranty_reminder: ["Garanties", "Voordat de garantie van een apparaat afloopt."],
       tag_take: ["Pakken via tag of QR-code", "Scan een tag (bijv. bij het wc-papier) – de telefoon vraagt „1× wc-papier pakken?”, Ja boekt het af en zegt hoeveel er nog is."],
       appliance_take: ["Apparaat boekt zelf", "Koffiemachine, voerautomaat of vaatwasser klaar – een vaste hoeveelheid (bijv. 18 g koffiebonen) gaat uit de voorraad, desgewenst met melding en ↩ Ongedaan maken."],
       after_cooking: ["Na het koken", "Enige tijd na „Gekookt” een herinnering, bijv. „Lasagne – vaatwasser aanzetten?”, of een eigen actie."],

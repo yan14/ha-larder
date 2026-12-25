@@ -12,7 +12,7 @@ const FETCH_BEGAN = (globalThis.performance && performance.getEntriesByName && (
 // 7.28 (#482): fetch every part at the same time; the imports below then find them there (one after the other took long
 // over a slow connection, above all after an update). A test keeps the list complete.
 export const PARTS = `
-  larder-a11y larder-dashboard-areas larder-dashboard-balance larder-dashboard-barcodes larder-dashboard-batteries larder-dashboard-calories larder-dashboard-care
+  larder-a11y larder-dashboard-appliances larder-dashboard-areas larder-dashboard-balance larder-dashboard-barcodes larder-dashboard-batteries larder-dashboard-calories larder-dashboard-care
   larder-dashboard-checkout larder-dashboard-community larder-dashboard-cook larder-dashboard-cooking2 larder-dashboard-data
   larder-dashboard-datacare larder-dashboard-diagnosis larder-dashboard-groups larder-dashboard-history larder-dashboard-items larder-dashboard-journal
   larder-dashboard-kitchen larder-dashboard-leisure-kind larder-dashboard-mealie larder-dashboard-mixes larder-dashboard-offers larder-dashboard-offline
@@ -32,6 +32,7 @@ const { wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.
 const { isAdmin, mark, navigate } = await import(`./larder-tools.js${VERSION_QUERY}`); // 7.27
 mark("files", FETCH_BEGAN);
 const { diagnosisTexts, installDiagnosis } = await import(`./larder-dashboard-diagnosis.js${VERSION_QUERY}`); // 7.30 (#475)
+const { applianceTexts, installAppliances } = await import(`./larder-dashboard-appliances.js${VERSION_QUERY}`); // 7.34 (Block 119)
 const { barcodeTexts, installBarcodes } = await import(`./larder-dashboard-barcodes.js${VERSION_QUERY}`); // 7.31 (Block 116)
 const { makeDialogAccessible } = await import(`./larder-a11y.js${VERSION_QUERY}`); // 7.14 (#347)
 const { installAreas } = await import(`./larder-dashboard-areas.js${VERSION_QUERY}`); // 7.28 (#481)
@@ -1191,6 +1192,7 @@ export class LarderDashboard extends HTMLElement {
       ]],
       ["household", [
         ["menu-batteries", batteryTexts(hass).menu, this.feature("household"), () => this.openBatteries()], // 6.22 (Block 70)
+        ["menu-appliances", applianceTexts(hass).menu, this.feature("appliances"), () => this.openAppliances()], // 7.34 (Block 119)
       ]],
       ["overview", [
         ["menu-stock", `🗃️ ${this.stockTitle()}`, true, () => this.setView("stock")],
@@ -2467,6 +2469,7 @@ installTranslate(LarderDashboard, { el, DOMAIN, isAdmin });
 installTidy(LarderDashboard, { el, DOMAIN });
 installDiagnosis(LarderDashboard, { el });
 installBarcodes(LarderDashboard, { el, DOMAIN, isAdmin });
+installAppliances(LarderDashboard, { el, DOMAIN, listAreas }); // 7.34 (Block 119)
 installStocktake(LarderDashboard, { el, isAdmin, isLeisureArea, DOMAIN, iconOf });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });
 installVoice(LarderDashboard, { el, isAdmin });

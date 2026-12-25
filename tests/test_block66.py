@@ -55,7 +55,7 @@ async def test_product_pictures(hass: HomeAssistant, hass_ws_client, hass_client
     # own photo: stored small, served through a signed address, before the one from Open Food Facts
     data = "data:image/jpeg;base64," + base64.b64encode(JPEG).decode()
     res = (await _ws(hass, hass_ws_client, type="larder/product_picture", content="Senf", data=data))["result"]
-    assert res["image"].startswith("/api/larder/picture/senf.jpg?authSig=")
+    assert res["image"].startswith("/api/larder/picture/senf.jpg?v=")
     assert Path(hass.config.path("larder_pictures/senf.jpg")).read_bytes() == JPEG
     senf = next(p for p in stock_overview(hass, stock.minimums, stock) if p["name"] == "Senf")
     assert senf["own_image"] is True and senf["image"].startswith("/api/larder/picture/senf.jpg")

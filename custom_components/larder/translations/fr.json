@@ -449,7 +449,8 @@
               "feature_containers": "Boîtes réutilisables",
               "feature_reasons": "But et raison",
               "feature_calories": "Calories dans les statistiques",
-              "feature_pets": "Animaux"
+              "feature_pets": "Animaux",
+              "feature_appliances": "Appareils et garanties"
             },
             "data_description": {
               "feature_prices": "Prix, valeurs et coûts dans le stock, les recettes et le menu.",
@@ -459,7 +460,8 @@
               "feature_containers": "Boîtes avec code QR ou tag NFC (p. ex. Zwilling Fresh & Save). Désactivé = seulement des paquets et sachets : pas de boîtes vides, pas de cuisine en avance ni de tailles de boîtes.",
               "feature_reasons": "Après avoir pris ou jeté quelque chose, un appui dit pour quoi ou pourquoi – pour les statistiques et le rapport mensuel. Désactivé = pas de question.",
               "feature_calories": "Montre combien de kilocalories ont été mangées et jetées, si les valeurs nutritives sont connues.",
-              "feature_pets": "Un côté à part 🐾 pour nourriture, litière etc., avec consommation, prévision et liste de courses propre. Désactivé par défaut."
+              "feature_pets": "Un côté à part 🐾 pour nourriture, litière etc., avec consommation, prévision et liste de courses propre. Désactivé par défaut.",
+              "feature_appliances": "Appareils avec date d'achat, fin de garantie, ticket et notice (Plus → 🛡 Appareils), avec un rappel avant la fin de la garantie."
             }
           },
           "community": {
@@ -979,6 +981,20 @@
         "ean": {
           "name": "Code-barres",
           "description": "Seulement ce code-barres."
+        }
+      }
+    },
+    "get_appliances": {
+      "name": "Obtenir les appareils et garanties",
+      "description": "Renvoie les appareils dont la garantie se termine bientôt, avec un texte prêt pour une notification – ou tous. Sans prix, numéro de série ni photos.",
+      "fields": {
+        "only_ending": {
+          "name": "Seulement bientôt terminées",
+          "description": "Désactivé = tous les appareils, même sans garantie ou avec une garantie terminée."
+        },
+        "days": {
+          "name": "Jours à l'avance",
+          "description": "Vide = le rappel réglé pour l'appareil (sinon 30 jours)."
         }
       }
     }

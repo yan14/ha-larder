@@ -449,7 +449,8 @@
               "feature_containers": "Herbruikbare dozen",
               "feature_reasons": "Doel en reden",
               "feature_calories": "Calorieën in de statistiek",
-              "feature_pets": "Huisdieren"
+              "feature_pets": "Huisdieren",
+              "feature_appliances": "Apparaten en garanties"
             },
             "data_description": {
               "feature_prices": "Prijzen, waarden en kosten in de voorraad, recepten en het weekmenu.",
@@ -459,7 +460,8 @@
               "feature_containers": "Dozen met QR-code of NFC-tag (bijv. Zwilling Fresh & Save). Uit = alleen verpakkingen en zakjes: geen lege dozen, geen vooruit koken en geen doosmaten.",
               "feature_reasons": "Na het pakken of weggooien zeg je met één tik waarvoor of waarom – voor de statistiek en het maandrapport. Uit = geen vraag.",
               "feature_calories": "Toont hoeveel kilocalorieën zijn gegeten en weggegooid, voor zover de voedingswaarden bekend zijn.",
-              "feature_pets": "Een eigen kant 🐾 voor voer, strooisel en dergelijke, met verbruik, voorspelling en eigen boodschappenlijst. Standaard uit."
+              "feature_pets": "Een eigen kant 🐾 voor voer, strooisel en dergelijke, met verbruik, voorspelling en eigen boodschappenlijst. Standaard uit.",
+              "feature_appliances": "Apparaten met aankoopdatum, einde van de garantie, bon en handleiding (Meer → 🛡 Apparaten), met een herinnering voordat de garantie afloopt."
             }
           },
           "community": {
@@ -979,6 +981,20 @@
         "ean": {
           "name": "Barcode",
           "description": "Alleen deze barcode."
+        }
+      }
+    },
+    "get_appliances": {
+      "name": "Apparaten en garanties ophalen",
+      "description": "Geeft de apparaten waarvan de garantie binnenkort afloopt, met een kant-en-klare tekst voor een melding – of alle apparaten. Zonder prijs, serienummer en foto's.",
+      "fields": {
+        "only_ending": {
+          "name": "Alleen binnenkort aflopend",
+          "description": "Uit = alle apparaten, ook zonder garantie of met een afgelopen garantie."
+        },
+        "days": {
+          "name": "Dagen vooruit",
+          "description": "Leeg = de herinnering die bij het apparaat is ingesteld (anders 30 dagen)."
         }
       }
     }

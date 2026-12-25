@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, device_registry as dr
 
 from . import shelf_life
+from .appliances import async_setup_appliances
 from .area_storage import async_setup_area_storage_websocket
 from .automation import async_setup_automation_services
 from .balance import async_setup_balance
@@ -191,6 +192,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_order(hass)
     async_setup_recipe_link_websocket(hass)
     async_setup_voucher_websocket(hass)
+    async_setup_appliances(hass)  # 7.34 (Block 119)
     async_setup_checkout_websocket(hass)  # 7.3 (Block 88)
     async_setup_plan_rules_websocket(hass)  # 7.4 (#353)
     async_setup_season_websocket(hass)  # 7.4 (#354)

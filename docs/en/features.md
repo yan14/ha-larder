@@ -74,6 +74,7 @@ More: [Putting things into stock](good-to-know.md#putting-things-into-stock-the-
 - [changes](containers.md#changes): water filter, descaling, smoke detector – by calendar, code scan or sensor
 - [batteries](containers.md#batteries--rechargeables) of your Home Assistant devices, rechargeables with a charging reminder
 - medicines and vouchers with expiry dates
+- [appliances and warranties](appliances.md) with receipt, manual and a reminder before the end
 
 ## 🥡 Containers, bags and compartments
 

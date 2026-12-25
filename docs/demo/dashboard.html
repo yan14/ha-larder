@@ -64,6 +64,17 @@
 </head>
 <body>
 <script type="module">
+/** 7.34: appliances of the demo household, always the same days ahead. */
+function appliances(de) {
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const one = (id, name, brand, model, area, bought, left, price, extra = {}) => ({ id, name, brand, model, area, bought: day(bought), warranty_months: 24, remind_days: 30, until: day(left), days_left: left, status: left < 0 ? "ended" : left <= 30 ? "soon" : "ok", price, photos: {}, ...extra });
+  return [
+    one("a1", de ? "Waschmaschine" : "Washing machine", "AquaDrum", "AD 814", de ? "Bad" : "Bathroom", -714, 16, 649, { shop: de ? "Elektro Huber" : "Huber Electrics", receipt_place: de ? "Ordner Garantie" : "Warranty folder", manual_url: "https://example.com/manual.pdf", serial: "81-2204-993" }),
+    one("a2", de ? "Akkuschrauber" : "Cordless drill", "Werkfix", "18 V", de ? "Keller" : "Cellar", -200, 530, 119),
+    one("a3", de ? "Wasserkocher" : "Kettle", "Brodel", "", de ? "Küche" : "Kitchen", -900, -170, 39.9),
+  ];
+}
+
 // relative, so the same page works from the repository and on GitHub Pages (yan14.github.io/ha-larder)
 import "../../custom_components/larder/frontend/larder-dashboard.js";
 
@@ -451,9 +462,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.33.1", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.34.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.33.1", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.34.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
@@ -525,7 +536,8 @@ const hass = {
     if (msg.type === "larder/season") return { month: new Date().getMonth() + 1, now: de ? ["Grünkohl", "Rosenkohl", "Feldsalat", "Pastinaken", "Äpfel"] : ["Kale", "Brussels sprouts", "Lamb's lettuce", "Parsnips", "Apples"],
       entries: (de ? [["Äpfel", [8, 9, 10, 11, 12, 1, 2, 3]], ["Erdbeeren", [5, 6, 7]], ["Feldsalat", [10, 11, 12, 1, 2, 3]], ["Grünkohl", [11, 12, 1, 2]], ["Kürbis", [8, 9, 10, 11]], ["Spargel", [4, 5, 6]]] : [["Apples", [8, 9, 10, 11, 12, 1, 2, 3]], ["Asparagus", [4, 5, 6]], ["Kale", [11, 12, 1, 2]], ["Lamb's lettuce", [10, 11, 12, 1, 2, 3]], ["Pumpkin", [8, 9, 10, 11]], ["Strawberries", [5, 6, 7]]]).map(([name, months], i) => ({ id: `s${i}`, name, months, builtin: true, changed: false })) };
     if (msg.type === "larder/season_save" || msg.type === "larder/season_delete") return { entries: [], now: [] };
-    if (msg.type === "larder/settings") return { recipe_days: 3, soon_days: 3 };
+    if (msg.type === "larder/settings") return { recipe_days: 3, soon_days: 3, warranties: appliances(de).filter((a) => a.status === "soon").map(({ id, name, until, days_left }) => ({ id, name, until, days_left })) };
+    if (msg.type === "larder/appliances") return { appliances: appliances(de) };
     if (msg.type === "larder/estimates") return { mode: "table", entries: de ? [
       { key: "a", content: "Bolognese-Sauce", area: "Gefrierschrank", vacuum: true, days: 135, tip: "", source: "table" },
       { key: "b", content: "Gekochte Eier", area: "Kühlschrank", vacuum: false, days: 7, tip: "", source: "table" },

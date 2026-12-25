@@ -74,6 +74,7 @@ def _day_event(day: date, summary: str, description: str | None, uid: str) -> Ca
 
 async def async_events(hass: HomeAssistant, start: date, end: date) -> list[CalendarEvent]:
     """Everything Larder knows between `start` and `end` (all-day events)."""
+    from .appliances import async_calendar_days  # noqa: PLC0415
     from .estimate import feature_on  # noqa: PLC0415
     from .expiry import collect_expiring  # noqa: PLC0415
     from .plan import async_get_plan, meals_of  # noqa: PLC0415
@@ -106,6 +107,8 @@ async def async_events(hass: HomeAssistant, start: date, end: date) -> list[Cale
             thaw_day = day - timedelta(days=lead)
             if frozen and start <= thaw_day < end:
                 events.append(_day_event(thaw_day, f"{text['thaw']}: {', '.join(frozen)}", entry["title"], f"thaw-{entry['id']}"))
+    for day, summary, item_id in await async_calendar_days(hass, start, end):  # 7.34 (Block 119)
+        events.append(_day_event(day, summary, None, f"warranty-{item_id}"))
     events.sort(key=lambda e: (e.start, e.summary))
     return events
 

@@ -139,6 +139,9 @@
     },
     "get_barcodes": {
       "service": "mdi:barcode"
+    },
+    "get_appliances": {
+      "service": "mdi:shield-check"
     }
   }
 }
