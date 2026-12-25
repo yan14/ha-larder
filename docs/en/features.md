@@ -18,6 +18,7 @@
 <!-- /toc -->
 
 ✨ needs an [AI in Home Assistant](best-before.md#ai-optional); without AI these buttons are hidden. Non-administrators see them when [*AI for everyone in the household*](best-before.md#who-may-use-the-ai) is on.
+- [best before is no throw-away date](best-before.md#best-before-is-no-throw-away-date): for closed cans, jars and dry goods Larder says what to look at
 🔑 administrators only, hidden for others.
 
 What you do not need can be [hidden](good-to-know.md#hiding-features).

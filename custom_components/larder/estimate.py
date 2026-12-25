@@ -150,6 +150,9 @@ class Estimate:
     origin: str | None = None  # for "learned": where the value came from before the correction
 
 
+CLOSED_KEY = "#closed"  # 7.33 (#485): a closed pack; read like "#fr" by parse_key
+
+
 def cache_key(content: str, area_name: str | None, vacuum: bool) -> str:
     """Key for remembered estimates: content + area + vacuum."""
 
@@ -575,10 +578,11 @@ class Estimator:
 
     async def async_estimate(
         self, *, content: str, context: StorageContext, vacuum: bool, filled: date, language: str | None = None,
-        entry_id: str | None = None, sealed: bool = True,
+        entry_id: str | None = None, sealed: bool = True, closed: bool = False,
     ) -> Estimate:
         """`sealed` (7.29, #473): False for food in a container, a bag or an opened pack – canned food does not keep there
-        outside the fridge.
+        outside the fridge. `closed` (7.33, #485): surely a bought pack that is still closed – it may keep longer than the same
+        food in a container, so both are remembered apart.
         `language`: of the person asking (6.2, #172: the dashboard sends it); else the system language.
         `entry_id` (6.3): the table row chosen for the product (by you or from Open Food Facts)."""
         if not self.enabled:
@@ -594,6 +598,10 @@ class Estimator:
             key = f"{key}#{lang}"
         if entry_id:
             key = f"{key}@{entry_id}"  # 6.3: another row, another value
+        if closed and self._closed_differs(content, context, language or self.hass.config.language, entry_id):
+            own = self._cache.get(key)
+            if own is None or own.get("source") != "learned" or f"{key}{CLOSED_KEY}" in self._cache:
+                key = f"{key}{CLOSED_KEY}"  # an own value from before 7.33 still counts for the pack
         hit = self._cache.get(key)
         if hit is not None and hit.get("source") == "table" and hit.get("table_version") != shelf_life.TABLE_VERSION:
             # table or detection was improved: look up again (own corrections stay)
@@ -603,7 +611,7 @@ class Estimator:
         if hit is not None and self._is_stale(hit):
             # old AI estimate: estimate again; if that fails the old value still applies
             try:
-                return await self._async_estimate_fresh(key, content, context, vacuum, filled, language, entry_id)
+                return await self._async_estimate_fresh(key, content, context, vacuum, filled, language, entry_id, closed)
             except EstimateError as err:
                 if err.translation_key not in _KEEP_OLD_ON:
                     raise
@@ -623,7 +631,16 @@ class Estimator:
                 str(hit.get("basis", "")),
                 hit.get("origin"),
             )
-        return await self._async_estimate_fresh(key, content, context, vacuum, filled, language, entry_id)
+        return await self._async_estimate_fresh(key, content, context, vacuum, filled, language, entry_id, closed)
+
+    def _closed_differs(self, content: str, context: StorageContext, language: str | None, entry_id: str | None) -> bool:
+        if self.mode == ESTIMATE_AI:
+            return False
+        storage = shelf_life.classify_storage(context.area_name, context.temperature_c, context.label_texts, context.storage_hint)
+        chosen = shelf_life.entry_by_id(entry_id)
+        parts = [content] if chosen else shelf_life.split_items(content)
+        rows = [(chosen or shelf_life.find_entry(p, language), p) for p in parts]
+        return storage is not None and any(row and shelf_life.closed_days(row, part, storage.key) is not None for row, part in rows)
 
     @staticmethod
     def _check_unsealed(content: str, context: StorageContext, language: str | None, entry_id: str | None) -> None:
@@ -685,7 +702,7 @@ class Estimator:
 
     async def _async_estimate_fresh(
         self, key: str, content: str, context: StorageContext, vacuum: bool, filled: date, language: str | None = None,
-        entry_id: str | None = None,
+        entry_id: str | None = None, closed: bool = False,
     ) -> Estimate:
         """Estimate without a remembered value: table and/or AI, depending on the mode."""
         language = language or self.hass.config.language
@@ -700,6 +717,7 @@ class Estimator:
                     language=language,
                     storage_hint=context.storage_hint,
                     entry_id=entry_id,
+                    closed=closed,
                 )
             except shelf_life.TableUnsuitable as err:
                 # Never pass on to the AI: the table says "do not store here" on purpose.

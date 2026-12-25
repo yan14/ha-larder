@@ -170,6 +170,8 @@ export const STRINGS = {
     keep: "Nein",
     opened: "Angebrochen",
     thawed: "Aufgetaut",
+    // 7.33 (#486): a best-before date is no throw-away date
+    pastNote: { badge: (n) => (n === 1 ? "MHD seit gestern vorbei" : `MHD seit ${n} Tagen vorbei`), head: "Mindesthaltbarkeit vorbei – das ist kein Wegwerfdatum.", can: "Unbeschädigte Dosen und Gläser sind oft noch Jahre gut. Nicht mehr essen: gewölbter Deckel, starke Knicke oder Dellen, ungewohntes Aussehen oder ungewohnter Geruch.", dry: "Trocken und verschlossen gelagert ist es oft noch gut. Vor dem Kochen ansehen und riechen: Motten, Schimmel oder ranziger Geruch heißt weg damit. Vollkorn hält kürzer.", drink: "Verschlossen ist es meist noch lange trinkbar, der Geschmack kann nachlassen. Ansehen, riechen, probieren.", source: { can: "Quelle: Verbraucherzentrale", dry: "Quelle: Stiftung Warentest", drink: "Quelle: Arbeiterkammer Oberösterreich" } },
     recipeBtn: "Rezeptideen",
     recipeTitle: "Rezeptideen aus Dosen, die bald ablaufen",
     recipeHint: "Die KI schlägt Gerichte vor, die Dosen mit bald ablaufendem MHD aufbrauchen. Gesendet werden nur Inhalt, Menge, Resttage und Lagerort.",
@@ -415,6 +417,8 @@ export const STRINGS = {
     keep: "No",
     opened: "Opened",
     thawed: "Thawed",
+    // 7.33 (#486): a best-before date is no throw-away date
+    pastNote: { badge: (n) => (n === 1 ? "Best before passed yesterday" : `Best before passed ${n} days ago`), head: "Best before has passed – that is no throw-away date.", can: "Undamaged cans and jars are often good for years. Do not eat it if the lid bulges, the can is badly creased or dented, or it looks or smells unusual.", dry: "Kept dry and closed it is often still good. Look and smell before cooking: moths, mould or a rancid smell mean throw it away. Wholegrain keeps shorter.", drink: "Closed it can mostly be drunk for a long time, the taste may fade. Look, smell, taste.", source: { can: "Source: Verbraucherzentrale", dry: "Source: Stiftung Warentest", drink: "Source: Arbeiterkammer Oberösterreich" } },
     recipeBtn: "Recipe ideas",
     recipeTitle: "Recipe ideas from containers expiring soon",
     recipeHint: "The AI suggests dishes that use up containers whose best-before date is near. Only contents, quantity, remaining days and storage place are sent.",
@@ -659,6 +663,8 @@ export const STRINGS = {
     keep: "Non",
     opened: "Entamé",
     thawed: "Décongelé",
+    // 7.33 (#486): a best-before date is no throw-away date
+    pastNote: { badge: (n) => (n === 1 ? "Date minimale dépassée depuis hier" : `Date minimale dépassée depuis ${n} jours`), head: "Date minimale dépassée – ce n’est pas une date limite.", can: "Les conserves intactes sont souvent bonnes pendant des années. Ne pas manger si le couvercle est bombé, si la boîte est fortement pliée ou cabossée, ou si l’aspect ou l’odeur est inhabituel.", dry: "Au sec et fermé, c’est souvent encore bon. Regarder et sentir avant de cuire : mites, moisissure ou odeur rance, à jeter. Le complet se garde moins longtemps.", drink: "Fermé, cela se boit en général encore longtemps, le goût peut faiblir. Regarder, sentir, goûter.", source: { can: "Source : Verbraucherzentrale", dry: "Source : Stiftung Warentest", drink: "Source : Arbeiterkammer Oberösterreich" } },
     recipeBtn: "Idées de recettes",
     recipeTitle: "Idées de recettes avec les boîtes bientôt périmées",
     recipeHint: "L'IA propose des plats qui utilisent les boîtes dont la date est proche. Seuls le contenu, la quantité, les jours restants et le lieu de stockage sont envoyés.",
@@ -902,6 +908,8 @@ export const STRINGS = {
     keep: "Nee",
     opened: "Aangebroken",
     thawed: "Ontdooid",
+    // 7.33 (#486): a best-before date is no throw-away date
+    pastNote: { badge: (n) => (n === 1 ? "THT sinds gisteren voorbij" : `THT sinds ${n} dagen voorbij`), head: "Ten minste houdbaar tot is voorbij – dat is geen weggooidatum.", can: "Onbeschadigde blikken en potten zijn vaak nog jaren goed. Niet eten bij een bol deksel, flinke knikken of deuken, of een vreemd uiterlijk of vreemde geur.", dry: "Droog en gesloten bewaard is het vaak nog goed. Kijk en ruik voor het koken: motten, schimmel of een ranzige geur betekent weggooien. Volkoren blijft korter goed.", drink: "Gesloten is het meestal nog lang drinkbaar, de smaak kan minder worden. Kijk, ruik, proef.", source: { can: "Bron: Verbraucherzentrale", dry: "Bron: Stiftung Warentest", drink: "Bron: Arbeiterkammer Oberösterreich" } },
     recipeBtn: "Receptideeën",
     recipeTitle: "Receptideeën met dozen die binnenkort verlopen",
     recipeHint: "De AI stelt gerechten voor die dozen opmaken waarvan de datum nabij is. Alleen inhoud, hoeveelheid, resterende dagen en bewaarplek worden verstuurd.",

@@ -102,6 +102,7 @@ export const CATEGORY_ICONS = {
   deli: "🥓",
   plant: "🌱",
   condiment: "🧂",
+  drink: "🥤",
   dairy: "🧀",
   egg: "🥚",
   produce: "🥦",
@@ -192,7 +193,7 @@ export function describeDevices(hass, devices, now = new Date()) {
     const filled = states[dev.entities.datetime];
     const filledAt = isValid(filled) ? String(filled.state).slice(0, 10) : null;
     const kcal = attrs.kcal_portion !== undefined ? { value: attrs.kcal_portion, per: "portion" } : attrs.kcal_100g !== undefined ? { value: attrs.kcal_100g, per: "100g" } : null;
-    return { dev, id: dev.deviceId, name: dev.name, content, food: (content && attrs.food) || null, days, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, openedRest: !attrs.opened && !!attrs.opened_rest, frozen, useBy, thawed, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
+    return { dev, id: dev.deviceId, name: dev.name, content, food: (content && attrs.food) || null, days, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, openedRest: !attrs.opened && !!attrs.opened_rest, frozen, useBy, pastOk: (date && date.attributes && date.attributes.past_ok) || null, thawed, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
   });
 }
 
@@ -228,12 +229,13 @@ function el(tag, cls = "", text = "") {
   return node;
 }
 
-function daysLabel(t, days, frozen = false, useBy = false) {
+function daysLabel(t, days, frozen = false, useBy = false, pastOk = null) {
   if (days === null) return "";
   // 6.25 (#250): a use-by date – after it there is no "still good", only: do not eat any more
   if (useBy && !frozen) return days < 0 ? t.useByPast : t.useBy(days === 0 ? t.today : t.daysLong(days));
   // 6.7 (#198): "morgen", "in 3 Tagen", "seit gestern abgelaufen" instead of "1 T" / "abgelaufen (1 T)"
   if (days < 0 && frozen) return `${t.qualityPast} (${t.sinceLong(-days)})`; // 5.8: frozen – quality, not safety
+  if (days < 0 && pastOk) return t.bestBeforePast(t.sinceLong(-days)); // 7.33 (#486): closed, often still good
   if (days < 0) return t.expiredLong(t.sinceLong(-days));
   if (days === 0) return t.today;
   return t.daysLong(days);
@@ -241,7 +243,7 @@ function daysLabel(t, days, frozen = false, useBy = false) {
 
 function dayClass(row) {
   if (row.content === "" || row.days === null) return "";
-  if (row.days < 0) return row.frozen ? "soon" : "expired";
+  if (row.days < 0) return row.frozen || row.pastOk ? "soon" : "expired";
   if (row.days <= (row.soon ?? SOON_DAYS)) return "soon";
   return "";
 }
@@ -1286,7 +1288,7 @@ export class LarderDashboard extends HTMLElement {
     tile.append(el("span", "sub", [row.size ? `${row.name} (${row.size})` : row.name, showArea ? row.areaName : null].filter(Boolean).join(" · ")));
     // 6.7 (#204): the compartment marked, so it does not read like a category
     if (row.compartment) tile.append(el("span", "sub place", `📍 ${row.compartment}`));
-    if (!empty && row.days !== null) tile.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy)));
+    if (!empty && row.days !== null) tile.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk)));
     if (!empty && row.kcal) tile.append(el("span", "kcal", t.kcal(row.kcal, this._lang())));
     if (row.value) tile.append(el("span", "kcal", money(row.value, this._lang().startsWith("de"))));
     if (!empty && open) tile.append(el("span", "kcal opened", row.opened ? t.openedSince(fmtShort(row.opened, this._lang())) : t.openedRest));
@@ -1307,7 +1309,7 @@ export class LarderDashboard extends HTMLElement {
     if (!empty) btn.title = row.content; // 6.7 (#203)
     text.append(el("span", "sub", [row.name, row.opened ? t.openedSince(fmtShort(row.opened, this._lang())) : row.openedRest ? t.openedRest : null, row.value ? money(row.value, this._lang().startsWith("de")) : null, row.areaName || row.compartment ? `📍 ${[row.areaName, row.compartment].filter(Boolean).join(" · ")}` : null, row.size, !empty && row.kcal ? t.kcal(row.kcal, this._lang()) : null, !empty && row.allergens.length ? `⚠ ${row.allergens.join(", ")}` : null].filter(Boolean).join(" · ")));
     btn.append(el("span", "ico", iconOf(row)), text);
-    if (!empty && row.days !== null) btn.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy)));
+    if (!empty && row.days !== null) btn.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk)));
     this._markSelected(btn, row);
     this._longPress(btn, row);
     btn.addEventListener("click", () => this._pressed(btn) || this.openContainer(row));
@@ -2454,7 +2456,7 @@ installCommunity(LarderDashboard, { el, DOMAIN, isAdmin });
 installTogether(LarderDashboard, { el, DOMAIN, isAdmin });
 installBatteries(LarderDashboard, { el, DOMAIN });
 installPictures(LarderDashboard, { el, DOMAIN });
-installSafety(LarderDashboard, { el, DOMAIN, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy), texts });
+installSafety(LarderDashboard, { el, DOMAIN, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk), texts });
 installPets(LarderDashboard, { el, DOMAIN });
 installCalories(LarderDashboard, { el });
 installReasons(LarderDashboard, { el, DOMAIN });
@@ -2468,7 +2470,7 @@ installBarcodes(LarderDashboard, { el, DOMAIN, isAdmin });
 installStocktake(LarderDashboard, { el, isAdmin, isLeisureArea, DOMAIN, iconOf });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });
 installVoice(LarderDashboard, { el, isAdmin });
-installKitchen(LarderDashboard, { el, DOMAIN, texts, scopeOfKind, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy) });
+installKitchen(LarderDashboard, { el, DOMAIN, texts, scopeOfKind, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk) });
 installOffline(LarderDashboard, { el, DOMAIN });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installCheckout(LarderDashboard, { el, DOMAIN, isAdmin, sectionNames });

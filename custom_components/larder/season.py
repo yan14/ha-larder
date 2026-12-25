@@ -30,6 +30,7 @@ STORAGE_KEY = f"{DOMAIN}.season"
 STORAGE_VERSION = 1
 DATA_SEASON = "season"
 MAX_OWN = 100
+MAX_MATCHES = 20000
 
 
 def _m(first: int, last: int) -> tuple[int, ...]:
@@ -104,29 +105,22 @@ def _words(text: str) -> list[str]:
     return words(text)
 
 
-def _named(text: str, name: str) -> bool:
-    """Does `text` (a product or an ingredient line) name it? All words of the name, as whole words or word starts.
+def _close(a: str, b: str) -> bool:
+    """The same word up to a plural ending: "tomate"/"tomaten", "erdbeere"/"erdbeeren"."""
+    short, long_ = sorted((a, b), key=len)
+    return len(short) >= 4 and long_.startswith(short) and len(long_) - len(short) <= 2
 
-    The name may also be the end of a compound ("Rinderhack" no, "Speisekartoffeln" yes: ≥ 5 letters).
+
+def _hit(w: str, h: str) -> bool:
+    """Does the word `h` of a text name the word `w` of an entry?
+
+    `w` may also be the end of a compound ("Rinderhack" no, "Speisekartoffeln" yes: ≥ 5 letters).
     """
-    have = _words(text)
-    want = _words(name)
-    if not want or not have:
-        return False
-
-    def close(a: str, b: str) -> bool:
-        """The same word up to a plural ending: "tomate"/"tomaten", "erdbeere"/"erdbeeren"."""
-        short, long_ = sorted((a, b), key=len)
-        return len(short) >= 4 and long_.startswith(short) and len(long_) - len(short) <= 2
-
-    def hit(w: str, h: str) -> bool:
-        if h == w or close(w, h):
-            return True
-        # the end of a compound: "Speisekartoffeln", "Salatgurke" (not "Apfelsaft", "Tomatenmark")
-        return len(w) >= 5 and any(h[: len(h) - cut].endswith(w[: len(w) - wcut]) and len(h) - cut > len(w) - wcut
-                                   for cut in (0, 1, 2) for wcut in (0, 1, 2) if len(w) - wcut >= 5)
-
-    return all(any(hit(w, h) for h in have) for w in want)
+    if h == w or _close(w, h):
+        return True
+    # the end of a compound: "Speisekartoffeln", "Salatgurke" (not "Apfelsaft", "Tomatenmark")
+    return len(w) >= 5 and any(h[: len(h) - cut].endswith(w[: len(w) - wcut]) and len(h) - cut > len(w) - wcut
+                               for cut in (0, 1, 2) for wcut in (0, 1, 2) if len(w) - wcut >= 5)
 
 
 class Season:
@@ -137,6 +131,10 @@ class Season:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.own: dict[str, dict[str, Any]] = {}  # id → {"name", "months"} (own entries and changed months)
         self.removed: set[str] = set()
+        # 7.33 (#490): per language the entries with the words of their names, all these words …
+        self._entries: dict[str, tuple[list[tuple[dict[str, Any], list[tuple[str, ...]]]], frozenset[str]]] = {}
+        self._hits: dict[tuple[str, str], frozenset[str]] = {}  # … which of them a word of a text names
+        self._matches: dict[tuple[str, int, str], dict[str, Any] | None] = {}  # … and what a line named
 
     async def async_load(self) -> None:
         load_guarded(await self._store.async_load(), self._load_data, "season")
@@ -148,8 +146,13 @@ class Season:
             if isinstance(v, dict)
         }
         self.removed = {str(r) for r in data.get("removed") or []}
+        self._changed()
+
+    def _changed(self) -> None:
+        self._entries, self._hits, self._matches = {}, {}, {}
 
     def _save(self) -> None:
+        self._changed()
         self._store.async_delay_save(lambda: {"own": self.own, "removed": sorted(self.removed)}, 1)
 
     def entries(self, language: str | None = None) -> list[dict[str, Any]]:
@@ -172,11 +175,32 @@ class Season:
         return sorted(out, key=lambda e: e["name"].casefold())
 
     def match(self, text: str, month: int, language: str | None = None) -> dict[str, Any] | None:
-        """The entry a product or ingredient line names, if it is in season in this month."""
-        for entry in self.entries(language):
-            if month in entry["months"] and any(_named(text, name) for name in entry["names"]):
-                return entry
-        return None
+        """The entry a product or ingredient line names, if it is in season in this month.
+
+        7.33 (#490): remembered – the recipe book asks for every ingredient of every recipe each time it is opened.
+        """
+        lang = _lang(language or self.hass.config.language)
+        key = (text, month, lang)
+        if key in self._matches:
+            return self._matches[key]
+        from .week_plan import word_tuple  # noqa: PLC0415 - avoids an import cycle
+
+        if (prepared := self._entries.get(lang)) is None:
+            entries = [(e, [w for name in e["names"] if (w := word_tuple(name))]) for e in self.entries(lang)]
+            prepared = self._entries[lang] = (entries, frozenset(w for _, names in entries for name in names for w in name))
+        entries, wanted = prepared
+        if len(self._matches) >= MAX_MATCHES:
+            self._matches.clear()
+            self._hits.clear()
+        named: set[str] = set()
+        for word in word_tuple(text):
+            if (hits := self._hits.get((lang, word))) is None:
+                hits = self._hits[lang, word] = frozenset(w for w in wanted if _hit(w, word))
+            named |= hits
+        # an entry is named when every word of one of its names is there
+        found = next((e for e, names in entries if month in e["months"] and any(named.issuperset(n) for n in names)), None) if named else None
+        self._matches[key] = found
+        return found
 
     def now(self, month: int, language: str | None = None) -> list[str]:
         return [e["name"] for e in self.entries(language) if month in e["months"]]

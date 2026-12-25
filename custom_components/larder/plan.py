@@ -293,29 +293,33 @@ class MealPlan:
 
     async def async_plan_lines(self, plan: dict[str, Any]) -> list[str]:
         """Ingredient lines of a planned dish, scaled to its servings (recipe of the book or the plan's own)."""
-        from .cooking import async_recipe_info  # noqa: PLC0415 - avoids an import cycle
+        from .cooking import async_recipe_lines  # noqa: PLC0415 - avoids an import cycle
         from .recipe_book import async_get_recipe_book  # noqa: PLC0415
 
         if plan.get("recipe_id"):
             recipe = next((r for r in (await async_get_recipe_book(self.hass)).as_list() if r.get("id") == plan["recipe_id"]), None)
             if recipe is not None:
-                return (await async_recipe_info(self.hass, recipe, plan.get("servings")))["lines"]
+                return await async_recipe_lines(self.hass, recipe, plan.get("servings"))
         from .product_units import ingredient_lines  # noqa: PLC0415
 
         return ingredient_lines(plan.get("ingredients"))  # 7.7 (#393): without headings
 
-    async def async_cost(self, plan: dict[str, Any], items: list[dict[str, Any]]) -> dict[str, Any] | None:
+    async def async_cost(
+        self, plan: dict[str, Any], items: list[dict[str, Any]], products: dict[str, dict[str, Any]] | None = None
+    ) -> dict[str, Any] | None:
         """6.14 (#253): roughly what a plan costs – the dish from its ingredients, products by their price per piece."""
         from .cooking import recipe_cost  # noqa: PLC0415 - avoids an import cycle
         from .stock_view import pack_entries, stock_overview  # noqa: PLC0415
 
         lines = await self.async_plan_lines(plan)
         if lines:
-            return recipe_cost(self.hass, lines, items)
+            return recipe_cost(self.hass, lines, items, products)
         if not plan.get("ccs"):
             return None  # a note costs nothing
         stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
-        prices = {p["key"]: p for p in stock_overview(self.hass, stock.minimums, stock)} if stock is not None else {}
+        prices = products
+        if prices is None:
+            prices = {p["key"]: p for p in stock_overview(self.hass, stock.minimums, stock)} if stock is not None else {}
         packs = {p["cc"]: p for p in pack_entries(self.hass)}
         total, priced, unpriced = 0.0, 0, 0
         for cc in plan["ccs"]:
@@ -337,6 +341,7 @@ class MealPlan:
         await async_sync_plan(self.hass, self)  # 7.10 (#375): the Mealie meal plan, when switched on
         from .recipe_book import async_get_recipe_book  # noqa: PLC0415
         from .recipe_pictures import async_get_recipe_pictures  # noqa: PLC0415
+        from .stock_view import stock_overview  # noqa: PLC0415
 
         pictures = await async_get_recipe_pictures(self.hass)
         images = {r["id"]: pictures.url(r["id"]) or r.get("image_url") for r in (await async_get_recipe_book(self.hass)).as_list() if r.get("id")}
@@ -344,11 +349,15 @@ class MealPlan:
         today = dt_util.now().date()
         until = (today + timedelta(days=WEEK_DAYS)).isoformat()
         plans, total, unpriced, counted = [], 0.0, 0, 0
-        for plan in self.list(today):
+        listed = self.list(today)
+        # 7.33 (#490): the prices once for all dishes, not once per dish
+        stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
+        products = {p["key"]: p for p in stock_overview(self.hass, stock.minimums, stock)} if listed and stock is not None else None
+        for plan in listed:
             public = self._public(plan)
             if image := images.get(plan.get("recipe_id")):  # 7.16 (#411): the week-plan card
                 public["image"] = image
-            cost = await self.async_cost(plan, items)
+            cost = await self.async_cost(plan, items, products)
             if cost is not None:
                 public["cost"] = cost
                 if plan["date"] < until:

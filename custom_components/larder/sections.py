@@ -45,6 +45,7 @@ _BY_CATEGORY = {
     "dry": "dry",
     "sweet": "sweets",
     "coffee": "breakfast",
+    "drink": "drinks",  # 7.33 (#485)
 }
 
 # 6.9 (#237): rows of the shelf-life table that have a section of their own
@@ -55,6 +56,7 @@ _BY_ROW = {
     "stable": "canned", "canned_fish": "canned",
     # 7.29 (#473)
     "acid_vegetables": "canned", "canned_vegetables": "canned", "canned_fruit": "canned", "canned_meat": "canned", "canned_dish": "canned",
+    "plant_drink": "fridge", "fresh_juice": "fridge",  # 7.33 (#485)
     "uht_milk": "dry", "milk_powder": "baking", "dry_mix": "dry", "dried_vegetables": "dry", "crispbread": "bakery",
     "curry_powder": "spices",
     "soy_sauce": "international", "hoisin": "international", "curry_paste": "international",

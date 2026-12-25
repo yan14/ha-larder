@@ -48,6 +48,7 @@ export const TEXTS = {
       : n < 730 ? (Math.floor(n / 30) === 1 ? "seit 1 Monat" : `seit ${Math.floor(n / 30)} Monaten`)
       : (Math.floor(n / 365) === 1 ? "seit 1 Jahr" : `seit ${Math.floor(n / 365)} Jahren`)),
     expiredLong: (since) => `${since} abgelaufen`,
+    bestBeforePast: (since) => `MHD ${since} vorbei`,
     storageKind: "Lagerart",
     storageKinds: { fridge: "Kühlschrank", zero: "0-°C-Fach", freezer: "Gefrierschrank", pantry: "Vorrat (ungekühlt)" },
     storageAuto: (k) => (k ? `Automatisch (erkannt: ${k})` : "Automatisch (nicht erkannt)"),
@@ -310,6 +311,7 @@ export const TEXTS = {
       deli: "Wurst & Aufschnitt",
       plant: "Vegan & Tofu",
       condiment: "Soßen, Öl & Gewürze",
+      drink: "Getränke",
       dairy: "Milchprodukte",
       egg: "Eier",
       produce: "Obst & Gemüse",
@@ -534,6 +536,7 @@ export const TEXTS = {
       : n < 730 ? (Math.floor(n / 30) === 1 ? "1 month ago" : `${Math.floor(n / 30)} months ago`)
       : (Math.floor(n / 365) === 1 ? "1 year ago" : `${Math.floor(n / 365)} years ago`)),
     expiredLong: (since) => `expired ${since}`,
+    bestBeforePast: (since) => `best before passed ${since}`,
     storageKind: "Storage kind",
     storageKinds: { fridge: "Fridge", zero: "0 °C compartment", freezer: "Freezer", pantry: "Pantry (not cooled)" },
     storageAuto: (k) => (k ? `Automatic (recognised: ${k})` : "Automatic (not recognised)"),
@@ -795,6 +798,7 @@ export const TEXTS = {
       deli: "Cold cuts",
       plant: "Plant-based",
       condiment: "Sauces, oil & spices",
+      drink: "Drinks",
       dairy: "Dairy",
       egg: "Eggs",
       produce: "Fruit & vegetables",
@@ -1018,6 +1022,7 @@ export const TEXTS = {
       : n < 730 ? `depuis ${Math.floor(n / 30)} mois`
       : (Math.floor(n / 365) === 1 ? "depuis 1 an" : `depuis ${Math.floor(n / 365)} ans`)),
     expiredLong: (since) => `périmé ${since}`,
+    bestBeforePast: (since) => `date minimale dépassée ${since}`,
     storageKind: "Type de stockage",
     storageKinds: { fridge: "Réfrigérateur", zero: "Compartiment 0 °C", freezer: "Congélateur", pantry: "Garde-manger (non réfrigéré)" },
     storageAuto: (k) => (k ? `Automatique (reconnu : ${k})` : "Automatique (non reconnu)"),
@@ -1279,6 +1284,7 @@ export const TEXTS = {
       deli: "Charcuterie",
       plant: "Végétal",
       condiment: "Sauces, huile et épices",
+      drink: "Boissons",
       dairy: "Produits laitiers",
       egg: "Œufs",
       produce: "Fruits et légumes",
@@ -1502,6 +1508,7 @@ export const TEXTS = {
       : n < 730 ? (Math.floor(n / 30) === 1 ? "sinds 1 maand" : `sinds ${Math.floor(n / 30)} maanden`)
       : `sinds ${Math.floor(n / 365)} jaar`),
     expiredLong: (since) => `${since} verlopen`,
+    bestBeforePast: (since) => `THT ${since} voorbij`,
     storageKind: "Soort bewaarplek",
     storageKinds: { fridge: "Koelkast", zero: "0 °C-vak", freezer: "Vriezer", pantry: "Voorraad (niet gekoeld)" },
     storageAuto: (k) => (k ? `Automatisch (herkend: ${k})` : "Automatisch (niet herkend)"),
@@ -1763,6 +1770,7 @@ export const TEXTS = {
       deli: "Vleeswaren",
       plant: "Plantaardig",
       condiment: "Sauzen, olie en kruiden",
+      drink: "Dranken",
       dairy: "Zuivel",
       egg: "Eieren",
       produce: "Groente en fruit",

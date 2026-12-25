@@ -137,6 +137,9 @@ export const STYLE = `
   .lastrow button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 6px; cursor: pointer;
     border: 1px solid var(--divider-color); background: none; color: var(--primary-color); }
   .lastrow button.lastempty { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+  .pastnote { font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 8px; background: var(--secondary-background-color); color: var(--primary-text-color); }
+  .pastnote[hidden] { display: none; }
+  .pastnote small { display: block; margin-top: 4px; color: var(--secondary-text-color); }
   .quickrow { display: none; gap: 8px; margin-top: -4px; }
   .quickrow.visible { display: flex; }
   .quickrow button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 6px; cursor: pointer;

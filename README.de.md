@@ -52,11 +52,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.33:** **⚡ Schnelles Rezeptbuch** – und Dosen, Gläser und Trockenes gelten nach dem MHD nicht mehr als abgelaufen.
+>
 > **7.32:** **📴 Einkaufen ohne Netz** – die Liste bleibt sichtbar, Häkchen warten auf dem Handy und werden nachgeholt, nichts doppelt.
 >
 > **7.31:** **🔖 Eigene Barcode-Liste** – beim Nachkaufen stehen Größe, Leergewicht und Platz wieder da, auch ohne Internet.
->
-> **7.30:** **⏱ Diagnose** – zeigt Administratoren, wie schnell Larder startet und antwortet.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

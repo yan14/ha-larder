@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.33.0
+
+Block 118: shelf life, part 2, and a fast recipe book.
+
+- **The recipe book and the week plan open much faster.** For every ingredient of every recipe Larder checked the whole season calendar again and again, and for every planned dish it worked out all prices anew; both blocked Home Assistant meanwhile. Now it remembers the results. Measured with 300 recipes and 260 packs: recipe book 2.6 s → 0.3 s the first time after a start, then under 0.01 s; week plan 0.75 s → 0.13 s. The results are the same (#490).
+- **Closed or opened:** a closed can, a jar of jam or a bottle of ketchup keeps its long shelf life in the fridge, too; until now the short value for an opened one was used there. Opened packs, containers and chilled food keep the cautious values (#485).
+- **New rows for drinks:** plant-based drinks, juice, smoothies and fresh juice, soft drinks, mineral water and beer, closed and opened, each with its source or marked as Larder's own estimate. Dates already set, own values and rows chosen by hand stay (#485).
+- **A best-before date is no throw-away date:** closed cans and jars, dry goods and drinks past their date say "best before passed" instead of "expired", and the dialog names what to look at. The daily summary no longer tells you to empty them. Never for use-by food, chilled food, opened packs or containers (#486).
+- Date entities of such packs have the new attribute `past_ok` (`can`, `dry` or `drink`). Products that now have a drink row get the category `drink`. Everything else stays as it is.
+- The diagnosis page showed 0 journal entries; it now counts them (#490).
+
 ## 7.32.0
 
 Block 117: shopping without a connection.

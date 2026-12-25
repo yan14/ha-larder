@@ -33,6 +33,8 @@ BY_ROW: dict[str, float] = {
     "milk": 1.4,
     "yogurt": 1.7,
     "juice": 0.7,
+    "fresh_juice": 0.7,
+    "plant_drink": 1.0,  # 7.33: as plant-based food
     "egg": 3.0,
     "egg_boiled": 3.0,
     "egg_cooked": 3.0,
@@ -85,6 +87,7 @@ BY_GROUP: dict[str, float] = {
     "sweet": 2.0,
     "coffee": 4.0,
     "condiment": 1.5,
+    "drink": 0.7,  # 7.33: as juice
     "dish": 2.0,
 }
 DEFAULT = 2.0

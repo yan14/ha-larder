@@ -828,7 +828,7 @@ def test_plant_based_with_a_meat_word_is_plant_based():
         assert entry is not None and entry.id == "tofu", (content, entry and entry.id)
     # without a marker nothing changes; dishes and dairy alternatives keep their rows
     expected = {"Salami": "deli", "Hackfleisch": "ground_meat", "Bratwurst": "sausage_raw", "Vegetarische Frikadellen": "dish",
-                "Vegane Butter": "butter", "Sojajoghurt": "yogurt", "Oatly Barista": "milk", "Hafer Cuisine": "cream"}
+                "Vegane Butter": "butter", "Sojajoghurt": "yogurt", "Oatly Barista": "plant_drink", "Hafer Cuisine": "cream"}
     for content, entry_id in expected.items():
         assert find_entry(content).id == entry_id, content
 

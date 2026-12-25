@@ -52,11 +52,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.33:** **⚡ Fast recipe book** – and closed cans, jars and dry goods no longer count as expired after their best-before date.
+>
 > **7.32:** **📴 Shopping offline** – the list stays visible, ticks wait on the phone and are made up for, nothing twice.
 >
 > **7.31:** **🔖 Own barcode list** – when you buy something again its size, empty weight and place are there, offline, too.
->
-> **7.30:** **⏱ Diagnosis** – shows administrators how fast Larder starts and answers.
 
 All versions: [changelog](CHANGELOG.md).
 

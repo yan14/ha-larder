@@ -73,6 +73,7 @@ _TEXT = {
         "expired": lambda d: "abgelaufen" if d == -1 else f"seit {-d} Tagen abgelaufen",
         "empty_it": "sollte geleert werden",
         "do_not_eat": "⛔ nicht mehr essen",
+        "past_ok": "Mindesthaltbarkeit vorbei, oft noch gut – prüfen",  # 7.33 (#486)
         "use_by_in": lambda when: f"verbrauchen bis {when}",
         "quality_past": lambda d: "beste Qualität seit gestern vorbei" if d == -1 else f"beste Qualität seit {-d} Tagen vorbei",
         "use_soon": "bald verbrauchen",
@@ -107,6 +108,7 @@ _TEXT = {
         "expired": lambda d: "expired yesterday" if d == -1 else f"expired {-d} days ago",
         "empty_it": "should be emptied",
         "do_not_eat": "⛔ do not eat any more",
+        "past_ok": "best before passed, often still good – check it",  # 7.33 (#486)
         "use_by_in": lambda when: f"use by {when}",
         "quality_past": lambda d: "past its best quality since yesterday" if d == -1 else f"past its best quality for {-d} days",
         "use_soon": "use it soon",
@@ -141,6 +143,7 @@ _TEXT = {
         "expired": lambda d: "périmé depuis hier" if d == -1 else f"périmé depuis {-d} jours",
         "empty_it": "à vider",
         "do_not_eat": "⛔ ne plus consommer",
+        "past_ok": "date minimale dépassée, souvent encore bon – à vérifier",  # 7.33 (#486)
         "use_by_in": lambda when: f"à consommer jusqu'à {when}",
         "quality_past": lambda d: "meilleure qualité dépassée depuis hier" if d == -1 else f"meilleure qualité dépassée depuis {-d} jours",
         "use_soon": "à consommer bientôt",
@@ -175,6 +178,7 @@ _TEXT = {
         "expired": lambda d: "sinds gisteren verlopen" if d == -1 else f"sinds {-d} dagen verlopen",
         "empty_it": "moet geleegd worden",
         "do_not_eat": "⛔ niet meer eten",
+        "past_ok": "houdbaarheid voorbij, vaak nog goed – controleren",  # 7.33 (#486)
         "use_by_in": lambda when: f"te gebruiken tot {when}",
         "quality_past": lambda d: "beste kwaliteit sinds gisteren voorbij" if d == -1 else f"beste kwaliteit sinds {-d} dagen voorbij",
         "use_soon": "snel opmaken",
@@ -280,6 +284,8 @@ def build_summary(items: list[dict[str, Any]], language: str, medicines: bool = 
             when = f"{text['quality_past'](item['days_left'])}, {text['use_soon']}"
         elif use_by and item["days_left"] is not None:
             when = f"{when}, {text['do_not_eat']}" if expired_item else text["use_by_in"](when)
+        elif expired_item and item.get("past_ok") and not medicines:
+            when = f"{when}, {text['past_ok']}"
         elif expired_item:
             when = f"{when}, {text['dispose_it' if medicines else 'empty_it']}"
         lines.append(f"• {label}{place}: {when}")
@@ -301,6 +307,7 @@ _SPEECH = {
             if n == 1
             else f"{names} sind abgelaufen und sollten geleert werden."
         ),
+        "past_ok": lambda names, n: f"Bei {names} ist die Mindesthaltbarkeit vorbei, oft {'ist' if n == 1 else 'sind'} {'das' if n == 1 else 'sie'} noch gut: bitte prüfen.",
         "frozen_past": lambda names, n: f"{names} {'ist' if n == 1 else 'sind'} im Gefrierschrank über die beste Qualität hinaus und {'sollte' if n == 1 else 'sollten'} bald verbraucht werden.",
         "expired_dispose": lambda names, n: (
             f"{names} ist abgelaufen und sollte entsorgt werden."
@@ -318,6 +325,7 @@ _SPEECH = {
         "in_days": lambda d, names, n: f"{names} {'expires' if n == 1 else 'expire'} in {d} days.",
         "expired": lambda names, n: f"{names} {'has' if n == 1 else 'have'} expired and should be emptied.",
         "expired_dispose": lambda names, n: f"{names} {'has' if n == 1 else 'have'} expired and should be disposed of.",
+        "past_ok": lambda names, n: f"The best-before date of {names} has passed, often {'it is' if n == 1 else 'they are'} still good: please check.",
         "frozen_past": lambda names, n: f"{names} in the freezer {'is' if n == 1 else 'are'} past {'its' if n == 1 else 'their'} best quality and should be used soon.",
         "in": "in",
     },
@@ -330,6 +338,7 @@ _SPEECH = {
         "in_days": lambda d, names, n: f"{names} {'périme' if n == 1 else 'périment'} dans {d} jours.",
         "expired": lambda names, n: f"{names} {'est périmé et devrait être vidé' if n == 1 else 'sont périmés et devraient être vidés'}.",
         "expired_dispose": lambda names, n: f"{names} {'est périmé et devrait être jeté' if n == 1 else 'sont périmés et devraient être jetés'}.",
+        "past_ok": lambda names, n: f"La date minimale est dépassée pour {names}, souvent {'c’est' if n == 1 else 'ils sont'} encore bon{'' if n == 1 else 's'} : à vérifier.",
         "frozen_past": lambda names, n: f"{names} au congélateur {'a' if n == 1 else 'ont'} dépassé la meilleure qualité et {'devrait' if n == 1 else 'devraient'} être consommé{'' if n == 1 else 's'} bientôt.",
         "in": "dans",
     },
@@ -342,6 +351,7 @@ _SPEECH = {
         "in_days": lambda d, names, n: f"Over {d} dagen {'verloopt' if n == 1 else 'verlopen'} {names}.",
         "expired": lambda names, n: f"{names} {'is verlopen en moet' if n == 1 else 'zijn verlopen en moeten'} geleegd worden.",
         "expired_dispose": lambda names, n: f"{names} {'is verlopen en moet' if n == 1 else 'zijn verlopen en moeten'} weggegooid worden.",
+        "past_ok": lambda names, n: f"De houdbaarheidsdatum van {names} is voorbij, vaak {'is het' if n == 1 else 'zijn ze'} nog goed: graag controleren.",
         "frozen_past": lambda names, n: f"{names} in de vriezer {'is' if n == 1 else 'zijn'} over de beste kwaliteit heen en {'moet' if n == 1 else 'moeten'} snel op.",
         "in": "in",
     },
@@ -372,6 +382,7 @@ def build_speech(items: list[dict[str, Any]], language: str, limit: int = MAX_SP
     unnamed = pick(_TEXT, language)["unnamed"]
     groups: dict[int, list[str]] = {}
     expired: list[str] = []
+    past_ok: list[str] = []  # 7.33 (#486): closed cans and dry goods – to look at, not to empty
     frozen: list[str] = []  # 5.8 (#156): past the best quality in the freezer, not "expired"
     for item in items:
         name = _voucher_label(item, language, spoken=True) if item.get("kind") == KIND_VOUCHER else (item["content"] or item["name"] or unnamed).strip()
@@ -379,13 +390,15 @@ def build_speech(items: list[dict[str, Any]], language: str, limit: int = MAX_SP
             continue
         if item["days_left"] < 0 and item.get("frozen") and not medicines:
             frozen.append(name)
+        elif item["days_left"] < 0 and item.get("past_ok") and not medicines:
+            past_ok.append(name)
         elif item["days_left"] < 0:
             # name the container for expired food too, so it is clear which one to empty
             box = (item.get("name") or "").strip()
             expired.append(f"{name} {text['in']} {box}" if item["content"] and box and box != name and not medicines else name)
         else:
             groups.setdefault(item["days_left"], []).append(name)
-    ordered = [(d, groups[d]) for d in sorted(groups)] + ([(-2, frozen)] if frozen else []) + ([(-1, expired)] if expired else [])
+    ordered = [(d, groups[d]) for d in sorted(groups)] + ([(-3, past_ok)] if past_ok else []) + ([(-2, frozen)] if frozen else []) + ([(-1, expired)] if expired else [])
     sentences: list[str] = []
     spoken = 0
     skipped = 0
@@ -399,7 +412,9 @@ def build_speech(items: list[dict[str, Any]], language: str, limit: int = MAX_SP
         skipped += len(names) - len(shown)
         joined = _join(shown, text["and"])
         count = len(shown)
-        if days == -2:
+        if days == -3:
+            sentences.append(text["past_ok"](joined, count))
+        elif days == -2:
             sentences.append(text["frozen_past"](joined, count))
         elif days < 0:
             sentences.append(text["expired_dispose" if medicines else "expired"](joined, count))
@@ -518,6 +533,8 @@ def collect_expiring(
                 **({"frozen": True} if state is not None and state.attributes.get("storage") == "freezer" else {}),
                 # 6.25 (#250, #189): use-by date (no grace days) and thawed on this day
                 **({"use_by": True} if state is not None and state.attributes.get("use_by") else {}),
+                # 7.33 (#486): closed, often still good after the best-before date
+                **({"past_ok": state.attributes["past_ok"]} if state is not None and state.attributes.get("past_ok") else {}),
                 **({"thawed": state.attributes["thawed"]} if state is not None and state.attributes.get("thawed") else {}),
                 **({"value": _voucher_value(content_state)} if voucher else {}),
             }

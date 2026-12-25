@@ -130,7 +130,7 @@ async def async_diagnosis(hass: HomeAssistant) -> dict[str, Any]:
     entries = Counter(kind_of(e) for e in hass.config_entries.async_entries(DOMAIN) if e.data.get(CONF_CC))
     records = {
         "history": len(getattr(data.get("history"), "records", None) or []),
-        "journal": len(getattr(data.get("journal"), "entries", None) or []),
+        "journal": len(getattr(data.get("journal"), "records", None) or []),
         "log": len(getattr(data.get("leisure_log"), "entries", None) or []),
     }
     integration = await async_get_integration(hass, DOMAIN)

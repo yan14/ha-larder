@@ -359,18 +359,22 @@ async def _async_use_up(
     return {"emptied": emptied, "taken": taken}
 
 
-def recipe_cost(hass: HomeAssistant, lines: list[str], items: list[dict[str, Any]]) -> dict[str, Any]:
+def recipe_cost(
+    hass: HomeAssistant, lines: list[str], items: list[dict[str, Any]], products: dict[str, dict[str, Any]] | None = None
+) -> dict[str, Any]:
     """6.14 (#260): roughly what these ingredient lines cost, from the prices in the stock.
 
     Proportional when amount and size are known (200 g of a 500 g pack), by the piece for counts, else one pack.
     Lines without a known price count as `unpriced`; salt, pepper and the like are left out.
+    `products` (7.33, #490): the product overview by key, when the caller asks for several dishes.
     """
     from .stock_view import stock_overview  # noqa: PLC0415 - avoids an import cycle
 
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     if stock is None:
         return {"total": None, "unpriced": 0}
-    products = {p["key"]: p for p in stock_overview(hass, stock.minimums, stock)}
+    if products is None:
+        products = {p["key"]: p for p in stock_overview(hass, stock.minimums, stock)}
     total = 0.0
     priced = unpriced = 0
     for row in match_ingredients(lines, items):
@@ -402,6 +406,15 @@ def recipe_cost(hass: HomeAssistant, lines: list[str], items: list[dict[str, Any
         total += cost
         priced += 1
     return {"total": round(total, 2) if priced else None, "unpriced": unpriced}
+
+
+async def async_recipe_lines(hass: HomeAssistant, recipe: dict[str, Any], servings: int | None = None) -> list[str]:
+    """7.33 (#490): only the lines for `servings` – the week plan needs neither stock check nor cost of `async_recipe_info`."""
+    base = servings_of(recipe)
+    want = servings or base
+    factor = (want / base) if base and want else 1.0
+    comma = (hass.config.language or "en")[:2] in ("de", "fr", "nl")
+    return [line for line, _, _ in expand_recipe(recipe, (await async_get_recipe_book(hass)).as_list(), factor, comma)]
 
 
 async def async_recipe_info(hass: HomeAssistant, recipe: dict[str, Any], servings: int | None = None) -> dict[str, Any]:

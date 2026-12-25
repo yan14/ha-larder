@@ -33,7 +33,7 @@ def _days(content, place, *, opened=False, row=None):
     ("Tomatensuppe Tüte", "dry_mix"), ("Knäckebrot", "crispbread"),
     # fresh food stays fresh
     ("Tomaten", "vegetables"), ("Mais", "vegetables"), ("Grüne Bohnen", "vegetables"), ("Champignons", "mushroom"), ("Ananas", "fruit"), ("Milch", "milk"),
-    ("Länger haltbare Frischmilch", "milk"), ("Hafermilch", "milk"), ("Sahne", "cream"), ("Thunfisch", "fish"), ("Wiener Würstchen", "deli"), ("Tomatensoße", "soup"),
+    ("Länger haltbare Frischmilch", "milk"), ("Hafermilch", "plant_drink"), ("Sahne", "cream"), ("Thunfisch", "fish"), ("Wiener Würstchen", "deli"), ("Tomatensoße", "soup"),
     ("Glasnudeln", "pasta"), ("Linsen", "legumes"), ("Erdbeermarmelade im Glas", "jam"), ("Milchreis", "dish"),
     # "Dose 3" is a container of Larder, no can
     ("Chili Dose 3", "dish"), ("Gulasch", "dish"),

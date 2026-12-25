@@ -663,6 +663,7 @@ class DoseCard {
       <div class="row quantityrow"><label data-l="quantity"></label><span class="qty"><input data-f="quantity" type="number" min="0" max="9999" step="1" inputmode="numeric"><select data-f="unit"></select><button class="take" type="button">−1</button></span></div>
       <div class="lastrow" hidden><span class="lasttext"></span><button class="lastempty" type="button"></button><button class="lastkeep" type="button"></button></div>
       <div class="row bbrow"><label data-l="bestBefore"></label><input data-f="bestBefore" type="date"><button class="datephoto" type="button" hidden>📷</button><input class="datefile" type="file" accept="image/*" capture="environment" hidden><span class="badge"></span></div>
+      <div class="pastnote" role="note" hidden></div>
       <div class="quickrow"><button class="plus1" type="button"></button><button class="opened" type="button"></button><button class="thawed" type="button"></button></div>
       <div class="row filledrow"><label data-l="filledAt"></label><input data-f="filledAt" type="datetime-local"><button class="now" type="button"></button></div>
       <div class="estimaterow"><button class="estimate" type="button"></button><span class="tip" role="status"></span></div>
@@ -1609,13 +1610,25 @@ class DoseCard {
     badge.className = "badge";
     badge.textContent = "";
     const days = isValidState(date) ? daysUntil(date.state) : null;
+    // 7.33 (#486): a closed can or dry goods past the date – what to look at instead of throwing it away
+    const past = days !== null && days < 0 && date.attributes ? t.pastNote[date.attributes.past_ok] : null;
+    const note = this.q(".pastnote");
+    note.hidden = !past;
+    note.textContent = "";
+    if (past) {
+      const head = document.createElement("strong");
+      head.textContent = t.pastNote.head;
+      const source = document.createElement("small");
+      source.textContent = t.pastNote.source[date.attributes.past_ok];
+      note.append(head, ` ${past} `, source);
+    }
     if (days !== null) {
       if (days < 0 && date.attributes && date.attributes.storage === "freezer") {
         badge.className = "badge soon"; // 5.8: frozen – past the best quality, still safe
         badge.textContent = t.qualityPastSince(-days);
       } else if (days < 0) {
-        badge.className = "badge expired";
-        badge.textContent = t.expiredSince(-days);
+        badge.className = past ? "badge soon" : "badge expired";
+        badge.textContent = past ? t.pastNote.badge(-days) : t.expiredSince(-days);
       } else if (days <= soonDaysOf(date)) {
         badge.className = "badge soon";
         badge.textContent = days === 0 ? t.expiresToday : t.expiresInDays(days);

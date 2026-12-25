@@ -35,6 +35,7 @@ Mehr: [Einlagern](gut-zu-wissen.md#einlagern-überall-dieselben-regeln)
 
 - auf der Startseite und in der täglichen Push
 - Larder [schätzt das MHD](best-before.md#mhd-schätzung) aus einer Haltbarkeitstabelle (optional ✨), auch vom Foto ✨; eigene Haltbarkeit pro Produkt 🔑
+- [das MHD ist kein Wegwerfdatum](best-before.md#das-mhd-ist-kein-wegwerfdatum): bei geschlossenen Dosen, Gläsern und Trockenem sagt Larder, worauf du achten solltest
 - [Angebrochenes](containers.md#angebrochene-packungen): wie lange etwas nach dem Öffnen hält
 - [sicher lagern](gut-zu-wissen.md#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren): Verbrauchsdatum für rohes Fleisch und Fisch, *aufgetaut – nicht wieder einfrieren*
 - *Einfrieren statt wegwerfen* und mehr zum [Wegwerfen vermeiden](gut-zu-wissen.md#weniger-wegwerfen)

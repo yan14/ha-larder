@@ -63,9 +63,11 @@ def suggest_best_before(
     # 6.3: the row chosen for the product (by you or from Open Food Facts) before the name
     row, _ = stock.table_row(content, {"table": pack.get("table")})
     entry = shelf_life.entry_by_id(row) or shelf_life.find_entry(content)
-    if entry is None or entry.id in shelf_life.SEALED or not (entry.perishable or entry.cat in TABLE_CATEGORIES):
+    if entry is None or (entry.id in shelf_life.SEALED and entry.id not in ("juice", "plant_drink")) or not (entry.perishable or entry.cat in TABLE_CATEGORIES):
         return None
     context = storage_context(hass, cc)
+    if entry.id in shelf_life.SEALED and not _is_chilled(hass, device_id):
+        return None  # months without cooling: the printed date counts, nothing is invented
     try:
         result = shelf_life.lookup(
             content,
@@ -76,6 +78,7 @@ def suggest_best_before(
             language=hass.config.language or "en",
             storage_hint=context.storage_hint,
             entry_id=entry.id,
+            closed=not pack.get("opened"),  # 7.33 (#485)
         )
     except (shelf_life.TableNoMatch, shelf_life.TableUnknownStorage, shelf_life.TableUnsuitable):
         return None

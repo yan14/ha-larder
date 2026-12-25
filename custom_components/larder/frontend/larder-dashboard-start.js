@@ -505,7 +505,7 @@ export function installStart(Dashboard, deps) {
       const days = since(row.opened);
       text.append(el("span", "name", row.content), el("span", "sub", [row.opened ? t.openedFor(days, fmtShort(row.opened, lang)) : null, row.areaName, row.compartment].filter(Boolean).join(" · ")));
       line.append(el("span", "ico", "🔓"), text);
-      if (row.days !== null) line.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy)));
+      if (row.days !== null) line.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk)));
       line.addEventListener("click", () => this.openContainer(row));
       box.append(line);
     }

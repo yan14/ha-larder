@@ -3,7 +3,7 @@
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/best-before.md)
 
 <!-- toc -->
-- **[Die Tabelle](#die-tabelle)**: [Welche Zeile zählt](#welche-zeile-zählt)
+- **[Die Tabelle](#die-tabelle)**: [Das MHD ist kein Wegwerfdatum](#das-mhd-ist-kein-wegwerfdatum) · [Welche Zeile zählt](#welche-zeile-zählt)
 - **[KI (optional)](#ki-optional)**: [Wer die KI nutzen darf](#wer-die-ki-nutzen-darf)
 - **[Benutzen](#benutzen)**
 - **[Gemerkte Schätzungen verwalten](#gemerkte-schätzungen-verwalten)**
@@ -22,7 +22,7 @@ Von dir korrigierte Werte haben immer Vorrang (siehe „Merken“).
 
 ## Die Tabelle
 
-Über 50 Einträge für gängige Lebensmittel: Gerichte und Reste, Suppen, rohes Fleisch, Fisch, Wurst, Milchprodukte, Käse, Eier, Obst und Gemüse, Brot und Kuchen, Nudeln, Reis, Mehl, Nüsse, Kaffee, Tee, Gewürze und mehr. Zu jedem Eintrag kennt sie die Haltbarkeit im **Kühlschrank**, im **0-Grad-Fach**, im **Gefrierschrank** und im **Vorrat**. Gehört ein Lebensmittel nicht an einen Ort (z. B. Salat in den Gefrierschrank oder rohes Fleisch in den Vorrat), sagt sie das und denkt sich **kein** Datum aus.
+Über 70 Einträge für gängige Lebensmittel: Gerichte und Reste, Suppen, rohes Fleisch, Fisch, Wurst, Milchprodukte, Käse, Eier, Obst und Gemüse, Brot und Kuchen, Nudeln, Reis, Mehl, Nüsse, Kaffee, Tee, Gewürze und mehr. Zu jedem Eintrag kennt sie die Haltbarkeit im **Kühlschrank**, im **0-Grad-Fach**, im **Gefrierschrank** und im **Vorrat**. Gehört ein Lebensmittel nicht an einen Ort (z. B. Salat in den Gefrierschrank oder rohes Fleisch in den Vorrat), sagt sie das und denkt sich **kein** Datum aus.
 
 So wird eine Dose zugeordnet:
 
@@ -39,6 +39,31 @@ So wird eine Dose zugeordnet:
 **Quellen (seit 5.6).** Jede Zeile nennt, woher ihre Werte kommen; Tipp und [gemerkte Schätzungen](#gemerkte-schätzungen-verwalten) zeigen es an: die **USDA-FSIS Cold Food Storage Chart** (Gerichte und Reste, Suppen, fertige Salate, Fleisch, Geflügel, Fisch, Aufschnitt, rohe Bratwurst, Speck, Eier), der **USDA FoodKeeper** (Milch, Joghurt, Sahne, Butter, Käse, Saft, Salat, Pilze, Soßen und Marmelade) und **Lagertabellen der US-Extension-Dienste auf USDA-Basis** (Beeren, Zitrusfrüchte, Äpfel, Kartoffeln und Zwiebeln, getrocknete Hülsenfrüchte, Wild). Seit 5.7 auch deutsche Verbraucherinfos: gekochter Reis 1 Tag im Kühlschrank (Verbraucherzentrale / DGE, wegen *Bacillus cereus*), Eier nach FSIS und Verbraucherzentrale (MHD 28 Tage nach dem Legen, einmal gekühlt gekühlt lassen). Bei einer Spanne gilt der untere Wert, z. B. Steak 3 Tage im Kühlschrank (FSIS: 3 bis 5) und 4 Monate eingefroren (4 bis 12). Zeilen ohne bestätigte Quelle (z. B. Brot, Kuchen, Nudeln, Kaffee, Gewürze) sagen das: *ohne bestätigte Quelle – vorsichtige Schätzung von Larder*. Das 0-Grad-Fach hat keine eigene Quelle und bekommt etwas mehr als der Kühlschrank.
 
 **Dosen, Gläser, H-Milch und Trockenes (seit 7.29).** *Gehackte Tomaten*, *Kidneybohnen*, *Mais (Dose)*, *Apfelmus*, *H-Milch*, *Pilze getrocknet*, *Tütensuppe* und *Knäckebrot* haben eigene Zeilen. Larder erkennt sie am Namen (auch an *Dose*, *im Glas*, *H-*, *haltbar*, *getrocknet*) oder an der Kategorie aus Open Food Facts. Geschlossen im Vorrat: Gemüse, Fleisch und Suppen 2 Jahre, Tomaten und Obst 1 Jahr, H-Milch 90 Tage. Geöffnet im Kühlschrank: 3 bis 5 Tage. Umgefüllt in eine Dose oder angebrochen schätzt Larder dafür im Vorratsschrank kein Datum – das hält nur in der geschlossenen Packung. Das aufgedruckte MHD geht immer vor; gesetzte Daten, eigene Werte und von Hand gewählte Zeilen bleiben.
+
+**Geschlossen oder geöffnet (seit 7.33).** Eine geschlossene Packung, die keine Kühlung braucht (Dosen, Marmelade, Ketchup, Senf, H-Milch, Limonade …), behält auch im Kühlschrank ihre lange Haltbarkeit. Sobald du sie als geöffnet markierst, gilt der kurze Wert. Lebensmittel, die es auch gekühlt zu kaufen gibt (z. B. Tortellini, Oliven), bleiben beim vorsichtigen Wert.
+
+**Getränke (seit 7.33):**
+
+| Getränk | geschlossen im Vorrat | geschlossen im Kühlschrank | geöffnet | Quelle |
+|---|---|---|---|---|
+| Pflanzendrink | 90 Tage | 7 Tage | 7 Tage | ÖKO-TEST, USDA FoodKeeper |
+| Saft, Nektar | 180 Tage | 21 Tage | 7 Tage | Verbraucherzentrale, USDA FoodKeeper |
+| Smoothie, frisch gepresster Saft | – | 7 Tage | 7 Tage | USDA FoodKeeper |
+| Limonade, Cola, Schorle | 240 Tage | 240 Tage | 2 Tage | Clemson Extension, geöffnet USDA FoodKeeper |
+| Mineralwasser | 2 Jahre | 2 Jahre | 3 Tage | Clemson Extension, geöffnet Schätzung von Larder |
+| Bier, Radler | 180 Tage | 180 Tage | 1 Tag | Schätzung von Larder |
+
+Säfte und Pflanzendrinks gibt es gekühlt und ungekühlt zu kaufen. Im Kühlschrank nimmt Larder deshalb den kurzen Wert der gekühlten Ware und sagt im Tipp dazu, dass sonst das aufgedruckte Datum gilt.
+
+### Das MHD ist kein Wegwerfdatum
+
+Seit 7.33 steht bei geschlossenen Dosen, Gläsern, Trockenem und haltbaren Getränken nach dem Datum **MHD … vorbei** statt *abgelaufen*, und der Dialog sagt, worauf du achten solltest:
+
+- **Dosen und Gläser:** unbeschädigt oft noch Jahre gut. Nicht mehr essen bei gewölbtem Deckel, starken Knicken oder Dellen oder ungewohntem Aussehen und Geruch ([Verbraucherzentrale](https://www.verbraucherzentrale.de/wissen/lebensmittel/auswaehlen-zubereiten-aufbewahren/konserven-haltbarkeit-und-lagerung-58933)).
+- **Trockenes:** ansehen und riechen (Motten, Schimmel, ranzig). Vollkorn hält kürzer; bei Eiernudeln zeigt Larder den Hinweis nicht (Stiftung Warentest).
+- **Getränke:** ansehen, riechen, probieren (Arbeiterkammer Oberösterreich).
+
+Den Hinweis gibt es **nie** bei Lebensmitteln mit Verbrauchsdatum, bei gekühlter Ware, geöffneten Packungen und umgefüllten Dosen. Die tägliche Zusammenfassung sagt dann „oft noch gut – prüfen“ statt „sollte geleert werden“.
 
 Die Werte sind bewusst vorsichtig gewählt. Es sind Faustwerte für zu Hause, **keine Garantie für Lebensmittelsicherheit**. Bei gekauften Produkten ist das aufgedruckte MHD verlässlicher. Schreibe „gekocht“ oder „geöffnet“ in den Inhalt, wenn es darauf ankommt. Ein Wert passt nicht oder ein Lebensmittel fehlt? Die Einträge stehen in `custom_components/larder/shelf_life.py`; Issues und Pull Requests sind willkommen.
 

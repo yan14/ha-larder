@@ -111,7 +111,8 @@ async def test_product_view_brings_stock_and_history_together(hass: HomeAssistan
 
 def test_every_row_names_its_source() -> None:
     """5.6 (#151): every row either has a confirmed source or says it is Larder's own estimate."""
-    allowed = {shelf_life.FSIS, shelf_life.FOODKEEPER, shelf_life.EXTENSION, shelf_life.CONSUMER_DE, shelf_life.BVL, shelf_life.OWN, f"{shelf_life.FSIS}, Verbraucherzentrale"}
+    allowed = {shelf_life.FSIS, shelf_life.FOODKEEPER, shelf_life.EXTENSION, shelf_life.CONSUMER_DE, shelf_life.BVL, shelf_life.OWN, f"{shelf_life.FSIS}, Verbraucherzentrale",
+               shelf_life.PLANT_DRINK, shelf_life.JUICE, shelf_life.CLEMSON}
     for entry in shelf_life.ENTRIES:
         assert shelf_life.source_of(entry.id) in allowed
     assert set(shelf_life.SOURCES) <= {e.id for e in shelf_life.ENTRIES}

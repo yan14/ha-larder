@@ -223,6 +223,7 @@ class LarderContent(TextEntity, LarderResettable):
             merged = {**self._product, **data}
             self._product = clean_product({k: v for k, v in merged.items() if v not in (None, "")})
         self.async_write_ha_state()
+        self._refresh_date()
         stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
         self._remember_ean(stock)
         if stock is not None and self._kind in PACK_KINDS and self._product and (self._attr_native_value or "").strip():
@@ -236,9 +237,17 @@ class LarderContent(TextEntity, LarderResettable):
     async def async_set_value(self, value: str) -> None:
         self._attr_native_value = value
         self.async_write_ha_state()
+        self._refresh_date()
         if value.strip():
             (await async_get_estimator(self.hass)).remember_content(value)
             self._remember_ean(self.hass.data.get(DOMAIN, {}).get(DATA_STOCK))
+
+    def _refresh_date(self) -> None:
+        """7.33 (#486): what the date says (use-by, often still good) depends on the contents and on being opened."""
+        entry = self.registry_entry and self.hass.config_entries.async_get_entry(self.registry_entry.config_entry_id)
+        best = (getattr(getattr(entry, "runtime_data", None), "resettable", None) or {}).get("best_before")
+        if best is not None and best.hass is not None:
+            best.async_write_ha_state()
 
     def _remember_ean(self, stock) -> None:
         """Remember barcode → own name (a later scan finds the product even after renaming)."""

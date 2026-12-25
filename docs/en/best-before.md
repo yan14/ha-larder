@@ -3,7 +3,7 @@
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/best-before.md)
 
 <!-- toc -->
-- **[The table](#the-table)**: [Which row counts](#which-row-counts)
+- **[The table](#the-table)**: [Best before is no throw-away date](#best-before-is-no-throw-away-date) · [Which row counts](#which-row-counts)
 - **[AI (optional)](#ai-optional)**: [Who may use the AI](#who-may-use-the-ai)
 - **[Using it](#using-it)**
 - **[Managing remembered estimates](#managing-remembered-estimates)**
@@ -22,7 +22,7 @@ Values you corrected yourself always come first (see "Remembering").
 
 ## The table
 
-More than 50 entries for common food: dishes and leftovers, soups, raw meat, fish, cold cuts, dairy, cheese, eggs, fruit and vegetables, bread and cake, pasta, rice, flour, nuts, coffee, tea, spices and more. For each entry it knows the shelf life in **fridge**, **0 °C compartment**, **freezer** and **pantry**. Where a food does not belong in a place (for example lettuce in the freezer or raw meat in the pantry) it says so and does **not** make up a date.
+More than 70 entries for common food: dishes and leftovers, soups, raw meat, fish, cold cuts, dairy, cheese, eggs, fruit and vegetables, bread and cake, pasta, rice, flour, nuts, coffee, tea, spices and more. For each entry it knows the shelf life in **fridge**, **0 °C compartment**, **freezer** and **pantry**. Where a food does not belong in a place (for example lettuce in the freezer or raw meat in the pantry) it says so and does **not** make up a date.
 
 How a container is matched:
 
@@ -39,6 +39,31 @@ How a container is matched:
 **Sources (since 5.6).** Every row names where its values come from, and the tip and the [remembered estimates](#managing-remembered-estimates) show it: the **USDA-FSIS Cold Food Storage Chart** (dishes and leftovers, soups, prepared salads, meat, poultry, fish, cold cuts, raw sausage, bacon, eggs), the **USDA FoodKeeper** (milk, yogurt, cream, butter, cheese, juice, lettuce, mushrooms, condiments and jam) and **USDA-based extension charts** (berries, citrus, apples, potatoes and onions, dried pulses, game). Since 5.7 also German consumer advice: cooked rice 1 day in the fridge (Verbraucherzentrale / DGE, because of *Bacillus cereus*), eggs as FSIS and Verbraucherzentrale (best before 28 days after laying, keep them cold once they were). For a range the lower value is used, e.g. steaks 3 days in the fridge (FSIS: 3 to 5) and 4 months in the freezer (4 to 12). Rows without a confirmed source (e.g. bread, cake, pasta, coffee, spices) say so: *no confirmed source – Larder's cautious estimate*. The 0 °C compartment has no source of its own and gets a little more than the fridge.
 
 **Cans, jars, UHT milk and dried food (since 7.29).** *Chopped tomatoes*, *kidney beans*, *canned corn*, *apple sauce*, *UHT milk*, *dried mushrooms*, *instant soup* and *crispbread* have rows of their own. Larder recognises them by the name (also by *canned*, *tinned*, *UHT*, *dried*) or by the category from Open Food Facts. Closed in the pantry: vegetables, meat and soups 2 years, tomatoes and fruit 1 year, UHT milk 90 days. Opened in the fridge: 3 to 5 days. Refilled into a container or opened, Larder gives them no date in the pantry – they only keep there in the closed pack. The printed date always comes first; dates already set, your own values and rows chosen by hand stay.
+
+**Closed or opened (since 7.33).** A closed pack that needs no cooling (cans, jam, ketchup, mustard, UHT milk, soft drinks …) keeps its long shelf life in the fridge, too. As soon as you mark it as opened, the short value applies. Food that is also sold chilled (e.g. tortellini, olives) keeps the cautious value.
+
+**Drinks (since 7.33):**
+
+| Drink | closed in the pantry | closed in the fridge | opened | Source |
+|---|---|---|---|---|
+| Plant-based drink | 90 days | 7 days | 7 days | ÖKO-TEST, USDA FoodKeeper |
+| Juice, nectar | 180 days | 21 days | 7 days | Verbraucherzentrale, USDA FoodKeeper |
+| Smoothie, fresh juice | – | 7 days | 7 days | USDA FoodKeeper |
+| Lemonade, cola, soft drinks | 240 days | 240 days | 2 days | Clemson Extension, opened USDA FoodKeeper |
+| Mineral water | 2 years | 2 years | 3 days | Clemson Extension, opened Larder's estimate |
+| Beer, shandy | 180 days | 180 days | 1 day | Larder's estimate |
+
+Juice and plant-based drinks are sold chilled and uncooled. In the fridge Larder therefore takes the short value of chilled products and adds in the tip that otherwise the printed date counts.
+
+### Best before is no throw-away date
+
+Since 7.33 closed cans and jars, dry goods and long-life drinks past their date say **best before passed …** instead of *expired*, and the dialog names what to look at:
+
+- **Cans and jars:** undamaged ones are often good for years. Do not eat them if the lid bulges, they are badly creased or dented, or look or smell unusual ([Verbraucherzentrale, in German](https://www.verbraucherzentrale.de/wissen/lebensmittel/auswaehlen-zubereiten-aufbewahren/konserven-haltbarkeit-und-lagerung-58933)).
+- **Dry goods:** look and smell (moths, mould, rancid). Wholegrain keeps shorter; for egg noodles Larder does not show the hint (Stiftung Warentest).
+- **Drinks:** look, smell, taste (Arbeiterkammer Oberösterreich).
+
+The hint **never** appears for food with a use-by date, chilled food, opened packs or food moved into a container. The daily summary then says "often still good – check it" instead of "should be emptied".
 
 The values are deliberately cautious. They are rules of thumb for the home, **not a food-safety guarantee**. For bought products the printed best-before date is more reliable. Write "cooked" or "opened" into the contents if it matters. Spotted a value that is off or a food that is missing? Entries are listed in `custom_components/larder/shelf_life.py`; issues and pull requests are welcome.
 

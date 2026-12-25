@@ -184,6 +184,8 @@ class LarderBestBefore(DateEntity, LarderResettable):
         # 6.25 (#250): raw meat, poultry and fish – a use-by date (not in the freezer)
         if not frozen and self._use_by():
             attrs["use_by"] = True
+        elif (hint := self._past_ok()) is not None:
+            attrs["past_ok"] = hint  # 7.33 (#486): closed, often still good after the date
         # 6.25 (#189, #190): thawed on this day
         if self._thawed:
             attrs["thawed"] = self._thawed
@@ -197,6 +199,14 @@ class LarderBestBefore(DateEntity, LarderResettable):
         if isinstance(own, bool):
             return own
         return shelf_life.is_use_by(content.state, self.hass.config.language or "de", content.attributes.get("table"))
+
+    def _past_ok(self) -> str | None:
+        content = self._sibling_state("text", "content")
+        if self._kind != KIND_PACK or content is None or content.state in (STATE_UNKNOWN, STATE_UNAVAILABLE) or self._thawed:
+            return None
+        if not self._sealed(content):
+            return None
+        return shelf_life.past_ok(content.state.strip(), self._storage_kind(), self.hass.config.language or "de", content.attributes.get("table"))
 
     def device_entry_id(self) -> str | None:
         return self.registry_entry.device_id if self.registry_entry else None
@@ -400,6 +410,7 @@ class LarderBestBefore(DateEntity, LarderResettable):
                 language=language,
                 entry_id=row,
                 sealed=self._sealed(content_state),
+                closed=self._sealed(content_state),
             )
             best = estimate_best_before(filled, estimate.days)
             if apply:

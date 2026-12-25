@@ -12,6 +12,7 @@ the suggestion is accepted in the dashboard (like a normal entry in the week pla
 from __future__ import annotations
 
 from datetime import date, timedelta
+from functools import lru_cache
 import logging
 import re
 from typing import Any
@@ -42,14 +43,20 @@ MAX_ITEMS = 30
 _STOP = {"und", "mit", "der", "die", "das", "von", "and", "with", "the", "rest", "reste", "portion", "portionen"}
 
 
+@lru_cache(maxsize=8192)
+def word_tuple(text: str) -> tuple[str, ...]:
+    """The words of a text, remembered (7.33, #490): the recipe book and the week plan ask for the same ones again and again."""
+    return tuple(w for w in re.sub(r"[^\w]+", " ", (text or "").casefold()).split() if len(w) >= 3 and w not in _STOP)
+
+
 def _words(text: str) -> list[str]:
-    return [w for w in re.sub(r"[^\w]+", " ", (text or "").casefold()).split() if len(w) >= 3 and w not in _STOP]
+    return list(word_tuple(text))
 
 
 def uses_content(line: str, content: str) -> bool:
     """Does this ingredient line name the content of a container? (all words of the content, also as the start of a word)"""
-    words = _words(content)
-    have = _words(line)
+    words = word_tuple(content)
+    have = word_tuple(line)
     def hit(w: str, h: str) -> bool:
         # start of a word in both directions ("Tomaten"/"Tomatensoße"), for longer words also compounds ("Rinderhack")
         return h == w or (len(h) >= 4 and (h.startswith(w) or w.startswith(h))) or (len(w) >= 4 and w in h)

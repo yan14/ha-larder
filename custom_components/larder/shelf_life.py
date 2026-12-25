@@ -131,6 +131,10 @@ TIPS: dict[str, tuple[str, str]] = {
         "Dunkel und luftdicht lagern. Bei Kaffeebohnen zählt das Röstdatum mehr als das Befüll-Datum.",
         "Store dark and airtight. For coffee beans the roast date matters more than the filling date.",
     ),
+    "drink": (
+        "Nach dem Öffnen gut verschlossen im Kühlschrank lagern und rasch trinken.",
+        "Once opened, keep tightly closed in the fridge and drink it soon.",
+    ),
     "sweet": (
         "Kühl und trocken lagern.",
         "Store cool and dry.",
@@ -143,7 +147,7 @@ TIPS: dict[str, tuple[str, str]] = {
 # "~a" is a weak keyword that only counts if nothing else matches ("filet").
 # Increase TABLE_VERSION when entries or the detection change: remembered table values
 # are then calculated anew (own corrections stay).
-TABLE_VERSION = 13  # 13: cans, jars, UHT and dried food (7.29); 12: words of the user's language first, Pommes (chips) as a dish, Wild (6.2); 11: plant-based with a meat word (vegan salami, veggie mince …), Oatly, Cuisine, mortadella (6.1.1); 10: French/Dutch keywords only as a fallback, Preiselbeeren as jam (6.0.1); 9: French and Dutch names, keywords and places (6.0); 8: German sources (cooked rice, eggs), game (UNL); 7: values checked against sources (SOURCES), raw sausage and bacon; 6: condiments split, values after opening (OPENED); 3: several contents (comma) estimated one by one; 4: plant-based, soup pasta, bagels; 5: condiments, game, fish
+TABLE_VERSION = 14  # 14: drinks, closed packs (7.33); 13: cans, jars, UHT and dried food (7.29); 12: words of the user's language first, Pommes (chips) as a dish, Wild (6.2); 11: plant-based with a meat word (vegan salami, veggie mince …), Oatly, Cuisine, mortadella (6.1.1); 10: French/Dutch keywords only as a fallback, Preiselbeeren as jam (6.0.1); 9: French and Dutch names, keywords and places (6.0); 8: German sources (cooked rice, eggs), game (UNL); 7: values checked against sources (SOURCES), raw sausage and bacon; 6: condiments split, values after opening (OPENED); 3: several contents (comma) estimated one by one; 4: plant-based, soup pasta, bagels; 5: condiments, game, fish
 ENTRIES: tuple[Entry, ...] = (
     # --- Dishes and leftovers (priority 3) ---
     _e("dish", "Gericht / Reste", "Dish / leftovers", "dish",
@@ -262,7 +266,7 @@ ENTRIES: tuple[Entry, ...] = (
        "joghurt|yoghurt|yogurt|quark|skyr|kefir|schmand|sauerrahm|sour cream|saure sahne",
        7, 10, 30, None, pri=2, perishable=True),
     _e("milk", "Milch", "Milk", "dairy",
-       "milch|milk|buttermilch|hafermilch|haferdrink|sojadrink|mandelmilch|pflanzendrink|oat drink|oatly|alpro drink",
+       "milch|milk|buttermilch",
        7, 8, 90, None, pri=2, perishable=True),
     _e("cream", "Sahne", "Cream", "dairy",
        "sahne|schlagsahne|cream|creme fraiche|schlagobers|kochcreme|hafer cuisine|soja cuisine|cuisine|schlagrahm|kochrahm|halbrahm|vollrahm|kaffeerahm|doppelrahm|=rahm",
@@ -328,9 +332,26 @@ ENTRIES: tuple[Entry, ...] = (
     _e("crispbread", "Knäckebrot / Zwieback / Reiswaffeln", "Crispbread / rusk / rice cakes", "bread",
        "knaeckebrot|knaecke|zwieback|reiswaffel|maiswaffel|crispbread|rice cake|rusk",
        180, 180, 180, 180, pri=3),
-    _e("juice", "Saft / Smoothie", "Juice / smoothie", "dairy",
-       "saft|juice|smoothie",
-       7, 8, 240, None, pri=2, perishable=True),
+    # 7.33 (#485): drinks. Fridge = opened or refilled; the pantry only for a closed pack (SEALED); closed in the fridge → closed_days
+    _e("plant_drink", "Pflanzendrink", "Plant-based drink", "dairy",
+       "hafermilch|haferdrink|sojadrink|mandelmilch|pflanzendrink|oat drink|oatly|alpro drink|sojamilch|reismilch|reisdrink|mandeldrink|cashewdrink|dinkeldrink|erbsendrink"
+       "|kokosdrink|haselnussdrink|hafer+drink|soja+drink|oat milk|soy milk|soya milk|almond milk|rice milk|soy drink|soya drink|almond drink|rice drink",
+       7, 8, 90, 90, pri=2, perishable=True),
+    _e("juice", "Saft / Nektar", "Juice / nectar", "drink",
+       "saft|juice|fruchtnektar|saftschorle",
+       7, 8, 240, 180, pri=2, perishable=True),
+    _e("fresh_juice", "Smoothie / frisch gepresster Saft", "Smoothie / fresh juice", "drink",
+       "smoothie|frisch+gepresst|freshly squeezed|fresh+juice",
+       7, 8, 240, None, pri=3, perishable=True),
+    _e("soft_drink", "Limonade / Cola / Schorle", "Soft drink", "drink",
+       "=cola|=limo|=limonade|=lemonade|=eistee|=ice tea|=iced tea|=schorle|=energydrink|=energy drink|=tonic water|=ginger ale|=bitter lemon|=spezi|=fanta|=sprite|=malzbier|=soft drink",
+       2, 2, None, 240, pri=3),
+    _e("water", "Mineralwasser", "Mineral water", "drink",
+       "=mineralwasser|=sprudelwasser|=sprudel|=tafelwasser|=trinkwasser|=mineral water|=sparkling water|=still water",
+       3, 3, None, 730, pri=3),
+    _e("beer", "Bier / Radler", "Beer / shandy", "drink",
+       "=bier|=pils|=pilsner|=pilsener|=weissbier|=weizenbier|=hefeweizen|=radler|=craft beer|=lager beer",
+       1, 1, None, 180, pri=3),
     # --- Fruit, vegetables (priority 1-2) ---
     _e("leafy", "Salat / Blattgemüse", "Salad greens", "produce",
        "salat|kopfsalat|rucola|spinat|blattspinat|feldsalat|lettuce|spinach|arugula|mangold|pak choi",
@@ -434,7 +455,28 @@ ENTRIES: tuple[Entry, ...] = (
 )
 
 # 7.29 (#473): only closed cans, jars and cartons keep in the pantry – refilled into a container their content does not
-SEALED = frozenset({"acid_vegetables", "canned_vegetables", "canned_fruit", "canned_meat", "canned_dish", "canned_fish", "coconut_milk", "uht_milk"})
+SEALED = frozenset({"acid_vegetables", "canned_vegetables", "canned_fruit", "canned_meat", "canned_dish", "canned_fish", "coconut_milk", "uht_milk",
+                    "plant_drink", "juice", "soft_drink", "water", "beer"})  # 7.33 (#485)
+
+# 7.33 (#485): a CLOSED bought pack where that differs from what is in OPENED or in a container.
+# Pantry (NDSU Extension FN579): jam 6-18 months, cereal 6-12 months, coffee in cans up to 2 years – a bag keeps much shorter.
+CLOSED_PANTRY = {"jam": 365, "coffee": 90, "coffee_ground": 90, "cereal": 180}
+# In the fridge at least as long as in the pantry – only rows that need no cooling before they are opened. Not here, because
+# the same name is also sold chilled: pasta (tortellini), rice (cooked), olives and dressings; fish and meat only as a can.
+_CLOSED_NO_COOLING = frozenset({
+    "acid_vegetables", "canned_vegetables", "canned_fruit", "canned_dish", "coconut_milk", "uht_milk", "ketchup", "mustard", "mayonnaise",
+    "soy_sauce", "worcester", "bbq_sauce", "hot_sauce", "hoisin", "pickles", "curry_paste", "jam", "coffee", "coffee_ground", "cereal",
+    "soft_drink", "water", "beer",
+})
+_CLOSED_IF_CANNED = frozenset({"canned_fish", "canned_meat"})
+# sold with and without cooling: in the fridge the value of chilled goods (juice 3 weeks, soy drink 7-10 days: FoodKeeper)
+_CLOSED_CHILLED = {"juice": 21, "plant_drink": 7}
+CHILLED_NOTE = {
+    "de": "Der Wert gilt für gekühlt verkaufte Ware. Stand die Packung ungekühlt im Regal, gilt das aufgedruckte Datum.",
+    "en": "The value is for products sold chilled. If the pack stood on an uncooled shelf, the printed date counts.",
+    "fr": "Valeur pour un produit vendu au rayon frais. Si le paquet était hors du rayon frais, la date imprimée compte.",
+    "nl": "Geldt voor gekoeld verkochte producten. Stond het pak ongekoeld in de winkel, dan telt de gedrukte datum.",
+}
 SEALED_TIP = {
     "de": "Geschlossen kühl und trocken lagern. Nach dem Öffnen umfüllen, in den Kühlschrank stellen und rasch verbrauchen.",
     "en": "Store closed in a cool, dry place. Once opened, refill into a container, keep it in the fridge and use it soon.",
@@ -444,6 +486,7 @@ SEALED_TIP = {
 
 TIPS_MORE: dict[str, dict[str, str]] = {
     "fr": {
+        "drink": "Après ouverture, conserver bien fermé au réfrigérateur et boire rapidement.",
         "dish": "Refroidir rapidement, conserver bien fermé et bien réchauffer avant de manger (au moins 70 °C).",
         "raw_meat": "Conserver séparément des autres aliments et cuisiner rapidement.",
         "fish": "Très périssable : garder au froid et consommer rapidement.",
@@ -459,6 +502,7 @@ TIPS_MORE: dict[str, dict[str, str]] = {
         "sweet": "Conserver au frais et au sec.",
     },
     "nl": {
+        "drink": "Na openen goed gesloten in de koelkast bewaren en snel opdrinken.",
         "dish": "Snel laten afkoelen, goed afgesloten bewaren en voor het eten goed verhitten (minstens 70 °C).",
         "raw_meat": "Gescheiden van ander voedsel bewaren en snel bereiden.",
         "fish": "Zeer bederfelijk: koel houden en snel opmaken.",
@@ -490,7 +534,7 @@ NAMES_MORE: dict[str, dict[str, str]] = {
         "soft_cheese": "Fromage / fromage frais / pâte molle", "yogurt": "Yaourt / fromage blanc / skyr", "milk": "Lait", "cream": "Crème",
         "butter": "Beurre / margarine", "egg_boiled": "Œufs (cuits durs)", "egg_cooked": "Œufs brouillés / omelette",
         "egg_separated": "Jaune / blanc d'œuf (cru)", "egg": "Œufs (crus, en coquille)", "tofu": "Tofu / tempeh / seitan",
-        "falafel_hummus": "Falafel / houmous", "coconut_milk": "Lait / crème de coco", "yeast": "Levure (fraîche)", "dry_protein": "Protéines de soja / lupin / pois (sèches)", "juice": "Jus / smoothie",
+        "falafel_hummus": "Falafel / houmous", "coconut_milk": "Lait / crème de coco", "yeast": "Levure (fraîche)", "dry_protein": "Protéines de soja / lupin / pois (sèches)", "juice": "Jus / nectar", "fresh_juice": "Smoothie / jus frais", "plant_drink": "Boisson végétale", "soft_drink": "Limonade / cola", "water": "Eau minérale", "beer": "Bière / panaché",
         "leafy": "Salade / légumes-feuilles", "root": "Pommes de terre / oignons / ail", "mushroom": "Champignons", "herbs": "Herbes fraîches",
         "berries": "Baies", "apple": "Pommes / poires", "citrus": "Agrumes", "fruit": "Fruits", "vegetables": "Légumes (frais)",
         "bread": "Pain / petits pains", "cake": "Gâteau / pâtisserie", "cookies": "Biscuits / crackers", "chips": "Chips / snacks",
@@ -518,7 +562,7 @@ NAMES_MORE: dict[str, dict[str, str]] = {
         "soft_cheese": "Kaas / roomkaas / zachte kaas", "yogurt": "Yoghurt / kwark / skyr", "milk": "Melk", "cream": "Room",
         "butter": "Boter / margarine", "egg_boiled": "Eieren (gekookt)", "egg_cooked": "Roerei / omelet",
         "egg_separated": "Eigeel / eiwit (rauw)", "egg": "Eieren (rauw, in de schaal)", "tofu": "Tofu / tempé / seitan",
-        "falafel_hummus": "Falafel / hummus", "coconut_milk": "Kokosmelk / kokosroom", "yeast": "Gist (vers)", "dry_protein": "Sojabrokken / lupine / erwteneiwit (droog)", "juice": "Sap / smoothie",
+        "falafel_hummus": "Falafel / hummus", "coconut_milk": "Kokosmelk / kokosroom", "yeast": "Gist (vers)", "dry_protein": "Sojabrokken / lupine / erwteneiwit (droog)", "juice": "Sap / nectar", "fresh_juice": "Smoothie / verse sap", "plant_drink": "Plantaardige drank", "soft_drink": "Frisdrank", "water": "Mineraalwater", "beer": "Bier / radler",
         "leafy": "Sla / bladgroente", "root": "Aardappelen / uien / knoflook", "mushroom": "Paddenstoelen", "herbs": "Verse kruiden",
         "berries": "Bessen", "apple": "Appels / peren", "citrus": "Citrusvruchten", "fruit": "Fruit", "vegetables": "Groente (vers)",
         "bread": "Brood / broodjes", "cake": "Taart / gebak", "cookies": "Koekjes / crackers", "chips": "Chips / snacks",
@@ -555,6 +599,9 @@ FOODKEEPER = "USDA FoodKeeper"
 EXTENSION = "USDA / US Extension (NDSU, UNL)"
 CONSUMER_DE = "Verbraucherzentrale / DGE"
 BVL = "BVL / ÖKO-TEST"
+PLANT_DRINK = "ÖKO-TEST, USDA FoodKeeper"
+JUICE = "Verbraucherzentrale, USDA FoodKeeper"
+CLEMSON = "Clemson Extension (US)"
 OWN = "own"  # no confirmed source: Larder's cautious estimate
 SOURCES: dict[str, str] = {
     # FSIS chart: leftovers 3-4 days / 2-6 months, soups 3-4 days / 2-3 months, salads do not freeze well,
@@ -569,7 +616,7 @@ SOURCES: dict[str, str] = {
     # half-and-half 3-4 days, juice opened 7-10 days / 8-12 months, spinach 3-7 days, mushrooms 3-7 days,
     # condiments and jam after opening (see OPENED), canned seafood opened 3-4 days
     **dict.fromkeys(("milk", "yogurt", "butter", "hard_cheese", "soft_cheese", "cream", "juice", "leafy", "mushroom",
-                     "ketchup", "mustard", "mayonnaise", "soy_sauce", "worcester", "bbq_sauce", "hot_sauce", "dressing",
+                     "fresh_juice", "ketchup", "mustard", "mayonnaise", "soy_sauce", "worcester", "bbq_sauce", "hot_sauce", "dressing",
                      "horseradish", "hoisin", "olives", "pickles", "jam"), FOODKEEPER),
     # Extension charts based on USDA: berries 2-3 days / 8-12 months, citrus 2 weeks / 4-6 months (pantry
     # 10 days), apples pantry 3 weeks, fridge 4-6 weeks, freezer 8 months, onions and potatoes pantry 1 month,
@@ -587,7 +634,15 @@ SOURCES: dict[str, str] = {
     **dict.fromkeys(("acid_vegetables", "canned_vegetables", "canned_fruit", "canned_meat", "canned_dish"), EXTENSION),
     # UHT milk closed usually 3-4 months (BVL), opened 3-4 days (ÖKO-TEST)
     "uht_milk": BVL,
+    # 7.33 (#485): closed plant drinks several months like UHT milk (ÖKO-TEST), opened 7-10 days (FoodKeeper; ÖKO-TEST at
+    # least 4 days, Verbraucherzentrale up to 2 weeks). Juice closed 6-9 months in PET, 9-12 in cartons, 18 and more in
+    # glass (Verbraucherzentrale), opened 7-10 days (FoodKeeper). Closed soft drinks 8 months, water 2-5 years (Clemson).
+    # Beer: no confirmed source for a number of days.
+    "plant_drink": PLANT_DRINK,
+    "juice": JUICE,
+    **dict.fromkeys(("soft_drink", "water"), CLEMSON),
 }
+CLOSED_SOURCE = dict.fromkeys(CLOSED_PANTRY, EXTENSION)
 
 SOURCE_NOTE = {
     "de": {"source": "Quelle: {source}.", OWN: "Ohne bestätigte Quelle: vorsichtige Schätzung von Larder."},
@@ -633,6 +688,12 @@ OPENED: dict[str, tuple[int, int | None]] = {
     "soft_cheese": (7, None),  # soft cheese, cream cheese after opening: about 1 week
     "hard_cheese": (21, None),  # hard cheese opened: 3-4 weeks
     "juice": (7, None),  # juice after opening: 7-10 days
+    # 7.33 (#485)
+    "fresh_juice": (7, None),
+    "plant_drink": (7, None),  # soy or rice beverage: 7-10 days
+    "soft_drink": (2, None),  # soda: 2-3 days
+    "water": (3, None),
+    "beer": (1, None),
     "deli": (3, None),  # cold cuts / lunch meat opened: 3-5 days
     # 7.29 (#473), sources: see SOURCES
     "acid_vegetables": (5, None),
@@ -647,6 +708,7 @@ OPENED: dict[str, tuple[int, int | None]] = {
     "crispbread": (30, 30),
 }
 _OPENED_BY_SOURCE = frozenset({"acid_vegetables", "canned_vegetables", "canned_fruit", "canned_meat", "canned_dish", "uht_milk", "milk_powder", "dry_mix", "dried_vegetables", "crispbread"})
+_OPENED_OWN = frozenset({"water", "beer"})  # no confirmed number of days ("a few days"): Larder's estimate
 
 OPENED_NOTE = {
     "de": "Nach dem Öffnen: {days} ({place}, Quelle: {source}).",
@@ -687,7 +749,8 @@ KEYWORDS_MORE: dict[str, str] = {
     "hard_cheese": "comte|emmental|gruyere|parmesan|cheddar|gouda|oude kaas|belegen kaas|jonge kaas",
     "soft_cheese": "fromage|camembert|brie|mozzarella|chevre|fromage frais|kaas|roomkaas|zachte kaas|geitenkaas",
     "yogurt": "yaourt|fromage blanc|skyr|kefir|creme fraiche epaisse|yoghurt|kwark|vla",
-    "milk": "lait|lait d avoine|melk|havermelk|karnemelk",
+    "milk": "lait|melk|karnemelk",
+    "plant_drink": "lait d avoine|boisson vegetale|boisson avoine|boisson soja|lait de soja|lait d amande|havermelk|haverdrank|sojamelk|sojadrank|amandelmelk|plantaardige drank",
     "cream": "creme|creme fraiche|creme liquide|room|slagroom|kookroom",
     "butter": "beurre|margarine|boter",
     "egg_boiled": "oeufs durs|oeuf dur|gekookte eieren|gekookt ei",
@@ -696,6 +759,10 @@ KEYWORDS_MORE: dict[str, str] = {
     "egg": "oeufs|oeuf|eieren|ei",
     "tofu": "tofu|tempeh|seitan",
     "juice": "jus|jus d orange|sap|sinaasappelsap",
+    "fresh_juice": "jus presse|jus frais|versgeperst",
+    "soft_drink": "limonade|the glace|boisson gazeuse|frisdrank|ijsthee",
+    "water": "eau minerale|eau gazeuse|mineraalwater|bronwater|spuitwater",
+    "beer": "biere|bier",
     "leafy": "salade|laitue|epinards|roquette|mache|sla|spinazie|rucola|veldsla",
     "root": "pommes de terre|oignons|ail|patates|aardappelen|uien|knoflook",
     "mushroom": "champignons|cepes|girolles|paddenstoelen|champignon",
@@ -874,8 +941,11 @@ OFF_CATEGORIES: dict[str, str] = {
     "meat-analogues": "tofu", "meat-alternatives": "tofu", "plant-based-meat-alternatives": "tofu",
     "vegetarian-sausages": "tofu", "vegan-sausages": "tofu", "tofu": "tofu", "tempeh": "tofu", "seitan": "tofu",
     "falafels": "falafel_hummus", "hummus": "falafel_hummus",
-    "plant-based-milk-alternatives": "milk", "plant-milks": "milk", "milks": "milk", "oat-based-drinks": "milk",
-    "soy-milks": "milk", "almond-milks": "milk",
+    "plant-based-milk-alternatives": "plant_drink", "plant-milks": "plant_drink", "milks": "milk", "oat-based-drinks": "plant_drink",
+    "soy-milks": "plant_drink", "almond-milks": "plant_drink",
+    # 7.33 (#485)
+    "smoothies": "fresh_juice", "sodas": "soft_drink", "colas": "soft_drink", "lemonades": "soft_drink", "carbonated-drinks": "soft_drink",
+    "iced-teas": "soft_drink", "energy-drinks": "soft_drink", "waters": "water", "mineral-waters": "water", "spring-waters": "water", "beers": "beer",
     "plant-based-yogurt-alternatives": "yogurt", "yogurts": "yogurt", "fresh-cheeses": "soft_cheese",
     "plant-based-cream-alternatives": "cream", "creams": "cream", "butters": "butter", "margarines": "butter",
     "cheeses": "soft_cheese", "hard-cheeses": "hard_cheese", "eggs": "egg",
@@ -943,6 +1013,7 @@ _CANNED_ROW: dict[str, str] = {
 _CANNED = re.compile(r"\bdosen?\b(?! \d{1,2}\b(?! ?(?:x|mal|g|kg|ml|l|stk|stueck)\b))|\bdosen(?=[a-z]{4})|konserven?\b|\bglas\b|\bcanned\b|\btinned\b|\ben boite\b|\ben conserve\b|\bblik\b")
 _UHT = re.compile(r"\buht\b|\bh ?(?:voll|mager|schlag)?(?:milch|sahne|rahm)\b|\bhaltbare?\b|\blong ?life\b|\bhoudbare?\b|\blongue conservation\b")
 _NOT_UHT = re.compile(r"frisch|laenger|\besl\b|\bfresh\b|\bfrais\b|\bverse?\b")
+_CHILLED = re.compile(r"\bfrische[rsn]?\b|\bfrisch\b|\bfresh\b|gekuehlt|\bchilled\b|\bfrais\b|\bverse?\b|gekoeld")
 _DRIED = re.compile(r"getrocknet|\btrocken|\bdried\b|\bsech(?:e|es|s)\b|\bsecs?\b|gedroogd")
 _BEANS = re.compile(r"bohne|\bbeans?\b|erbse|\bpeas\b|haricot|\bbonen\b|\berwten\b")
 _POWDER = re.compile(r"pulver\b|\btuete\b|\binstant|\bpowder|\ben poudre\b|poeder\b")
@@ -956,6 +1027,19 @@ def _long_life(text: str, entry: Entry | None) -> Entry | None:
     if row in ("milk", "cream"):
         if _UHT.search(text) and not _NOT_UHT.search(text):
             row = "uht_milk"
+    elif row == "plant_drink":
+        if _CHILLED.search(text):
+            row = "milk"  # 7.33 (#485): sold chilled, never in the pantry
+    elif row == "juice":
+        if "dicksaft" in text:
+            row = "stable"
+        elif _CHILLED.search(text):
+            row = "fresh_juice"
+    elif row in ("soft_drink", "water", "beer"):
+        if _POWDER.search(text):
+            row = "dry_mix"
+        elif " sirup " in text or " syrup " in text:
+            row = "stable"
     elif row in ("soup", "dish") and _POWDER.search(text):
         row = "dry_mix"
     elif row in ("vegetables", "leafy", "root", "mushroom", "acid_vegetables", "canned_vegetables") and _DRIED.search(text):
@@ -977,9 +1061,25 @@ def only_sealed(content: str, language: str | None = None, entry_id: str | None 
     return any(e.id in SEALED for e in (find_entry(p, language) for p in split_items(content)) if e is not None)
 
 
+# 7.33 (#485): only as the whole name – not in "Kokoswasser", "Thunfisch in Wasser" or "Eau de vie"
+_WITH = re.compile(r" (?:in|im|mit|with|au|aux|a la|met) ")
+_ALONE = {"wasser": "water", "stilles wasser": "water", "water": "water", "eau": "water",
+          "beer": "beer", "beers": "beer"}  # as a word of a longer name it would also catch "Beeren"
+
+
 @lru_cache(maxsize=4096)
 def _find_entry(normed: str, lang: str) -> Entry | None:
-    return _long_life(f" {normed} ", _find_by_words(normed, lang))
+    if (row := _ALONE.get(normed)) is not None:
+        return _BY_ID[row]
+    entry = _long_life(f" {normed} ", _find_by_words(normed, lang))
+    if entry is not None and entry.cat == "drink" and len(parts := _WITH.split(normed, maxsplit=1)) == 2 and (food := _find_entry(parts[0], lang)):
+        # 7.33 (#485): "Hähnchen in Cola" is chicken, "Ananas in Saft" is canned
+        if entry.id == "juice" and food.id in ("berries", "apple", "citrus", "fruit"):
+            return _BY_ID["canned_fruit"]
+        if entry.id == "juice" and "tomat" in parts[0]:
+            return _BY_ID["acid_vegetables"]
+        return food if food.cat != "drink" else entry
+    return entry
 
 
 def _find_by_words(normed: str, lang: str) -> Entry | None:
@@ -1263,12 +1363,14 @@ def lookup(
     storage_hint: str | None = None,
     opened: bool = False,
     entry_id: str | None = None,
+    closed: bool = False,
 ) -> TableResult:
     """Calculate the shelf life from the table or raise a matching exception.
 
     `entry_id` (6.3): the row chosen for this product (by you or from Open Food Facts) instead of the name.
 
     `opened`: shelf life after opening a bought product (OPENED, counted from today).
+    `closed` (7.33, #485): a bought pack that was never opened (see `closed_days`).
 
     Several contents (separated by commas) are looked up one by one; the shortest value applies.
     If the table does not know one of them, that counts as no match (otherwise exactly the
@@ -1277,10 +1379,10 @@ def lookup(
     items = split_items(content)
     if len(items) <= 1 or entry_by_id(entry_id) is not None:
         return _lookup_one(content, area_name=area_name, temperature_c=temperature_c, label_texts=label_texts,
-                           vacuum=vacuum, language=language, storage_hint=storage_hint, opened=opened, entry_id=entry_id)
+                           vacuum=vacuum, language=language, storage_hint=storage_hint, opened=opened, entry_id=entry_id, closed=closed)
     results = [
         (item, _lookup_one(item, area_name=area_name, temperature_c=temperature_c, label_texts=label_texts,
-                           vacuum=vacuum, language=language, storage_hint=storage_hint, opened=opened))
+                           vacuum=vacuum, language=language, storage_hint=storage_hint, opened=opened, closed=closed))
         for item in items
     ]
     item, shortest = min(results, key=lambda r: r[1].days)
@@ -1306,6 +1408,7 @@ def _lookup_one(
     storage_hint: str | None = None,
     opened: bool = False,
     entry_id: str | None = None,
+    closed: bool = False,
 ) -> TableResult:
     lang = _lang(language)
     entry = entry_by_id(entry_id) or find_entry(content, language)
@@ -1321,6 +1424,11 @@ def _lookup_one(
         raise TableNoMatch  # "opened" in the freezer: no table value, the caller falls back
     if opened and entry.id in OPENED:
         return _opened_result(entry, storage, lang, place, food)
+    if closed and (whole := closed_days(entry, content, storage.key)) is not None:
+        source = CLOSED_SOURCE.get(entry.id)
+        note = SOURCE_NOTE[lang]["source"].format(source=source) if source else source_note(entry.id, lang)
+        extra = f" {CHILLED_NOTE[lang]}" if storage.key != PANTRY and whole == _CLOSED_CHILLED.get(entry.id) else ""
+        return TableResult(whole, f"{SEALED_TIP[lang]}{extra} {note}", f"{food} · {place} · {source or _source_label(entry.id, lang)}")
     base = entry.days[storage.key]
     if base is None:
         raise TableUnsuitable(food, place)
@@ -1343,19 +1451,76 @@ def _lookup_one(
     return TableResult(days_int, tip, f"{food} · {place} · {_source_label(entry.id, lang)}")
 
 
+# half-preserved fish keeps closed only in the fridge
+_HALF = re.compile(r"rollmops|rollmoepse|bismarck|matjes|anchov|anchoi|ansjovis|sardelle|brathering|kaviar|caviar|gekuehlt|chilled")
+_EGG_PASTA = re.compile(r"eier? ?nudel|eier ?spaetzle|egg noodle|egg pasta|pates aux oeufs|eiernoed|eier ?noed")  # heed the date (Stiftung Warentest)
+
+
+def closed_days(entry: Entry, content: str, storage: str) -> int | None:
+    """7.33 (#485): days of a closed bought pack; None where the table already describes it (fresh food, freezer, dry goods)."""
+    if storage == FREEZER:
+        return None
+    text = f" {norm(content)} "
+    shelf = CLOSED_PANTRY.get(entry.id) or entry.days[PANTRY]
+    if storage == PANTRY:
+        return shelf if entry.id in CLOSED_PANTRY or entry.id in SEALED else None
+    if entry.id in _CLOSED_CHILLED and not _UHT.search(text):
+        return _CLOSED_CHILLED[entry.id]
+    if entry.id in _CLOSED_NO_COOLING or entry.id in _CLOSED_CHILLED or (entry.id in _CLOSED_IF_CANNED and _CANNED.search(text) and not _HALF.search(text)):
+        return max(shelf or 0, entry.days[storage] or 0) or None
+    return None
+
+
+# 7.33 (#486): a best-before date is no throw-away date – closed packs that often keep well beyond it, and what to look at
+_PAST_CAN = frozenset({"acid_vegetables", "canned_vegetables", "canned_fruit", "canned_dish", "coconut_milk", "pickles", "canned_fish", "canned_meat"})
+_PAST_DRY = frozenset({
+    "pasta", "soup_pasta", "rice_raw", "brown_rice", "rice", "legumes", "flour", "cereal", "dry_mix", "crispbread", "stable", "tea", "coffee",
+    "coffee_ground", "curry_powder", "dried_vegetables", "dry_protein", "chocolate", "cookies",
+})
+_PAST_DRINK = frozenset({"soft_drink", "water", "beer"})
+
+
+def past_ok(content: str | None, storage: str | None, language: str | None = None, table: str | None = None) -> str | None:
+    """"can" | "dry" | "drink" for a closed pack that is often still good after its best-before date, else None.
+
+    Never for food with a use-by date; dry goods only outside the fridge (there the same name is often a fresh product).
+    """
+    if not content or storage not in (PANTRY, FRIDGE, ZERO):
+        return None
+    chosen = entry_by_id(table)
+    parts = [content] if chosen else split_items(content)
+    kinds = set()
+    for part in parts:
+        entry = chosen or find_entry(part, language)
+        if entry is None or entry.id in USE_BY_IDS:
+            return None
+        name = f" {norm(part)} "
+        if _HALF.search(name) or _EGG_PASTA.search(name):
+            return None
+        if entry.id in _PAST_CAN and (storage == PANTRY or entry.id not in _CLOSED_IF_CANNED or _CANNED.search(name)):
+            kinds.add("can")
+        elif entry.id in _PAST_DRY and storage == PANTRY:
+            kinds.add("dry")
+        elif entry.id in _PAST_DRINK:
+            kinds.add("drink")
+        else:
+            return None
+    return kinds.pop() if len(kinds) == 1 else None
+
+
 def _opened_result(entry: Entry, storage: Storage, lang: str, place: str, food: str) -> TableResult:
     fridge, pantry = OPENED[entry.id]
     days = pantry if storage.key == PANTRY else fridge
     if days is None:
         raise TableUnsuitable(food, place)
     days_int = max(1, round(days * storage.factor))
-    source = _source_label(entry.id, lang) if entry.id in _OPENED_BY_SOURCE else FOODKEEPER
+    source = _source_label(None if entry.id in _OPENED_OWN else entry.id, lang) if entry.id in _OPENED_BY_SOURCE | _OPENED_OWN else FOODKEEPER
     note = OPENED_NOTE[lang].format(days=format_duration(days_int, lang), place=place, source=source)
     return TableResult(days_int, note, f"{food} · {place} · {source}")
 
 
-def _source_label(entry_id: str, lang: str) -> str:
-    source = source_of(entry_id)
+def _source_label(entry_id: str | None, lang: str) -> str:
+    source = source_of(entry_id) if entry_id else OWN
     if source != OWN:
         return source
     return {"de": "Larder (Schätzung)", "fr": "Larder (estimation)", "nl": "Larder (schatting)"}.get(_lang(lang), "Larder (estimate)")
