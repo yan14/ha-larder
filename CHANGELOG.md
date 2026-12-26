@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.36.0
+
+Block 121: write less, open faster.
+
+- **Journal** (#491): bookings of one minute are written together, at the latest when Home Assistant stops, instead of the whole file after every booking. A booking also takes less than half the space. After a crash the stock is right, only the history (and undo) of the last minute can be missing. Journals of older versions are read as before; an older version started afterwards begins with an empty journal.
+- **Week plan** (#491): the ingredients of the planned dishes are found in the stock much faster, also the first time after a start.
+- **Opening the dashboard** (#491): the requests come in three waves – first what decides how the page looks, at last the recipe book and the data care – instead of all at once. The browser keeps the files of a version (new address `/larder_files/<version>/`; `/larder_static/` stays for a card added by hand).
+- **Diagnosis** tells working from waiting and shows how long the first request after the start took.
+- **Prices for years** (#494): every price you paid is kept with the store and the size of the pack, up to 400 per product, in a file of its own. The short history in the product view stays as it is; comparisons follow in 7.41.
+- Fixed: opening or changing an older pack brought its old price back as the current one.
+
 ## 7.35.0
 
 Block 120: the documentation by topic. No change to how Larder works.

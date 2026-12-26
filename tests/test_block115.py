@@ -66,5 +66,5 @@ def test_requests_are_added_up(hass) -> None:
     for ms in (0.010, 0.030):
         measure.note("stats", ms)
     measure.note("fast", 0.001)
-    assert measure.slowest()[0] == {"command": "stats", "count": 2, "average_ms": 20.0, "longest_ms": 30.0, "last_ms": 30.0}
+    assert measure.slowest()[0] == {"command": "stats", "count": 2, "average_ms": 20.0, "longest_ms": 30.0, "last_ms": 30.0, "first_ms": 10.0, "work_ms": 20.0}
     assert DATA_MEASURE == "measure"

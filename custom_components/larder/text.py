@@ -107,6 +107,10 @@ def clean_product(data: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _paid(product: dict[str, Any]) -> tuple[Any, ...]:
+    return tuple(product.get(k) for k in ("price", "price_source", "store", "package", "pack_size"))
+
+
 class LarderContent(TextEntity, LarderResettable):
     """Free text: what is in the container? Plus (optional) product data and nutrition as attributes."""
 
@@ -217,6 +221,7 @@ class LarderContent(TextEntity, LarderResettable):
 
     async def async_set_product(self, data: dict[str, Any], replace: bool = True) -> None:
         """Set product data (replace) or change single fields; empty values delete the field."""
+        paid = _paid(self._product)
         if replace:
             self._product = clean_product(data)
         else:
@@ -228,10 +233,12 @@ class LarderContent(TextEntity, LarderResettable):
         self._remember_ean(stock)
         if stock is not None and self._kind in PACK_KINDS and self._product and (self._attr_native_value or "").strip():
             learn_pack(self.hass, self._cc)  # 7.31 (#483): size and weights belong to the barcode
-        if stock is not None and self._kind in PACK_KINDS and self._product.get("price") and self._attr_native_value:
+        if stock is not None and self._kind in PACK_KINDS and self._product.get("price") and self._attr_native_value and _paid(self._product) != paid:
+            # 7.36 (#494): only a new price – opening an older pack does not bring its price back
             # remember the price for the next purchase of this product (estimates from Open Prices only if there is nothing)
             stock.remember_price(
-                self._attr_native_value, self._product["price"], self._product.get("price_source") or "own", self._product.get("store")
+                self._attr_native_value, self._product["price"], self._product.get("price_source") or "own", self._product.get("store"),
+                self._product.get("package"), self._product.get("pack_size"),
             )
 
     async def async_set_value(self, value: str) -> None:

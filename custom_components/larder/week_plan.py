@@ -53,16 +53,44 @@ def _words(text: str) -> list[str]:
     return list(word_tuple(text))
 
 
+def _names(w: str, h: str) -> bool:
+    """Does the word `h` of a line name the word `w` of a content?"""
+    # start of a word in both directions ("Tomaten"/"Tomatensoße"), for longer words also compounds ("Rinderhack")
+    return h == w or (len(h) >= 4 and (h.startswith(w) or w.startswith(h))) or (len(w) >= 4 and w in h)
+
+
 @lru_cache(maxsize=32768)  # 7.33.1: every line of the planned dishes against everything in stock, each time
 def uses_content(line: str, content: str) -> bool:
     """Does this ingredient line name the content of a container? (all words of the content, also as the start of a word)"""
     words = word_tuple(content)
     have = word_tuple(line)
-    def hit(w: str, h: str) -> bool:
-        # start of a word in both directions ("Tomaten"/"Tomatensoße"), for longer words also compounds ("Rinderhack")
-        return h == w or (len(h) >= 4 and (h.startswith(w) or w.startswith(h))) or (len(w) >= 4 and w in h)
+    return bool(words) and all(any(_names(w, h) for h in have) for w in words)
 
-    return bool(words) and all(any(hit(w, h) for h in have) for w in words)
+
+class Contents:
+    """Many contents asked at once (7.36, #491): the same answers as `uses_content`, but each word is compared only once."""
+
+    def __init__(self, contents: tuple[str, ...]) -> None:
+        self._words = [frozenset(word_tuple(c)) for c in contents]
+        self._where: dict[str, list[int]] = {}  # word → contents with it
+        for n, words in enumerate(self._words):
+            for word in words:
+                self._where.setdefault(word, []).append(n)
+        self._hits: dict[str, frozenset[str]] = {}  # word of a line → words of the contents it names
+
+    def named_in(self, line: str) -> list[int]:
+        """Which of the contents this line names (their places in the list, in order)."""
+        named: set[str] = set()
+        for h in word_tuple(line):
+            if (hits := self._hits.get(h)) is None:
+                hits = self._hits[h] = frozenset(w for w in self._where if _names(w, h))
+            named |= hits
+        return sorted({n for w in named for n in self._where[w] if self._words[n] <= named})
+
+
+@lru_cache(maxsize=8)  # what is in stock stays the same for all dishes of a week
+def contents_of(contents: tuple[str, ...]) -> Contents:
+    return Contents(contents)
 
 
 def _weight(item: dict[str, Any], window: int = 0) -> float:

@@ -29,8 +29,17 @@ const { attachPlaceSuggestion, areaAllows, hassChanged, isLeisureArea, leisureIn
 );
 const { installItems, fmtAmount } = await import(`./larder-dashboard-items.js${VERSION_QUERY}`);
 const { wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.34 (#333)
-const { isAdmin, mark, navigate } = await import(`./larder-tools.js${VERSION_QUERY}`); // 7.27
+const { isAdmin, mark, navigate, untilDone } = await import(`./larder-tools.js${VERSION_QUERY}`); // 7.27
 mark("files", FETCH_BEGAN);
+const WAVE_MS = 1500;
+export const FIRST_LOADS = [
+  // the kinds and tabs there are, today's plan, places and lists
+  ["loadLeisureInfo", "loadSettings", "loadScopes", "loadPlans", "loadRunningLow", "loadPutAwayOpen", "loadShopLists", "loadPlacePictures"],
+  ["loadBought", "loadCookAgain", "loadRecalls", "loadReplaceDue", "loadMonth", "loadSpending", "loadMixes", "loadRotation", "loadBatteries"],
+  ["loadRecipes", "loadTidy", "loadDataGaps"],
+];
+const ONCE = ["loadLeisureInfo", "loadSettings", "loadScopes", "loadShopLists", "loadPlacePictures", "loadRecipes"];
+const START_LOADS = FIRST_LOADS.map((names) => names.filter((name) => !ONCE.includes(name))); // back on the start page
 const { diagnosisTexts, installDiagnosis } = await import(`./larder-dashboard-diagnosis.js${VERSION_QUERY}`); // 7.30 (#475)
 const { applianceTexts, installAppliances } = await import(`./larder-dashboard-appliances.js${VERSION_QUERY}`); // 7.34 (Block 119)
 const { barcodeTexts, installBarcodes } = await import(`./larder-dashboard-barcodes.js${VERSION_QUERY}`); // 7.31 (Block 116)
@@ -581,30 +590,28 @@ export class LarderDashboard extends HTMLElement {
     this.shopWaitingTick(); // 7.32 (#484): ticks that wait for a connection
     if (first) {
       mark("shown");
-      this.loadLeisureInfo(); // 7.8.1 (#419); 7.24.2: first, it decides which tabs there are
-      this.loadRecipes();
-      this.loadPlans();
-      this.loadBought();
-      this.loadCookAgain();
-      this.loadRunningLow();
-      this.loadRecalls();
-      this.loadScopes();
-      this.loadReplaceDue();
-      this.loadDataGaps();
-      this.loadSettings();
-      this.loadPlacePictures(); // 7.8 (#403): photos of the compartments (tiles, chips)
       if (this.watchCooking) this.watchCooking(); // 7.1 (#351): a cooking mode started elsewhere
-      this.loadShopLists();
-      this.loadMonth();
-      this.loadSpending(); // 7.19 (#114)
-      this.loadMixes(); // 7.22 (#436)
-      this.loadRotation(); // 7.24 (#109)
-      if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
-      if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
-      if (this.loadTidy) this.loadTidy(); // 6.26 (#182)
+      this._loadWaves(FIRST_LOADS);
       this._handleViewParam();
       this._subscribeScans();
     }
+  }
+
+  /**
+   * 7.36 (#491): Home Assistant answers one request after the other. What the page needs to look right goes first, then
+   * what it adds, at last what takes long or is rarely wanted – instead of all at once and everything waiting for all.
+   */
+  _loadWaves(waves) {
+    const wave = (names) => new Promise((done) => {
+      const limit = setTimeout(done, WAVE_MS); // one that hangs does not hold up the rest
+      Promise.allSettled(names.map((name) => this[name] && this[name]())).then(() => {
+        clearTimeout(limit);
+        done();
+      });
+    });
+    return untilDone(async () => {
+      for (const names of waves) await wave(names);
+    });
   }
 
   /**
@@ -830,22 +837,11 @@ export class LarderDashboard extends HTMLElement {
     if (view === "shopping") this.loadShopping();
     if (view === "containers" && this._opts.scope === "voucher") this.loadVoucherStats();
     if (view === "containers") this.loadSizes();
-    if (view === "start" || view === "recipes") this.loadPlans();
-    if (view === "start") {
-      this.loadBought();
-      this.loadCookAgain();
-      this.loadRunningLow();
-      this.loadRecalls();
-      this.loadReplaceDue();
-      this.loadDataGaps();
-      this.loadMonth();
-      this.loadSpending(); // 7.19 (#114)
-      this.loadMixes(); // 7.22 (#436)
-      this.loadRotation(); // 7.24 (#109)
-      if (this.loadPutAwayOpen) this.loadPutAwayOpen(); // 6.18 (#298)
-      if (this.loadBatteries) this.loadBatteries(); // 6.22 (Block 70)
-      if (this.loadTidy) this.loadTidy(); // 6.26 (#182)
+    if (view === "recipes") {
+      this.loadPlans();
+      if (!this._recipes) this.loadRecipes(); // 7.36: opened before its turn
     }
+    if (view === "start") this._loadWaves(START_LOADS);
     if (view === "stats") this.loadReport();
     if (view === "kitchen") this.enterKitchen(); // 7.1 (#55)
     const { soon, ...rest } = filter || {};

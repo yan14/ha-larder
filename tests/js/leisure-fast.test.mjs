@@ -16,7 +16,8 @@ test("asked first; remembered per user; corrected when the answer differs", asyn
     return msg.type === `${D}/leisure` ? new Promise((resolve) => (answer = resolve)) : base(msg);
   };
   const el = mount(hass);
-  assert.ok(asked.indexOf(`${D}/leisure`) < asked.indexOf(`${D}/recipes`));
+  assert.equal(asked.indexOf(`${D}/recipes`), -1); // 7.36: comes in a later wave
+  assert.ok(asked.includes(`${D}/leisure`));
   assert.equal(el.leisureShown(), true); // no answer yet
   await flush();
   await go(el, "containers");

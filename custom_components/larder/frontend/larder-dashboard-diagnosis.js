@@ -21,9 +21,11 @@ const TEXT = {
     shown: "Startseite sichtbar",
     complete: "Alles da",
     slow: "Langsamste Anfragen",
-    slowHint: "Mittlere Zeit je Anfrage seit dem Start: in Larder und hin und zurück auf diesem Gerät. Fotos, Rezepte und neue Strichcodes warten auf die KI oder das Internet.",
+    slowHint: "Mittlere Zeit je Anfrage seit dem Start: so lange arbeitet Larder, so lange wartet es dabei auf anderes, so lange dauerte die erste nach dem Start, und hin und zurück auf diesem Gerät. Fotos, Rezepte und neue Strichcodes warten auf die KI oder das Internet.",
     request: "Anfrage",
     inside: "Larder",
+    waiting: "Warten",
+    first: "Erste",
     here: "Gerät",
     data: "Daten",
     kinds: { container: "Dosen", bag: "Beutel", pack: "Packungen", household: "Haushalt", medicine: "Medikamente", voucher: "Gutscheine" },
@@ -49,9 +51,11 @@ const TEXT = {
     shown: "Start page visible",
     complete: "Everything there",
     slow: "Slowest requests",
-    slowHint: "Average time per request since the start: inside Larder, and there and back on this device. Photos, recipes and new barcodes wait for the AI or the internet.",
+    slowHint: "Average time per request since the start: how long Larder works, how long it waits for something else meanwhile, how long the first one after the start took, and there and back on this device. Photos, recipes and new barcodes wait for the AI or the internet.",
     request: "Request",
     inside: "Larder",
+    waiting: "Waiting",
+    first: "First",
     here: "Device",
     data: "Data",
     kinds: { container: "containers", bag: "bags", pack: "packs", household: "household", medicine: "medicines", voucher: "vouchers" },
@@ -77,9 +81,11 @@ const TEXT = {
     shown: "Page d’accueil visible",
     complete: "Tout est là",
     slow: "Requêtes les plus lentes",
-    slowHint: "Temps moyen par requête depuis le démarrage : dans Larder, et aller-retour sur cet appareil. Les photos, recettes et nouveaux codes-barres attendent l’IA ou Internet.",
+    slowHint: "Temps moyen par requête depuis le démarrage : le travail de Larder, son attente d’autre chose, la première requête après le démarrage, et l’aller-retour sur cet appareil. Les photos, recettes et nouveaux codes-barres attendent l’IA ou Internet.",
     request: "Requête",
     inside: "Larder",
+    waiting: "Attente",
+    first: "Première",
     here: "Appareil",
     data: "Données",
     kinds: { container: "boîtes", bag: "sachets", pack: "paquets", household: "ménage", medicine: "médicaments", voucher: "bons" },
@@ -105,9 +111,11 @@ const TEXT = {
     shown: "Startpagina zichtbaar",
     complete: "Alles aanwezig",
     slow: "Traagste verzoeken",
-    slowHint: "Gemiddelde tijd per verzoek sinds de start: in Larder, en heen en terug op dit apparaat. Foto's, recepten en nieuwe streepjescodes wachten op de AI of het internet.",
+    slowHint: "Gemiddelde tijd per verzoek sinds de start: hoe lang Larder werkt, hoe lang het intussen op iets anders wacht, hoe lang het eerste na de start duurde, en heen en terug op dit apparaat. Foto’s, recepten en nieuwe streepjescodes wachten op de AI of het internet.",
     request: "Verzoek",
     inside: "Larder",
+    waiting: "Wachten",
+    first: "Eerste",
     here: "Apparaat",
     data: "Gegevens",
     kinds: { container: "dozen", bag: "zakjes", pack: "verpakkingen", household: "huishouden", medicine: "medicijnen", voucher: "bonnen" },
@@ -126,11 +134,11 @@ const ROWS = 10;
 
 /** The requests of Larder and of this device, one row per command, the slowest first. */
 export function slowRequests(server, device = MEASURE.requests) {
-  const rows = new Map((server || []).map((r) => [r.command, { command: r.command, count: r.count, inside: r.average_ms, here: null }]));
+  const rows = new Map((server || []).map((r) => [r.command, { command: r.command, count: r.count, inside: r.average_ms, work: r.work_ms ?? r.average_ms, first: r.first_ms ?? null, here: null }]));
   for (const [type, r] of device) {
     if (!type.startsWith("larder/")) continue;
     const command = type.slice(7);
-    const row = rows.get(command) || { command, count: r.count, inside: null, here: null };
+    const row = rows.get(command) || { command, count: r.count, inside: null, work: null, first: null, here: null };
     row.here = r.sum / r.count;
     rows.set(command, row);
   }
@@ -201,15 +209,15 @@ export function installDiagnosis(Dashboard, { el }) {
     const rows = slowRequests(d.requests);
     if (rows.length) {
       section(t.slow, "diagnosis-requests");
-      const table = el("table", "difftable");
+      const table = el("table", "slowtable");
       const line = (cells, tag) => {
         const tr = el("tr");
         for (const c of cells) tr.append(el(tag, "", c));
         table.append(tr);
         copy.push(cells.join(" | "));
       };
-      line([t.request, "×", t.inside, t.here], "th");
-      for (const r of rows) line([r.command, String(r.count), ms(r.inside), ms(r.here)], "td");
+      line([t.request, "×", t.inside, t.waiting, t.first, t.here], "th");
+      for (const r of rows) line([r.command, String(r.count), ms(r.work), ms(r.inside === null ? null : Math.max(0, r.inside - r.work)), ms(r.first), ms(r.here)], "td");
       parts[parts.length - 1].append(table, el("p", "hint", t.slowHint));
     }
 

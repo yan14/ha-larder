@@ -731,7 +731,8 @@ export function installRecipes(Dashboard, deps) {
       frag.append(chips);
     }
     if (this._recipeDiet) list = list.filter((r) => dietsOf(r).includes(this._recipeDiet));
-    if (!list.length) frag.append(el("p", "note", this._cookbook && (this._recipes || []).length ? recipeBookTexts(this._hass).cookbookEmpty : t.recipesEmpty));
+    if (!this._recipes) frag.append(el("p", "note", "…")); // 7.36: still on their way
+    else if (!list.length) frag.append(el("p", "note", this._cookbook && (this._recipes || []).length ? recipeBookTexts(this._hass).cookbookEmpty : t.recipesEmpty));
     for (const recipe of list) frag.append(this._recipeNode(recipe, t));
     this._main.replaceChildren(frag);
   }

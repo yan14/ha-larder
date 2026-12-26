@@ -167,7 +167,7 @@ features:
 
 <p align="center"><img src="../images/dashboard-journal-de.png" width="250" alt="Journal"></p>
 
-**Mehr → 📒 Journal** (seit 6.16) zeigt jede Buchung der letzten 30 Tage, die neueste zuerst: eingeräumt, entnommen, gegessen bzw. verbraucht, weggeworfen, gekocht, umgeräumt, angebrochen und umgefüllt – mit Menge, Ort (*Keller · Regal → Küche*), Person und Uhrzeit. Filter nach **Person**, **Bereich** und **Art**. Erfasst wird alles, egal ob über das Dashboard, die Karte, die Geräteseite, eine Automation oder eine Aktion; ohne Person steht *Automatik* da.
+**Mehr → 📒 Journal** (seit 6.16) zeigt jede Buchung der letzten 30 Tage, die neueste zuerst: eingeräumt, entnommen, gegessen bzw. verbraucht, weggeworfen, gekocht, umgeräumt, angebrochen und umgefüllt – mit Menge, Ort (*Keller · Regal → Küche*), Person und Uhrzeit. Filter nach **Person**, **Bereich** und **Art**. Erfasst wird alles, egal ob über das Dashboard, die Karte, die Geräteseite, eine Automation oder eine Aktion; ohne Person steht *Automatik* da. Gespeichert wird höchstens einmal pro Minute und beim Beenden von Home Assistant; nach einem Absturz stimmt der Bestand, nur die letzte Minute des Journals kann fehlen.
 
 **↩ Rückgängig** (Administratoren) stellt die Einträge einer Buchung wieder her, wie sie vorher waren – eine geleerte Packung kommt zurück, eine umgeräumte an ihren alten Platz. Das geht nur, solange sich am Eintrag seitdem nichts geändert hat (sonst zuerst die spätere Buchung rückgängig machen). Verbrauch und Verlauf der Buchung werden mit zurückgenommen; im Journal bleibt sie durchgestrichen stehen.
 
@@ -197,7 +197,7 @@ Einmal im Monat, solange etwas fehlt, zeigt die Startseite **🧹 Datenpflege** 
 
 - **Start mit Home Assistant**: Sekunden für alle Einträge, dazu die letzten zehn Starts mit Version. Gemessen wird beim Neustart von Home Assistant, nicht beim Neuladen eines Eintrags.
 - **Dashboard auf diesem Gerät**: wann die Dateien geladen waren, wann die Startseite sichtbar und wann alles da war.
-- **Langsamste Anfragen**: mittlere Zeit in Larder und auf diesem Gerät (mit Verbindung). Fotos, Rezeptideen und neue Strichcodes warten auf die KI oder das Internet und stehen deshalb oft oben.
+- **Langsamste Anfragen**: im Mittel die Zeit, die Larder arbeitet, die es dabei auf anderes wartet, und die Zeit auf diesem Gerät (mit Verbindung). *Erste* ist die erste Anfrage nach dem Start, sie dauert meist länger. Fotos, Rezeptideen und neue Strichcodes warten auf die KI oder das Internet und stehen deshalb oft oben.
 - **Daten**: Zahl der Einträge je Art, Umfang von Verlauf und Journal, Größe der gespeicherten Dateien.
 
 **📋 Kopieren** legt einen kurzen Text in die Zwischenablage, z. B. für eine Fehlermeldung auf GitHub – ohne Namen von Produkten, Orten oder Personen. Larder sendet nichts davon irgendwohin.

@@ -22,6 +22,7 @@ from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, PACK_KINDS, PANEL_URL_PAT
 from .consumption import forecast, forecast_amount
 from .estimate import async_get_estimator
 from .keys import product_key, store_key
+from .price_log import PriceLog
 from .product_units import SIZE_UNITS, group_suggestions, parse_size
 from .sections import OWN_PREFIX, SECTIONS, is_section
 from .shopping import shopping_list_for
@@ -118,6 +119,7 @@ class Stock:
         self.steps: dict[str, float] = {}  # 6.11 (#257): product → amount per tap (−1)
         self.group_dismissed: list[str] = []  # 6.12 (#269): group suggestions declined (group keys)
         self.barcodes = Barcodes(hass)  # 7.31 (Block 116): a file of its own
+        self.price_log = PriceLog(hass)  # 7.36 (#494): a file of its own, too
         self._unsub = None
         self._unsub_daily = None
 
@@ -623,7 +625,9 @@ class Stock:
             return by_amount
         return forecast(takes, count)
 
-    def remember_price(self, content: str, price: float, source: str = "own", store: str | None = None) -> None:
+    def remember_price(
+        self, content: str, price: float, source: str = "own", store: str | None = None, package: str | None = None, pieces: int | None = None
+    ) -> None:
         key = product_key(content)
         if not key or not price:
             return
@@ -638,6 +642,9 @@ class Stock:
             if not history or history[-1].get("price") != entry["price"] or store_key(history[-1].get("store")) != skey:
                 history.append({"day": entry["day"], "price": entry["price"], **({"store": self.learn_store(store)} if skey else {})})
             self.price_history[key] = history[-PRICE_HISTORY:]
+            if not package and (size := self.sizes.get(key)):
+                package = f"{size['amount']:g} {size['unit']}"
+            self.price_log.add(key, entry["day"], entry["price"], self.learn_store(store) if skey else None, package, pieces)
             if skey:
                 self.store_prices.setdefault(key, {})[skey] = {"price": entry["price"], "day": entry["day"]}
             self._save(key)
@@ -963,6 +970,7 @@ async def async_get_stock(hass: HomeAssistant) -> Stock:
         stock = Stock(hass)
         await stock.async_load()
         await stock.barcodes.async_load()
+        await stock.price_log.async_load(stock.price_history)
         return stock
 
     return await async_singleton(hass, DATA_STOCK, create)

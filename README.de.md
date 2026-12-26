@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.36:** **⚡ Schneller da** – die Startseite wartet nicht mehr auf alles andere, und Larder schreibt viel seltener auf die Platte.
+>
 > **7.35:** **📖 Doku neu geordnet** – kurze Seiten nach Themen statt drei sehr langer, alte Links funktionieren weiter.
 >
 > **7.34:** **🛡 Geräte und Garantien** – mit Kassenbon-Foto, Anleitung und Erinnerung, bevor die Garantie endet.
->
-> **7.33:** **⚡ Schnelles Rezeptbuch** – und Dosen, Gläser und Trockenes gelten nach dem MHD nicht mehr als abgelaufen.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.36:** **⚡ Faster to open** – the start page no longer waits for everything else, and Larder writes to the disk far less often.
+>
 > **7.35:** **📖 Documentation reorganised** – short pages by topic instead of three very long ones, old links keep working.
 >
 > **7.34:** **🛡 Appliances and warranties** – with a photo of the receipt, the manual and a reminder before the warranty ends.
->
-> **7.33:** **⚡ Fast recipe book** – and closed cans, jars and dry goods no longer count as expired after their best-before date.
 
 All versions: [changelog](CHANGELOG.md).
 

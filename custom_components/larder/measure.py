@@ -8,7 +8,7 @@ one before; the requests are counted in memory since the start.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Coroutine, Generator, Iterator
 from contextlib import contextmanager
 import time
 from typing import Any
@@ -32,12 +32,35 @@ MAX_STARTS = 10
 MAX_REQUESTS = 25
 
 
+class Worked:
+    """7.36 (#491): awaits a coroutine and counts only the time it runs itself, not the time it waits for something else."""
+
+    def __init__(self, coro: Coroutine[Any, Any, Any]) -> None:
+        self._coro = coro
+        self.seconds = 0.0
+
+    def __await__(self) -> Generator[Any, Any, Any]:
+        step, value = self._coro.send, None
+        while True:
+            began = time.monotonic()
+            try:
+                waiting = step(value)
+            except StopIteration as done:
+                return done.value
+            finally:
+                self.seconds += time.monotonic() - began
+            try:
+                step, value = self._coro.send, (yield waiting)
+            except BaseException as err:  # noqa: BLE001 - cancelled or failed: the coroutine decides what happens
+                step, value = self._coro.throw, err
+
+
 class Measure:
     """Times of the start and of the requests since then."""
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        self.requests: dict[str, list[float]] = {}  # command → [count, sum, longest, last]
+        self.requests: dict[str, list[float]] = {}  # command → [count, sum, longest, last, first, sum of the work]
         self.start: dict[str, Any] | None = None
         self._first: float | None = None
         self._last = 0.0
@@ -77,17 +100,19 @@ class Measure:
         await store.async_save({"starts": [*await _starts(store), self.start][-MAX_STARTS:]})
 
     @callback
-    def note(self, command: str, seconds: float) -> None:
-        row = self.requests.setdefault(command, [0, 0.0, 0.0, 0.0])
+    def note(self, command: str, seconds: float, worked: float | None = None) -> None:
+        row = self.requests.setdefault(command, [0, 0.0, 0.0, 0.0, seconds, 0.0])
         row[0] += 1
         row[1] += seconds
         row[2] = max(row[2], seconds)
         row[3] = seconds
+        row[5] += seconds if worked is None else worked
 
     def slowest(self) -> list[dict[str, Any]]:
         rows = [
-            {"command": name, "count": int(n), "average_ms": round(total / n * 1000, 1), "longest_ms": round(longest * 1000, 1), "last_ms": round(last * 1000, 1)}
-            for name, (n, total, longest, last) in self.requests.items()
+            {"command": name, "count": int(n), "average_ms": round(total / n * 1000, 1), "longest_ms": round(longest * 1000, 1), "last_ms": round(last * 1000, 1),
+             "first_ms": round(first * 1000, 1), "work_ms": round(work / n * 1000, 1)}
+            for name, (n, total, longest, last, first, work) in self.requests.items()
         ]
         return sorted(rows, key=lambda r: (-r["average_ms"], r["command"]))[:MAX_REQUESTS]
 

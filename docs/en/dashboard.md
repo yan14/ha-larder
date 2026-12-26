@@ -167,7 +167,7 @@ features:
 
 <p align="center"><img src="../images/dashboard-journal-en.png" width="250" alt="Journal"></p>
 
-**More → 📒 Journal** (since 6.16) shows every booking of the last 30 days, newest first: put away, taken out, eaten or used up, thrown away, cooked, moved, opened and transferred – with the amount, the place (*Cellar · Shelf → Kitchen*), the person and the time. Filter by **person**, **area** and **kind**. Everything is caught, whether through the dashboard, the card, the device page, an automation or an action; without a person it says *Automation*.
+**More → 📒 Journal** (since 6.16) shows every booking of the last 30 days, newest first: put away, taken out, eaten or used up, thrown away, cooked, moved, opened and transferred – with the amount, the place (*Cellar · Shelf → Kitchen*), the person and the time. Filter by **person**, **area** and **kind**. Everything is caught, whether through the dashboard, the card, the device page, an automation or an action; without a person it says *Automation*. It is saved at most once a minute and when Home Assistant stops; after a crash the stock is right, only the last minute of the journal can be missing.
 
 **↩ Undo** (administrators) restores the entries of one booking as they were before – an emptied pack comes back, a moved one goes back to its old place. This works only as long as nothing has changed the entry since (undo the later booking first). Consumption and history of the booking are taken back too; the booking stays in the journal, struck through.
 
@@ -197,7 +197,7 @@ Once a month, while something is missing, the start page shows **🧹 Data care*
 
 - **Start with Home Assistant**: seconds for all entries, and the last ten starts with their version. Measured when Home Assistant restarts, not when an entry is reloaded.
 - **Dashboard on this device**: when the files were loaded, when the start page was visible and when everything was there.
-- **Slowest requests**: average time inside Larder and on this device (with the connection). Photos, recipe ideas and new barcodes wait for the AI or the internet, so they are often at the top.
+- **Slowest requests**: on average the time Larder works, the time it waits for something else meanwhile, and the time on this device (with the connection). *First* is the first request after the start, which usually takes longer. Photos, recipe ideas and new barcodes wait for the AI or the internet, so they are often at the top.
 - **Data**: number of entries per kind, extent of history and journal, size of the stored files.
 
 **📋 Copy** puts a short text on the clipboard, e.g. for a report on GitHub – without names of products, places or people. Larder sends none of it anywhere.

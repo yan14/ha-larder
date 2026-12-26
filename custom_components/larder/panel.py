@@ -18,7 +18,8 @@ from .const import DOMAIN, PANEL_URL_PATH
 from .singleton import async_singleton
 
 PANEL_ELEMENT = "larder-dashboard"
-STATIC_URL = f"/{DOMAIN}_static"
+STATIC_URL = f"/{DOMAIN}_static"  # asked for again every time; stays for a card added by hand as a resource
+FILES_URL = f"/{DOMAIN}_files"  # 7.36 (#491): with the version in the path, so the browser may keep the files
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 
 DATA_PANEL = "panel_registered"
@@ -31,16 +32,20 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
     domain_data = hass.data.setdefault(DOMAIN, {})
 
     async def create() -> bool:
+        integration = await async_get_integration(hass, DOMAIN)
+        files = f"{FILES_URL}/{integration.version}"
         if not domain_data.get(DATA_STATIC):
             await hass.http.async_register_static_paths(
-                [StaticPathConfig(STATIC_URL, str(FRONTEND_DIR), cache_headers=False)]
+                [
+                    StaticPathConfig(STATIC_URL, str(FRONTEND_DIR), cache_headers=False),
+                    StaticPathConfig(files, str(FRONTEND_DIR), cache_headers=True),
+                ]
             )
             domain_data[DATA_STATIC] = True
 
-        integration = await async_get_integration(hass, DOMAIN)
         # Lovelace card "Larder: expires soon" (custom:larder-card), without having to add a resource
         if not domain_data.get(DATA_CARD):
-            card_url = f"{STATIC_URL}/larder-card.js?v={integration.version}"
+            card_url = f"{files}/larder-card.js?v={integration.version}"
             frontend.add_extra_js_url(hass, card_url)
             domain_data[DATA_CARD] = card_url
         await panel_custom.async_register_panel(
@@ -49,7 +54,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             webcomponent_name=PANEL_ELEMENT,
             sidebar_title="Larder",
             sidebar_icon="mdi:food-variant",
-            module_url=f"{STATIC_URL}/{PANEL_ELEMENT}.js?v={integration.version}",
+            module_url=f"{files}/{PANEL_ELEMENT}.js?v={integration.version}",
             require_admin=False,
         )
         return True

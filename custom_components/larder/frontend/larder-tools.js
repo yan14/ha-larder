@@ -58,6 +58,11 @@ export function measured(type, ask) {
 }
 
 /** "files" (all parts loaded) or "shown" (first drawing): the first time counts. */
+/** 7.36 (#491): the first requests come in waves – complete is only what comes after the last one. */
+export function untilDone(run) {
+  return measured("", run);
+}
+
 export function mark(what, began = null) {
   if (began !== null && MEASURE.began === null) MEASURE.began = began;
   if (MEASURE[what] === null) MEASURE[what] = now();

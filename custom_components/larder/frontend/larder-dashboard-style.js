@@ -732,6 +732,9 @@ export const STYLE = `
     border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); }
   p.note.warn { color: color-mix(in srgb, var(--error-color, #c62828) 75%, var(--primary-text-color, #000)); }
   .stat { background: var(--card-background-color, #fff); border: 1px solid var(--divider-color); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .slowtable { font-size: 12px; width: 100%; border-collapse: collapse; }
+  .slowtable th, .slowtable td { padding: 3px 2px; text-align: right; white-space: nowrap; }
+  .slowtable th:first-child, .slowtable td:first-child { text-align: left; white-space: normal; overflow-wrap: anywhere; }
   .stat h3 { margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--secondary-text-color); }
   .stat .figs { display: flex; flex-wrap: wrap; gap: 8px 18px; }
   .stat .fig { display: flex; flex-direction: column; min-width: 64px; }

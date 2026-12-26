@@ -223,14 +223,14 @@ async def test_panel_registered_and_static_js_served(hass: HomeAssistant, hass_c
     assert panel.require_admin is False
     module_url = panel.config["_panel_custom"]["module_url"]
     # since 2.0: the new dashboard (formerly "Larder experimental"); it loads larder-panel.js for dialogs and cards
-    assert re.fullmatch(r"/larder_static/larder-dashboard\.js\?v=\d+\.\d+\.\d+", module_url)
+    assert re.fullmatch(r"/larder_files/(\d+\.\d+\.\d+)/larder-dashboard\.js\?v=\1", module_url)
     assert panel.config["_panel_custom"]["name"] == "larder-dashboard"
 
     client = await hass_client()
     # the Lovelace card is loaded globally (no resource needed)
     card_urls = [u for u in hass.data[frontend.DATA_EXTRA_MODULE_URL].urls if "larder-card.js" in u]
     assert len(card_urls) == 1
-    assert re.fullmatch(r"/larder_static/larder-card\.js\?v=\d+\.\d+\.\d+", card_urls[0])
+    assert re.fullmatch(r"/larder_files/(\d+\.\d+\.\d+)/larder-card\.js\?v=\1", card_urls[0])
 
     for name in ("larder-dashboard.js", "larder-panel.js", "larder-card.js"):
         resp = await client.get(f"/larder_static/{name}")

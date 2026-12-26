@@ -102,13 +102,17 @@ def stock_items(hass: HomeAssistant) -> list[dict[str, Any]]:
 
 
 def match_ingredients(
-    ingredients: list[str], items: list[dict[str, Any]], check_only: list[bool] | None = None, lang: str = "en"
+    ingredients: list[str], items: list[dict[str, Any]], check_only: list[bool] | None = None, lang: str = "en", stand_ins: bool = True
 ) -> list[dict[str, Any]]:
     """Per ingredient line the entries in stock it names (earliest date first) and the one chosen first.
 
     6.15 (#258): a line marked *only check* (`check_only[i]`) counts for the stock check, but nothing is picked.
+    `stand_ins` (7.36): look for substitutes of what is missing.
     """
-    from .week_plan import uses_content  # noqa: PLC0415 - avoids an import cycle
+    from .week_plan import contents_of  # noqa: PLC0415 - avoids an import cycle
+
+    named = contents_of(tuple(i["content"] or "" for i in items))
+    groups = contents_of(tuple(i.get("group") or "" for i in items)) if any(i.get("group") for i in items) else None
 
     used: set[str] = set()
     out = []
@@ -117,10 +121,10 @@ def match_ingredients(
             continue  # "Portionen: 4" and "Für den Teig:" are no ingredients
         only_check = bool(check_only and index < len(check_only) and check_only[index])
         staple = _staple(line)
-        matches = [] if staple else [i for i in items if uses_content(line, i["content"])]
-        if not staple and not matches:
+        matches = [] if staple else [items[n] for n in named.named_in(line)]
+        if not staple and not matches and groups is not None:
             # 6.11 (#254): only when no product is named itself, the group counts ("Milch" → every milk)
-            matches = [i for i in items if i.get("group") and uses_content(line, i["group"])]
+            matches = [items[n] for n in groups.named_in(line)]
         pick = None if only_check else next((m for m in matches if m["cc"] not in used), None)
         if pick is not None:
             used.add(pick["cc"])
@@ -135,7 +139,7 @@ def match_ingredients(
             **({"check_only": True} if only_check else {}),
         }
         # 6.11 (#255): "500 g Mehl" with only 300 g there – only when every match has a known amount
-        if not staple and not matches and not only_check:
+        if stand_ins and not staple and not matches and not only_check:
             # 7.1 (#357): missing – what in stock can stand in, what expires first first (chosen in the dialog)
             subs = substitutes_for(base_name(line), items, used, lang)
             if subs:
@@ -377,7 +381,7 @@ def recipe_cost(
         products = {p["key"]: p for p in stock_overview(hass, stock.minimums, stock)}
     total = 0.0
     priced = unpriced = 0
-    for row in match_ingredients(lines, items):
+    for row in match_ingredients(lines, items, stand_ins=False):
         if row["staple"]:
             continue
         line = row["line"]

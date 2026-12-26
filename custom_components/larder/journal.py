@@ -41,8 +41,9 @@ from .const import CONF_CC, DATA_STOCK, DISPOSABLE_KINDS, DOMAIN, PACK_KINDS, la
 from .devices import cc_of_device, device_of, entry_of
 from .entity import kind_of
 from .entries import entity_id_of
+from .journal_pack import pack, unpack
 from .keys import product_key
-from .measure import async_get_measure
+from .measure import Worked, async_get_measure
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
 from .storage_guard import load_guarded
@@ -56,6 +57,7 @@ STORAGE_KEY = f"{DOMAIN}.journal"
 STORAGE_VERSION = 1
 KEEP_DAYS = 30
 MAX_RECORDS = 3000
+SAVE_DELAY = 60  # seconds: bookings of one minute are written together (at the latest when Home Assistant stops)
 SETTLE = 2.0  # seconds: changes of one entry within this time are one booking
 WATCHED = ("content", "portions", "compartment")
 KINDS = ("added", "taken", "eaten", "thrown", "cooked", "moved", "opened", "transfer", "removed")  # removed (7.19.1): it was never there
@@ -114,8 +116,9 @@ def journal_user(
     async def wrapper(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
         started = time.monotonic()
         with journal_scope(user_id=connection.user.id if connection.user else None):
-            await func(hass, connection, msg)
-        async_get_measure(hass).note(msg["type"].split("/", 1)[-1], time.monotonic() - started)  # 7.30 (#475)
+            work = Worked(func(hass, connection, msg))  # 7.36 (#491): working and waiting apart
+            await work
+        async_get_measure(hass).note(msg["type"].split("/", 1)[-1], time.monotonic() - started, work.seconds)  # 7.30 (#475)
 
     return wrapper
 
@@ -159,6 +162,8 @@ class Journal:
         self._pending: dict[str, dict[str, Any]] = {}  # group → {"ccs": {cc: before}, "kind", "user_id", "cancel"}
         self._watching = False
         self._seq = 0
+        self._lines: dict[str, str] = {}  # id → the booking as it is stored (journal_pack.py), as long as nothing changed it
+        self._write_due = False
         self.grams_fixed = False  # 7.26 (#478): see journal_fix.py
 
     def _next_seq(self) -> int:
@@ -170,13 +175,37 @@ class Journal:
 
     def _load_data(self, data: dict[str, Any]) -> None:
         """Read the stored data (also old or broken data, see storage_guard)."""
-        self.records = [r for r in data.get("records", []) if isinstance(r, dict)]
+        self.records = [r for r in data.get("records", []) if isinstance(r, dict)]  # up to 7.35
+        for line in data.get("lines", []):
+            if isinstance(line, str) and (record := unpack(line)) is not None:
+                self.records.append(record)
+                if record.get("id"):
+                    self._lines[record["id"]] = line
         self.grams_fixed = bool(data.get("grams_fixed"))
         self._seq = max((int(r.get("seq") or 0) for r in self.records), default=0)
         self._prune()
 
-    def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"records": self.records, "grams_fixed": self.grams_fixed}, 2)
+    def _save(self, only_new: bool = False) -> None:
+        """7.36 (#491): at most once a minute. `only_new`: bookings were added, none of the older ones was changed."""
+        if not only_new:
+            self._lines.clear()
+        if self._write_due:
+            return  # a second call would put the writing off
+        self._write_due = True
+        self._store.async_delay_save(self._data, SAVE_DELAY)
+
+    def _data(self) -> dict[str, Any]:
+        self._write_due = False
+        lines, self._lines = self._lines, {}
+        out = []
+        for record in self.records:
+            line = lines.get(record["id"]) if record.get("id") else None
+            line = line or pack(record)
+            if record.get("id"):
+                self._lines[record["id"]] = line
+            out.append(line)
+        # "records" stays empty: an older version of Larder then starts with an empty journal instead of a broken one
+        return {"records": [], "lines": out, "grams_fixed": self.grams_fixed}
 
     def _prune(self) -> None:
         cutoff = (dt_util.now() - timedelta(days=KEEP_DAYS)).isoformat()
@@ -408,7 +437,7 @@ class Journal:
                 record["batch"] = batch
         self.records.sort(key=lambda r: (str(r.get("ts", "")), int(r.get("seq") or 0)))  # in the order they began
         self._prune()
-        self._save()
+        self._save(only_new=True)
         await async_report(self.hass, parts, pending, booked)
         async_tell(self.hass, parts, pending, booked)  # 7.17 (#413, #414)
         return booked
