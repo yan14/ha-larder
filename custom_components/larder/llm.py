@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import intent
-from homeassistant.helpers.llm import LLM_API_ASSIST, IntentTool, LLMContext, ToolAnnotations
+from homeassistant.helpers.llm import LLM_API_ASSIST, IntentTool, LLMContext
 
 from .const import DOMAIN
 from .voice import ALL_INTENTS
@@ -33,6 +33,7 @@ def async_get_tools(hass: HomeAssistant, llm_context: LLMContext, api_id: str) -
     if api_id != LLM_API_ASSIST:
         return None
     from homeassistant.components.llm import LLMTools  # noqa: PLC0415 - not there in older versions
+    from homeassistant.helpers.llm import ToolAnnotations  # noqa: PLC0415
 
     tools = [
         IntentTool(
