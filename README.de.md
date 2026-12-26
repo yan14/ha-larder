@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.37:** **🛡 Geräte ausfüllen lassen** – ein Foto von Kassenbon oder Typenschild genügt, und die Wartung steht direkt am Gerät.
+>
 > **7.36:** **⚡ Schneller da** – die Startseite wartet nicht mehr auf alles andere, und Larder schreibt viel seltener auf die Platte.
 >
 > **7.35:** **📖 Doku neu geordnet** – kurze Seiten nach Themen statt drei sehr langer, alte Links funktionieren weiter.
->
-> **7.34:** **🛡 Geräte und Garantien** – mit Kassenbon-Foto, Anleitung und Erinnerung, bevor die Garantie endet.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

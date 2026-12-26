@@ -409,6 +409,9 @@ export const STYLE = `
   .applianceinfo a.pdf { margin: 8px 0; }
   details[data-role="appliance-more"] > label { margin-top: 12px; }
   .exportlink { display: inline-block; padding: 12px 0; color: var(--primary-color); font-size: 14px; }
+  .appliancereader .readbuttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .appliancecare { margin: 14px 0; }
+  .appliancecare h3 { margin: 0 0 6px; font-size: 15px; }
   .appliancephotos { display: flex; flex-wrap: wrap; gap: 12px; }
   .appliancephoto { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .appliancephoto img { display: block; max-width: 150px; max-height: 200px; border-radius: 8px; border: 1px solid var(--divider-color); }

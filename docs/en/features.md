@@ -74,7 +74,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 - [changes](household.md#changes): water filter, descaling, smoke detector – by calendar, code scan or sensor
 - [batteries](household.md#batteries--rechargeables) of your Home Assistant devices, rechargeables with a charging reminder
 - medicines and vouchers with expiry dates
-- [appliances and warranties](appliances.md) with receipt, manual and a reminder before the end
+- [appliances and warranties](appliances.md) with receipt, manual, maintenance and a reminder before the end; the AI reads receipt and name plate
 
 ## 🥡 Containers, bags and compartments
 

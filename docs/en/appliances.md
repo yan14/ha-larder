@@ -8,6 +8,9 @@ Washing machine, drill, phone: since 7.34 Larder remembers when you bought an ap
 
 <!-- toc -->
 - **[What you can enter](#what-you-can-enter)**
+- **[Have the receipt and the name plate read](#have-the-receipt-and-the-name-plate-read)**
+- **[Maintenance at the appliance](#maintenance-at-the-appliance)**
+- **[Finding appliances](#finding-appliances)**
 - **[Reminder before the end](#reminder-before-the-end)**
 - **[List for the insurance](#list-for-the-insurance)**
 - **[For your own automations](#for-your-own-automations)**
@@ -27,6 +30,32 @@ Washing machine, drill, phone: since 7.34 Larder remembers when you bought an ap
 | 🧾 Receipt, 🏷 name plate | one photo each, large enough to read. Receipts fade, the photo does not. |
 
 Everyone in the household can see, add and delete appliances, also without administrator rights. That includes price, serial number and receipt.
+
+## Have the receipt and the name plate read
+
+With an AI in Home Assistant (**AI Task**), adding and editing offers **🧾 Read the receipt** and **🏷 Read the name plate** at the top:
+
+- The receipt gives the purchase date, the shop and the price, often the brand and model, too. An invoice as PDF works as well.
+- The name plate gives the brand, the model and the serial number.
+- Only empty fields are filled. If the AI reads something else than what is already there, Larder says so but changes nothing.
+- **Please check:** nothing is saved before *Save*. Long serial numbers in particular are not always read correctly by an AI.
+- A new photo is saved with the appliance, a PDF is not. If there is a photo already, that one is read.
+
+The photo goes to the AI you set up in Home Assistant, and only when you press the button. Without an AI the buttons are missing. Who in the household may use them is decided by the setting *AI for everyone in the household*.
+
+## Maintenance at the appliance
+
+Changing the filter, descaling, cleaning the drum: **🔁 Maintenance** at the appliance shows what is due when.
+
+- **＋ Maintenance** adds something new or assigns a change that is already there.
+- **✓ Done** starts the interval again and takes one piece out of the stock if there is one (e.g. the filter).
+- **✕** no longer shows it here, the change itself stays.
+
+They are the same entries as in **More → 🔋 Batteries, rechargeables & changes**, with the same [reminders](household.md#changes). Sensor, code and interval are set there, too. If you delete the appliance, its changes stay.
+
+## Finding appliances
+
+The 🔍 search at the top finds appliances by name, brand, model, serial number, room, shop and note.
 
 ## Reminder before the end
 

@@ -181,6 +181,7 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
     input.value = initial;
     const results = el("div", "searchlist");
     results.dataset.role = "search-results";
+    let owned = null; // the appliances, asked for with the first query
     const draw = () => {
       const q = input.value.trim();
       const parts = [];
@@ -236,6 +237,20 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
           if (parts.length) parts.push(el("h3", "searchhead", recipes2Head(hass)));
           parts.push(...recipes);
         }
+      }
+      // 7.37 (#492): appliances
+      if (q.length >= 2 && this.applianceSearchRows && this.feature("appliances")) {
+        if (!owned && hass.callWS) {
+          owned = [];
+          hass
+            .callWS({ type: `${DOMAIN}/appliances` })
+            .then((res) => {
+              owned = (res && res.appliances) || [];
+              if (input.isConnected && owned.length) draw();
+            })
+            .catch(() => {});
+        }
+        parts.push(...this.applianceSearchRows(q, owned));
       }
       if (!parts.length) {
         parts.push(el("p", "hint", q.length < 2 ? t.hint : t.none(q)));

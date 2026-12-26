@@ -7,7 +7,8 @@ served through signed addresses. Nothing goes online.
 
 The warranty ends on a date typed in, or so many months after the purchase. From `remind_days` before the end on, the
 dashboard says so on the start page, `calendar.larder` has the day, and `larder.get_appliances` serves the notification
-(blueprint `warranty_reminder`). The feature *Appliances* switches all of it off; the data stays.
+(blueprint `warranty_reminder`). Maintenance (7.37, #492) is a change interval (changes.py) that belongs to an appliance:
+remembered there, reminded there, only shown here as well. The feature *Appliances* switches all of it off; the data stays.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from homeassistant.helpers import area_registry as ar, config_validation as cv
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .changes import async_forget_appliance, async_maintenance
 from .const import DOMAIN
 from .estimate import feature_on
 from .journal import journal_user
@@ -241,11 +243,17 @@ _ID = vol.All(str, vol.Length(min=1, max=40))
 _DATE = vol.Any(None, "", vol.All(str, vol.Date()))
 
 
+async def _async_with_maintenance(hass: HomeAssistant, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """7.37 (#492): the recurring changes that belong to each appliance (changes.py) – for the dashboard only."""
+    known = await async_maintenance(hass)
+    return [{**i, "maintenance": known.get(i["id"], [])} for i in items]
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/appliances"})
 @websocket_api.async_response
 @journal_user
 async def ws_appliances(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    connection.send_result(msg["id"], {"appliances": (await async_get_appliances(hass)).as_list()})
+    connection.send_result(msg["id"], {"appliances": await _async_with_maintenance(hass, (await async_get_appliances(hass)).as_list())})
 
 
 @websocket_api.websocket_command(
@@ -284,7 +292,7 @@ async def ws_appliance_save(hass: HomeAssistant, connection: websocket_api.Activ
     except OverflowError:
         connection.send_error(msg["id"], "too_many", f"at most {MAX_APPLIANCES} appliances")
         return
-    connection.send_result(msg["id"], {"appliance": appliances.public(item)})
+    connection.send_result(msg["id"], {"appliance": (await _async_with_maintenance(hass, [appliances.public(item)]))[0]})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/appliance_remove", vol.Required("appliance_id"): _ID})
@@ -296,6 +304,7 @@ async def ws_appliance_remove(hass: HomeAssistant, connection: websocket_api.Act
         connection.send_error(msg["id"], "not_found", "appliance not found")
         return
     await appliances.async_remove(msg["appliance_id"])
+    await async_forget_appliance(hass, msg["appliance_id"])
     connection.send_result(msg["id"], {"ok": True})
 
 
@@ -321,7 +330,7 @@ async def ws_appliance_photo(hass: HomeAssistant, connection: websocket_api.Acti
         connection.send_error(msg["id"], "invalid", "not a small JPEG")
         return
     await appliances.folder.async_save(f"{item['id']}-{msg['slot']}", data)
-    connection.send_result(msg["id"], {"appliance": appliances.public(item)})
+    connection.send_result(msg["id"], {"appliance": (await _async_with_maintenance(hass, [appliances.public(item)]))[0]})
 
 
 @callback

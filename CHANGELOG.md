@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.37.0
+
+Block 122: appliances, part 2 (#492).
+
+- **Read the receipt or the name plate:** with an AI in Home Assistant, a photo (or a PDF invoice) fills in purchase date, shop, price, brand, model and serial number. Only empty fields are filled, what was read differently is named, and nothing is saved before *Save*. A new photo is saved together with the appliance; one that is already there can be read, too. The photo goes to the AI you set up in Home Assistant, only when you press the button. Without an AI, or for people who may not use it, the buttons are hidden.
+- **Maintenance at the appliance:** recurring changes (filter, descaling, cleaning) can belong to an appliance and are shown there with the next date, *Done* and *＋ Maintenance*. They are the same ones as in *Batteries, rechargeables & changes*, with the same reminders. The same name at a second appliance becomes a change of its own. Deleting an appliance keeps its changes.
+- **Search:** appliances are found by name, brand, model, serial number, room, shop and note.
+- New optional field `appliance_id` in `larder/change_save`; existing changes and the action `larder.get_appliances` stay as they are.
+
 ## 7.36.0
 
 Block 121: write less, open faster.

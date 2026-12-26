@@ -8,6 +8,9 @@ Waschmaschine, Bohrer, Handy: Seit 7.34 merkt sich Larder, wann du ein Gerät ge
 
 <!-- toc -->
 - **[Was du eintragen kannst](#was-du-eintragen-kannst)**
+- **[Kassenbon und Typenschild lesen lassen](#kassenbon-und-typenschild-lesen-lassen)**
+- **[Wartung am Gerät](#wartung-am-gerät)**
+- **[Geräte finden](#geräte-finden)**
 - **[Erinnerung vor dem Ende](#erinnerung-vor-dem-ende)**
 - **[Liste für die Versicherung](#liste-für-die-versicherung)**
 - **[Für eigene Automationen](#für-eigene-automationen)**
@@ -27,6 +30,32 @@ Waschmaschine, Bohrer, Handy: Seit 7.34 merkt sich Larder, wann du ein Gerät ge
 | 🧾 Kassenbon, 🏷 Typenschild | je ein Foto, groß genug zum Lesen. Kassenbons verblassen, das Foto nicht. |
 
 Alle im Haushalt können Geräte sehen, eintragen und löschen, auch ohne Administrator-Rechte. Das gilt auch für Preis, Seriennummer und Kassenbon.
+
+## Kassenbon und Typenschild lesen lassen
+
+Mit einer KI in Home Assistant (**AI Task**) stehen beim Hinzufügen und Bearbeiten oben **🧾 Beleg lesen** und **🏷 Typenschild lesen**:
+
+- Der Beleg liefert Kaufdatum, Laden und Preis, oft auch Marke und Modell. Eine Rechnung als PDF geht auch.
+- Das Typenschild liefert Marke, Modell und Seriennummer.
+- Gefüllt werden nur leere Felder. Liest die KI etwas anderes, als schon dasteht, nennt Larder es, ändert aber nichts.
+- **Bitte prüfen:** Gespeichert wird erst mit *Speichern*. Vor allem lange Seriennummern liest eine KI nicht immer richtig.
+- Ein neues Foto wird mit dem Gerät gespeichert, ein PDF nicht. Ist schon ein Foto da, wird dieses gelesen.
+
+Das Foto geht nur beim Antippen an die KI, die du in Home Assistant eingerichtet hast. Ohne KI fehlen die Knöpfe. Wer im Haushalt sie nutzen darf, regelt die Einstellung *KI für alle im Haushalt*.
+
+## Wartung am Gerät
+
+Filter wechseln, entkalken, Trommel reinigen: Unter **🔁 Wartung** steht am Gerät, was wann dran ist.
+
+- **＋ Wartung** legt etwas Neues an oder ordnet einen vorhandenen Wechsel zu.
+- **✓ Erledigt** startet den Abstand neu und nimmt, falls vorhanden, ein Stück aus dem Vorrat (z. B. den Filter).
+- **✕** zeigt es hier nicht mehr an, der Wechsel selbst bleibt.
+
+Es sind dieselben Einträge wie unter **Mehr → 🔋 Batterien, Akkus & Wechsel**, mit denselben [Erinnerungen](household.md#wechsel). Dort stellst du auch Sensor, Code und Abstand ein. Löschst du das Gerät, bleiben seine Wechsel erhalten.
+
+## Geräte finden
+
+Die 🔍 Suche oben findet Geräte nach Name, Marke, Modell, Seriennummer, Raum, Laden und Notiz.
 
 ## Erinnerung vor dem Ende
 

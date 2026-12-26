@@ -69,7 +69,8 @@ function appliances(de) {
   const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const one = (id, name, brand, model, area, bought, left, price, extra = {}) => ({ id, name, brand, model, area, bought: day(bought), warranty_months: 24, remind_days: 30, until: day(left), days_left: left, status: left < 0 ? "ended" : left <= 30 ? "soon" : "ok", price, photos: {}, ...extra });
   return [
-    one("a1", de ? "Waschmaschine" : "Washing machine", "AquaDrum", "AD 814", de ? "Bad" : "Bathroom", -714, 16, 649, { shop: de ? "Elektro Huber" : "Huber Electrics", receipt_place: de ? "Ordner Garantie" : "Warranty folder", manual_url: "https://example.com/manual.pdf", serial: "81-2204-993" }),
+    one("a1", de ? "Waschmaschine" : "Washing machine", "AquaDrum", "AD 814", de ? "Bad" : "Bathroom", -714, 16, 649, { shop: de ? "Elektro Huber" : "Huber Electrics", receipt_place: de ? "Ordner Garantie" : "Warranty folder", manual_url: "https://example.com/manual.pdf", serial: "81-2204-993",
+      maintenance: [{ key: "f", name: de ? "Flusensieb reinigen" : "Clean the lint filter", months: 3, last: day(-93), due: day(-2), days: -2, stock: 0 }, { key: "d", name: de ? "Trommel reinigen" : "Clean the drum", months: 2, last: day(-20), due: day(40), days: 40, stock: 0 }] }),
     one("a2", de ? "Akkuschrauber" : "Cordless drill", "Werkfix", "18 V", de ? "Keller" : "Cellar", -200, 530, 119),
     one("a3", de ? "Wasserkocher" : "Kettle", "Brodel", "", de ? "Küche" : "Kitchen", -900, -170, 39.9),
   ];
@@ -354,7 +355,9 @@ const hass = {
   services: { ai_task: { generate_data: {} }, larder: { suggest_recipes: {} } },
   auth: { external: { config: { canWriteTag: false, hasBarCodeScanner: true }, fireMessage() {}, addCommandHandler() {}, _commandHandler() {} } },
   hassUrl: (p) => p, callService() {}, callApi: async () => ({}),
-  fetchWithAuth: async (url) => String(url || "").endsWith("/shopping_photo") ? { ok: true, status: 200, json: async () => ({ direct: false, // 7.21 (Block 107)
+  fetchWithAuth: async (url) => String(url || "").includes("/appliance_read") // 7.37 (Block 122)
+    ? { ok: true, status: 200, json: async () => (String(url).endsWith("plate") ? { brand: "Brodel", model: "WK 17", serial: "2611-0457" } : { name: de ? "Wasserkocher" : "Kettle", brand: "Brodel", shop: de ? "Elektro Huber" : "Huber Electrics", bought: day(-3), price: 39.9 }) }
+    : String(url || "").endsWith("/shopping_photo") ? { ok: true, status: 200, json: async () => ({ direct: false, // 7.21 (Block 107)
     expected: (de ? ["Milch", "Tomaten", "Butter"] : ["Milk", "Tomatoes", "Butter"]).map((name) => ({ name, open: true })),
     items: de ? [
       { name: "Vollmilch", count: 2, listed: "Milch", best_before: day(9), boxes: [[60, 120, 330, 880]] },
@@ -462,9 +465,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.36.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.37.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.36.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.37.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]

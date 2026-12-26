@@ -95,6 +95,8 @@ const TEXT = {
     average: (n, d) => (d ? `${n}× gewechselt, im Schnitt alle ${d} Tage` : `${n}× gewechselt`),
     inStockShort: (n) => `${n} im Vorrat`,
     coded: "📷 Code",
+    belongs: "Gehört zum Gerät",
+    belongsNone: "– keines –",
     askChanged: "Heute gewechselt?",
     askCharged: "Geladen oder leer?",
     lastNever: "noch nie",
@@ -185,6 +187,8 @@ const TEXT = {
     average: (n, d) => (d ? `changed ${n}×, every ${d} days on average` : `changed ${n}×`),
     inStockShort: (n) => `${n} in stock`,
     coded: "📷 Code",
+    belongs: "Belongs to the appliance",
+    belongsNone: "– none –",
     askChanged: "Changed today?",
     askCharged: "Charged or empty?",
     lastNever: "never",
@@ -273,6 +277,8 @@ const TEXT = {
     average: (n, d) => (d ? `${n}× changé, tous les ${d} jours en moyenne` : `${n}× changé`),
     inStockShort: (n) => `${n} en stock`,
     coded: "📷 Code",
+    belongs: "Appartient à l'appareil",
+    belongsNone: "– aucun –",
     askChanged: "Changé aujourd'hui ?",
     askCharged: "Chargé ou vide ?",
     lastNever: "jamais",
@@ -363,6 +369,8 @@ const TEXT = {
     average: (n, d) => (d ? `${n}× vervangen, gemiddeld elke ${d} dagen` : `${n}× vervangen`),
     inStockShort: (n) => `${n} op voorraad`,
     coded: "📷 Code",
+    belongs: "Hoort bij apparaat",
+    belongsNone: "– geen –",
     askChanged: "Vandaag vervangen?",
     askCharged: "Opgeladen of leeg?",
     lastNever: "nooit",
@@ -854,6 +862,15 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
       const showSensor = () => (sensorDetails.hidden = !sensor.value.trim());
       sensor.addEventListener("input", showSensor);
       showSensor();
+      // 7.37 (#492): a change may belong to an appliance and is shown there, too
+      const owner = el("select");
+      owner.dataset.f = "change-appliance";
+      for (const a of [{ id: "", name: t.belongsNone }, ...(data.appliances || [])]) {
+        const o = el("option", "", a.name);
+        o.value = a.id;
+        owner.append(o);
+      }
+      owner.value = (item && item.appliance_id) || "";
       const error = el("div", "error");
       const save = button("", t.save, () => {
         const n = Number(String(amount.value).replace(",", ".")) || 0;
@@ -869,6 +886,7 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
           ...(unit.value === "months" ? { months: Math.round(n), weeks: null } : { weeks: n, months: null }),
           ...(last.value ? { last: last.value } : {}),
           ...code.value(),
+          ...((data.appliances || []).length ? { appliance_id: owner.value || null } : {}),
           sensor: sensor.value.trim() || null,
           ...(sensor.value.trim() ? { sensor_mode: mode.value, sensor_value: limit.value === "" ? null : Number(limit.value) } : {}),
         });
@@ -878,6 +896,7 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
         field(t.name, name),
         field(t.changeEveryLabel, every),
         field(t.lastChanged, last),
+        ...((data.appliances || []).length ? [field(t.belongs, owner)] : []),
         code.wrap,
         field(t.sensor, sensor),
         list,
@@ -905,6 +924,7 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
             `${t.lastChanged} ${r.count ? day(r.last, lang) : t.lastNever}`,
             r.count ? t.average(r.count, r.average_days) : "",
             r.stock ? t.inStockShort(r.stock) : "",
+            r.appliance ? `🛡 ${r.appliance}` : "",
             r.tag ? t.tagged : "",
             r.code ? t.coded : "",
           ]

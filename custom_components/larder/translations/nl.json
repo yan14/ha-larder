@@ -219,6 +219,9 @@
     "place_tag_in_use": {
       "message": "Deze tag hoort al bij het vak {name}."
     },
+    "appliance_photo_none": {
+      "message": "Er was niets bruikbaars te lezen op de foto. Een scherpere foto zonder weerspiegeling helpt vaak."
+    },
     "voucher_photo_none": {
       "message": "Er is geen bon herkend op de foto."
     },

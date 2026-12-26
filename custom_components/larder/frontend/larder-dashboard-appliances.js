@@ -47,6 +47,11 @@ const TEXT = {
     remove: "Gerät löschen", removeSure: "Wirklich löschen? Auch die Fotos.", removed: (n) => `${n} gelöscht.`,
     line: (n, days) => (days === 0 ? `🛡 ${n}: Garantie endet heute` : `🛡 ${n}: Garantie endet in ${span(days, DE_IN)}`), lineMore: (n) => ` und ${n} weitere`,
     photoNote: "Kassenbons verblassen. Ein Foto hilft, wenn der Beleg nicht mehr lesbar ist.",
+    readReceipt: "🧾 Beleg lesen", readPlate: "🏷 Typenschild lesen", reading: "Die KI liest …", readHint: "Die KI füllt leere Felder. Bitte prüfen, gespeichert wird erst mit „Speichern“.",
+    readDone: (n) => `Eingetragen: ${n}. Bitte prüfen.`, readSame: "Nichts Neues gelesen.", readOther: (n) => `Anders gelesen, nicht übernommen: ${n}.`, readKeep: "Das Foto wird mit gespeichert.", photoFailed: "Gespeichert, aber das Foto nicht. Bitte am Gerät noch einmal aufnehmen.",
+    care: "🔁 Wartung", careNone: "Filter, Entkalken, Reinigen: Larder erinnert, wenn es so weit ist.", careAdd: "＋ Wartung", careDone: "✓ Erledigt", careDoneNote: (n) => `${n} erledigt.`, careLoose: "Nicht mehr hier zeigen", careLooseNote: (n) => `${n} bleibt unter „Batterien, Akkus & Wechsel“.`,
+    careWhat: "Was?", careNew: "Neu …", careName: "Name", careNameHint: "z. B. Entkalken", careEvery: "Alle", careWeeks: "Wochen", careMonths: "Monate", careLast: "Zuletzt gemacht", careNeed: "Bitte Name und Abstand eingeben.",
+    careDue: (d) => (d < 0 ? `⚠️ seit ${span(-d, DE_IN)} fällig` : d === 0 ? "⚠️ heute fällig" : `in ${span(d, DE_IN)}`), careOn: (d) => `nächstes Mal ${d}`, careBy: "nach Sensor",
   },
   en: {
     menu: "🛡 Appliances & warranties",
@@ -73,6 +78,11 @@ const TEXT = {
     remove: "Delete appliance", removeSure: "Really delete? The photos, too.", removed: (n) => `${n} deleted.`,
     line: (n, days) => (days === 0 ? `🛡 ${n}: warranty ends today` : `🛡 ${n}: warranty ends in ${span(days, EN)}`), lineMore: (n) => ` and ${n} more`,
     photoNote: "Receipts fade. A photo helps when the paper can no longer be read.",
+    readReceipt: "🧾 Read the receipt", readPlate: "🏷 Read the name plate", reading: "The AI is reading …", readHint: "The AI fills in empty fields. Please check them, nothing is saved before “Save”.",
+    readDone: (n) => `Filled in: ${n}. Please check.`, readSame: "Nothing new was read.", readOther: (n) => `Read differently, not taken over: ${n}.`, readKeep: "The photo is saved with it.", photoFailed: "Saved, but not the photo. Please take it again at the appliance.",
+    care: "🔁 Maintenance", careNone: "Filter, descaling, cleaning: Larder reminds you when it is time.", careAdd: "＋ Maintenance", careDone: "✓ Done", careDoneNote: (n) => `${n} done.`, careLoose: "Do not show here any more", careLooseNote: (n) => `${n} stays under “Batteries, rechargeables & changes”.`,
+    careWhat: "What?", careNew: "New …", careName: "Name", careNameHint: "e.g. descale", careEvery: "Every", careWeeks: "weeks", careMonths: "months", careLast: "Last done", careNeed: "Please enter a name and how often.",
+    careDue: (d) => (d < 0 ? `⚠️ due for ${span(-d, EN)}` : d === 0 ? "⚠️ due today" : `in ${span(d, EN)}`), careOn: (d) => `next on ${d}`, careBy: "by sensor",
   },
   fr: {
     menu: "🛡 Appareils et garanties",
@@ -99,6 +109,11 @@ const TEXT = {
     remove: "Supprimer l'appareil", removeSure: "Vraiment supprimer ? Les photos aussi.", removed: (n) => `${n} supprimé.`,
     line: (n, days) => (days === 0 ? `🛡 ${n} : la garantie se termine aujourd'hui` : `🛡 ${n} : fin de garantie dans ${span(days, FR)}`), lineMore: (n) => ` et ${n} de plus`,
     photoNote: "Les tickets s'effacent. Une photo aide quand le papier n'est plus lisible.",
+    readReceipt: "🧾 Lire le ticket", readPlate: "🏷 Lire la plaque", reading: "L'IA lit …", readHint: "L'IA remplit les champs vides. Vérifiez-les, rien n'est enregistré avant « Enregistrer ».",
+    readDone: (n) => `Rempli : ${n}. Veuillez vérifier.`, readSame: "Rien de nouveau n'a été lu.", readOther: (n) => `Lu différemment, non repris : ${n}.`, readKeep: "La photo sera enregistrée avec.", photoFailed: "Enregistré, mais pas la photo. Reprenez-la depuis l'appareil.",
+    care: "🔁 Entretien", careNone: "Filtre, détartrage, nettoyage : Larder vous le rappelle.", careAdd: "＋ Entretien", careDone: "✓ Fait", careDoneNote: (n) => `${n} : fait.`, careLoose: "Ne plus afficher ici", careLooseNote: (n) => `${n} reste sous « Piles, accus & remplacements ».`,
+    careWhat: "Quoi ?", careNew: "Nouveau …", careName: "Nom", careNameHint: "par ex. détartrer", careEvery: "Tous les", careWeeks: "semaines", careMonths: "mois", careLast: "Dernière fois", careNeed: "Veuillez saisir un nom et un intervalle.",
+    careDue: (d) => (d < 0 ? `⚠️ en retard de ${span(-d, FR)}` : d === 0 ? "⚠️ aujourd'hui" : `dans ${span(d, FR)}`), careOn: (d) => `prochaine fois le ${d}`, careBy: "selon le capteur",
   },
   nl: {
     menu: "🛡 Apparaten & garanties",
@@ -125,6 +140,11 @@ const TEXT = {
     remove: "Apparaat verwijderen", removeSure: "Echt verwijderen? Ook de foto's.", removed: (n) => `${n} verwijderd.`,
     line: (n, days) => (days === 0 ? `🛡 ${n}: garantie loopt vandaag af` : `🛡 ${n}: garantie loopt over ${span(days, NL)} af`), lineMore: (n) => ` en nog ${n}`,
     photoNote: "Kassabonnen vervagen. Een foto helpt als de bon niet meer leesbaar is.",
+    readReceipt: "🧾 Bon lezen", readPlate: "🏷 Typeplaatje lezen", reading: "De AI leest …", readHint: "De AI vult lege velden in. Controleer ze, er wordt pas opgeslagen met „Opslaan”.",
+    readDone: (n) => `Ingevuld: ${n}. Controleer het even.`, readSame: "Niets nieuws gelezen.", readOther: (n) => `Anders gelezen, niet overgenomen: ${n}.`, readKeep: "De foto wordt mee opgeslagen.", photoFailed: "Opgeslagen, maar de foto niet. Maak die opnieuw bij het apparaat.",
+    care: "🔁 Onderhoud", careNone: "Filter, ontkalken, schoonmaken: Larder herinnert je eraan.", careAdd: "＋ Onderhoud", careDone: "✓ Gedaan", careDoneNote: (n) => `${n} gedaan.`, careLoose: "Hier niet meer tonen", careLooseNote: (n) => `${n} blijft onder „Batterijen, accu's & vervangen”.`,
+    careWhat: "Wat?", careNew: "Nieuw …", careName: "Naam", careNameHint: "bijv. ontkalken", careEvery: "Elke", careWeeks: "weken", careMonths: "maanden", careLast: "Laatst gedaan", careNeed: "Vul een naam en een interval in.",
+    careDue: (d) => (d < 0 ? `⚠️ ${span(-d, NL)} te laat` : d === 0 ? "⚠️ vandaag" : `over ${span(d, NL)}`), careOn: (d) => `volgende keer ${d}`, careBy: "via sensor",
   },
 };
 
@@ -146,6 +166,18 @@ export function parsePrice(text) {
   v = m[1].replace(/[.,]/g, "") + (m[2] ? `.${m[2]}` : "");
   return Math.round(Number(v) * 100) / 100;
 }
+
+/** Name, brand, model, room, serial number, shop and note: every word must be somewhere. */
+export function applianceMatches(a, query) {
+  const text = [a.name, a.brand, a.model, a.area, a.serial, a.shop, a.note].filter(Boolean).join(" ").toLowerCase();
+  const words = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
+  return words.every((w) => text.includes(w));
+}
+
+const blobOf = (dataUrl) => {
+  const bytes = atob(dataUrl.split(",")[1] || "");
+  return new Blob([Uint8Array.from(bytes, (c) => c.charCodeAt(0))], { type: "image/jpeg" });
+};
 
 export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
   const proto = Dashboard.prototype;
@@ -214,8 +246,7 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
     search.setAttribute("aria-label", t.search);
     search.dataset.f = "appliance-search";
     const draw = () => {
-      const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-      const shown = sorted.filter((a) => words.every((w) => `${a.name} ${sub(a)} ${a.serial || ""} ${a.shop || ""} ${a.note || ""}`.toLowerCase().includes(w)));
+      const shown = sorted.filter((a) => applianceMatches(a, search.value));
       list.replaceChildren(
         ...shown.map((a) => {
           const row = button("barcoderow", "", () => this.openAppliance(a), "appliance-row");
@@ -223,6 +254,8 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
           row.append(el("span", "name", `${a.name}${a.photos && a.photos.receipt ? " 🧾" : ""}`));
           if (sub(a)) row.append(el("span", "sub", sub(a)));
           row.append(el("span", `sub warranty ${a.status}`, state(hass, t, a)));
+          const due = (a.maintenance || []).find((m) => m.days !== null && m.days <= 14); // the due ones come first
+          if (due) row.append(el("span", "sub", `🔁 ${due.name} ${t.careDue(due.days)}`));
           return row;
         }),
       );
@@ -252,7 +285,123 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
     }
   };
 
-  /** One appliance: warranty, details, manual, photos. */
+  /** 7.37 (#492): rows for the search in the header; the list is asked for once per dialog. */
+  proto.applianceSearchRows = function applianceSearchRows(query, list) {
+    const t = applianceTexts(this._hass);
+    const found = (list || []).filter((a) => applianceMatches(a, query)).slice(0, 10);
+    if (!found.length) return [];
+    return [
+      el("h3", "searchhead", t.title),
+      ...found.map((a) => {
+        const row = button("searchrow", "", () => this.openAppliance(a), "search-appliance");
+        row.append(el("span", "name", a.name), el("span", "sub", [sub(a), state(this._hass, t, a)].filter(Boolean).join(" · ")));
+        return row;
+      }),
+    ];
+  };
+
+  /** 7.37 (#492): the recurring changes of an appliance – the same ones as in "Batteries, rechargeables & changes". */
+  const careBox = (dash, a, status) => {
+    const hass = dash._hass;
+    const t = applianceTexts(hass);
+    const box = el("div", "appliancecare");
+    box.dataset.role = "appliance-care";
+    const list = a.maintenance || [];
+    const send = async (msg, notice) => {
+      try {
+        await hass.callWS(msg);
+        await dash.openAppliances("", a.id);
+        if (notice) dash.showNotice(notice);
+        if (dash.loadBatteries) dash.loadBatteries();
+        if (dash.loadReplaceDue) dash.loadReplaceDue();
+      } catch {
+        status.textContent = t.failed;
+      }
+    };
+    box.append(el("h3", "", t.care));
+    if (!list.length) box.append(el("p", "hint", t.careNone));
+    for (const m of list) {
+      const row = el("div", `batteryrow${m.days !== null && m.days <= 0 ? " low" : ""}`);
+      row.dataset.change = m.key;
+      const name = el("div", "name");
+      name.append(el("span", "", m.name), el("span", "sub", m.days === null ? t.careBy : [t.careDue(m.days), m.days > 0 ? t.careOn(day(hass, m.due)) : ""].filter(Boolean).join(" · ")));
+      const controls = el("div", "batterycontrols");
+      const loose = button("outline", "✕", () => send({ type: `${DOMAIN}/change_save`, key: m.key, name: m.name, appliance_id: null }, t.careLooseNote(m.name)), "care-loose");
+      loose.title = t.careLoose;
+      loose.setAttribute("aria-label", `${t.careLoose}: ${m.name}`);
+      controls.append(button(m.days !== null && m.days <= 0 ? "submit" : "outline", t.careDone, () => send({ type: `${DOMAIN}/change_done`, key: m.key }, t.careDoneNote(m.name)), "care-done"), loose);
+      row.append(name, controls);
+      box.append(row);
+    }
+    const add = button("outline", t.careAdd, async () => {
+      let free = [];
+      try {
+        free = ((await hass.callWS({ type: `${DOMAIN}/changes` })).changes || []).filter((c) => !c.appliance_id);
+      } catch {
+        /* only a new one then */
+      }
+      const form = el("div", "batteryedit");
+      form.dataset.role = "care-form";
+      const labelled = (label, node, f) => {
+        const l = el("label", "field");
+        node.dataset.f = f;
+        l.append(el("span", "", label), node);
+        return l;
+      };
+      const options = (select, rows) => {
+        for (const [value, label] of rows) {
+          const o = el("option", "", label);
+          o.value = value;
+          select.append(o);
+        }
+        return select;
+      };
+      const what = options(el("select"), [["", t.careNew], ...free.map((c) => [c.key, c.name])]);
+      const name = el("input");
+      name.type = "text";
+      name.maxLength = 80;
+      name.placeholder = t.careNameHint;
+      const amount = el("input");
+      amount.type = "number";
+      amount.min = "1";
+      amount.max = "120";
+      const unit = options(el("select"), [["months", t.careMonths], ["weeks", t.careWeeks]]);
+      unit.dataset.f = "care-unit";
+      unit.setAttribute("aria-label", t.careEvery);
+      const every = el("div", "everyrow");
+      const last = el("input");
+      last.type = "date";
+      last.max = new Date().toLocaleDateString("sv");
+      const everyField = labelled(t.careEvery, amount, "care-amount");
+      every.append(amount, unit);
+      everyField.append(every);
+      const fresh = [labelled(t.careName, name, "care-name"), everyField, labelled(t.careLast, last, "care-last")];
+      const show = () => fresh.forEach((f) => (f.hidden = Boolean(what.value)));
+      what.addEventListener("change", show);
+      const error = el("p", "error");
+      error.setAttribute("role", "alert");
+      const save = button("outline", t.save, () => {
+        const known = free.find((c) => c.key === what.value);
+        if (known) {
+          send({ type: `${DOMAIN}/change_save`, key: known.key, name: known.name, appliance_id: a.id });
+          return;
+        }
+        const n = Math.round(Number(amount.value) || 0);
+        if (!name.value.trim() || n < 1) {
+          error.textContent = t.careNeed;
+          return;
+        }
+        send({ type: `${DOMAIN}/change_save`, name: name.value.trim(), [unit.value]: n, ...(last.value ? { last: last.value } : {}), appliance_id: a.id });
+      }, "care-save");
+      form.append(...(free.length ? [labelled(t.careWhat, what, "care-what")] : []), ...fresh, error, save);
+      add.replaceWith(form);
+      (free.length ? what : name).focus();
+    }, "care-add");
+    box.append(add);
+    return box;
+  };
+
+  /** One appliance: warranty, details, manual, maintenance, photos. */
   proto.openAppliance = function openAppliance(a) {
     const hass = this._hass;
     const t = applianceTexts(hass);
@@ -330,7 +479,7 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.back, () => this.openAppliances(), "appliance-back"), button("submit", t.edit, () => this.editAppliance(a), "appliance-edit"));
     this._submit = null;
-    this._form.replaceChildren(el("h2", "", a.name), info, photos, ...((a.photos || {}).receipt ? [] : [el("p", "hint", t.photoNote)]), status, buttons);
+    this._form.replaceChildren(el("h2", "", a.name), info, ...(!this.feature || this.feature("household") ? [careBox(this, a, status)] : []), photos, ...((a.photos || {}).receipt ? [] : [el("p", "hint", t.photoNote)]), status, buttons);
     this._overlay.hidden = false;
   };
 
@@ -396,6 +545,90 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
       select("area_id", t.area, areas, areas.some(([id]) => id === have.area_id) ? have.area_id : ""),
       field("receipt_place", t.receiptPlace, { hint: t.receiptHint }), field("manual_url", t.manual, { max: 1000, hint: t.manualHint }), field("note", t.note, { type: "area", max: 1000 }),
     );
+    // 7.37 (#492): the AI reads the receipt or the name plate; only empty fields are filled, saving stays with the person
+    const taken = {}; // slot → photo to keep, saved together with the appliance
+    const reader = el("div", "appliancereader");
+    if (this._aiAllowed && this._aiAllowed() && hass.fetchWithAuth) {
+      const says = el("p", "hint", t.readHint);
+      says.dataset.role = "appliance-read-status";
+      says.setAttribute("role", "status");
+      const labels = { name: t.name, brand: t.brand, model: t.model, serial: t.serial, bought: t.bought, shop: t.shop, price: t.price.replace(" (€)", "") };
+      const shown = (key, v) => (key === "bought" ? day(hass, v) : key === "price" ? (v % 1 ? v.toFixed(2) : String(v)).replace(".", String(hass.language || "").startsWith("en") ? "." : ",") : String(v));
+      const fill = (data) => {
+        const set = [];
+        const other = [];
+        for (const [key, label] of Object.entries(labels)) {
+          if (!f[key] || data[key] === undefined) continue;
+          const now = f[key].value.trim();
+          const value = key === "bought" ? data[key] : shown(key, data[key]);
+          if (!now) {
+            f[key].value = value;
+            set.push(label);
+          } else if (key !== "name" && (key === "price" ? parsePrice(now) !== data[key] : now.toLowerCase() !== value.toLowerCase())) other.push(`${label} ${shown(key, data[key])}`);
+        }
+        if (set.length) more.open = true;
+        return [set.length ? t.readDone(set.join(", ")) : other.length ? "" : t.readSame, other.length ? t.readOther(other.join(", ")) : ""];
+      };
+      const buttons = [];
+      const read = async (slot, blob, keep) => {
+        for (const b of buttons) b.disabled = true;
+        says.textContent = t.reading;
+        try {
+          const body = new FormData();
+          body.append("file", blob, blob.type === "application/pdf" ? "receipt.pdf" : `${slot}.jpg`);
+          if (f.name.value.trim()) body.append("name", f.name.value.trim());
+          const res = await hass.fetchWithAuth(`/api/${DOMAIN}/appliance_read?slot=${slot}`, { method: "POST", body });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.message || t.failed);
+          says.textContent = [...fill(data), keep ? t.readKeep : ""].filter(Boolean).join(" ");
+        } catch (err) {
+          says.textContent = [(err && err.message) || t.failed, keep ? t.readKeep : ""].filter(Boolean).join(" ");
+        } finally {
+          for (const b of buttons) b.disabled = false;
+        }
+      };
+      const row = el("div", "readbuttons");
+      for (const [slot, label] of [["receipt", t.readReceipt], ["plate", t.readPlate]]) {
+        const file = el("input");
+        file.type = "file";
+        file.accept = slot === "receipt" ? "image/*,application/pdf" : "image/*";
+        file.hidden = true;
+        file.dataset.f = `appliance-read-${slot}`;
+        const saved = (have.photos || {})[slot];
+        file.addEventListener("change", async () => {
+          const picked = file.files && file.files[0];
+          file.value = "";
+          if (!picked) return;
+          if (picked.type === "application/pdf") {
+            await read(slot, picked, false); // a PDF is read, but not kept
+            return;
+          }
+          try {
+            taken[slot] = await shrinkPicture(picked, PHOTO_SIZE);
+          } catch {
+            says.textContent = t.failed;
+            return;
+          }
+          await read(slot, blobOf(taken[slot]), true);
+        });
+        const b = button("outline", label, async () => {
+          if (!saved) {
+            file.click();
+            return;
+          }
+          try {
+            const res = await fetch(saved); // the photo that is already there
+            if (!res.ok) throw new Error();
+            await read(slot, await res.blob(), false);
+          } catch {
+            says.textContent = t.failed;
+          }
+        }, `appliance-read-${slot}`);
+        buttons.push(b);
+        row.append(b, file);
+      }
+      reader.append(row, says);
+    }
     const error = el("p", "error");
     error.setAttribute("role", "alert");
     const submit = el("button", "submit", t.save);
@@ -422,7 +655,7 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
       buttons.append(remove);
     }
     buttons.append(submit);
-    this._form.replaceChildren(el("h2", "", a ? t.editTitle : t.newTitle), ...head, until, remindBox, more, error, buttons);
+    this._form.replaceChildren(el("h2", "", a ? t.editTitle : t.newTitle), ...(reader.childElementCount ? [reader] : []), ...head, until, remindBox, more, error, buttons);
     this._overlay.hidden = false;
     if (!a) f.name.focus();
     this._submit = async () => {
@@ -442,11 +675,19 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
       }
       submit.disabled = true;
       try {
-        const saved = (await hass.callWS(msg)).appliance;
+        let saved = (await hass.callWS(msg)).appliance;
+        let lost = false;
+        for (const [slot, data] of Object.entries(taken)) {
+          try {
+            saved = (await hass.callWS({ type: `${DOMAIN}/appliance_photo`, appliance_id: saved.id, slot, data })).appliance;
+          } catch {
+            lost = true;
+          }
+        }
         const rest = (this._warranties || []).filter((x) => x.id !== saved.id);
         this.setWarranties((saved.status === "soon" ? [...rest, { id: saved.id, name: saved.name, until: saved.until, days_left: saved.days_left }] : rest).sort((x, y) => x.days_left - y.days_left));
         this.openAppliance(saved);
-        this.showNotice(t.saved(saved.name));
+        this.showNotice(lost ? t.photoFailed : t.saved(saved.name));
       } catch (err) {
         error.textContent = (err && err.message) || t.failed;
       } finally {

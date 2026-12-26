@@ -16,7 +16,7 @@ from homeassistant.exceptions import Unauthorized
 from .test_recipe_photo import _fake_ai, _form, ready  # noqa: F401
 from .test_recipes import auto_enable_custom_integrations  # noqa: F401
 
-READERS = ["content_photo", "date_photo", "receipt_photo", "shopping_photo", "voucher_photo", "recipe_photo"]
+READERS = ["content_photo", "date_photo", "receipt_photo", "shopping_photo", "voucher_photo", "recipe_photo", "appliance_read"]
 ROOT = Path(__file__).parent.parent
 
 

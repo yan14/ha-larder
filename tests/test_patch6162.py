@@ -17,6 +17,7 @@ MODULES = [
     ("recipe_photo", "STRUCTURE"),
     ("receipt_photo", "STRUCTURE"),
     ("voucher_photo", "STRUCTURE"),
+    ("appliance_read", "STRUCTURE"),
     ("content_photo", "STRUCTURE"),
     ("date_photo", "STRUCTURE"),
     ("date_photo", "OPENED_STRUCTURE"),

@@ -294,11 +294,17 @@ async def async_overview(hass: HomeAssistant) -> dict[str, Any]:
         }
         for kind in kinds
     ]
-    from .changes import change_list  # noqa: PLC0415
+    from .appliances import async_get_appliances  # noqa: PLC0415
+    from .changes import async_named, change_list  # noqa: PLC0415
+    from .estimate import feature_on  # noqa: PLC0415
+
+    appliances = (await async_get_appliances(hass)).items.values() if feature_on(hass, "appliances") else ()
 
     return {
         "threshold": stock.battery_threshold, "types": types, "devices": devices, "rechargeables": rechargeable_list(stock), "options": list(TYPES),
-        "changes": change_list(hass, stock),  # 6.31 (#317): one dialog for batteries, rechargeables and changes
+        "changes": await async_named(hass, change_list(hass, stock)),  # 6.31 (#317): one dialog for batteries, rechargeables and changes
+        # 7.37 (#492): to choose from, a change may belong to one
+        "appliances": sorted(({"id": a["id"], "name": a["name"]} for a in appliances), key=lambda a: a["name"].casefold()),
     }
 
 

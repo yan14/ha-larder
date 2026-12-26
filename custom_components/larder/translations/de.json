@@ -219,6 +219,9 @@
     "place_tag_in_use": {
       "message": "Dieser Tag gehört schon zum Fach {name}."
     },
+    "appliance_photo_none": {
+      "message": "Auf dem Foto war nichts Passendes zu lesen. Ein schärferes Foto ohne Spiegelung hilft oft."
+    },
     "voucher_photo_none": {
       "message": "Auf dem Foto wurde kein Gutschein erkannt."
     },

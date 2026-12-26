@@ -33,6 +33,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, PANEL_URL_PATH, pick
 from .devices import cc_of_device
+from .estimate import feature_on
 from .journal import journal_user
 from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
@@ -166,6 +167,8 @@ def change_list(hass: HomeAssistant, stock: Any) -> list[dict[str, Any]]:
     for key, info in stock.intervals.items():
         detail = interval_detail(hass, info)
         out.append({"key": key, "name": info.get("name") or key, "stock": counts.get(key, 0), **detail})
+        if info.get("appliance"):
+            out[-1]["appliance_id"] = info["appliance"]  # 7.37 (#492): belongs to an appliance (appliances.py)
     out.sort(key=lambda r: (r["days"] is None, r["days"] if r["days"] is not None else 0, r["name"].casefold()))
     return out
 
@@ -316,7 +319,44 @@ def async_stop_sensors(hass: HomeAssistant) -> None:
 async def _overview(hass: HomeAssistant) -> dict[str, Any]:
     from .stock_data import async_get_stock  # noqa: PLC0415
 
-    return {"changes": change_list(hass, await async_get_stock(hass))}
+    return {"changes": await async_named(hass, change_list(hass, await async_get_stock(hass)))}
+
+
+async def async_named(hass: HomeAssistant, changes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """7.37 (#492): with the name of the appliance; without the feature nothing points to one."""
+    from .appliances import async_get_appliances  # noqa: PLC0415
+
+    items = (await async_get_appliances(hass)).items if feature_on(hass, "appliances") else {}
+    for change in changes:
+        if (item := items.get(change.get("appliance_id"))) is not None:
+            change["appliance"] = item["name"]
+        else:
+            change.pop("appliance_id", None)
+    return changes
+
+
+async def async_maintenance(hass: HomeAssistant) -> dict[str, list[dict[str, Any]]]:
+    """7.37 (#492): appliance → its changes, the due ones first."""
+    from .stock_data import async_get_stock  # noqa: PLC0415
+
+    out: dict[str, list[dict[str, Any]]] = {}
+    if not feature_on(hass, "household"):
+        return out
+    for change in change_list(hass, await async_get_stock(hass)):
+        if change.get("appliance_id"):
+            out.setdefault(change["appliance_id"], []).append(change)
+    return out
+
+
+async def async_forget_appliance(hass: HomeAssistant, appliance_id: str) -> None:
+    """The appliance is gone, its changes stay."""
+    from .stock_data import async_get_stock  # noqa: PLC0415
+
+    stock = await async_get_stock(hass)
+    for info in stock.intervals.values():
+        if info.get("appliance") == appliance_id:
+            info.pop("appliance")
+            stock.save_now()
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/changes"})
@@ -338,6 +378,7 @@ async def ws_changes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         vol.Optional("sensor"): vol.Any(None, vol.All(str, vol.Length(max=255))),
         vol.Optional("sensor_mode"): vol.In(SENSOR_MODES),
         vol.Optional("sensor_value"): vol.Any(None, vol.Coerce(float)),
+        vol.Optional("appliance_id"): vol.Any(None, vol.All(str, vol.Length(max=40))),  # 7.37 (#492)
     }
 )
 @websocket_api.async_response
@@ -350,6 +391,18 @@ async def ws_change_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
     stock = await async_get_stock(hass)
     name = " ".join(msg["name"].split())
     key = product_key(name)
+    appliance = None
+    if msg.get("appliance_id"):
+        from .appliances import async_get_appliances  # noqa: PLC0415
+
+        if (appliance := (await async_get_appliances(hass)).items.get(msg["appliance_id"])) is None:
+            connection.send_error(msg["id"], "not_found", "appliance not found")
+            return
+        # "Descale" for a second appliance is a change of its own: the first one keeps its dates
+        other = stock.intervals.get(key) or {}
+        if msg.get("key") != key and other.get("appliance") not in (None, appliance["id"]):
+            name = f"{name} ({appliance['name']})"
+            key = product_key(name)
     old = stock.intervals.pop(msg["key"], None) if msg.get("key") and msg["key"] != key else None
     item = {**(old or {}), **(stock.intervals.get(key) or {})}
     item["name"] = name
@@ -368,6 +421,10 @@ async def ws_change_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
         except ValueError:
             pass
     item.setdefault("last", dt_util.now().date().isoformat())
+    if "appliance_id" in msg:
+        item.pop("appliance", None)
+        if appliance is not None:
+            item["appliance"] = appliance["id"]
     if "tag_id" in msg:
         assign_tag(stock, msg["tag_id"], item)
     if "code" in msg:
