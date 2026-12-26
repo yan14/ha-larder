@@ -410,6 +410,14 @@ export const STYLE = `
   details[data-role="appliance-more"] > label { margin-top: 12px; }
   .exportlink { display: inline-block; padding: 12px 0; color: var(--primary-color); font-size: 14px; }
   .appliancereader .readbuttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .appliancedevices { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 14px 0; }
+  .appliancedevices h3 { margin: 0 0 2px; font-size: 15px; }
+  .appliancedevices p { margin: 0; font-size: 14px; }
+  .appliancedevices button.link { min-height: 40px; text-align: left; }
+  .appliancedevices .fieldrow, .appliancedevices [data-role="device-picker"] { width: 100%; }
+  .appliancedevices .linkname { flex: 1 1 auto; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+  .devicelist { max-height: 320px; overflow-y: auto; }
+  .devicelist .barcoderow:disabled { opacity: 0.5; cursor: default; }
   .appliancecare { margin: 14px 0; }
   .appliancecare h3 { margin: 0 0 6px; font-size: 15px; }
   .appliancephotos { display: flex; flex-wrap: wrap; gap: 12px; }

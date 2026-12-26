@@ -9,6 +9,7 @@ Washing machine, drill, phone: since 7.34 Larder remembers when you bought an ap
 <!-- toc -->
 - **[What you can enter](#what-you-can-enter)**
 - **[Have the receipt and the name plate read](#have-the-receipt-and-the-name-plate-read)**
+- **[Link with Home Assistant](#link-with-home-assistant)**
 - **[Maintenance at the appliance](#maintenance-at-the-appliance)**
 - **[Finding appliances](#finding-appliances)**
 - **[Reminder before the end](#reminder-before-the-end)**
@@ -43,6 +44,18 @@ With an AI in Home Assistant (**AI Task**), adding and editing offers **🧾 Rea
 
 The photo goes to the AI you set up in Home Assistant, and only when you press the button. Without an AI the buttons are missing. Who in the household may use them is decided by the setting *AI for everyone in the household*.
 
+## Link with Home Assistant
+
+NAS, camera, robot vacuum: Home Assistant already knows some appliances. Since 7.39 you can connect the two – optional, and the link can be removed at any time.
+
+- **Add a new one:** **🔎 Add from Home Assistant** shows devices that are still missing here. A tap fills in the form; purchase date and warranty are up to you. Services, add-ons and Larder's own devices are not in the list.
+- **Link an existing one:** when editing, **🔗 Link with Home Assistant**. Larder only fills empty fields: name, brand, model and room, the serial number only if Home Assistant knows it.
+- **Several devices, one purchase:** e.g. a NAS and its volumes with **🔗 Link another device**. Hard drives often have a warranty of their own; then add them separately.
+- **Jump there:** at the appliance, the name leads to the device page in Home Assistant (administrators only). There is no way back: Larder may not add to device pages of others.
+- **Device gone?** Warranty and photos stay. The list says **🔗 Check the link**, and at the appliance you choose the new device.
+
+The device in Home Assistant is never changed.
+
 ## Maintenance at the appliance
 
 Changing the filter, descaling, cleaning the drum: **🔁 Maintenance** at the appliance shows what is due when.
@@ -55,7 +68,7 @@ They are the same entries as in **More → 🔋 Batteries, rechargeables & chang
 
 ## Finding appliances
 
-The 🔍 search at the top finds appliances by name, brand, model, serial number, room, shop and note.
+The 🔍 search at the top finds appliances by name, brand, model, serial number, room, shop, note and the linked device.
 
 ## Reminder before the end
 
@@ -71,7 +84,7 @@ The 🔍 search at the top finds appliances by name, brand, model, serial number
 
 ## For your own automations
 
-`larder.get_appliances` returns `count`, `appliances`, `summary` and `speech`. Without options you get the appliances whose warranty ends soon; with `days` those of the next days; with `only_ending: false` all of them. Price, serial number and photos are never included.
+`larder.get_appliances` returns `count`, `appliances`, `summary` and `speech`. Without options you get the appliances whose warranty ends soon; with `days` those of the next days; with `only_ending: false` all of them. Price, serial number, photos and links are never included.
 
 ## Where the data is
 

@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.39:** **🔗 Geräte verknüpfen** – ein Gerät mit Garantie lässt sich mit seinem Gerät in Home Assistant verbinden, Marke und Modell kommen gleich mit.
+>
 > **7.38:** **🏷️ Eigene Felder** – Produkte bekommen deine eigenen Angaben wie *Bio* oder *Herkunft*, zum Suchen und Filtern.
 >
 > **7.37:** **🛡 Geräte ausfüllen lassen** – ein Foto von Kassenbon oder Typenschild genügt, und die Wartung steht direkt am Gerät.
->
-> **7.36:** **⚡ Schneller da** – die Startseite wartet nicht mehr auf alles andere, und Larder schreibt viel seltener auf die Platte.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

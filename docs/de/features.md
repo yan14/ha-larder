@@ -75,7 +75,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 - [Wechsel](household.md#wechsel): Wasserfilter, Entkalken, Rauchmelder – nach Kalender, Code-Scan oder Sensor
 - [Batterien](household.md#batterien--akkus) der Geräte in Home Assistant, Akkus mit Lade-Erinnerung
 - Medikamente und Gutscheine mit Ablaufdatum
-- [Geräte und Garantien](appliances.md) mit Beleg, Anleitung, Wartung und Erinnerung vor dem Ende; Kassenbon und Typenschild liest die KI
+- [Geräte und Garantien](appliances.md) mit Beleg, Anleitung, Wartung und Erinnerung vor dem Ende; Kassenbon und Typenschild liest die KI; [mit Home Assistant verknüpfbar](appliances.md#mit-home-assistant-verknüpfen)
 
 ## 🥡 Dosen, Beutel und Fächer
 

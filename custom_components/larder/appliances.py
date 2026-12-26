@@ -8,7 +8,7 @@ served through signed addresses. Nothing goes online.
 The warranty ends on a date typed in, or so many months after the purchase. From `remind_days` before the end on, the
 dashboard says so on the start page, `calendar.larder` has the day, and `larder.get_appliances` serves the notification
 (blueprint `warranty_reminder`). Maintenance (7.37, #492) is a change interval (changes.py) that belongs to an appliance:
-remembered there, reminded there, only shown here as well. The feature *Appliances* switches all of it off; the data stays.
+remembered there, reminded there, only shown here as well. Devices of Home Assistant can be linked (appliance_devices.py, #493). The feature *Appliances* switches all of it off; the data stays.
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ from homeassistant.helpers import area_registry as ar, config_validation as cv
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .appliance_devices import DEVICE_IDS, linked, public_devices, ws_appliance_devices
 from .changes import async_forget_appliance, async_maintenance
 from .const import DOMAIN
 from .estimate import feature_on
@@ -108,6 +109,14 @@ def warranty_end(item: dict[str, Any]) -> date | None:
     return add_months(bought, int(months)) if bought and months else None
 
 
+def _checked(item: dict[str, Any]) -> dict[str, Any]:
+    """7.39 (#493): links that are not readable are left out, the appliance stays."""
+    if "devices" not in item:
+        return item
+    good = [d for d in item["devices"] if isinstance(d, dict) and isinstance(d.get("id"), str) and isinstance(d.get("name"), str)] if isinstance(item["devices"], list) else []
+    return {**{k: v for k, v in item.items() if k != "devices"}, **({"devices": good} if good else {})}
+
+
 class Appliances:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
@@ -121,7 +130,7 @@ class Appliances:
 
     def _load_data(self, data: dict[str, Any]) -> None:
         self.items = {
-            str(i["id"]): i for i in data.get("appliances") or [] if isinstance(i, dict) and i.get("id") and str(i.get("name") or "").strip()
+            str(i["id"]): _checked(i) for i in data.get("appliances") or [] if isinstance(i, dict) and i.get("id") and str(i.get("name") or "").strip()
         }
 
     async def _async_write(self) -> None:
@@ -165,6 +174,7 @@ class Appliances:
             "status": "none" if left is None else "ended" if left < 0 else "soon" if remind and left <= remind else "ok",
             "area": area.name if area else None,
             "photos": photos,
+            **({"devices": public_devices(self.hass, item)} if item.get("devices") else {}),  # 7.39 (#493)
         }
 
     def as_list(self) -> list[dict[str, Any]]:
@@ -268,6 +278,7 @@ async def ws_appliances(hass: HomeAssistant, connection: websocket_api.ActiveCon
         vol.Optional("remind_days"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=0, max=365))),
         vol.Optional("price"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=1_000_000))),
         vol.Optional("area_id"): vol.Any(None, vol.All(str, vol.Length(max=80))),
+        vol.Optional("device_ids"): DEVICE_IDS,  # 7.39 (#493)
         vol.Optional("manual_url"): vol.Any(None, "", vol.All(str, vol.Length(max=1000), vol.Match(r"^https?://[^\s\"'<>]+$"))),
     }
 )
@@ -284,6 +295,12 @@ async def ws_appliance_save(hass: HomeAssistant, connection: websocket_api.Activ
     for key in _TEXTS:
         if values.get(key):
             values[key] = values[key].strip() if key == "note" else " ".join(values[key].split())
+    if "device_ids" in values:
+        try:
+            values["devices"] = linked(hass, values.pop("device_ids"), (appliances.items.get(item_id) or {}).get("devices"))
+        except LookupError:
+            connection.send_error(msg["id"], "device_not_found", "device not found")
+            return
     try:
         item = await appliances.async_save(item_id, values)
     except ValueError:
@@ -340,7 +357,7 @@ def async_setup_appliances(hass: HomeAssistant) -> None:
         return
     domain_data["appliances_ws"] = True
     hass.http.register_view(AppliancePhotoView())
-    for command in (ws_appliances, ws_appliance_save, ws_appliance_remove, ws_appliance_photo):
+    for command in (ws_appliances, ws_appliance_save, ws_appliance_remove, ws_appliance_photo, ws_appliance_devices):
         websocket_api.async_register_command(hass, command)
 
     async def handle(call: ServiceCall) -> dict[str, Any]:

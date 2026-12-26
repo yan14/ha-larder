@@ -9,6 +9,7 @@ Waschmaschine, Bohrer, Handy: Seit 7.34 merkt sich Larder, wann du ein Gerät ge
 <!-- toc -->
 - **[Was du eintragen kannst](#was-du-eintragen-kannst)**
 - **[Kassenbon und Typenschild lesen lassen](#kassenbon-und-typenschild-lesen-lassen)**
+- **[Mit Home Assistant verknüpfen](#mit-home-assistant-verknüpfen)**
 - **[Wartung am Gerät](#wartung-am-gerät)**
 - **[Geräte finden](#geräte-finden)**
 - **[Erinnerung vor dem Ende](#erinnerung-vor-dem-ende)**
@@ -43,6 +44,18 @@ Mit einer KI in Home Assistant (**AI Task**) stehen beim Hinzufügen und Bearbei
 
 Das Foto geht nur beim Antippen an die KI, die du in Home Assistant eingerichtet hast. Ohne KI fehlen die Knöpfe. Wer im Haushalt sie nutzen darf, regelt die Einstellung *KI für alle im Haushalt*.
 
+## Mit Home Assistant verknüpfen
+
+NAS, Kamera, Saugroboter: Manche Geräte kennt Home Assistant schon. Seit 7.39 kannst du beides verbinden – freiwillig und jederzeit wieder lösbar.
+
+- **Neu anlegen:** **🔎 Aus Home Assistant hinzufügen** zeigt Geräte, die hier noch fehlen. Antippen füllt das Formular aus, Kaufdatum und Garantie trägst du ein. Dienste, Add-ons und Larders eigene Geräte stehen nicht in der Liste.
+- **Vorhandenes verknüpfen:** beim Bearbeiten **🔗 Mit Home Assistant verknüpfen**. Larder füllt nur leere Felder: Name, Marke, Modell und Raum, die Seriennummer nur, wenn Home Assistant sie kennt.
+- **Mehrere Geräte, ein Kauf:** z. B. ein NAS und seine Volumes über **🔗 Weiteres Gerät verknüpfen**. Festplatten haben oft eine eigene Garantie, dann lege sie besser einzeln an.
+- **Hinspringen:** Am Gerät führt der Name zur Geräteseite in Home Assistant (nur Administratoren). Einen Weg zurück gibt es nicht: Larder darf fremde Geräteseiten nicht ergänzen.
+- **Gerät verschwunden?** Garantie und Fotos bleiben. In der Liste steht **🔗 Verknüpfung prüfen**, am Gerät wählst du das neue aus.
+
+Das Gerät in Home Assistant wird dabei nie verändert.
+
 ## Wartung am Gerät
 
 Filter wechseln, entkalken, Trommel reinigen: Unter **🔁 Wartung** steht am Gerät, was wann dran ist.
@@ -55,7 +68,7 @@ Es sind dieselben Einträge wie unter **Mehr → 🔋 Batterien, Akkus & Wechsel
 
 ## Geräte finden
 
-Die 🔍 Suche oben findet Geräte nach Name, Marke, Modell, Seriennummer, Raum, Laden und Notiz.
+Die 🔍 Suche oben findet Geräte nach Name, Marke, Modell, Seriennummer, Raum, Laden, Notiz und dem verknüpften Gerät.
 
 ## Erinnerung vor dem Ende
 
@@ -71,7 +84,7 @@ Die 🔍 Suche oben findet Geräte nach Name, Marke, Modell, Seriennummer, Raum,
 
 ## Für eigene Automationen
 
-`larder.get_appliances` liefert `count`, `appliances`, `summary` und `speech`. Ohne Angaben kommen die Geräte, deren Garantie bald endet; mit `days` die der nächsten Tage; mit `only_ending: false` alle. Preis, Seriennummer und Fotos sind nie dabei.
+`larder.get_appliances` liefert `count`, `appliances`, `summary` und `speech`. Ohne Angaben kommen die Geräte, deren Garantie bald endet; mit `days` die der nächsten Tage; mit `only_ending: false` alle. Preis, Seriennummer, Fotos und Verknüpfungen sind nie dabei.
 
 ## Wo die Daten liegen
 

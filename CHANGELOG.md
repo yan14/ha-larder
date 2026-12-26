@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.39.0
+
+Block 124: appliances and Home Assistant devices (#493).
+
+- **Link:** an appliance can name its devices in Home Assistant – several for one purchase, e.g. a NAS and its volumes. Optional, and removable at any time.
+- **Fills in what is known:** name, brand, model and room, the serial number only if Home Assistant has it. Only empty fields; purchase date and warranty are typed in.
+- **Add from Home Assistant:** devices that have no appliance yet, without services, add-ons, helpers and Larder's own. A tap opens the filled form, nothing is created by itself.
+- **Jump** from the appliance to the device page (administrators). When a device is gone, warranty and photos stay and Larder asks for the new one.
+- The search also finds an appliance by its device.
+- New optional field `device_ids` in `larder/appliance_save`, new `devices` in the answer when something is linked, new command `larder/appliance_devices`. The device itself is never changed; `larder.get_appliances` and the CSV file stay as they are.
+
 ## 7.38.1
 
 Fixes for current versions of Home Assistant (Python 3.14).

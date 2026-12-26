@@ -6,6 +6,7 @@
  */
 
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
+const { isAdmin, navigate } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { shrinkPicture } = await import(`./larder-dashboard-pictures.js${new URL(import.meta.url).search}`);
 
 const span = (days, [day, days_, month, months, year, years]) => {
@@ -52,6 +53,9 @@ const TEXT = {
     care: "🔁 Wartung", careNone: "Filter, Entkalken, Reinigen: Larder erinnert, wenn es so weit ist.", careAdd: "＋ Wartung", careDone: "✓ Erledigt", careDoneNote: (n) => `${n} erledigt.`, careLoose: "Nicht mehr hier zeigen", careLooseNote: (n) => `${n} bleibt unter „Batterien, Akkus & Wechsel“.`,
     careWhat: "Was?", careNew: "Neu …", careName: "Name", careNameHint: "z. B. Entkalken", careEvery: "Alle", careWeeks: "Wochen", careMonths: "Monate", careLast: "Zuletzt gemacht", careNeed: "Bitte Name und Abstand eingeben.",
     careDue: (d) => (d < 0 ? `⚠️ seit ${span(-d, DE_IN)} fällig` : d === 0 ? "⚠️ heute fällig" : `in ${span(d, DE_IN)}`), careOn: (d) => `nächstes Mal ${d}`, careBy: "nach Sensor",
+    haDevices: "Gerät in Home Assistant", haOpen: (n) => `${n} in Home Assistant öffnen`, haMissing: "gibt es in Home Assistant nicht mehr", haAsk: "Hast du es neu eingerichtet? Dann wähle das neue Gerät. Garantie und Fotos bleiben in jedem Fall.", haPick: "Neues Gerät wählen",
+    haLink: "🔗 Mit Home Assistant verknüpfen", haMore: "🔗 Weiteres Gerät verknüpfen", haHint: "Freiwillig. Leere Felder füllt Larder aus Home Assistant, das Gerät dort bleibt unverändert.", haDrop: "Verknüpfung lösen", haSearch: "Gerät suchen", haNone: "Kein passendes Gerät gefunden.", haVia: (n) => `Teil von ${n}`, haTaken: (n) => `schon bei ${n}`, haFilled: (n) => `Übernommen: ${n}.`, haRest: (n) => `${n} weitere – bitte suchen.`,
+    haSuggest: "🔎 Aus Home Assistant hinzufügen", haSuggestIntro: "Geräte aus Home Assistant, die hier noch fehlen. Antippen füllt das Formular aus, gespeichert wird erst mit „Speichern“.", haLost: "🔗 Verknüpfung prüfen",
   },
   en: {
     menu: "🛡 Appliances & warranties",
@@ -83,6 +87,9 @@ const TEXT = {
     care: "🔁 Maintenance", careNone: "Filter, descaling, cleaning: Larder reminds you when it is time.", careAdd: "＋ Maintenance", careDone: "✓ Done", careDoneNote: (n) => `${n} done.`, careLoose: "Do not show here any more", careLooseNote: (n) => `${n} stays under “Batteries, rechargeables & changes”.`,
     careWhat: "What?", careNew: "New …", careName: "Name", careNameHint: "e.g. descale", careEvery: "Every", careWeeks: "weeks", careMonths: "months", careLast: "Last done", careNeed: "Please enter a name and how often.",
     careDue: (d) => (d < 0 ? `⚠️ due for ${span(-d, EN)}` : d === 0 ? "⚠️ due today" : `in ${span(d, EN)}`), careOn: (d) => `next on ${d}`, careBy: "by sensor",
+    haDevices: "Device in Home Assistant", haOpen: (n) => `Open ${n} in Home Assistant`, haMissing: "no longer in Home Assistant", haAsk: "Did you set it up again? Then choose the new device. Warranty and photos stay either way.", haPick: "Choose the new device",
+    haLink: "🔗 Link with Home Assistant", haMore: "🔗 Link another device", haHint: "Optional. Larder fills empty fields from Home Assistant; the device there stays as it is.", haDrop: "Remove the link", haSearch: "Search for a device", haNone: "No matching device found.", haVia: (n) => `part of ${n}`, haTaken: (n) => `already with ${n}`, haFilled: (n) => `Taken over: ${n}.`, haRest: (n) => `${n} more – please search.`,
+    haSuggest: "🔎 Add from Home Assistant", haSuggestIntro: "Devices of Home Assistant that are still missing here. A tap fills in the form; nothing is saved before “Save”.", haLost: "🔗 Check the link",
   },
   fr: {
     menu: "🛡 Appareils et garanties",
@@ -114,6 +121,9 @@ const TEXT = {
     care: "🔁 Entretien", careNone: "Filtre, détartrage, nettoyage : Larder vous le rappelle.", careAdd: "＋ Entretien", careDone: "✓ Fait", careDoneNote: (n) => `${n} : fait.`, careLoose: "Ne plus afficher ici", careLooseNote: (n) => `${n} reste sous « Piles, accus & remplacements ».`,
     careWhat: "Quoi ?", careNew: "Nouveau …", careName: "Nom", careNameHint: "par ex. détartrer", careEvery: "Tous les", careWeeks: "semaines", careMonths: "mois", careLast: "Dernière fois", careNeed: "Veuillez saisir un nom et un intervalle.",
     careDue: (d) => (d < 0 ? `⚠️ en retard de ${span(-d, FR)}` : d === 0 ? "⚠️ aujourd'hui" : `dans ${span(d, FR)}`), careOn: (d) => `prochaine fois le ${d}`, careBy: "selon le capteur",
+    haDevices: "Appareil dans Home Assistant", haOpen: (n) => `Ouvrir ${n} dans Home Assistant`, haMissing: "n'existe plus dans Home Assistant", haAsk: "Vous l'avez reconfiguré ? Choisissez alors le nouvel appareil. La garantie et les photos restent dans tous les cas.", haPick: "Choisir le nouvel appareil",
+    haLink: "🔗 Associer à Home Assistant", haMore: "🔗 Associer un autre appareil", haHint: "Facultatif. Larder remplit les champs vides depuis Home Assistant ; l'appareil n'y est pas modifié.", haDrop: "Supprimer l'association", haSearch: "Chercher un appareil", haNone: "Aucun appareil correspondant.", haVia: (n) => `fait partie de ${n}`, haTaken: (n) => `déjà associé à ${n}`, haFilled: (n) => `Repris : ${n}.`, haRest: (n) => `${n} de plus – utilisez la recherche.`,
+    haSuggest: "🔎 Ajouter depuis Home Assistant", haSuggestIntro: "Appareils de Home Assistant qui manquent encore ici. Un appui remplit le formulaire ; rien n'est enregistré avant « Enregistrer ».", haLost: "🔗 Vérifier l'association",
   },
   nl: {
     menu: "🛡 Apparaten & garanties",
@@ -145,6 +155,9 @@ const TEXT = {
     care: "🔁 Onderhoud", careNone: "Filter, ontkalken, schoonmaken: Larder herinnert je eraan.", careAdd: "＋ Onderhoud", careDone: "✓ Gedaan", careDoneNote: (n) => `${n} gedaan.`, careLoose: "Hier niet meer tonen", careLooseNote: (n) => `${n} blijft onder „Batterijen, accu's & vervangen”.`,
     careWhat: "Wat?", careNew: "Nieuw …", careName: "Naam", careNameHint: "bijv. ontkalken", careEvery: "Elke", careWeeks: "weken", careMonths: "maanden", careLast: "Laatst gedaan", careNeed: "Vul een naam en een interval in.",
     careDue: (d) => (d < 0 ? `⚠️ ${span(-d, NL)} te laat` : d === 0 ? "⚠️ vandaag" : `over ${span(d, NL)}`), careOn: (d) => `volgende keer ${d}`, careBy: "via sensor",
+    haDevices: "Apparaat in Home Assistant", haOpen: (n) => `${n} openen in Home Assistant`, haMissing: "bestaat niet meer in Home Assistant", haAsk: "Heb je het opnieuw ingesteld? Kies dan het nieuwe apparaat. Garantie en foto's blijven hoe dan ook.", haPick: "Nieuw apparaat kiezen",
+    haLink: "🔗 Koppelen met Home Assistant", haMore: "🔗 Nog een apparaat koppelen", haHint: "Vrijwillig. Larder vult lege velden uit Home Assistant; het apparaat daar blijft zoals het is.", haDrop: "Koppeling verwijderen", haSearch: "Apparaat zoeken", haNone: "Geen passend apparaat gevonden.", haVia: (n) => `onderdeel van ${n}`, haTaken: (n) => `al bij ${n}`, haFilled: (n) => `Overgenomen: ${n}.`, haRest: (n) => `nog ${n} – zoek even.`,
+    haSuggest: "🔎 Toevoegen vanuit Home Assistant", haSuggestIntro: "Apparaten uit Home Assistant die hier nog ontbreken. Een tik vult het formulier in; er wordt pas opgeslagen met “Opslaan”.", haLost: "🔗 Koppeling controleren",
   },
 };
 
@@ -169,7 +182,7 @@ export function parsePrice(text) {
 
 /** Name, brand, model, room, serial number, shop and note: every word must be somewhere. */
 export function applianceMatches(a, query) {
-  const text = [a.name, a.brand, a.model, a.area, a.serial, a.shop, a.note].filter(Boolean).join(" ").toLowerCase();
+  const text = [a.name, a.brand, a.model, a.area, a.serial, a.shop, a.note, ...(a.devices || []).map((d) => d.name)].filter(Boolean).join(" ").toLowerCase();
   const words = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
   return words.every((w) => text.includes(w));
 }
@@ -256,6 +269,7 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
           row.append(el("span", `sub warranty ${a.status}`, state(hass, t, a)));
           const due = (a.maintenance || []).find((m) => m.days !== null && m.days <= 14); // the due ones come first
           if (due) row.append(el("span", "sub", `🔁 ${due.name} ${t.careDue(due.days)}`));
+          if ((a.devices || []).some((d) => d.missing)) row.append(el("span", "sub", t.haLost)); // 7.39 (#493)
           return row;
         }),
       );
@@ -272,7 +286,7 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
     buttons.append(button("cancel", t.close, () => this._closeDialog(), "appliance-close"), button("submit", t.add, () => this.editAppliance(null), "appliance-add"));
     this._submit = null;
     this._form.replaceChildren(
-      el("h2", "", t.title), el("p", "hint", t.intro), status, counts, ...(all.length > 6 ? [this._clearable ? this._clearable(search) : search] : []), list, save, buttons,
+      el("h2", "", t.title), el("p", "hint", t.intro), status, counts, ...(all.length > 6 ? [this._clearable ? this._clearable(search) : search] : []), list, button("outline", t.haSuggest, () => this.openDeviceSuggestions(), "appliance-suggest"), save, buttons,
     );
     this._overlay.hidden = false;
     if (all.length) {
@@ -401,6 +415,93 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
     return box;
   };
 
+  // ----- 7.39 (#493): devices of Home Assistant -----
+
+  const loadDevices = async (dash) => {
+    const res = await dash._hass.callWS({ type: `${DOMAIN}/appliance_devices` });
+    return Array.isArray(res && res.devices) ? res.devices : [];
+  };
+
+  /**
+   * Search field and rows of devices; `pick(device)` for the one that was tapped. `hide(device)`: not offered;
+   * `first`: ids whose parts come first. */
+  const deviceList = (dash, devices, pick, hide, { first = [], allowed = [] } = {}) => {
+    const t = applianceTexts(dash._hass);
+    const byId = new Map(devices.map((d) => [d.id, d]));
+    const box = el("div");
+    box.dataset.role = "device-picker";
+    const search = el("input");
+    search.type = "search";
+    search.placeholder = t.haSearch;
+    search.setAttribute("aria-label", t.haSearch);
+    search.dataset.f = "device-search";
+    const list = el("div", "devicelist");
+    const rank = (d) => (first.includes(d.via) ? 0 : d.via && byId.has(d.via) ? 2 : 1);
+    const sorted = devices.filter((d) => !hide(d)).sort((a, b) => rank(a) - rank(b)); // by name already; parts of other devices last
+    const draw = () => {
+      const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const shown = sorted.filter((d) => {
+        const text = [d.name, d.brand, d.model, d.area, d.integration].filter(Boolean).join(" ").toLowerCase();
+        return words.every((w) => text.includes(w));
+      });
+      list.replaceChildren(...shown.slice(0, 40).map((d) => {
+        const taken = d.appliance && !allowed.includes(d.id) ? d.appliance.name : "";
+        const row = button("barcoderow", "", () => pick(d), "device-row");
+        row.dataset.id = d.id;
+        row.disabled = !!taken;
+        const above = byId.get(d.via);
+        row.append(el("span", "name", d.name), el("span", "sub", [[d.brand, d.model].filter(Boolean).join(" "), d.area, above ? t.haVia(above.name) : "", d.integration, taken ? t.haTaken(taken) : ""].filter(Boolean).join(" · ")));
+        return row;
+      }));
+      if (!shown.length) list.append(el("p", "note", t.haNone));
+      if (shown.length > 40) list.append(el("p", "hint", t.haRest(shown.length - 40)));
+    };
+    search.addEventListener("input", draw);
+    draw();
+    box.append(dash._clearable ? dash._clearable(search) : search, list);
+    return box;
+  };
+
+  /** What is in Home Assistant, but not here yet; a tap opens the form with what is known. */
+  proto.openDeviceSuggestions = async function openDeviceSuggestions() {
+    const t = applianceTexts(this._hass);
+    let devices;
+    try {
+      devices = await loadDevices(this);
+    } catch {
+      this.showNotice(t.failed);
+      return;
+    }
+    const buttons = el("div", "buttons");
+    buttons.append(button("cancel", t.back, () => this.openAppliances(), "suggest-back"));
+    this._submit = null;
+    this._form.replaceChildren(el("h2", "", t.haSuggest), el("p", "hint", t.haSuggestIntro), deviceList(this, devices, (d) => this.editAppliance(null, { device: d }), (d) => d.appliance), buttons);
+    this._overlay.hidden = false;
+  };
+
+  /** The linked devices of one appliance: jump there, or ask for the new one when it is gone. */
+  const deviceBox = (dash, a) => {
+    if (!(a.devices || []).length) return [];
+    const t = applianceTexts(dash._hass);
+    const box = el("div", "appliancedevices");
+    box.dataset.role = "appliance-devices";
+    box.append(el("h3", "", t.haDevices));
+    for (const d of a.devices) {
+      if (d.missing) box.append(el("p", "note", `⚠️ ${d.name}: ${t.haMissing}`));
+      else if (isAdmin(dash._hass)) {
+        // the device page belongs to the settings, which only administrators may open
+        const open = button("link", `🔗 ${d.name}`, () => {
+          dash._closeDialog();
+          navigate(`/config/devices/device/${d.id}`);
+        }, "device-open");
+        open.setAttribute("aria-label", t.haOpen(d.name));
+        box.append(open);
+      } else box.append(el("p", "", `🔗 ${d.name}`));
+    }
+    if (a.devices.some((d) => d.missing)) box.append(el("p", "hint", t.haAsk), button("outline", t.haPick, () => dash.editAppliance(a, { pick: true }), "device-replace"));
+    return [box];
+  };
+
   /** One appliance: warranty, details, manual, maintenance, photos. */
   proto.openAppliance = function openAppliance(a) {
     const hass = this._hass;
@@ -479,12 +580,12 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.back, () => this.openAppliances(), "appliance-back"), button("submit", t.edit, () => this.editAppliance(a), "appliance-edit"));
     this._submit = null;
-    this._form.replaceChildren(el("h2", "", a.name), info, ...(!this.feature || this.feature("household") ? [careBox(this, a, status)] : []), photos, ...((a.photos || {}).receipt ? [] : [el("p", "hint", t.photoNote)]), status, buttons);
+    this._form.replaceChildren(el("h2", "", a.name), info, ...deviceBox(this, a), ...(!this.feature || this.feature("household") ? [careBox(this, a, status)] : []), photos, ...((a.photos || {}).receipt ? [] : [el("p", "hint", t.photoNote)]), status, buttons);
     this._overlay.hidden = false;
   };
 
   /** Add an appliance (null) or change one. Name, purchase and warranty first, the rest folded. */
-  proto.editAppliance = function editAppliance(a) {
+  proto.editAppliance = function editAppliance(a, { device = null, pick = false } = {}) {
     const hass = this._hass;
     const t = applianceTexts(hass);
     const have = a || {};
@@ -629,6 +730,62 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
       }
       reader.append(row, says);
     }
+    // 7.39 (#493): devices of Home Assistant that belong to this purchase
+    let links = [...(have.devices || [])];
+    let devicesKnown = null; // what can be linked, asked for with the first tap
+    const ha = el("div", "appliancedevices");
+    ha.dataset.role = "appliance-link";
+    const haStatus = el("p", "hint", t.haHint);
+    haStatus.setAttribute("role", "status");
+    const link = (d) => {
+      // "Choose the new device": it takes the place of the one that is gone
+      const gone = pick ? links.findIndex((l) => l.missing) : -1;
+      links = [...links.filter((l, n) => n !== gone && l.id !== d.id), { id: d.id, name: d.name }];
+      const set = [];
+      // parts of a device that is linked already say nothing about the purchase
+      if (!links.some((l) => l.id === d.via)) {
+        for (const [key, label, value] of [["name", t.name, d.name], ["brand", t.brand, d.brand], ["model", t.model, d.model], ["serial", t.serial, d.serial], ["area_id", t.area, d.area_id]]) {
+          if (!value || f[key].value.trim()) continue;
+          f[key].value = value;
+          if (f[key].value) set.push(label);
+        }
+      }
+      if (set.length) more.open = true;
+      haStatus.textContent = set.length ? t.haFilled(set.join(", ")) : t.haHint;
+      drawLinks();
+    };
+    const choose = async () => {
+      try {
+        devicesKnown = devicesKnown || (await loadDevices(this));
+      } catch {
+        haStatus.textContent = t.failed;
+        return;
+      }
+      const ids = links.map((l) => l.id);
+      const own = (have.devices || []).map((l) => l.id);
+      const picker = deviceList(this, devicesKnown, link, (d) => ids.includes(d.id), { first: ids, allowed: own });
+      const add = ha.querySelector('[data-role="device-add"]');
+      if (add) add.replaceWith(picker);
+      picker.querySelector("input").focus();
+    };
+    const drawLinks = () => {
+      ha.replaceChildren(
+        ...links.map((l) => {
+          const row = el("div", "fieldrow");
+          const drop = button("fieldmove", "✕", () => {
+            links = links.filter((x) => x.id !== l.id);
+            drawLinks();
+          }, "device-drop");
+          drop.setAttribute("aria-label", `${t.haDrop}: ${l.name}`);
+          row.append(el("span", "linkname", l.missing ? `⚠️ ${l.name} – ${t.haMissing}` : `🔗 ${l.name}`), drop);
+          return row;
+        }),
+        button("outline", links.length ? t.haMore : t.haLink, choose, "device-add"), haStatus,
+      );
+    };
+    drawLinks();
+    if (device) link(device);
+    if (pick) choose();
     const error = el("p", "error");
     error.setAttribute("role", "alert");
     const submit = el("button", "submit", t.save);
@@ -655,7 +812,7 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
       buttons.append(remove);
     }
     buttons.append(submit);
-    this._form.replaceChildren(el("h2", "", a ? t.editTitle : t.newTitle), ...(reader.childElementCount ? [reader] : []), ...head, until, remindBox, more, error, buttons);
+    this._form.replaceChildren(el("h2", "", a ? t.editTitle : t.newTitle), ...(reader.childElementCount ? [reader] : []), ...head, until, remindBox, ha, more, error, buttons);
     this._overlay.hidden = false;
     if (!a) f.name.focus();
     this._submit = async () => {
@@ -673,6 +830,8 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
       if (f.price) {
         msg.price = price;
       }
+      const ids = links.map((l) => l.id);
+      if (ids.join() !== (have.devices || []).map((l) => l.id).join()) msg.device_ids = ids; // only when something changed
       submit.disabled = true;
       try {
         let saved = (await hass.callWS(msg)).appliance;
