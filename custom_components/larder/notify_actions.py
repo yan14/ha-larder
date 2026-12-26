@@ -27,7 +27,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN, PACK_KINDS, pick
 from .devices import entry_of
 from .entries import entity_id_of
-from .journal import async_get_journal, journal_scope, undo_id_of
+from .journal import after_events, async_get_journal, journal_scope, undo_id_of
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -164,6 +164,7 @@ def async_setup_notify_actions(hass: HomeAssistant) -> None:
         what, cc = parsed
         try:
             # 7.23 (#440): booked by the person of the phone, so it can be undone from the next push
+            await after_events()
             with journal_scope(user_id=event.context.user_id) as scope:
                 result = await async_run_action(hass, what, cc)
             if what in ("EATEN", "THROWN") and (undo_id := undo_id_of(await (await async_get_journal(hass)).async_flush(scope["group"]))):

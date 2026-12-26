@@ -322,8 +322,9 @@ async def _async_relocate(hass: HomeAssistant, cc: str, area_id: str | None, com
 
 async def async_open_pack(hass: HomeAssistant, cc: str, area_id: str | None = None, compartment: str | None = None) -> dict[str, Any]:
     """6.16 (#262): one booking in the journal; see `_async_open_pack`."""
-    from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+    from .journal import after_events, journal_scope  # noqa: PLC0415 - avoids an import cycle
 
+    await after_events()
     with journal_scope("opened"):
         return await _async_open_pack(hass, cc, area_id, compartment)
 
@@ -398,8 +399,9 @@ async def async_move_packs(
     hass: HomeAssistant, cc: str, count: int, area_id: str | None, compartment: str
 ) -> dict[str, Any]:
     """6.16 (#262): one booking in the journal; see `_async_move_packs`."""
-    from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+    from .journal import after_events, journal_scope  # noqa: PLC0415 - avoids an import cycle
 
+    await after_events()
     with journal_scope("moved"):
         return await _async_move_packs(hass, cc, count, area_id, compartment)
 
@@ -630,8 +632,9 @@ def _known_product(found: list[dict[str, Any]], code: str, listed: dict[str, Any
 
 async def async_take_one(hass: HomeAssistant, cc: str, outcome: str, amount: int | None = None) -> dict[str, Any]:
     """6.16 (#262): one booking in the journal; see `_async_take_one`."""
-    from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+    from .journal import after_events, journal_scope  # noqa: PLC0415 - avoids an import cycle
 
+    await after_events()
     with journal_scope(outcome):
         return await _async_take_one(hass, cc, outcome, amount)
 

@@ -34,7 +34,7 @@ from .devices import device_of
 from .entity import kind_of
 from .entries import entity_id_of
 from .estimate import feature_on, storage_context
-from .journal import journal_scope
+from .journal import after_events, journal_scope
 from .weights import is_open
 
 SERVICE_VOICE = "voice"
@@ -823,6 +823,7 @@ async def async_answer(
                 USED_UP: "eaten", THROWN_AWAY: "thrown", OPENED: "opened", FILL: "added", PUT_AWAY: "added", FREEZE: "moved", THAW: "moved",
                 COOKED: "cooked", CHANGED: "eaten",
             }.get(intent_type)
+            await after_events()
             with journal_scope(kind, user_id, via=VIA):
                 answer = await handler(hass, slots, lang, text)
         else:

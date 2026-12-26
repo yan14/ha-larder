@@ -199,7 +199,7 @@ async def async_remove_packs(hass: HomeAssistant, device_id: str, count: int | N
     the entry without it. The journal says *deleted*, so it can be undone.
     """
     from .disposable import async_dispose  # noqa: PLC0415 - avoids an import cycle
-    from .journal import journal_scope  # noqa: PLC0415
+    from .journal import after_events, journal_scope  # noqa: PLC0415
     from .stock import DATA_QUIET  # noqa: PLC0415
 
     pack = pack_of(hass, cc_of_device(hass, device_id))
@@ -209,6 +209,7 @@ async def async_remove_packs(hass: HomeAssistant, device_id: str, count: int | N
     removed = max(1, min(int(count or pack["count"]), pack["count"]))
     left = pack["count"] - removed
     stock = await async_get_stock(hass)
+    await after_events()
     with journal_scope("removed"):
         if left <= 0:
             await async_dispose(hass, entry.entry_id, pack["content"], remember=False)

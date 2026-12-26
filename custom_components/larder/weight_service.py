@@ -122,8 +122,9 @@ def _remember_tare(hass: HomeAssistant, target: Target) -> None:
 
 async def async_set_weights(hass: HomeAssistant, cc: str, data: dict[str, Any]) -> dict[str, Any]:
     """Enter weights, what is left (amount, share in %, weighed) or the scale of one pack or container."""
-    from .journal import journal_scope  # noqa: PLC0415
+    from .journal import after_events, journal_scope  # noqa: PLC0415
 
+    await after_events()
     with journal_scope("weighed"):  # 7.16: the reason in `larder_stock_changed` – not a booking in the journal
         return await _async_set_weights(hass, cc, data)
 
@@ -525,9 +526,10 @@ def _relink(hass: HomeAssistant) -> None:
 
 
 async def _async_weighed(hass: HomeAssistant, cc: str, grams: float) -> None:
-    from .journal import journal_scope  # noqa: PLC0415
+    from .journal import after_events, journal_scope  # noqa: PLC0415
 
     try:
+        await after_events()
         with journal_scope("weighed", None, via="scale"):
             await async_set_weights(hass, cc, {"weighed": grams})
     except (HomeAssistantError, ValueError):

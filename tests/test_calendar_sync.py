@@ -339,7 +339,7 @@ async def test_parallel_setup_creates_only_one_sync_instance(hass: HomeAssistant
         entry = MockConfigEntry(domain=DOMAIN, unique_id=cc, title=f"Dose {cc}", data={"cc": cc, "tc": None, "size": None})
         entry.add_to_hass(hass)
         entries.append(entry)
-    assert all(await asyncio.gather(*(hass.config_entries.async_setup(e.entry_id) for e in entries)))
+    assert await async_setup_component(hass, DOMAIN, {})  # all of them at once, as at the start
     await hass.async_block_till_done()
     cal = await _calendar(hass)
     await _choose_calendar(hass, entries[0], "calendar.mhd")

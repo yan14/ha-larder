@@ -30,14 +30,20 @@ jobs:
 
   tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.13", "3.14"]  # 3.14 brings the current Home Assistant (7.38.1)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
       - run: pip install -r requirements_test.txt
       # 7.0 (#348): Assist (conversation) for the voice tests, in the versions this Home Assistant pins
       - run: pip install $(python scripts/conversation_requirements.py)
+      # Bluetooth packages in the versions this Home Assistant pins (pip alone takes newer ones)
+      - run: pip install -c "$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')" $(pip list --format=freeze | cut -d= -f1 | grep -iE 'bluetooth')
       - run: pytest -q
 
   panel:

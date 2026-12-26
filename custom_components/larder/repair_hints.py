@@ -148,14 +148,14 @@ class Repairs:
             track_domains(hass, ("date", "text"), self._state_changed)
         )
         self._unsubs.append(hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._device_changed))
-        self._unsubs.append(hass.bus.async_listen(ar.EVENT_AREA_REGISTRY_UPDATED, lambda _e: self.async_schedule()))
+        self._unsubs.append(hass.bus.async_listen(ar.EVENT_AREA_REGISTRY_UPDATED, self._later))
         self._unsubs.append(async_track_time_change(hass, self._daily, hour=0, minute=1, second=0))
         self._unsubs.append(async_dispatcher_connect(hass, SIGNAL_SETTINGS_CHANGED, self.async_schedule))
         if hass.is_running:
             self.async_schedule()
         else:
             self._unsubs.append(
-                hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, lambda _e: self.async_schedule())
+                hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, self._later)
             )
 
     @callback
@@ -180,6 +180,10 @@ class Repairs:
         device = dr.async_get(self.hass).async_get(event.data.get("device_id", ""))
         if device is None or larder_id(device):
             self.async_schedule()
+
+    @callback
+    def _later(self, _event: Event) -> None:
+        self.async_schedule()
 
     @callback
     def _daily(self, _now: datetime) -> None:

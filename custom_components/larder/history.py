@@ -178,8 +178,9 @@ async def ws_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
     history = await async_get_history(hass)
     history.set_pending(cc, msg.get("outcome"))
     try:
-        from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+        from .journal import after_events, journal_scope  # noqa: PLC0415 - avoids an import cycle
 
+        await after_events()
         with journal_scope(msg.get("outcome")):  # 6.16 (#262): eaten or thrown away in the journal
             await hass.services.async_call(
                 "button", "press", {"entity_id": button}, blocking=True, context=connection.context(msg)

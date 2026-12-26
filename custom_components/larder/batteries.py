@@ -33,7 +33,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PANEL_URL_PATH, pick
-from .journal import journal_scope, journal_user
+from .journal import after_events, journal_scope, journal_user
 from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
 
@@ -401,6 +401,7 @@ async def async_replaced(hass: HomeAssistant, device_id: str, user_id: str | Non
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_battery_device")
     taken = 0
     if device["type"]:
+        await after_events()
         with journal_scope("eaten", user_id):
             for entry in stock_by_type(hass).get(device["type"], {}).get("entries", []):
                 if taken >= device["count"]:

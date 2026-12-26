@@ -26,7 +26,7 @@ from homeassistant.helpers import area_registry as ar
 from .const import DOMAIN, KIND_BAG, KIND_CONTAINER, PACK_KINDS
 from .devices import cc_of_device, device_of
 from .entity import kind_of
-from .journal import async_get_journal, journal_scope, journal_user, undo_id_of
+from .journal import after_events, async_get_journal, journal_scope, journal_user, undo_id_of
 from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
 from .stock import DATA_QUIET, _async_relocate, async_move_packs, async_take_one, entry_of
@@ -91,9 +91,11 @@ async def async_set(
     if not diff:
         return result
     if diff > 0:
+        await after_events()
         with journal_scope("added"):
             return {**result, **await _found_more(hass, target, pack, amount, diff, left, best_before, price)}
     if outcome != NEVER:
+        await after_events()
         with journal_scope(outcome):
             if left or target.amount is not None:
                 await async_take_amount(hass, cc, -diff, outcome)
@@ -107,6 +109,7 @@ async def async_set(
     if pack and not left and target.amount is None:
         await async_remove_packs(hass, pack["device_id"], int(-diff))
         return result
+    await after_events()
     with journal_scope("removed"):
         if amount <= 0:
             await _never_there(hass, target)
@@ -178,6 +181,7 @@ async def async_move(hass: HomeAssistant, items: list[dict[str, Any]], area_id: 
     if area_id and ar.async_get(hass).async_get_area(area_id) is None:
         raise _invalid()
     moved = []
+    await after_events()
     with journal_scope("moved"):
         for cc, kind, count in todo:
             if kind == KIND_CONTAINER:
@@ -206,6 +210,7 @@ def _answer(run: Callable[[HomeAssistant, websocket_api.ActiveConnection, dict[s
     """One booking by this person, answered with the `undo_id`."""
 
     async def handler(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+        await after_events()
         with journal_scope(user_id=connection.user.id if connection.user else None) as scope:
             try:
                 result = await run(hass, connection, msg)
@@ -261,6 +266,7 @@ async def ws_shelf_set(hass: HomeAssistant, connection: websocket_api.ActiveConn
 @websocket_api.async_response
 async def ws_shelf_take(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     async def run(h: HomeAssistant, _c: Any, m: dict[str, Any]) -> dict[str, Any]:
+        await after_events()
         with journal_scope(m["outcome"]):
             return await async_take_amount(h, _entry_cc(h, m["device_id"]), m["amount"], m["outcome"])
 

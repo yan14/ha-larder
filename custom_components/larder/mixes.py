@@ -29,7 +29,7 @@ from homeassistant.util import dt as dt_util
 from .const import DATA_STOCK, DOMAIN, KIND_CONTAINER, PACK_KINDS, lang_code, larder_id
 from .devices import entry_of
 from .entity import kind_of
-from .journal import async_get_journal, journal_scope, journal_user
+from .journal import after_events, async_get_journal, journal_scope, journal_user
 from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
@@ -235,6 +235,7 @@ async def async_make(hass: HomeAssistant, mix: dict[str, Any], grams: float, dev
     used: list[dict[str, Any]] = []
     touched: set[str] = set()
     journal = await async_get_journal(hass)
+    await after_events()
     with journal_scope("transfer", user_id, note=mix["name"]) as scope:
         try:
             for row in plan["parts"]:

@@ -1,6 +1,7 @@
 """7.0 (Block 85, #4, #348–#350): Larder by voice – intents for AI agents, the action and the blueprints."""
 
 from datetime import timedelta
+from importlib.util import find_spec
 from pathlib import Path
 import shutil
 
@@ -154,9 +155,21 @@ async def test_intents_for_ai_agents(hass: HomeAssistant, hass_ws_client) -> Non
     from homeassistant.helpers import llm  # noqa: PLC0415
 
     assert await async_setup_component(hass, "homeassistant", {})
+    if find_spec("homeassistant.components.llm"):  # newer versions of Home Assistant
+        assert await async_setup_component(hass, "llm", {})
     api = await llm.async_get_api(hass, "assist", llm.LLMContext("test", None, "en", None, None))
-    names = {tool.name for tool in api.tools}
-    assert {"LarderHave", "LarderUsedUp", "LarderFill"} <= names
+    names = {tool.name.removeprefix("larder__") for tool in api.tools}
+    assert set(ALL_INTENTS) <= names
+    if find_spec("homeassistant.components.llm"):  # 7.38.1: offered by llm.py
+        from custom_components.larder.llm import READ_ONLY  # noqa: PLC0415
+
+        assert READ_ONLY < set(ALL_INTENTS)
+        tools = {tool.name: tool for tool in api.tools}
+        assert tools["larder__LarderHave"].annotations.read_only and not tools["larder__LarderUsedUp"].annotations.read_only
+        result = await tools["larder__LarderWhere"].async_call(
+            hass, llm.ToolInput("larder__LarderWhere", {"product": "Joghurt"}), llm.LLMContext("test", Context(), "en", "conversation", None)
+        )
+        assert "Joghurt: in Kühlschrank." in str(result)
 
 
 def _blueprint(path: Path) -> dict:

@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
@@ -102,7 +102,7 @@ class TemperatureWatch:
             self.async_check()
         else:
             self._unsubs.append(
-                self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, lambda _e: self.async_check())
+                self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, self._started)
             )
 
     @callback
@@ -110,6 +110,10 @@ class TemperatureWatch:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
+
+    @callback
+    def _started(self, _event: Event) -> None:
+        self.async_check()
 
     @callback
     def _tick(self, now: datetime) -> None:

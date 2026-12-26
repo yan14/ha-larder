@@ -275,8 +275,9 @@ async def async_use_up(
     hass: HomeAssistant, ccs: list[str], amounts: dict[str, int] | None = None, grams: dict[str, float] | None = None, dish: str | None = None
 ) -> dict[str, Any]:
     """6.16 (#262): one booking in the journal; see `_async_use_up`. 7.22 (#435): `dish` is its note."""
-    from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+    from .journal import after_events, journal_scope  # noqa: PLC0415 - avoids an import cycle
 
+    await after_events()
     with journal_scope("cooked", note=(dish or "").strip()[:120] or None) as scope:
         result: dict[str, Any] = await _async_use_up(hass, ccs, amounts, grams)
         # 7.19 (#433): what it really cost, from the bookings just made

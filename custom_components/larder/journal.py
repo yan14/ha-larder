@@ -16,6 +16,7 @@ device page, automations and services.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -71,6 +72,13 @@ PRODUCT_KEYS = (
 WATCHED_ATTRS = ("opened", "left", "tare", "gross", "net")
 
 _SCOPE: ContextVar[dict[str, Any] | None] = ContextVar("larder_journal_scope", default=None)
+
+
+async def after_events() -> None:
+    """7.38.1: before a `journal_scope`. Newer versions of Home Assistant deliver what changes during an event only after
+    it. Whatever an event started – an automation, a tap on a notification – would then book outside its scope: without
+    the person, without an undo. One turn of the event loop later that event is over."""
+    await asyncio.sleep(0)
 
 
 @contextmanager
@@ -226,7 +234,12 @@ class Journal:
         if hass.state is CoreState.running:
             self._snapshot_all()
         else:
-            hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, lambda _event: self._snapshot_all())
+            hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, self._started)
+
+    @callback
+    def _started(self, _event: Event) -> None:
+        """7.38.1: a method, not a lambda – Home Assistant runs a lambda in a worker thread, and no task starts there."""
+        self._snapshot_all()
 
     @callback
     def _snapshot_all(self) -> None:
@@ -532,6 +545,7 @@ class Journal:
         return True
 
     async def async_undo(self, record_id: str) -> dict[str, Any]:
+        await after_events()
         await self.async_flush()
         record = next((r for r in self.records if r.get("id") == record_id), None)
         if record is None:
@@ -558,6 +572,7 @@ class Journal:
 
     async def async_undo_booking(self, undo_id: str) -> list[dict[str, Any]]:
         """Undo all of it, or nothing when one of them was changed since."""
+        await after_events()
         await self.async_flush()
         records = [r for r in self.booking(undo_id) if not r.get("undone") or r.get("id") == undo_id]
         if not records:

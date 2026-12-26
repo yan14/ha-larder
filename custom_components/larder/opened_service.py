@@ -81,7 +81,7 @@ def async_setup_mark_opened(hass: HomeAssistant) -> None:
                 leisure = bool(user and user.is_admin)
             return await async_open_product(hass, product, days, _ids(call.data.get("area_id")), _ids(call.data.get("device_id")), leisure)
         out: dict[str, Any] = {}
-        for entity_id in sorted(await async_extract_entity_ids(hass, call)):
+        for entity_id in sorted(await async_extract_entity_ids(call)):
             if (entity := best_before_entity(hass, entity_id)) is not None:
                 out[entity_id] = await entity.async_mark_opened(days)
         if not out:

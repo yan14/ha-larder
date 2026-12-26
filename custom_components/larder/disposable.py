@@ -257,8 +257,9 @@ async def async_create_items(
 
 async def async_transfer(hass: HomeAssistant, pack_cc: str, target_cc: str) -> dict[str, Any]:
     """6.16 (#262): one booking in the journal; see `_async_transfer`."""
-    from .journal import journal_scope  # noqa: PLC0415 - avoids an import cycle
+    from .journal import after_events, journal_scope  # noqa: PLC0415 - avoids an import cycle
 
+    await after_events()
     with journal_scope("transfer"):
         return await _async_transfer(hass, pack_cc, target_cc)
 

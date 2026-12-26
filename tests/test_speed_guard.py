@@ -33,6 +33,7 @@ async def test_speed_with_a_big_stock(hass: HomeAssistant, hass_ws_client) -> No
         res = await _ws(hass, hass_ws_client, type="larder/create_items", kind="pack", items=items[k : k + 30])
         assert res["success"], res
     await hass.async_block_till_done()
+    hass.loop.set_debug(False)  # Python 3.14 notes the whole stack of every task in debug mode – that is not Larder
     start = time.perf_counter()
     for entry in hass.config_entries.async_entries(DOMAIN):
         await hass.config_entries.async_reload(entry.entry_id)

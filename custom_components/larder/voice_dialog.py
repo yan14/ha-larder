@@ -17,7 +17,7 @@ import logging
 import re
 from typing import Any
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
@@ -221,6 +221,7 @@ def register_question(hass: HomeAssistant, ask: dict[str, Any], language: str | 
         questions.pop(old, None)
     questions[qid] = {"ask": ask, "language": language, "user_id": user_id, "area_id": area_id, "satellite": satellite, "until": until}
 
+    @callback
     def expire(_now: Any) -> None:
         if questions.pop(qid, None) is not None:
             _changed(hass)

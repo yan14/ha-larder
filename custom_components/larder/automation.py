@@ -26,7 +26,7 @@ from homeassistant.helpers import config_validation as cv
 from .barcodes import expand_remembered
 from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PACK_KINDS
 from .devices import cc_of_device
-from .journal import journal_scope
+from .journal import after_events, journal_scope
 from .keys import product_key
 
 SERVICE_TAKE = "take"
@@ -87,6 +87,7 @@ async def async_take(
             raise _error("not_in_stock", product=product or "")
     if strict and amount and amount > source["count"]:
         raise _error("not_enough", product=source["content"], have=str(source["count"]), need=str(amount))
+    await after_events()
     with journal_scope(outcome, user_id, via=VIA, note=note) as scope:
         result = await async_take_one(hass, source["cc"], outcome, amount)
     # 7.16 (#429): booked right away, so the answer can name what `larder.undo` needs
@@ -213,6 +214,7 @@ async def _async_take_grams(
         raise _error("not_enough", product=source["content"], have=f"{have:g} {unit}", need=f"{remaining:g} {unit}")
     current: dict[str, Any] | None = source
     used: list[dict[str, Any]] = []
+    await after_events()
     with journal_scope(outcome, user_id, via=VIA, note=note) as scope:
         while current is not None and remaining > 0:
             result = await async_take_amount(hass, current["cc"], remaining, outcome)
@@ -260,6 +262,7 @@ async def async_add_stock(
 
     found = await async_find_by_code(hass, code or "", None if code else product)
     known = found.get("known")
+    await after_events()
     with journal_scope("added", user_id, via=via):
         if known is not None:
             if area_id:
@@ -318,6 +321,7 @@ async def async_cooked(hass: HomeAssistant, recipe_name: str, servings: int | No
     ccs = _ccs_of(hass, list(dict.fromkeys(device_ids)))
     by_cc = {cc: n for device_id, n in amounts.items() for cc in _ccs_of(hass, [device_id])}
     grams_cc = {cc: g for device_id, g in grams.items() for cc in _ccs_of(hass, [device_id])}
+    await after_events()
     with journal_scope("cooked", user_id, via=VIA):
         result = await async_use_up(hass, ccs, by_cc, grams_cc, recipe["title"]) if ccs else {"emptied": 0, "taken": 0}
         from .recipe_book import async_note_cooked  # noqa: PLC0415

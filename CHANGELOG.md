@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.38.1
+
+Fixes for current versions of Home Assistant (Python 3.14).
+
+- Fixed "Task was destroyed but it is pending!" (`larder journal grams`) after every start. Because of it, old bookings that counted grams as packs were never put right; this now happens once after the update.
+- Temperature warnings, repair hints and the journal take their first look after the start in the right place, no longer in a worker thread.
+- `larder.mark_opened` works with an entity as target again (it failed since Home Assistant 2026.10).
+- Bookings started by an event – a tap on a notification, an automation, an NFC tag – name the person again and can be undone.
+- AI conversation agents (OpenAI, Anthropic, Google, Ollama …) can use Larder again: newer versions of Home Assistant only offer them what an integration provides itself.
+- The tests now also run with the current Home Assistant on Python 3.14.
+
 ## 7.38.0
 
 Block 123: own fields (#267).

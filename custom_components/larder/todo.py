@@ -117,8 +117,9 @@ class LarderMealPlanTodo(TodoListEntity):
             await self._plan.async_reopen(plan["id"])
 
     async def _cooked(self, plan_id: str) -> None:
-        from .journal import journal_scope  # noqa: PLC0415
+        from .journal import after_events, journal_scope  # noqa: PLC0415
 
+        await after_events()
         with journal_scope("cooked", via="automation"):
             await self._plan.async_cooked(plan_id)
 
