@@ -19,7 +19,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import area_registry as ar, config_validation as cv, entity_registry as er
 
 from .const import DOMAIN, PACK_KINDS
-from .entries import entity_id_of
+from .entries import entity_id_of, state_of
 from .keys import product_key
 from .leisure_log import SCOPE_LEISURE, SCOPES, api_info, async_require_admin, in_scope, scope_of
 
@@ -187,6 +187,7 @@ def leisure_stock(
             entry["price_source"] = line_price["price_source"]
     # containers and bags: their amount in g/ml
     from .devices import device_of  # noqa: PLC0415
+    from .weight_service import _amount  # noqa: PLC0415 - avoids an import cycle
 
     for item in collect_expiring(hass, days=None, include_expired=True, include_undated=True, leisure=True):
         if item["kind"] in PACK_KINDS or not item.get("content"):
@@ -198,12 +199,18 @@ def leisure_stock(
             continue
         unit = {"grams": "g", "milliliters": "ml"}.get(item.get("unit") or "")
         amount = float(item["quantity"]) if unit and item.get("quantity") else None
+        if amount is not None and (exact := _amount(hass, item["cc"])):
+            amount = exact[0]  # 7.39.1: `quantity` is rounded, 12.5 g are 12.5 g
         entry = line(item["content"], None, own)
         where = place(entry, aid)
         _add(entry, 1, amount, unit)
         _add(where, 1, amount, unit)
         if device:
             where["device_ids"].append(device.id)
+        if not item.get("compartment") and (state := state_of(hass, "text", item["cc"], "compartment")) is not None and state.state not in ("", "unknown", "unavailable"):
+            item = {**item, "compartment": state.state}  # 7.39.1: containers have one, too
+        if item.get("compartment") and item["compartment"] not in where["compartments"]:
+            where["compartments"].append(item["compartment"])
         weights = summary({}, stock=stock, content=item["content"], kind=item["kind"], cc=item["cc"], amount=(amount, unit) if amount is not None and unit else None)
         where["containers"].append(
             container(item["cc"], device.id if device else None, item.get("compartment"), item.get("best_before"), item.get("opened"), 1, amount, unit, weights, _price(item, stock), {**item, "container": True, "filled_at": _filled_at(hass, entities, item["cc"])})

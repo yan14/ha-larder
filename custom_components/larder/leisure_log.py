@@ -40,6 +40,7 @@ FEATURES = (
     "add_to_shopping_list",  # 7.17 (#430)
     "scope", "take_grams_everywhere", "event_inventory_changed", "undo_action",  # 7.23 (Block 106)
     "get_barcodes",  # 7.31 (#487)
+    "transfer",  # 7.39.1
 )
 EVENT_LEISURE_CHANGED = f"{DOMAIN}_stock_changed"
 EVENT_INVENTORY_CHANGED = f"{DOMAIN}_inventory_changed"  # 7.23 (#439)
@@ -165,7 +166,7 @@ class LeisureLog:
     def add_record(self, record: dict[str, Any], leisure: set[str]) -> bool:
         """A booking of the journal, when it took something out."""
         source = record.get("from") or {}
-        if record.get("kind") not in LOG_KINDS or record.get("undone") or record.get("item_kind") == KIND_VOUCHER:
+        if record.get("kind") not in LOG_KINDS or record.get("undone") or record.get("portion") or record.get("item_kind") == KIND_VOUCHER:
             return False
         first = next((p for p in record.get("parts") or [] if (p.get("before") or {}).get("content")), {})
         before = first.get("before") or {}
@@ -300,7 +301,8 @@ async def async_report(hass: HomeAssistant, parts: list[dict[str, Any]], pending
             EVENT_LEISURE_CHANGED if own else EVENT_INVENTORY_CHANGED,
             {
                 "api_version": API_VERSION,
-                "reason": _reason(part, kind, counts, (held[0], held[1])),
+                # 7.39.1: a part moved into a container – there is as much as before
+                "reason": "moved" if pending.get("portion") else _reason(part, kind, counts, (held[0], held[1])),
                 "product": snap["content"],
                 "brand": (snap.get("product") or {}).get("brand"),
                 "device_id": snap.get("device_id") or before.get("device_id"),

@@ -499,9 +499,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.39.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.39.1", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.39.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.39.1", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
@@ -704,6 +704,11 @@ const hass = {
     if (msg.type.startsWith("larder/stocktake_")) return { undone: 4, kept: [], due: null };
     // 7.25 (Block 110): the row of the stocktake and the compartment view
     if (msg.type.startsWith("larder/shelf_")) return { undo_id: "demo", device_id: msg.device_id || null, device_ids: [] };
+    if (msg.type === "larder/transfer_info") return { product: de ? "Mehl" : "Flour", amount: 1600, unit: "g", counted: false, targets: [
+      { device_id: "demo08", name: de ? "Dose 8" : "Container 8", area: de ? "Küche" : "Kitchen", compartment: de ? "Backschublade" : "Baking drawer", held: 250 },
+      { device_id: "demo09", name: de ? "Dose 9" : "Container 9", area: de ? "Vorratskammer" : "Pantry", compartment: null, held: 0 },
+    ] };
+    if (msg.type === "larder/transfer_amount") return { amount: msg.amount, unit: "g", source: { left: 1600 - msg.amount, emptied: false }, target: { amount: msg.amount } };
     if (msg.type === "larder/pack_weight_info") return { product: de ? "Mehl" : "Flour", kind: "pack", device_id: msg.device_id, tare_grams: 40, net_grams: 1000, gross_grams: 1040, left_grams: 600, fill_level: 60, weights_source: { tare: "remembered", net: "package", gross: "calculated" }, sensor: "", sensors: [{ entity_id: "sensor.kuechenwaage", name: de ? "Küchenwaage" : "Kitchen scale", grams: 640 }], min_amount: 300 };
     if (msg.type === "larder/pack_weight") return { product: de ? "Mehl" : "Flour", left_grams: msg.left ?? 600, fill_level: msg.left ? Math.round(msg.left / 10) : 60 };
     if (msg.type === "larder/min_amount") return { amount: msg.amount, added: false };

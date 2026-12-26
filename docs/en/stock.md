@@ -52,6 +52,10 @@ A bag works like a container (scan it, take a portion, **Opened**, **Thawed**, r
 - **Move / split** brings some or all packs of an entry to another area and compartment (e.g. 2 of 5 ketchup to *Pantry · Cupboard*). If the same food with the same best-before date is already there, the packs are merged; otherwise a new entry with the same data is created.
 - **Minimum stock** on the card (e.g. at least 4 ketchup) applies to the product, i.e. to all packs with this contents in every place, and is kept when the last pack is gone. As soon as there are fewer, the product goes onto the [shopping list](shopping.md#setting-up-the-shopping-list) (with brand and package, not twice).
 - **Move into a container** opens a pack: choose an empty container – or **＋ New container** (administrators), which is created and filled right away –, the contents and nutrition move into it, and the best-before date is estimated again for the opened food (at most the printed date).
+- **⚖️ Only a part** (since 7.39.1, in the same dialog): moves an amount in g or ml, e.g. 20 g of tobacco into the container in the compartment *travel bag* or 300 g of flour into the jar. This also works out of containers and bags counted in g or ml.
+  - The target is an empty container or one with the same product; the amounts are added, and the earlier best-before date counts.
+  - The total stays the same, it does not count as consumption. The journal has **one** entry, which you can undo.
+  - No button? Then Larder does not know the amount: enter it under [⚖ Weight](#fill-level-and-weights).
 
 <p align="center">
 <img src="../images/dashboard-pack-en.png" width="250" alt="Card of a pack">

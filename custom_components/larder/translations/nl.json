@@ -192,6 +192,12 @@
     "content_photo_none": {
       "message": "Er is geen voedsel op de foto herkend."
     },
+    "portion_source": {
+      "message": "Overdoen kan alleen uit een verpakking, zakje of doos met inhoud."
+    },
+    "portion_target": {
+      "message": "Het doel moet een andere doos zijn: leeg of al met „{product}” in dezelfde eenheid."
+    },
     "transfer_invalid": {
       "message": "Overdoen werkt alleen van een verpakking met inhoud naar een lege doos of een leeg zakje."
     },
@@ -934,6 +940,32 @@
         "scope": {
           "name": "Bereik",
           "description": "Genuss / Hobby (standaard), levensmiddelen, huishouden of alles (dan ook de huisapotheek)."
+        }
+      }
+    },
+    "transfer": {
+      "name": "Een deel overdoen",
+      "description": "Verplaatst een hoeveelheid in g of ml uit een verpakking, zakje of doos naar een doos. Telt niet als verbruik; één regel in het logboek, terug te draaien met larder.undo. Is er te weinig of past het doel niet, dan verandert er niets. Met „Genuss / Hobby” alleen voor beheerders.",
+      "fields": {
+        "source": {
+          "name": "Bron",
+          "description": "Verpakking, zakje of doos met een bekende hoeveelheid in g of ml."
+        },
+        "target": {
+          "name": "Doel",
+          "description": "Een doos: leeg of al met hetzelfde product in dezelfde eenheid."
+        },
+        "amount": {
+          "name": "Hoeveelheid",
+          "description": "In de eenheid van de bron (g of ml), in stappen van 0,1."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Waarvoor het was, bijv. „Voor de reis” – staat in het logboek."
+        },
+        "user_id": {
+          "name": "Persoon",
+          "description": "Gebruikers-ID van de persoon voor wie een automatisering boekt."
         }
       }
     },

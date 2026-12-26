@@ -52,6 +52,10 @@ Ein Beutel funktioniert wie eine Dose (scannen, Portion entnehmen, **Geöffnet**
 - **Verschieben / aufteilen** bringt einen Teil oder alle Packungen eines Eintrags in einen anderen Bereich und ein anderes Fach (z. B. 2 von 5 Ketchup nach *Vorrat · Schrank*). Liegt dort schon dieselbe Ware mit demselben MHD, werden die Packungen zusammengelegt; sonst entsteht ein neuer Eintrag mit denselben Daten.
 - **Mindestbestand** auf der Karte (z. B. mindestens 4 Ketchup) gilt für das Produkt, also für alle Packungen mit diesem Inhalt an allen Orten, und bleibt gemerkt, auch wenn die letzte Packung weg ist. Sobald weniger da ist, kommt das Produkt auf die [Einkaufsliste](shopping.md#einkaufsliste-einrichten) (mit Marke und Packung, nicht doppelt).
 - **In Dose umfüllen** öffnet eine Packung: leere Dose wählen – oder **＋ Neue Dose anlegen** (Administratoren), die gleich angelegt und befüllt wird –, Inhalt und Nährwerte wandern hinein, und das MHD wird für die geöffnete Ware neu geschätzt (höchstens das aufgedruckte Datum).
+- **⚖️ Nur eine Teilmenge** (seit 7.39.1, im selben Dialog): bucht eine Menge in g oder ml um, z. B. 20 g Tabak in die Dose im Fach *Reisetasche* oder 300 g Mehl ins Glas. Das geht auch aus Dosen und Beuteln, die in g oder ml gezählt werden.
+  - Das Ziel ist eine leere Dose oder eine mit demselben Produkt; die Mengen werden addiert, vom MHD zählt das frühere.
+  - Die Gesamtmenge bleibt gleich, es zählt nicht als Verbrauch. Im Journal steht **ein** Eintrag, den du rückgängig machen kannst.
+  - Fehlt der Knopf, kennt Larder die Menge nicht: Trage sie unter [⚖ Gewicht](#füllstand-und-gewichte) ein.
 
 <p align="center">
 <img src="../images/dashboard-pack-de.png" width="250" alt="Karte einer Packung">

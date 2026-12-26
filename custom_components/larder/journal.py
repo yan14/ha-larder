@@ -383,6 +383,7 @@ class Journal:
         pending["user_id"] = pending["user_id"] or (scope or {}).get("user_id") or user_id
         pending["via"] = pending.get("via") or (scope or {}).get("via")
         pending["note"] = pending.get("note") or (scope or {}).get("note")
+        pending["portion"] = pending.get("portion") or (scope or {}).get("portion")  # 7.39.1: portion.py
         if pending["cancel"]:
             pending["cancel"]()
         pending["cancel"] = async_call_later(self.hass, SETTLE, self._flush_later(group))
@@ -439,6 +440,8 @@ class Journal:
         for group in by_product.values():
             if (record := self._record(group, pending["kind"])) is None:
                 continue
+            if portion := pending.get("portion"):
+                self._portion(record, group, portion)
             record.update({"ts": pending["ts"], "seq": pending["seq"], "user_id": user_id, "user": user.name if user else None})
             if pending.get("via"):
                 record["via"] = pending["via"]
@@ -513,6 +516,15 @@ class Journal:
             "parts": parts,
         }
 
+    def _portion(self, record: dict[str, Any], parts: list[dict[str, Any]], portion: dict[str, Any]) -> None:
+        """7.39.1: some g / ml went from one entry into a container – how much, from where to where."""
+        sides = {p["cc"]: p for p in parts}
+        source, target = sides.get(portion["from"]) or {}, sides.get(portion["to"]) or {}
+        record.pop("grams", None)
+        record.pop("ml", None)
+        record.update({"kind": "transfer", "n": 0, "portion": True, **{k: portion[k] for k in ("grams", "ml") if portion.get(k)}})
+        record.update({"from": self._place_of(source.get("before")), "to": self._place_of(target.get("after"))})
+
     def _place_of(self, snap: dict[str, Any] | None) -> dict[str, Any] | None:
         if not snap:
             return None
@@ -557,6 +569,9 @@ class Journal:
         with journal_scope(kind="undo"):
             for part in record["parts"]:
                 await self._async_restore(part["cc"], part["before"], part["after"])
+                old, new = part["before"] or {}, part["after"] or {}
+                if record.get("portion") and old.get("content") and not old.get("best_before") and new.get("best_before") and (entry := entry_of(self.hass, part["cc"])):
+                    await entry.runtime_data.resettable["best_before"].async_reset()  # 7.39.1: there was no date before
             await self._async_take_back(record)
             await self.async_flush(_SCOPE.get()["group"])
         record["undone"] = dt_util.now().isoformat(timespec="seconds")

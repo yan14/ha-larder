@@ -192,6 +192,12 @@
     "content_photo_none": {
       "message": "Auf dem Foto wurde kein Essen erkannt."
     },
+    "portion_source": {
+      "message": "Umfüllen geht nur aus einer Packung, einem Beutel oder einer Dose mit Inhalt."
+    },
+    "portion_target": {
+      "message": "Das Ziel muss eine andere Dose sein: leer oder schon mit „{product}“ in derselben Einheit."
+    },
     "transfer_invalid": {
       "message": "Umfüllen geht nur von einer Packung mit Inhalt in eine leere Dose oder einen leeren Beutel."
     },
@@ -934,6 +940,32 @@
         "scope": {
           "name": "Umfang",
           "description": "Genuss / Hobby (Standard), Lebensmittel, Haushalt oder alles (dann auch die Hausapotheke)."
+        }
+      }
+    },
+    "transfer": {
+      "name": "Teilmenge umfüllen",
+      "description": "Bucht eine Menge in g oder ml aus einer Packung, einem Beutel oder einer Dose in eine Dose um. Zählt nicht als Verbrauch; ein Eintrag im Journal, mit larder.undo rückgängig machbar. Ist zu wenig da oder passt das Ziel nicht, ändert sich nichts. Mit „Genuss / Hobby“ nur für Administratoren.",
+      "fields": {
+        "source": {
+          "name": "Quelle",
+          "description": "Packung, Beutel oder Dose mit bekannter Menge in g oder ml."
+        },
+        "target": {
+          "name": "Ziel",
+          "description": "Eine Dose: leer oder schon mit demselben Produkt in derselben Einheit."
+        },
+        "amount": {
+          "name": "Menge",
+          "description": "In der Einheit der Quelle (g oder ml), in 0,1-Schritten."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Wofür es war, z. B. „Für die Reise“ – steht im Journal."
+        },
+        "user_id": {
+          "name": "Person",
+          "description": "Benutzer-ID der Person, für die eine Automation bucht."
         }
       }
     },

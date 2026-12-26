@@ -1355,7 +1355,9 @@ class DoseCard {
       convert.dataset.sig = convertSig;
     }
     const transfer = this.q("button.transfer");
-    transfer.hidden = !(kind === "pack" && hasContentNow);
+    // 7.39.1: also a part of a container or bag counted in g / ml
+    const measuredBox = ["container", "bag"].includes(kind) && ["grams", "milliliters"].includes((states[dev.entities.select] || {}).state);
+    transfer.hidden = !((kind === "pack" || measuredBox) && hasContentNow);
     transfer.textContent = t.transfer;
     const opened = packLike && hasContentNow && text.attributes && (text.attributes.opened || text.attributes.opened_rest);
     const openBtn = this.q("button.openpack");

@@ -51,9 +51,10 @@ class LarderEmptyButton(ButtonEntity, LarderEntity):
         for entity in entities:
             await entity.async_reset()
         await self._async_return_home()
-        if record is not None:
+        moving = self._cc in self.hass.data.get(DOMAIN, {}).get("portion_moving", ())  # 7.39.1: now in a container, not used up
+        if record is not None and not moving:
             history.add(record)
-        if item:
+        if item and not moving:
             parts = split_items(item[1])  # "Salami, Leberwurst" → two entries
             for part in parts:
                 # brand/package only for a single content; with "Salami, Leberwurst" they belong to neither

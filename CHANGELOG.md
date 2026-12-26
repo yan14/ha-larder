@@ -3,6 +3,13 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.39.1
+
+- **Move a part into a container:** some g / ml out of a pack, bag or container into a container that is empty or holds the same product – e.g. 20 g of tobacco into the tin in the travel bag. The total stays the same, it is no consumption, the journal has one entry, and it can be undone. In the dashboard under *Into a container → Only a part*, now also on the card of containers and bags counted in g / ml.
+- **New action `larder.transfer`** with `source`, `target`, `amount` (optionally `note`, `user_id`); the answer has `undo_id`. All of it or nothing: too little, another product or another unit is refused before anything changes. `features` lists `transfer`; existing actions stay as they are. `larder_stock_changed` reports both sides with `reason: moved`.
+- A pack counted in g / ml is moved by amount; before, moving it into a container took just 1 g out of the pack.
+- `larder.get_stock` now fills in the compartment of containers and gives their amount to a tenth of a gram instead of rounded.
+
 ## 7.39.0
 
 Block 124: appliances and Home Assistant devices (#493).

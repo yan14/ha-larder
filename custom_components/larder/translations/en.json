@@ -192,6 +192,12 @@
     "content_photo_none": {
       "message": "No food was recognised in the photo."
     },
+    "portion_source": {
+      "message": "Transferring needs a pack, bag or container with something in it."
+    },
+    "portion_target": {
+      "message": "The target must be another container: empty, or already with \"{product}\" in the same unit."
+    },
     "transfer_invalid": {
       "message": "Transfer only works from a pack with contents into an empty container or bag."
     },
@@ -934,6 +940,32 @@
         "scope": {
           "name": "Scope",
           "description": "Genuss / Hobby (default), food, household or everything (then the medicine cabinet too)."
+        }
+      }
+    },
+    "transfer": {
+      "name": "Transfer a part",
+      "description": "Moves an amount in g or ml from a pack, bag or container into a container. Does not count as consumption; one entry in the journal that larder.undo can take back. If there is too little or the target does not fit, nothing changes. With \"Genuss / Hobby\" for administrators only.",
+      "fields": {
+        "source": {
+          "name": "Source",
+          "description": "Pack, bag or container with a known amount in g or ml."
+        },
+        "target": {
+          "name": "Target",
+          "description": "A container: empty, or already with the same product in the same unit."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "In the unit of the source (g or ml), in steps of 0.1."
+        },
+        "note": {
+          "name": "Note",
+          "description": "What it was for, e.g. \"For the trip\" – shown in the journal."
+        },
+        "user_id": {
+          "name": "Person",
+          "description": "User ID of the person an automation books for."
         }
       }
     },

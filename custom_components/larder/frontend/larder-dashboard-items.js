@@ -3565,6 +3565,12 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
   proto.openTransferDialog = function openTransferDialog(deviceId) {
     const hass = this._hass;
     const t = itemTexts(hass);
+    // 7.39.1: out of a container or bag always an amount
+    const from = this._rows().find((r) => r.id === deviceId);
+    if (from && ["container", "bag"].includes(from.kind)) {
+      this.openPortionDialog(deviceId);
+      return;
+    }
     const empties = this._rows().filter((r) => r.content === "" && r.kind === "container");
     const error = el("div", "error");
     error.setAttribute("role", "alert");
@@ -3599,6 +3605,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       );
       this._submit = null;
       this._overlay.hidden = false;
+      this.offerPortion(deviceId);
       return;
     }
     const target = el("select");
@@ -3630,5 +3637,6 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       }
     };
     this._overlay.hidden = false;
+    this.offerPortion(deviceId);
   };
 }

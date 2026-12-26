@@ -153,7 +153,7 @@ async def async_dispose(hass: HomeAssistant, entry_id: str, content: str = "", r
     pack = kind_of(entry) in PACK_KINDS
     if pack and content and remember is not False:
         stock = hass.data.get(DOMAIN, {}).get("stock")
-        if stock is not None:
+        if stock is not None and cc not in hass.data[DOMAIN].get("portion_moving", ()):
             stock.log_take(content)  # last pack taken
     await hass.config_entries.async_remove(entry_id)  # async_remove_entry removes the NFC link and the calendar event
     if pack and content:

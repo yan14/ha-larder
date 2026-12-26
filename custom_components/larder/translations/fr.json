@@ -192,6 +192,12 @@
     "content_photo_none": {
       "message": "Aucun aliment n'a été reconnu sur la photo."
     },
+    "portion_source": {
+      "message": "On ne peut transvaser que depuis un paquet, un sachet ou une boîte non vide."
+    },
+    "portion_target": {
+      "message": "La cible doit être une autre boîte : vide, ou contenant déjà « {product} » dans la même unité."
+    },
     "transfer_invalid": {
       "message": "Le transvasement ne fonctionne que d'un paquet avec contenu vers une boîte ou un sachet vide."
     },
@@ -934,6 +940,32 @@
         "scope": {
           "name": "Étendue",
           "description": "Genuss / Hobby (par défaut), aliments, maison ou tout (avec la pharmacie)."
+        }
+      }
+    },
+    "transfer": {
+      "name": "Transvaser une partie",
+      "description": "Déplace une quantité en g ou ml d'un paquet, d'un sachet ou d'une boîte vers une boîte. Ne compte pas comme consommation ; une entrée dans le journal, annulable avec larder.undo. S'il n'y en a pas assez ou si la cible ne convient pas, rien ne change. Avec « Genuss / Hobby », réservé aux administrateurs.",
+      "fields": {
+        "source": {
+          "name": "Source",
+          "description": "Paquet, sachet ou boîte dont la quantité en g ou ml est connue."
+        },
+        "target": {
+          "name": "Cible",
+          "description": "Une boîte : vide, ou contenant déjà le même produit dans la même unité."
+        },
+        "amount": {
+          "name": "Quantité",
+          "description": "Dans l'unité de la source (g ou ml), par pas de 0,1."
+        },
+        "note": {
+          "name": "Note",
+          "description": "À quoi cela a servi, p. ex. « Pour le voyage » – figure dans le journal."
+        },
+        "user_id": {
+          "name": "Personne",
+          "description": "ID utilisateur de la personne pour qui une automatisation réserve."
         }
       }
     },
