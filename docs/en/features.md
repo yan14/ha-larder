@@ -45,6 +45,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 
 - [stock](stock.md#stock) added up across all places, with minimum stock, *lasts about …*, prices and unit prices
 - groups like *milk*
+- [own fields](stock.md#own-fields) like *organic* or *origin*, also as a filter
 - [stocktake](stocktake.md#stocktake), also in a weekly rhythm, and a printable contents list
 - long untouched packs in data care
 - report products to Open Food Facts 🔑

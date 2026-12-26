@@ -69,7 +69,7 @@ Where do I find what, and who may do what? The details are on the linked pages.
 | undo a booking | **↩ Undo** in the message right after (2 minutes) or **More → 📒 Journal** 🔑 ([Journal](dashboard.md#journal)) |
 | try Larder without installing it | the [online demo](https://yan14.github.io/ha-larder/?tour=1) with a short tour |
 | understand an error message or a log warning, report a bug | [Troubleshooting and reporting a bug](troubleshooting.md#troubleshooting-and-reporting-a-bug) |
-| change areas (with their storage kind), store sections (own ones too), sizes, export, import from Grocy, settings | **More → Setup** 🔑 |
+| change areas (with their storage kind), store sections (own ones too), sizes, own fields, export, import from Grocy, settings | **More → Setup** 🔑 |
 
 Everything that else there is is under **More**; on the **Larder** page **Grouped by** sorts by area, compartment or category.
 

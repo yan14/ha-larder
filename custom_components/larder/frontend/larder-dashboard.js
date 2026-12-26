@@ -14,7 +14,7 @@ const FETCH_BEGAN = (globalThis.performance && performance.getEntriesByName && (
 export const PARTS = `
   larder-a11y larder-dashboard-appliances larder-dashboard-areas larder-dashboard-balance larder-dashboard-barcodes larder-dashboard-batteries larder-dashboard-calories larder-dashboard-care
   larder-dashboard-checkout larder-dashboard-community larder-dashboard-cook larder-dashboard-cooking2 larder-dashboard-data
-  larder-dashboard-datacare larder-dashboard-diagnosis larder-dashboard-groups larder-dashboard-history larder-dashboard-items larder-dashboard-journal
+  larder-dashboard-datacare larder-dashboard-diagnosis larder-dashboard-fields larder-dashboard-groups larder-dashboard-history larder-dashboard-items larder-dashboard-journal
   larder-dashboard-kitchen larder-dashboard-leisure-kind larder-dashboard-mealie larder-dashboard-mixes larder-dashboard-offers larder-dashboard-offline
   larder-dashboard-pets larder-dashboard-photocheck larder-dashboard-pictures larder-dashboard-plan larder-dashboard-putaway
   larder-dashboard-reasons larder-dashboard-recipebook larder-dashboard-recipes larder-dashboard-recipes2 larder-dashboard-rescue
@@ -42,6 +42,7 @@ const ONCE = ["loadLeisureInfo", "loadSettings", "loadScopes", "loadShopLists", 
 const START_LOADS = FIRST_LOADS.map((names) => names.filter((name) => !ONCE.includes(name))); // back on the start page
 const { diagnosisTexts, installDiagnosis } = await import(`./larder-dashboard-diagnosis.js${VERSION_QUERY}`); // 7.30 (#475)
 const { applianceTexts, installAppliances } = await import(`./larder-dashboard-appliances.js${VERSION_QUERY}`); // 7.34 (Block 119)
+const { fieldTexts, installFields } = await import(`./larder-dashboard-fields.js${VERSION_QUERY}`); // 7.38 (#267)
 const { barcodeTexts, installBarcodes } = await import(`./larder-dashboard-barcodes.js${VERSION_QUERY}`); // 7.31 (Block 116)
 const { makeDialogAccessible } = await import(`./larder-a11y.js${VERSION_QUERY}`); // 7.14 (#347)
 const { installAreas } = await import(`./larder-dashboard-areas.js${VERSION_QUERY}`); // 7.28 (#481)
@@ -1214,6 +1215,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-sizes", cook.sizes, admin && this.feature("containers"), () => this.openSizesDialog()],
         ["menu-data", `📦 ${t.menuData}`, admin, () => this.openDataDialog()],
         ["menu-barcodes", barcodeTexts(hass).menu, admin, () => this.openBarcodes()], // 7.31 (#477)
+        ["menu-fields", fieldTexts(hass).menu, admin, () => this.openFields()], // 7.38 (#267)
         // 6.7 (#201): one icon per entry (no second 📥, 📋 or 🛟)
         ["menu-grocy", `🔄 ${t.grocyMenu}`, admin, () => this.openGrocyImport()],
         ["menu-recipe-import", `📚 ${mealieTexts(this._hass).importMenu}`, admin && this.feature("recipes"), () => this.openRecipeImport(), mealieTexts(this._hass).importSub], // 7.10 (#376)
@@ -1952,7 +1954,7 @@ export class LarderDashboard extends HTMLElement {
     else if (problem === "nodate") rows = rows.filter((r) => r.content !== "" && r.days === null);
     else if (problem === "longexpired") rows = rows.filter((r) => r.content !== "" && r.days !== null && r.days <= -7);
     const q = (this._query || "").trim().toLowerCase();
-    if (q) rows = rows.filter((r) => [r.name, r.content, r.areaName || "", r.compartment || ""].some((v) => v.toLowerCase().includes(q)));
+    if (q) rows = rows.filter((r) => [r.name, r.content, r.areaName || "", r.compartment || ""].some((v) => v.toLowerCase().includes(q)) || this.fieldHit(r.content, q));
     return sortRows(rows, this._opts.sort, this._lang());
   }
 
@@ -1966,6 +1968,7 @@ export class LarderDashboard extends HTMLElement {
       input.autocomplete = "off";
       input.addEventListener("input", () => {
         this._query = input.value;
+        this._fieldsForSearch(input);
         this._refreshResults();
       });
       this._searchInput = input;
@@ -2465,6 +2468,7 @@ installTranslate(LarderDashboard, { el, DOMAIN, isAdmin });
 installTidy(LarderDashboard, { el, DOMAIN });
 installDiagnosis(LarderDashboard, { el });
 installBarcodes(LarderDashboard, { el, DOMAIN, isAdmin });
+installFields(LarderDashboard, { el, DOMAIN, isAdmin }); // 7.38 (#267)
 installAppliances(LarderDashboard, { el, DOMAIN, listAreas }); // 7.34 (Block 119)
 installStocktake(LarderDashboard, { el, isAdmin, isLeisureArea, DOMAIN, iconOf });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });

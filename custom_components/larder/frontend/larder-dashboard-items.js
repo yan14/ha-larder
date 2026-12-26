@@ -2494,6 +2494,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     const t = itemTexts(this._hass);
     const q = String(query || "").trim().toLocaleLowerCase();
     const hit = (text) => !q || String(text || "").toLocaleLowerCase().includes(q);
+    const known = (p) => hit(p.name) || hit(p.brand) || !!this.fieldHit(p.name, q); // 7.38 (#267): own fields too
     const groupOf = new Map();
     for (const g of groups || []) for (const m of g.members) groupOf.set(m.name, g);
     const entries = [];
@@ -2503,12 +2504,12 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       if (g) {
         if (!members.has(g.key)) members.set(g.key, []);
         members.get(g.key).push(p);
-      } else if (hit(p.name) || hit(p.brand)) entries.push({ name: p.name, p });
+      } else if (known(p)) entries.push({ name: p.name, p });
     }
     for (const g of groups || []) {
       const all = members.get(g.key) || [];
       if (!all.length && !(g.min > 0 && this._opts.scope === "food")) continue;
-      const shown = hit(g.name) ? all : all.filter((p) => hit(p.name) || hit(p.brand));
+      const shown = hit(g.name) ? all : all.filter(known);
       if (!shown.length && !hit(g.name)) continue;
       shown.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
       entries.push({ name: g.name, g, members: shown, total: all.length });
@@ -2585,6 +2586,8 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     const total = amountUnit && p.amount ? t.amountAbout(fmtAmount(p.amount, amountUnit, comma, t.sizeUnits)) : null;
     const sub = [p.group ? t.groupOf(p.group) : null, p.pack_size > 1 ? t.stockPacks(packs) : null, total, p.brand, p.package, listName, p.earliest ? t.stockEarliest(fmtDate(hass, p.earliest)) : null].filter(Boolean).join(" · ");
     if (sub) item.append(el("div", "sub", sub));
+    const ownFields = !inProduct && this.fieldsLine(p.name); // 7.38 (#267); the product view has them to edit
+    if (ownFields) item.append(ownFields);
     if (p.usage) {
       const line = el("div", "usage", `${p.usage.amount_per_week ? t.usagePerWeek(fmtAmount(p.usage.amount_per_week, p.usage.amount_unit, comma, t.sizeUnits)) : ""}${t.usageLasts(spanText(p.usage.lasts_days, de, false, hass.language), p.usage.takes, spanText(p.usage.days, de, true, hass.language))}`);
       line.dataset.role = "stock-usage";
@@ -2689,7 +2692,9 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     try {
       // 7.8.1 (#419): "Genuss / Hobby" only on its tab
       this._stockLeisure = this._opts.scope === "leisure";
+      const fields = this.loadFields(); // 7.38 (#267)
       this._stock = await hass.callWS({ type: `${DOMAIN}/stock`, ...(this._stockLeisure ? { leisure: true } : {}) });
+      await fields;
     } catch {
       this._stock = { products: [], error: true };
     }
@@ -2754,7 +2759,18 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       else this.loadStock();
     };
     // 6.12 (#270): search like on the Larder page; only the list is redrawn while typing
-    let list = this._stockList(products, data.groups, this._stockQuery, onChanged);
+    const draw = () => {
+      const fit = this.filterByFields(products, data.groups); // 7.38 (#267)
+      if (!fit.products.length && this.fieldFilterOn()) return this.fieldFilterNone();
+      return this._stockList(fit.products, fit.groups, this._stockQuery, onChanged);
+    };
+    const redraw = () => {
+      const next = draw();
+      list.replaceWith(next);
+      list = next;
+    };
+    const filterBar = this.fieldFilterBar(products, redraw); // first: drops a filter that is no longer offered
+    let list = draw();
     if (products.length) {
       const search = el("input");
       search.type = "search";
@@ -2765,9 +2781,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       search.value = this._stockQuery || "";
       search.addEventListener("input", () => {
         this._stockQuery = search.value;
-        const next = this._stockList(products, data.groups, this._stockQuery, onChanged);
-        list.replaceWith(next);
-        list = next;
+        redraw();
       });
       // 6.14.1: list or columns (useful on wide screens; remembered on this device)
       const layout = button("stocklayout", this._opts.stockColumns ? `☰ ${t.stockAsList}` : `▦ ${t.stockAsColumns}`, () => {
@@ -2780,6 +2794,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       const bar = el("div", "stocksearchbar");
       bar.append(this._clearable(search), layout);
       frag.append(bar);
+      if (filterBar) frag.append(filterBar);
     }
     frag.append(list);
     const selectBar = this.stockSelectBar(products); // 7.20 (#451)

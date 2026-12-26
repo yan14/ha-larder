@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.38.0
+
+Block 123: own fields (#267).
+
+- **Own fields for products:** administrators define details once under *More → 🏷️ Own fields* (text, yes/no or a choice, e.g. organic, origin, for guests); everyone fills them in on the product card. They belong to the product and are still there after buying it again.
+- **Search and filter:** the stock view gets one filter per field, also for *not filled in*, and all search fields find products by them.
+- **Export and import:** one column per field at the end of the inventory table; fields and details can be saved as a file and read back, also on another Home Assistant.
+- Renaming an option takes the products along; Larder asks before something filled in would be lost.
+- Without own fields nothing looks different. Existing fields, actions, events and answers for other integrations stay as they are.
+
 ## 7.37.1
 
 - The journal of 7.35 and before is made small a minute after the start, not only with the next booking.

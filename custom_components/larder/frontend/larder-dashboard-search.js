@@ -123,6 +123,8 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
     for (const row of this._rows()) {
       if (!row.content) continue;
       const low = row.content.toLocaleLowerCase();
+      const field = !low.includes(q) && !via.has(low) && this.fieldHit ? this.fieldHit(row.content, q) : null; // 7.38 (#267)
+      if (field) via.set(low, field);
       if (!low.includes(q) && !via.has(low)) continue;
       if (PACK_KINDS.includes(row.kind)) {
         const key = row.content.toLocaleLowerCase();
@@ -181,6 +183,7 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
     input.value = initial;
     const results = el("div", "searchlist");
     results.dataset.role = "search-results";
+    if (this._fieldsForSearch) this._fieldsForSearch(input, () => draw());
     let owned = null; // the appliances, asked for with the first query
     const draw = () => {
       const q = input.value.trim();

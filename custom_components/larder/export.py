@@ -150,14 +150,19 @@ def inventory_rows(hass: HomeAssistant) -> list[dict[str, Any]]:
     return rows
 
 
-def inventory_csv(hass: HomeAssistant) -> bytes:
+async def inventory_csv(hass: HomeAssistant) -> bytes:
     """CSV with BOM (Excel recognises UTF-8 this way); in German with semicolons, as Excel expects there."""
+    from .own_fields import async_get_fields  # noqa: PLC0415
+
+    own = await async_get_fields(hass)  # 7.38 (#267): own fields as further columns at the end
     lang = _lang(hass)
     out = io.StringIO()
     writer = csv.writer(out, delimiter=";" if lang in _COMMA else ",", lineterminator="\r\n")
-    writer.writerow(_COLUMNS[lang])
+    writer.writerow([*_COLUMNS[lang], *(f["name"] for f in own.fields)])
     for row in inventory_rows(hass):
-        writer.writerow(row.values())
+        values = own.of(row["content"])
+        shown = (values.get(f["id"], "") for f in own.fields)
+        writer.writerow([*row.values(), *(v if isinstance(v, str) else _YES[lang][0 if v else 1] for v in shown)])
     return ("﻿" + out.getvalue()).encode("utf-8")
 
 
@@ -259,7 +264,7 @@ class ExportView(HomeAssistantView):
         hass = request.app[KEY_HASS]
         stamp = datetime.now().strftime("%Y-%m-%d")
         if kind == "containers.csv":
-            body, ctype, name = inventory_csv(hass), "text/csv", f"larder-containers-{stamp}.csv"
+            body, ctype, name = await inventory_csv(hass), "text/csv", f"larder-containers-{stamp}.csv"
         elif kind == "history.csv":
             body, ctype, name = await history_csv(hass), "text/csv", f"larder-history-{stamp}.csv"
         elif kind == "appliances.csv":
@@ -280,6 +285,13 @@ class ExportView(HomeAssistantView):
             if user is None or not user.is_admin:
                 return self.json_message("admin required", HTTPStatus.UNAUTHORIZED)
             body, ctype, name = await estimates_json(hass), "application/json", f"larder-estimates-{stamp}.json"
+        elif kind == "fields.json":
+            from .own_fields import fields_json  # noqa: PLC0415
+
+            user = request.get("hass_user")
+            if user is None or not user.is_admin:
+                return self.json_message("admin required", HTTPStatus.UNAUTHORIZED)
+            body, ctype, name = await fields_json(hass), "application/json", f"larder-fields-{stamp}.json"
         else:
             return self.json_message("unknown export", HTTPStatus.NOT_FOUND)
         return web.Response(

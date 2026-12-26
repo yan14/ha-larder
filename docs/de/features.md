@@ -45,6 +45,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 
 - [Bestand](stock.md#bestand) über alle Orte zusammengezählt, mit Mindestbestand, *reicht noch …*, Preisen und Grundpreis
 - Gruppen wie *Milch*
+- [eigene Felder](stock.md#eigene-felder) wie *Bio* oder *Herkunft*, auch als Filter
 - [Inventur](stocktake.md#inventur), auch im Wochenrhythmus, und Inhaltsliste zum Ausdrucken
 - lange unberührte Packungen in der Datenpflege
 - Produkte an Open Food Facts melden 🔑

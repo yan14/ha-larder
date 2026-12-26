@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.38:** **🏷️ Own fields** – products get your own details such as *organic* or *origin*, to search and filter by.
+>
 > **7.37:** **🛡 Appliances filled in for you** – a photo of the receipt or name plate is enough, and maintenance is shown at the appliance.
 >
 > **7.36:** **⚡ Faster to open** – the start page no longer waits for everything else, and Larder writes to the disk far less often.
->
-> **7.35:** **📖 Documentation reorganised** – short pages by topic instead of three very long ones, old links keep working.
 
 All versions: [changelog](CHANGELOG.md).
 

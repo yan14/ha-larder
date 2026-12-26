@@ -520,6 +520,20 @@ export const STYLE = `
   /* 6.14.1: names left and bold (also on wide screens); list or columns; a group stays one box */
   .stockitem .stockhead button.name { flex: 1 1 auto; text-align: left; font-size: 16px; font-weight: 600; padding: 0; }
   .stockitem .stockhead span.name { font-weight: 600; }
+  /* 7.38 (#267): own fields */
+  .fieldfilter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+  .fieldfilter select { font: inherit; font-size: 14px; min-height: 40px; max-width: 100%; padding: 6px 10px; border-radius: 10px;
+    border: 1px solid var(--divider-color, #ddd); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  .dialog label.ownfield { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+  .dialog .ownfield input, .dialog .ownfield select { flex: 0 1 60%; width: 60%; min-width: 0; margin: 0; }
+  .fieldrow { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--divider-color, #ddd); }
+  .fieldrow .barcoderow { flex: 1 1 auto; min-width: 0; border-bottom: 0; }
+  .fieldrow input { flex: 1 1 auto; min-width: 0; }
+  .fieldoptions .fieldrow { border-bottom: 0; margin: 0 0 8px; }
+  .dialog .fieldmove { flex: 0 0 auto; min-width: 44px; min-height: 44px; font: inherit; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--divider-color, #ddd); background: none; color: var(--primary-text-color); }
+  .dialog .fieldmove:disabled { opacity: 0.35; cursor: default; }
+  .fieldlist { margin: 0 0 12px; }
   .stocksearchbar { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
   .stocksearchbar .stocksearch { margin: 0; flex: 1 1 auto; min-width: 0; }
   .stocksearchbar .stocklayout { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap;

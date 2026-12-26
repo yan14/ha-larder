@@ -12,6 +12,7 @@ Alles, was nicht in einer Dose steckt. Kurz: **＋** auf der Seite **Vorrat** le
 - **[Füllstand und Gewichte](#füllstand-und-gewichte)**
 - **[Packungen mit mehreren Stück](#packungen-mit-mehreren-stück)**
 - **[Gruppen, Inhalt und Grundpreis](#gruppen-inhalt-und-grundpreis)**
+- **[Eigene Felder](#eigene-felder)**
 - **[Umräumen](#umräumen)**
 - **[Produktbilder](#produktbilder)**
 - **[Rückrufwarnungen](#rückrufwarnungen)**
@@ -164,6 +165,20 @@ In der **Produktansicht** (Produktname in der Bestands-Ansicht antippen):
 - **⚖️ Inhalt je Stück**: was eine gezählte Packung enthält (500 g, 1 l, 6 Stück). Leer liest Larder es aus der Packungsgröße (Open Food Facts, z. B. *500 g* oder *6 x 0,33 l*). Damit zeigt die Bestands-Ansicht **≈ 1 kg** gesamt, der Preis den **Grundpreis** (*1,99 € · 3,98 €/kg*), *Preise je Laden* ebenso (*Aldi 1,79 = 3,58 €/kg*), und das Rezeptbuch warnt **⚠ nur 300 g da (500 g gebraucht)**, wenn eine Zutatenzeile mit g/kg/ml/l beginnt und zu wenig da ist.
 - **➖ Menge pro Klick**: so viel nimmt **−1** (z. B. 2 Scheiben Toast, bei Dosen in Gramm auch *−100 g*). Der Knopf zeigt dann **−2** bzw. **−100 g**. *Gekocht* und *Ersetzt* nehmen weiterhin eins.
 - **Stück je Packung** gibt es auch für Lebensmittel-Packungen (eine Kiste = 6 Flaschen): Larder zählt dann Stück (−1 und Mindestbestand in Stück), die Einkaufsliste rechnet in Packungen (*Wasser (2 Packungen)*), Einräumen legt eine ganze Packung an. Das Feld gibt es auch beim Anlegen (*2 × 5*) und beim Einräumen neuer Produkte; aus Open Food Facts wird es nur vorbelegt, wenn die Packungsgröße eindeutig Stück nennt (*5 x 21 g*). Beispiele: [Packungen mit mehreren Stück](#packungen-mit-mehreren-stück).
+
+## Eigene Felder
+
+Seit 7.38: eigene Angaben zu Produkten, z. B. *Bio*, *Herkunft* oder *Für Gäste*. Ohne eigene Felder ist davon nichts zu sehen.
+
+1. **Festlegen** (Administratoren): **Mehr → 🏷️ Eigene Felder → ＋ Neues Feld**. Es gibt *Ja / Nein*, *Auswahl* (mit deinen Vorgaben) und *Text*. Die Art steht danach fest, Name, Reihenfolge und Auswahl kannst du ändern.
+2. **Ausfüllen** (alle im Haushalt): Produkt antippen, unten unter **Eigene Felder**. Jede Angabe wird sofort gespeichert und steht oben auf der Karte.
+3. **Finden**: Im **Bestand** erscheint unter der Suche je Feld ein Filter, auch für *ohne Angabe*. Mehrere Filter gelten zusammen. Die Suchfelder finden Produkte ebenfalls darüber: *Bio*, *Italien*.
+
+- Die Angaben gehören zum **Produkt**, nicht zur einzelnen Packung: Kaufst du es wieder, sind sie noch da. Ein Produkt mit anderem Namen ist ein anderes Produkt.
+- Benennst du eine Auswahl um, ziehen die Produkte mit. Löschst du ein Feld oder eine Auswahl, die noch benutzt wird, fragt Larder vorher nach.
+- Der [Bestand als Tabelle](dashboard.md#export-und-import) bekommt am Ende je Feld eine Spalte.
+- **Sichern und einlesen** (auf derselben Seite) speichert Felder und Angaben als Datei und liest sie wieder ein, auch in einem anderen Home Assistant. Gleiche Namen gehören zusammen; deine Angaben bleiben, außer du setzt das Häkchen zum Überschreiben.
+- Höchstens 20 Felder. Aktionen, Ereignisse und Antworten für andere Integrationen enthalten sie nicht.
 
 ## Umräumen
 

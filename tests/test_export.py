@@ -25,7 +25,7 @@ async def test_inventory_csv(hass: HomeAssistant, hass_client) -> None:
     await _setup(hass, "AAAA")
     await _kitchen(hass, "AAAA")
     await _fill(hass, "AAAA", "Salami, Leberwurst", 2, quantity=3, unit="slices")
-    text = inventory_csv(hass).decode("utf-8")
+    text = (await inventory_csv(hass)).decode("utf-8")
     assert text.startswith("﻿Name;ID;Bereich;Fach;Inhalt;Menge;Einheit;Eingelagert am;MHD;Tage übrig;Status;Vakuum")
     lines = text.lstrip("﻿").splitlines()
     assert lines[1].startswith("Dose AAAA;AAAA;Kühlschrank;;Salami, Leberwurst;3;Scheiben;")
@@ -46,7 +46,7 @@ async def test_inventory_csv_in_french(hass: HomeAssistant) -> None:
     await _setup(hass, "AAAA")
     await _kitchen(hass, "AAAA")
     await _fill(hass, "AAAA", "Salami", 2, quantity=3, unit="slices")
-    lines = inventory_csv(hass).decode("utf-8").lstrip("\ufeff").splitlines()
+    lines = (await inventory_csv(hass)).decode("utf-8").lstrip("\ufeff").splitlines()
     assert lines[0].startswith("Nom;ID;Zone;Compartiment;Contenu;Quantité;Unité;Rangé le")
     assert ";3;tranches;" in lines[1] and lines[1].endswith(";expire bientôt;oui;;;;;;;;;Boîte")
 

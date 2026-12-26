@@ -151,13 +151,16 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
     const t = historyTexts(hass);
     let res;
     try {
+      const fields = this.loadFields && this.loadFields(true); // 7.38 (#267)
       res = await hass.callWS({ type: `${DOMAIN}/product_history`, content });
+      await fields;
     } catch {
       res = { name: content, records: [], summary: { count: 0 } };
     }
     const de = isDe(hass);
     const name = (res.product && res.product.name) || res.name || content;
     const parts = [el("h2", "", name)];
+    if (this.fieldsHead) parts.push(this.fieldsHead(name)); // 7.38 (#267)
     // 6.24 (#309): the picture of the product, with an own photo
     const picture = res.product && this._pictureBox ? this._pictureBox(res.product, () => this.openProduct(name)) : null;
     if (picture) parts.push(picture);
@@ -176,6 +179,7 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
       box.append(...this._ownValues({ name, kind: "pack", opened_after: own.opened_after, storage_days: own.storage_days }, () => this.openProduct(name)));
       parts.push(box);
     }
+    if (this.fieldInputs) parts.push(...this.fieldInputs(name));
     parts.push(el("h3", "", t.historyHead));
     const s = res.summary || {};
     if (!s.count) {

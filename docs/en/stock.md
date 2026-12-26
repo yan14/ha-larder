@@ -12,6 +12,7 @@ Everything that is not in a container. In short: **＋** on the **Stock** page a
 - **[Fill level and weights](#fill-level-and-weights)**
 - **[Packs with several pieces](#packs-with-several-pieces)**
 - **[Groups, contents and unit price](#groups-contents-and-unit-price)**
+- **[Own fields](#own-fields)**
 - **[Moving](#moving)**
 - **[Product pictures](#product-pictures)**
 - **[Recall warnings](#recall-warnings)**
@@ -164,6 +165,20 @@ In the **product view** (tap a product name in the stock view):
 - **⚖️ Contents per piece**: what one counted pack holds (500 g, 1 l, 6 pieces). Empty, Larder reads it from the package size (Open Food Facts, e.g. *500 g* or *6 x 0.33 l*). With it the stock view shows **≈ 1 kg** in total, the price shows the **unit price** (*1.99 · 3.98 €/kg*), *Prices per store* too (*Aldi 1.79 = 3.58 €/kg*), and the recipe book warns **⚠ only 300 g there (500 g needed)** when an ingredient line starts with g/kg/ml/l and there is too little.
 - **➖ Amount per tap**: this much is taken by **−1** (e.g. 2 slices of toast; for containers in grams also *−100 g*). The button then shows **−2** or **−100 g**. *Cooked* and *Replaced* still take one.
 - **Pieces per pack** exists for food packs too (a crate = 6 bottles): Larder then counts pieces (−1 and the minimum stock in pieces), the shopping list counts packs (*Water (2 packs)*), putting away adds a whole pack. The field is also there when adding (*2 × 5*) and when putting away new products; from Open Food Facts it is only filled in when the package size clearly names pieces (*5 x 21 g*). Examples: [Packs with several pieces](#packs-with-several-pieces).
+
+## Own fields
+
+Since 7.38: your own details about products, e.g. *organic*, *origin* or *for guests*. Without own fields there is nothing to be seen of this.
+
+1. **Define** (administrators): **More → 🏷️ Own fields → ＋ New field**. There is *yes / no*, *choice* (with the options you name) and *text*. The kind is fixed afterwards; name, order and options can be changed.
+2. **Fill in** (everyone in the household): tap a product, further down under **Own fields**. Every detail is saved right away and shown at the top of the card.
+3. **Find**: the **stock view** gets one filter per field below the search, also for *not filled in*. Several filters apply together. The search fields find products by them as well: *organic*, *Italy*.
+
+- The details belong to the **product**, not to a single pack: buy it again and they are still there. A product with another name is another product.
+- Rename an option and the products move along. Before deleting a field or an option that is still in use, Larder asks.
+- The [inventory as a table](dashboard.md#export-and-import) gets one column per field at the end.
+- **Back up and import** (on the same page) saves fields and details as a file and reads it back, also on another Home Assistant. The same names belong together; your details stay unless you tick the box to overwrite them.
+- At most 20 fields. Actions, events and answers for other integrations do not contain them.
 
 ## Moving
 

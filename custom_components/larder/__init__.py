@@ -63,6 +63,7 @@ from .notify_actions import async_setup_notify_actions
 from .offers import async_setup_offers
 from .opened_service import async_setup_mark_opened
 from .order import async_setup_order
+from .own_fields import async_setup_fields
 from .panel import async_setup_panel, async_teardown_panel
 from .pets import async_setup_pets_websocket
 from .photo_check import async_setup_photo_check_websocket
@@ -161,6 +162,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_safety(hass)  # 6.25 (Block 52)
     async_setup_tidy(hass)  # 6.26 (Block 50)
     async_setup_barcodes(hass)  # 7.31 (Block 116)
+    async_setup_fields(hass)  # 7.38 (#267)
     async_setup_measure(hass)  # 7.30 (Block 115)
     async_setup_shelf(hass)  # 7.25 (Block 110)
     async_setup_stocktakes(hass)  # 7.26 (Block 111)

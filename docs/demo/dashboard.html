@@ -189,6 +189,38 @@ const demoLabels = [
   { label_id: "larder", name: "Larder" },
   { label_id: "larder_pharmacy", name: de ? "Larder: Apotheke" : "Larder: Pharmacy" },
 ];
+// 7.38 (#267): own fields – can be tried out, kept until the page is loaded again
+const ownFields = {
+  fields: [
+    { id: "0000000a", name: de ? "Bio" : "Organic", type: "bool" },
+    { id: "0000000b", name: de ? "Herkunft" : "Origin", type: "choice", options: de ? ["Regional", "Deutschland", "Italien"] : ["Regional", "Germany", "Italy"] },
+    { id: "0000000c", name: de ? "Für Gäste" : "For guests", type: "bool" },
+  ],
+  values: {},
+};
+const fieldKey = (name) => name.trim().toLowerCase().replaceAll("ß", "ss");
+for (const [name, values] of de
+  ? [["Haselnusscreme", { "0000000b": "Italien", "0000000c": true }], ["Ketchup", { "0000000a": true, "0000000b": "Italien" }], ["Senf", { "0000000a": true, "0000000b": "Regional" }]]
+  : [["Hazelnut spread", { "0000000b": "Italy", "0000000c": true }], ["Ketchup", { "0000000a": true, "0000000b": "Italy" }], ["Mustard", { "0000000a": true, "0000000b": "Regional" }]]) ownFields.values[fieldKey(name)] = { name, values };
+function demoFields(msg) {
+  const { fields, values } = ownFields;
+  const at = fields.findIndex((f) => f.id === msg.field_id);
+  if (msg.type === "larder/field_save") {
+    const field = { id: msg.field_id || Math.random().toString(16).slice(2, 10).padEnd(8, "0"), name: msg.name, type: msg.kind, ...(msg.options ? { options: msg.options.map((o) => o.name) } : {}) };
+    if (at < 0) fields.push(field);
+    else fields[at] = field;
+    for (const o of msg.options || []) for (const v of Object.values(values)) if (o.was && v.values[field.id] === o.was) v.values[field.id] = o.name;
+  } else if (msg.type === "larder/field_move") fields.splice(at + msg.by, 0, fields.splice(at, 1)[0]);
+  else if (msg.type === "larder/field_remove") {
+    fields.splice(at, 1);
+    for (const v of Object.values(values)) delete v.values[msg.field_id];
+  } else if (msg.type === "larder/field_value") {
+    const entry = (values[fieldKey(msg.content)] = values[fieldKey(msg.content)] || { name: msg.content, values: {} });
+    if (msg.value === null) delete entry.values[msg.field_id];
+    else entry.values[msg.field_id] = msg.value;
+  }
+  return { ...JSON.parse(JSON.stringify(ownFields)), result: { fields: 0, values: 0, kept: 0, skipped: 0 } };
+}
 const scopes = { kitchen: "food", freezer: "food", pantry: "both", cellar: "both", bath: "household", utility: "household", cabinet: "pharmacy", office: "both" };
 const areaLabels = { kitchen: ["larder_fridge"], freezer: ["larder_freezer"], pantry: ["larder_pantry"], cellar: ["larder_pantry"], bath: ["larder", "larder_household"], utility: ["larder", "larder_household"], cabinet: ["larder", "larder_pharmacy"], office: [] };
 areaLabels.kitchen.push("larder_food");
@@ -465,15 +497,16 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.37.1", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.38.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.37.1", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.38.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
           .map(([command, count, average_ms, longest_ms]) => ({ command, count, average_ms, longest_ms, last_ms: average_ms, work_ms: command === "recipe_suggest" ? 35 : average_ms, first_ms: longest_ms })),
       };
     }
+    if (/^larder\/fields?(_|$)/.test(msg.type)) return demoFields(msg); // 7.38 (#267)
     if (msg.type === "larder/barcodes") {
       const all = [["4000000000006", "Example", de ? "Penne" : "Penne", 500, 8, 2], ["4000000000013", "Example", de ? "Vollmilchjoghurt" : "Whole milk yoghurt", 500, 21, 1], ["4000000000020", "Demo", de ? "Kaffeebohnen" : "Coffee beans", 1000, 24, 0]]
         .map(([ean, brand, name, pack_grams, tare, in_stock]) => ({ ean, brand, name, pack_grams, tare, in_stock, list: in_stock ? "own" : "imported" }));
