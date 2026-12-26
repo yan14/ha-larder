@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 import re
 from typing import Any
 
@@ -92,10 +93,14 @@ def _words(name: str) -> list[str]:
     return _WORD.findall(name)
 
 
+@lru_cache(maxsize=8192)  # 7.37.1
+def _low_words(name: str) -> tuple[str, ...]:
+    return tuple(w.casefold() for w in _words(name))
+
+
 def _has_base(name: str, base: str) -> bool:
     """The base word alone ("Wild Preiselbeeren") or at the end of a compound ("Vollmilch")."""
-    for word in _words(name):
-        low = word.casefold()
+    for low in _low_words(name):
         if low == base or (low.endswith(base) and len(low) - len(base) >= 3):
             return True
     return False

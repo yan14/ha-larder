@@ -155,12 +155,14 @@ def interval_detail(hass: HomeAssistant, info: dict[str, Any]) -> dict[str, Any]
     return out
 
 
-def change_list(hass: HomeAssistant, stock: Any) -> list[dict[str, Any]]:
+def change_list(hass: HomeAssistant, stock: Any, packs: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """All change items, the due ones first."""
     from .stock_view import pack_entries  # noqa: PLC0415 - avoids an import cycle
 
     counts: dict[str, int] = {}
-    for pack in pack_entries(hass):
+    if packs is None:
+        packs = pack_entries(hass) if stock.intervals else []
+    for pack in packs:
         key = product_key(pack["content"])
         counts[key] = counts.get(key, 0) + int(pack.get("count") or 1)
     out = []

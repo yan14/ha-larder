@@ -181,6 +181,8 @@ class Journal:
                 self.records.append(record)
                 if record.get("id"):
                     self._lines[record["id"]] = line
+        if data.get("records"):
+            self._save()  # 7.37.1: make the big file of 7.35 and before small now, not with the next booking
         self.grams_fixed = bool(data.get("grams_fixed"))
         self._seq = max((int(r.get("seq") or 0) for r in self.records), default=0)
         self._prune()

@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 import math
 import re
 from typing import Any
@@ -95,6 +96,7 @@ def household_area_name(name: str) -> bool:
     return bool(_HOUSEHOLD_AREA.search(name))
 
 
+@lru_cache(maxsize=8192)  # 7.37.1: hundreds of patterns, and the answer for a name does not change
 def household_category(content: str | None) -> str | None:
     text = " ".join((content or "").casefold().split())
     if not text:

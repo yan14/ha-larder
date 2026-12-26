@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from functools import lru_cache
 import logging
 import re
 from typing import Any
@@ -96,6 +97,7 @@ def normalize_type(text: str | None) -> str | None:
     return value
 
 
+@lru_cache(maxsize=8192)  # 7.37.1
 def parse_battery(text: str | None) -> tuple[str | None, int | None]:
     """Type and number from a name: "Varta AA 8er" → ("AA", 8), "2× CR2032" → ("CR2032", 2)."""
     upper = " ".join(str(text or "").upper().replace("-", " ").split())
@@ -118,12 +120,12 @@ def _battery_of(item: dict[str, Any]) -> str | None:
     return kind
 
 
-def stock_by_type(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
+def stock_by_type(hass: HomeAssistant, packs: list[dict[str, Any]] | None = None) -> dict[str, dict[str, Any]]:
     """Pieces in stock per battery type, with the products and the entries (to take from: opened, earliest first)."""
     from .stock_view import pack_entries  # noqa: PLC0415 - avoids an import cycle
 
     out: dict[str, dict[str, Any]] = {}
-    for item in pack_entries(hass):
+    for item in pack_entries(hass) if packs is None else packs:
         kind = _battery_of(item)
         if not kind:
             continue
@@ -187,7 +189,7 @@ def _auto_type(hass: HomeAssistant, registry: er.EntityRegistry, device_id: str)
     return None, None
 
 
-def battery_devices(hass: HomeAssistant, stock) -> list[dict[str, Any]]:
+def battery_devices(hass: HomeAssistant, stock, have: dict[str, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Every device with a battery sensor (Larder's own entities aside), lowest level first."""
     registry = er.async_get(hass)
     devices = dr.async_get(hass)
@@ -207,7 +209,7 @@ def battery_devices(hass: HomeAssistant, stock) -> list[dict[str, Any]]:
                     row["level"] = level if row["level"] is None else min(row["level"], level)
             elif state.state == STATE_ON:
                 row["low"] = True
-    have = stock_by_type(hass)
+    have = stock_by_type(hass) if have is None else have
     threshold = stock.battery_threshold
     out = []
     for device_id, row in found.items():
@@ -275,10 +277,12 @@ def rechargeable_list(stock, today: date | None = None) -> list[dict[str, Any]]:
 
 async def async_overview(hass: HomeAssistant) -> dict[str, Any]:
     from .stock_data import async_get_stock  # noqa: PLC0415
+    from .stock_view import pack_entries  # noqa: PLC0415
 
     stock = await async_get_stock(hass)
-    have = stock_by_type(hass)
-    devices = battery_devices(hass, stock)
+    packs = pack_entries(hass)
+    have = stock_by_type(hass, packs)
+    devices = battery_devices(hass, stock, have)
     used = {d["type"] for d in devices if d["type"]}
     rechargeable = rechargeables_by_type(stock)
     kinds = sorted(set(have) | set(stock.battery_minimums) | used | set(rechargeable), key=lambda k: (TYPES.index(k) if k in TYPES else len(TYPES), k))
@@ -302,7 +306,7 @@ async def async_overview(hass: HomeAssistant) -> dict[str, Any]:
 
     return {
         "threshold": stock.battery_threshold, "types": types, "devices": devices, "rechargeables": rechargeable_list(stock), "options": list(TYPES),
-        "changes": await async_named(hass, change_list(hass, stock)),  # 6.31 (#317): one dialog for batteries, rechargeables and changes
+        "changes": await async_named(hass, change_list(hass, stock, packs)),  # 6.31 (#317): one dialog for batteries, rechargeables and changes
         # 7.37 (#492): to choose from, a change may belong to one
         "appliances": sorted(({"id": a["id"], "name": a["name"]} for a in appliances), key=lambda a: a["name"].casefold()),
     }
@@ -315,7 +319,7 @@ async def async_check(hass: HomeAssistant, fire: bool = True) -> list[str]:
 
     stock = await async_get_stock(hass)
     have = stock_by_type(hass)
-    devices = battery_devices(hass, stock)
+    devices = battery_devices(hass, stock, have)
     low_need: dict[str, int] = {}
     changed = False
     for device in devices:

@@ -3,6 +3,11 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.37.1
+
+- The journal of 7.35 and before is made small a minute after the start, not only with the next booking.
+- Data care, batteries and the emergency supply answer about twice as fast: a pack is only read again when something about it changed, and what a product name means is remembered.
+
 ## 7.37.0
 
 Block 122: appliances, part 2 (#492).

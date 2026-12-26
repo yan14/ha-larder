@@ -10,6 +10,7 @@ lower bound. Missing things go onto the right shopping list with 🛒.
 from __future__ import annotations
 
 from datetime import date
+from functools import lru_cache
 import re
 from typing import Any
 
@@ -128,6 +129,13 @@ def parse_amount(text: str | None) -> tuple[float, str] | None:
 
 def food_group(content: str | None) -> str | None:
     """Group of the BBK recommendation for a food (None = none of them, e.g. sweets, spices)."""
+    from . import shelf_life  # noqa: PLC0415 - large table, loaded on use
+
+    return _food_group(content, shelf_life.DEFAULT_LANGUAGE)
+
+
+@lru_cache(maxsize=8192)  # 7.37.1: the words and the table do not change
+def _food_group(content: str | None, _language: str | None) -> str | None:
     text = f" {' '.join((content or '').casefold().split())} "
     if not text.strip():
         return None

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import area_registry as ar
 
 from .const import CONF_CC, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, NON_FOOD_KINDS, PACK_KINDS
 from .consumption import price_of, suggested_minimum
@@ -24,25 +25,40 @@ if TYPE_CHECKING:
 STORAGE_PLACES = ("fridge", "freezer", "pantry")
 
 
+_ROW_STATES = (("text", "content"), ("number", "portions"), ("select", "unit"), ("date", "best_before"), ("text", "compartment"), ("datetime", "filled_at"))
+
+
 def _pack_row(hass: HomeAssistant, entry: Any, cc: str) -> dict[str, Any] | None:
-    """One pack with content, count and place; None when it holds nothing."""
-    content_state = state_of(hass, "text", cc, "content")
+    """One pack with content, count and place; None when it holds nothing.
+
+    7.37.1: many requests ask for all packs one after the other. States, devices and areas are never changed in place,
+    Home Assistant puts a new object there – as long as all of them are the same objects, the row is the same, too.
+    """
+    states = tuple(state_of(hass, domain, cc, key) for domain, key in _ROW_STATES)
+    device = device_of(hass, cc, entry)
+    area = ar.async_get(hass).async_get_area(device.area_id) if device and device.area_id else None
+    if area is None:  # the place may come from an entity
+        return _read_pack(hass, entry, cc, states, device)
+    made_of = (entry, entry.data, device, area, *states)  # an entry is changed in place, its data is replaced
+    rows = hass.data.setdefault(DOMAIN, {}).setdefault("pack_rows", {})
+    known = rows.get(cc)
+    if known is None or not all(a is b for a, b in zip(known[0], made_of, strict=True)):
+        known = rows[cc] = (made_of, _read_pack(hass, entry, cc, states, device))
+    return None if known[1] is None else dict(known[1])
+
+
+def _read_pack(hass: HomeAssistant, entry: Any, cc: str, states: tuple[Any, ...], device: Any) -> dict[str, Any] | None:
+    content_state, count_state, unit_state, best_state, comp_state, filled_state = states
     content = (content_state.state if content_state else "").strip()
     if not content:
         return None
-    count_state = state_of(hass, "number", cc, "portions")
     try:
         count = int(float(count_state.state)) if count_state else 0
     except ValueError:
         count = 0
-    unit_state = state_of(hass, "select", cc, "unit")
     # quantity in grams/millilitres or not given: counts as one pack
     if count <= 0 or (unit_state and unit_state.state not in ("pieces", "portions")):
         count = 1
-    best_state = state_of(hass, "date", cc, "best_before")
-    comp_state = state_of(hass, "text", cc, "compartment")
-    filled_state = state_of(hass, "datetime", cc, "filled_at")
-    device = device_of(hass, cc, entry)
     attrs = dict(content_state.attributes) if content_state else {}
     return {
         "cc": cc,
