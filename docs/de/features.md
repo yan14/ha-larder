@@ -97,7 +97,7 @@ Mehr: [Larder per Sprache](voice.md#larder-per-sprache)
 
 - [Blueprints](notifications.md#benachrichtigungen-welcher-blueprint-wofür) für tägliche Zusammenfassung, Wochen- und Monatsbericht, Medikamente, Kühlschranktür und mehr
 - Schnellzugriff für Widgets und NFC-Tags (Tag am Kühlschrank → Einräumen)
-- Warnung, wenn Kühl- oder Gefrierschrank zu warm ist
+- [Zu warm oder Stromausfall](notifications.md#zu-warm-und-stromausfall): was bleiben kann, was heute weg muss und was in den Müll gehört
 - eigener Kalender, Sensoren und Karten
 - Aktionen [für eigene Automationen](automations.md#für-automationen)
 

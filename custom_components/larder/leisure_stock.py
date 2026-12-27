@@ -21,7 +21,7 @@ from homeassistant.helpers import area_registry as ar, config_validation as cv, 
 from .const import DOMAIN, PACK_KINDS
 from .entries import entity_id_of, state_of
 from .keys import product_key
-from .leisure_log import SCOPE_LEISURE, SCOPES, api_info, async_require_admin, in_scope, scope_of
+from .leisure_log import SCOPE_ALL, SCOPE_LEISURE, SCOPES, api_info, async_require_admin, in_scope, scope_of
 
 SERVICE_GET_STOCK = "get_stock"
 # 7.16 (#429): per product, as the stock view knows it
@@ -226,6 +226,40 @@ def leisure_stock(
     return out
 
 
+def empty_containers(hass: HomeAssistant, area_id: str | None, scope: str) -> list[dict[str, Any]]:
+    """7.40 (#498): the containers `larder.transfer` can fill, in the areas of the scope. An area for food and household
+    belongs to both; a container without an area only to "all"."""
+    from .const import CONF_CC, KIND_CONTAINER  # noqa: PLC0415
+    from .devices import device_of  # noqa: PLC0415
+    from .entity import kind_of  # noqa: PLC0415 - avoids an import cycle
+    from .household import area_scope, leisure_area_ids  # noqa: PLC0415
+
+    leisure, registry, out = leisure_area_ids(hass), ar.async_get(hass), []
+    for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+        cc = entry.data.get(CONF_CC)
+        if not cc or kind_of(entry) != KIND_CONTAINER or (device := device_of(hass, cc, entry)) is None or (area_id and device.area_id != area_id):
+            continue
+        content = entry.runtime_data.resettable.get("content")
+        if content is None or (content.native_value or "").strip():
+            continue
+        area = registry.async_get_area(device.area_id) if device.area_id else None
+        if scope != SCOPE_ALL:
+            if area is None:
+                continue
+            own = SCOPE_LEISURE if area.id in leisure else area_scope(hass, area)
+            # not assigned (None) or for both: food and household alike
+            if own != scope and not (scope in ("food", "household") and own in (None, "both")):
+                continue
+        state = state_of(hass, "text", cc, "compartment")
+        out.append(
+            {
+                "device_id": device.id, "name": device.name_by_user or device.name or entry.title, "area_id": area.id if area else None, "area": area.name if area else None,
+                "compartment": state.state if state is not None and state.state not in ("", "unknown", "unavailable") else None,
+            }
+        )
+    return sorted(out, key=lambda c: ((c["area"] or "").casefold(), c["name"].casefold()))
+
+
 def async_setup_get_stock(hass: HomeAssistant) -> None:
     if hass.services.has_service(DOMAIN, SERVICE_GET_STOCK):
         return
@@ -236,12 +270,16 @@ def async_setup_get_stock(hass: HomeAssistant) -> None:
 
         scope = call.data["scope"]
         products = leisure_stock(hass, await async_get_stock(hass), call.data.get("product"), call.data.get("area_id"), scope)
-        return {"count": len(products), "products": products, **({"scope": scope} if scope != SCOPE_LEISURE else {}), **api_info()}
+        return {
+            "count": len(products), "products": products, **({"scope": scope} if scope != SCOPE_LEISURE else {}),
+            **({"empty": empty_containers(hass, call.data.get("area_id"), scope)} if call.data["empty"] else {}),  # 7.40 (#498)
+            **api_info(),
+        }
 
     hass.services.async_register(
         DOMAIN,
         SERVICE_GET_STOCK,
         handle,
-        schema=vol.Schema({vol.Optional("product"): cv.string, vol.Optional("area_id"): cv.string, vol.Optional("scope", default=SCOPE_LEISURE): vol.In(SCOPES)}),
+        schema=vol.Schema({vol.Optional("product"): cv.string, vol.Optional("area_id"): cv.string, vol.Optional("scope", default=SCOPE_LEISURE): vol.In(SCOPES), vol.Optional("empty", default=False): cv.boolean}),
         supports_response=SupportsResponse.ONLY,
     )

@@ -20,7 +20,7 @@ export const PARTS = `
   larder-dashboard-reasons larder-dashboard-recipebook larder-dashboard-recipes larder-dashboard-recipes2 larder-dashboard-rescue
   larder-dashboard-safety larder-dashboard-search larder-dashboard-season larder-dashboard-shelf larder-dashboard-shopping larder-dashboard-simple
   larder-dashboard-start larder-dashboard-stats larder-dashboard-stocktake larder-dashboard-strings larder-dashboard-style larder-dashboard-supply
-  larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vouchers
+  larder-dashboard-temperature larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vouchers
   larder-dashboard-weights larder-icons larder-lang larder-panel larder-panel-strings larder-panel-style larder-requests larder-tools
 `.trim().split(/\s+/);
 await Promise.all(PARTS.map((name) => import(`./${name}.js${VERSION_QUERY}`)));
@@ -34,7 +34,7 @@ mark("files", FETCH_BEGAN);
 const WAVE_MS = 1500;
 export const FIRST_LOADS = [
   // the kinds and tabs there are, today's plan, places and lists
-  ["loadLeisureInfo", "loadSettings", "loadScopes", "loadPlans", "loadRunningLow", "loadPutAwayOpen", "loadShopLists", "loadPlacePictures"],
+  ["loadLeisureInfo", "loadSettings", "loadScopes", "loadPlans", "loadRunningLow", "loadPutAwayOpen", "loadShopLists", "loadPlacePictures", "loadTemperature"],
   ["loadBought", "loadCookAgain", "loadRecalls", "loadReplaceDue", "loadMonth", "loadSpending", "loadMixes", "loadRotation", "loadBatteries"],
   ["loadRecipes", "loadTidy", "loadDataGaps"],
 ];
@@ -43,6 +43,7 @@ const START_LOADS = FIRST_LOADS.map((names) => names.filter((name) => !ONCE.incl
 const { diagnosisTexts, installDiagnosis } = await import(`./larder-dashboard-diagnosis.js${VERSION_QUERY}`); // 7.30 (#475)
 const { applianceTexts, installAppliances } = await import(`./larder-dashboard-appliances.js${VERSION_QUERY}`); // 7.34 (Block 119)
 const { fieldTexts, installFields } = await import(`./larder-dashboard-fields.js${VERSION_QUERY}`); // 7.38 (#267)
+const { installTemperature } = await import(`./larder-dashboard-temperature.js${VERSION_QUERY}`); // 7.40 (#188)
 const { installPortion } = await import(`./larder-dashboard-portion.js${VERSION_QUERY}`); // 7.39.1
 const { barcodeTexts, installBarcodes } = await import(`./larder-dashboard-barcodes.js${VERSION_QUERY}`); // 7.31 (Block 116)
 const { makeDialogAccessible } = await import(`./larder-a11y.js${VERSION_QUERY}`); // 7.14 (#347)
@@ -760,6 +761,7 @@ export class LarderDashboard extends HTMLElement {
     const openRecipe = view === "recipes" ? params.get("recipe") : null; // 7.9 (#401): the QR code of a printed recipe
     if (openRecipe) this._recipeTab = "recipes";
     if (params.has("recipes")) this.setView("recipes");
+    else if (view === "temperature") this.openTemperatureLink(); // 7.40 (#188): from the push
     else if (view === "recipes" && params.get("week") === "1") {
       // 6.5 (#180): "Into the meal plan" of the rescue list – the week tab with the suggestion
       this._recipeTab = "week";
@@ -2471,6 +2473,7 @@ installDiagnosis(LarderDashboard, { el });
 installBarcodes(LarderDashboard, { el, DOMAIN, isAdmin });
 installFields(LarderDashboard, { el, DOMAIN, isAdmin }); // 7.38 (#267)
 installPortion(LarderDashboard, { el, DOMAIN, isAdmin }); // 7.39.1
+installTemperature(LarderDashboard, { el, DOMAIN }); // 7.40 (#188)
 installAppliances(LarderDashboard, { el, DOMAIN, listAreas }); // 7.34 (Block 119)
 installStocktake(LarderDashboard, { el, isAdmin, isLeisureArea, DOMAIN, iconOf });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });

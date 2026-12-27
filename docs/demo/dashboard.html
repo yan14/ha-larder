@@ -499,9 +499,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.39.1", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.40.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.39.1", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.40.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
@@ -704,6 +704,17 @@ const hass = {
     if (msg.type.startsWith("larder/stocktake_")) return { undone: 4, kept: [], due: null };
     // 7.25 (Block 110): the row of the stocktake and the compartment view
     if (msg.type.startsWith("larder/shelf_")) return { undo_id: "demo", device_id: msg.device_id || null, device_ids: [] };
+    if (/^larder\/temperature/.test(msg.type)) {
+      const ago = (h) => new Date(Date.now() - h * 36e5).toISOString();
+      const place = { area_id: "freezer", name: de ? "Gefrierschrank" : "Freezer", storage: "freezer", limit: -12, since: ago(7), peak: 5.5, minutes: 390, temperature: 3.1, outage: true, ended: null };
+      if (msg.type === "larder/temperature_discard") return { thrown: msg.device_ids.length };
+      if (msg.type === "larder/temperature_items") return { place, areas: [{ area_id: "cellar", name: de ? "Keller" : "Basement" }], items: (de
+        ? [["Hähnchenbrust", "discard", "thawed_long", "Dose 1"], ["Vanilleeis", "discard", "ice_cream", ""], ["Himbeeren", "today", "thawed_fruit", ""], ["Brötchen", "stay", "robust", ""]]
+        : [["Chicken breast", "discard", "thawed_long", "Container 1"], ["Vanilla ice cream", "discard", "ice_cream", ""], ["Raspberries", "today", "thawed_fruit", ""], ["Bread rolls", "stay", "robust", ""]])
+        .map(([content, level, reason, name], n) => ({ device_id: `t${n}`, content, level, reason, name, kind: name ? "container" : "pack", compartment: n ? (de ? "Schublade 2" : "Drawer 2") : null })) };
+      return q.get("alerts") ? { places: [place], outage: msg.type === "larder/temperature_outage" ? null : { from: ago(9), to: ago(2.5), areas: [{ area_id: "freezer", name: place.name, before: -18, after: 5.5 }] },
+        silent: [{ area_id: "fridge", name: de ? "Kühlschrank" : "Fridge", since: ago(30) }] } : { places: [], outage: null, silent: [] };
+    }
     if (msg.type === "larder/transfer_info") return { product: de ? "Mehl" : "Flour", amount: 1600, unit: "g", counted: false, targets: [
       { device_id: "demo08", name: de ? "Dose 8" : "Container 8", area: de ? "Küche" : "Kitchen", compartment: de ? "Backschublade" : "Baking drawer", held: 250 },
       { device_id: "demo09", name: de ? "Dose 9" : "Container 9", area: de ? "Vorratskammer" : "Pantry", compartment: null, held: 0 },

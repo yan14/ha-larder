@@ -50,7 +50,7 @@ async def test_warning_after_time_and_clear_with_hysteresis(hass: HomeAssistant)
     assert issue is not None and issue.translation_key == "temperature_too_high"
     assert issue.translation_placeholders["containers"] == "- Bolognese (Dose AAAA)"
     assert issue.translation_placeholders["limit"] == "-12"
-    assert events == [("warn", {"area_id": area_id, "area": "Gefrierschrank", "temperature": -5.0, "limit": -12.0, "containers": ["Bolognese (Dose AAAA)"]})]
+    assert events == [("warn", {"area_id": area_id, "area": "Gefrierschrank", "temperature": -5.0, "limit": -12.0, "containers": ["Bolognese (Dose AAAA)"], "language": "en"})]
     watch.async_check(start + timedelta(minutes=40))
     await hass.async_block_till_done()
     assert len(events) == 1  # only once

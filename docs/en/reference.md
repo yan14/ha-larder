@@ -84,7 +84,7 @@ A hint disappears by itself as soon as no container is affected any more (checke
 
 **Learn more** opens the Larder dashboard: one container directly, several on the **Larder** page filtered to exactly these (`/larder?problem=noarea`, `nodate` or `longexpired`).
 
-**Temperature warning.** If an area with a **temperature sensor** (Settings → Areas → area → temperature sensor) is a freezer, fridge or 0 °C drawer by its name or label, Larder warns when it stays too warm: freezer above −12 °C for 30 minutes, fridge above 8 °C or 0 °C drawer above 6 °C for 60 minutes. The repair hint lists the filled containers there; the event `larder_temperature_warning` (`area_id`, `area`, `temperature`, `limit`, `containers`) is for your own push or siren, `larder_temperature_ok` follows when it is cold again (1 °C below the limit). Switch it off with the setting **Temperature warning**.
+**Temperature warning.** If an area with a **temperature sensor** (Settings → Areas → area → temperature sensor) is a freezer, fridge or 0 °C drawer by its name or label, Larder warns when it stays too warm: freezer above −12 °C for 30 minutes, fridge above 8 °C or 0 °C drawer above 6 °C for 60 minutes. The repair hint lists the filled containers there; the event `larder_temperature_warning` (`area_id`, `area`, `temperature`, `limit`, `containers`) is for your own push or siren, `larder_temperature_ok` follows when it is cold again (1 °C below the limit). Since 7.40 both events also have `language`. When only the sensor fails, `larder_temperature_ok` is no longer fired. Switch it off with the setting **Temperature warning**. What to do with the food then: [Too warm and power cut](notifications.md#too-warm-and-power-cut).
 
 ## Reference
 

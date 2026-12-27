@@ -845,6 +845,10 @@
           "name": "Pièce",
           "description": "Seulement cette pièce."
         },
+        "empty": {
+          "name": "Boîtes vides",
+          "description": "Ajoute une liste « empty » : les boîtes vides dans les pièces concernées – cibles possibles de larder.transfer."
+        },
         "scope": {
           "name": "Étendue",
           "description": "Genuss / Hobby (par défaut), aliments, maison ou tout (avec la pharmacie)."

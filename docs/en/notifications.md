@@ -12,6 +12,7 @@ The quickest way: **More → 🔔 Notifications** shows the name of your phone, 
 - **[Rescue list of the week](#rescue-list-of-the-week)**
 - **[Medicines expiring](#medicines-expiring)**
 - **[At the fridge and the compartments](#at-the-fridge-and-the-compartments)**
+- **[Too warm and power cut](#too-warm-and-power-cut)**
 - **[Weekly review](#weekly-review)**
 - **[Monthly report](#monthly-report)**
 - **[Year review](#year-review)**
@@ -39,6 +40,7 @@ The quickest way: **More → 🔔 Notifications** shows the name of your phone, 
 | [Batteries & rechargeables](household.md#batteries--rechargeables) | when a device runs low on batteries or a rechargeable needs charging |
 | [Stocktake of the week](stocktake.md#stocktake) | on Saturdays the compartment checked longest ago, with **Start stocktake** |
 | [At the fridge and the compartments](#at-the-fridge-and-the-compartments) | an announcement when the fridge door opens and something expires today; what is in a scanned compartment |
+| [Too warm and power cut](#too-warm-and-power-cut) | when the freezer or fridge is too warm and when it is cold again (since 7.40) |
 | [Cooking timer](recipes.md#cooking-mode) | an announcement or push when a timer of the cooking mode is done |
 | [Offers you need](shopping.md#offers) | a push when something on the list, running low or bought often is on offer (since 7.11) |
 | [Take by tag or QR code](scanning.md#take-one-by-tag) | asks on the phone that scanned *Take 1× toilet paper?* and takes it out (since 7.13) |
@@ -123,6 +125,35 @@ For your own automations: `larder.get_expiring_medicines` (optional `days`, `inc
 Two blueprints: **fridge door reminder** – when the fridge door opens (a contact sensor) and something expires today or has expired, a speaker says *Please use up first: salmon, gouda* (optionally only for one area, at most once every few hours). **Say what is in a compartment** – when the NFC tag or QR label of a [compartment](scanning.md#compartments) is scanned, a speaker says what is in it (*Freezer · Drawer 2: salmon, peas*); optionally only for some compartments.
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Ffridge_door.yaml) [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fcompartment_announce.yaml)
+
+## Too warm and power cut
+
+Since 7.40. All you need is a temperature sensor in the freezer or fridge, entered under *Settings → Areas → area → temperature sensor*. Without a sensor nothing changes.
+
+- **Start page:** a place that is too warm for too long is at the very top, with temperature and duration. The limits are listed under [temperature warning](reference.md#repairs).
+- **What to do now?** shows everything in there: *better throw away*, *cook or use today*, *can stay*. Tick and throw away or move several at once; nothing is booked before a question. Throwing away can be undone.
+- **Cold again?** The hint stays with the highest temperature until you tap **Done**, for 14 days at most.
+- **After a power cut** Home Assistant was usually off itself. When more than 30 minutes are missing, Larder asks whether the power was out and shows the temperature before and after. If Home Assistant was stopped properly (restart, update), Larder only asks from two hours on.
+- **Silent sensor:** when a sensor is *unavailable* for an hour or says nothing at all for twelve hours, Larder says so. It does not assume that it is cold.
+- **Push:** the blueprint reports *too warm* and *cold again*, if you like also when the phone is silent.
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Ftemperature_alert.yaml)
+
+**What Larder goes by.** Where the sources differ, the stricter one counts:
+
+| Place | Rule |
+|---|---|
+| Fridge | Perishable food that was too warm for more than 2 hours (above 7 °C, in the 0 °C drawer above 5 °C): better throw away. Hard cheese, butter, mustard, jam, whole fruit and vegetables can stay. |
+| Freezer up to −5 °C | still frozen solid, can stay |
+| up to 0 °C | softened, use it soon; throw away softened ice cream |
+| above | cook raw meat and fish through today, then it may be frozen again; use everything else today |
+| above 4 °C for more than 2 hours | meat, fish, dairy and ready-made food: better throw away; vegetables after 6 hours |
+
+What Larder does not know is rated strictly. For medicines it advises asking the pharmacy.
+
+> **This is a hint, not an all-clear.** The sensor measures the air, not the food. If something smells, sticks or looks different: throw it away, do not taste it. When in doubt, throw it out.
+
+Sources (as of 27 December 2026): [foodsafety.gov](https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage) (USDA, FDA, CDC), [CDC](https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html), [BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/korrektes-kuehlen-von-lebensmitteln-im-privathaushalt/).
 
 ## Weekly review
 

@@ -3,6 +3,19 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.40.0
+
+Block 125: too warm and power cut (#188), empty containers for other integrations (#498).
+
+- **Too warm right now** is at the top of the start page, with temperature, duration and *What to do now?*: everything in there as *better throw away*, *cook or use today* or *can stay*, with the reason. Several can be thrown away or moved at once, after a question; throwing away is one booking that can be undone.
+- **The rules** come from foodsafety.gov (USDA, FDA, CDC), CDC and BfR and are named in the dialog; the stricter one counts, unknown food is rated strictly. It is a hint and no all-clear.
+- **After a power cut** Larder asks whether the power was out when Home Assistant was off for more than 30 minutes (after a proper stop: two hours), and shows the temperature before and after.
+- **Highest temperature and duration** stay until somebody taps *Done*, also when it is cold again and over a restart.
+- **Silent sensors** are named. When a sensor fails while it is too warm, `larder_temperature_ok` is no longer fired – that was a wrong all-clear.
+- **New blueprint** *too warm in the freezer or fridge*, optionally as a critical notification.
+- **`larder.get_stock`** has the optional field `empty`: with `empty: true` the answer also lists the empty containers in the areas of the scope, as targets for `larder.transfer`. `features` lists `empty_containers`; without the field the answer is unchanged.
+- The events `larder_temperature_warning` and `larder_temperature_ok` have the additional field `language`. Limits and other fields stay as they are; without a temperature sensor nothing changes and nothing is stored.
+
 ## 7.39.1
 
 - **Move a part into a container:** some g / ml out of a pack, bag or container into a container that is empty or holds the same product – e.g. 20 g of tobacco into the tin in the travel bag. The total stays the same, it is no consumption, the journal has one entry, and it can be undone. In the dashboard under *Into a container → Only a part*, now also on the card of containers and bags counted in g / ml.

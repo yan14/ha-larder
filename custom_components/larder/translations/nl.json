@@ -845,6 +845,10 @@
           "name": "Ruimte",
           "description": "Alleen deze ruimte."
         },
+        "empty": {
+          "name": "Lege dozen",
+          "description": "Voegt een lijst „empty” toe: de lege dozen in de ruimtes van het bereik – mogelijke doelen voor larder.transfer."
+        },
         "scope": {
           "name": "Bereik",
           "description": "Genuss / Hobby (standaard), levensmiddelen, huishouden of alles (dan ook de huisapotheek)."

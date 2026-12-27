@@ -1,0 +1,123 @@
+blueprint:
+  name: Larder – too warm in the freezer or fridge
+  description: >
+    A push notification when a freezer, fridge or 0 °C compartment with a temperature sensor is too warm for too long,
+    and another one when it is cold again. A tap opens the list in Larder: what can stay, what to use today, what is
+    better thrown away. During a power cut Home Assistant is usually off as well; after the start Larder asks about it.
+    Gefrierschrank oder Kühlschrank zu warm: eine Push, und noch eine, wenn es wieder kalt ist.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/temperature_alert.yaml
+  input:
+    notify_action:
+      name: Push notification
+      description: >
+        Notify action(s), for example notify.mobile_app_your_iphone or a notify group. Several are separated by commas.
+      default: ""
+      selector:
+        text:
+    critical:
+      name: Also when the phone is silent
+      description: Critical notification (iPhone) or high priority (Android).
+      default: false
+      selector:
+        boolean:
+    cold_again:
+      name: Also when it is cold again
+      default: true
+      selector:
+        boolean:
+    title:
+      name: Title
+      default: "🌡 Larder"
+      selector:
+        text:
+    warm_text:
+      name: Text "too warm"
+      description: "{area}, {temperature}, {limit} and {count} (entries in there) are filled in. Empty = in the language of Home Assistant."
+      default: ""
+      selector:
+        text:
+    cold_text:
+      name: Text "cold again"
+      description: "{area} and {temperature} are filled in. Empty = in the language of Home Assistant."
+      default: ""
+      selector:
+        text:
+    voice_action:
+      name: Voice output (optional)
+      description: >
+        Notify action(s) that read it out loud, for example notify.alexa_media_kitchen. Several are separated by commas.
+      default: ""
+      selector:
+        text:
+    voice_data:
+      name: Voice options
+      description: Extra data for the voice action, e.g. type announce for Alexa Media Player.
+      default: {}
+      selector:
+        object:
+
+mode: queued
+max: 10
+
+variables:
+  notify_action: !input notify_action
+  voice_action: !input voice_action
+  voice_data: !input voice_data
+  critical: !input critical
+  cold_again: !input cold_again
+  warm_text: !input warm_text
+  cold_text: !input cold_text
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+  voice_targets: "{{ (voice_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+  warm: "{{ trigger.id == 'warm' }}"
+  area: "{{ trigger.event.data.area | default(area_name(trigger.event.data.area_id) or '', true) }}"
+  message: >-
+    {% set data = trigger.event.data %}
+    {% set warm_texts = {
+      'de': '{area}: {temperature} °C, zu warm (Grenze {limit} °C). Einträge darin: {count}. Tür zu? Strom da? Antippen zeigt, was jetzt zu tun ist.',
+      'en': '{area}: {temperature} °C, too warm (limit {limit} °C). Entries in there: {count}. Door closed? Power on? Tap to see what to do now.',
+      'fr': '{area} : {temperature} °C, trop chaud (limite {limit} °C). Contenu : {count}. Porte fermée ? Courant présent ? Appuyez pour voir que faire.',
+      'nl': '{area}: {temperature} °C, te warm (grens {limit} °C). Items erin: {count}. Deur dicht? Stroom? Tik om te zien wat je nu doet.'} %}
+    {% set cold_texts = {
+      'de': '{area} ist wieder kalt ({temperature} °C). Sieh trotzdem nach, was zu warm war.',
+      'en': '{area} is cold again ({temperature} °C). Still check what got too warm.',
+      'fr': '{area} est de nouveau froid ({temperature} °C). Vérifiez tout de même ce qui a eu trop chaud.',
+      'nl': '{area} is weer koud ({temperature} °C). Kijk toch na wat te warm is geworden.'} %}
+    {% set lang = (data.language | default('en'))[:2] %}
+    {% set text = (warm_text or warm_texts.get(lang, warm_texts['en'])) if warm else (cold_text or cold_texts.get(lang, cold_texts['en'])) %}
+    {{ text | replace('{area}', area) | replace('{temperature}', data.temperature | default('?')) | replace('{limit}', data.limit | default('')) | replace('{count}', data.containers | default([]) | length) }}
+
+triggers:
+  - trigger: event
+    event_type: larder_temperature_warning
+    id: warm
+  - trigger: event
+    event_type: larder_temperature_ok
+    id: cold
+
+conditions:
+  # without a temperature nobody knows that it is cold again (the place or its sensor is gone)
+  - condition: template
+    value_template: "{{ warm or (cold_again and trigger.event.data.temperature is defined) }}"
+
+actions:
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: !input title
+            message: "{{ message }}"
+            data: >-
+              {% set base = {'tag': 'larder_temperature_' ~ trigger.event.data.area_id, 'url': '/larder?view=temperature', 'clickAction': '/larder?view=temperature'} %}
+              {{ dict(base, **{'push': {'sound': {'name': 'default', 'critical': 1, 'volume': 1.0}}, 'ttl': 0, 'priority': 'high'}) if critical and warm else base }}
+          continue_on_error: true
+  - repeat:
+      for_each: "{{ voice_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            message: "{{ message }}"
+            data: "{{ voice_data }}"
+          continue_on_error: true

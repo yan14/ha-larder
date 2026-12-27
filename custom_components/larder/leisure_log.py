@@ -41,6 +41,7 @@ FEATURES = (
     "scope", "take_grams_everywhere", "event_inventory_changed", "undo_action",  # 7.23 (Block 106)
     "get_barcodes",  # 7.31 (#487)
     "transfer",  # 7.39.1
+    "empty_containers",  # 7.40 (#498)
 )
 EVENT_LEISURE_CHANGED = f"{DOMAIN}_stock_changed"
 EVENT_INVENTORY_CHANGED = f"{DOMAIN}_inventory_changed"  # 7.23 (#439)

@@ -222,6 +222,8 @@ export function installStart(Dashboard, deps) {
     if (thawed) frag.append(thawed);
     const recall = this._recallBox();
     if (recall) frag.insertBefore(recall, frag.childNodes[1] || null);
+    const warm = this.temperatureBox(); // 7.40 (#188): the most urgent of all
+    if (warm) frag.insertBefore(warm, frag.childNodes[1] || null);
     // 6.8 (#209): the two most urgent boxes stay open, everything else folds into one line with counters
     const boxes = [
       ["thaw", thawed ? null : thawPlan], // merged into the thawed box above

@@ -107,6 +107,7 @@ from .stocktakes import async_setup_stocktakes
 from .supply import async_setup_supply_websocket
 from .table_rows import async_setup_table_rows_websocket
 from .temperature import async_get_temperature_watch
+from .temperature_ws import async_setup_temperature_websocket
 from .tidy import async_setup_tidy, async_start_tidy, async_stop_tidy
 from .together import async_setup_together
 from .voice import async_setup_voice
@@ -165,6 +166,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_barcodes(hass)  # 7.31 (Block 116)
     async_setup_fields(hass)  # 7.38 (#267)
     async_setup_portion(hass)  # 7.39.1
+    async_setup_temperature_websocket(hass)  # 7.40 (#188)
     async_setup_measure(hass)  # 7.30 (Block 115)
     async_setup_shelf(hass)  # 7.25 (Block 110)
     async_setup_stocktakes(hass)  # 7.26 (Block 111)

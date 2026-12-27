@@ -663,6 +663,13 @@ export const STYLE = `
   .boughtrow button[data-role="low-dismiss"] { border: 0; color: var(--secondary-text-color); padding: 6px 8px; }
   .stat.recall { border: 2px solid var(--error-color, #db4437); }
   .stat.recall h3 { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); }
+  .temperature .recallitem h3 { margin-top: 0; }
+  .dialog label.temperaturehead { margin-top: 14px; }
+  .dialog label.temperaturehead h3 { margin: 0; font-size: 15px; color: var(--primary-text-color); }
+  .dialog label.temperaturerow { min-height: 44px; border-top: 1px solid var(--divider-color); }
+  .temperaturerow .name { display: block; }
+  .temperaturerow .sub { display: block; font-size: 12px; color: var(--secondary-text-color); }
+  .temperatureacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
   .recallitem { padding: 8px 0; border-top: 1px solid var(--divider-color); }
   .recallitem:first-of-type { border-top: 0; }
   .recallitem .title { font-weight: 500; }

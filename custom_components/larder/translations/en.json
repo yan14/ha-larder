@@ -845,6 +845,10 @@
           "name": "Area",
           "description": "Only this area."
         },
+        "empty": {
+          "name": "Empty containers",
+          "description": "Adds a list \"empty\": the empty containers in the areas of the scope – possible targets for larder.transfer."
+        },
         "scope": {
           "name": "Scope",
           "description": "Genuss / Hobby (default), food, household or everything (then the medicine cabinet too)."

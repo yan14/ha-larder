@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.40:** **🌡 Zu warm oder Stromausfall** – Larder zeigt, was bleiben kann, was heute weg muss und was besser in den Müll gehört.
+>
 > **7.39:** **🔗 Geräte verknüpfen** – ein Gerät mit Garantie lässt sich mit seinem Gerät in Home Assistant verbinden, Marke und Modell kommen gleich mit.
 >
 > **7.38:** **🏷️ Eigene Felder** – Produkte bekommen deine eigenen Angaben wie *Bio* oder *Herkunft*, zum Suchen und Filtern.
->
-> **7.37:** **🛡 Geräte ausfüllen lassen** – ein Foto von Kassenbon oder Typenschild genügt, und die Wartung steht direkt am Gerät.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

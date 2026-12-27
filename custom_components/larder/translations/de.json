@@ -845,6 +845,10 @@
           "name": "Bereich",
           "description": "Nur dieser Bereich."
         },
+        "empty": {
+          "name": "Leere Dosen",
+          "description": "Dazu eine Liste „empty“: die leeren Dosen in den Bereichen des Umfangs – mögliche Ziele für larder.transfer."
+        },
         "scope": {
           "name": "Umfang",
           "description": "Genuss / Hobby (Standard), Lebensmittel, Haushalt oder alles (dann auch die Hausapotheke)."

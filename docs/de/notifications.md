@@ -12,6 +12,7 @@ Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Hand
 - **[Retten-Liste der Woche](#retten-liste-der-woche)**
 - **[Ablaufende Medikamente](#ablaufende-medikamente)**
 - **[Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern)**
+- **[Zu warm und Stromausfall](#zu-warm-und-stromausfall)**
 - **[Wochenrückblick](#wochenrückblick)**
 - **[Monatsbericht](#monatsbericht)**
 - **[Jahresrückblick](#jahresrückblick)**
@@ -39,6 +40,7 @@ Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Hand
 | [Batterien & Akkus](household.md#batterien--akkus) | wenn ein Gerät fast leere Batterien hat oder ein Akku geladen werden muss |
 | [Inventur der Woche](stocktake.md#inventur) | samstags das Fach, das am längsten nicht geprüft wurde, mit **Inventur starten** |
 | [Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern) | eine Ansage, wenn die Kühlschranktür aufgeht und heute etwas abläuft; was in einem gescannten Fach liegt |
+| [Zu warm und Stromausfall](#zu-warm-und-stromausfall) | wenn Gefrier- oder Kühlschrank zu warm ist und wenn es wieder kalt ist (seit 7.40) |
 | [Kochtimer](recipes.md#kochmodus) | eine Ansage oder Push, wenn ein Timer im Kochmodus abgelaufen ist |
 | [Angebote, die ihr braucht](shopping.md#angebote) | eine Push, wenn etwas von der Liste, Knappes oder oft Gekauftes im Angebot ist (seit 7.11) |
 | [Per Tag oder QR-Code entnehmen](scanning.md#ein-stück-per-tag-entnehmen) | fragt auf dem Handy, das gescannt hat, *1× Klopapier entnehmen?* und bucht es aus (seit 7.13) |
@@ -123,6 +125,35 @@ Für eigene Automationen: `larder.get_expiring_medicines` (optional `days`, `inc
 Zwei Blueprints: **Kühlschranktür-Erinnerung** – geht die Kühlschranktür auf (Kontaktsensor) und läuft heute etwas ab oder ist abgelaufen, sagt ein Lautsprecher *Bitte zuerst aufbrauchen: Lachs, Gouda* (optional nur für einen Bereich, höchstens alle paar Stunden). **Sagen, was im Fach liegt** – wird der NFC-Tag oder das QR-Etikett eines [Fachs](scanning.md#fächer) gescannt, sagt ein Lautsprecher, was darin liegt (*Gefrierschrank · Schublade 2: Lachs, Erbsen*); optional nur für bestimmte Fächer.
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Ffridge_door.yaml) [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fcompartment_announce.yaml)
+
+## Zu warm und Stromausfall
+
+Seit 7.40. Du brauchst nur einen Temperatursensor im Gefrier- oder Kühlschrank, eingetragen unter *Einstellungen → Bereiche → Bereich → Temperatursensor*. Ohne Sensor ändert sich nichts.
+
+- **Startseite:** Ist ein Ort zu lange zu warm, steht er ganz oben, mit Temperatur und Dauer. Die Grenzen stehen unter [Temperaturwarnung](reference.md#reparaturhinweise).
+- **Was jetzt tun?** zeigt alles, was dort liegt: *Besser wegwerfen*, *Heute kochen oder verbrauchen*, *Kann bleiben*. Ankreuzen und wegwerfen oder umräumen geht für mehrere auf einmal, gebucht wird erst nach einer Rückfrage. Das Wegwerfen lässt sich rückgängig machen.
+- **Wieder kalt?** Der Hinweis bleibt mit der höchsten Temperatur stehen, bis du **Erledigt** tippst, höchstens 14 Tage.
+- **Nach einem Stromausfall** war Home Assistant meist selbst aus. Fehlen mehr als 30 Minuten, fragt Larder, ob der Strom weg war, und zeigt die Temperatur vorher und danach. Wurde Home Assistant ordentlich beendet (Neustart, Update), fragt Larder erst ab zwei Stunden.
+- **Sensor stumm:** Meldet ein Sensor eine Stunde lang *nicht verfügbar* oder zwölf Stunden lang gar nichts, sagt Larder das. Es nimmt nicht an, dass es kalt ist.
+- **Push:** Der Blueprint meldet *zu warm* und *wieder kalt*, auf Wunsch auch bei stumm geschaltetem Handy.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Ftemperature_alert.yaml)
+
+**Wonach Larder bewertet.** Wo sich die Quellen unterscheiden, gilt die strengere:
+
+| Ort | Regel |
+|---|---|
+| Kühlschrank | Leicht Verderbliches, das über 2 Stunden zu warm war (über 7 °C, im 0-°C-Fach über 5 °C): besser wegwerfen. Hartkäse, Butter, Senf, Marmelade, ganzes Obst und Gemüse können bleiben. |
+| Gefrierschrank bis −5 °C | noch durchgefroren, kann bleiben |
+| bis 0 °C | angetaut, bald verbrauchen; angetautes Speiseeis wegwerfen |
+| darüber | rohes Fleisch und Fisch heute durchgaren, danach darf es wieder einfrieren; alles andere heute verbrauchen |
+| über 2 Stunden wärmer als 4 °C | Fleisch, Fisch, Milchprodukte und Fertiges: besser wegwerfen; Gemüse nach 6 Stunden |
+
+Was Larder nicht kennt, wird streng bewertet. Bei Arzneimitteln rät es, in der Apotheke nachzufragen.
+
+> **Das ist ein Hinweis, keine Entwarnung.** Der Sensor misst die Luft, nicht das Essen. Riecht, klebt oder sieht etwas anders aus: wegwerfen, nicht probieren. Im Zweifel wegwerfen.
+
+Quellen (Stand 27.12.2026): [foodsafety.gov](https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage) (USDA, FDA, CDC), [CDC](https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html), [BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/korrektes-kuehlen-von-lebensmitteln-im-privathaushalt/).
 
 ## Wochenrückblick
 
