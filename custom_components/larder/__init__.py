@@ -65,6 +65,8 @@ from .opened_service import async_setup_mark_opened
 from .order import async_setup_order
 from .own_fields import async_setup_fields
 from .panel import async_setup_panel, async_teardown_panel
+from .pet_food import async_setup_pet_food
+from .pet_read import async_setup_pet_read
 from .pets import async_setup_pets_websocket
 from .photo_check import async_setup_photo_check_websocket
 from .pictures import async_get_pictures, async_setup_pictures
@@ -210,6 +212,8 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_reasons_websocket(hass)  # 7.22 (#434)
     async_setup_mixes_websocket(hass)  # 7.22 (#436)
     async_setup_pets_websocket(hass)  # 7.24 (#103)
+    async_setup_pet_food(hass)  # 7.42 (#496)
+    async_setup_pet_read(hass)
     async_setup_place_pictures(hass)  # 7.8 (#403)
     async_setup_get_stock(hass)  # 7.9 (#421)
     async_setup_leisure_api(hass)  # 7.16 (#429)

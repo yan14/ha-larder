@@ -666,6 +666,9 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
       else if (!shown.length) parts.push(el("p", "hint", t.allDone));
       for (const r of shown) parts.push(rowEl(r));
       list.replaceChildren(...parts);
+      // 7.42 (#496): what an animal must not have
+      const household = shown.map((r, i) => ({ content: r.content, node: parts[i], kind: r.kind })).filter((x) => x.kind === "household");
+      if (household.length && this.markPets) this.markPets(household);
       title.textContent = state.devices ? t.titleNow : t.title;
       scope.hidden = !state.devices;
     };

@@ -16,7 +16,7 @@ export const PARTS = `
   larder-dashboard-checkout larder-dashboard-community larder-dashboard-cook larder-dashboard-cooking2 larder-dashboard-data
   larder-dashboard-datacare larder-dashboard-diagnosis larder-dashboard-fields larder-dashboard-groups larder-dashboard-history larder-dashboard-items larder-dashboard-journal
   larder-dashboard-kitchen larder-dashboard-leisure-kind larder-dashboard-mealie larder-dashboard-mixes larder-dashboard-offers larder-dashboard-offline
-  larder-dashboard-pets larder-dashboard-photocheck larder-dashboard-pictures larder-dashboard-plan larder-dashboard-portion larder-dashboard-prices larder-dashboard-putaway
+  larder-dashboard-petfood larder-dashboard-pets larder-dashboard-photocheck larder-dashboard-pictures larder-dashboard-plan larder-dashboard-portion larder-dashboard-prices larder-dashboard-putaway
   larder-dashboard-reasons larder-dashboard-recipebook larder-dashboard-recipes larder-dashboard-recipes2 larder-dashboard-rescue
   larder-dashboard-safety larder-dashboard-search larder-dashboard-season larder-dashboard-shelf larder-dashboard-shopping larder-dashboard-simple
   larder-dashboard-start larder-dashboard-stats larder-dashboard-stocktake larder-dashboard-strings larder-dashboard-style larder-dashboard-supply
@@ -44,6 +44,7 @@ const { diagnosisTexts, installDiagnosis } = await import(`./larder-dashboard-di
 const { applianceTexts, installAppliances } = await import(`./larder-dashboard-appliances.js${VERSION_QUERY}`); // 7.34 (Block 119)
 const { fieldTexts, installFields } = await import(`./larder-dashboard-fields.js${VERSION_QUERY}`); // 7.38 (#267)
 const { installTemperature } = await import(`./larder-dashboard-temperature.js${VERSION_QUERY}`); // 7.40 (#188)
+const { installPetFood, petFoodTexts } = await import(`./larder-dashboard-petfood.js${VERSION_QUERY}`); // 7.42 (#496)
 const { installPrices } = await import(`./larder-dashboard-prices.js${VERSION_QUERY}`); // 7.41 (#495)
 const { installPortion } = await import(`./larder-dashboard-portion.js${VERSION_QUERY}`); // 7.39.1
 const { barcodeTexts, installBarcodes } = await import(`./larder-dashboard-barcodes.js${VERSION_QUERY}`); // 7.31 (Block 116)
@@ -1194,6 +1195,7 @@ export class LarderDashboard extends HTMLElement {
       ["household", [
         ["menu-batteries", batteryTexts(hass).menu, this.feature("household"), () => this.openBatteries()], // 6.22 (Block 70)
         ["menu-appliances", applianceTexts(hass).menu, this.feature("appliances"), () => this.openAppliances()], // 7.34 (Block 119)
+        ["menu-pets", petFoodTexts(hass).menu, petsOn(), () => this.openPets()], // 7.42 (#496)
       ]],
       ["overview", [
         ["menu-stock", `🗃️ ${this.stockTitle()}`, true, () => this.setView("stock")],
@@ -2476,6 +2478,7 @@ installFields(LarderDashboard, { el, DOMAIN, isAdmin }); // 7.38 (#267)
 installPortion(LarderDashboard, { el, DOMAIN, isAdmin }); // 7.39.1
 installTemperature(LarderDashboard, { el, DOMAIN }); // 7.40 (#188)
 installPrices(LarderDashboard, { el, DOMAIN }); // 7.41 (#495)
+installPetFood(LarderDashboard, { el, DOMAIN, petsOn, isPet, preparePhoto }); // 7.42 (#496)
 installAppliances(LarderDashboard, { el, DOMAIN, listAreas }); // 7.34 (Block 119)
 installStocktake(LarderDashboard, { el, isAdmin, isLeisureArea, DOMAIN, iconOf });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });

@@ -3,6 +3,18 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.42.0
+
+Block 127: pets, part 2 (#496). Only while the feature *Pets* is on (off by default).
+
+- **Our animals** (*More → 🐾 Our animals*): name, kind and what an animal must not have.
+- **Warning** on the shopping list, when putting away and in the product view: *contains*, *not ruled out* (only a group such as "meat and animal derivatives" is named) or *ingredients unknown* – never "fits".
+- **Ingredients** from Open Pet Food Facts, typed in or read from a photo of the label with an AI in Home Assistant (to be checked before saving), with complete or complementary food and the analysis to look up.
+- **Amount per day** for each animal and food: how long the food lasts for all of them and the cost per month.
+- **Opened food:** what the package says counts; without it, 2 days in the fridge for wet food and 30 days for dry food. Other household items and food of an unknown kind keep their date.
+- The names of the animals are only in the answers for the dashboard, never in actions, events, notifications or questions to an AI.
+- For developers: new commands `larder/pets`, `pet_animal_save`, `pet_animal_delete`, `pet_product`, `pet_product_save`, `pet_lookup`, `pet_check`. Pet products stay household items; existing answers are unchanged.
+
 ## 7.41.0
 
 Block 126: your own prices over time (#495). Only while the feature *Prices* is on, and only with your own prices.

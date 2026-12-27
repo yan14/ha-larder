@@ -228,6 +228,9 @@
     "appliance_photo_none": {
       "message": "Rien d'utile n'a pu être lu sur la photo. Une photo plus nette et sans reflets aide souvent."
     },
+    "pet_photo_none": {
+      "message": "Aucun ingrédient n'a pu être lu sur la photo. Une photo plus nette de la liste, sans reflets, aide souvent."
+    },
     "voucher_photo_none": {
       "message": "Aucun bon n'a été reconnu sur la photo."
     },

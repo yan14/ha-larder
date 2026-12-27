@@ -337,6 +337,7 @@ async def _async_open_pack(hass: HomeAssistant, cc: str, area_id: str | None = N
     printed date.
     """
     from .disposable import async_create_items  # noqa: PLC0415 - avoids an import cycle
+    from .pet_food import async_opened_days, opened_until  # noqa: PLC0415
 
     entries = {e.data.get(CONF_CC): e for e in hass.config_entries.async_loaded_entries(DOMAIN)}
     entry = entries.get(cc)
@@ -375,6 +376,9 @@ async def _async_open_pack(hass: HomeAssistant, cc: str, area_id: str | None = N
             best = dt_util.now().date() + timedelta(days=round(months * 30.44))
             if printed is not None and printed < best:
                 best = printed
+            await best_entity.async_set_value(best)
+        elif kind == KIND_HOUSEHOLD and (days := await async_opened_days(hass, source["content"], (str(source.get("ean") or ""),))):
+            best = opened_until(days, printed)  # 7.42 (#496): wet and dry pet food
             await best_entity.async_set_value(best)
         else:
             best = printed

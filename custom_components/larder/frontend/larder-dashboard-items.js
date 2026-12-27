@@ -2648,6 +2648,8 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     if (inProduct) item.append(...this._unitSettings(p, onChanged)); // 6.11 (Block 60)
     const pet = inProduct && this.petToggle ? this.petToggle(p) : null; // 7.24 (#103)
     if (pet) item.append(pet);
+    const petFood = inProduct && this.petFoodSection ? this.petFoodSection(p) : null; // 7.42 (#496)
+    if (petFood) item.append(petFood);
     if (!inProduct) item.append(this._historyLink(p.name, "stock-history"));
     const places = el("div", "places");
     for (const place of p.places) {
@@ -3135,6 +3137,16 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       row._product = values.product || null;
       rows.append(row);
       remember(row, values.remembered);
+      if (hh && petsOn()) {
+        // 7.42 (#496): what an animal must not have, while the product is entered
+        let timer = null;
+        row._markPets = () => this.markPets([{ content: content.value.trim(), ean: (row._product || {}).ean, node: row }]);
+        content.addEventListener("input", () => {
+          clearTimeout(timer);
+          timer = setTimeout(row._markPets, 400);
+        });
+        if (content.value.trim()) row._markPets();
+      }
       return row;
     };
     if (preset && preset.rows && preset.rows.length) for (const values of preset.rows) addRow(values);
@@ -3176,6 +3188,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
           const row = free || addRow();
           row.querySelector('[data-i="content"]').value = res.name;
           row._product = res.product || null;
+          if (row._markPets) row._markPets(); // 7.42 (#496)
           remember(row, res.remembered);
           const place = res.remembered || {};
           if (place.area_id && !compartment.value.trim() && [...area.options].some((o) => o.value === place.area_id)) {

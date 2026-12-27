@@ -41,6 +41,8 @@ SIBLINGS = (
     ("petfood", "https://world.openpetfoodfacts.org/api/v2/product/{code}.json"),
 )
 SIBLING_FIELDS = "product_name,product_name_de,product_name_en,generic_name,generic_name_de,brands,quantity,image_front_small_url"
+# 7.42 (#496): pet food also with what is in it
+PETFOOD_FIELDS = SIBLING_FIELDS + ",ingredients_text,ingredients_text_de,ingredients_text_en,ingredients_text_fr,ingredients_text_nl,nutriments"
 TIMEOUT = 8
 USER_AGENT = "HomeAssistant-Larder/1 (https://github.com/yan14/ha-larder)"
 _CODE_RE = re.compile(r"^\d{8,14}$")
@@ -165,7 +167,7 @@ async def async_lookup(hass: HomeAssistant, code: str) -> dict[str, Any]:
             try:
                 async with asyncio.timeout(TIMEOUT):
                     resp = await session.get(
-                        url.format(code=code), params={"fields": SIBLING_FIELDS}, headers={"User-Agent": USER_AGENT}
+                        url.format(code=code), params={"fields": PETFOOD_FIELDS if kind == "petfood" else SIBLING_FIELDS}, headers={"User-Agent": USER_AGENT}
                     )
                     data = await resp.json(content_type=None) if resp.status in (200, 404) else None
             except Exception:  # noqa: BLE001 - any failure of a sibling database counts as "not found there"
@@ -211,6 +213,11 @@ async def async_lookup(hass: HomeAssistant, code: str) -> dict[str, Any]:
             "product_type": product_type,  # food, beauty, product or petfood
             "product": details,
         }
+        if product_type == "petfood":
+            from .pet_food import facts_from_off  # noqa: PLC0415 - avoids an import cycle
+
+            if facts := facts_from_off(product or {}, language):
+                result["pet"] = facts  # 7.42 (#496)
     cache[code] = result
     return result
 
@@ -242,7 +249,15 @@ async def async_lookup_listed(hass: HomeAssistant, code: str, user: Any = None) 
 @websocket_api.async_response
 @journal_user
 async def ws_product(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    connection.send_result(msg["id"], await async_lookup_listed(hass, msg["code"], connection.user))
+    found = await async_lookup_listed(hass, msg["code"], connection.user)
+    if facts := found.get("pet"):  # 7.42 (#496): kept for the check of what the animals must not have
+        from .pet_food import async_get_pet_food  # noqa: PLC0415 - avoids an import cycle
+        from .pets import pets_on  # noqa: PLC0415
+
+        if pets_on(hass):
+            (await async_get_pet_food(hass)).remember_code(found["code"], facts)
+        found = {k: v for k, v in found.items() if k != "pet"}
+    connection.send_result(msg["id"], found)
 
 
 def _content_entity(hass: HomeAssistant, device_id: str):

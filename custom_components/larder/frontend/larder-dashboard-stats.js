@@ -196,6 +196,7 @@ export function installStats(Dashboard, deps) {
   }
 
   _renderHouseholdStats(t, frag) {
+    if (this._opts.scope === "pets" && this.petsButton) frag.append(this.petsButton()); // 7.42 (#496)
     const st = this._hhStats;
     if (!st || st.error) {
       if (st) frag.append(el("p", "note", t.statsHhFailed));

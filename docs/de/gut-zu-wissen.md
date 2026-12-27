@@ -10,7 +10,7 @@ Wo finde ich was, und wer darf was? Die Details stehen auf den verlinkten Seiten
 - **[Wer darf was?](#wer-darf-was)**
 - **[Funktionen ausblenden](#funktionen-ausblenden)**
 - **[Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine)**
-- **[Haustiere](#haustiere)**
+- **[Haustiere](#haustiere)**: [Unsere Tiere](#unsere-tiere)
 - **[Sprachen](#sprachen)**
 - **[Bedienbarkeit](#bedienbarkeit)**
 - **[Umgezogen](#umgezogen)**
@@ -127,6 +127,23 @@ Seit 7.24, standardmäßig aus: Unter **Einstellungen → Larder → Konfigurier
 - **Strichcodes** schlägt Larder auch bei Open Pet Food Facts nach.
 
 Für Automationen bleiben es Haushaltsartikel. Schaltest du die Funktion aus, stehen sie wieder dort.
+
+### Unsere Tiere
+
+Seit 7.42. **Mehr → 🐾 Unsere Tiere** (auch in der Statistik der Haustiere): Name, Tierart und was ein Tier nicht bekommen darf, zum Beispiel Huhn oder ein eigenes Wort.
+
+- **Warnung** auf der Einkaufsliste, beim Einräumen und in der Produktansicht:
+  - 🚫 *enthält Huhn*: steht im Namen oder in den Zutaten.
+  - ❔ *Huhn nicht ausgeschlossen*: genannt ist nur eine Gruppe wie *Fleisch und tierische Nebenerzeugnisse*.
+  - ❔ *Zutaten unbekannt*.
+  - Steht es nicht in den Zutaten, sagt das nur die Produktansicht. *Passt* sagt Larder nie.
+- **Zutaten** kommen von Open Pet Food Facts, von Hand oder mit **📷 Etikett fotografieren** ✨. Gelesenes bitte mit der Packung vergleichen, gespeichert wird erst mit **Speichern**. Dort stehen auch Alleinfutter oder Ergänzungsfutter und die Analyse, nur zum Nachlesen.
+- **Menge am Tag** je Tier und Futter in g, ml oder Stück: Larder zeigt, wie lange das Futter für alle reicht und was es im Monat kostet. Für g und ml muss die Packungsgröße bekannt sein.
+- **Nach dem Öffnen** zählt, was auf der Packung steht. Ohne Angabe rechnet Larder bei Nassfutter mit 2 Tagen im Kühlschrank und bei Trockenfutter mit 30 Tagen ([Royal Canin](https://www.royalcanin.com/mt/about-us/faqs), [FDA](https://www.fda.gov/animal-veterinary/animal-health-literacy/proper-storage-pet-food-treats)). Ist nicht bekannt, ob es Nass- oder Trockenfutter ist, bleibt das Datum, wie es ist.
+
+> Das ist ein Hinweis, keine Beratung: Rezepturen ändern sich, und Zutatenlisten in Datenbanken können veraltet sein. Im Zweifel zählt die Packung. Fragen zur Verträglichkeit beantwortet die Tierarztpraxis.
+
+Die Namen deiner Tiere bleiben im Dashboard. Sie stehen in keiner Aktion, keinem Ereignis, keiner Benachrichtigung und gehen an keine KI.
 
 ## Sprachen
 

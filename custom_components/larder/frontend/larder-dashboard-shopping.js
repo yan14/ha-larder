@@ -604,6 +604,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       this._shopping = await within(hass.callWS(this._shopStore ? { type: `${DOMAIN}/shopping_mode`, store: this._shopStore } : { type: `${DOMAIN}/shopping_mode` }));
       this._shopKeepCopy(this._shopping);
       if (this.loadOfferMatches) await this.loadOfferMatches(this._shopping); // 7.11 (#379)
+      if (this.loadShopPets) await this.loadShopPets(this._shopping, baseNameShown); // 7.42 (#496)
     } catch (err) {
       if (this._shopIsLost(err) && this._shopFromDevice(before)) return;
       this._shopping = { items: [], error: (err && err.message) || true };
@@ -1241,6 +1242,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       }
       if (sub) text.append(el("span", "sub", sub));
       if (item.offer && !done && this.offerNode) text.append(this.offerNode(item)); // 7.11 (#379)
+      if (this.shopPetLines) text.append(...this.shopPetLines(baseNameShown(item.summary))); // 7.42 (#496)
       row.append(check);
       const thumb = this._thumb ? this._thumb(item.image) : null; // 6.24 (#309)
       if (thumb) row.append(thumb);

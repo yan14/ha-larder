@@ -10,7 +10,7 @@ Where do I find what, and who may do what? The details are on the linked pages.
 - **[Who may do what](#who-may-do-what)**
 - **[Hiding features](#hiding-features)**
 - **[Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers)**
-- **[Pets](#pets)**
+- **[Pets](#pets)**: [Our animals](#our-animals)
 - **[Languages](#languages)**
 - **[Accessibility](#accessibility)**
 - **[Moved](#moved)**
@@ -127,6 +127,23 @@ Since 7.24, off by default: switch it on under **Settings → Larder → Configu
 - **Barcodes** are also looked up at Open Pet Food Facts.
 
 For automations they stay household items. When you switch the feature off, they are back there.
+
+### Our animals
+
+Since 7.42. **More → 🐾 Our animals** (also in the statistics of the pets): name, kind and what an animal must not have, for example chicken or a word of your own.
+
+- **Warning** on the shopping list, when putting away and in the product view:
+  - 🚫 *contains chicken*: it is in the name or the ingredients.
+  - ❔ *chicken not ruled out*: only a group is named, such as *meat and animal derivatives*.
+  - ❔ *ingredients unknown*.
+  - When it is not in the ingredients, only the product view says so. Larder never says *fits*.
+- **Ingredients** come from Open Pet Food Facts, typed in, or with **📷 Photograph the label** ✨. Please compare what was read with the package; it is kept only with **Save**. Complete or complementary food and the analysis are there too, just to look up.
+- **Amount per day** for each animal and food in g, ml or pieces: Larder shows how long the food lasts for all of them and what it costs a month. For g and ml the pack size must be known.
+- **After opening** what the package says counts. Without an entry Larder counts 2 days in the fridge for wet food and 30 days for dry food ([Royal Canin](https://www.royalcanin.com/mt/about-us/faqs), [FDA](https://www.fda.gov/animal-veterinary/animal-health-literacy/proper-storage-pet-food-treats)). When it is not known whether the food is wet or dry, the date stays as it is.
+
+> This is a hint, not advice: recipes change, and lists of ingredients in databases can be out of date. When in doubt, the package counts. Ask your vet about intolerances.
+
+The names of your animals stay in the dashboard. They are in no action, event or notification and go to no AI.
 
 ## Languages
 

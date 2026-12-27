@@ -228,6 +228,9 @@
     "appliance_photo_none": {
       "message": "Nothing suitable could be read in the photo. A sharper photo without reflections often helps."
     },
+    "pet_photo_none": {
+      "message": "No ingredients could be read in the photo. A sharper photo of the list without reflections often helps."
+    },
     "voucher_photo_none": {
       "message": "No voucher was recognised in the photo."
     },

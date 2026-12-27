@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.42:** **🐾 Unsere Tiere** – Larder warnt, wenn Futter etwas enthält, das ein Tier nicht verträgt, und zeigt, wie lange es reicht.
+>
 > **7.41:** **💶 Preise vergleichen** – Larder zeigt, was teurer wurde, wo weniger drin ist und ob ein Preis im Laden gut ist.
 >
 > **7.40:** **🌡 Zu warm oder Stromausfall** – Larder zeigt, was bleiben kann, was heute weg muss und was besser in den Müll gehört.
->
-> **7.39:** **🔗 Geräte verknüpfen** – ein Gerät mit Garantie lässt sich mit seinem Gerät in Home Assistant verbinden, Marke und Modell kommen gleich mit.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

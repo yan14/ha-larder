@@ -663,6 +663,33 @@ export const STYLE = `
   .boughtrow button[data-role="low-dismiss"] { border: 0; color: var(--secondary-text-color); padding: 6px 8px; }
   .stat.recall { border: 2px solid var(--error-color, #db4437); }
   .stat.recall h3 { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); }
+  .petcheck { display: block; }
+  .sub.petcheck.contains { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); font-weight: 500; }
+  .sub.petcheck.unclear, .sub.petcheck.unknown { color: var(--primary-text-color); }
+  .itemrow > .petcheck, .putrow > .petcheck { flex-basis: 100%; }
+  .petfood { margin: 12px 0; padding-top: 4px; border-top: 1px solid var(--divider-color); }
+  .petchecks { margin: 6px 0 10px; }
+  .petchecks .sub { display: block; }
+  .dialog fieldset.petavoid, .dialog fieldset.petamounts, .dialog fieldset.petvalues { border: 0; margin: 12px 0; padding: 0; min-width: 0; }
+  .dialog fieldset legend { font-size: 13px; color: var(--secondary-text-color); padding: 0; }
+  .petavoid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .petavoid legend { grid-column: 1 / -1; }
+  .petamount { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .petamount .name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .dialog .petamount input, .dialog .petamount select { width: 84px; flex: 0 0 auto; margin: 0; }
+  .petvalues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  .dialog .petvalues input { width: 100%; box-sizing: border-box; }
+  .petvalues legend { grid-column: 1 / -1; }
+  .dialog .petavoid label.check { min-height: 40px; margin: 0; }
+  .petlabel .readbuttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .petcost .sub { display: block; font-size: 13px; color: var(--secondary-text-color); }
+  .petlabel summary { cursor: pointer; padding: 10px 0; color: var(--primary-color); font-weight: 500; }
+  .petlabel textarea { width: 100%; box-sizing: border-box; }
+  .dialog ul.petreach { list-style: none; margin: 0; padding: 0; }
+  .petreach li { padding: 8px 0; border-top: 1px solid var(--divider-color); }
+  .petreach .name { margin-right: 8px; font-weight: 500; }
+  .petreach .low { font-weight: 500; color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); }
+  .petreach .sub { display: block; }
   .pricechart { margin: 10px 0 4px; }
   .pricechart figcaption { font-size: 13px; color: var(--secondary-text-color); }
   .pricechart svg { display: block; width: 100%; max-width: 520px; touch-action: pan-y; }

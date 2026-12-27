@@ -228,6 +228,9 @@
     "appliance_photo_none": {
       "message": "Auf dem Foto war nichts Passendes zu lesen. Ein schärferes Foto ohne Spiegelung hilft oft."
     },
+    "pet_photo_none": {
+      "message": "Auf dem Foto waren keine Zutaten zu lesen. Ein schärferes Foto der Zutatenliste ohne Spiegelung hilft oft."
+    },
     "voucher_photo_none": {
       "message": "Auf dem Foto wurde kein Gutschein erkannt."
     },

@@ -257,6 +257,8 @@ const doses = de ? [
   ["Medikament 3", "cabinet", "Pflaster", 900, "md_wound", "medicine"],
   ["Gutschein 1", "office", "Thalia", 24, "voucher", "voucher"],
   ["Gutschein 2", "office", "IKEA", 210, "voucher", "voucher"],
+  ["Artikel 6", "utility", "Katzen-Nassfutter Huhn", null, "hh_pets", "household"],
+  ["Artikel 7", "utility", "Hunde-Trockenfutter", null, "hh_petdry", "household"],
 ] : [
   ["Box 1", "kitchen", "Salmon", 1, "fish"],
   ["Box 2", "kitchen", "Chicken curry", 2, "dish"],
@@ -284,9 +286,11 @@ const doses = de ? [
   ["Medicine 3", "cabinet", "Plasters", 900, "md_wound", "medicine"],
   ["Voucher 1", "office", "Waterstones", 24, "voucher", "voucher"],
   ["Voucher 2", "office", "IKEA", 210, "voucher", "voucher"],
+  ["Item 6", "utility", "Wet cat food chicken", null, "hh_pets", "household"],
+  ["Item 7", "utility", "Dry dog food", null, "hh_petdry", "household"],
 ];
 // household demo data: [pieces, pieces per pack, piece name]
-const hhData = { hh_paper: [12, 8, de ? "Rollen" : "rolls"], hh_cleaning: [55, 40, "Tabs"], hh_laundry: [2, 1, ""], hh_batteries: [6, 4, ""], hh_care: [3, 1, ""] };
+const hhData = { hh_paper: [12, 8, de ? "Rollen" : "rolls"], hh_cleaning: [55, 40, "Tabs"], hh_laundry: [2, 1, ""], hh_batteries: [6, 4, ""], hh_care: [3, 1, ""], hh_pets: [18, 12, de ? "Beutel" : "pouches"], hh_petdry: [1, 1, ""] };
 const entities = {}, devices = {}, states = {};
 if (q.get("empty")) doses.length = 0;
 // 6.30 (housekeeping): ?many=5 repeats the demo data five times – for measuring with a large stock
@@ -382,6 +386,42 @@ function demoSpending() {
     sections: [["fridge", 62.3, 71], ["produce", 54.1, 66.4], ["meat", 48.7, 59.9], ["frozen", 35.1, 76.2], ["bakery", 31.2, 38.5]].map(([section, value, before]) => ({ section, value, before })),
     budget: { amount: 350, spent: 258.3, left: 91.7, percent: 74, level: "ok" },
   };
+}
+// 7.42 (#496): two invented animals; changes last until the page is loaded again
+const demoPets = { animals: [{ id: "p1", name: "Mimi", kind: "cat", avoid: ["chicken"] }, { id: "p2", name: "Balu", kind: "dog", avoid: ["grain"] }], products: {} };
+const AVOID = ["chicken", "turkey", "duck", "beef", "pork", "lamb", "rabbit", "fish", "egg", "milk", "grain", "wheat", "corn", "soy", "potato", "pea"];
+const petChecksOf = (name) => {
+  const cat = /katze|cat/i.test(name), dog = /hund|dog/i.test(name);
+  if (!cat && !dog) return [];
+  const known = demoPets.products[name] && demoPets.products[name].ingredients;
+  return demoPets.animals.filter((a) => a.avoid.length && (a.kind === "cat" ? cat : a.kind === "dog" ? dog : true)).map((a) => {
+    const named = a.avoid.filter((x) => x === "chicken" && /huhn|chicken/i.test(`${name} ${known || ""}`));
+    return { id: a.id, name: a.name, level: named.length ? "contains" : known ? "not_listed" : "unknown", terms: named.length ? named : a.avoid };
+  });
+};
+function demoPetCall(msg) {
+  const names = de ? ["Katzen-Nassfutter Huhn", "Hunde-Trockenfutter"] : ["Wet cat food chicken", "Dry dog food"];
+  if (msg.type === "larder/pet_check") return { items: msg.items.map((i) => petChecksOf(i.content)) };
+  if (msg.type === "larder/pet_animal_save") {
+    const animal = { id: msg.animal_id || `p${Date.now()}`, name: msg.name, kind: msg.kind, avoid: msg.avoid };
+    const at = demoPets.animals.findIndex((a) => a.id === animal.id);
+    if (at < 0) demoPets.animals.push(animal);
+    else demoPets.animals[at] = animal;
+    return { animal };
+  }
+  if (msg.type === "larder/pet_animal_delete") {
+    demoPets.animals = demoPets.animals.filter((a) => a.id !== msg.animal_id);
+    return {};
+  }
+  if (msg.type === "larder/pets") return { animals: demoPets.animals, avoid: AVOID,
+    products: [{ name: names[0], food: "wet", count: 18, checks: petChecksOf(names[0]), amounts: { p1: { amount: 2, unit: "pcs" } }, days: 9 }, { name: names[1], food: "dry", count: 1, checks: petChecksOf(names[1]), amounts: { p2: { amount: 250, unit: "g" } }, days: 40 }],
+    cost: { total: 48.3, animals: { p1: 30.35, p2: 17.95 }, unpriced: [] } };
+  const own = (demoPets.products[msg.content] ||= {});
+  if (msg.type === "larder/pet_product_save") for (const k of ["food", "ingredients", "source", "feed_type", "analysis", "amounts"]) if (k in msg) own[k] = msg[k];
+  const dry = /trocken|dry/i.test(msg.content);
+  const food = own.food || (dry ? "dry" : "wet");
+  return { food, amounts: own.amounts || (dry ? { p2: { amount: 250, unit: "g" } } : { p1: { amount: 2, unit: "pcs" } }), animals: demoPets.animals, checks: petChecksOf(msg.content), code: true,
+    opened_default: { wet: 2, dry: 30 }[food], ingredients: own.ingredients, source: own.ingredients ? own.source : undefined, feed_type: own.feed_type, analysis: own.analysis, found: false };
 }
 // 7.41 (#495): own prices over time
 function demoTrend() {
@@ -486,7 +526,8 @@ const hass = {
       return { known: 6, size, basis: "kg", value, usual, low: 8.95, lowest, last: lowest, count: 6, percent: Math.round((value / usual - 1) * 100),
         level: value <= 8.95 ? "best" : value <= usual * 0.95 ? "good" : value <= usual * 1.05 ? "usual" : "high" };
     }
-    if (msg.type === "larder/pet_set") return {};
+    if (msg.type === "larder/pet_set") return { pets: { pattern: "katzen|hunde|cat food|dog food", own: Object.fromEntries(msg.contents.map((c) => [c.toLowerCase(), msg.pet])) } };
+    if (/^larder\/pet(s$|_)/.test(msg.type)) return demoPetCall(msg);
     if (msg.type === "larder/take_why") return { id: "j4", why: msg.why };
     if (msg.type === "larder/why_recent") return { recent: [{ text: de ? "für Oma" : "for Grandma", thrown: false }, { text: de ? "Picknick" : "Picnic", thrown: false }] };
     if (msg.type === "larder/mixes" || msg.type.startsWith("larder/mix_")) return demoMixCall(msg);
@@ -535,9 +576,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.41.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.42.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.41.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.42.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
@@ -579,6 +620,8 @@ const hass = {
       "4": { status: "unknown", code: "4006040000000", name: de ? "Kokosmilch" : "Coconut milk", product: { brand: "Aroy-D" }, product_type: "food" },
     })[msg.code];
     if (msg.type === "larder/household_statistics") {
+      if (msg.pets) return { months: [2, 1, 0].map((n) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - n); return { month: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, pieces: [58, 61, 52][n], cost: [46.2, 49.1, 41.7][n], priced: true }; }),
+        products: [{ key: "a", name: de ? "Katzen-Nassfutter Huhn" : "Wet cat food chicken", piece: de ? "Beutel" : "pouches", pieces: 171, pieces_per_month: 57, cost: 85.4, cost_per_month: 28.45, complete: true }, { key: "b", name: de ? "Hunde-Trockenfutter" : "Dry dog food", piece: "", pieces: 2, pieces_per_month: 0.7, cost: 47.2, cost_per_month: 15.73, complete: true }], cost_per_month: 44.18, complete: true };
       const m = (n) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
       return {
         months: [[5, 0, 0], [4, 14, 6.2], [3, 22, 9.8], [2, 19, 8.4], [1, 25, 11.1], [0, 12, 5.3]].map(([n, pieces, cost]) => ({ month: m(n), pieces, cost, priced: true })),
@@ -610,7 +653,7 @@ const hass = {
     if (msg.type === "larder/season") return { month: new Date().getMonth() + 1, now: de ? ["Grünkohl", "Rosenkohl", "Feldsalat", "Pastinaken", "Äpfel"] : ["Kale", "Brussels sprouts", "Lamb's lettuce", "Parsnips", "Apples"],
       entries: (de ? [["Äpfel", [8, 9, 10, 11, 12, 1, 2, 3]], ["Erdbeeren", [5, 6, 7]], ["Feldsalat", [10, 11, 12, 1, 2, 3]], ["Grünkohl", [11, 12, 1, 2]], ["Kürbis", [8, 9, 10, 11]], ["Spargel", [4, 5, 6]]] : [["Apples", [8, 9, 10, 11, 12, 1, 2, 3]], ["Asparagus", [4, 5, 6]], ["Kale", [11, 12, 1, 2]], ["Lamb's lettuce", [10, 11, 12, 1, 2, 3]], ["Pumpkin", [8, 9, 10, 11]], ["Strawberries", [5, 6, 7]]]).map(([name, months], i) => ({ id: `s${i}`, name, months, builtin: true, changed: false })) };
     if (msg.type === "larder/season_save" || msg.type === "larder/season_delete") return { entries: [], now: [] };
-    if (msg.type === "larder/settings") return { recipe_days: 3, soon_days: 3, warranties: appliances(de).filter((a) => a.status === "soon").map(({ id, name, until, days_left }) => ({ id, name, until, days_left })) };
+    if (msg.type === "larder/settings") return { pets: { pattern: "katzen|hunde|cat food|dog food", own: {} }, recipe_days: 3, soon_days: 3, warranties: appliances(de).filter((a) => a.status === "soon").map(({ id, name, until, days_left }) => ({ id, name, until, days_left })) };
     if (msg.type === "larder/appliance_save") return { appliance: { ...(appliances(de).find((a) => a.id === msg.appliance_id) || { id: "new", photos: {}, status: "none", until: null }), ...Object.fromEntries(Object.entries(msg).filter(([, v]) => v !== null)), ...(msg.device_ids ? { devices: msg.device_ids.map((id) => ({ id, name: { h1: "NetBox NB 420", h2: "Volume 1", h3: "Volume 2", h6: "TV" }[id] || (de ? "Gerät" : "Device") })) } : {}) } };
     if (msg.type === "larder/appliance_devices") return { devices: [
       { id: "h1", name: "NetBox NB 420", brand: "NetBox", model: "NB 420", area: de ? "Büro" : "Office", integration: "NetBox", appliance: { id: "a4", name: "NAS" } },
@@ -665,10 +708,10 @@ const hass = {
     ] };
     if (msg.type === "larder/shopping_mode") return { order: [], store: msg.store || null, stores: [{ name: "Rewe", products: 6 }, { name: "Aldi", products: 3 }], items: (de ? [
       ["Bananen", "produce", false], ["Äpfel", "produce", false], ["Vollkornbrot", "bakery", true], ["Milch", "fridge", true], ["Gouda", "fridge", true],
-      ["Penne (Barilla, 500 g)", "pasta", true], ["Gehackte Tomaten (Mutti, 400 g)", "canned", true], ["Wasserkiste", "drinks", false], ["Klopapier (Zewa, 2 Packungen)", "drugstore", true],
+      ["Penne (Barilla, 500 g)", "pasta", true], ["Gehackte Tomaten (Mutti, 400 g)", "canned", true], ["Wasserkiste", "drinks", false], ["Klopapier (Zewa, 2 Packungen)", "drugstore", true], ["Katzen-Nassfutter Huhn", "drugstore", true],
     ] : [
       ["Bananas", "produce", false], ["Apples", "produce", false], ["Wholemeal bread", "bakery", true], ["Milk", "fridge", true], ["Gouda", "fridge", true],
-      ["Penne (Barilla, 500 g)", "dry", true], ["Chopped tomatoes (Mutti, 400 g)", "dry", true], ["Crate of water", "drinks", false], ["Toilet paper (Zewa, 2 packs)", "drugstore", true],
+      ["Penne (Barilla, 500 g)", "dry", true], ["Chopped tomatoes (Mutti, 400 g)", "dry", true], ["Crate of water", "drinks", false], ["Toilet paper (Zewa, 2 packs)", "drugstore", true], ["Wet cat food chicken", "drugstore", true],
     ]).map(([summary, section, known], i) => ({ ...(i === 4 ? { offer: { title: "Gouda jung 400 g", shop: "Lidl", price: 2.79, regular: 3.49, rating: { level: "good", basis: "kg", value: 6.98, usual: 8.73, low: 6.73, lowest: { day: day(-140), price: 2.69, store: "Aldi" }, percent: -20, count: 7 } } } : {}), list: "todo.einkaufen", list_name: "Einkaufen", uid: `s${i}`, summary, section, known,
       price: [null, 2.49, 2.99, 1.19, 3.49, 1.79, 0.99, 5.99, 4.49][i], description: i === 3 ? (de ? "2× · fettarm" : "2× · low-fat") : "" })) };
     if (msg.type === "larder/shopping_templates") return { templates: de ? [{ key: "grillen", name: "Grillen", items: ["Würstchen", "Grillkäse", "Kohle"] }, { key: "pizza", name: "Pizza-Abend", items: ["Mehl", "Hefe", "Mozzarella"] }] : [{ key: "bbq", name: "Barbecue", items: ["Sausages", "Halloumi", "Charcoal"] }, { key: "pizza", name: "Pizza night", items: ["Flour", "Yeast", "Mozzarella"] }] };
@@ -793,6 +836,11 @@ const hass = {
       : { key: "b", content: "Boiled eggs", area: "Fridge", vacuum: false, days: 7, suggested: 5, direction: "shorter", count: 2 }] };
     if (msg.type === "larder/shopping_lists") return { lists: ["todo.einkaufsliste"] };
     if (msg.type === "larder/recent_products") return { items: (de ? ["Senf", "Haferflocken", "Tomaten gehackt", "Milch"] : ["Mustard", "Oats", "Chopped tomatoes", "Milk"]).map((content) => ({ content, area: de ? "Vorratskammer" : "Pantry", compartment: "" })) };
+    if (msg.type === "larder/product_history" && petChecksOf(msg.content || "").length) {
+      const dry = /trocken|dry/i.test(msg.content);
+      return { name: msg.content, summary: { count: 0 }, records: [], product: { key: msg.content.toLowerCase(), name: msg.content, kind: "household", count: dry ? 1 : 18, min: 0, pack_size: dry ? 1 : 12, piece: dry ? "" : de ? "Beutel" : "pouches",
+        package: dry ? "10 kg" : "85 g", price: { price: dry ? 23.6 : 5.99, source: "own" }, places: [{ device_id: dry ? "demo27" : "demo26", area: areas.utility, compartment: de ? "Regal" : "Shelf", count: dry ? 1 : 18 }] } };
+    }
     if (msg.type === "larder/product_history") return {
       name: msg.content || (de ? "Schinken" : "Ham"), // 6.35 (#337): the product that was tapped
       summary: { count: 6, per_year: 5, avg_days: 6, eaten: 4, thrown: 2, thrown_value: 4.98 },

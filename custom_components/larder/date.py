@@ -340,6 +340,10 @@ class LarderBestBefore(DateEntity, LarderResettable):
             tip = {"de": f"Nach dem Öffnen: {when} ({origin}).", "en": f"After opening: {when} ({origin}).",
                    "fr": f"Après ouverture : {when} ({origin}).", "nl": f"Na openen: {when} ({origin})."}[lang]
             return days, {"source": "product", "tip": tip, "basis": own.get("name", content)}
+        from .pet_food import async_opened_days as pet_days  # noqa: PLC0415 - 7.42 (#496)
+
+        if content.strip() and (days := await pet_days(self.hass, content)):
+            return days, {"source": "table", "basis": content}
         content_state = self._sibling_state("text", "content")
         row, _ = stock.table_row(content, dict(content_state.attributes) if content_state else None)
         try:
