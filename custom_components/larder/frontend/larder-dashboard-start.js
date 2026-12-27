@@ -201,6 +201,7 @@ export function installStart(Dashboard, deps) {
       this.putAwayReminder && this.putAwayReminder(), // 6.18 (#298): details left for later
       this.batteryReminder && this.batteryReminder(), // 6.22 (Block 70)
       this.warrantyLine(), // 7.34 (Block 119)
+      this.claimLine(), // 7.43 (#497)
       this.openTakeLine(), // 7.26 (#462)
       this.stocktakeReminder && this.stocktakeReminder(), // 6.26 (#182)
       this.notifyReminder && this.notifyReminder(), // 6.28 (#321)

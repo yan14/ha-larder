@@ -420,6 +420,24 @@ export const STYLE = `
   .devicelist .barcoderow:disabled { opacity: 0.5; cursor: default; }
   .appliancecare { margin: 14px 0; }
   .appliancecare h3 { margin: 0 0 6px; font-size: 15px; }
+  .applianceclaims { margin: 14px 0; }
+  .applianceclaims h3 { margin: 0 0 6px; font-size: 15px; }
+  .applianceclaims p { margin: 0; }
+  .claim, .contact { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 8px 0; }
+  .claim { padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 10px; }
+  .claimhead { font-weight: 500; }
+  .claimproblem { white-space: pre-line; overflow-wrap: anywhere; }
+  .claim button.link, .contact button.link { min-height: 40px; }
+  .claimform { margin: 8px 0; padding: 4px 12px 12px; border: 1px solid var(--divider-color); border-radius: 10px; }
+  .claimform h4 { margin: 8px 0 2px; font-size: 15px; }
+  .claimform label { margin-top: 10px; }
+  .dialog .claimform textarea { min-height: 60px; }
+  .applianceclaims .sub { font-size: 13px; color: var(--secondary-text-color); }
+  .claimtext { align-self: stretch; }
+  .claimtext textarea { width: 100%; box-sizing: border-box; min-height: 190px; }
+  .claimtext .readbuttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  .claimtext summary, .applianceclaims summary { cursor: pointer; padding: 10px 0; color: var(--primary-color); font-weight: 500; }
+  a.contactlink { display: inline-flex; align-items: center; min-height: 40px; color: var(--primary-color); overflow-wrap: anywhere; }
   .appliancephotos { display: flex; flex-wrap: wrap; gap: 12px; }
   .appliancephoto { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .appliancephoto img { display: block; max-width: 150px; max-height: 200px; border-radius: 8px; border: 1px solid var(--divider-color); }

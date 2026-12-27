@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.43:** **🛠 Claims and contacts** – an appliance shows what was reported, when to ask again and how to reach maker and shop.
+>
 > **7.42:** **🐾 Our animals** – Larder warns when food contains something an animal must not have, and shows how long it lasts.
 >
 > **7.41:** **💶 Comparing prices** – Larder shows what got dearer, where there is less in the pack and whether a price in the store is good.
->
-> **7.40:** **🌡 Too warm or a power cut** – Larder shows what can stay, what to use today and what is better thrown away.
 
 All versions: [changelog](CHANGELOG.md).
 

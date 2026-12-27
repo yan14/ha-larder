@@ -10,6 +10,7 @@ Waschmaschine, Bohrer, Handy: Seit 7.34 merkt sich Larder, wann du ein Gerät ge
 - **[Was du eintragen kannst](#was-du-eintragen-kannst)**
 - **[Kassenbon und Typenschild lesen lassen](#kassenbon-und-typenschild-lesen-lassen)**
 - **[Mit Home Assistant verknüpfen](#mit-home-assistant-verknüpfen)**
+- **[Wenn etwas kaputtgeht](#wenn-etwas-kaputtgeht)**: [Kontakte von Hersteller und Laden](#kontakte-von-hersteller-und-laden) · [Ein Beleg für mehrere Geräte](#ein-beleg-für-mehrere-geräte)
 - **[Wartung am Gerät](#wartung-am-gerät)**
 - **[Geräte finden](#geräte-finden)**
 - **[Erinnerung vor dem Ende](#erinnerung-vor-dem-ende)**
@@ -56,6 +57,28 @@ NAS, Kamera, Saugroboter: Manche Geräte kennt Home Assistant schon. Seit 7.39 k
 
 Das Gerät in Home Assistant wird dabei nie verändert.
 
+## Wenn etwas kaputtgeht
+
+Seit 7.43, an jedem Gerät:
+
+- **🛠 Reklamation:** was kaputt ist, bei wem und wann gemeldet, Vorgangsnummer. Danach *eingeschickt* und *erledigt* mit Ergebnis (repariert, ersetzt, Geld zurück, abgelehnt). Erledigtes bleibt als Verlauf.
+- **Nachfragen am** ist freiwillig. An dem Tag steht es auf der Startseite, vorher nicht.
+- **Ersetzt?** Trag die neue Seriennummer ein, die alte bleibt bei der Reklamation. Ob eine neue Garantie beginnt, steht in deinen Unterlagen: Larder fragt nur nach dem Datum.
+- **📋 Text für die Reklamation** enthält Gerät, Seriennummer, Kaufdatum und was nicht geht. Du kannst ihn ändern, kopieren oder als E-Mail öffnen. Gesendet wird nichts von selbst.
+
+### Kontakte von Hersteller und Laden
+
+Support-Seite, Telefon, E-Mail, Adresse, Öffnungszeiten: einmal je Marke oder Laden eintragen, dann stehen sie an allen Geräten davon. Ein Tipp ruft an, schreibt, öffnet die Seite oder die Karte (OpenStreetMap, dabei geht die Adresse dorthin).
+
+- **🧾 Vom Beleg lesen** ✨ übernimmt, was vom Laden auf dem gespeicherten Kassenbon steht. Bitte vergleichen, gespeichert wird erst mit *Speichern*.
+- Alle Felder leeren entfernt den Kontakt.
+
+> **Larder bringt keine Nummern mit** und lässt auch die KI keine nennen: Sie veralten, und falsche Support-Nummern sind eine verbreitete Betrugsmasche. Nimm sie von der Rechnung, aus der Anleitung oder von der Seite des Herstellers.
+
+### Ein Beleg für mehrere Geräte
+
+Zwei Geräte auf einer Rechnung? **🧾 Beleg eines anderen Geräts nehmen** zeigt dasselbe Foto auch hier. Es ist nur einmal gespeichert und wird erst gelöscht, wenn es kein Gerät mehr nutzt. Fehlen Kaufdatum oder Laden, kommen sie mit.
+
 ## Wartung am Gerät
 
 Filter wechseln, entkalken, Trommel reinigen: Unter **🔁 Wartung** steht am Gerät, was wann dran ist.
@@ -84,7 +107,7 @@ Die 🔍 Suche oben findet Geräte nach Name, Marke, Modell, Seriennummer, Raum,
 
 ## Für eigene Automationen
 
-`larder.get_appliances` liefert `count`, `appliances`, `summary` und `speech`. Ohne Angaben kommen die Geräte, deren Garantie bald endet; mit `days` die der nächsten Tage; mit `only_ending: false` alle. Preis, Seriennummer, Fotos und Verknüpfungen sind nie dabei.
+`larder.get_appliances` liefert `count`, `appliances`, `summary` und `speech`. Ohne Angaben kommen die Geräte, deren Garantie bald endet; mit `days` die der nächsten Tage; mit `only_ending: false` alle. Preis, Seriennummer, Fotos, Verknüpfungen, Kontakte und Reklamationen sind nie dabei.
 
 ## Wo die Daten liegen
 

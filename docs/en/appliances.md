@@ -10,6 +10,7 @@ Washing machine, drill, phone: since 7.34 Larder remembers when you bought an ap
 - **[What you can enter](#what-you-can-enter)**
 - **[Have the receipt and the name plate read](#have-the-receipt-and-the-name-plate-read)**
 - **[Link with Home Assistant](#link-with-home-assistant)**
+- **[When something breaks](#when-something-breaks)**: [Contacts of makers and shops](#contacts-of-makers-and-shops) · [One receipt for several appliances](#one-receipt-for-several-appliances)
 - **[Maintenance at the appliance](#maintenance-at-the-appliance)**
 - **[Finding appliances](#finding-appliances)**
 - **[Reminder before the end](#reminder-before-the-end)**
@@ -56,6 +57,28 @@ NAS, camera, robot vacuum: Home Assistant already knows some appliances. Since 7
 
 The device in Home Assistant is never changed.
 
+## When something breaks
+
+Since 7.43, at every appliance:
+
+- **🛠 Claim:** what is broken, whom you told and when, the case number. Then *sent in* and *done* with the result (repaired, replaced, refunded, refused). Finished claims stay as history.
+- **Ask again on** is optional. On that day it is on the start page, not before.
+- **Replaced?** Enter the new serial number, the old one stays with the claim. Whether a new warranty starts is in your papers: Larder only asks for the date.
+- **📋 Text for the claim** has the appliance, serial number, purchase date and what does not work. You can change it, copy it or open it as an e-mail. Nothing is sent by itself.
+
+### Contacts of makers and shops
+
+Support page, phone, e-mail, address, opening hours: enter them once per brand or shop, and they are at all its appliances. A tap calls, writes, opens the page or the map (OpenStreetMap, which then gets the address).
+
+- **🧾 Read from the receipt** ✨ takes over what the saved receipt says about the shop. Please compare; nothing is saved before *Save*.
+- Emptying all fields removes the contact.
+
+> **Larder brings no numbers along** and does not let the AI name any: they go out of date, and wrong support numbers are a common fraud. Take them from the invoice, the manual or the maker's own page.
+
+### One receipt for several appliances
+
+Two appliances on one invoice? **🧾 Use the receipt of another appliance** shows the same photo here, too. It is stored only once and deleted when no appliance uses it any more. A missing purchase date or shop comes along.
+
 ## Maintenance at the appliance
 
 Changing the filter, descaling, cleaning the drum: **🔁 Maintenance** at the appliance shows what is due when.
@@ -84,7 +107,7 @@ The 🔍 search at the top finds appliances by name, brand, model, serial number
 
 ## For your own automations
 
-`larder.get_appliances` returns `count`, `appliances`, `summary` and `speech`. Without options you get the appliances whose warranty ends soon; with `days` those of the next days; with `only_ending: false` all of them. Price, serial number, photos and links are never included.
+`larder.get_appliances` returns `count`, `appliances`, `summary` and `speech`. Without options you get the appliances whose warranty ends soon; with `days` those of the next days; with `only_ending: false` all of them. Price, serial number, photos, links, contacts and claims are never included.
 
 ## Where the data is
 

@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.43.0
+
+Block 128: warranty, part 3 (#497). Belongs to the feature *Appliances*.
+
+- **Claims** at an appliance: reported, sent in, done with the result, each with its day, case number and note. A day to ask again is optional and shown on the start page only when it has come. Finished claims stay as history; after a replacement the old serial number stays with the claim.
+- **Text for the claim** with appliance, serial number and purchase date to copy or to open as an e-mail. Nothing is sent by itself.
+- **Contacts** of makers and shops, entered once per brand or shop: call, write, open the page or the map. The address and phone number of the shop can be read from the saved receipt (AI, only when asked, checked before saving). There is no built-in list and no number from an AI's own knowledge.
+- **One receipt for several appliances:** the photo is stored once and deleted only when no appliance uses it any more.
+- Prices, serial numbers, photos, contacts and claims are not in actions, events or notifications; `larder.get_appliances` and the CSV are unchanged.
+- For developers: `larder/appliances` has the optional fields `claims`, `contacts` and `receipt_shared`, `larder/settings` has `claims_due`; new commands `larder/appliance_claim_save`, `appliance_claim_remove`, `appliance_contact_save`, `appliance_receipt_share`.
+
 ## 7.42.0
 
 Block 127: pets, part 2 (#496). Only while the feature *Pets* is on (off by default).

@@ -70,6 +70,8 @@ function appliances(de) {
   const one = (id, name, brand, model, area, bought, left, price, extra = {}) => ({ id, name, brand, model, area, bought: day(bought), warranty_months: 24, remind_days: 30, until: day(left), days_left: left, status: left < 0 ? "ended" : left <= 30 ? "soon" : "ok", price, photos: {}, ...extra });
   return [
     one("a1", de ? "Waschmaschine" : "Washing machine", "AquaDrum", "AD 814", de ? "Bad" : "Bathroom", -714, 16, 649, { shop: de ? "Elektro Huber" : "Huber Electrics", receipt_place: de ? "Ordner Garantie" : "Warranty folder", manual_url: "https://example.com/manual.pdf", serial: "81-2204-993",
+      claims: [{ id: "c1", status: "sent", problem: de ? "Schleudert nicht mehr, Fehler E18" : "No longer spins, error E18", to: "shop", number: "R-20714", reported: day(-12), sent: day(-8), remind_on: day(0) }, { id: "c0", status: "done", result: "repaired", problem: de ? "Tür schließt nicht" : "Door does not close", to: "shop", reported: day(-300), done: day(-290) }],
+      contacts: { shop: { kind: "shop", name: de ? "Elektro Huber" : "Huber Electrics", phone: "0821 000000", email: "service@example.com", address: de ? "Beispielweg 1\n86150 Augsburg" : "1 Sample Road\nAugsburg", hours: de ? "Mo–Fr 9–18 Uhr" : "Mon–Fri 9 am–6 pm" } },
       maintenance: [{ key: "f", name: de ? "Flusensieb reinigen" : "Clean the lint filter", months: 3, last: day(-93), due: day(-2), days: -2, stock: 0 }, { key: "d", name: de ? "Trommel reinigen" : "Clean the drum", months: 2, last: day(-20), due: day(40), days: 40, stock: 0 }] }),
     one("a4", "NAS", "NetBox", "NB 420", de ? "Büro" : "Office", -400, 330, 489, { devices: [{ id: "h1", name: "NetBox NB 420" }, { id: "h2", name: "Volume 1" }] }),
     one("a5", de ? "Türklingel" : "Doorbell", "Ringo", "D2", de ? "Flur" : "Hallway", -300, 430, 129, { devices: [{ id: "h9", name: de ? "Klingel" : "Doorbell", missing: true }] }),
@@ -576,9 +578,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.42.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.43.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.42.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.43.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
@@ -653,7 +655,7 @@ const hass = {
     if (msg.type === "larder/season") return { month: new Date().getMonth() + 1, now: de ? ["Grünkohl", "Rosenkohl", "Feldsalat", "Pastinaken", "Äpfel"] : ["Kale", "Brussels sprouts", "Lamb's lettuce", "Parsnips", "Apples"],
       entries: (de ? [["Äpfel", [8, 9, 10, 11, 12, 1, 2, 3]], ["Erdbeeren", [5, 6, 7]], ["Feldsalat", [10, 11, 12, 1, 2, 3]], ["Grünkohl", [11, 12, 1, 2]], ["Kürbis", [8, 9, 10, 11]], ["Spargel", [4, 5, 6]]] : [["Apples", [8, 9, 10, 11, 12, 1, 2, 3]], ["Asparagus", [4, 5, 6]], ["Kale", [11, 12, 1, 2]], ["Lamb's lettuce", [10, 11, 12, 1, 2, 3]], ["Pumpkin", [8, 9, 10, 11]], ["Strawberries", [5, 6, 7]]]).map(([name, months], i) => ({ id: `s${i}`, name, months, builtin: true, changed: false })) };
     if (msg.type === "larder/season_save" || msg.type === "larder/season_delete") return { entries: [], now: [] };
-    if (msg.type === "larder/settings") return { pets: { pattern: "katzen|hunde|cat food|dog food", own: {} }, recipe_days: 3, soon_days: 3, warranties: appliances(de).filter((a) => a.status === "soon").map(({ id, name, until, days_left }) => ({ id, name, until, days_left })) };
+    if (msg.type === "larder/settings") return { pets: { pattern: "katzen|hunde|cat food|dog food", own: {} }, recipe_days: 3, soon_days: 3, claims_due: [{ id: "a1", name: de ? "Waschmaschine" : "Washing machine", since: "2026-01-01" }], warranties: appliances(de).filter((a) => a.status === "soon").map(({ id, name, until, days_left }) => ({ id, name, until, days_left })) };
     if (msg.type === "larder/appliance_save") return { appliance: { ...(appliances(de).find((a) => a.id === msg.appliance_id) || { id: "new", photos: {}, status: "none", until: null }), ...Object.fromEntries(Object.entries(msg).filter(([, v]) => v !== null)), ...(msg.device_ids ? { devices: msg.device_ids.map((id) => ({ id, name: { h1: "NetBox NB 420", h2: "Volume 1", h3: "Volume 2", h6: "TV" }[id] || (de ? "Gerät" : "Device") })) } : {}) } };
     if (msg.type === "larder/appliance_devices") return { devices: [
       { id: "h1", name: "NetBox NB 420", brand: "NetBox", model: "NB 420", area: de ? "Büro" : "Office", integration: "NetBox", appliance: { id: "a4", name: "NAS" } },
@@ -663,6 +665,14 @@ const hass = {
       { id: "h5", name: de ? "Saugroboter" : "Robot vacuum", brand: "Dusty", model: "V9", area: de ? "Wohnzimmer" : "Living room", integration: "Dusty" },
       { id: "h6", name: "TV", brand: "Panora", model: "55 QX", area: de ? "Wohnzimmer" : "Living room", integration: "Panora" },
     ] };
+    if (/^larder\/appliance_(claim|contact|receipt)_/.test(msg.type)) {
+      const { type, id, appliance_id, claim_id, kind, from_id, ...values } = msg;
+      const a = appliances(de).find((x) => x.id === appliance_id);
+      if (type.endsWith("claim_save")) a.claims = [...(a.claims || []).filter((c) => c.id !== claim_id), { ...((a.claims || []).find((c) => c.id === claim_id) || { id: "new" }), ...values }];
+      if (type.endsWith("claim_remove")) a.claims = a.claims.filter((c) => c.id !== claim_id);
+      if (type.endsWith("contact_save")) a.contacts = { ...a.contacts, [kind]: values };
+      return { appliance: a, claims_due: [] };
+    }
     if (msg.type === "larder/appliances") return { appliances: appliances(de) };
     if (msg.type === "larder/estimates") return { mode: "table", entries: de ? [
       { key: "a", content: "Bolognese-Sauce", area: "Gefrierschrank", vacuum: true, days: 135, tip: "", source: "table" },

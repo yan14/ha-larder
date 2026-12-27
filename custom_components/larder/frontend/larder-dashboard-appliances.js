@@ -269,6 +269,7 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
           row.append(el("span", `sub warranty ${a.status}`, state(hass, t, a)));
           const due = (a.maintenance || []).find((m) => m.days !== null && m.days <= 14); // the due ones come first
           if (due) row.append(el("span", "sub", `🔁 ${due.name} ${t.careDue(due.days)}`));
+          if (this.claimState(a)) row.append(el("span", "sub", this.claimState(a))); // 7.43 (#497)
           if ((a.devices || []).some((d) => d.missing)) row.append(el("span", "sub", t.haLost)); // 7.39 (#493)
           return row;
         }),
@@ -574,13 +575,15 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
       } else {
         box.append(button("", t.take(t[slot]), () => file.click(), `appliance-${slot}-take`));
       }
+      const share = slot === "receipt" ? this.receiptShare(a) : null; // 7.43 (#497)
+      if (share) box.append(share);
       box.append(file);
       photos.append(box);
     }
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.back, () => this.openAppliances(), "appliance-back"), button("submit", t.edit, () => this.editAppliance(a), "appliance-edit"));
     this._submit = null;
-    this._form.replaceChildren(el("h2", "", a.name), info, ...deviceBox(this, a), ...(!this.feature || this.feature("household") ? [careBox(this, a, status)] : []), photos, ...((a.photos || {}).receipt ? [] : [el("p", "hint", t.photoNote)]), status, buttons);
+    this._form.replaceChildren(el("h2", "", a.name), info, ...deviceBox(this, a), ...(!this.feature || this.feature("household") ? [careBox(this, a, status)] : []), this.claimBox(a), this.contactBox(a), photos, ...((a.photos || {}).receipt ? [] : [el("p", "hint", t.photoNote)]), status, buttons);
     this._overlay.hidden = false;
   };
 
@@ -804,6 +807,7 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
         try {
           await hass.callWS({ type: `${DOMAIN}/appliance_remove`, appliance_id: a.id });
           this.setWarranties((this._warranties || []).filter((w) => w.id !== a.id));
+          this.setClaimsDue((this._claimsDue || []).filter((c) => c.id !== a.id));
           await this.openAppliances(t.removed(a.name));
         } catch {
           error.textContent = t.failed;

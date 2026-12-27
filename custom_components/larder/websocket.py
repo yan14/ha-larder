@@ -12,6 +12,7 @@ from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
+from .appliance_claims import async_claims_due
 from .appliances import async_ending
 from .const import CONF_CC, CONF_VACUUM_DEFAULT, DOMAIN, EVENT_DOSE_SCANNED, KIND_BAG, SIGNAL_SETTINGS_CHANGED
 from .devices import device_of
@@ -255,6 +256,7 @@ async def ws_settings(
             "ai_everyone": bool(getattr(estimator, "ai_everyone", False)),
             # 7.34 (Block 119): for the start page, without a request of its own
             "warranties": await async_ending(hass),
+            **({"claims_due": due} if (due := await async_claims_due(hass)) else {}),  # 7.43 (#497)
         },
     )
 

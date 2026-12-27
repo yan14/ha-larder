@@ -8,7 +8,8 @@ served through signed addresses. Nothing goes online.
 The warranty ends on a date typed in, or so many months after the purchase. From `remind_days` before the end on, the
 dashboard says so on the start page, `calendar.larder` has the day, and `larder.get_appliances` serves the notification
 (blueprint `warranty_reminder`). Maintenance (7.37, #492) is a change interval (changes.py) that belongs to an appliance:
-remembered there, reminded there, only shown here as well. Devices of Home Assistant can be linked (appliance_devices.py, #493). The feature *Appliances* switches all of it off; the data stays.
+remembered there, reminded there, only shown here as well. Devices of Home Assistant can be linked (appliance_devices.py, #493). Claims, contacts and
+shared receipts (7.43, #497) are in appliance_claims.py. The feature *Appliances* switches all of it off; the data stays.
 """
 
 from __future__ import annotations
@@ -32,6 +33,17 @@ from homeassistant.helpers import area_registry as ar, config_validation as cv
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .appliance_claims import (
+    NO_PHOTO,
+    async_set_receipt,
+    async_setup_claims,
+    clean_claim,
+    clean_contact,
+    contact_key,
+    contacts_of,
+    receipt_key,
+    receipt_users,
+)
 from .appliance_devices import DEVICE_IDS, linked, public_devices, ws_appliance_devices
 from .changes import async_forget_appliance, async_maintenance
 from .const import DOMAIN
@@ -111,6 +123,9 @@ def warranty_end(item: dict[str, Any]) -> date | None:
 
 def _checked(item: dict[str, Any]) -> dict[str, Any]:
     """7.39 (#493): links that are not readable are left out, the appliance stays."""
+    if "claims" in item:  # 7.43 (#497)
+        claims = [c for raw in item["claims"] if (c := clean_claim(raw))] if isinstance(item["claims"], list) else []
+        item = {**{k: v for k, v in item.items() if k != "claims"}, **({"claims": claims} if claims else {})}
     if "devices" not in item:
         return item
     good = [d for d in item["devices"] if isinstance(d, dict) and isinstance(d.get("id"), str) and isinstance(d.get("name"), str)] if isinstance(item["devices"], list) else []
@@ -123,6 +138,7 @@ class Appliances:
         self.folder = PictureFolder(hass, FOLDER, URL)
         self._store: Store[dict[str, Any]] = Store(hass, 1, STORAGE_KEY)
         self.items: dict[str, dict[str, Any]] = {}
+        self.contacts: dict[str, dict[str, Any]] = {}  # 7.43 (#497): "maker:miele" → phone, address …
 
     async def async_load(self) -> None:
         await self.folder.async_load()
@@ -132,9 +148,10 @@ class Appliances:
         self.items = {
             str(i["id"]): _checked(i) for i in data.get("appliances") or [] if isinstance(i, dict) and i.get("id") and str(i.get("name") or "").strip()
         }
+        self.contacts = {contact_key(c["kind"], c["name"]): c for raw in data.get("contacts") or [] if (c := clean_contact(raw))}
 
-    async def _async_write(self) -> None:
-        await self._store.async_save({"appliances": list(self.items.values())})
+    async def async_write(self) -> None:
+        await self._store.async_save({"appliances": list(self.items.values()), **({"contacts": list(self.contacts.values())} if self.contacts else {})})
 
     async def async_save(self, item_id: str | None, values: dict[str, Any]) -> dict[str, Any]:
         """Create (no id) or change an appliance; a field that is not sent stays, None or "" clears it."""
@@ -149,14 +166,15 @@ class Appliances:
         if not item.get("name"):
             raise ValueError("name")
         self.items[item["id"]] = item
-        await self._async_write()
+        await self.async_write()
         return item
 
     async def async_remove(self, item_id: str) -> None:
-        del self.items[item_id]
-        for slot in SLOTS:
-            await self.folder.async_save(f"{item_id}-{slot}", None)
-        await self._async_write()
+        key = receipt_key(self.items.pop(item_id))
+        await self.folder.async_save(f"{item_id}-plate", None)
+        if key != NO_PHOTO and not receipt_users(self.items, key, item_id):  # 7.43: others may show the same receipt
+            await self.folder.async_save(f"{key}-receipt", None)
+        await self.async_write()
 
     def public(self, item: dict[str, Any], today: date | None = None) -> dict[str, Any]:
         """An appliance for the dashboard: with the end of the warranty, days left, room and photo addresses."""
@@ -165,15 +183,20 @@ class Appliances:
         left = (until - today).days if until else None
         remind = item.get("remind_days", REMIND_DAYS)
         area = ar.async_get(self.hass).async_get_area(item["area_id"]) if item.get("area_id") else None
-        photos = {slot: url for slot in SLOTS if (url := self.folder.url(f"{item['id']}-{slot}"))}
+        key = receipt_key(item)
+        photos = {slot: url for slot in SLOTS if (url := self.folder.url(f"{key if slot == 'receipt' else item['id']}-{slot}"))}
+        shared = sorted((i["name"] for i in receipt_users(self.items, key, item["id"])), key=str.casefold) if "receipt" in photos else []
+        contacts = contacts_of(self.contacts, item)
         return {
-            **item,
+            **{k: v for k, v in item.items() if k != "receipt_key"},
             "remind_days": remind,
             "until": until.isoformat() if until else None,
             "days_left": left,
             "status": "none" if left is None else "ended" if left < 0 else "soon" if remind and left <= remind else "ok",
             "area": area.name if area else None,
             "photos": photos,
+            **({"receipt_shared": shared} if shared else {}),  # 7.43 (#497)
+            **({"contacts": contacts} if contacts else {}),
             **({"devices": public_devices(self.hass, item)} if item.get("devices") else {}),  # 7.39 (#493)
         }
 
@@ -253,7 +276,7 @@ _ID = vol.All(str, vol.Length(min=1, max=40))
 _DATE = vol.Any(None, "", vol.All(str, vol.Date()))
 
 
-async def _async_with_maintenance(hass: HomeAssistant, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+async def async_with_maintenance(hass: HomeAssistant, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """7.37 (#492): the recurring changes that belong to each appliance (changes.py) – for the dashboard only."""
     known = await async_maintenance(hass)
     return [{**i, "maintenance": known.get(i["id"], [])} for i in items]
@@ -263,7 +286,7 @@ async def _async_with_maintenance(hass: HomeAssistant, items: list[dict[str, Any
 @websocket_api.async_response
 @journal_user
 async def ws_appliances(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    connection.send_result(msg["id"], {"appliances": await _async_with_maintenance(hass, (await async_get_appliances(hass)).as_list())})
+    connection.send_result(msg["id"], {"appliances": await async_with_maintenance(hass, (await async_get_appliances(hass)).as_list())})
 
 
 @websocket_api.websocket_command(
@@ -309,7 +332,7 @@ async def ws_appliance_save(hass: HomeAssistant, connection: websocket_api.Activ
     except OverflowError:
         connection.send_error(msg["id"], "too_many", f"at most {MAX_APPLIANCES} appliances")
         return
-    connection.send_result(msg["id"], {"appliance": (await _async_with_maintenance(hass, [appliances.public(item)]))[0]})
+    connection.send_result(msg["id"], {"appliance": (await async_with_maintenance(hass, [appliances.public(item)]))[0]})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/appliance_remove", vol.Required("appliance_id"): _ID})
@@ -346,8 +369,11 @@ async def ws_appliance_photo(hass: HomeAssistant, connection: websocket_api.Acti
     if msg["data"] is not None and (data := decode_jpeg(msg["data"], MAX_PHOTO)) is None:
         connection.send_error(msg["id"], "invalid", "not a small JPEG")
         return
-    await appliances.folder.async_save(f"{item['id']}-{msg['slot']}", data)
-    connection.send_result(msg["id"], {"appliance": (await _async_with_maintenance(hass, [appliances.public(item)]))[0]})
+    if msg["slot"] == "receipt":
+        await async_set_receipt(appliances, item, data)  # 7.43 (#497): others may show the same one
+    else:
+        await appliances.folder.async_save(f"{item['id']}-{msg['slot']}", data)
+    connection.send_result(msg["id"], {"appliance": (await async_with_maintenance(hass, [appliances.public(item)]))[0]})
 
 
 @callback
@@ -359,6 +385,7 @@ def async_setup_appliances(hass: HomeAssistant) -> None:
     hass.http.register_view(AppliancePhotoView())
     for command in (ws_appliances, ws_appliance_save, ws_appliance_remove, ws_appliance_photo, ws_appliance_devices):
         websocket_api.async_register_command(hass, command)
+    async_setup_claims(hass)  # 7.43 (#497)
 
     async def handle(call: ServiceCall) -> dict[str, Any]:
         """For notifications: neither price, serial number nor photos."""
