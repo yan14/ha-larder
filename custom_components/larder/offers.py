@@ -362,6 +362,7 @@ async def async_needed(hass: HomeAssistant) -> list[dict[str, Any]]:
 
     One entry per product: {key, name, reason, count, offer, stock_up?}.
     """
+    from .price_trends import rate_offer  # noqa: PLC0415 - avoids an import cycle
     from .shopping_mode import _base_name, _open_items, shopping_lists  # noqa: PLC0415
     from .stock_data import async_get_stock  # noqa: PLC0415
     from .stock_view import stock_overview  # noqa: PLC0415
@@ -403,6 +404,7 @@ async def async_needed(hass: HomeAssistant) -> list[dict[str, Any]]:
         if offer is None:
             continue
         product = overview.get(key) or {}
+        offer = rate_offer(hass, stock, name, offer, today)  # 7.41 (#495)
         entry: dict[str, Any] = {"key": key, "name": name, "reason": reason, "count": int(product.get("count") or 0), "offer": offer}
         if hint := stock_up(product, today):
             entry["stock_up"] = hint

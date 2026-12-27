@@ -663,6 +663,33 @@ export const STYLE = `
   .boughtrow button[data-role="low-dismiss"] { border: 0; color: var(--secondary-text-color); padding: 6px 8px; }
   .stat.recall { border: 2px solid var(--error-color, #db4437); }
   .stat.recall h3 { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); }
+  .pricechart { margin: 10px 0 4px; }
+  .pricechart figcaption { font-size: 13px; color: var(--secondary-text-color); }
+  .pricechart svg { display: block; width: 100%; max-width: 520px; touch-action: pan-y; }
+  .pricechart .curve { fill: none; stroke: var(--primary-color); stroke-width: 2; stroke-linejoin: round; }
+  .pricechart .grid { stroke: var(--divider-color); stroke-width: 1; }
+  .pricechart .cross { stroke: var(--secondary-text-color); stroke-width: 1; stroke-dasharray: 2 3; }
+  .pricechart circle { fill: var(--primary-color); stroke: var(--card-background-color, #fff); stroke-width: 2; }
+  .pricechart circle.on { r: 6px; }
+  .pricechart text { font-size: 11px; fill: var(--secondary-text-color); }
+  .pricetrend .pricepoint { margin: 2px 0 8px; }
+  .pricechange { margin: 8px 0; font-weight: 500; }
+  .pricechange .sub, .pricelist .sub { display: block; font-weight: 400; font-size: 13px; color: var(--secondary-text-color); }
+  .pricetable, .pricecheck { margin: 8px 0; }
+  .pricetable summary, .pricecheck summary { cursor: pointer; padding: 10px 0; color: var(--primary-color); font-weight: 500; }
+  .pricetable table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .pricetable th, .pricetable td { text-align: left; vertical-align: top; padding: 6px 4px; border-top: 1px solid var(--divider-color); }
+  .pricetable th:last-child, .pricetable td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .pricetable td .sub { display: block; font-size: 12px; color: var(--secondary-text-color); }
+  .pricecheckrow { display: flex; gap: 8px; }
+  .dialog .pricecheckrow input { flex: 1 1 0; min-width: 0; }
+  .pricerating { font-weight: 500; white-space: nowrap; }
+  .offerline .pricerating { display: block; }
+  .pricebox h4 { margin: 14px 0 4px; font-size: 14px; }
+  .pricebox p { margin: 4px 0; }
+  .stat ul.pricelist { list-style: none; margin: 0; padding: 0; }
+  .pricelist li { padding: 8px 0; border-top: 1px solid var(--divider-color); }
+  .pricelist .name { margin-right: 8px; font-weight: 500; }
   .temperature .recallitem h3 { margin-top: 0; }
   .dialog label.temperaturehead { margin-top: 14px; }
   .dialog label.temperaturehead h3 { margin: 0; font-size: 15px; color: var(--primary-text-color); }

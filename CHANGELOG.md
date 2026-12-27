@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.41.0
+
+Block 126: your own prices over time (#495). Only while the feature *Prices* is on, and only with your own prices.
+
+- **Price curve** in the product view, per kg, litre or piece when the sizes are known, with all prices, stores and pack sizes in a table.
+- **Then and now:** *12 % cheaper than a year ago* with both prices and the day; without a price from a year ago the oldest one is named.
+- **Less in it:** a smaller pack for about the same price is pointed out.
+- **Good price?** in the product view and at an entry of the shopping list: best price so far, good, usual or more than usual – or why there is no verdict. Matching offers get the same verdict.
+- **Prices compared** in the statistics: the biggest changes, smaller packs and the usual month of shopping today and earlier, also by store. Missing prices are named, not estimated.
+- For developers: `larder/product_history` has the additional field `trend`, an offer the additional field `rating` (also in `larder.get_offers`), new commands `larder/price_overview` and `larder/price_check`. Everything else is unchanged, nothing new is stored.
+
 ## 7.40.0
 
 Block 125: too warm and power cut (#188), empty containers for other integrations (#498).

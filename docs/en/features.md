@@ -104,6 +104,7 @@ More: [Larder by voice](voice.md#larder-by-voice)
 ## 📊 Overview and data
 
 - [statistics](dashboard.md#statistics) with a goal for the share thrown away, rescue rate and streak *🔥 nothing thrown away*
+- [comparing prices](stock.md#comparing-prices): curve, cheaper or dearer than before, smaller packs, *Good price?*
 - [journal](dashboard.md#journal) of all bookings with *Undo*
 - data care, export and [import from Grocy](dashboard.md#import-from-grocy) 🔑
 - [diagnosis](dashboard.md#diagnosis) 🔑: how fast Larder starts and answers

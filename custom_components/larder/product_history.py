@@ -138,6 +138,10 @@ async def ws_product_history(hass: HomeAssistant, connection: websocket_api.Acti
         (p for p in stock_overview(hass, minimums, stock, {key}) if p["key"] == key and (p["count"] or p["min"] or p.get("auto"))),
         None,
     )
+    from .price_trends import product_trend  # noqa: PLC0415 - 7.41 (#495)
+
+    if trend := product_trend(hass, stock, msg["content"], dt_util.now().date()):
+        result["trend"] = trend
     # 7.22 (#435): the dishes and mixes it went into
     from .leisure_log import async_get_leisure_log  # noqa: PLC0415
     from .reasons import used_in  # noqa: PLC0415

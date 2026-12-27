@@ -7,6 +7,7 @@ Alles, was nicht in einer Dose steckt. Kurz: **＋** auf der Seite **Vorrat** le
 <!-- toc -->
 - **[Beutel und Packungen](#beutel-und-packungen)**
 - **[Bestand](#bestand)**
+- **[Preise vergleichen](#preise-vergleichen)**
 - **[Entnehmen](#entnehmen)**
 - **[Angebrochene Packungen](#angebrochene-packungen)**
 - **[Füllstand und Gewichte](#füllstand-und-gewichte)**
@@ -79,7 +80,7 @@ Ein Beutel funktioniert wie eine Dose (scannen, Portion entnehmen, **Geöffnet**
 
 **Nach Verbrauch nachkaufen**. **🔁 Nach Verbrauch nachkaufen** neben einem Produkt in der Bestands-Ansicht setzt es auf seine Einkaufsliste, sobald es laut Verbrauch nicht mehr bis zum nächsten Einkauf reicht – auch ohne Mindestbestand und bevor einer erreicht ist. Einmal pro Einkauf: solange es auf der Liste steht (oder innerhalb der Vorlaufzeit schon eingetragen wurde), kommt es nicht noch einmal dazu. Für eigene Benachrichtigungen gibt es das Ereignis `larder_auto_reorder`.
 
-**Preise und Wert.** Eine Packung kann einen **Preis** haben (eine Packung): im Packungs-Dialog, auf der Karte oder vom **📷 Kassenbon** gelesen. Larder merkt ihn sich je Produkt. Er lässt sich auch nachträglich in der **Produktansicht** ändern (💶 *Preis pro Packung*, optional mit Laden) – für alle Packungen genau dieses Produkts; die Datenpflege *Ohne Preis* öffnet sie direkt. Ohne eigenen Preis bekommen Packungen mit Strichcode eine Schätzung von [Open Prices](https://prices.openfoodfacts.org) (Open Food Facts, ODbL): den Median des letzten Jahres in Euro, markiert mit *(Open Prices)*. Die Karte einer Packung und die Bestands-Ansicht zeigen den Preis je Packung, den Wert jedes Produkts und den **Gesamtwert**; Statistik und Monatsbericht ergänzen **ca. X € weggeworfen**. Die Bestands-Ansicht zeigt einen **Preisverlauf**, sobald ein Produkt verschiedene eigene Preise hatte (*1,79 € → 1,99 € → 2,49 €*). Seit 7.36 bleibt jeder bezahlte Preis mit Laden und Packungsgröße über Jahre gespeichert, für spätere Vergleiche.
+**Preise und Wert.** Eine Packung kann einen **Preis** haben (eine Packung): im Packungs-Dialog, auf der Karte oder vom **📷 Kassenbon** gelesen. Larder merkt ihn sich je Produkt. Er lässt sich auch nachträglich in der **Produktansicht** ändern (💶 *Preis pro Packung*, optional mit Laden) – für alle Packungen genau dieses Produkts; die Datenpflege *Ohne Preis* öffnet sie direkt. Ohne eigenen Preis bekommen Packungen mit Strichcode eine Schätzung von [Open Prices](https://prices.openfoodfacts.org) (Open Food Facts, ODbL): den Median des letzten Jahres in Euro, markiert mit *(Open Prices)*. Die Karte einer Packung und die Bestands-Ansicht zeigen den Preis je Packung, den Wert jedes Produkts und den **Gesamtwert**; Statistik und Monatsbericht ergänzen **ca. X € weggeworfen**. Die Bestands-Ansicht zeigt einen **Preisverlauf**, sobald ein Produkt verschiedene eigene Preise hatte (*1,79 € → 1,99 € → 2,49 €*). Seit 7.36 bleibt jeder bezahlte Preis mit Laden und Packungsgröße über Jahre gespeichert, siehe [Preise vergleichen](#preise-vergleichen).
 
 **Strichcode scannen.** Den Strichcode einer Packung mit **📷** (Startseite, Seite **Vorrat**) oder **📷 Strichcode** in der Bestands-Ansicht scannen (Home Assistant App). Larder zeigt alle Orte, an denen das Produkt liegt, mit Anzahl und MHD, angebrochene und **das älteste zuerst**. Jeder Ort bietet, für eine Packung:
 
@@ -93,6 +94,23 @@ Ein Beutel funktioniert wie eine Dose (scannen, Portion entnehmen, **Geöffnet**
 **＋ Neue Packung hinzufügen** legt eine weitere Packung desselben Produkts an, vorbelegt mit Name, Marke, Strichcode, Preis und dem Ort, an dem das meiste davon liegt. Ist das Produkt nicht im Vorrat, lässt es sich gleich als Packung anlegen. Hast du das Produkt umbenannt, merkt sich Larder den Strichcode; Packungen ohne Strichcode verknüpfst du mit **🔗 Mit Produkt im Vorrat verknüpfen**.
 
 <p align="center"><img src="../images/dashboard-code-de.png" width="250" alt="Entnehmen per Strichcode"></p>
+
+## Preise vergleichen
+
+Seit 7.41, solange die Funktion *Preise* an ist. Larder vergleicht nur eure eigenen Preise; die Schätzungen von Open Prices zählen nie mit.
+
+- **Produktansicht:** eine Kurve der Preise, darunter alle mit Tag, Laden und Packung. Dazu der Vergleich mit früher, etwa *📉 12 % billiger als vor einem Jahr*, mit beiden Preisen und dem Tag. Gibt es keinen Preis von vor einem Jahr, nennt Larder den Tag des ältesten.
+- **🔍 Weniger drin:** Die Packung wurde kleiner, der Preis blieb etwa gleich oder stieg, im selben Laden und im letzten Jahr. Ist mehr als ein Drittel weniger drin, gilt es als andere Größe.
+- **💶 Guter Preis?** in der Produktansicht und auf der Einkaufsliste (Eintrag antippen): Preis eintippen, bei einer anderen Packung auch die Größe. Die Antwort ist *Bester Preis bisher*, *Guter Preis*, *Üblicher Preis* oder *Teurer als sonst*. Passende [Angebote](shopping.md#angebote) bekommen dieselbe Einschätzung.
+- **💶 Preise im Vergleich** in der [Statistik](dashboard.md#statistik): was am meisten teurer und billiger wurde, kleinere Packungen und euer **üblicher Monatseinkauf** heute und früher, auch je Laden. Zum Monatseinkauf gehört, was ihr im letzten Jahr an mindestens drei Tagen gekauft habt.
+
+**So rechnet Larder**
+
+- Verglichen wird je kg, Liter oder Stück, wenn beide Packungsgrößen bekannt sind, sonst je Packung. Preise von vor 7.36 haben keine Größe; das steht dann dabei.
+- *Guter Preis* heißt mindestens 5 % unter eurem üblichen Preis (dem mittleren der letzten zwei Jahre), *teurer als sonst* mehr als 5 % darüber. Ein Urteil gibt es ab drei Preisen oder drei Einkäufen.
+- Zwei Preise werden ab vier Wochen Abstand verglichen, möglichst im selben Laden.
+- Läden werden nur mit Produkten verglichen, deren Preis ihr auch aus einem anderen Laden kennt (mindestens drei).
+- Fehlende Preise nennt Larder beim Namen und schätzt sie nicht. *Genuss / Hobby*, Hausapotheke und Gutscheine kommen in der Statistik nicht vor.
 
 ## Entnehmen
 

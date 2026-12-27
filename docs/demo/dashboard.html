@@ -383,6 +383,29 @@ function demoSpending() {
     budget: { amount: 350, spent: 258.3, left: 91.7, percent: 74, level: "ok" },
   };
 }
+// 7.41 (#495): own prices over time
+function demoTrend() {
+  const points = [[-420, 1.99, "Rewe", 200], [-365, 2.19, "Rewe", 200], [-250, 1.79, "Aldi", 200], [-160, 2.29, "Rewe", 200], [-70, 2.29, "Rewe", 180], [-9, 2.39, "Rewe", 180]]
+    .map(([d, price, store, g]) => ({ day: day(d), price, store, package: `${g} g`, unit_price: Math.round((price / g) * 1e5) / 100, per: "kg" }));
+  return { points, basis: "kg", compare: { percent: 21, year: true, basis: "kg", then: points[1], now: points[5] },
+    smaller: { then: { ...points[3], amount: 200, unit: "g" }, now: { ...points[4], amount: 180, unit: "g" }, less: 10, percent: 11 } };
+}
+function demoPrices() {
+  const at = (d, price, store, extra = {}) => ({ day: day(d), price, store, ...extra });
+  const move = (name, percent, then, now, basis = "pack") => ({ name, percent, year: true, basis, then, now });
+  const trend = demoTrend();
+  return {
+    known: 38, days: 365,
+    up: [move(de ? "Kaffee" : "Coffee", 24, at(-380, 5.99, "Rewe", { unit_price: 11.98, per: "kg" }), at(-6, 7.43, "Rewe", { unit_price: 14.86, per: "kg" }), "kg"), { name: de ? "Schinken" : "Ham", ...trend.compare }],
+    down: [move(de ? "Senf" : "Mustard", -12, at(-370, 1.69, "Aldi", { unit_price: 6.76, per: "kg" }), at(-12, 1.49, "Aldi", { unit_price: 5.96, per: "kg" }), "kg")],
+    smaller: [{ name: de ? "Schinken" : "Ham", ...trend.smaller }],
+    basket: {
+      count: 23, priced: 21, total: 187.4, missing: de ? ["Bananen", "Petersilie"] : ["Bananas", "Parsley"],
+      earlier: { months: 12, day: day(-365), count: 16, then: 131.2, now: 139.9, percent: 7, size_unknown: 3 },
+      stores: [{ store: "Aldi", known: 12, of: 21, compared: 9, here: 58.1, elsewhere: 66.8, percent: -13 }, { store: "Rewe", known: 18, of: 21, compared: 11, here: 92.6, elsewhere: 84.9, percent: 9 }, { store: "Edeka", known: 2, of: 21 }],
+    },
+  };
+}
 const hass = {
   entities, devices, states, language: lang, user: { is_admin: true, name: "Yan" },
   areas: Object.fromEntries(Object.entries(areas).map(([k, v]) => [k, { area_id: k, name: v, labels: areaLabels[k] || [] }])),
@@ -450,6 +473,19 @@ const hass = {
         thaw: [{ cc: "X", device_id: "demo03", name: "Box 4", content: "Bolognese sauce", plan: "Spaghetti bolognese", date: iso(1), days_until: 1 }], meals: ["Lunch", "Dinner"] };
     }
     if (msg.type === "larder/spending") return demoSpending();
+    if (msg.type === "larder/price_overview") return demoPrices();
+    if (msg.type === "larder/price_check") {
+      const usual = 9.95;
+      const size = { amount: 200, unit: "g" };
+      const grams = { g: 1, kg: 1000 };
+      const read = /([\d.,]+)\s*(kg|g)\b/.exec(msg.package || "200 g");
+      if (!msg.price) return { known: 6, size };
+      if (!read) return { known: 6, size, level: "unknown", reason: "unread" };
+      const value = msg.price / (Number(read[1].replace(",", ".")) * grams[read[2]]) * 1000;
+      const lowest = { day: day(-250), price: 1.79, store: "Aldi", package: "200 g", unit_price: 8.95, per: "kg" };
+      return { known: 6, size, basis: "kg", value, usual, low: 8.95, lowest, last: lowest, count: 6, percent: Math.round((value / usual - 1) * 100),
+        level: value <= 8.95 ? "best" : value <= usual * 0.95 ? "good" : value <= usual * 1.05 ? "usual" : "high" };
+    }
     if (msg.type === "larder/pet_set") return {};
     if (msg.type === "larder/take_why") return { id: "j4", why: msg.why };
     if (msg.type === "larder/why_recent") return { recent: [{ text: de ? "für Oma" : "for Grandma", thrown: false }, { text: de ? "Picknick" : "Picnic", thrown: false }] };
@@ -499,9 +535,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.40.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.41.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.40.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.41.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
@@ -633,7 +669,7 @@ const hass = {
     ] : [
       ["Bananas", "produce", false], ["Apples", "produce", false], ["Wholemeal bread", "bakery", true], ["Milk", "fridge", true], ["Gouda", "fridge", true],
       ["Penne (Barilla, 500 g)", "dry", true], ["Chopped tomatoes (Mutti, 400 g)", "dry", true], ["Crate of water", "drinks", false], ["Toilet paper (Zewa, 2 packs)", "drugstore", true],
-    ]).map(([summary, section, known], i) => ({ list: "todo.einkaufen", list_name: "Einkaufen", uid: `s${i}`, summary, section, known,
+    ]).map(([summary, section, known], i) => ({ ...(i === 4 ? { offer: { title: "Gouda jung 400 g", shop: "Lidl", price: 2.79, regular: 3.49, rating: { level: "good", basis: "kg", value: 6.98, usual: 8.73, low: 6.73, lowest: { day: day(-140), price: 2.69, store: "Aldi" }, percent: -20, count: 7 } } } : {}), list: "todo.einkaufen", list_name: "Einkaufen", uid: `s${i}`, summary, section, known,
       price: [null, 2.49, 2.99, 1.19, 3.49, 1.79, 0.99, 5.99, 4.49][i], description: i === 3 ? (de ? "2× · fettarm" : "2× · low-fat") : "" })) };
     if (msg.type === "larder/shopping_templates") return { templates: de ? [{ key: "grillen", name: "Grillen", items: ["Würstchen", "Grillkäse", "Kohle"] }, { key: "pizza", name: "Pizza-Abend", items: ["Mehl", "Hefe", "Mozzarella"] }] : [{ key: "bbq", name: "Barbecue", items: ["Sausages", "Halloumi", "Charcoal"] }, { key: "pizza", name: "Pizza night", items: ["Flour", "Yeast", "Mozzarella"] }] };
     if (msg.type === "larder/batteries") return { threshold: 20, options: ["AA", "AAA", "CR2032", "CR2450", "9V"],
@@ -763,6 +799,7 @@ const hass = {
       hint: { key: "thrown_often", thrown: 2, of: 6 },
       used_in: [{ title: de ? "Pfannkuchen" : "Pancakes", n: 4 }, { title: "Pizza", n: 2 }], // 7.22 (#435)
       price_history: [{ price: 2.29 }, { price: 2.49 }, { price: 2.39 }],
+      trend: demoTrend(), // 7.41 (#495)
       records: [
         { emptied: "2026-11-18T19:00:00+01:00", outcome: "eaten", name: de ? "Dose 7" : "Container 7", area: de ? "Kühlschrank" : "Fridge", days_stored: 5 },
         { emptied: "2026-11-09T19:00:00+01:00", outcome: "thrown", name: de ? "Dose 3" : "Container 3", area: de ? "Kühlschrank" : "Fridge", days_stored: 9 },

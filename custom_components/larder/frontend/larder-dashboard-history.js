@@ -204,7 +204,13 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
     }
     const dishes = this.usedInLine ? this.usedInLine(res.used_in) : null; // 7.22 (#435)
     if (dishes) parts.push(dishes);
-    if (res.price_history && res.price_history.length > 1) {
+    const trend = this.priceTrend ? this.priceTrend(name, res.trend) : null; // 7.41 (#495)
+    if (trend && res.trend.points.length > 1) {
+      // the curve says it better than the short lines
+      for (const part of parts) for (const line of part.querySelectorAll('[data-role="stock-price-history"]')) line.remove();
+    }
+    if (trend) parts.push(trend);
+    if (res.price_history && res.price_history.length > 1 && !(trend && res.trend.points.length > 1)) {
       const line = el("p", "sub", `${t.prices}: ${res.price_history.map((p) => `${money(p.price, de)}${p.store ? ` (${p.store})` : ""}`).join(" → ")}`);
       line.dataset.role = "history-prices";
       line.classList.add("priceinfo");

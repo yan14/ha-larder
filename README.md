@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.41:** **💶 Comparing prices** – Larder shows what got dearer, where there is less in the pack and whether a price in the store is good.
+>
 > **7.40:** **🌡 Too warm or a power cut** – Larder shows what can stay, what to use today and what is better thrown away.
 >
 > **7.39:** **🔗 Linked appliances** – connect an appliance with its device in Home Assistant, and brand and model come along.
->
-> **7.38:** **🏷️ Own fields** – products get your own details such as *organic* or *origin*, to search and filter by.
 
 All versions: [changelog](CHANGELOG.md).
 

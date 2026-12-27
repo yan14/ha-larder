@@ -31,6 +31,7 @@ export function installStats(Dashboard, deps) {
       this.loadYear(); // 6.17 (#286)
       return;
     }
+    this.loadPriceOverview(); // 7.41 (#495): comes by itself, the rest does not wait
     try {
       this._stats = await hass.callWS({ type: `${DOMAIN}/statistics`, ...(days ? { days } : {}) });
     } catch {
@@ -113,6 +114,8 @@ export function installStats(Dashboard, deps) {
     if (reasons) frag.append(reasons);
     const spending = this.spendingBox(st.spending); // 7.19 (#336)
     if (spending) frag.append(spending);
+    const prices = this.priceBox(); // 7.41 (#495)
+    if (prices) frag.append(prices);
     if (!st.emptied) {
       frag.append(el("p", "note", t.statsNone));
       this._main.replaceChildren(frag);

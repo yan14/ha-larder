@@ -104,6 +104,7 @@ Mehr: [Larder per Sprache](voice.md#larder-per-sprache)
 ## 📊 Überblick und Daten
 
 - [Statistik](dashboard.md#statistik) mit Ziel für den Wegwerf-Anteil, Rettungsquote und Serie *🔥 nichts weggeworfen*
+- [Preise vergleichen](stock.md#preise-vergleichen): Kurve, billiger oder teurer als früher, kleinere Packungen, *Guter Preis?*
 - [Journal](dashboard.md#journal) aller Buchungen mit *Rückgängig*
 - Datenpflege, Export und [Import aus Grocy](dashboard.md#aus-grocy-übernehmen) 🔑
 - [Diagnose](dashboard.md#diagnose) 🔑: wie schnell Larder startet und antwortet

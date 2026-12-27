@@ -138,6 +138,7 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None, lei
     lists: list[dict[str, Any]] = []
     packs = pack_entries(hass)  # once for all items (5.3.3: much faster with many entries)
     from .offers import async_get_offers, best_offer, current_offers  # noqa: PLC0415
+    from .price_trends import rate_offer  # noqa: PLC0415
 
     offers = current_offers(hass)  # 7.11 (#379): offers of the chosen sensors
     offer_store = await async_get_offers(hass) if offers else None
@@ -194,7 +195,7 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None, lei
             if season.match(content, today.month):
                 entry["seasonal"] = True
             if offer_store is not None and (offer := best_offer(content, offers, offer_store.dismissed_for(product_key(content)))):
-                entry["offer"] = offer  # 7.11 (#379)
+                entry["offer"] = rate_offer(hass, stock, content, offer, today)  # 7.11 (#379), rated since 7.41 (#495)
             if skey:
                 if prefer:
                     entry["here"] = prefer == skey

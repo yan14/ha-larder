@@ -147,6 +147,8 @@ export function installOffers(Dashboard, { el, DOMAIN }) {
     no.title = t.dismiss;
     no.setAttribute("aria-label", t.dismissLabel(item.summary));
     line.append(no);
+    const rating = this.priceRating(offer); // 7.41 (#495)
+    if (rating) line.append(rating);
     return line;
   };
 
@@ -194,6 +196,8 @@ export function installOffers(Dashboard, { el, DOMAIN }) {
       text.append(el("span", "", match.name));
       const sub = [offerLine(hass, match.offer), `${t.reason[match.reason] || ""} · ${t.left(match.count)}`, match.stock_up ? t.stockUp(match.stock_up) : null];
       text.append(el("span", "sub", sub.filter(Boolean).join(" · ")));
+      const rating = this.priceRating(match.offer);
+      if (rating) text.append(rating);
       const add = button("link", t.addList, async () => {
         add.disabled = true;
         try {

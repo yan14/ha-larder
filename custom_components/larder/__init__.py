@@ -75,6 +75,7 @@ from .plan import async_get_plan, async_setup_meal_today_service, async_setup_pl
 from .plan_print import async_setup_week_print
 from .plan_rules import async_setup_plan_rules_websocket
 from .portion import async_setup_portion
+from .price_trends import async_setup_price_trends
 from .product import async_setup_product_websocket
 from .product_history import async_setup_product_history_websocket
 from .put_away_review import async_setup_put_away_websocket
@@ -167,6 +168,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_fields(hass)  # 7.38 (#267)
     async_setup_portion(hass)  # 7.39.1
     async_setup_temperature_websocket(hass)  # 7.40 (#188)
+    async_setup_price_trends(hass)  # 7.41 (#495)
     async_setup_measure(hass)  # 7.30 (Block 115)
     async_setup_shelf(hass)  # 7.25 (Block 110)
     async_setup_stocktakes(hass)  # 7.26 (Block 111)

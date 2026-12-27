@@ -7,6 +7,7 @@ Everything that is not in a container. In short: **＋** on the **Stock** page a
 <!-- toc -->
 - **[Bags and packs](#bags-and-packs)**
 - **[Stock](#stock)**
+- **[Comparing prices](#comparing-prices)**
 - **[Taking things out](#taking-things-out)**
 - **[Opened packs](#opened-packs)**
 - **[Fill level and weights](#fill-level-and-weights)**
@@ -79,7 +80,7 @@ A bag works like a container (scan it, take a portion, **Opened**, **Thawed**, r
 
 **Buy again by consumption**. **🔁 Buy again by consumption** next to a product in the stock view puts it onto its shopping list as soon as it will not last until the next shopping trip according to its consumption – even without a minimum stock, and before one is reached. Once per purchase: as long as it is on the list (or was added within the lead time), it is not added again. The event `larder_auto_reorder` fires for your own notifications.
 
-**Prices and value.** A pack can have a **price** (one pack): in the pack dialog, on the card, or read from the **📷 Receipt**. Larder remembers it per product. It can also be changed later in the **product view** (💶 *Price per pack*, optionally with the store) – for all packs of exactly this product; data care *Without a price* opens it directly. Without a price of your own, packs with a barcode get an estimate from [Open Prices](https://prices.openfoodfacts.org) (Open Food Facts, ODbL): the median of the last year in euro, marked *(Open Prices)*. The card of a pack and the stock view show the price per pack, the value of each product and the **total value**; the statistics and the monthly report add **about €X thrown away**. The stock view shows a **price history** once a product has had different prices of your own (*€1.79 → €1.99 → €2.49*). Since 7.36 every price you paid is kept for years with the store and the size of the pack, for later comparisons.
+**Prices and value.** A pack can have a **price** (one pack): in the pack dialog, on the card, or read from the **📷 Receipt**. Larder remembers it per product. It can also be changed later in the **product view** (💶 *Price per pack*, optionally with the store) – for all packs of exactly this product; data care *Without a price* opens it directly. Without a price of your own, packs with a barcode get an estimate from [Open Prices](https://prices.openfoodfacts.org) (Open Food Facts, ODbL): the median of the last year in euro, marked *(Open Prices)*. The card of a pack and the stock view show the price per pack, the value of each product and the **total value**; the statistics and the monthly report add **about €X thrown away**. The stock view shows a **price history** once a product has had different prices of your own (*€1.79 → €1.99 → €2.49*). Since 7.36 every price you paid is kept for years with the store and the size of the pack, see [comparing prices](#comparing-prices).
 
 **Scan a barcode.** Scan the barcode of a pack with **📷** (start page, **Larder** page) or **📷 Barcode** in the stock view (Home Assistant app). Larder shows every place where this product is, with count and best-before date, opened and **oldest first**. Each place offers, for one pack:
 
@@ -93,6 +94,23 @@ A bag works like a container (scan it, take a portion, **Opened**, **Thawed**, r
 **＋ Add a new pack** adds another pack of the same product, filled in with name, brand, barcode, price and the place where most of it already is. A product that is not in stock can be added as a pack right away. If you renamed the product, the barcode is remembered; packs added without a barcode can be linked with **🔗 Link to a product in stock**.
 
 <p align="center"><img src="../images/dashboard-code-en.png" width="250" alt="Take by barcode"></p>
+
+## Comparing prices
+
+Since 7.41, while the feature *Prices* is on. Larder only compares your own prices; the estimates from Open Prices never count.
+
+- **Product view:** a curve of the prices, below it all of them with day, store and pack. And the comparison with earlier, such as *📉 12% cheaper than a year ago*, with both prices and the day. Without a price from a year ago, Larder names the day of the oldest one.
+- **🔍 Less in it:** the pack got smaller while the price stayed about the same or went up, in the same store and within the last year. More than a third less counts as another size.
+- **💶 Good price?** in the product view and on the shopping list (tap an entry): type the price, and the size if it is another pack. The answer is *best price so far*, *good price*, *usual price* or *more than usual*. Matching [offers](shopping.md#offers) get the same verdict.
+- **💶 Prices compared** in the [statistics](dashboard.md#statistics): what went up and down the most, smaller packs, and your **usual month of shopping** today and earlier, also by store. It consists of what you bought on at least three days of the last year.
+
+**How Larder calculates**
+
+- Prices are compared per kg, litre or piece when both pack sizes are known, else per pack. Prices from before 7.36 have no size; Larder says so.
+- *Good price* means at least 5% below your usual price (the median of the last two years), *more than usual* over 5% above it. A verdict needs three prices or three purchases.
+- Two prices are compared when they are at least four weeks apart, from the same store if possible.
+- Stores are only compared by products whose price you also know from another store (at least three).
+- Missing prices are named and never estimated. *Genuss / Hobby*, medicine and vouchers do not appear in the statistics.
 
 ## Taking things out
 
