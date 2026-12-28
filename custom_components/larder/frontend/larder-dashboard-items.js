@@ -1398,7 +1398,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
    * line can be changed. One tap puts everything away (one call per kind and place), then the list to finish
    * price and date. `items`: [{name|content, code?, count?, product?, product_type?, kind?, price?}].
    */
-  proto.openPlacedCreate = async function openPlacedCreate(items, { title = null, extraIds = [], store = null, receipt = false, auto = false, total = null, expected = null } = {}) {
+  proto.openPlacedCreate = async function openPlacedCreate(items, { title = null, extraIds = [], store = null, receipt = false, auto = false, total = null, expected = null, values = null } = {}) {
     const hass = this._hass;
     const t = itemTexts(hass);
     const form = this._form;
@@ -1512,12 +1512,33 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
         row.append(hint);
       }
       list.append(row);
-      lines.push({ u, p, name, shown: name.value, count, size, leisure, area, compartment });
+      lines.push({ u, p, name, shown: name.value, count, size, kind, leisure, area, compartment });
+      const before = values && values[i]; // 7.47.1: as it was before the page was reloaded
+      if (before) {
+        Object.assign(name, { value: before.name });
+        count.value = before.count;
+        size.value = before.size;
+        for (const [node, value] of [[kind, before.kind], [area, before.area]]) {
+          if (node.value === value || ![...node.options].some((o) => o.value === value)) continue;
+          node.value = value;
+          node.dispatchEvent(new Event("change"));
+        }
+        compartment.value = before.compartment;
+      }
+    });
+    const keep = () => ({
+      count: lines.length,
+      data: {
+        items, options: { title, extraIds, store: storeInput ? storeInput.value.trim() || null : store, receipt, total, expected },
+        values: lines.map((l) => ({ name: l.name.value, count: l.count.value, size: l.size.value, kind: l.kind.value, area: l.area.value, compartment: l.compartment.value })),
+      },
     });
     const packSizeOf = (l) => {
       const n = parseInt(l.size.value, 10);
       return !l.size.hidden && n > 1 ? { pack_size: Math.min(999, n) } : {};
     };
+    const created = [...extraIds];
+    const newIds = [];
     const status = el("p", "hint");
     status.setAttribute("role", "status");
     const submit = button("submit", t.placedAll(lines.length), null, "submit");
@@ -1589,6 +1610,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
           .filter((l) => l.name.value.trim() && l.name.value.trim() !== l.shown)
           .map((l) => ({ read: l.u.line || l.u.read || l.u.name, meant: l.name.value.trim(), source: "receipt" }));
         if (corrections.length) hass.callWS({ type: `${DOMAIN}/photo_learn`, corrections }).catch(() => {});
+        this.clearDraft();
         const ids = [...(res.added || []), ...(res.created || [])].map((r) => r.device_id).filter(Boolean);
         if (this.showNotice) this.showNotice(t.placedDone(rows.length));
         if (this.loadBought) this.loadBought();
@@ -1598,29 +1620,37 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       }
       // one call per kind and place; nothing is merged – every line stays its own product
       const groups = new Map();
+      const toGroup = (l, content) => {
+        const key = JSON.stringify([l.leisure.value(), l.area.value, l.compartment.value.trim()]);
+        if (!groups.has(key)) groups.set(key, { kind: l.leisure.value(), area_id: l.area.value || null, compartment: l.compartment.value.trim(), items: [], lines: [] });
+        groups.get(key).lines.push(l);
+        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, ...packSizeOf(l), ...(l.p.remembered ? { remembered: true } : {}), ...(l.u.best_before ? { best_before: l.u.best_before } : l.u.best_before_read && !l.leisure.isLeisure() && l.leisure.value() !== "household" ? { best_before_read: l.u.best_before_read } : {}) });
+      };
       const shop = storeInput ? storeInput.value.trim() || null : null;
       const known = [];
       for (const l of lines) {
         const content = l.name.value.trim();
-        if (!content) continue;
+        if (!content || l.booked) continue; // 7.47.1: booked before the connection was lost
         // a product of the stock left at its suggested place joins it there (and ticks the list off)
         if (l.p.known && content === l.p.name && l.area.value === (l.p.area_id || "") && l.compartment.value.trim() === (l.p.compartment || "")) {
-          known.push({ content, packs: Math.max(1, parseInt(l.count.value, 10) || 1), price: l.u.price, read: l.u.best_before_read });
+          known.push({ line: l, content, packs: Math.max(1, parseInt(l.count.value, 10) || 1), price: l.u.price, read: l.u.best_before_read });
           continue;
         }
         if (shop && l.u.price) l.u.product = { ...l.u.product, store: shop };
-        const key = JSON.stringify([l.leisure.value(), l.area.value, l.compartment.value.trim()]);
-        if (!groups.has(key)) groups.set(key, { kind: l.leisure.value(), area_id: l.area.value || null, compartment: l.compartment.value.trim(), items: [] });
-        groups.get(key).items.push({ content, quantity: Math.max(1, parseInt(l.count.value, 10) || 1), unit: "pieces", product: l.u.product, ...packSizeOf(l), ...(l.p.remembered ? { remembered: true } : {}), ...(l.u.best_before ? { best_before: l.u.best_before } : l.u.best_before_read && !l.leisure.isLeisure() && l.leisure.value() !== "household" ? { best_before_read: l.u.best_before_read } : {}) });
+        toGroup(l, content);
       }
       if (!groups.size && !known.length) return;
       submit.disabled = true;
-      const created = [...extraIds];
-      const newIds = [];
       try {
         for (const k of known) {
           const res = await hass.callWS({ type: `${DOMAIN}/put_away`, content: k.content, packs: Math.min(50, k.packs), ...(k.read ? { best_before_read: k.read } : {}) });
-          if (res && res.device_id) created.push(res.device_id);
+          if (!res || res.status !== "added") {
+            // 7.47.1: known by name only (e.g. a minimum stock, nothing there) – nothing was booked, so it is made anew
+            toGroup(k.line, k.content);
+            continue;
+          }
+          k.line.booked = true;
+          if (res.device_id) created.push(res.device_id);
           if (k.price) await hass.callWS({ type: `${DOMAIN}/price_set`, content: k.content, price: k.price, ...(shop ? { store: shop } : {}) });
         }
         for (const g of groups.values()) {
@@ -1628,6 +1658,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
           if (g.compartment) msg.compartment = g.compartment;
           const res = await hass.callWS(msg);
           rememberCompartment(g.area_id || "", g.compartment);
+          for (const l of g.lines) l.booked = true;
           for (const made of res.items || []) {
             if (!made.device_id) continue;
             created.push(made.device_id);
@@ -1639,7 +1670,8 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
         submit.disabled = false;
         return;
       }
-      if (this.showNotice) this.showNotice(t.placedDone(lines.length));
+      this.clearDraft();
+      if (this.showNotice) this.showNotice(t.placedDone(lines.filter((l) => l.booked).length));
       this.loadBought && this.loadBought();
       if (this._view === "stock") this.loadStock();
       // 6.18 (#297): the one list – new products there with their name and what they are
@@ -1647,6 +1679,8 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       else this._closeDialog();
     };
     this._overlay.hidden = false;
+    this.keepDraft("placed", list, keep);
+    this.saveDraft();
     // 6.18 (#298): after scanning, new products go to their suggested place right away (details in the one list)
     if (auto) await this._submit();
   };
@@ -1659,10 +1693,10 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
    * Put away after shopping (#96): scan one product after another. Known products become one more pack at
    * their usual place right away; unknown ones are collected and added together at the end.
    */
-  proto.openPutAway = function openPutAway({ noScan = false } = {}) {
+  proto.openPutAway = function openPutAway({ noScan = false, unknown = null } = {}) {
     const hass = this._hass;
     const t = itemTexts(hass);
-    const state = { done: [], unknown: [], scanning: false, scanned: 0, readAs: new Map() };
+    const state = { done: [], unknown: unknown || [], scanning: false, scanned: (unknown || []).reduce((n, u) => n + (u.count || 1), 0), readAs: new Map(), open: new Set() };
     // 7.21 (#445): put away without checking and renamed afterwards – remembered as well
     const learnName = (from, to) => {
       const read = state.readAs.get(String(from || "").toLowerCase());
@@ -1777,11 +1811,14 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       }
       if (!parts.length) parts.push(el("p", "hint", t.putAwayEmpty));
       list.replaceChildren(...parts);
+      this.saveDraft(); // a scan is no input: say so
     };
 
     // 6.18 (#296, #297): "Done" never drops anything – new products go to their suggested place, then the one
     // list for name, kind, date, price and place of everything just put away
-    const finish = () => {
+    const finish = async () => {
+      // 7.47.1: what was scanned just before "Done" still waits for its answer – it belongs to it
+      if (state.open.size) await Promise.allSettled([...state.open]);
       const unknown = state.unknown;
       state.unknown = [];
       if (state.done.length) this.loadBought(); // bought items of these products are taken care of
@@ -1792,7 +1829,12 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     };
 
     /** `packs`, `best` (date confirmed by hand), `extra` (for a new product) come from the checked photo (7.21); then null = failed. */
-    const handle = async (raw, content = null, dateRead = null, { packs = 1, best = null, extra = null } = {}) => {
+    const handle = (...args) => {
+      const answer = book(...args);
+      state.open.add(answer);
+      return answer.finally(() => state.open.delete(answer));
+    };
+    const book = async (raw, content = null, dateRead = null, { packs = 1, best = null, extra = null } = {}) => {
       const value = String(raw || "").trim();
       if (!value && !content) return "";
       let res;
@@ -1903,6 +1945,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       },
       changed: () => {
         done.hidden = checker.open();
+        this.saveDraft();
       },
     });
     if (this._photoCheck) this._photoCheck.free();
@@ -1993,8 +2036,17 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     done.dataset.role = "putaway-done";
     form.replaceChildren(...parts, status, checker.node, list, buttonsRow(done));
     this._submit = null;
-    render();
+    // 7.47.1: new products (scanned or seen on a photo) are not booked yet – they survive a reload
+    this.keepDraft("putaway", list, () => {
+      const seen = checker.rows().map((x) => ({
+        name: x.name, count: x.count, check: !x.on || x.check, ...(x.code ? { code: x.code } : {}), ...(x.household ? { household: true } : {}),
+        ...(x.date ? { best_before: x.date } : {}), ...(x.dateRead ? { best_before_read: x.dateRead } : {}),
+      }));
+      const all = [...state.unknown, ...seen];
+      return all.length ? { count: all.length, data: { unknown: all } } : null;
+    }, { keepOnClose: true });
     this._overlay.hidden = false;
+    render();
     // in the app the scanner opens right away
     if (canScan && !noScan) state.scanning = this._classic.scanBarcodeSeries(handle, () => (state.scanning = false));
     return handle;
@@ -3190,6 +3242,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
           row._product = res.product || null;
           if (row._markPets) row._markPets(); // 7.42 (#496)
           remember(row, res.remembered);
+          this.saveDraft();
           const place = res.remembered || {};
           if (place.area_id && !compartment.value.trim() && [...area.options].some((o) => o.value === place.area_id)) {
             area.value = place.area_id;
@@ -3261,6 +3314,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
             row.classList.toggle("household", row._household);
           }
           status.textContent = t.receiptDone(data.items.length);
+          this.saveDraft();
           receiptStore.value = data.store || "";
           receiptStore.hidden = false;
         } catch (err) {
@@ -3437,6 +3491,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
             await hass.callWS(msg).catch(() => {});
           }
         }
+        this.clearDraft();
         this._opts.itemArea = { ...(this._opts.itemArea || {}), [preset && preset.leisure ? "leisure" : kind]: area.value };
         this._saveOptions();
         const contents = fromReceipt.length ? [] : items.map((i) => i.content);
@@ -3463,6 +3518,37 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
         submit.disabled = false;
       }
     };
+    // 7.47.1: what is typed or scanned here survives a reload of the page
+    const outside = () => [["area", area], ["compartment", compartment], ["shopList", shopList], ["receiptStore", receiptStore], ["replaceAmount", replaceAmount], ["replaceUnit", replaceUnit]].filter(([, node]) => node);
+    if (preset && preset.values) {
+      const before = preset.values;
+      for (const [i, was] of before.rows.entries()) {
+        const row = rows.children[i] || addRow();
+        row._product = was.product || null;
+        row._receipt = !!was.receipt;
+        row._household = !!was.household;
+        for (const node of row.querySelectorAll("[data-i]")) {
+          if (was.fields[node.dataset.i] === undefined) continue;
+          node.value = was.fields[node.dataset.i];
+          if (node.tagName === "SELECT") node.dispatchEvent(new Event("change"));
+        }
+      }
+      for (const [name, node] of outside()) if (before.outside[name] !== undefined) node.value = before.outside[name];
+      if (receiptStore && receiptStore.value) receiptStore.hidden = false;
+      if (vacuum) vacuum.querySelector("input").checked = before.vacuum !== false;
+    }
+    this.keepDraft("items", rows, () => {
+      const kept = [...rows.children].map((row) => ({
+        fields: Object.fromEntries([...row.querySelectorAll("[data-i]")].map((node) => [node.dataset.i, node.value])),
+        product: row._product || null, receipt: !!row._receipt, household: !!row._household,
+      })).filter((row) => (row.fields.content || "").trim());
+      if (!kept.length) return null;
+      const { pets, leisure } = preset || {};
+      return {
+        count: kept.length,
+        data: { kind, preset: { ...(pets ? { pets } : {}), ...(leisure ? { leisure } : {}) }, rows: kept, outside: Object.fromEntries(outside().map(([name, node]) => [name, node.value])), vacuum: vacuum ? vacuum.querySelector("input").checked : true },
+      };
+    });
     this._overlay.hidden = false;
     if (startReceipt) startReceipt();
     else rows.querySelector('[data-i="content"]').focus();

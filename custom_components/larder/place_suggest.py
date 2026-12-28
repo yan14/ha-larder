@@ -262,7 +262,8 @@ async def ws_put_away_plan(hass: HomeAssistant, connection: websocket_api.Active
 
     areas = ar.async_get(hass)
     stock = await async_get_stock(hass)
-    known = {product_key(p["name"]): p for p in stock_overview(hass, stock.minimums, stock)}
+    # 7.47.1: only what is there – a product with nothing but a minimum stock is not in any entry it could join
+    known = {product_key(p["name"]): p for p in stock_overview(hass, stock.minimums, stock) if p["places"]}
     out = []
     for item in msg["items"]:
         name = " ".join(item["name"].split())

@@ -510,7 +510,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
    * The list. `devices`: only these entries (right after putting away), with a switch to everything of the last
    * 7 days. Opens with only the incomplete ones when there are any.
    */
-  proto.openPutAwayList = async function openPutAwayList(devices = null, { newIds = [] } = {}) {
+  proto.openPutAwayList = async function openPutAwayList(devices = null, { newIds = [], values = null } = {}) {
     const hass = this._hass;
     const t = putAwayTexts(hass);
     let rows = [];
@@ -521,7 +521,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
     }
     // 6.18 (#297): right after putting away everything shows (new products need a look at name and kind)
     const fresh = new Set(newIds || []);
-    const state = { devices: devices && devices.length ? new Set(devices) : null, onlyOpen: !fresh.size && rows.some(incomplete) };
+    const state = { devices: devices && devices.length ? new Set(devices) : null, onlyOpen: !values && !fresh.size && rows.some(incomplete) };
     const areas = [{ id: "", name: t.noArea }, ...listAreas(hass, this._classic && this._classic.larderLabel)];
     const list = el("div", "putlist");
     const status = el("p", "hint");
@@ -704,6 +704,17 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
     open.append(openBox, el("span", "", t.onlyOpen));
     filters.append(open, scope);
 
+    const changeOf = (i, store = null) => changedRow(i.row, {
+      price: i.price.value,
+      date: i.date && !(i.leisure && i.leisure.isLeisure()) ? i.date.value : "",
+      guessed: !!(i.date && i.date.dataset.guessed),
+      area_id: i.area.value,
+      compartment: i.compartment.value,
+      store,
+      content: i.name ? i.name.value : null,
+      kind: i.leisure ? i.leisure.value() : null,
+    });
+
     const save = button("submit", t.save, async () => {
       const store = this._shopStore || null;
       const changes = [];
@@ -714,16 +725,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
           i.area.focus();
           return;
         }
-        const change = changedRow(i.row, {
-          price: i.price.value,
-          date: i.date && !(i.leisure && i.leisure.isLeisure()) ? i.date.value : "",
-          guessed: !!(i.date && i.date.dataset.guessed),
-          area_id: i.area.value,
-          compartment: i.compartment.value,
-          store,
-          content: i.name ? i.name.value : null,
-          kind: i.leisure ? i.leisure.value() : null,
-        });
+        const change = changeOf(i, store);
         if (change) changes.push(change);
       }
       if (!changes.length) {
@@ -737,6 +739,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
         rows = (await hass.callWS({ type: `${DOMAIN}/put_away_recent` })).rows || [];
         inputs.clear();
         render();
+        this.saveDraft(); // nothing open any more
         status.textContent = t.saved(res.saved);
         if (this._view === "stock" && this.loadStock) this.loadStock();
       } catch (err) {
@@ -764,6 +767,24 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
     this._submit = null;
     render();
     this._overlay.hidden = false;
+    // 7.47.1: what is typed here and not saved survives a reload of the page
+    for (const [id, was] of Object.entries(values || {})) {
+      const i = inputs.get(id);
+      if (!i) continue; // used up or saved meanwhile
+      for (const [name, value] of Object.entries(was)) {
+        const node = i[name];
+        if (!node || node.value === undefined || node.value === value || (node.options && ![...node.options].some((o) => o.value === value))) continue;
+        node.value = value;
+        if (node.options) node.dispatchEvent(new Event("change"));
+      }
+    }
+    this.keepDraft("putlist", list, () => {
+      const open = [...inputs].filter(([, i]) => i && i.price.isConnected && changeOf(i));
+      if (!open.length) return null;
+      const typed = (i) => Object.fromEntries(["name", "kind", "area", "price", "date", "compartment"].filter((k) => i[k]).map((k) => [k, i[k].value]));
+      return { count: open.length, data: { devices: state.devices ? [...state.devices] : null, newIds: [...fresh], values: Object.fromEntries(open.map(([id, i]) => [id, typed(i)])) } };
+    });
+    this.saveDraft();
   };
 
   /** 6.18 (#298): what was put away in the last days without a best-before date (food), for the start page. */

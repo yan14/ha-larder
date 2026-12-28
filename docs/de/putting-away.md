@@ -42,6 +42,8 @@ Egal wie ein Produkt hereinkommt – **📥 Einkauf einräumen** (Scannen, Kasse
 
 **Von der Einkaufsliste zurück in den Vorrat.** Hakst du auf der Einkaufsliste etwas ab, das Larder dort eingetragen hat (Mindestbestand oder geleerte Dose), fragt die Startseite **🛒 Eingekauft – in den Vorrat?**. **In den Vorrat** legt ein Produkt, das schon im Vorrat ist, gleich an seinen üblichen Ort (ein Tipp); nur ein neues Produkt öffnet den Packungs-Dialog mit Inhalt, Marke, Anzahl und Ort. **✕** verwirft den Hinweis.
 
+**Seite neu geladen?** Seit 7.47.1 bleibt Gescanntes und Eingetipptes, das noch nicht gespeichert ist, bis zu drei Tage auf diesem Gerät. Die Startseite zeigt *📝 Noch nicht gespeichert: 3 Einträge* mit **Weitermachen** und **Verwerfen**.
+
 ## Kassenbon und Rechnung
 
 **📥 Einkauf einräumen → 🧾 Kassenbon oder Rechnung** liest mit eingerichteter [KI](best-before.md#ki-optional) ein **📷 Foto vom Kassenbon** oder eine **📄 PDF-Rechnung**.

@@ -3,6 +3,13 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.47.1
+
+- **A scanned product could get lost when putting away:** if it has a minimum stock (or is reordered automatically) and nothing of it was there, Larder took it for a known one, booked nothing and still said it was put away. Now it is created like any new product.
+- **A scan just before *Done*** that was still waiting for its answer now counts as well.
+- **A reload of the page no longer throws away what is not saved yet:** scanned products, the list with price and date, a receipt and the dialog for packs, bags and household items are kept on this device for up to three days. The start page offers **Go on** or **Discard**.
+- After a lost connection, tapping again no longer books the products of the list twice that were already booked.
+
 ## 7.47.0
 
 Block 132: blueprints (#500). All existing blueprints, their inputs and the events stay as they are.

@@ -42,6 +42,8 @@ No matter how a product comes in – **📥 Put the shopping away** (scan, recei
 
 **From the shopping list back into the stock.** When you tick off an item on your shopping list that Larder put there (minimum stock or an emptied container), the start page asks **🛒 Bought – add to the stock?**. **Add to stock** puts a product that is already in stock straight at its usual place (one tap); only a new product opens the pack dialog with the contents, brand, count and place. **✕** drops the hint.
 
+**Page reloaded?** Since 7.47.1 what is scanned or typed but not saved yet stays on this device for up to three days. The start page shows *📝 Not saved yet: 3 entries* with **Go on** and **Discard**.
+
 ## Receipt and invoice
 
 **📥 Put the shopping away → 🧾 Receipt or invoice** reads a **📷 photo of the receipt** or a **📄 PDF invoice**, with an [AI](best-before.md#ai-optional) set up.

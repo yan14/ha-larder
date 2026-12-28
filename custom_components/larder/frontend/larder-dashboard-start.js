@@ -182,6 +182,8 @@ export function installStart(Dashboard, deps) {
     })).filter((s) => s.used || s.low || s.bought || s.replace);
     // sections once household items or medicines are in use: food first, the others below
     if (others.length) frag.append(el("h2", "section", `🍎 ${t.scopes.food}`));
+    const draft = this.draftReminder(); // 7.47.1: scanned or typed before the page was reloaded
+    if (draft) frag.append(draft);
     if (soon.length) {
       frag.append(el("p", "lead", t.soonTitle));
       const box = el("div", "tiles");

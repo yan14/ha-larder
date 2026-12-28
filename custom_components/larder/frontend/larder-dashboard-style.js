@@ -681,6 +681,8 @@ export const STYLE = `
     .datefield:focus-within span { visibility: hidden; }
   }
   input[type="date"] { -webkit-appearance: none; appearance: none; min-height: 38px; box-sizing: border-box; }
+  .draftbox p { margin: 0 0 8px; }
+  .draftbuttons { display: flex; gap: 8px; flex-wrap: wrap; }
   .putfields { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .putfields input, .putfields select, .priceedit input { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: none; color: inherit; min-width: 0; }
   .putfields input[data-f="pa-price"] { width: 80px; }

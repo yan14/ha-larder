@@ -531,7 +531,7 @@ export function installPhotoCheck(Dashboard, { el, DOMAIN, isAdmin }) {
       draw();
       changed();
     };
-    return { node, add, clear, free, open: () => rows.length > 0, texts: t };
+    return { node, add, clear, free, open: () => rows.length > 0, rows: () => rows, texts: t };
   };
 
   proto.correctedText = function correctedText(read) {
