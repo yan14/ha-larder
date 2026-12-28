@@ -3,6 +3,10 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.46.1
+
+- **Best-before field too narrow on the iPhone:** since 7.45.1 the empty field in *Recently put away* was only a small box. It is wide enough again, and its name now stands inside it while it is empty, like that of the price; also in the shopping list and in the compartment view.
+
 ## 7.46.0
 
 Block 131: tidying up and speed (#499). No new features; actions, events, blueprints, stored data and settings are unchanged.

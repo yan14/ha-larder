@@ -667,13 +667,21 @@ export const STYLE = `
   .rowrename { display: flex; gap: 6px; flex: 1 1 100%; }
   .rowrename input { flex: 1; min-width: 0; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: none; color: inherit; }
   .dialog .putedit { flex-direction: column; align-items: stretch; }
-  /* 7.45.1: an empty date field is a blank box on the iPhone, and taller than the others */
-  .datefield { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary-text-color); }
-  .dialog label.datefield { flex-direction: column; align-items: flex-start; gap: 2px; }
+  /* 7.46.1: the name of an empty date field stands inside it, like the placeholder of the price; both share one cell, so
+     the field is as wide as its name needs. The iPhone gives an empty date field no width of its own. */
+  .datefield, .dialog label.datefield { display: inline-grid; flex: 0 1 auto; min-width: 140px; max-width: 100%; margin: 0; align-items: center; font-size: inherit; }
   .datefield[hidden], .dialog label.datefield[hidden], .otherplace { display: none; }
-  .datefield input { flex: 1; min-width: 130px; color: var(--primary-text-color); }
+  .datefield > * { grid-area: 1 / 1; }
+  .datefield input[type="date"] { width: 100%; min-width: 0; margin: 0; }
+  .datefield:not(.filled) input[type="date"] { color: transparent; }
+  .datefield span { padding: 0 34px 0 10px; color: var(--secondary-text-color); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .datefield.filled span { visibility: hidden; }
+  @media (hover: hover) { /* typed with a keyboard: show day, month and year */
+    .datefield:focus-within input[type="date"] { color: var(--primary-text-color); }
+    .datefield:focus-within span { visibility: hidden; }
+  }
   input[type="date"] { -webkit-appearance: none; appearance: none; min-height: 38px; box-sizing: border-box; }
-  .putfields { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-end; }
+  .putfields { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .putfields input, .putfields select, .priceedit input { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: none; color: inherit; min-width: 0; }
   .putfields input[data-f="pa-price"] { width: 80px; }
   .putfields input[data-f="pa-compartment"] { width: 110px; }
@@ -823,6 +831,7 @@ export const STYLE = `
   .shelfmore .change { font-weight: 600; }
   .shelffields { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; }
   .shelffields input { flex: 1 1 110px; min-width: 0; }
+  .shelffields .datefield { flex: 1 1 150px; }
   .presetline { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--secondary-text-color); margin: 6px 0; }
   .presetline select { font: inherit; min-height: 40px; padding: 4px 8px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
   .shelftools { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }

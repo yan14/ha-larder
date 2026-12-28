@@ -23,13 +23,30 @@ export function field(label, control) {
   return wrap;
 }
 
-/** 7.45.1: a date field with its name beside it – an empty one is a blank box on the iPhone. `field.hidden` hides both. */
+/**
+ * 7.46.1: a date field with its name inside while it is empty, like a placeholder – date fields have none of their own,
+ * and on the iPhone an empty one is a blank box. `field.hidden` hides both.
+ */
 export function dateField(input, label) {
   const field = document.createElement("label");
   field.className = "datefield";
   const name = document.createElement("span");
   name.textContent = label;
-  field.append(name, input);
+  field.append(input, name);
+  const own = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value");
+  const show = () => field.classList.toggle("filled", !!own.get.call(input));
+  // a date set by the page (an estimate, a photo) fires no event
+  Object.defineProperty(input, "value", {
+    configurable: true,
+    get: () => own.get.call(input),
+    set: (value) => {
+      own.set.call(input, value);
+      show();
+    },
+  });
+  input.addEventListener("input", show);
+  input.addEventListener("change", show);
+  show();
   return field;
 }
 

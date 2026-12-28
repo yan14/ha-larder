@@ -79,7 +79,7 @@ export const STYLE = `
   .dialog .field[hidden] { display: none; }
   .dialog input[type="text"], .dialog input[type="number"], .dialog input[type="date"], .dialog input[type="datetime-local"], .dialog select { font: inherit; color: var(--primary-text-color); background: var(--card-background-color, #fff);
     border: 1px solid var(--divider-color); border-radius: 6px; padding: 8px; box-sizing: border-box; }
-  input[type="date"], input[type="datetime-local"] { -webkit-appearance: none; appearance: none; min-height: 38px; }
+  input[type="date"], input[type="datetime-local"] { -webkit-appearance: none; appearance: none; min-height: 38px; min-width: 130px; }
   .dialog .modes { display: flex; flex-direction: column; gap: 6px; color: var(--primary-text-color); font-size: 15px; }
   .dialog .error { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); font-size: 14px; min-height: 1em; }
   .dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; }

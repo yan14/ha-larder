@@ -18,14 +18,18 @@ test("recently put away: the date has a name; another area takes back the estima
   await flush();
   const box = $(el, ".putedit");
   const date = box.querySelector('[data-f="pa-date"]');
-  assert.equal(date.closest("label.datefield").querySelector("span").textContent, "MHD");
+  const field = date.closest("label.datefield");
+  assert.equal(field.querySelector("span").textContent, "MHD");
+  assert.equal(field.classList.contains("filled"), false); // 7.46.1: the name stands inside while it is empty
   box.querySelector('[data-role="date-suggest"]').click();
   assert.equal(date.value, "2026-12-31");
+  assert.ok(field.classList.contains("filled")); // also when the page fills it in
   const area = box.querySelector('[data-f="pa-area"]');
   area.value = "cellar";
   area.dispatchEvent(new Event("change"));
   assert.match(box.querySelector(".text .sub").textContent, /^Küche → Keller · eingeräumt/);
   assert.equal(date.value, "");
+  assert.equal(field.classList.contains("filled"), false);
   assert.ok(box.querySelector(".suggestbox").classList.contains("otherplace"));
   area.value = "kitchen";
   area.dispatchEvent(new Event("change"));
