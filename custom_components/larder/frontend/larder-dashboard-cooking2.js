@@ -8,6 +8,7 @@
  * of compartments. `installCooking2` attaches the methods.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 export const EQUIPMENT = [
@@ -324,13 +325,6 @@ export function daysSinceCooked(recipe, now = new Date()) {
 
 export function installCooking2(Dashboard, { el, DOMAIN, isAdmin, shrinkPicture, saveOptions, setCompartmentPictures = null }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
   const refresh = (self) => {
     self._sig = "";
     self._update();

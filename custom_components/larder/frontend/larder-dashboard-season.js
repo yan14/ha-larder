@@ -7,6 +7,7 @@
  * list and in the recipe book. #355 the CO₂ line in the statistics. `installSeason` attaches the methods.
  */
 
+const { button, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -209,18 +210,6 @@ export function weekdayNames(hass) {
 
 export function installSeason(Dashboard, { el, DOMAIN }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-  const field = (label, control) => {
-    const wrap = el("label", "", label);
-    wrap.append(control);
-    return wrap;
-  };
   const check = (label, checked, f) => {
     const wrap = el("label", "check");
     const box = el("input");

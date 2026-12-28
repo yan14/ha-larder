@@ -1,7 +1,7 @@
 /**
  * 7.28 (#481): the start page with its boxes, categories, what is frozen and opened, and the import from Grocy – split off from larder-dashboard.js, unchanged.
  */
-const { addMethods } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
+const { addMethods, button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
 export function installStart(Dashboard, deps) {
   const { CATEGORY_ICONS, DOMAIN, SOON_DAYS, START_OPEN_BOXES, dayClass, daysLabel, el, fmtShort, isAdmin, isSoon, kitchenTexts, listAreas, money, navigate, putAwayTexts, saveOptions, sideOf, sortRows, texts, todoLists } = deps;
@@ -352,12 +352,6 @@ export function installStart(Dashboard, deps) {
   openGrocyImport() {
     const hass = this._hass;
     const t = texts(hass);
-    const button = (cls, label, onClick) => {
-      const b = el("button", cls, label);
-      b.type = "button";
-      if (onClick) b.addEventListener("click", onClick);
-      return b;
-    };
     const input = (type, f, placeholder) => {
       const i = el("input");
       i.type = type;

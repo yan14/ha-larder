@@ -11,7 +11,7 @@
 /** Texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { installLeisureKind } = await import(`./larder-dashboard-leisure-kind.js${new URL(import.meta.url).search}`); // 7.23.1
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
-const { dateField, parsePrice } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.27
+const { button, dateField, parsePrice } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.27
 export { parsePrice };
 
 /** 6.27: "5. Dez." instead of "2026-12-05" (ISO day from the backend, shown in the user's language). */
@@ -320,12 +320,6 @@ export function changedRow(row, values) {
 
 export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea = () => false }) {
   const proto = Dashboard.prototype;
-  const button = (cls, text, onClick) => {
-    const b = el("button", cls, text);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
   const input = (type, value, label, f) => {
     const i = el("input");
     i.type = type;

@@ -9,6 +9,7 @@
  * `installKitchen` attaches the methods to the dashboard class.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const REFRESH_MS = 5 * 60 * 1000;
@@ -231,14 +232,6 @@ export function clock(seconds) {
 
 export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeOfKind }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-
   // ----- the session (shared with every view and the voice assistant) -----
 
   proto._setCooking = function _setCooking(session) {

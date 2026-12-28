@@ -10,6 +10,7 @@
 
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -121,12 +122,6 @@ export function historyTexts(hass) {
 
 export function installHistory(Dashboard, { el, DOMAIN, money }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
   const isDe = (hass) => String((hass && hass.language) || "").toLowerCase().startsWith("de");
   const fmtDay = (hass, value) => {
     if (!value) return "";

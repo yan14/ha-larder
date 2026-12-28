@@ -3,6 +3,7 @@
  * Defined once by an administrator, filled in by everyone at the product, usable in search and filter.
  * Without own fields nothing of this is to be seen besides the entry under More.
  */
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -231,13 +232,6 @@ export function fieldsFit(data, content, filter) {
 
 export function installFields(Dashboard, { el, DOMAIN, isAdmin }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, run, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    b.addEventListener("click", run);
-    return b;
-  };
   const labelled = (label, control, cls = "") => {
     const wrap = el("label", cls, label);
     wrap.append(control);

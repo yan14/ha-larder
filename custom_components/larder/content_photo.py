@@ -21,7 +21,7 @@ from homeassistant.exceptions import HomeAssistantError
 from .ai import ai_available, async_generate
 from .ai_access import refuse_ai
 from .const import DOMAIN
-from .errors import async_error_text
+from .errors import async_photo_failed
 from .estimate import EstimateError, async_get_estimator
 from .recipe_photo import MAX_FILE_BYTES, SUBDIR, TYPES, _media_dir
 
@@ -157,8 +157,7 @@ class ContentPhotoView(HomeAssistantView):
         try:
             text = await async_content_from_photo(hass, mime, content)
         except HomeAssistantError as err:
-            key = getattr(err, "translation_key", None) or "recipe_photo_failed"
-            return self.json({"error": key, "message": await async_error_text(hass, err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
+            return await async_photo_failed(self, hass, err)
         return self.json({"content": text})
 
 

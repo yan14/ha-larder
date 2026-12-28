@@ -3,6 +3,7 @@
  * The feature "reasons" (settings) switches it off. `installReasons` attaches the methods to the dashboard class.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const THROWN = ["mouldy", "too_much", "forgotten", "taste"];
@@ -114,14 +115,6 @@ export function whyText(record, hass) {
 
 export function installReasons(Dashboard, { el, DOMAIN }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-
   proto._asksWhy = function _asksWhy() {
     return !this.feature || this.feature("reasons");
   };

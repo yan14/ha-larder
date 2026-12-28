@@ -5,6 +5,7 @@
  * ask again. Contacts are only what somebody typed in or what is printed on the receipt; nothing is sent by itself.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -129,13 +130,6 @@ export function phoneLink(phone) {
 
 export function installClaims(Dashboard, { el, DOMAIN }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, run, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    b.addEventListener("click", run);
-    return b;
-  };
   const day = (hass, iso) => {
     const [y, m, d] = iso.split("-").map(Number);
     return new Date(y, m - 1, d).toLocaleDateString(String(hass.language || "en"), { day: "numeric", month: "short", year: "numeric" });

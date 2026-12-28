@@ -181,3 +181,21 @@ async def test_an_older_pack_does_not_bring_its_price_back(hass, hass_ws_client)
     await hass.async_block_till_done()
     assert stock.prices["milch"]["price"] == 1.09
     assert stock.price_log.prices["milch"] == [{"day": today, "price": 1.09, "store": "Rewe", "package": "1 l"}]
+
+
+async def test_files_are_sent_packed(hass, hass_client_no_auth) -> None:
+    """7.46 (#499): 0.6 instead of 2.1 MB after an update."""
+    await _setup(hass, "AAAA")
+    version = json.loads((FRONTEND.parent / "manifest.json").read_text())["version"]
+    client = await hass_client_no_auth()  # the page loads its files before it has a login
+    url = f"/larder_files/{version}/larder-dashboard.js"
+    packed = await client.get(url, headers={"Accept-Encoding": "gzip"})
+    plain = await client.get(url, headers={"Accept-Encoding": "identity"})
+    own = (FRONTEND / "larder-dashboard.js").read_bytes()
+    assert packed.headers["Content-Encoding"] == "gzip" and packed.headers["Vary"] == "Accept-Encoding" and packed.content_type == "text/javascript"
+    assert int(packed.headers["Content-Length"]) < len(own) / 2 and await packed.read() == own
+    assert "Content-Encoding" not in plain.headers and await plain.read() == own
+    # nothing but the files of the dashboard
+    for name in ("nothing.js", "..%2Fconst.py", "..%2Fmanifest.json", "../const.py"):
+        assert (await client.get(f"/larder_files/{version}/{name}")).status in (400, 404)
+    assert (await client.get("/larder_files/0.0.1/larder-dashboard.js")).status == 404

@@ -5,6 +5,7 @@
  */
 
 
+const { button, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { stocktakeTexts } = await import(`./larder-dashboard-stocktake.js${new URL(import.meta.url).search}`); // 7.26 (Block 111)
 const { newShelfState, shelfTexts } = await import(`./larder-dashboard-shelf.js${new URL(import.meta.url).search}`); // 7.25 (Block 110)
 
@@ -332,17 +333,6 @@ export function rowsAtPlace(rows, areaId, compartment) {
 
 export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, CATEGORY_ICONS, iconOf }) {
   const proto = Dashboard.prototype;
-  const button = (cls, text, onClick) => {
-    const b = el("button", cls, text);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-  const field = (label, control) => {
-    const wrap = el("label", "", label);
-    wrap.append(control);
-    return wrap;
-  };
   const buttonsRow = (...buttons) => {
     const row = el("div", "buttons");
     row.append(...buttons);

@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.46.0
+
+Block 131: tidying up and speed (#499). No new features; actions, events, blueprints, stored data and settings are unchanged.
+
+- **The dashboard is sent packed.** Home Assistant sends static files as they are: 2.1 MB after every update. Larder now packs them itself: 0.6 MB. Measured from the call to the finished start page, with a processor slowed down four times: 1.7 instead of 2.6 seconds at 10 Mbit/s (mobile network), unchanged 0.9 seconds at 100 Mbit/s. Once loaded the files stay in the browser, then it is about 0.4 seconds.
+- **Measured and left as it is:** loading rarely used pages only when they are opened would save less than 0.05 seconds with the files in the browser. The start of the integration takes about 3 ms per entry, as in 7.35 (300 packs: 0.9 to 1.0 seconds), and none of the answers for the start page grew noticeably.
+- **Fixed:** a price of 0 or a size of "0 g" could take away the whole price overview.
+- **Merged:** 51 copies of the same form helpers, eight copies of the answer when a photo cannot be read; what nobody used is gone (about 330 lines).
+
 ## 7.45.1
 
 Bug fixes.

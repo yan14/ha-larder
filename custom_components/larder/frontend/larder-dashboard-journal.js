@@ -7,6 +7,7 @@
  */
 
 /** Texts in the user's language; French and Dutch fall back to English for anything missing. */
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const { whyText } = await import(`./larder-dashboard-reasons.js${new URL(import.meta.url).search}`); // 7.22 (#434)
@@ -146,13 +147,6 @@ export function journalLine(r, t, lang = "en") {
 
 export function installJournal(Dashboard, { el, DOMAIN, isAdmin }) {
   const proto = Dashboard.prototype;
-  const button = (cls, text, onClick) => {
-    const b = el("button", cls, text);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-
   proto.openJournal = async function openJournal() {
     const hass = this._hass;
     const t = journalTexts(hass);

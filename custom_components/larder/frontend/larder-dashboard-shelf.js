@@ -6,7 +6,7 @@
  * status), refresh(), reopen() }. `state` lives as long as the view: what is typed, unfolded, picked and counted.
  */
 
-const { dateField } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.45.1
+const { dateField, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.45.1
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -123,11 +123,6 @@ export function installShelf(Dashboard, { el, isAdmin, listAreas, scopeOfKind, i
       b.setAttribute("aria-label", label);
     }
     return b;
-  };
-  const field = (label, control) => {
-    const wrap = el("label", "", label);
-    wrap.append(control);
-    return wrap;
   };
   const input = (type, role, label, value = "") => {
     const i = el("input");

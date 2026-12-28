@@ -8,7 +8,6 @@ The code goes only to administrators (see vouchers.py).
 from __future__ import annotations
 
 from datetime import date
-from http import HTTPStatus
 import re
 from typing import Any
 
@@ -21,7 +20,7 @@ from homeassistant.exceptions import HomeAssistantError
 from .ai_access import refuse_ai
 from .const import DOMAIN
 from .content_photo import async_ask_photo, read_photo
-from .errors import async_error_text
+from .errors import async_photo_failed
 from .estimate import EstimateError
 
 URL = f"/api/{DOMAIN}/voucher_photo"
@@ -119,8 +118,7 @@ class VoucherPhotoView(HomeAssistantView):
         try:
             voucher = await async_voucher_from_photo(hass, *photo, dt_util.now().date())
         except HomeAssistantError as err:
-            key = getattr(err, "translation_key", None) or "recipe_photo_failed"
-            return self.json({"error": key, "message": await async_error_text(hass, err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
+            return await async_photo_failed(self, hass, err)
         user = request.get("hass_user")
         if not (user and user.is_admin):
             voucher.pop("code", None)  # the code is for administrators only

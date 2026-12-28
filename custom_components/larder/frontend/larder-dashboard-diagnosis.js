@@ -4,7 +4,7 @@
  */
 
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
-const { MEASURE } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
+const { button, MEASURE } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
   de: {
@@ -155,13 +155,6 @@ export function installDiagnosis(Dashboard, { el }) {
     const fmt = (n, digits = 0) => new Intl.NumberFormat(lang, { maximumFractionDigits: digits }).format(n);
     const ms = (v) => (v === null || v === undefined ? "–" : v >= 1000 ? `${fmt(v / 1000, 1)} s` : `${fmt(v)} ms`);
     const size = (kb) => (kb >= 1024 ? `${fmt(kb / 1024, 1)} MB` : `${fmt(kb)} KB`);
-    const button = (cls, text, run, role) => {
-      const b = el("button", cls, text);
-      b.type = "button";
-      b.dataset.role = role;
-      b.addEventListener("click", run);
-      return b;
-    };
     const close = button("cancel", t.close, () => this._closeDialog(), "diagnosis-close");
     let d = null;
     try {

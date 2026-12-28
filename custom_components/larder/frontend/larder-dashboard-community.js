@@ -8,6 +8,7 @@
  * `installCommunity` attaches the methods to the dashboard class.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -193,12 +194,6 @@ const digits = (value) => String(value || "").replace(/\D/g, "");
 
 export function installCommunity(Dashboard, { el, DOMAIN, isAdmin }) {
   const proto = Dashboard.prototype;
-  const button = (cls, text, onClick) => {
-    const b = el("button", cls, text);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
   const field = (label, value = "", role = "") => {
     const wrap = el("label", "field");
     const input = el("input");

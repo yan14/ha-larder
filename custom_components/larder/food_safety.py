@@ -30,7 +30,6 @@ VEGETABLE_MINUTES = 360
 FIRM_C = -5.0  # BfR: up to here nothing grows
 THAW_C = 0.0
 
-RAW = frozenset({"raw_meat", "fish"})
 RAW_IDS = frozenset({"ground_meat", "poultry", "marinated_meat", "game", "meat", "fish", "sausage_raw"})
 # keeps without cooling, or is among what the sources say may be kept
 ROBUST_CATS = frozenset({"bread", "sweet", "coffee", "drink"})

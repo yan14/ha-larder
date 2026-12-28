@@ -3,6 +3,7 @@
  * "Into a container"; packs keep the way they had (a whole pack), and get "only a part" next to it when Larder knows how
  * much is in them.
  */
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -46,13 +47,6 @@ export function parseAmount(text) {
 
 export function installPortion(Dashboard, { el, DOMAIN, isAdmin }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, run, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    if (run) b.addEventListener("click", run);
-    return b;
-  };
   const shown = (hass, n, unit) => `${new Intl.NumberFormat(String((hass && hass.language) || "en"), { maximumFractionDigits: 1 }).format(n)} ${unit}`;
 
   /** How much is there and where it may go; null when Larder does not know the amount. */

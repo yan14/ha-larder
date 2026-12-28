@@ -9,6 +9,7 @@
 
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -100,12 +101,6 @@ const recipes2Head = (hass) => pickLang({ de: { h: "ðŸ“– Rezepte" }, en: { h: "ð
 
 export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
   const fmtDate = (hass, iso) => {
     if (!iso) return "";
     const [y, m, d] = String(iso).slice(0, 10).split("-");

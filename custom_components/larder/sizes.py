@@ -84,11 +84,6 @@ class Sizes:
     def info(self, cc: str) -> dict[str, Any]:
         return dict(self.containers.get(cc) or {})
 
-    def effective(self, cc: str) -> str | None:
-        """Size of the container now: variable → that of the current filling, else the fixed one."""
-        info = self.containers.get(cc) or {}
-        return (info.get("current") if info.get("variable") else info.get("size")) or None
-
     def set_container(self, cc: str, size: str | None, variable: bool) -> None:
         info = dict(self.containers.get(cc) or {})
         info["size"] = clean_size(size) or None

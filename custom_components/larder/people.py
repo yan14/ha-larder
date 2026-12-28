@@ -28,6 +28,7 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_CC, DOMAIN
 from .devices import cc_of_device, device_of
 from .entries import entity_id_of
+from .errors import send_feature_off
 from .estimate import feature_on
 from .household import leisure_allowed, leisure_area_ids
 from .journal import KEEP_DAYS, async_get_journal, journal_user
@@ -324,10 +325,6 @@ async def async_share_out(hass: HomeAssistant, items: list[dict[str, Any]], targ
 # ----- dashboard -----
 
 
-def _off(connection: websocket_api.ActiveConnection, msg_id: int) -> None:
-    connection.send_error(msg_id, "feature_off", "This feature is switched off")
-
-
 async def _overview(hass: HomeAssistant, people: People, user: Any) -> dict[str, Any]:
     names = await people.async_names()
     result: dict[str, Any] = {
@@ -368,7 +365,7 @@ async def _overview(hass: HomeAssistant, people: People, user: Any) -> dict[str,
 @websocket_api.async_response
 async def ws_people(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     if not people_on(hass):
-        _off(connection, msg["id"])
+        send_feature_off(connection, msg["id"])
         return
     connection.send_result(msg["id"], await _overview(hass, await async_get_people(hass), connection.user))
 
@@ -379,7 +376,7 @@ async def ws_people(hass: HomeAssistant, connection: websocket_api.ActiveConnect
 async def ws_people_me(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Everybody decides for themselves whether they are named."""
     if not people_on(hass):
-        _off(connection, msg["id"])
+        send_feature_off(connection, msg["id"])
         return
     people = await async_get_people(hass)
     people.leave_out(connection.user.id, msg["left_out"])
@@ -403,7 +400,7 @@ async def ws_people_me(hass: HomeAssistant, connection: websocket_api.ActiveConn
 @journal_user
 async def ws_people_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     if not people_on(hass):
-        _off(connection, msg["id"])
+        send_feature_off(connection, msg["id"])
         return
     people = await async_get_people(hass)
     if "stats" in msg:
@@ -429,7 +426,7 @@ async def ws_people_set(hass: HomeAssistant, connection: websocket_api.ActiveCon
 async def ws_people_info(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Who put an entry away, and the last bookings of the entry or the product."""
     if not people_on(hass):
-        _off(connection, msg["id"])
+        send_feature_off(connection, msg["id"])
         return
     people = await async_get_people(hass)
     names = await people.async_names()

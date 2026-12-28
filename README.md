@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.46:** **⚡ Faster after an update** – the dashboard is sent packed: 0.6 instead of 2.1 MB.
+>
 > **7.45:** **👥 Several people** – Larder shows who put something away and, if you like, reminds only that person (off by default).
 >
 > **7.44:** **🏷 Print a label right away** – with a label printer in Home Assistant every new bag gets its label (off by default).
->
-> **7.43:** **🛠 Claims and contacts** – an appliance shows what was reported, when to ask again and how to reach maker and shop.
 
 All versions: [changelog](CHANGELOG.md).
 

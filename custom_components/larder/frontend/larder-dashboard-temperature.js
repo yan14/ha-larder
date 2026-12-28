@@ -3,6 +3,7 @@
  * start page, the question after a gap (power cut?), and per place the list what to do with the food.
  * The rules and their sources are in food_safety.py; nothing here says that something is safe.
  */
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -190,13 +191,6 @@ export function spanOf(minutes, [min, mins, hour, hours, day, days]) {
 
 export function installTemperature(Dashboard, { el, DOMAIN }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, run, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    b.addEventListener("click", run);
-    return b;
-  };
   const lang = (hass) => String((hass && hass.language) || "en");
   const deg = (hass, c) => (typeof c === "number" ? `${new Intl.NumberFormat(lang(hass), { minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(c).replace("-", "−")} °C` : null);
   const when = (hass, iso) => new Date(iso).toLocaleString(lang(hass), { weekday: "short", hour: "2-digit", minute: "2-digit" });

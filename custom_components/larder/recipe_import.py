@@ -40,10 +40,6 @@ MAX_ENTRIES = 5000
 MAX_IMPORT = 500
 
 
-class ImportError_(ValueError):
-    """The file is no recipe export Larder knows."""
-
-
 def _text(value: Any) -> str:
     return " ".join(str(value or "").split())
 

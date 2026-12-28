@@ -7,7 +7,7 @@
 
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
-const { dateField } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.45.1
+const { button, dateField, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.45.1
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 const { checkoutTexts } = await import(`./larder-dashboard-checkout.js${new URL(import.meta.url).search}`); // 7.3 (Block 88)
 const { seasonTexts } = await import(`./larder-dashboard-season.js${new URL(import.meta.url).search}`); // 7.4 (#354)
@@ -466,13 +466,6 @@ export function shoppingTexts(hass) {
 
 export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts }) {
   const proto = Dashboard.prototype;
-  const button = (cls, text, onClick) => {
-    const b = el("button", cls, text);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-
   const STORE_KEY = `${DOMAIN}.shop_store`;
 
   /** Choose the store you are in (null = everywhere); remembered on this device. */
@@ -880,11 +873,6 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
   proto.openShopNote = function openShopNote(item) {
     const t = shoppingTexts(this._hass);
     const { amount, note } = splitDescription(itemDescription(item));
-    const field = (label, control) => {
-      const wrap = el("label", "", label);
-      wrap.append(control);
-      return wrap;
-    };
     const amountIn = el("input");
     amountIn.type = "text";
     amountIn.maxLength = 30;

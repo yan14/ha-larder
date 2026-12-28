@@ -6,6 +6,7 @@
  * #381 coupons of other integrations in the checkout view. `installOffers` attaches the methods.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -116,14 +117,6 @@ export function offerLine(hass, offer) {
 
 export function installOffers(Dashboard, { el, DOMAIN }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-
   /** The offer under a shopping list entry, with ✕ "doesn't fit". */
   proto.offerNode = function offerNode(item) {
     const hass = this._hass;

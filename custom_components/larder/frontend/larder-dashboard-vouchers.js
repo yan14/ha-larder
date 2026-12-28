@@ -7,6 +7,7 @@
 
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
+const { field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -203,11 +204,6 @@ export function installVouchers(Dashboard, { el, isAdmin, listAreas, DOMAIN, att
     b.type = type;
     if (onClick) b.addEventListener("click", onClick);
     return b;
-  };
-  const field = (label, control) => {
-    const wrap = el("label", "", label);
-    wrap.append(control);
-    return wrap;
   };
   const input = (type, f, value = "") => {
     const i = el("input");

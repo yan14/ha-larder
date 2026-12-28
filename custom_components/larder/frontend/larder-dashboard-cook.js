@@ -7,6 +7,7 @@
 
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
+const { button, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -266,17 +267,6 @@ export function suggestContainers(total, options) {
 
 export function installCook(Dashboard, { el, isAdmin, DOMAIN }) {
   const proto = Dashboard.prototype;
-  const button = (cls, text, onClick) => {
-    const b = el("button", cls, text);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-  const field = (label, control) => {
-    const wrap = el("label", "", label);
-    wrap.append(control);
-    return wrap;
-  };
   const buttonsRow = (...buttons) => {
     const row = el("div", "buttons");
     row.append(...buttons);

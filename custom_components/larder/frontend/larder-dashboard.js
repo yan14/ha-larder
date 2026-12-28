@@ -29,7 +29,7 @@ const { attachPlaceSuggestion, areaAllows, hassChanged, isLeisureArea, leisureIn
 );
 const { installItems, fmtAmount } = await import(`./larder-dashboard-items.js${VERSION_QUERY}`);
 const { wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.34 (#333)
-const { isAdmin, mark, navigate, untilDone } = await import(`./larder-tools.js${VERSION_QUERY}`); // 7.27
+const { field, isAdmin, mark, navigate, untilDone } = await import(`./larder-tools.js${VERSION_QUERY}`); // 7.27
 mark("files", FETCH_BEGAN);
 const WAVE_MS = 1500;
 export const FIRST_LOADS = [
@@ -1813,11 +1813,6 @@ export class LarderDashboard extends HTMLElement {
     compartment.maxLength = 60;
     compartment.dataset.f = "move-compartment";
     compartment.placeholder = t.moveCompartmentHint;
-    const field = (label, control) => {
-      const wrap = el("label", "", label);
-      wrap.append(control);
-      return wrap;
-    };
     const error = el("div", "error");
     error.setAttribute("role", "alert");
     const names = rows.map((r) => (r.content ? `${r.content} (${r.name})` : `${t.empty} (${r.name})`));

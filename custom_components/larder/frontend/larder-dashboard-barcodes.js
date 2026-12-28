@@ -3,6 +3,7 @@
  * and what a barcode remembers of its product when it is bought again (#483). For administrators.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -228,13 +229,6 @@ export const MAX_FILE = 3000000;
 
 export function installBarcodes(Dashboard, { el, DOMAIN, isAdmin }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, run, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    b.addEventListener("click", run);
-    return b;
-  };
   const describe = (e) => [e.brand, e.name].filter(Boolean).join(" · ") + (e.pack_grams ? ` · ${e.pack_grams} g` : "");
 
   proto.openBarcodes = async function openBarcodes(note = "") {

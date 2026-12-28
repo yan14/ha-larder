@@ -112,11 +112,6 @@ def cooled_areas(hass: HomeAssistant) -> dict[str, AreaInfo]:
     return {k: v for k, v in areas.items() if v.entity_id}
 
 
-def watched_areas(hass: HomeAssistant) -> dict[str, AreaInfo]:
-    """The cooled areas whose sensor says something."""
-    return {k: v for k, v in cooled_areas(hass).items() if v.temperature_c is not None}
-
-
 def warm_from(info: AreaInfo) -> float:
     """Above this it counts as warm: 1 °C below the limit, where the warning also ends (fridge 7 °C, freezer −13 °C)."""
     return info.limit.max_c - HYSTERESIS

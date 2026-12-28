@@ -43,6 +43,7 @@ from .const import DOMAIN, KIND_BAG, KIND_CONTAINER, KIND_HOUSEHOLD, KIND_MEDICI
 from .devices import cc_of_device, device_of, entry_of
 from .entity import kind_of
 from .entries import entity_id_of
+from .errors import send_feature_off
 from .estimate import feature_on
 from .journal import journal_user
 from .label_picture import DEFAULT_SIZE, SIZES, LabelText, render_label
@@ -354,10 +355,6 @@ class LabelPictureView(HomeAssistantView):
         return web.Response(body=png, content_type="image/png", headers={"Cache-Control": "no-store"})
 
 
-def _off(connection: websocket_api.ActiveConnection, msg_id: int) -> None:
-    connection.send_error(msg_id, "feature_off", "Label printing is switched off")
-
-
 async def _info(hass: HomeAssistant, printer: LabelPrinter) -> dict[str, Any]:
     areas = sorted(ar.async_get(hass).async_list_areas(), key=lambda a: a.name.casefold())
     return {
@@ -375,7 +372,7 @@ async def _info(hass: HomeAssistant, printer: LabelPrinter) -> dict[str, Any]:
 @websocket_api.async_response
 async def ws_info(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     if not label_on(hass):
-        _off(connection, msg["id"])
+        send_feature_off(connection, msg["id"])
         return
     connection.send_result(msg["id"], await _info(hass, await async_get_printer(hass)))
 
@@ -394,7 +391,7 @@ async def ws_info(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
 @journal_user
 async def ws_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     if not label_on(hass):
-        _off(connection, msg["id"])
+        send_feature_off(connection, msg["id"])
         return
     printer = await async_get_printer(hass)
     await printer.async_set({k: msg[k] for k in ("mode", "kinds", "areas", "size") if k in msg})
@@ -416,7 +413,7 @@ async def ws_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 async def ws_now(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Print: the answer to a question, one entry again, or the test label."""
     if not label_on(hass):
-        _off(connection, msg["id"])
+        send_feature_off(connection, msg["id"])
         return
     printer = await async_get_printer(hass)
     if "offer_id" in msg:
@@ -432,7 +429,7 @@ async def ws_now(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 async def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Questions and results for this dashboard."""
     if not label_on(hass):
-        _off(connection, msg["id"])
+        send_feature_off(connection, msg["id"])
         return
     connection.subscriptions[msg["id"]] = (await async_get_printer(hass)).subscribe(connection, msg["id"])
     connection.send_result(msg["id"])

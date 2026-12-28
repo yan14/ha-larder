@@ -7,6 +7,7 @@
  * #405 own spoon and piece weights of a product. `installWeights` attaches the methods.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -183,12 +184,6 @@ export function grams(value, hass, unit = "g") {
 
 export function installWeights(Dashboard, { el, DOMAIN }) {
   const proto = Dashboard.prototype;
-  const button = (cls, text, onClick) => {
-    const b = el("button", cls, text);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
   const numberInput = (role, value, placeholder = "–") => {
     const input = el("input");
     input.type = "number";

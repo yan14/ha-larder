@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from custom_components.larder import price_trends
 from custom_components.larder.const import DOMAIN
 from custom_components.larder.estimate import async_get_estimator
 from custom_components.larder.leisure_log import async_get_leisure_log
@@ -165,3 +166,13 @@ async def test_leisure_is_not_in_the_overview(hass, hass_ws_client) -> None:
     found = await async_price_overview(hass)
     assert [m["name"] for m in found["up"]] == ["Senf"] and found["known"] == 1 and found["basket"] is None
     assert MINT not in str(found) and DOMAIN in hass.data
+
+
+def test_a_gift_or_an_empty_size_is_no_price() -> None:
+    """7.46 (#499): one such row must not take the whole overview away."""
+    today = date(2026, 12, 1)
+    rows = [{"day": "2025-11-20", "price": 0}, {"day": "2025-11-25", "price": 1.0, "package": "0 g"}, {"day": "2026-11-25", "price": 1.5, "package": "200 g"}]
+    points = price_trends.points_of(rows)
+    assert [p["price"] for p in points] == [1.0, 1.5] and "size" not in points[0]
+    price_trends.overview({"a": "A"}, {"a": points}, {}, today)
+    assert price_trends.points_of([{"day": "2026-11-25", "price": 1.5}], {"amount": 0, "unit": "g"})[0].get("size") is None

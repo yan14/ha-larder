@@ -1,7 +1,7 @@
 /**
  * 7.28 (#481): the meal plan – split off from larder-dashboard.js, unchanged.
  */
-const { addMethods } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
+const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
 export function installPlan(Dashboard, deps) {
   const { DOMAIN, el, isAdmin, money, scopeOfKind, sortRows, texts } = deps;
@@ -243,11 +243,6 @@ export function installPlan(Dashboard, deps) {
     // 6.14 (#252): without a recipe – a note (leftovers, eating out) or products from the stock
     const form = this._form;
     this._editing = null;
-    const field = (label, control) => {
-      const wrap = el("label", "", label);
-      wrap.append(control);
-      return wrap;
-    };
     const title = el("input");
     title.type = "text";
     title.maxLength = 120;

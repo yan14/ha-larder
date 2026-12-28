@@ -8,6 +8,7 @@
  * `installCheckout` attaches the methods to the dashboard class.
  */
 
+const { button, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -334,18 +335,6 @@ export function zoneStore(hass, cards) {
 
 export function installCheckout(Dashboard, { el, DOMAIN, isAdmin, sectionNames }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-  const field = (label, control) => {
-    const wrap = el("label", "", label);
-    wrap.append(control);
-    return wrap;
-  };
   const money = (hass, v) => new Intl.NumberFormat(hass.language || "de", { style: "currency", currency: "EUR" }).format(v);
   const dayText = (hass, iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(hass.language || "de") : "");
 

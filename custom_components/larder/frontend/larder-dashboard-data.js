@@ -1,7 +1,7 @@
 /**
  * 7.28 (#481): export, import and QR labels – split off from larder-dashboard.js, unchanged.
  */
-const { addMethods } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
+const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
 export function installData(Dashboard, deps) {
   const { DOMAIN, LABEL_DESIGNS, LABEL_LAYOUTS, el, isAdmin, saveOptions, texts } = deps;
@@ -93,11 +93,6 @@ export function installData(Dashboard, deps) {
     const t = texts(hass);
     const form = this._form;
     this._editing = null;
-    const field = (label, control) => {
-      const wrap = el("label", "", label);
-      wrap.append(control);
-      return wrap;
-    };
     const check = (label, name, checked = false) => {
       const wrap = el("label", "check");
       const box = el("input");

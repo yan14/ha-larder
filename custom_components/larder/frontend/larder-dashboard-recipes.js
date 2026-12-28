@@ -1,7 +1,7 @@
 /**
  * 7.28 (#481): recipes – ideas of the AI, the own ones, cooking and leftovers – split off from larder-dashboard.js, unchanged.
  */
-const { addMethods } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
+const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
 export function installRecipes(Dashboard, deps) {
   const { DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, el, fmtAmount, isAdmin, kitchenTexts, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts } = deps;
@@ -1118,11 +1118,6 @@ export function installRecipes(Dashboard, deps) {
     this._editing = recipe;
     this._submit = () => this._submitRecipe();
     const form = this._form;
-    const field = (label, control) => {
-      const wrap = el("label", "", label);
-      wrap.append(control);
-      return wrap;
-    };
     const title = el("input");
     title.type = "text";
     title.maxLength = 120;

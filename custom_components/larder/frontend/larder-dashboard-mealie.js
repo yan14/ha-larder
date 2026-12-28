@@ -7,6 +7,7 @@
  * expires soon (without AI). `installMealie` attaches the methods.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -184,14 +185,6 @@ export const IMPORT_ACCEPT = ".paprikarecipes,.paprikarecipe,.zip,.json,.cook";
 
 export function installMealie(Dashboard, { el, DOMAIN, isAdmin }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-
   /** Is the Mealie integration there? Asked once; redraws when the answer comes. */
   proto.mealieStatus = function mealieStatus() {
     if (this._mealie !== undefined) return this._mealie;

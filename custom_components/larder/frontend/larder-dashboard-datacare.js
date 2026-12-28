@@ -8,7 +8,7 @@
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
-const { parsePrice } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.27
+const { button, field, parsePrice } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.27
 
 const { groupTexts } = await import(`./larder-dashboard-groups.js${new URL(import.meta.url).search}`); // 7.20
 
@@ -255,13 +255,6 @@ function month(now = new Date()) {
 
 export function installDataCare(Dashboard, { el, DOMAIN, listAreas }) {
   const proto = Dashboard.prototype;
-  const button = (cls, text, onClick) => {
-    const b = el("button", cls, text);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-
   proto.loadDataGaps = async function loadDataGaps() {
     const hass = this._hass;
     if (!hass || !hass.callWS) return;
@@ -450,11 +443,6 @@ export function installDataCare(Dashboard, { el, DOMAIN, listAreas }) {
     const t = dataCareTexts(hass);
     const has = (gap) => p.missing.includes(gap);
     const ids = (gap) => (p.ids && p.ids[gap]) || (p.device_id ? [p.device_id] : []);
-    const field = (label, control) => {
-      const wrap = el("label", "", label);
-      wrap.append(control);
-      return wrap;
-    };
     const input = (type, f) => {
       const i = el("input");
       i.type = type;

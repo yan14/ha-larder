@@ -6,7 +6,7 @@
  */
 
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
-const { isAdmin, navigate } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
+const { button, isAdmin, navigate } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { shrinkPicture } = await import(`./larder-dashboard-pictures.js${new URL(import.meta.url).search}`);
 
 const span = (days, [day, days_, month, months, year, years]) => {
@@ -194,13 +194,6 @@ const blobOf = (dataUrl) => {
 
 export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, run, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    b.addEventListener("click", run);
-    return b;
-  };
   const day = (hass, iso) => {
     if (!iso) return "";
     const [y, m, d] = iso.split("-").map(Number);

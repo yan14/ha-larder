@@ -71,14 +71,14 @@ def points_of(rows: Iterable[dict[str, Any]], own: dict[str, Any] | None = None)
 
     `own`: the size entered by hand. It counts for every price when the text on the package says something else.
     """
-    points = [{**r, "date": day, "price": float(r["price"])} for r in rows if (day := _date(r.get("day")))]
+    points = [{**r, "date": day, "price": float(r["price"])} for r in rows if (day := _date(r.get("day"))) and r.get("price")]  # 7.46: a price of 0 (a gift) is none to compare with
     points.sort(key=lambda p: p["date"])
     read = [parse_size(p.get("package")) for p in points]
     mine = (float(own["amount"]), own["unit"]) if own and own.get("amount") and own.get("unit") in _PER else None
     trust = mine is None or next((s for s in reversed(read) if s), None) == mine
     for point, size in zip(points, read, strict=True):
         found = size if trust else mine
-        if found:
+        if found and found[0] > 0:
             point["size"] = (found[0] * max(1, int(point.get("pieces") or 1)), found[1])
             point["unit"] = unit_of(point["price"], point["size"])
     return points

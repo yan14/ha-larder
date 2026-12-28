@@ -4,6 +4,25 @@
 
 export const isAdmin = (hass) => !!(hass && hass.user && hass.user.is_admin);
 
+/** 7.46: a button – one for all dialogs instead of a copy in each file. */
+export function button(cls, label, run = null, role = null) {
+  const b = document.createElement("button");
+  if (cls) b.className = cls;
+  if (label) b.textContent = label;
+  b.type = "button";
+  if (run) b.addEventListener("click", run);
+  if (role) b.dataset.role = role;
+  return b;
+}
+
+/** 7.46: a control with its name around it. */
+export function field(label, control) {
+  const wrap = document.createElement("label");
+  if (label) wrap.textContent = label;
+  wrap.append(control);
+  return wrap;
+}
+
 /** 7.45.1: a date field with its name beside it – an empty one is a blank box on the iPhone. `field.hidden` hides both. */
 export function dateField(input, label) {
   const field = document.createElement("label");

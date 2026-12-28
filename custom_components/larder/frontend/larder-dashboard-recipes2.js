@@ -7,6 +7,7 @@
  * /api/larder/recipe.html). `installRecipes2` attaches the methods.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -256,14 +257,6 @@ export function recipeText(recipe, t, { lines = null, servings = null } = {}) {
 
 export function installRecipes2(Dashboard, { el, DOMAIN, isAdmin }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-
   // ----- #389 -----
 
   /** The filter field above the recipe book (kept across redraws, focus stays). */

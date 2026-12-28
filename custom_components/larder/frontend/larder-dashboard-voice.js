@@ -7,6 +7,7 @@
  * `installVoice` attaches the methods to the dashboard class.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const BASE = "https://github.com/yan14/ha-larder/blob/main/blueprints/";
@@ -130,12 +131,6 @@ export function voiceTexts(hass) {
 
 export function installVoice(Dashboard, { el, isAdmin }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
   const examples = (title, sentences, [open, close]) => {
     const box = el("div", "voiceexamples");
     const list = el("ul");

@@ -6,6 +6,7 @@
  * `installGroups` attaches the methods to the dashboard class.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -223,13 +224,6 @@ const keyOf = (name) => String(name || "").toLocaleLowerCase().split(/\s+/).filt
 
 export function installGroups(Dashboard, { el, DOMAIN, isAdmin }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
   const named = (b, label) => {
     b.title = label;
     b.setAttribute("aria-label", label);

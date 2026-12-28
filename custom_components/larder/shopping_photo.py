@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import calendar
 from datetime import date
-from http import HTTPStatus
 import re
 from typing import Any
 
@@ -31,7 +30,7 @@ from homeassistant.util import dt as dt_util
 from .ai_access import refuse_ai
 from .const import DOMAIN
 from .content_photo import async_ask_photo, read_photo
-from .errors import async_error_text
+from .errors import async_photo_failed
 from .estimate import EstimateError
 from .receipt_photo import MAX_KNOWN
 
@@ -256,8 +255,7 @@ class ShoppingPhotoView(HomeAssistantView):
         try:
             result = await async_read_shopping(hass, *photo, request.get("hass_user"))
         except HomeAssistantError as err:
-            key = getattr(err, "translation_key", None) or "recipe_photo_failed"
-            return self.json({"error": key, "message": await async_error_text(hass, err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
+            return await async_photo_failed(self, hass, err)
         return self.json(result)
 
 

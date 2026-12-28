@@ -6,9 +6,13 @@ into the language of the user); an answer over HTTP carries the text in the lang
 
 from __future__ import annotations
 
+from http import HTTPStatus
 from typing import Any
 
+from aiohttp import web
+
 from homeassistant.components import websocket_api
+from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.translation import async_get_translations
@@ -39,3 +43,13 @@ async def async_error_text(hass: HomeAssistant, err: Exception) -> str:
                 text = text.replace(f"{{{name}}}", str(value))
             return text
     return str(err)
+
+
+async def async_photo_failed(view: HomeAssistantView, hass: HomeAssistant, err: Exception) -> web.Response:
+    """The answer of every view that reads a photo: why, as a key and as text."""
+    key = getattr(err, "translation_key", None) or "recipe_photo_failed"
+    return view.json({"error": key, "message": await async_error_text(hass, err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
+
+
+def send_feature_off(connection: websocket_api.ActiveConnection, msg_id: int) -> None:
+    connection.send_error(msg_id, "feature_off", "This feature is switched off")

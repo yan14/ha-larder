@@ -8,6 +8,7 @@
  * a tag. #393 ingredient sections ("Für den Teig:") as headings. `installRecipeBook` attaches the methods.
  */
 
+const { button, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -256,18 +257,6 @@ export function tagCounts(recipes) {
 
 export function installRecipeBook(Dashboard, { el, DOMAIN, isAdmin, shrinkPicture, DIET_KEYS, DIET_ICONS, dietName }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-  const field = (label, control) => {
-    const wrap = el("label", "", label);
-    wrap.append(control);
-    return wrap;
-  };
   const refresh = (self) => {
     self._sig = "";
     self._update();

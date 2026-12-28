@@ -7,6 +7,7 @@
  * `installBatteries` attaches the methods to the dashboard class.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -384,12 +385,6 @@ export function batteryTexts(hass) {
 
 export function installBatteries(Dashboard, { el, DOMAIN }) {
   const proto = Dashboard.prototype;
-  const button = (cls, text, onClick) => {
-    const b = el("button", cls, text);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
   const numberInput = (value, min, max, role) => {
     const input = el("input");
     input.type = "number";

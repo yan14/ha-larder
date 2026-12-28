@@ -1,7 +1,7 @@
 /**
  * 7.28 (#481): managing areas, their kind of storage and their scope – split off from larder-dashboard.js, unchanged.
  */
-const { addMethods } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
+const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
 export function installAreas(Dashboard, deps) {
   const { DOMAIN, STORAGE_ICONS, el, isAdmin, isLarderLabel, isScopeLabel, leisureInfo, texts } = deps;
@@ -89,11 +89,6 @@ export function installAreas(Dashboard, deps) {
     const larder = labels.filter((l) => isLarderLabel(l) && !isScopeLabel(l));
     const form = this._form;
     this._editing = null;
-    const field = (label, control) => {
-      const wrap = el("label", "", label);
-      wrap.append(control);
-      return wrap;
-    };
     const name = el("input");
     name.type = "text";
     name.maxLength = 100;

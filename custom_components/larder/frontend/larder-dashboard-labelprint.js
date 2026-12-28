@@ -5,6 +5,7 @@
  * and More → 🏷 Label printing. Larder hands the label to an automation (blueprint print_label), it knows no printer.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 const { blueprintImportUrl } = await import(`./larder-dashboard-simple.js${new URL(import.meta.url).search}`);
 
@@ -95,14 +96,6 @@ export function labelPrintTexts(hass) {
 
 export function installLabelPrint(Dashboard, { el, DOMAIN }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, run, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    b.addEventListener("click", run);
-    return b;
-  };
-
   proto.labelPrintOn = function labelPrintOn() {
     return !!this._features && this._features.label_print === true;
   };

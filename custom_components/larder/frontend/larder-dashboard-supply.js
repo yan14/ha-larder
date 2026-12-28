@@ -6,6 +6,7 @@
 
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 export const SECTION_NAMES = {
@@ -330,13 +331,6 @@ export function sectionNames(hass) {
 
 export function installSupply(Dashboard, { el, DOMAIN }) {
   const proto = Dashboard.prototype;
-  const button = (cls, text, onClick) => {
-    const b = el("button", cls, text);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-
   proto.supplyTitle = function supplyTitle() {
     return supplyTexts(this._hass).title;
   };

@@ -88,7 +88,6 @@ class PictureFolder:
         return self.url(recipe_id)
 
 
-RecipePictures = PictureFolder
 
 
 async def async_get_recipe_pictures(hass: HomeAssistant) -> PictureFolder:

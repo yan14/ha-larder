@@ -8,6 +8,7 @@
  * Only with the feature *Pets*. `installPetFood` attaches the methods to the dashboard class.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -263,13 +264,6 @@ const ICONS = { cat: "🐈", dog: "🐕", small: "🐹", bird: "🐦", fish: "�
 
 export function installPetFood(Dashboard, { el, DOMAIN, petsOn, isPet, preparePhoto }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, run, role) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (role) b.dataset.role = role;
-    b.addEventListener("click", run);
-    return b;
-  };
   const labelled = (label, control, cls = "") => {
     const wrap = el("label", cls, label);
     wrap.append(control);

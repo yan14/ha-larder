@@ -7,6 +7,7 @@
  * `installSimple` attaches the methods to the dashboard class.
  */
 
+const { button, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const REPO = "https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/";
@@ -394,13 +395,6 @@ function store(key, value) {
 
 export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-
   /** #324: "Undo" (and for a pack taken out "It was thrown away") in the toast – the user's own last booking. */
   proto.undoAction = function undoAction({ deviceId = null, thrown = false, content = "" } = {}) {
     const hass = this._hass;
@@ -687,11 +681,6 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
     min.value = "1";
     min.inputMode = "numeric";
     min.dataset.f = "watch-min";
-    const field = (label, input) => {
-      const wrap = el("label", "", label);
-      wrap.append(input);
-      return wrap;
-    };
     const error = el("div", "error");
     error.setAttribute("role", "alert");
     const submit = button("submit", t.watchSave, null);

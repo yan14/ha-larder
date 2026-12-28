@@ -6,6 +6,7 @@
  * `installTidy` attaches the methods to the dashboard class.
  */
 
+const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -109,13 +110,6 @@ const HIDE_KEY = "larder-stocktake-hidden";
 
 export function installTidy(Dashboard, { el, DOMAIN }) {
   const proto = Dashboard.prototype;
-  const button = (cls, label, onClick) => {
-    const b = el("button", cls, label);
-    b.type = "button";
-    if (onClick) b.addEventListener("click", onClick);
-    return b;
-  };
-
   /** #182: remembers the day – the weekly rhythm starts with the compartment checked longest ago. */
   proto.stocktakeDone = async function stocktakeDone(areaId, compartment) {
     const hass = this._hass;

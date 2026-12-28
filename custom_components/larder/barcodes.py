@@ -33,7 +33,6 @@ MAX_IMPORTED = 30000
 MAX_ROWS = 30000
 MAX_EXTRA = 10  # columns Larder does not know
 COLUMNS = ("ean", "brand", "name", "pack_grams", "aromas")
-WEIGHTS = ("net", "gross", "tare")
 UNITS = ("g", "ml")
 # product data that belongs to the product, not to the single pack
 _PRODUCT = (
