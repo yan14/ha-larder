@@ -579,10 +579,28 @@ def async_setup_services(hass: HomeAssistant) -> None:
             # thaw reminder first; without expiring containers only that
             summary = f"{thaw_summary}\n\n{summary}" if items else thaw_summary
             speech = f"{thaw_speech} {speech}" if items else thaw_speech
+        pushes: dict[str, Any] = {}
+        if "targets" in call.data:
+            # 7.45 (#53): one message per phone – everybody hears of what they put away, and of what nobody is known for
+            from .people import async_share_out  # noqa: PLC0415 - avoids an import cycle
+
+            pushes["pushes"] = [
+                {
+                    "target": target,
+                    "everyone": everyone,  # one of `targets`: also gets what is for all
+                    "count": len(mine),
+                    "items": mine,
+                    "summary": "\n\n".join(p for p in (thaw_summary if thaw and everyone else "", build_summary(mine, language) if mine else "") if p),
+                    "summary_short": "\n\n".join(p for p in (thaw_summary if thaw and everyone else "", build_summary(mine, language, short=True) if mine else "") if p),
+                }
+                for target, everyone, mine in await async_share_out(hass, items, call.data["targets"])
+                if mine or (thaw and everyone)
+            ]
         return {
             "count": len(items),
             "expired": sum(1 for i in items if i["status"] == STATUS_EXPIRED),
             "items": items,
+            **pushes,
             "thaw": thaw,
             "summary": summary,
             "summary_short": f"{thaw_summary}\n\n{build_summary(items, language, short=True)}" if thaw and items else (thaw_summary if thaw else build_summary(items, language, short=True)),
@@ -629,6 +647,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
                     vol.Coerce(int), vol.Range(min=0, max=365)
                 ),
                 vol.Optional("include_expired", default=True): cv.boolean,
+                vol.Optional("targets"): vol.All(cv.ensure_list, [vol.All(cv.string, vol.Match(r"^[a-z0-9_]+\.[a-z0-9_]+$"))], vol.Length(max=50)),
             }
         ),
         supports_response=SupportsResponse.ONLY,

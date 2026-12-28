@@ -6,7 +6,7 @@ Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Hand
 
 <!-- toc -->
 - **[Benachrichtigungen: welcher Blueprint wofür?](#benachrichtigungen-welcher-blueprint-wofür)**
-- **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**
+- **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Nur an die Person, die es betrifft](#nur-an-die-person-die-es-betrifft)
 - **[Bald leer und Rückrufe](#bald-leer-und-rückrufe)**
 - **[Angebrochenes](#angebrochenes)**
 - **[Retten-Liste der Woche](#retten-liste-der-woche)**
@@ -92,6 +92,17 @@ Auch `larder.suggest_recipes` liefert `speech` („Idee: …“). Für eigene Da
 **Kurzfassung.** Die Blueprints *tägliche Zusammenfassung*, *Wochenrückblick*, *Monatsbericht*, *Angebrochenes* und *ablaufende Medikamente* haben die Option **Short version**: eine kurze Zeile pro Eintrag, nur was und wann (*• Lachs: morgen*), ohne Dose, Menge und Ort. Die Dienste liefern sie als `summary_short` (Einträge von `get_expiring` als `line_short`).
 
 **Gefrierschrank.** Eingefroren bleibt Essen sicher; das Datum einer Dose im Gefrierschrank ist das Ende der **besten Qualität**. Danach schreibt die Zusammenfassung *beste Qualität seit 10 Tagen vorbei, bald verbrauchen* statt *abgelaufen, sollte geleert werden* (Einträge tragen `frozen: true`), und das Dashboard zeigt *Qualität ↓* in Orange statt Rot.
+
+### Nur an die Person, die es betrifft
+
+Seit 7.45, mit der Funktion [Mehrere Personen](gut-zu-wissen.md#mehrere-personen): Schalte im Blueprint *tägliche Zusammenfassung* oder *Angebrochenes* **Only the person it concerns** ein (dafür den Blueprint einmal neu importieren).
+
+- Was **bekannt** ist, geht nur an das Handy der Person, die es eingelagert hat. Haben es zwei eingelagert, hören beide davon.
+- Was **unbekannt** ist, geht wie bisher an alle unter *Push notification*. Dasselbe gilt, wenn eine Person kein Handy hat: Es geht nichts verloren.
+- **Welches Handy?** Larder nimmt das Handy, das in Home Assistant bei der Person als Tracker eingetragen ist und die App hat. Unter **Mehr → 👥 Personen** wählst du ein anderes.
+- Auftau-Erinnerung, Rezeptideen und Sprachausgabe bleiben für alle.
+
+Für eigene Automationen: `larder.get_expiring` mit `targets` (Liste von notify-Aktionen) liefert zusätzlich `pushes`, je Handy mit `target`, `everyone`, `count`, `items`, `summary` und `summary_short`.
 
 ## Bald leer und Rückrufe
 

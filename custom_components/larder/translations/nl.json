@@ -463,7 +463,8 @@
               "feature_calories": "Calorieën in de statistiek",
               "feature_pets": "Huisdieren",
               "feature_appliances": "Apparaten en garanties",
-              "feature_label_print": "Etiket meteen afdrukken"
+              "feature_label_print": "Etiket meteen afdrukken",
+              "feature_people": "Wie heeft wat opgeborgen"
             },
             "data_description": {
               "feature_prices": "Prijzen, waarden en kosten in de voorraad, recepten en het weekmenu.",
@@ -475,7 +476,8 @@
               "feature_calories": "Toont hoeveel kilocalorieën zijn gegeten en weggegooid, voor zover de voedingswaarden bekend zijn.",
               "feature_pets": "Een eigen kant 🐾 voor voer, strooisel en dergelijke, met verbruik, voorspelling en eigen boodschappenlijst. Standaard uit.",
               "feature_appliances": "Apparaten met aankoopdatum, einde van de garantie, bon en handleiding (Meer → 🛡 Apparaten), met een herinnering voordat de garantie afloopt.",
-              "feature_label_print": "Na het opbergen een etiket afdrukken met je etikettenprinter in Home Assistant (Meer → 🏷 Etiketten afdrukken). Uit = geen vraag, geen gebeurtenis, geen afdruk. Het A4-etikettenvel blijft. Standaard uit."
+              "feature_label_print": "Na het opbergen een etiket afdrukken met je etikettenprinter in Home Assistant (Meer → 🏷 Etiketten afdrukken). Uit = geen vraag, geen gebeurtenis, geen afdruk. Het A4-etikettenvel blijft. Standaard uit.",
+              "feature_people": "Laat zien wie iets heeft opgeborgen, gepakt of leeggemaakt en herinnert desgewenst alleen de persoon om wie het gaat (Meer → 👥 Personen). Uit = niets daarvan wordt getoond of extra bewaard. Standaard uit."
             }
           },
           "community": {
@@ -553,6 +555,10 @@
         "include_expired": {
           "name": "Verlopen meenemen",
           "description": "Ook dozen opsommen die al verlopen zijn."
+        },
+        "targets": {
+          "name": "Ontvangers",
+          "description": "Optioneel: notify-acties. Het antwoord bevat dan ‘pushes’: per telefoon wat deze persoon heeft opgeborgen en wat voor iedereen is. Heeft de functie ‘Wie heeft wat opgeborgen’ nodig, anders krijgt iedereen alles."
         }
       }
     },

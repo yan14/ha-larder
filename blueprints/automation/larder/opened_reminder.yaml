@@ -62,12 +62,23 @@ blueprint:
       default: false
       selector:
         boolean:
+    personal:
+      name: Only the person it concerns
+      description: >
+        Needs Larder 7.45 and its feature "Who put what away". An entry goes only to the phone of the person who put
+        it away; the phones are chosen in Larder under More → People. Entries without a known person go to everybody
+        above, as before. Nur an die Person, die es eingelagert hat; Unbekanntes geht wie bisher an alle.
+      default: false
+      selector:
+        boolean:
 
 mode: single
 max_exceeded: silent
 
 variables:
   short: !input short
+  personal: !input personal
+  days: !input days
   notify_action: !input notify_action
   title: !input title
   push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
@@ -82,25 +93,33 @@ conditions:
 
 actions:
   - action: larder.get_expiring
-    data:
-      days: !input days
-      include_expired: true
+    # "targets" only when it is wanted: an older Larder does not know it
+    data: "{{ dict({'days': days | int, 'include_expired': true}, **({'targets': push_targets} if personal else {})) }}"
     response_variable: result
   - variables:
       opened: "{{ result['items'] | selectattr('opened_days', 'defined') | list }}"
   - condition: template
     value_template: "{{ opened | length > 0 }}"
   - variables:
-      message: >-
-        {{ opened | map(attribute='line_short' if short else 'line') | map('regex_replace', '^', '• ') | join('\n') }}
+      # 7.45: per phone what this person put away; otherwise everything to everybody
+      pushes: >-
+        {{ result.pushes if personal and result.pushes is defined else [] }}
   - repeat:
-      for_each: "{{ push_targets }}"
+      for_each: "{{ pushes | map(attribute='target') | list if personal and result.pushes is defined else push_targets }}"
       sequence:
-        - action: "{{ repeat.item }}"
-          data:
-            title: "{{ title }}"
-            message: "{{ message }}"
-            data:
-              url: /larder
-              clickAction: /larder
-          continue_on_error: true
+        - variables:
+            mine: >-
+              {{ (pushes | selectattr('target', 'eq', repeat.item) | first)['items'] | selectattr('opened_days', 'defined') | list if pushes else opened }}
+        - if:
+            - condition: template
+              value_template: "{{ mine | length > 0 }}"
+          then:
+            - action: "{{ repeat.item }}"
+              data:
+                title: "{{ title }}"
+                message: >-
+                  {{ mine | map(attribute='line_short' if short else 'line') | map('regex_replace', '^', '• ') | join('\n') }}
+                data:
+                  url: /larder
+                  clickAction: /larder
+              continue_on_error: true

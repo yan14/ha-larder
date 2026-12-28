@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.45.0
+
+Block 130: several people in the household (#53). A feature of its own, off by default (*Configure → Features → Who put what away*). Switched off there is nothing of it, and nothing is stored in addition.
+
+- **Who was it?** The card of an entry says who put it away and what happened to it last; the product view shows the last bookings with the person. Moving, splitting, opening and undoing keep the right person. Automations, speakers and shared devices stay "unknown", nobody is guessed.
+- **Only the person it concerns:** new option in the blueprints *daily summary* and *opened items* (import them again). An entry goes only to the phone of the person who put it away; without a known person or a phone it goes to everybody, as before. The phone comes from the person in Home Assistant or is chosen under *More → 👥 People*.
+- **Figures per person** with a switch of their own: put away, used and thrown away per month, sorted by the alphabet, no ranking. *Leisure / hobby* never counts.
+- **Not being named:** everybody can choose that for themselves, and only they take it back.
+- For developers: `larder.get_expiring` has the optional field `targets` and then answers with `pushes`; without it the answer is unchanged. New commands `larder/people`, `people_me`, `people_set`, `people_info` (error `feature_off` while the feature is off). Events are unchanged.
+
 ## 7.44.0
 
 Block 129: print a label when putting away (#268). A feature of its own, off by default (*Configure → Features → Print a label right away*). Switched off there is nothing of it: no question, no button, no event, no print.

@@ -38,6 +38,8 @@ export const STYLE = `
   /* 6.37 (#342): fixed colours like the dashboard (6.36) – readable in every theme */
   .badge.expired { display: inline-block; background: #b3261e; color: #fff; }
   .badge.soon { display: inline-block; background: #ffa600; color: #1a1a1a; }
+  .peopleline { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--secondary-text-color); overflow-wrap: anywhere; } /* 7.45 (#53) */
+  .peopleline[hidden] { display: none; }
   .actions { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
   .actions .spacer { flex: 1; }
   button.empty { font: inherit; padding: 8px 14px; border-radius: 8px; cursor: pointer; border: 0;

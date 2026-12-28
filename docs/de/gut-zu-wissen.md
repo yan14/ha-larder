@@ -10,6 +10,7 @@ Wo finde ich was, und wer darf was? Die Details stehen auf den verlinkten Seiten
 - **[Wer darf was?](#wer-darf-was)**
 - **[Funktionen ausblenden](#funktionen-ausblenden)**
 - **[Lebensmittel, Haushalt, Apotheke, Gutscheine](#lebensmittel-haushalt-apotheke-gutscheine)**
+- **[Mehrere Personen](#mehrere-personen)**
 - **[Haustiere](#haustiere)**: [Unsere Tiere](#unsere-tiere)
 - **[Sprachen](#sprachen)**
 - **[Bedienbarkeit](#bedienbarkeit)**
@@ -115,6 +116,16 @@ Ihr braucht keine Hausapotheke oder keine Preise? Unter **Einstellungen → Lard
 ## Lebensmittel, Haushalt, Apotheke, Gutscheine
 
 Der Umschalter oben auf der Seite **Vorrat** zeigt jeweils eine Seite. Bereiche gehören zu einer Seite (z. B. *Bad* → Haushalt) oder zu beiden; siehe [Lebensmittel, Haushalt oder Apotheke](areas.md#lebensmittel-haushalt-oder-apotheke). Haushaltsartikel und Medikamente haben eigene, längere Vorwarnungen und gehören nicht in die tägliche Zusammenfassung der Lebensmittel; Medikamente haben eine [eigene Erinnerung](notifications.md#ablaufende-medikamente). *Gutscheine* erscheint erst, sobald es einen gibt.
+
+## Mehrere Personen
+
+Seit 7.45, **standardmäßig aus**: Unter **Einstellungen → Larder → Konfigurieren → Funktionen → Wer hat was eingelagert** einschalten. Ausgeschaltet gibt es nichts davon, und es wird nichts zusätzlich gespeichert.
+
+- **Wer war das?** Auf der Karte eines Eintrags steht, wer ihn eingelagert hat und was zuletzt damit passiert ist. Die Produktansicht zeigt die letzten Buchungen mit Person. Beim Umräumen, Aufteilen und Anbrechen bleibt es dabei, wer es eingelagert hat. Beim Einschalten übernimmt Larder die letzten 30 Tage aus dem [Journal](dashboard.md#journal).
+- **Unbekannt statt geraten:** Automationen und Lautsprecher haben keine Person. Ein Konto, das mehrere benutzen, zum Beispiel das Tablet in der Küche, markierst du unter **Mehr → 👥 Personen** als **gemeinsames Gerät**.
+- **Nur die Person, die es betrifft:** Die [tägliche Zusammenfassung](notifications.md#nur-an-die-person-die-es-betrifft) und die Erinnerung an Angebrochenes können nur die Person anschreiben, die etwas eingelagert hat.
+- **Zahlen je Person** haben einen eigenen Schalter, ebenfalls aus: eingeräumt, verbraucht und weggeworfen je Monat, 13 Monate lang. Gezählt wird ab dem Einschalten. Alle im Haushalt sehen sie, sortiert nach dem Alphabet, ohne Rangliste. *Genuss / Hobby* zählt nie mit.
+- **Nicht genannt werden:** Das kann jede Person unter **Mehr → 👥 Personen** selbst wählen, und nur sie nimmt es zurück. Ihr Name verschwindet dann am Eintrag, in den Zahlen und im Journal der anderen. Zum Rückgängigmachen bleibt die Buchung ihr im Hintergrund zugeordnet, höchstens 30 Tage. Ereignisse für Automationen (`larder_put_away`) nennen die Person wie bisher.
 
 ## Haustiere
 

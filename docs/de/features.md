@@ -77,6 +77,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 - Medikamente und Gutscheine mit Ablaufdatum
 - [Haustiere](gut-zu-wissen.md#unsere-tiere): Unverträglichkeiten beim Futter, wie lange es reicht und was es kostet
 - [Geräte und Garantien](appliances.md) mit Beleg, Anleitung, Wartung und Erinnerung vor dem Ende; Kassenbon und Typenschild liest die KI; [mit Home Assistant verknüpfbar](appliances.md#mit-home-assistant-verknüpfen); [Reklamationen und Kontakte](appliances.md#wenn-etwas-kaputtgeht)
+- [mehrere Personen](gut-zu-wissen.md#mehrere-personen): wer etwas eingelagert hat, und Erinnerungen nur an die Person, die es betrifft
 
 ## 🥡 Dosen, Beutel und Fächer
 

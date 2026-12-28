@@ -25,6 +25,7 @@ const TEXT = {
     kinds: { added: "Eingeräumt", taken: "Entnommen", eaten: "Gegessen", thrown: "Weggeworfen", cooked: "Gekocht", moved: "Umgeräumt", opened: "Angebrochen", transfer: "Umgefüllt", removed: "Gelöscht" },
     usedUp: "Verbraucht",
     nobody: "Automatik",
+    unnamed: "unbekannt", // 7.45 (#53)
     byVoice: "🗣 per Sprache",
     noArea: "ohne Bereich",
     none: "Keine Buchungen.",
@@ -48,6 +49,7 @@ const TEXT = {
     kinds: { added: "Put away", taken: "Taken out", eaten: "Eaten", thrown: "Thrown away", cooked: "Cooked", moved: "Moved", opened: "Opened", transfer: "Transferred", removed: "Deleted" },
     usedUp: "Used up",
     nobody: "Automation",
+    unnamed: "unknown", // 7.45 (#53)
     byVoice: "🗣 by voice",
     noArea: "no area",
     none: "No bookings.",
@@ -71,6 +73,7 @@ const TEXT = {
     kinds: { added: "Rangé", taken: "Retiré", eaten: "Mangé", thrown: "Jeté", cooked: "Cuisiné", moved: "Déplacé", opened: "Entamé", transfer: "Transvasé", removed: "Supprimé" },
     usedUp: "Utilisé",
     nobody: "Automatisation",
+    unnamed: "inconnu", // 7.45 (#53)
     byVoice: "🗣 à la voix",
     noArea: "sans pièce",
     none: "Aucune opération.",
@@ -94,6 +97,7 @@ const TEXT = {
     kinds: { added: "Opgeborgen", taken: "Uitgenomen", eaten: "Gegeten", thrown: "Weggegooid", cooked: "Gekookt", moved: "Verplaatst", opened: "Aangebroken", transfer: "Overgeschept", removed: "Verwijderd" },
     usedUp: "Opgebruikt",
     nobody: "Automatisering",
+    unnamed: "onbekend", // 7.45 (#53)
     byVoice: "🗣 met spraak",
     noArea: "geen ruimte",
     none: "Geen boekingen.",
@@ -136,7 +140,7 @@ export function journalLine(r, t, lang = "en") {
     icon: JOURNAL_ICONS[r.kind] || "•",
     title: `${r.content}${r.n ? ` ${sign}${r.n}` : r.grams || r.ml ? ` ${r.kind === "added" ? "+" : r.portion ? "" : "−"}${String(r.grams || r.ml)} ${r.grams ? "g" : "ml"}` : ""}${r.note ? ` · ${r.note}` : ""}`,
     // 7.0 (#349): bookings by voice name the person and say "by voice"
-    sub: [label, r.why && whyText(r, { language: lang }), where, r.user || (r.via === "voice" ? "" : t.nobody), r.via === "voice" ? t.byVoice : "", journalWhen(r.ts, t, lang)].filter(Boolean).join(" · "),
+    sub: [label, r.why && whyText(r, { language: lang }), where, r.user || (r.unnamed ? t.unnamed : r.via === "voice" ? "" : t.nobody), r.via === "voice" ? t.byVoice : "", journalWhen(r.ts, t, lang)].filter(Boolean).join(" · "),
   };
 }
 

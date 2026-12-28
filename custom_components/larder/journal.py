@@ -458,6 +458,9 @@ class Journal:
         self._save(only_new=True)
         await async_report(self.hass, parts, pending, booked)
         async_tell(self.hass, parts, pending, booked)  # 7.17 (#413, #414)
+        from .people import async_people_booked  # noqa: PLC0415 - avoids an import cycle
+
+        await async_people_booked(self.hass, booked)  # 7.45 (#53)
         return booked
 
     def _record(self, parts: list[dict[str, Any]], hint: str | None) -> dict[str, Any] | None:
@@ -579,6 +582,9 @@ class Journal:
         from .leisure_log import async_get_leisure_log  # noqa: PLC0415 - avoids an import cycle
 
         (await async_get_leisure_log(self.hass)).mark_undone(record_id)
+        from .people import async_people_undone  # noqa: PLC0415 - avoids an import cycle
+
+        await async_people_undone(self.hass, record)  # 7.45 (#53)
         return {k: v for k, v in record.items() if k != "parts"}
 
     def booking(self, undo_id: str) -> list[dict[str, Any]]:
@@ -731,6 +737,13 @@ async def ws_journal(hass: HomeAssistant, connection: websocket_api.ActiveConnec
             return not {(record.get(k) or {}).get("area_id") for k in ("from", "to")} & hidden
 
         records, everything = [r for r in records if visible(r)], [r for r in everything if visible(r)]
+    from .people import async_left_out  # noqa: PLC0415 - avoids an import cycle
+
+    if left_out := await async_left_out(hass) - {connection.user.id if connection.user else None}:
+        # 7.45 (#53): who does not want to be named is not named here either
+        if msg.get("user_id") in left_out:
+            records = []
+        records, everything = ([{**r, "user_id": None, "user": None, "unnamed": True} if r.get("user_id") in left_out else r for r in rs] for rs in (records, everything))
     users = {r["user_id"]: r.get("user") or "" for r in everything if r.get("user_id")}
     areas: dict[str, str] = {}
     for r in everything:

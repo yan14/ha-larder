@@ -73,6 +73,15 @@ class NfcError(HomeAssistantError):
         )
 
 
+def notify_service_of(hass: HomeAssistant, device_id: str | None) -> str | None:
+    """The notify action (without `notify.`) of the Home Assistant app on a device; None without the app."""
+    device = dr.async_get(hass).async_get(device_id) if device_id else None
+    for name in (device.name, device.name_by_user) if device else ():
+        if name and hass.services.has_service("notify", f"mobile_app_{slugify(name)}"):
+            return f"mobile_app_{slugify(name)}"
+    return None
+
+
 class NfcTags:
     """Mapping tag ID → container and reaction to scanned tags."""
 
@@ -225,15 +234,7 @@ class NfcTags:
 
     def _notify_service(self, scanner_device_id: str | None) -> str | None:
         """Name of the Companion app's notify service on the scanning device."""
-        if not scanner_device_id:
-            return None
-        device = dr.async_get(self.hass).async_get(scanner_device_id)
-        if device is None:
-            return None
-        for name in (device.name, device.name_by_user):
-            if name and self.hass.services.has_service("notify", f"mobile_app_{slugify(name)}"):
-                return f"mobile_app_{slugify(name)}"
-        return None
+        return notify_service_of(self.hass, scanner_device_id)
 
     async def _tag_scanned(self, event: Event) -> None:
         tag_id = str(event.data.get("tag_id", ""))

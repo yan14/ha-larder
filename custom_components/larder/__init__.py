@@ -66,6 +66,7 @@ from .opened_service import async_setup_mark_opened
 from .order import async_setup_order
 from .own_fields import async_setup_fields
 from .panel import async_setup_panel, async_teardown_panel
+from .people import async_setup_people
 from .pet_food import async_setup_pet_food
 from .pet_read import async_setup_pet_read
 from .pets import async_setup_pets_websocket
@@ -148,6 +149,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_date_photo(hass)
     async_setup_voucher_photo(hass)
     async_setup_labels(hass)
+    async_setup_people(hass)  # 7.45 (#53)
     async_setup_label_print(hass)  # 7.44 (#268)
     async_setup_export(hass)
     async_setup_history_websocket(hass)

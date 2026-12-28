@@ -703,6 +703,7 @@ class DoseCard {
       <div class="nfcrow"><span class="nfcstate"></span><button class="nfcbtn" type="button"></button><button class="nfcwrite" type="button" hidden></button></div>
       <div class="actions"><button class="fill" type="button"></button><button class="transfer" type="button" hidden></button><button class="move" type="button" hidden></button><button class="labelprint" type="button" hidden></button><button class="openpack" type="button" hidden></button><button class="takeamount" type="button" hidden></button><button class="weigh" type="button" hidden></button><select class="convert" hidden></select><button class="empty" type="button"></button><span class="spacer"></span><img class="qr" alt=""></div>
       <div class="outcomerow" hidden><span class="otext"></span><button class="eaten" type="button"></button><button class="thrown" type="button"></button><button class="ocancel" type="button"></button></div>
+      <div class="peopleline" hidden></div>
       <details class="more"><summary></summary></details>
       <details class="history"><summary></summary><ul></ul><button class="producthistory" type="button" hidden></button></details>`;
     this.el = el;

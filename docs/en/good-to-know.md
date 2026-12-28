@@ -10,6 +10,7 @@ Where do I find what, and who may do what? The details are on the linked pages.
 - **[Who may do what](#who-may-do-what)**
 - **[Hiding features](#hiding-features)**
 - **[Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers)**
+- **[Several people](#several-people)**
 - **[Pets](#pets)**: [Our animals](#our-animals)
 - **[Languages](#languages)**
 - **[Accessibility](#accessibility)**
@@ -115,6 +116,16 @@ No medicine cabinet, no prices? Under **Settings → Larder → Configure → Fe
 ## Food, household, pharmacy, vouchers
 
 The switch at the top of the **Larder** page shows one side at a time. Areas belong to one side (e.g. *Bathroom* → household) or both; see [Food, household or pharmacy](areas.md#food-household-or-pharmacy). Household items and medicines have their own, longer warnings and are not part of the daily summary of food; medicines have their [own reminder](notifications.md#medicines-expiring). *Vouchers* only appears once there is one.
+
+## Several people
+
+Since 7.45, **off by default**: switch it on under **Settings → Larder → Configure → Features → Who put what away**. Switched off there is nothing of it, and nothing is stored in addition.
+
+- **Who was it?** The card of an entry says who put it away and what happened to it last. The product view shows the last bookings with the person. Moving, splitting and opening do not change who put it away. When switched on, Larder takes over the last 30 days from the [journal](dashboard.md#journal).
+- **Unknown instead of guessed:** automations and speakers have no person. Mark an account that several people use, for example the tablet in the kitchen, as a **shared device** under **More → 👥 People**.
+- **Only the person it concerns:** the [daily summary](notifications.md#only-to-the-person-it-concerns) and the reminder of opened items can write only to the person who put something away.
+- **Figures per person** have a switch of their own, also off: put away, used and thrown away per month, for 13 months. Counting starts when you switch it on. Everybody in the household sees them, sorted by the alphabet, without a ranking. *Leisure / hobby* never counts.
+- **Not being named:** everybody can choose that for themselves under **More → 👥 People**, and only they take it back. Their name then disappears at the entry, in the figures and in the journal of the others. To allow an undo, the booking stays assigned to them in the background, for at most 30 days. Events for automations (`larder_put_away`) name the person as before.
 
 ## Pets
 

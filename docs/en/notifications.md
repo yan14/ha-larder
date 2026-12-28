@@ -6,7 +6,7 @@ The quickest way: **More → 🔔 Notifications** shows the name of your phone, 
 
 <!-- toc -->
 - **[Notifications: which blueprint for what?](#notifications-which-blueprint-for-what)**
-- **[Daily summary](#daily-summary)**
+- **[Daily summary](#daily-summary)**: [Only to the person it concerns](#only-to-the-person-it-concerns)
 - **[Running low and recalls](#running-low-and-recalls)**
 - **[Opened items](#opened-items)**
 - **[Rescue list of the week](#rescue-list-of-the-week)**
@@ -92,6 +92,17 @@ The buttons work in your own automations too: put `result.items[i].actions` into
 **Short version.** The blueprints *daily summary*, *weekly review*, *monthly report*, *opened items* and *medicines expiring* have the option **Short version**: one short line per entry, only what and when (*• Salmon: tomorrow*), without container, amount and place. The services return it as `summary_short` (entries of `get_expiring` as `line_short`).
 
 **Freezer.** Frozen food stays safe; the date of a container in the freezer is the end of its **best quality**. Past it, the summary says *past its best quality for 10 days, use it soon* instead of *expired, should be emptied* (entries carry `frozen: true`), and the dashboard shows *quality ↓* in orange instead of red.
+
+### Only to the person it concerns
+
+Since 7.45, with the feature [Several people](good-to-know.md#several-people): switch on **Only the person it concerns** in the blueprint *daily summary* or *opened items* (import the blueprint again once for this).
+
+- What is **known** goes only to the phone of the person who put it away. If two did, both hear of it.
+- What is **unknown** goes to everybody under *Push notification*, as before. The same holds when a person has no phone: nothing gets lost.
+- **Which phone?** Larder takes the phone that is entered as a tracker of the person in Home Assistant and has the app. Choose another one under **More → 👥 People**.
+- The thaw reminder, recipe ideas and voice output stay for everybody.
+
+For your own automations: `larder.get_expiring` with `targets` (a list of notify actions) also answers with `pushes`, per phone with `target`, `everyone`, `count`, `items`, `summary` and `summary_short`.
 
 ## Running low and recalls
 

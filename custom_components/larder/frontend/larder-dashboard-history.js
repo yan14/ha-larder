@@ -231,6 +231,8 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
       }
       parts.push(list);
     }
+    const who = this.peopleOfProduct ? await this.peopleOfProduct(name) : null; // 7.45 (#53)
+    if (who) parts.push(who);
     // 6.19 (#275): help others – the product with its barcode to Open Food Facts
     if (res.product && this.offButton) {
       const off = await this.offButton(res.product);

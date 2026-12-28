@@ -463,7 +463,8 @@
               "feature_calories": "Kalorien in der Statistik",
               "feature_pets": "Haustiere",
               "feature_appliances": "Geräte und Garantien",
-              "feature_label_print": "Etikett gleich mitdrucken"
+              "feature_label_print": "Etikett gleich mitdrucken",
+              "feature_people": "Wer hat was eingelagert"
             },
             "data_description": {
               "feature_prices": "Preise, Werte und Kosten in Bestand, Rezepten und Wochenplan.",
@@ -475,7 +476,8 @@
               "feature_calories": "Zeigt, wie viele Kilokalorien gegessen und weggeworfen wurden, soweit die Nährwerte bekannt sind.",
               "feature_pets": "Eigene Seite 🐾 für Futter, Streu und Ähnliches, mit Verbrauch, Vorhersage und eigener Einkaufsliste. Standardmäßig aus.",
               "feature_appliances": "Geräte mit Kaufdatum, Garantieende, Beleg und Anleitung (Mehr → 🛡 Geräte), mit Erinnerung vor dem Ende der Garantie.",
-              "feature_label_print": "Nach dem Einlagern ein Etikett drucken, über deinen Etikettendrucker in Home Assistant (Mehr → 🏷 Etikettendruck). Aus = keine Frage, kein Ereignis, kein Druck. Der A4-Etikettenbogen bleibt. Standardmäßig aus."
+              "feature_label_print": "Nach dem Einlagern ein Etikett drucken, über deinen Etikettendrucker in Home Assistant (Mehr → 🏷 Etikettendruck). Aus = keine Frage, kein Ereignis, kein Druck. Der A4-Etikettenbogen bleibt. Standardmäßig aus.",
+              "feature_people": "Zeigt, wer etwas eingeräumt, entnommen oder geleert hat, und erinnert auf Wunsch nur die Person, die es betrifft (Mehr → 👥 Personen). Aus = nichts davon wird angezeigt oder zusätzlich gespeichert. Standardmäßig aus."
             }
           },
           "community": {
@@ -553,6 +555,10 @@
         "include_expired": {
           "name": "Abgelaufene einschließen",
           "description": "Auch bereits abgelaufene Dosen auflisten."
+        },
+        "targets": {
+          "name": "Empfänger",
+          "description": "Optional: Notify-Aktionen. Dann enthält die Antwort „pushes“: je Handy, was diese Person eingelagert hat und was für alle gilt. Braucht die Funktion „Wer hat was eingelagert“, sonst bekommen alle alles."
         }
       }
     },

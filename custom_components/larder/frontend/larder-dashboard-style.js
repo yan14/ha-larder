@@ -172,6 +172,11 @@ export const STYLE = `
   .dialog .labelgroup label.check { min-height: 40px; margin: 0; }
   .dialog .labelgroup .hint { grid-column: 1 / -1; margin: 4px 0 0; }
   .dialog img.labelpreview { display: block; max-width: 100%; max-height: 180px; margin: 8px auto; border: 1px solid var(--divider-color); border-radius: 6px; }
+  .dialog .personbox { border: 1px solid var(--divider-color); border-radius: 12px; margin: 8px 0; padding: 4px 12px 10px; }
+  .dialog .personbox label { margin: 6px 0; }
+  .dialog .personbox legend { padding: 0 4px; font-weight: 500; }
+  .dialog .peopletable caption { text-align: left; font-weight: 500; padding: 4px 0; }
+  .dialog .peopletable th:not(:first-child), .dialog .peopletable td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
   .dialog .labellinks a { color: var(--primary-color); min-height: 32px; }
   .dialog .labellinks { display: flex; flex-wrap: wrap; gap: 8px 14px; }
   .dialog .choices { display: flex; flex-direction: column; gap: 8px; }

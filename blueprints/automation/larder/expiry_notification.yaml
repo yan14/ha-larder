@@ -143,12 +143,22 @@ blueprint:
       default: false
       selector:
         boolean:
+    personal:
+      name: Only the person it concerns
+      description: >
+        Needs Larder 7.45 and its feature "Who put what away". An entry goes only to the phone of the person who put
+        it away; the phones are chosen in Larder under More → People. Entries without a known person go to everybody
+        above, as before. Nur an die Person, die es eingelagert hat; Unbekanntes geht wie bisher an alle.
+      default: false
+      selector:
+        boolean:
 
 mode: single
 max_exceeded: silent
 
 variables:
   short: !input short
+  personal: !input personal
   notify_action: !input notify_action
   voice_action: !input voice_action
   voice_data: !input voice_data
@@ -159,6 +169,8 @@ variables:
   recipes: !input recipes
   mealie_recipes: !input mealie_recipes
   buttons: !input buttons
+  days: !input days
+  include_expired: !input include_expired
   item_pushes: !input item_pushes
   max_item_pushes: !input max_item_pushes
   # Aktionen wie notify.mobile_app_iphone, getrennt durch Komma, Semikolon, Leerzeichen oder Zeilen
@@ -193,9 +205,8 @@ conditions:
 
 actions:
   - action: larder.get_expiring
-    data:
-      days: !input days
-      include_expired: !input include_expired
+    # "targets" only when it is wanted: an older Larder does not know it
+    data: "{{ dict({'days': days | int, 'include_expired': include_expired}, **({'targets': push_targets} if personal else {})) }}"
     response_variable: result
   - condition: template
     value_template: "{{ result.count > 0 or (result.thaw | default([]) | length > 0) }}"
@@ -244,7 +255,50 @@ actions:
            or presence | map('states') | select('is_number') | map('int') | select('>', 0) | list | length > 0 }}
   - if:
       - condition: template
-        value_template: "{{ item_pushes and result.count > 0 }}"
+        value_template: "{{ personal and result.pushes is defined }}"
+    then:
+      # 7.45: Larder has divided the entries: per phone what this person put away, and what is for everybody
+      - repeat:
+          for_each: "{{ result.pushes }}"
+          sequence:
+            - variables:
+                push: "{{ repeat.item }}"
+                shown: "{{ push['items'][:max_item_pushes | int] if item_pushes else [] }}"
+                rest: "{{ push.count - (shown | length) }}"
+            - repeat:
+                for_each: "{{ shown }}"
+                sequence:
+                  - variables:
+                      entry: "{{ repeat.item }}"
+                  - action: "{{ push.target }}"
+                    data:
+                      title: !input title
+                      message: "{{ entry.line_short | default(entry.line) if short else entry.line }}"
+                      data:
+                        tag: "larder-{{ entry.cc }}"
+                        group: larder
+                        url: /larder
+                        clickAction: /larder
+                        actions: "{{ entry.actions }}"
+                    continue_on_error: true
+            - if:
+                - condition: template
+                  value_template: "{{ shown | length == 0 or rest | int > 0 }}"
+              then:
+                - action: "{{ push.target }}"
+                  data:
+                    title: !input title
+                    message: |-
+                      {% if shown | length > 0 %}{{ (result.labels.more | default('… +{n}')).replace('{n}', rest | string) }}{% elif short %}{{ push.summary_short }}{% else %}{{ push.summary }}{% if push.everyone and ideas is defined and ideas.summary %}
+
+                      {{ ideas.summary }}{% endif %}{% if push.everyone and mealie is defined and mealie.summary %}
+
+                      {{ mealie.summary }}{% endif %}{% endif %}
+                    data: "{{ push_data }}"
+                  continue_on_error: true
+  - if:
+      - condition: template
+        value_template: "{{ item_pushes and result.count > 0 and not (personal and result.pushes is defined) }}"
     then:
       # 5.2: one push per entry with buttons; Larder carries out a tap (event mobile_app_notification_action)
       - variables:
@@ -284,7 +338,7 @@ actions:
                   continue_on_error: true
     else:
       - repeat:
-          for_each: "{{ push_targets }}"
+          for_each: "{{ [] if personal and result.pushes is defined else push_targets }}"
           sequence:
             - action: "{{ repeat.item }}"
               data:

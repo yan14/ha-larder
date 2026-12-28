@@ -69,6 +69,12 @@ get_expiring:
       default: true
       selector:
         boolean:
+    targets:
+      required: false
+      example: "[notify.mobile_app_yan, notify.mobile_app_anna]"
+      selector:
+        text:
+          multiple: true
 mark_opened:
   target:
     entity:
