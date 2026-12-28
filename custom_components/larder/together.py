@@ -23,6 +23,7 @@ from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN, PANEL_URL_PATH, pick
 from .errors import larder_error, send_error
+from .event_texts import shopping_done_text
 from .journal import journal_user
 from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
@@ -253,6 +254,7 @@ async def ws_shopping_done(hass: HomeAssistant, connection: websocket_api.Active
         "total": round(msg["total"], 2) if msg.get("total") else None,
         "open": left,
     }
+    data |= shopping_done_text(hass, data["who"], store, data["count"], data["total"], left)  # 7.47 (#500)
     hass.bus.async_fire(EVENT_SHOPPING_DONE, data, context=connection.context(msg))
     connection.send_result(msg["id"], data)
 

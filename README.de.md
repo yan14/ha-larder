@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.47:** Drei Blueprints statt zehn: *Meldungen*, *Was bald endet* und *Rückblicke*, dazu neu Morgenansage, Einkauf fertig, Eingeräumt und Tür zu lange offen.
+>
 > **7.46:** **⚡ Schneller nach dem Update** – das Dashboard lädt gepackt: 0,6 statt 2,1 MB.
 >
 > **7.45:** **👥 Mehrere Personen** – Larder zeigt, wer etwas eingelagert hat, und erinnert auf Wunsch nur diese Person (standardmäßig aus).
->
-> **7.44:** **🏷 Etikett gleich mitdrucken** – mit einem Etikettendrucker in Home Assistant bekommt jeder neue Beutel sein Etikett (standardmäßig aus).
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

@@ -97,7 +97,7 @@ More: [Larder by voice](voice.md#larder-by-voice)
 
 ## 🔔 Notifications and automations
 
-- [blueprints](notifications.md#notifications-which-blueprint-for-what) for the daily summary, weekly and monthly report, medicines, fridge door and more
+- [blueprints](notifications.md#notifications-which-blueprint-for-what) for the daily summary, alerts, reviews, what ends soon, a morning announcement, the fridge door and more
 - quick access for widgets and NFC tags (tag on the fridge → put away)
 - [too warm or a power cut](notifications.md#too-warm-and-power-cut): what can stay, what to use today and what to throw away
 - an own calendar, sensors and cards

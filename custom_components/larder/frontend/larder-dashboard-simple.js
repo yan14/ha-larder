@@ -11,9 +11,12 @@ const { button, field } = await import(`./larder-tools.js${new URL(import.meta.u
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const REPO = "https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/";
-export const BLUEPRINTS = ["expiry_notification", "battery_alerts", "stocktake_due", "medicine_reminder", "weekly_review", "rescue_list", "meal_today", "stock_alerts"];
+/** 7.47 (#500): one for all alerts, one for what ends, one for the reviews – they come first. */
+export const BLUEPRINTS = ["expiry_notification", "alerts", "ending_soon", "reviews", "rescue_list", "meal_today"];
 /** 6.32 (#330): the other blueprints, behind "More blueprints" – so the dialog really has every one. */
-export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce", "cooking_timer", "offer_alerts", "warranty_reminder", "tag_take", "appliance_take", "after_cooking", "budget", "temperature_alert", "print_label"];
+export const MORE_BLUEPRINTS = ["morning_briefing", "opened_reminder", "store_reminder", "shopping_started", "shopping_done", "put_away", "delivery_day", "offer_alerts", "fridge_door", "door_open", "compartment_announce", "cooking_timer", "after_cooking", "tag_take", "appliance_take", "print_label"];
+/** 7.47 (#500): a single topic each, all of them part of a combined one above. */
+export const SINGLE_BLUEPRINTS = ["battery_alerts", "stock_alerts", "stocktake_due", "budget", "temperature_alert", "medicine_reminder", "warranty_reminder", "weekly_review", "monthly_report", "year_review"];
 
 /** my.home-assistant.io link that opens the import dialog of a Larder blueprint. */
 export function blueprintImportUrl(name) {
@@ -64,7 +67,16 @@ const TEXT = {
     askCopied: "Nachricht kopiert – schick sie einem Administrator.",
     askMessage: (title, url, action) => `Kannst du bitte in Home Assistant den Larder-Blueprint „${title}“ importieren und eine Automatisierung daraus erstellen${action ? ` – mit meinem Handy ${action}` : ""}? Import: ${url}`,
     steps: "So geht's: Importieren antippen → Home Assistant öffnet den Import → „Blueprint importieren“ → „Automatisierung erstellen“ → Handy eintragen → Speichern.",
+    singleBlueprints: (n) => `Einzeln statt gemeinsam (${n})`,
+    singleHint: "Diese Themen stecken schon in „Meldungen“, „Was bald endet“ und „Rückblicke“. Wer sie benutzt, muss nichts ändern. Nimm nicht beides, sonst kommt manches doppelt.",
     blueprints: {
+      alerts: ["Meldungen", "Bald leer, Rückrufe, Batterien, Wechsel, Budget, Inventur, zu warm – eine Automation, ein Schalter je Thema."],
+      ending_soon: ["Was bald endet", "Medikamente, Gutscheine, Garantien und auf Wunsch Angebrochenes in einer Nachricht."],
+      reviews: ["Rückblicke", "Woche, Monat und Jahr: gegessen, gerettet, weggeworfen."],
+      morning_briefing: ["Morgenansage", "Ein Lautsprecher sagt, was es heute gibt, was auftauen muss und was abläuft."],
+      shopping_done: ["Einkauf fertig", "„Anna war bei Rewe: 12 Artikel. Noch offen: 3.“ – mit Einräumen."],
+      put_away: ["Eingeräumt", "Eine Nachricht über alles Neue, auf Wunsch nur für einen Bereich oder nur ohne MHD."],
+      door_open: ["Tür zu lange offen", "Wenn die Kühlschranktür offen steht, auf Wunsch mit Temperatur."],
       expiry_notification: ["Tägliche Zusammenfassung", "Was bald abläuft, mit Knöpfen Verbraucht, Einfrieren, +2 Tage – der wichtigste."],
       battery_alerts: ["Batterien, Akkus & Wechsel", "Wenn ein Gerät fast leere Batterien hat, ein Akku geladen oder etwas gewechselt werden muss – mit Knopf „Gewechselt“."],
       stocktake_due: ["Inventur der Woche", "Samstags ein Fach zum Durchsehen."],
@@ -147,7 +159,16 @@ const TEXT = {
     askCopied: "Message copied – send it to an administrator.",
     askMessage: (title, url, action) => `Could you import the Larder blueprint “${title}” in Home Assistant and create an automation from it${action ? ` – with my phone ${action}` : ""}? Import: ${url}`,
     steps: "How: tap Import → Home Assistant opens the import → “Import blueprint” → “Create automation” → enter your phone → Save.",
+    singleBlueprints: (n) => `Single ones instead (${n})`,
+    singleHint: "These topics are already part of “Alerts”, “What ends soon” and “Reviews”. If you use them, nothing has to change. Do not use both, or some messages come twice.",
     blueprints: {
+      alerts: ["Alerts", "Running low, recalls, batteries, changes, budget, stocktake, too warm – one automation, a switch for each."],
+      ending_soon: ["What ends soon", "Medicines, vouchers, warranties and, if you like, opened food in one message."],
+      reviews: ["Reviews", "Week, month and year: eaten, rescued, thrown away."],
+      morning_briefing: ["Morning announcement", "A speaker says what is for dinner, what has to thaw and what expires."],
+      shopping_done: ["Shopping done", "“Anna was at Rewe: 12 items. Still open: 3.” – with Put away."],
+      put_away: ["Put away", "One message with everything new, if you like only for one area or only without a date."],
+      door_open: ["Door open too long", "When the fridge door stays open, with the temperature if you like."],
       expiry_notification: ["Daily summary", "What expires soon, with buttons Used, Freeze, +2 days – the most important one."],
       battery_alerts: ["Batteries, rechargeables & changes", "When a device runs low on batteries, a rechargeable needs charging or something must be changed – with a button “Changed”."],
       stocktake_due: ["Stocktake of the week", "On Saturdays one compartment to check."],
@@ -240,7 +261,16 @@ const TEXT = {
     watchIntro: "Pour les produits absents en ce moment : Larder les met sur la liste de courses dès qu'il y en a moins que le minimum – donc tout de suite.",
     watchSaved: (name, min) => `${name} : au moins ${min} – sur la liste de courses.`,
     watchFailed: "Impossible d'enregistrer.",
+    singleBlueprints: (n) => `Séparément (${n})`,
+    singleHint: "Ces sujets font déjà partie de « Alertes », « Ce qui se termine bientôt » et « Bilans ». Si tu les utilises, rien à changer. N'utilise pas les deux, sinon certains messages arrivent deux fois.",
     blueprints: {
+      alerts: ["Alertes", "Bientôt vide, rappels, piles, remplacements, budget, inventaire, trop chaud – une automatisation, un interrupteur par sujet."],
+      ending_soon: ["Ce qui se termine bientôt", "Médicaments, bons, garanties et, si tu veux, produits entamés dans un seul message."],
+      reviews: ["Bilans", "Semaine, mois et année : consommé, sauvé, jeté."],
+      morning_briefing: ["Annonce du matin", "Un haut-parleur dit le plat du jour, ce qui doit décongeler et ce qui expire."],
+      shopping_done: ["Courses terminées", "« Anna a fait les courses chez Rewe : 12 articles. Encore sur la liste : 3. » – avec Ranger."],
+      put_away: ["Rangé", "Un message avec tout ce qui est nouveau, au choix pour une seule pièce ou seulement sans date."],
+      door_open: ["Porte ouverte trop longtemps", "Quand la porte du réfrigérateur reste ouverte, au choix avec la température."],
       expiry_notification: ["Résumé du jour", "Ce qui expire bientôt, avec les boutons Consommé, Congeler, +2 jours – le plus important."],
       battery_alerts: ["Piles, accus & remplacements", "Quand un appareil a des piles presque vides, qu'un accu doit être chargé ou qu'il faut remplacer quelque chose – avec un bouton « Changé »."],
       stocktake_due: ["Inventaire de la semaine", "Le samedi, un compartiment à vérifier."],
@@ -323,7 +353,16 @@ const TEXT = {
     watchNamePlaceholder: "bijv. koffie",
     watchSaved: (name, min) => `${name}: minstens ${min} – op de boodschappenlijst.`,
     watchFailed: "Kon niet worden opgeslagen.",
+    singleBlueprints: (n) => `Los in plaats van samen (${n})`,
+    singleHint: "Deze onderwerpen zitten al in „Meldingen”, „Wat binnenkort eindigt” en „Overzichten”. Wie ze gebruikt, hoeft niets te veranderen. Gebruik niet allebei, anders komen sommige berichten dubbel.",
     blueprints: {
+      alerts: ["Meldingen", "Bijna op, terugroepacties, batterijen, vervangen, budget, inventaris, te warm – één automatisering, een schakelaar per onderwerp."],
+      ending_soon: ["Wat binnenkort eindigt", "Medicijnen, bonnen, garanties en desgewenst aangebroken producten in één bericht."],
+      reviews: ["Overzichten", "Week, maand en jaar: opgegeten, gered, weggegooid."],
+      morning_briefing: ["Ochtendbericht", "Een speaker zegt wat jullie eten, wat moet ontdooien en wat verloopt."],
+      shopping_done: ["Boodschappen klaar", "„Anna was bij Rewe: 12 artikelen. Nog open: 3.” – met Opbergen."],
+      put_away: ["Opgeborgen", "Eén bericht met alles wat nieuw is, desgewenst voor één ruimte of alleen zonder datum."],
+      door_open: ["Deur te lang open", "Als de koelkastdeur open blijft staan, desgewenst met temperatuur."],
       expiry_notification: ["Dagelijks overzicht", "Wat binnenkort verloopt, met knoppen Op, Invriezen, +2 dagen – de belangrijkste."],
       battery_alerts: ["Batterijen, accu's & vervangen", "Als een apparaat bijna lege batterijen heeft, een accu opgeladen of iets vervangen moet worden – met een knop „Vervangen”."],
       stocktake_due: ["Inventaris van de week", "Op zaterdag één vak om te controleren."],
@@ -606,7 +645,10 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
     const list = el("div", "notifylist");
     const more = el("details", "moreblueprints");
     more.append(el("summary", "", (t.moreBlueprints || TEXT.en.moreBlueprints)(MORE_BLUEPRINTS.length)));
-    for (const name of [...BLUEPRINTS, ...MORE_BLUEPRINTS]) {
+    const single = el("details", "moreblueprints");
+    single.dataset.role = "notify-single";
+    single.append(el("summary", "", (t.singleBlueprints || TEXT.en.singleBlueprints)(SINGLE_BLUEPRINTS.length)), el("p", "hint", t.singleHint || TEXT.en.singleHint));
+    for (const name of [...BLUEPRINTS, ...MORE_BLUEPRINTS, ...SINGLE_BLUEPRINTS]) {
       const [title, sub] = (t.blueprints || TEXT.en.blueprints)[name] || TEXT.en.blueprints[name];
       const row = el("div", "boughtrow");
       row.dataset.blueprint = name;
@@ -629,9 +671,9 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
         link.addEventListener("click", () => store(DONE_KEY, "1"));
         row.append(link);
       }
-      (MORE_BLUEPRINTS.includes(name) ? more : list).append(row);
+      (SINGLE_BLUEPRINTS.includes(name) ? single : MORE_BLUEPRINTS.includes(name) ? more : list).append(row);
     }
-    list.append(more);
+    list.append(more, single);
     parts.push(el("p", "hint", admin ? t.steps : t.adminOnly), list);
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.close, () => this._closeDialog()));

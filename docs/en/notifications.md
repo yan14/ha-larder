@@ -6,12 +6,14 @@ The quickest way: **More → 🔔 Notifications** shows the name of your phone, 
 
 <!-- toc -->
 - **[Notifications: which blueprint for what?](#notifications-which-blueprint-for-what)**
+- **[Three for almost everything](#three-for-almost-everything)**
 - **[Daily summary](#daily-summary)**: [Only to the person it concerns](#only-to-the-person-it-concerns)
 - **[Running low and recalls](#running-low-and-recalls)**
 - **[Opened items](#opened-items)**
 - **[Rescue list of the week](#rescue-list-of-the-week)**
 - **[Medicines expiring](#medicines-expiring)**
 - **[At the fridge and the compartments](#at-the-fridge-and-the-compartments)**
+- **[Shopping, putting away, door and morning](#shopping-putting-away-door-and-morning)**
 - **[Too warm and power cut](#too-warm-and-power-cut)**
 - **[Weekly review](#weekly-review)**
 - **[Monthly report](#monthly-report)**
@@ -26,6 +28,9 @@ The quickest way: **More → 🔔 Notifications** shows the name of your phone, 
 | Blueprint | Sends |
 |---|---|
 | [Daily summary](#daily-summary) | what expires soon, optionally one push per entry with the buttons **Used up · Thrown away · Best-before +2 days · On the list** (and **🧊 Freeze** for what keeps in the freezer), recipe ideas, voice output |
+| **[Alerts](#three-for-almost-everything)** | everything Larder reports by itself: running low, recalls, batteries, rechargeables, changes, budget, stocktake, too warm; a switch for each (since 7.47) |
+| **[What ends soon](#three-for-almost-everything)** | medicines, vouchers, warranties and, if you like, opened food in one message (since 7.47) |
+| **[Reviews](#three-for-almost-everything)** | week, month and year (since 7.47) |
 | [Weekly review](#weekly-review) | last week eaten / thrown away (value), next week's expiring food, a recipe idea |
 | [Opened items](#opened-items) | once a week everything opened that runs out soon, with how long ago it was opened |
 | [Delivery day](shopping.md#online-order) | on the delivery day of your online order, with **Put away** |
@@ -48,9 +53,27 @@ The quickest way: **More → 🔔 Notifications** shows the name of your phone, 
 | [Appliances and warranties](appliances.md) | appliances whose warranty ends soon, on the chosen weekdays (since 7.34) |
 | [Monthly budget](dashboard.md#statistics) | when the spending of the month gets close to the budget or goes over it (since 7.19) |
 | [After cooking](recipes.md#cooking-mode) | some time after *Cooked* a reminder (dishwasher) or an action of your own (since 7.17) |
+| [Morning announcement](#shopping-putting-away-door-and-morning) | a speaker says what is for dinner, what is missing or has to thaw and what expires (since 7.47) |
+| [Shopping done](#shopping-putting-away-door-and-morning) | *Anna was at Rewe: 12 items. Still open: 3.*, with **Put away** (since 7.47) |
+| [Put away](#shopping-putting-away-door-and-morning) | one message with everything new, if you like only for one area or only without a date (since 7.47) |
+| [Door open too long](#shopping-putting-away-door-and-morning) | when the fridge door stays open, with the temperature if you like (since 7.47) |
 | [Print label](scanning.md#print-a-label-right-away) | no message: hands new labels to your label printer (since 7.44) |
 
 Besides that, the scanning phone gets a notification after an NFC scan (setting *NFC: notify the phone*), and the [overview sensors](reference.md#overview-sensors) work in your own automations.
+
+## Three for almost everything
+
+Since 7.47 four automations are enough for most notifications: the daily summary and these three. Import once, enter your phone, done. Switch off what you do not want.
+
+| Blueprint | Contains | Replaces |
+|---|---|---|
+| **Larder – alerts** | running low, recalls, batteries, rechargeables, changes, monthly budget, stocktake of the week, too warm | [Running low and recalls](#running-low-and-recalls), batteries & rechargeables, budget, stocktake, [Too warm](#too-warm-and-power-cut) |
+| **Larder – what ends soon** | medicines and household, vouchers, warranties, optionally opened food; on the chosen weekdays | [Medicines expiring](#medicines-expiring), warranties |
+| **Larder – reviews** | week (chosen day), month (on its first day), year (1 January), optionally with a recipe idea and voice output | [Weekly review](#weekly-review), [Monthly report](#monthly-report), [Year review](#year-review) |
+
+[![Import alerts](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Falerts.yaml) [![Import what ends soon](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fending_soon.yaml) [![Import reviews](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Freviews.yaml)
+
+**You already use the single ones?** Then there is nothing to do, they go on unchanged. If you want to change over, switch the old automations off, or some messages come twice. Single blueprints are still worth it when topics should go to different phones, for texts of your own and for the announcement when it is *too warm*. Run by hand, all three send a message as a test.
 
 ## Daily summary
 
@@ -130,13 +153,24 @@ Medicines and household items with a date (e.g. sunscreen) warn much earlier tha
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmedicine_reminder.yaml)
 
-For your own automations: `larder.get_expiring_medicines` (optional `days`, `include_expired`, `include_vouchers`) returns `count`, `expired`, `items`, `summary` and `speech`.
+For your own automations: `larder.get_expiring_medicines` (optional `days`, `include_expired`, `include_vouchers`, since 7.47 `include_medicines`) returns `count`, `expired`, `items`, `summary` and `speech`.
 
 ## At the fridge and the compartments
 
 Two blueprints: **fridge door reminder** – when the fridge door opens (a contact sensor) and something expires today or has expired, a speaker says *Please use up first: salmon, gouda* (optionally only for one area, at most once every few hours). **Say what is in a compartment** – when the NFC tag or QR label of a [compartment](scanning.md#compartments) is scanned, a speaker says what is in it (*Freezer · Drawer 2: salmon, peas*); optionally only for some compartments.
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Ffridge_door.yaml) [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fcompartment_announce.yaml)
+
+## Shopping, putting away, door and morning
+
+Four blueprints, all since 7.47:
+
+- **Shopping done** (`shopping_done`): when someone taps **🏁 Shopping done**, *Anna was at Rewe: 12 items, 34.50 €. Still open: 3.* comes with the button **Put away**. Enter whose phone it is under *Not when this person was shopping*, then your own shopping is not reported to you. Actions of your own work as well.
+- **Put away** (`put_away`): two minutes after the last thing one message with everything new, not one per pack. If you like only for some areas or only what has no best-before date yet. *Leisure / Hobby* is only included when you switch it on.
+- **Door open too long** (`door_open`): a push or an announcement when the door contact is open longer than the chosen time, with the temperature if you choose a sensor. Three times at most, until the door is closed.
+- **Morning announcement** (`morning_briefing`): *Good morning. Today there is lasagne. Still missing for it: cheese. Salmon expires today.* On the chosen days and only when someone is home. It stays silent when there is nothing to say.
+
+[![Import shopping done](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fshopping_done.yaml) [![Import put away](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fput_away.yaml) [![Import door open too long](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fdoor_open.yaml) [![Import morning announcement](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmorning_briefing.yaml)
 
 ## Too warm and power cut
 

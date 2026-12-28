@@ -556,6 +556,10 @@
         "include_vouchers": {
           "name": "Bonnen meenemen",
           "description": "Ook bonnen die binnenkort verlopen (nooit verlopen)."
+        },
+        "include_medicines": {
+          "name": "Medicijnen en huishouden meenemen",
+          "description": "Medicijnen en huishoudartikelen met een datum. Uit: alleen bonnen."
         }
       }
     },

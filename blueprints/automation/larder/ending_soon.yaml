@@ -1,0 +1,222 @@
+blueprint:
+  name: Larder – what ends soon
+  description: >
+    On the chosen weekdays one message with what ends soon, with a switch for each: medicines and household items with a
+    date, vouchers, warranties and, if you like, opened food. Nothing is sent when nothing ends. Replaces the blueprints
+    "medicines expiring" and "warranties ending" (and "opened items", unless it should go only to the person it concerns) –
+    those go on working.
+    Was bald endet: Medikamente, Gutscheine, Garantien und auf Wunsch Angebrochenes in einer Nachricht.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/ending_soon.yaml
+  input:
+    notify_action:
+      name: Push notification (optional)
+      description: >
+        Notify action(s), for example notify.mobile_app_your_iphone or a notify group. Several are separated by commas.
+        More → 🔔 Notifications in Larder shows the right name. (Handy-Aktion, z. B. notify.mobile_app_dein_iphone.)
+      default: ""
+      selector:
+        text:
+    medicines:
+      name: Medicines and household items (Medikamente und Haushalt)
+      default: true
+      selector:
+        boolean:
+    vouchers:
+      name: Vouchers (Gutscheine)
+      default: true
+      selector:
+        boolean:
+    warranties:
+      name: Warranties (Garantien)
+      default: true
+      selector:
+        boolean:
+    opened:
+      name: Opened food (Angebrochenes)
+      description: What is opened and has to be used up within the next 7 days.
+      default: false
+      selector:
+        boolean:
+    weekdays:
+      name: Weekdays
+      description: On which days it is sent.
+      default: [mon]
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Monday
+              value: mon
+            - label: Tuesday
+              value: tue
+            - label: Wednesday
+              value: wed
+            - label: Thursday
+              value: thu
+            - label: Friday
+              value: fri
+            - label: Saturday
+              value: sat
+            - label: Sunday
+              value: sun
+    send_time:
+      name: Time
+      default: "09:00:00"
+      selector:
+        time:
+    more:
+      name: More options (Weitere Optionen)
+      icon: mdi:tune
+      collapsed: true
+      input:
+        title:
+          name: Title
+          default: "⏳ Larder"
+          selector:
+            text:
+        days:
+          name: Days ahead
+          description: "0 = as set in Larder (60 days for medicines and vouchers, 30 for a warranty)."
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 365
+              mode: box
+        opened_days:
+          name: Days ahead for opened food
+          description: Opened food that keeps at most this many more days.
+          default: 7
+          selector:
+            number:
+              min: 1
+              max: 60
+              mode: box
+        include_expired:
+          name: Also expired medicines (auch Abgelaufenes)
+          default: true
+          selector:
+            boolean:
+        short:
+          name: Short version (Kurzfassung)
+          description: Only what and when.
+          default: false
+          selector:
+            boolean:
+        voice_action:
+          name: Voice output (optional)
+          description: >
+            Notify action(s) that read it out loud, for example notify.alexa_media_kitchen. Several are separated by commas.
+          default: ""
+          selector:
+            text:
+        voice_data:
+          name: Voice options
+          description: Extra data for the voice action, e.g. type announce for Alexa Media Player.
+          default: {}
+          selector:
+            object:
+
+mode: single
+max_exceeded: silent
+
+variables:
+  notify_action: !input notify_action
+  voice_action: !input voice_action
+  voice_data: !input voice_data
+  medicines: !input medicines
+  vouchers: !input vouchers
+  warranties: !input warranties
+  opened: !input opened
+  weekdays: !input weekdays
+  days: !input days
+  opened_days: !input opened_days
+  include_expired: !input include_expired
+  short: !input short
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+  voice_targets: "{{ (voice_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+  # run by hand (no time trigger): sent on any day, also when nothing ends
+  manual: "{{ trigger is not defined or trigger.id is not defined or trigger.id != 'time' }}"
+
+triggers:
+  - trigger: time
+    at: !input send_time
+    id: time
+
+conditions:
+  - condition: template
+    value_template: "{{ manual or ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][now().weekday()] in weekdays }}"
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ medicines or vouchers }}"
+    then:
+      - action: larder.get_expiring_medicines
+        data: >-
+          {{ {'include_expired': include_expired, 'include_vouchers': vouchers}
+             | combine({'days': days | int} if days | int > 0 else {}, {} if medicines else {'include_medicines': false}) }}
+        response_variable: dated
+        continue_on_error: true
+  - if:
+      - condition: template
+        value_template: "{{ warranties }}"
+    then:
+      - action: larder.get_appliances
+        data: "{{ {'days': days | int} if days | int > 0 else {} }}"
+        response_variable: appliances
+        continue_on_error: true
+  - if:
+      - condition: template
+        value_template: "{{ opened }}"
+    then:
+      - action: larder.get_expiring
+        data:
+          days: "{{ opened_days | int }}"
+          include_expired: true
+        response_variable: food
+        continue_on_error: true
+  - variables:
+      open_items: "{{ food['items'] | selectattr('opened_days', 'defined') | list if food is defined and food else [] }}"
+      parts: >-
+        {% set ns = namespace(all=[]) %}
+        {% if dated is defined and dated and dated.count > 0 %}
+          {% set ns.all = ns.all + [{'text': dated.summary_short | default(dated.summary) if short else dated.summary, 'speech': dated.speech}] %}
+        {% endif %}
+        {% if appliances is defined and appliances and appliances.count > 0 %}
+          {% set ns.all = ns.all + [{'text': appliances.summary | regex_replace('(?m)^• ', '🛡 '), 'speech': appliances.speech}] %}
+        {% endif %}
+        {% if open_items %}
+          {% set ns.all = ns.all + [{
+            'text': '🔓 ' ~ open_items | map(attribute='line_short' if short else 'line') | join('\n🔓 '),
+            'speech': open_items | map(attribute='line_short') | join('. ') ~ '.'}] %}
+        {% endif %}
+        {{ ns.all }}
+  - condition: template
+    value_template: "{{ manual or parts | length > 0 }}"
+  - variables:
+      message: "{{ parts | map(attribute='text') | join('\n\n') if parts else '✓' }}"
+      speech: "{{ parts | map(attribute='speech') | join(' ') }}"
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: !input title
+            message: "{{ message }}"
+            data:
+              url: /larder
+              clickAction: /larder
+              tag: larder_ending_soon
+          continue_on_error: true
+  - condition: template
+    value_template: "{{ speech | length > 0 }}"
+  - repeat:
+      for_each: "{{ voice_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            message: "{{ speech }}"
+            data: "{{ voice_data }}"
+          continue_on_error: true

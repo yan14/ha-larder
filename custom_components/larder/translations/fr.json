@@ -556,6 +556,10 @@
         "include_vouchers": {
           "name": "Inclure les bons",
           "description": "Aussi les bons qui expirent bientôt (jamais les expirés)."
+        },
+        "include_medicines": {
+          "name": "Inclure les médicaments et la maison",
+          "description": "Médicaments et articles ménagers avec une date. Désactivé : seulement les bons."
         }
       }
     },

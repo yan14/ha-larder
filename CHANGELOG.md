@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.47.0
+
+Block 132: blueprints (#500). All existing blueprints, their inputs and the events stay as they are.
+
+- **Three blueprints for almost everything:** *Alerts* (running low, recalls, batteries, rechargeables, changes, budget, stocktake, too warm), *What ends soon* (medicines, vouchers, warranties, optionally opened food) and *Reviews* (week, month, year), each with a switch per topic. They come first under **More → 🔔 Notifications**; the ten single blueprints they cover are in a group of their own below and go on working. Use one or the other, or some messages come twice.
+- **Four new ones:** *Shopping done* (who was where, what is still open, with **Put away**), *Put away* (one message two minutes after the last thing, optionally only for some areas or only without a date), *Door open too long* (with the temperature if you like) and *Morning announcement* (today's dish, what is missing or has to thaw, what expires).
+- **For your own automations:** `larder_budget` and `larder_shopping_done` bring a finished text in the language of Home Assistant (`title`, `message`, `url`), `larder_put_away` brings `title` and `recent`. `larder.get_expiring` names the `language`, `larder.get_expiring_medicines` knows `include_medicines` (off: only vouchers).
+- **Fixed:** `best_before` in `larder_put_away` was empty for new packs.
+
 ## 7.46.1
 
 - **Best-before field too narrow on the iPhone:** since 7.45.1 the empty field in *Recently put away* was only a small box. It is wide enough again, and its name now stands inside it while it is empty, like that of the price; also in the shopping list and in the compartment view.

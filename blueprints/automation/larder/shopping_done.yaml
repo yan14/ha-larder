@@ -1,0 +1,71 @@
+blueprint:
+  name: Larder – shopping done
+  description: >
+    When someone taps 🏁 "Shopping done" on the Shopping page: "Anna was at Rewe: 12 items, €34.50. Still open: 3." with
+    the button "Put away". Optionally your own actions, e.g. the light in the pantry. Needs Larder 7.47 for the text.
+    Einkauf fertig: Push an die anderen, mit dem Knopf Einräumen, und auf Wunsch eine eigene Aktion.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/shopping_done.yaml
+  input:
+    notify_action:
+      name: Push notification (optional)
+      description: >
+        Notify action(s), for example notify.mobile_app_your_iphone or a notify group. Several are separated by commas.
+        More → 🔔 Notifications in Larder shows the right name. (Handy-Aktion, z. B. notify.mobile_app_dein_iphone.)
+      default: ""
+      selector:
+        text:
+    person:
+      name: Not when this person was shopping (optional)
+      description: The person whose phone it is. Empty = always.
+      default: []
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    actions:
+      name: Your own actions (optional)
+      description: "Variables: who, store, count, total, open_items."
+      default: []
+      selector:
+        action:
+
+mode: queued
+max_exceeded: silent
+
+variables:
+  notify_action: !input notify_action
+  person: !input person
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+
+triggers:
+  - trigger: event
+    event_type: larder_shopping_done
+
+actions:
+  - variables:
+      event_data: "{{ trigger.event.data }}"
+      who: "{{ event_data.who or '' }}"
+      store: "{{ event_data.store or '' }}"
+      count: "{{ event_data.count }}"
+      total: "{{ event_data.total or 0 }}"
+      open_items: "{{ event_data.open or 0 }}"
+      own: "{{ event_data.user_id is not none and event_data.user_id in (person | map('state_attr', 'user_id') | list) }}"
+  - repeat:
+      for_each: "{{ [] if own else push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: "{{ event_data.title | default('🏁 Larder') }}"
+            message: "{{ event_data.message | default((who, store, count) | select | join(' · ')) }}"
+            data:
+              url: "{{ event_data.url | default('/larder?putaway=1') }}"
+              clickAction: "{{ event_data.url | default('/larder?putaway=1') }}"
+              tag: larder_shopping_done
+              actions:
+                - action: URI
+                  title: "{{ event_data.button | default('📥') }}"
+                  uri: "{{ event_data.url | default('/larder?putaway=1') }}"
+          continue_on_error: true
+  - choose: []
+    default: !input actions

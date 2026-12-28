@@ -43,6 +43,11 @@ get_expiring_medicines:
       default: true
       selector:
         boolean:
+    include_medicines:
+      required: false
+      default: true
+      selector:
+        boolean:
     days:
       required: false
       selector:

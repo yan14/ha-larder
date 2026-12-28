@@ -556,6 +556,10 @@
         "include_vouchers": {
           "name": "Include vouchers",
           "description": "Also vouchers that expire soon (never expired ones)."
+        },
+        "include_medicines": {
+          "name": "Include medicines and household",
+          "description": "Medicines and household items with a date. Off: only vouchers."
         }
       }
     },

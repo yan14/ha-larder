@@ -1,0 +1,97 @@
+blueprint:
+  name: Larder – put away
+  description: >
+    Two minutes after the last thing was put away: one message with everything that is new, or an action of your own.
+    Optionally only for some areas (e.g. the freezer in the cellar) or only for what has no best-before date yet.
+    Needs Larder 7.47. Eingeräumt: eine Nachricht über alles Neue, auf Wunsch nur für bestimmte Bereiche oder nur, was noch
+    kein MHD hat.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/put_away.yaml
+  input:
+    notify_action:
+      name: Push notification (optional)
+      description: >
+        Notify action(s), for example notify.mobile_app_your_iphone or a notify group. Several are separated by commas.
+        More → 🔔 Notifications in Larder shows the right name. (Handy-Aktion, z. B. notify.mobile_app_dein_iphone.)
+      default: ""
+      selector:
+        text:
+    areas:
+      name: Only these areas (optional)
+      description: Empty = everywhere.
+      default: []
+      selector:
+        area:
+          multiple: true
+    undated:
+      name: Only without a date (nur ohne MHD)
+      description: Only what has no best-before date yet.
+      default: false
+      selector:
+        boolean:
+    leisure:
+      name: Also Leisure / Hobby (auch Genuss / Hobby)
+      description: Everybody who gets the message can read it.
+      default: false
+      selector:
+        boolean:
+    actions:
+      name: Your own actions (optional)
+      description: "Variables: new_items (list with product, count, area, area_id, best_before) and message."
+      default: []
+      selector:
+        action:
+
+# every further thing starts the two minutes again, so a whole purchase gives one message
+mode: restart
+
+variables:
+  notify_action: !input notify_action
+  areas: !input areas
+  undated: !input undated
+  leisure: !input leisure
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+
+triggers:
+  - trigger: event
+    event_type: larder_put_away
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.recent is defined }}"
+
+actions:
+  - delay: "00:02:00"
+  - variables:
+      # what was undone meanwhile has no date entity any more; a date entered meanwhile counts
+      new_items: >-
+        {% set ns = namespace(all=[]) %}
+        {% for i in trigger.event.data.recent
+           if (not areas or i.area_id in areas) and (leisure or not i.leisure)
+           and not (i.date_entity and states[i.date_entity] is none)
+           and not (undated and i.date_entity and states(i.date_entity) not in ['unknown', 'unavailable']) %}
+          {% set ns.all = ns.all + [i] %}
+        {% endfor %}
+        {{ ns.all }}
+  - condition: template
+    value_template: "{{ new_items | length > 0 }}"
+  - variables:
+      message: >-
+        {% set ns = namespace(lines=[]) %}
+        {% for i in new_items[:15] %}
+          {% set ns.lines = ns.lines + ['• ' ~ (i.count ~ '× ' if i.count > 1 else '') ~ i.product ~ (' (' ~ i.area ~ ')' if i.area else '')] %}
+        {% endfor %}
+        {{ (ns.lines + (['… +' ~ (new_items | length - 15)] if new_items | length > 15 else [])) | join('\n') }}
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: "{{ trigger.event.data.title }}"
+            message: "{{ message }}"
+            data:
+              url: /larder
+              clickAction: /larder
+          continue_on_error: true
+  - choose: []
+    default: !input actions

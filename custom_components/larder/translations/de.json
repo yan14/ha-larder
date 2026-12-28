@@ -556,6 +556,10 @@
         "include_vouchers": {
           "name": "Gutscheine einbeziehen",
           "description": "Auch Gutscheine, die bald ablaufen (abgelaufene nie)."
+        },
+        "include_medicines": {
+          "name": "Medikamente und Haushalt einbeziehen",
+          "description": "Medikamente und Haushaltsartikel mit Datum. Aus: nur Gutscheine."
         }
       }
     },

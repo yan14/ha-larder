@@ -22,6 +22,7 @@ from .const import (
     SERVICE_GET_EXPIRING_MEDICINES,
     SOON_DAYS,
     UNITS,
+    lang_code,
     pick,
 )
 from .entity import kind_of
@@ -606,6 +607,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             "summary_short": f"{thaw_summary}\n\n{build_summary(items, language, short=True)}" if thaw and items else (thaw_summary if thaw else build_summary(items, language, short=True)),
             "speech": speech,
             "labels": {**pick(LABELS, language), "thawed": thaw_button},
+            "language": lang_code(language),  # 7.47 (#500): for texts of a blueprint
         }
 
     async def handle_medicines(call: ServiceCall) -> dict[str, Any]:
@@ -614,6 +616,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
         items = collect_expiring(
             hass, call.data.get("days"), call.data["include_expired"], medicines=True, vouchers=call.data["include_vouchers"]
         )
+        if not call.data["include_medicines"]:  # 7.47 (#500): only the vouchers
+            items = [i for i in items if i["kind"] == KIND_VOUCHER]
         return {
             "count": len(items),
             "expired": sum(1 for i in items if i["status"] == STATUS_EXPIRED),
@@ -633,6 +637,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 vol.Optional("days"): vol.All(vol.Coerce(int), vol.Range(min=1, max=365)),
                 vol.Optional("include_expired", default=True): cv.boolean,
                 vol.Optional("include_vouchers", default=True): cv.boolean,
+                vol.Optional("include_medicines", default=True): cv.boolean,
             }
         ),
         supports_response=SupportsResponse.ONLY,

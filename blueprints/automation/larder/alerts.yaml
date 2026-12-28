@@ -1,0 +1,177 @@
+blueprint:
+  name: Larder – alerts
+  description: >
+    One automation for everything Larder reports by itself, with a switch for each: running low, recalls, batteries,
+    rechargeables, changes (water filter …), budget, stocktake of the week, freezer or fridge too warm. Replaces the
+    blueprints "running low and recalls", "batteries, rechargeables & changes", "budget", "stocktake of the week" and
+    "too warm" – those go on working. If you use this one, switch the old automations off, or some messages come twice.
+    Meldungen: eine Automation für alles, was Larder von selbst meldet, mit einem Schalter je Thema.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/alerts.yaml
+  input:
+    notify_action:
+      name: Push notification
+      description: >
+        Notify action(s), for example notify.mobile_app_your_iphone or a notify group. Several are separated by commas.
+        More → 🔔 Notifications in Larder shows the right name. (Handy-Aktion, z. B. notify.mobile_app_dein_iphone.)
+      selector:
+        text:
+    running_low:
+      name: Running low (Bald leer)
+      default: true
+      selector:
+        boolean:
+    recalls:
+      name: Recalls (Rückrufe)
+      default: true
+      selector:
+        boolean:
+    battery_low:
+      name: Batteries almost empty (Batterien fast leer)
+      default: true
+      selector:
+        boolean:
+    charge_due:
+      name: Charging due (Akku laden)
+      default: true
+      selector:
+        boolean:
+    replace_due:
+      name: Change due (Wechsel fällig)
+      description: Water filter, descaling, smoke detector … with a button "Changed".
+      default: true
+      selector:
+        boolean:
+    budget:
+      name: Monthly budget (Monatsbudget)
+      description: At 80 % and at 100 %. Needs a budget in the settings of Larder.
+      default: true
+      selector:
+        boolean:
+    stocktake:
+      name: Stocktake of the week (Inventur der Woche)
+      description: On Saturdays one compartment to check.
+      default: true
+      selector:
+        boolean:
+    temperature:
+      name: Too warm in the freezer or fridge (Zu warm)
+      description: And when it is cold again. Needs a temperature sensor at the area.
+      default: true
+      selector:
+        boolean:
+    critical:
+      name: Too warm – also when the phone is silent (auch bei stummem Handy)
+      description: Critical notification (iPhone) or high priority (Android).
+      default: false
+      selector:
+        boolean:
+
+mode: queued
+max: 25
+max_exceeded: silent
+
+variables:
+  notify_action: !input notify_action
+  critical: !input critical
+  wanted:
+    running_low: !input running_low
+    recall: !input recalls
+    battery_low: !input battery_low
+    charge_due: !input charge_due
+    replace_due: !input replace_due
+    budget: !input budget
+    stocktake: !input stocktake
+    warm: !input temperature
+    cold: !input temperature
+  push_targets: "{{ (notify_action or '') | string | lower | regex_findall('[a-z0-9_]+[.][a-z0-9_]+') }}"
+  # Run by hand (no event): a test message instead of an error
+  kind: "{{ trigger.id if trigger is defined and trigger.event is defined and trigger.id is defined else 'test' }}"
+  event_data: "{{ trigger.event.data if kind != 'test' else {} }}"
+  area: "{{ event_data.area | default(area_name(event_data.area_id | default('')) or '', true) }}"
+  push_title: >-
+    {% if kind == 'test' %}Larder
+    {% elif kind == 'recall' %}{{ event_data.notification_title | default('⚠️ Larder') }}
+    {% elif kind in ('warm', 'cold') %}🌡 Larder
+    {% else %}{{ event_data.title | default('Larder') }}{% endif %}
+  push_message: >-
+    {% set warm_texts = {
+      'de': '{area}: {temperature} °C, zu warm (Grenze {limit} °C). Einträge darin: {count}. Tür zu? Strom da? Antippen zeigt, was jetzt zu tun ist.',
+      'en': '{area}: {temperature} °C, too warm (limit {limit} °C). Entries in there: {count}. Door closed? Power on? Tap to see what to do now.',
+      'fr': '{area} : {temperature} °C, trop chaud (limite {limit} °C). Contenu : {count}. Porte fermée ? Courant présent ? Appuyez pour voir que faire.',
+      'nl': '{area}: {temperature} °C, te warm (grens {limit} °C). Items erin: {count}. Deur dicht? Stroom? Tik om te zien wat je nu doet.'} %}
+    {% set cold_texts = {
+      'de': '{area} ist wieder kalt ({temperature} °C). Sieh trotzdem nach, was zu warm war.',
+      'en': '{area} is cold again ({temperature} °C). Still check what got too warm.',
+      'fr': '{area} est de nouveau froid ({temperature} °C). Vérifiez tout de même ce qui a eu trop chaud.',
+      'nl': '{area} is weer koud ({temperature} °C). Kijk toch na wat te warm is geworden.'} %}
+    {% set lang = (event_data.language | default('en'))[:2] %}
+    {% if kind == 'test' %}Test: Die Meldungen von Larder sind eingerichtet. / The alerts of Larder are set up.
+    {% elif kind in ('warm', 'cold') %}{% set texts = warm_texts if kind == 'warm' else cold_texts %}{{ texts.get(lang, texts['en'])
+      | replace('{area}', area) | replace('{temperature}', event_data.temperature | default('?')) | replace('{limit}', event_data.limit | default(''))
+      | replace('{count}', event_data.containers | default([]) | length) }}
+    {% elif kind == 'budget' and event_data.message is not defined %}{{ event_data.spent }} / {{ event_data.amount }} ({{ event_data.percent }} %)
+    {% else %}{{ event_data.message | default(event_data.name) | default('') }}{% endif %}
+  push_url: >-
+    {% if kind in ('warm', 'cold') %}/larder?view=temperature
+    {% elif kind in ('battery_low', 'charge_due', 'replace_due') %}{{ event_data.url | default('/larder?batteries=1') }}
+    {% else %}{{ event_data.url | default('/larder') }}{% endif %}
+  # the same tags as in the single blueprints: with both, the phone shows a message only once where Larder knows what it is about
+  push_tag: >-
+    {% if kind in ('warm', 'cold') %}larder_temperature_{{ event_data.area_id | default('') }}
+    {% elif kind == 'stocktake' %}larder_stocktake_due
+    {% elif kind == 'budget' %}larder-budget
+    {% elif kind in ('battery_low', 'charge_due', 'replace_due') %}larder_{{ kind }}_{{ event_data.device_id | default(event_data.id) | default(event_data.key) }}
+    {% else %}larder_{{ kind }}_{{ now().timestamp() | int }}{% endif %}
+  push_actions: >-
+    {% if kind == 'replace_due' and event_data.key is defined %}{{ [{'action': 'LARDER_REPLACED_' ~ event_data.key,
+      'title': '🔁 Gewechselt' if (event_data.title | default('')) is search('Wechseln') else '🔁 Changed'}] }}
+    {% elif kind == 'stocktake' and event_data.url is defined %}{{ [{'action': 'URI', 'title': event_data.button, 'uri': event_data.url}] }}
+    {% else %}{{ [] }}{% endif %}
+
+triggers:
+  - trigger: event
+    event_type: larder_running_low
+    id: running_low
+  - trigger: event
+    event_type: larder_recall
+    id: recall
+  - trigger: event
+    event_type: larder_battery_low
+    id: battery_low
+  - trigger: event
+    event_type: larder_charge_due
+    id: charge_due
+  - trigger: event
+    event_type: larder_replace_due
+    id: replace_due
+  - trigger: event
+    event_type: larder_budget
+    id: budget
+  - trigger: event
+    event_type: larder_stocktake_due
+    id: stocktake
+  - trigger: event
+    event_type: larder_temperature_warning
+    id: warm
+  - trigger: event
+    event_type: larder_temperature_ok
+    id: cold
+
+conditions:
+  # without a temperature nobody knows that it is cold again (the place or its sensor is gone)
+  - condition: template
+    value_template: "{{ kind == 'test' or (wanted.get(kind, false) and (kind != 'cold' or event_data.temperature is defined)) }}"
+
+actions:
+  - repeat:
+      for_each: "{{ push_targets }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          data:
+            title: "{{ push_title }}"
+            message: "{{ push_message }}"
+            data: >-
+              {% set base = {'url': push_url, 'clickAction': push_url, 'tag': push_tag, 'actions': push_actions} %}
+              {{ dict(base, **{'push': {'sound': {'name': 'default', 'critical': 1, 'volume': 1.0}}, 'ttl': 0, 'priority': 'high'}) if critical and kind == 'warm' else base }}
+          continue_on_error: true

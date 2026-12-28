@@ -12,11 +12,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .const import DOMAIN, KIND_CONTAINER, KIND_VOUCHER
+from .entries import entity_id_of
+from .event_texts import put_away_text
 
 EVENT_PUT_AWAY = f"{DOMAIN}_put_away"
 EVENT_COOKED = f"{DOMAIN}_cooked"
@@ -69,6 +72,10 @@ def async_tell(hass: HomeAssistant, parts: list[dict[str, Any]], pending: dict[s
         device_id = snap.get("device_id") or before.get("device_id")
         if not snap.get("content") or not device_id:
             continue
+        date_id = entity_id_of(hass, "date", part["cc"], "best_before")
+        date_state = hass.states.get(date_id) if date_id else None
+        # 7.47: for something new the date is set last, after the journal looked
+        best_before = date_state.state if date_state is not None and date_state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE) else None
         details = {
             "product": snap["content"],
             "device_id": device_id,
@@ -76,7 +83,7 @@ def async_tell(hass: HomeAssistant, parts: list[dict[str, Any]], pending: dict[s
             "area_id": snap.get("area_id"),
             "area": _area_name(hass, snap.get("area_id")),
             "compartment": snap.get("compartment") or None,
-            "best_before": snap.get("best_before"),
+            "best_before": best_before or snap.get("best_before"),
         }
         for what in happened(part, kind):
             async_dispatcher_send(hass, signal_for(device_id), what, details)
@@ -85,6 +92,8 @@ def async_tell(hass: HomeAssistant, parts: list[dict[str, Any]], pending: dict[s
             async_label_new(hass, part["cc"], record.get("user_id"), snap.get("kind"), snap.get("area_id"))  # 7.44 (#268)
         if kind == "added" and more > 0 and snap.get("kind") != KIND_VOUCHER:
             leisure = leisure_area_ids(hass) if leisure is None else leisure
+            in_leisure = snap.get("area_id") in leisure
+            row = {"product": snap["content"], "count": more, "leisure": in_leisure, "date_entity": date_id, **{k: details[k] for k in ("area_id", "area", "best_before")}}
             hass.bus.async_fire(
                 EVENT_PUT_AWAY,
                 {
@@ -94,7 +103,8 @@ def async_tell(hass: HomeAssistant, parts: list[dict[str, Any]], pending: dict[s
                     "count": more,
                     "who": record.get("user"),
                     "user_id": record.get("user_id"),
-                    "leisure": snap.get("area_id") in leisure,  # an announcement may want to leave these out
+                    "leisure": in_leisure,  # an announcement may want to leave these out
+                    **put_away_text(hass, row),  # 7.47 (#500)
                 },
             )
 

@@ -163,7 +163,7 @@ test("notifications for household members: what they can do, and a ready message
   Object.defineProperty(globalThis, "navigator", { value: { share: async (data) => (shared = data) }, configurable: true });
   asks[1].click();
   await flush();
-  assert.match(shared.text, /„Batterien, Akkus & Wechsel“/);
+  assert.match(shared.text, /„Meldungen“/);
   form.querySelector('[data-role="notify-watch"]').click();
   await flush();
   assert.ok($(el, '[data-f="watch-name"]'));

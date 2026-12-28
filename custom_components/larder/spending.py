@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PACK_KINDS
 from .days import local_day
+from .event_texts import budget_text
 from .journal import journal_user
 from .keys import product_key
 
@@ -175,7 +176,7 @@ async def _async_tell(hass: HomeAssistant, month: str, budget: dict[str, Any]) -
         return
     log.budget_told = {"month": month, "level": level}
     log.save()
-    hass.bus.async_fire(EVENT_BUDGET, {"month": month, "level": level, **{k: budget[k] for k in ("amount", "spent", "left", "percent")}})
+    hass.bus.async_fire(EVENT_BUDGET, {"month": month, "level": level, **{k: budget[k] for k in ("amount", "spent", "left", "percent")}, **budget_text(hass, budget)})
 
 
 # ----- what a dish cost (#433) -----

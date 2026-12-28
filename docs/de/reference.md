@@ -180,10 +180,10 @@ Seit 7.17, für Automationen mit dem Auslöser *Ereignis*:
 | Ereignis | Wann | Inhalt |
 |---|---|---|
 | `larder_cooked` | nach *Gekocht* (Rezept, Wochenplan, Sprache, `larder.cooked`) | `recipe`, `recipe_id`, `servings`, `who`, `user_id`, `emptied`, `undo_id`, `undo_action` (seit 7.23) |
-| `larder_put_away` | etwas kam neu in den Vorrat (je Eintrag; nicht beim Umräumen und Rückgängig machen) | `product`, `brand`, `count`, `kind`, `area`, `area_id`, `compartment`, `best_before`, `device_id`, `name`, `who`, `user_id`, `leisure` (Bereich *Genuss / Hobby*) |
+| `larder_put_away` | etwas kam neu in den Vorrat (je Eintrag; nicht beim Umräumen und Rückgängig machen) | `product`, `brand`, `count`, `kind`, `area`, `area_id`, `compartment`, `best_before`, `device_id`, `name`, `who`, `user_id`, `leisure` (Bereich *Genuss / Hobby*); seit 7.47 stimmt `best_before` auch bei neuen Packungen, dazu `title` und `recent` (alles, was seit der letzten Pause von zwei Minuten dazukam) |
 | `larder_label_print` | nach dem Einlagern soll ein Etikett gedruckt werden, nur mit der Funktion [Etikett gleich mitdrucken](scanning.md#etikett-gleich-mitdrucken) | `print_id`, `image_url`, `width`, `height`, `product`, `best_before_text`, `stored_text`, `place`, `qr`, `reason` … |
-| `larder_shopping_done` | **🏁 Einkauf fertig** auf der Seite Einkaufen | `store`, `count`, `total` (soweit Preise bekannt sind), `open`, `who`, `user_id` |
-| `larder_budget` | 80 % oder 100 % des Monatsbudgets sind erreicht (je einmal im Monat, seit 7.19) | `level` (80 oder 100), `amount`, `spent`, `left`, `percent`, `month` |
+| `larder_shopping_done` | **🏁 Einkauf fertig** auf der Seite Einkaufen | `store`, `count`, `total` (soweit Preise bekannt sind), `open`, `who`, `user_id`; seit 7.47 `title`, `message`, `button`, `url` |
+| `larder_budget` | 80 % oder 100 % des Monatsbudgets sind erreicht (je einmal im Monat, seit 7.19) | `level` (80 oder 100), `amount`, `spent`, `left`, `percent`, `month`; seit 7.47 `title`, `message`, `url` |
 
 ### Geräte-Auslöser
 

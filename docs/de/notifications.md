@@ -6,12 +6,14 @@ Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Hand
 
 <!-- toc -->
 - **[Benachrichtigungen: welcher Blueprint wofür?](#benachrichtigungen-welcher-blueprint-wofür)**
+- **[Drei für fast alles](#drei-für-fast-alles)**
 - **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Nur an die Person, die es betrifft](#nur-an-die-person-die-es-betrifft)
 - **[Bald leer und Rückrufe](#bald-leer-und-rückrufe)**
 - **[Angebrochenes](#angebrochenes)**
 - **[Retten-Liste der Woche](#retten-liste-der-woche)**
 - **[Ablaufende Medikamente](#ablaufende-medikamente)**
 - **[Am Kühlschrank und an den Fächern](#am-kühlschrank-und-an-den-fächern)**
+- **[Einkauf, Einräumen, Tür und Morgen](#einkauf-einräumen-tür-und-morgen)**
 - **[Zu warm und Stromausfall](#zu-warm-und-stromausfall)**
 - **[Wochenrückblick](#wochenrückblick)**
 - **[Monatsbericht](#monatsbericht)**
@@ -26,6 +28,9 @@ Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Hand
 | Blueprint | Schickt |
 |---|---|
 | [Tägliche Zusammenfassung](#tägliche-zusammenfassung) | was bald abläuft, auf Wunsch eine Push je Eintrag mit den Knöpfen **Verbraucht · Weggeworfen · MHD +2 Tage · Auf die Liste** (und **🧊 Einfrieren** für Einfrierbares), Rezeptideen, Sprachausgabe |
+| **[Meldungen](#drei-für-fast-alles)** | alles, was Larder von selbst meldet: bald leer, Rückrufe, Batterien, Akkus, Wechsel, Budget, Inventur, zu warm; ein Schalter je Thema (seit 7.47) |
+| **[Was bald endet](#drei-für-fast-alles)** | Medikamente, Gutscheine, Garantien und auf Wunsch Angebrochenes in einer Nachricht (seit 7.47) |
+| **[Rückblicke](#drei-für-fast-alles)** | Woche, Monat und Jahr (seit 7.47) |
 | [Wochenrückblick](#wochenrückblick) | letzte Woche gegessen / weggeworfen (Wert), was nächste Woche abläuft, eine Rezeptidee |
 | [Angebrochenes](#angebrochenes) | einmal pro Woche alles Angebrochene, das bald abläuft, mit „seit … angebrochen“ |
 | [Liefertag](shopping.md#online-bestellung) | am Liefertag deiner Online-Bestellung, mit **Einräumen** |
@@ -48,9 +53,27 @@ Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Hand
 | [Geräte und Garantien](appliances.md) | Geräte, deren Garantie bald endet, an gewählten Wochentagen (seit 7.34) |
 | [Monatsbudget](dashboard.md#statistik) | wenn die Ausgaben des Monats sich dem Budget nähern oder es überschreiten (seit 7.19) |
 | [Nach dem Kochen](recipes.md#kochmodus) | einige Zeit nach *Gekocht* eine Erinnerung (Spülmaschine) oder eine eigene Aktion (seit 7.17) |
+| [Morgenansage](#einkauf-einräumen-tür-und-morgen) | ein Lautsprecher sagt, was es heute gibt, was fehlt oder auftauen muss und was abläuft (seit 7.47) |
+| [Einkauf fertig](#einkauf-einräumen-tür-und-morgen) | *Anna war bei Rewe: 12 Artikel. Noch offen: 3.*, mit **Einräumen** (seit 7.47) |
+| [Eingeräumt](#einkauf-einräumen-tür-und-morgen) | eine Nachricht über alles Neue, auf Wunsch nur für einen Bereich oder nur ohne MHD (seit 7.47) |
+| [Tür zu lange offen](#einkauf-einräumen-tür-und-morgen) | wenn die Kühlschranktür offen steht, auf Wunsch mit Temperatur (seit 7.47) |
 | [Etikett drucken](scanning.md#etikett-gleich-mitdrucken) | keine Nachricht: gibt neue Etiketten an deinen Etikettendrucker (seit 7.44) |
 
 Daneben bekommt das scannende Handy nach einem NFC-Scan eine Benachrichtigung (Einstellung *NFC: Handy benachrichtigen*), und die [Übersichts-Sensoren](reference.md#übersichts-sensoren) gehen in eigenen Automationen.
+
+## Drei für fast alles
+
+Seit 7.47 brauchst du für die meisten Benachrichtigungen nur noch vier Automationen: die tägliche Zusammenfassung und diese drei. Einmal importieren, Handy eintragen, fertig. Was du nicht willst, schaltest du ab.
+
+| Blueprint | Enthält | Ersetzt |
+|---|---|---|
+| **Larder – alerts** (Meldungen) | bald leer, Rückrufe, Batterien, Akkus, Wechsel, Monatsbudget, Inventur der Woche, zu warm | [Bald leer und Rückrufe](#bald-leer-und-rückrufe), Batterien & Akkus, Budget, Inventur, [Zu warm](#zu-warm-und-stromausfall) |
+| **Larder – what ends soon** (Was bald endet) | Medikamente und Haushalt, Gutscheine, Garantien, auf Wunsch Angebrochenes; an den gewählten Wochentagen | [Ablaufende Medikamente](#ablaufende-medikamente), Garantien |
+| **Larder – reviews** (Rückblicke) | Woche (gewählter Tag), Monat (am Ersten), Jahr (1. Januar), auf Wunsch mit Rezeptidee und Sprachausgabe | [Wochenrückblick](#wochenrückblick), [Monatsbericht](#monatsbericht), [Jahresrückblick](#jahresrückblick) |
+
+[![Meldungen importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Falerts.yaml) [![Was bald endet importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fending_soon.yaml) [![Rückblicke importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Freviews.yaml)
+
+**Du nutzt schon die einzelnen?** Dann musst du nichts tun, sie laufen unverändert weiter. Willst du wechseln, schalte die alten Automationen aus, sonst kommt manches doppelt. Einzelne Blueprints lohnen sich noch, wenn Themen an verschiedene Handys gehen sollen, für eigene Texte und für die Ansage bei *zu warm*. Von Hand ausgeführt, schicken alle drei eine Nachricht zum Testen.
 
 ## Tägliche Zusammenfassung
 
@@ -130,13 +153,24 @@ Medikamente und Haushaltsartikel mit Datum (z. B. Sonnencreme) warnen viel früh
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmedicine_reminder.yaml)
 
-Für eigene Automationen: `larder.get_expiring_medicines` (optional `days`, `include_expired`, `include_vouchers`) liefert `count`, `expired`, `items`, `summary` und `speech`.
+Für eigene Automationen: `larder.get_expiring_medicines` (optional `days`, `include_expired`, `include_vouchers`, seit 7.47 `include_medicines`) liefert `count`, `expired`, `items`, `summary` und `speech`.
 
 ## Am Kühlschrank und an den Fächern
 
 Zwei Blueprints: **Kühlschranktür-Erinnerung** – geht die Kühlschranktür auf (Kontaktsensor) und läuft heute etwas ab oder ist abgelaufen, sagt ein Lautsprecher *Bitte zuerst aufbrauchen: Lachs, Gouda* (optional nur für einen Bereich, höchstens alle paar Stunden). **Sagen, was im Fach liegt** – wird der NFC-Tag oder das QR-Etikett eines [Fachs](scanning.md#fächer) gescannt, sagt ein Lautsprecher, was darin liegt (*Gefrierschrank · Schublade 2: Lachs, Erbsen*); optional nur für bestimmte Fächer.
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Ffridge_door.yaml) [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fcompartment_announce.yaml)
+
+## Einkauf, Einräumen, Tür und Morgen
+
+Vier Blueprints, alle seit 7.47:
+
+- **Einkauf fertig** (`shopping_done`): Tippt jemand **🏁 Einkauf fertig**, kommt *Anna war bei Rewe: 12 Artikel, 34,50 €. Noch offen: 3.* mit dem Knopf **Einräumen**. Trage bei *Not when this person was shopping* ein, wem das Handy gehört, dann bekommst du deinen eigenen Einkauf nicht gemeldet. Eigene Aktionen gehen auch.
+- **Eingeräumt** (`put_away`): zwei Minuten nach dem letzten Stück eine Nachricht über alles Neue, nicht eine je Packung. Auf Wunsch nur für bestimmte Bereiche oder nur, was noch kein MHD hat. *Genuss / Hobby* ist erst dabei, wenn du es einschaltest.
+- **Tür zu lange offen** (`door_open`): Push oder Ansage, wenn der Türkontakt länger als die gewählte Zeit offen meldet, mit der Temperatur, wenn du einen Sensor wählst. Höchstens dreimal, bis die Tür zu ist.
+- **Morgenansage** (`morning_briefing`): *Guten Morgen. Heute gibt es Lasagne. Dafür fehlt noch Käse. Heute läuft Lachs ab.* An den gewählten Tagen und nur, wenn jemand zu Hause ist. Gibt es nichts zu sagen, bleibt es still.
+
+[![Einkauf fertig importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fshopping_done.yaml) [![Eingeräumt importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fput_away.yaml) [![Tür zu lange offen importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fdoor_open.yaml) [![Morgenansage importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fmorning_briefing.yaml)
 
 ## Zu warm und Stromausfall
 
