@@ -81,7 +81,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 ## 🥡 Dosen, Beutel und Fächer
 
 - [wiederverwendbare Dosen und Beutel](stock.md#beutel-und-packungen), auch Vakuumbeutel vom Metzger
-- [eigene QR-Codes](scanning.md#eigene-qr-codes) und Etiketten, [NFC-Tags](scanning.md#nfc-tags), die originalen Zwilling-Codes
+- [eigene QR-Codes](scanning.md#eigene-qr-codes) und Etiketten, auf Wunsch [gleich nach dem Einlagern gedruckt](scanning.md#etikett-gleich-mitdrucken), [NFC-Tags](scanning.md#nfc-tags), die originalen Zwilling-Codes
 - Fach-Tags für Schubladen
 - alles [mit einem Scan](scanning.md#scannen-in-der-app) wiederfinden
 

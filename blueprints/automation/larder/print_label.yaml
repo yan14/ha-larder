@@ -1,0 +1,68 @@
+blueprint:
+  name: Larder – print label
+  description: >
+    Hands a label from Larder to your label printer. Switch on "Print a label right away" in the settings of Larder
+    first (Features), then choose size and occasion under More → Label printing.
+    Your actions can use these variables: image_url (finished picture, black and white, valid for one hour),
+    width and height (pixels), product, best_before_text, stored_text, place, qr, kind, reason (put_away, again, test).
+    Ein Etikett von Larder an den Etikettendrucker geben.
+  domain: automation
+  source_url: https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/print_label.yaml
+  input:
+    print_actions:
+      name: Print
+      description: >
+        The action of your printer integration or a webhook (rest_command), with {{ image_url }} as the picture.
+        Examples are in the documentation of Larder.
+      default: []
+      selector:
+        action:
+    conditions:
+      name: Only if (optional)
+      description: For example "the printer is on". If it does not hold, Larder is told that nothing was printed.
+      default: []
+      selector:
+        condition:
+
+# one label after the other, also when several are put away at once
+mode: queued
+max: 50
+
+triggers:
+  - trigger: event
+    event_type: larder_label_print
+
+actions:
+  - variables:
+      print_id: "{{ trigger.event.data.print_id }}"
+      image_url: "{{ trigger.event.data.image_url }}"
+      image_path: "{{ trigger.event.data.image_path }}"
+      width: "{{ trigger.event.data.width }}"
+      height: "{{ trigger.event.data.height }}"
+      size: "{{ trigger.event.data.size }}"
+      product: "{{ trigger.event.data.product }}"
+      name: "{{ trigger.event.data.name }}"
+      kind: "{{ trigger.event.data.kind }}"
+      best_before: "{{ trigger.event.data.best_before or '' }}"
+      best_before_text: "{{ trigger.event.data.best_before_text or '' }}"
+      stored_text: "{{ trigger.event.data.stored_text }}"
+      place: "{{ trigger.event.data.place or '' }}"
+      qr: "{{ trigger.event.data.qr }}"
+      reason: "{{ trigger.event.data.reason }}"
+  - if:
+      - condition: and
+        conditions: !input conditions
+    then:
+      - choose: []
+        default: !input print_actions
+      # only reached when the actions went through: without this answer Larder says that the printer did not reply
+      - event: larder_label_printed
+        event_data:
+          print_id: "{{ print_id }}"
+          ok: true
+    else:
+      - event: larder_label_printed
+        event_data:
+          print_id: "{{ print_id }}"
+          ok: false
+          error: condition

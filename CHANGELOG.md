@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.44.0
+
+Block 129: print a label when putting away (#268). A feature of its own, off by default (*Configure → Features → Print a label right away*). Switched off there is nothing of it: no question, no button, no event, no print.
+
+- **A label for every new entry** with name, best-before or use-by date, day it was stored, place and QR code: Larder asks every time or prints right away (*More → 🏷 Label printing*), only for the kinds and areas you choose. **Print label** at an entry prints it again, a test label tries it out.
+- **For any printer with an action in Home Assistant, or a webhook:** Larder fires `larder_label_print` with the signed address of a finished black and white picture; the new blueprint *print label* hands it over. Larder has no list of printers and talks to none itself.
+- **Nothing twice:** a question answered on one phone is gone on the others, a request sent again prints once. Moving, taking and undoing print nothing; more than 10 new entries at once are asked about even when printing right away.
+- **The printer never stops putting away.** When it reports an error or stays silent, Larder says so.
+- The A4 label sheet and the QR codes are unchanged. The buttons for weight and amount on a card now look like the others.
+- For developers: new commands `larder/label_print_info`, `label_print_set`, `label_print_now`, `label_print_subscribe` (error `feature_off` while the feature is off), the event `larder_label_printed` as the answer of an automation. The font DejaVu Sans Condensed (free licence, cut down) comes along for the pictures.
+
 ## 7.43.0
 
 Block 128: warranty, part 3 (#497). Belongs to the feature *Appliances*.

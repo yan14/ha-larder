@@ -13,7 +13,7 @@ const FETCH_BEGAN = (globalThis.performance && performance.getEntriesByName && (
 // over a slow connection, above all after an update). A test keeps the list complete.
 export const PARTS = `
   larder-a11y larder-dashboard-appliances larder-dashboard-areas larder-dashboard-balance larder-dashboard-barcodes larder-dashboard-batteries larder-dashboard-calories larder-dashboard-care
-  larder-dashboard-checkout larder-dashboard-claims larder-dashboard-community larder-dashboard-cook larder-dashboard-cooking2 larder-dashboard-data
+  larder-dashboard-checkout larder-dashboard-claims larder-dashboard-labelprint larder-dashboard-community larder-dashboard-cook larder-dashboard-cooking2 larder-dashboard-data
   larder-dashboard-datacare larder-dashboard-diagnosis larder-dashboard-fields larder-dashboard-groups larder-dashboard-history larder-dashboard-items larder-dashboard-journal
   larder-dashboard-kitchen larder-dashboard-leisure-kind larder-dashboard-mealie larder-dashboard-mixes larder-dashboard-offers larder-dashboard-offline
   larder-dashboard-petfood larder-dashboard-pets larder-dashboard-photocheck larder-dashboard-pictures larder-dashboard-plan larder-dashboard-portion larder-dashboard-prices larder-dashboard-putaway
@@ -44,6 +44,7 @@ const { diagnosisTexts, installDiagnosis } = await import(`./larder-dashboard-di
 const { applianceTexts, installAppliances } = await import(`./larder-dashboard-appliances.js${VERSION_QUERY}`); // 7.34 (Block 119)
 const { fieldTexts, installFields } = await import(`./larder-dashboard-fields.js${VERSION_QUERY}`); // 7.38 (#267)
 const { installTemperature } = await import(`./larder-dashboard-temperature.js${VERSION_QUERY}`); // 7.40 (#188)
+const { installLabelPrint, labelPrintTexts } = await import(`./larder-dashboard-labelprint.js${VERSION_QUERY}`); // 7.44 (#268)
 const { installClaims } = await import(`./larder-dashboard-claims.js${VERSION_QUERY}`); // 7.43 (#497)
 const { installPetFood, petFoodTexts } = await import(`./larder-dashboard-petfood.js${VERSION_QUERY}`); // 7.42 (#496)
 const { installPrices } = await import(`./larder-dashboard-prices.js${VERSION_QUERY}`); // 7.41 (#495)
@@ -397,6 +398,7 @@ export class LarderDashboard extends HTMLElement {
       <style>${STYLE}</style>
       <header><button id="menu" type="button" aria-label="Menu">☰</button><h1></h1><button id="search" type="button">🔍</button><button id="scan" type="button" hidden>📷</button></header>
       <div class="notice" role="alert" hidden></div>
+      <div class="labelbar" role="status" hidden></div>
       <main></main>
       <nav></nav>
       <div class="overlay" hidden><form class="dialog" novalidate></form></div>
@@ -421,6 +423,7 @@ export class LarderDashboard extends HTMLElement {
       this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
     });
     this._notice = this.shadowRoot.querySelector(".notice");
+    this._labelBar = this.shadowRoot.querySelector(".labelbar"); // 7.44 (#268)
     this._notice.addEventListener("click", () => (this._notice.hidden = true));
     // 5.0 (#118): a search on every page and one scan button that recognises what was scanned
     this._searchBtn.addEventListener("click", () => this.openSearch());
@@ -458,6 +461,7 @@ export class LarderDashboard extends HTMLElement {
     this._classic.addEventListener("larder-move", (ev) => this.openMoveDialog(ev.detail.deviceId));
     this._classic.addEventListener("larder-open-pack", (ev) => this.openOpenDialog(ev.detail.deviceId));
     this._classic.addEventListener("larder-take-amount", (ev) => this.openTakeAmount(ev.detail.deviceId)); // 7.25 (#470)
+    this._classic.addEventListener("larder-label-print", (ev) => this.printLabel(ev.detail.deviceId)); // 7.44 (#268)
     this._classic.addEventListener("larder-weigh", (ev) => this.openWeightDialog(ev.detail.deviceId)); // 7.15 (#428)
     // 6.9.1 (#240): "Only move (keep empty)" in the fill dialog
     this._classic.addEventListener("larder-move-places", (ev) => this.openMovePlaces(ev.detail.deviceIds || []));
@@ -510,6 +514,7 @@ export class LarderDashboard extends HTMLElement {
       }
     }
     this._update();
+    if (this.labelPrintOn()) this.labelPrintSync(); // 7.44 (#268)
     this._fitHeight();
     // Home Assistant may still move the panel into place right after attaching it
     if (window.requestAnimationFrame) window.requestAnimationFrame(() => this._fitHeight());
@@ -541,6 +546,7 @@ export class LarderDashboard extends HTMLElement {
   }
 
   disconnectedCallback() {
+    if (this._labelSub) this.labelPrintSync(); // 7.44 (#268)
     if (this.unwatchCooking) this.unwatchCooking(); // 7.1 (#351)
     if (this._take && typeof this._take.unsub === "function") {
       this._take.unsub(); // 7.26: joined again when the page is back
@@ -1190,6 +1196,7 @@ export class LarderDashboard extends HTMLElement {
       // 6.29 (#328): everything on paper together, the household on its own
       ["print", [
         ["menu-labels", `🖨 ${t.menuLabels}`, true, () => this.openLabelDialog()],
+        ["menu-label-print", labelPrintTexts(hass).menu, admin && this.labelPrintOn(), () => this.openLabelPrint()], // 7.44 (#268)
         ["menu-contents-print", tidyTexts(hass).printMenu, true, () => this.openContentsPrint()], // 6.26 (#183)
         ["menu-week-print", `🗓 ${t.printWeekMenu}`, this.feature("meal_plan"), () => this.openWeekPrint()],
       ]],
@@ -2481,6 +2488,7 @@ installTemperature(LarderDashboard, { el, DOMAIN }); // 7.40 (#188)
 installPrices(LarderDashboard, { el, DOMAIN }); // 7.41 (#495)
 installPetFood(LarderDashboard, { el, DOMAIN, petsOn, isPet, preparePhoto }); // 7.42 (#496)
 installAppliances(LarderDashboard, { el, DOMAIN, listAreas }); // 7.34 (Block 119)
+installLabelPrint(LarderDashboard, { el, DOMAIN }); // 7.44 (#268)
 installClaims(LarderDashboard, { el, DOMAIN }); // 7.43 (#497)
 installStocktake(LarderDashboard, { el, isAdmin, isLeisureArea, DOMAIN, iconOf });
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });

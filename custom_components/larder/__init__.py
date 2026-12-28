@@ -51,6 +51,7 @@ from .grocy import async_setup_grocy_websocket
 from .history import async_get_history, async_setup_history_websocket
 from .household import async_setup_household_websocket
 from .journal import async_get_journal, async_setup_journal_websocket
+from .label_print import async_setup_label_print
 from .labels import async_setup_labels
 from .learning import async_setup_learning_websocket
 from .leisure_log import async_get_leisure_log, async_setup_leisure_api
@@ -147,6 +148,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_date_photo(hass)
     async_setup_voucher_photo(hass)
     async_setup_labels(hass)
+    async_setup_label_print(hass)  # 7.44 (#268)
     async_setup_export(hass)
     async_setup_history_websocket(hass)
     async_setup_journal_websocket(hass)

@@ -48,6 +48,7 @@ Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Hand
 | [Geräte und Garantien](appliances.md) | Geräte, deren Garantie bald endet, an gewählten Wochentagen (seit 7.34) |
 | [Monatsbudget](dashboard.md#statistik) | wenn die Ausgaben des Monats sich dem Budget nähern oder es überschreiten (seit 7.19) |
 | [Nach dem Kochen](recipes.md#kochmodus) | einige Zeit nach *Gekocht* eine Erinnerung (Spülmaschine) oder eine eigene Aktion (seit 7.17) |
+| [Etikett drucken](scanning.md#etikett-gleich-mitdrucken) | keine Nachricht: gibt neue Etiketten an deinen Etikettendrucker (seit 7.44) |
 
 Daneben bekommt das scannende Handy nach einem NFC-Scan eine Benachrichtigung (Einstellung *NFC: Handy benachrichtigen*), und die [Übersichts-Sensoren](reference.md#übersichts-sensoren) gehen in eigenen Automationen.
 

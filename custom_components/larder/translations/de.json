@@ -462,7 +462,8 @@
               "feature_reasons": "Zweck und Grund",
               "feature_calories": "Kalorien in der Statistik",
               "feature_pets": "Haustiere",
-              "feature_appliances": "Geräte und Garantien"
+              "feature_appliances": "Geräte und Garantien",
+              "feature_label_print": "Etikett gleich mitdrucken"
             },
             "data_description": {
               "feature_prices": "Preise, Werte und Kosten in Bestand, Rezepten und Wochenplan.",
@@ -473,7 +474,8 @@
               "feature_reasons": "Nach dem Entnehmen und Wegwerfen kannst du mit einem Tipp sagen, wofür oder warum – für Statistik und Monatsbericht. Aus = keine Nachfrage.",
               "feature_calories": "Zeigt, wie viele Kilokalorien gegessen und weggeworfen wurden, soweit die Nährwerte bekannt sind.",
               "feature_pets": "Eigene Seite 🐾 für Futter, Streu und Ähnliches, mit Verbrauch, Vorhersage und eigener Einkaufsliste. Standardmäßig aus.",
-              "feature_appliances": "Geräte mit Kaufdatum, Garantieende, Beleg und Anleitung (Mehr → 🛡 Geräte), mit Erinnerung vor dem Ende der Garantie."
+              "feature_appliances": "Geräte mit Kaufdatum, Garantieende, Beleg und Anleitung (Mehr → 🛡 Geräte), mit Erinnerung vor dem Ende der Garantie.",
+              "feature_label_print": "Nach dem Einlagern ein Etikett drucken, über deinen Etikettendrucker in Home Assistant (Mehr → 🏷 Etikettendruck). Aus = keine Frage, kein Ereignis, kein Druck. Der A4-Etikettenbogen bleibt. Standardmäßig aus."
             }
           },
           "community": {

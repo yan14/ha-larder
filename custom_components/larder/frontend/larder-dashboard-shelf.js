@@ -316,6 +316,7 @@ export function installShelf(Dashboard, { el, isAdmin, listAreas, scopeOfKind, i
         box.append(button("", t.move, () => this.openShelfMove([row], ctx), "take-elsewhere"));
       }
       if (this.openWeightDialog && row.kind !== "voucher") box.append(button("", t.weigh, () => this.openWeightDialog(row.id), "shelf-weigh"));
+      if (this.labelPrintOn && this.labelPrintOn() && row.kind !== "voucher") box.append(button("", this.labelEntryText(), () => this.printLabel(row.id), "shelf-label")); // 7.44 (#268)
       box.append(
         button("", t.open, () => {
           this._closeDialog();

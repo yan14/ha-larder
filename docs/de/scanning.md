@@ -5,7 +5,7 @@
 <!-- toc -->
 - **[Scannen in der App](#scannen-in-der-app)**
 - **[Barcode-Liste](#barcode-liste)**
-- **[Eigene QR-Codes](#eigene-qr-codes)**: [Etikettenbogen](#etikettenbogen)
+- **[Eigene QR-Codes](#eigene-qr-codes)**: [Etikettenbogen](#etikettenbogen) · [Etikett gleich mitdrucken](#etikett-gleich-mitdrucken)
 - **[NFC-Tags](#nfc-tags)**: [Ein Stück per Tag entnehmen](#ein-stück-per-tag-entnehmen) · [Fächer](#fächer)
 - **[iOS-Kurzbefehl für die originalen Zwilling-Codes](#ios-kurzbefehl-für-die-originalen-zwilling-codes)**: [1. Webhook-URL herausfinden](#1-webhook-url-herausfinden) · [2. Kurzbefehl anlegen (einmalig)](#2-kurzbefehl-anlegen-einmalig) · [3. Benutzen](#3-benutzen)
 - **[QR-Codes und NFC-Tags kurz erklärt](#qr-codes-und-nfc-tags-kurz-erklärt)**
@@ -74,6 +74,80 @@ Viele Etiketten auf einmal drucken: im Dashboard **Mehr → 🖨 Etiketten druck
 - **Schnittlinien**, für normales Papier.
 
 **PDF erstellen** erzeugt einen Link, dann **PDF öffnen** antippen. In der Home Assistant App öffnet es sich im Browser, von dort druckst oder teilst du es. Mit **100 %** drucken (nicht „an Seite anpassen“), damit die Codes auf die Etiketten treffen. Der Link gilt fünf Minuten. Deine Auswahl merkt sich das Gerät.
+
+### Etikett gleich mitdrucken
+
+Seit 7.44, **standardmäßig aus**. Mit einem Etikettendrucker in Home Assistant druckt Larder nach dem Einlagern ein Etikett: Name, MHD oder Verbrauchsdatum, Tag des Einlagerns, Platz und QR-Code.
+
+<p align="center"><img src="../images/label-62x29-de.png" width="350" alt="Fertiges Etikett mit QR-Code, Name, MHD, Einlagerdatum und Platz"></p>
+
+**Einrichten**
+
+1. **Einstellungen → Geräte & Dienste → Larder → Konfigurieren → Funktionen → Etikett gleich mitdrucken** einschalten.
+2. Den Blueprint **Larder – print label** importieren und bei *Print* die Aktion deines Druckers eintragen (Beispiele unten).
+3. **Mehr → 🏷 Etikettendruck** (Administratoren): *jedes Mal fragen* oder *sofort drucken*, wofür (von Anfang an Dosen und Beutel), in welchen Bereichen und die Größe. **Testetikett drucken** probiert alles aus.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fprint_label.yaml)
+
+**Gut zu wissen**
+
+- **Gefragt** wird auf den Geräten der Person, die eingelagert hat. Wer zuerst antwortet, druckt. Ein zweiter Tipp auf einem anderen Gerät druckt nichts.
+- **Sofort drucken** gilt für höchstens 10 neue Einträge auf einmal. Bei mehr, zum Beispiel nach einem Import, fragt Larder.
+- **Nochmal drucken:** **🏷 Etikett drucken** auf der Karte eines Eintrags und in der Fach-Ansicht.
+- Umräumen, Entnehmen und Rückgängig drucken nichts. Kommt etwas zu einem Eintrag dazu, den es schon gibt, wird auch nicht neu gedruckt.
+- **Druckt der Drucker nicht**, ist trotzdem alles eingelagert. Larder sagt es, sobald der Blueprint einen Fehler meldet oder eine Minute lang keine Antwort kommt.
+- **Ausgeschaltet** gibt es nichts davon: keine Frage, keinen Knopf, kein Ereignis. Der [Etikettenbogen](#etikettenbogen) bleibt.
+
+**Beispiele für den Drucker.** Larder kennt keine Drucker, es liefert ein fertiges Bild in Schwarz-Weiß. Wie die Aktion genau heißt, steht in der Anleitung deiner Drucker-Integration. Die Beispiele folgen deren Anleitungen, sind aber nicht mit echten Druckern getestet.
+
+[Niimbot](https://github.com/eigger/hass-niimbot) (Größe 50 × 30, 40 × 30 oder 40 × 12 mm):
+
+```yaml
+- action: niimbot.print
+  target:
+    device_id: DEIN_GERÄT
+  data:
+    width: "{{ width }}"
+    height: "{{ height }}"
+    payload:
+      - type: dlimg
+        url: "{{ image_url }}"
+        x: 0
+        y: 0
+        xsize: "{{ width }}"
+        ysize: "{{ height }}"
+```
+
+[ESC/POS-Bondrucker](https://github.com/cognitivegears/ha-escpos-thermal-printer) (dort *Allow local image URLs* einschalten, sonst lehnt die Integration Adressen aus dem Heimnetz ab):
+
+```yaml
+- action: escpos_printer.print_image
+  data:
+    image: "{{ image_url }}"
+    dither: threshold
+```
+
+Ein eigener Dienst, zum Beispiel für Brother QL, über einen Webhook (Adresse und Felder nach dessen Anleitung):
+
+```yaml
+# configuration.yaml
+rest_command:
+  print_label:
+    url: "http://192.168.1.20:8013/print"
+    method: post
+    content_type: application/json
+    payload: '{"image": "{{ image_url }}", "width": {{ width }}, "height": {{ height }}}'
+```
+
+```yaml
+- action: rest_command.print_label
+  data:
+    image_url: "{{ image_url }}"
+    width: "{{ width }}"
+    height: "{{ height }}"
+```
+
+**Für eigene Automationen:** Das Ereignis `larder_label_print` kommt je Etikett einmal, mit `image_url` (gilt eine Stunde, ohne Anmeldung), `width`, `height`, `size`, `product`, `best_before_text`, `stored_text`, `place`, `qr`, `kind`, `device_id`, `reason` (`put_away`, `again`, `test`) und `print_id`. Wer fertig ist, kann mit dem Ereignis `larder_label_printed` antworten: `print_id`, dazu `ok: false` und `error`, wenn es nicht ging.
 
 ## NFC-Tags
 

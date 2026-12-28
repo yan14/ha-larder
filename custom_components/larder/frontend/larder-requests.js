@@ -13,7 +13,7 @@ export const BOOKINGS = new Set(
   [
     "pack_take", "take_step", "empty", "create_items", "put_away_save", "receipt_add", "cook_done", "plan_cooked", "change_done",
     "replaced", "rechargeable_charged", "rechargeable_empty", "battery_replaced", "shopping_add", "shopping_add_many",
-    "shopping_check", "shopping_undo", "shopping_done", "put_away_remove", "put_away_rename", "groups_change", "groups_undo", "take_why", "mix_make", "mix_undo", "bought_add", "transfer", "transfer_amount", "temperature_discard", "pet_animal_save", "appliance_claim_save", "freeze", "thawed", "pack_open", "journal_undo", "undo_recent", "voucher_redeem",
+    "shopping_check", "shopping_undo", "shopping_done", "put_away_remove", "put_away_rename", "groups_change", "groups_undo", "take_why", "mix_make", "mix_undo", "bought_add", "transfer", "transfer_amount", "temperature_discard", "pet_animal_save", "appliance_claim_save", "label_print_now", "freeze", "thawed", "pack_open", "journal_undo", "undo_recent", "voucher_redeem",
     "stocktake_done", "supply_shop", "order_to_list", "plan_shopping", "plan_week_shopping", "shopping_template_apply",
     "recent_add", "running_low_action", "cook_again_action", "stock_shop", "pack_move", "shelf_set", "shelf_take", "shelf_add", "shelf_move", "shelf_undo",
     "stocktake_start", "stocktake_mark", "stocktake_finish", "stocktake_undo", "stocktake_discard", "appliance_save",

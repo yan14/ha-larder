@@ -57,6 +57,7 @@ def async_tell(hass: HomeAssistant, parts: list[dict[str, Any]], pending: dict[s
         return
     from .household import leisure_area_ids  # noqa: PLC0415
     from .journal import _count  # noqa: PLC0415 - avoids an import cycle
+    from .label_print import async_label_new  # noqa: PLC0415
 
     by_cc = {p["cc"]: r for r in records for p in r["parts"]}
     leisure: set[str] | None = None
@@ -80,6 +81,8 @@ def async_tell(hass: HomeAssistant, parts: list[dict[str, Any]], pending: dict[s
         for what in happened(part, kind):
             async_dispatcher_send(hass, signal_for(device_id), what, details)
         more = _count(after) - _count(before)
+        if kind == "added" and more > 0 and (before.get("content") or "").casefold() != snap["content"].casefold():
+            async_label_new(hass, part["cc"], record.get("user_id"), snap.get("kind"), snap.get("area_id"))  # 7.44 (#268)
         if kind == "added" and more > 0 and snap.get("kind") != KIND_VOUCHER:
             leisure = leisure_area_ids(hass) if leisure is None else leisure
             hass.bus.async_fire(

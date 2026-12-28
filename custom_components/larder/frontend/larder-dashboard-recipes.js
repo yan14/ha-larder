@@ -99,6 +99,7 @@ export function installRecipes(Dashboard, deps) {
     const next = { ...features };
     if (JSON.stringify(next) === JSON.stringify(this._features)) return;
     this._features = next;
+    this.labelPrintSync(); // 7.44 (#268)
     this.toggleAttribute("no-prices", !this.feature("prices"));
     if (!this.scopesInUse().includes(this._opts.scope)) this.setScope("food");
     if (this._view === "recipes" && !this.feature("recipes") && !this.feature("meal_plan")) this.setView("start");

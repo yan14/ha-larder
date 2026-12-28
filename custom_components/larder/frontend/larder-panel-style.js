@@ -170,7 +170,7 @@ export const STYLE = `
   .actions button.convert { font: inherit; font-size: 13px; padding: 7px 10px; border: 0; background: none; cursor: pointer;
     color: var(--secondary-text-color); text-decoration: underline; }
   .actions button.convert[hidden] { display: none; }
-  .actions button.move { font: inherit; padding: 7px 14px; border-radius: 8px; cursor: pointer;
+  .actions button.move, .actions button.labelprint, .actions button.weigh, .actions button.takeamount { font: inherit; padding: 7px 14px; border-radius: 8px; cursor: pointer;
     background: none; color: var(--primary-color); border: 1px solid var(--primary-color); }
   .actions button.openpack { font: inherit; padding: 7px 14px; border-radius: 8px; cursor: pointer;
     background: none; color: var(--primary-color); border: 1px solid var(--primary-color); }
@@ -187,7 +187,7 @@ export const STYLE = `
   .recallline[hidden] { display: none; }
   .recallline a { color: inherit; font-weight: 500; }
   .openedline { font-size: 13px; font-weight: 500; color: var(--primary-color); }
-  .actions button.move[hidden], .row.minrow[hidden], .row.listrow[hidden], .row.sectionrow[hidden], .row.replrow[hidden], button.replaced[hidden] { display: none; }
+  .actions button.move[hidden], .actions button.labelprint[hidden], .actions button.weigh[hidden], .actions button.takeamount[hidden], .row.minrow[hidden], .row.listrow[hidden], .row.sectionrow[hidden], .row.replrow[hidden], button.replaced[hidden] { display: none; }
   .row.replrow input { max-width: 70px; }
   .row.replrow .replinfo { flex: 1; font-size: 13px; color: var(--secondary-text-color); }
   .row.replrow button.replaced { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 8px; cursor: pointer;

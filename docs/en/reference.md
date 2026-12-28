@@ -181,6 +181,7 @@ Since 7.17, for automations with the trigger *Event*:
 |---|---|---|
 | `larder_cooked` | after *Cooked* (recipe, week plan, voice, `larder.cooked`) | `recipe`, `recipe_id`, `servings`, `who`, `user_id`, `emptied`, `undo_id`, `undo_action` (since 7.23) |
 | `larder_put_away` | something new came into the stock (per entry; not when moving or undoing) | `product`, `brand`, `count`, `kind`, `area`, `area_id`, `compartment`, `best_before`, `device_id`, `name`, `who`, `user_id`, `leisure` (*Genuss / Hobby* area) |
+| `larder_label_print` | a label is to be printed after putting away, only with the feature [Print a label right away](scanning.md#print-a-label-right-away) | `print_id`, `image_url`, `width`, `height`, `product`, `best_before_text`, `stored_text`, `place`, `qr`, `reason` … |
 | `larder_shopping_done` | **🏁 Shopping done** on the Shopping page | `store`, `count`, `total` (as far as prices are known), `open`, `who`, `user_id` |
 | `larder_budget` | 80 % or 100 % of the monthly budget is reached (once per month each, since 7.19) | `level` (80 or 100), `amount`, `spent`, `left`, `percent`, `month` |
 

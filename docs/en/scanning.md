@@ -5,7 +5,7 @@
 <!-- toc -->
 - **[Scanning in the app](#scanning-in-the-app)**
 - **[Barcode list](#barcode-list)**
-- **[Your own QR codes](#your-own-qr-codes)**: [Label sheet](#label-sheet)
+- **[Your own QR codes](#your-own-qr-codes)**: [Label sheet](#label-sheet) · [Print a label right away](#print-a-label-right-away)
 - **[NFC tags](#nfc-tags)**: [Take one by tag](#take-one-by-tag) · [Compartments](#compartments)
 - **[iOS Shortcut for the original Zwilling codes](#ios-shortcut-for-the-original-zwilling-codes)**: [1. Find the webhook URL](#1-find-the-webhook-url) · [2. Create the Shortcut (once)](#2-create-the-shortcut-once) · [3. Use it](#3-use-it)
 - **[QR codes and NFC tags in short](#qr-codes-and-nfc-tags-in-short)**
@@ -74,6 +74,80 @@ To print many labels at once: **More → 🖨 Print labels** in the dashboard (a
 - **Cutting lines**, for plain paper.
 
 **Create PDF** makes a link; tap **Open PDF**. In the Home Assistant app it opens in the browser, from where you print or share it. Print at **100 %** (not "fit to page") so the codes hit the labels. The link is valid for five minutes. Your choices are remembered on the device.
+
+### Print a label right away
+
+Since 7.44, **off by default**. With a label printer in Home Assistant, Larder prints a label after something was put away: name, best-before or use-by date, day it was stored, place and QR code.
+
+<p align="center"><img src="../images/label-62x29-en.png" width="350" alt="Finished label with QR code, name, best-before date, storing day and place"></p>
+
+**Setting it up**
+
+1. Switch on **Settings → Devices & services → Larder → Configure → Features → Print a label right away**.
+2. Import the blueprint **Larder – print label** and enter the action of your printer under *Print* (examples below).
+3. **More → 🏷 Label printing** (administrators): *ask every time* or *print right away*, what for (containers and bags from the start), in which areas, and the size. **Print a test label** tries it all out.
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fprint_label.yaml)
+
+**Good to know**
+
+- **The question** comes up on the devices of the person who put it away. Whoever answers first prints. A second tap on another device prints nothing.
+- **Print right away** is for at most 10 new entries at once. With more, for example after an import, Larder asks.
+- **Print again:** **🏷 Print label** on the card of an entry and in the compartment view.
+- Moving, taking and undoing print nothing. Adding to an entry that is already there does not print again either.
+- **If the printer does not print**, everything is put away all the same. Larder says so when the blueprint reports an error or no answer comes for a minute.
+- **Switched off** there is nothing of it: no question, no button, no event. The [label sheet](#label-sheet) stays.
+
+**Examples for the printer.** Larder knows no printers, it delivers a finished black and white picture. What the action is called exactly is in the guide of your printer integration. The examples follow those guides but were not tested with real printers.
+
+[Niimbot](https://github.com/eigger/hass-niimbot) (size 50 × 30, 40 × 30 or 40 × 12 mm):
+
+```yaml
+- action: niimbot.print
+  target:
+    device_id: YOUR_DEVICE
+  data:
+    width: "{{ width }}"
+    height: "{{ height }}"
+    payload:
+      - type: dlimg
+        url: "{{ image_url }}"
+        x: 0
+        y: 0
+        xsize: "{{ width }}"
+        ysize: "{{ height }}"
+```
+
+[ESC/POS receipt printer](https://github.com/cognitivegears/ha-escpos-thermal-printer) (switch on *Allow local image URLs* there, or the integration refuses addresses of the home network):
+
+```yaml
+- action: escpos_printer.print_image
+  data:
+    image: "{{ image_url }}"
+    dither: threshold
+```
+
+A service of your own, for example for Brother QL, over a webhook (address and fields as its guide says):
+
+```yaml
+# configuration.yaml
+rest_command:
+  print_label:
+    url: "http://192.168.1.20:8013/print"
+    method: post
+    content_type: application/json
+    payload: '{"image": "{{ image_url }}", "width": {{ width }}, "height": {{ height }}}'
+```
+
+```yaml
+- action: rest_command.print_label
+  data:
+    image_url: "{{ image_url }}"
+    width: "{{ width }}"
+    height: "{{ height }}"
+```
+
+**For your own automations:** the event `larder_label_print` comes once per label, with `image_url` (valid for one hour, no login), `width`, `height`, `size`, `product`, `best_before_text`, `stored_text`, `place`, `qr`, `kind`, `device_id`, `reason` (`put_away`, `again`, `test`) and `print_id`. When done, answer with the event `larder_label_printed`: `print_id`, plus `ok: false` and `error` when it did not work.
 
 ## NFC tags
 

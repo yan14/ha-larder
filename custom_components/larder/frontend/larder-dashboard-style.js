@@ -159,6 +159,21 @@ export const STYLE = `
     background: var(--warning-color, #ffa600); color: #000; }
   .notice button { font: inherit; font-size: 13px; margin-left: 8px; padding: 4px 10px; border-radius: 14px; cursor: pointer;
     border: 1px solid rgba(0, 0, 0, .4); background: rgba(255, 255, 255, .6); color: #000; }
+  .labelbar { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; z-index: 12; max-width: 520px; margin: 0 auto; padding: 10px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-radius: 12px; font-size: 14px; background: var(--card-background-color, #fff); color: var(--primary-text-color);
+    border: 1px solid var(--primary-color); box-shadow: 0 4px 16px rgba(0, 0, 0, .3); }
+  .labelbar[hidden] { display: none; }
+  .labelbar span { flex: 1 1 200px; overflow-wrap: anywhere; }
+  .labelbar.ask span { flex-basis: 100%; }
+  .labelbar button { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 10px; cursor: pointer; border: 1px solid var(--divider-color); background: var(--secondary-background-color, #f5f5f5); color: var(--primary-text-color); }
+  .labelbar button.submit { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+  .dialog .labelgroup { border: 1px solid var(--divider-color); border-radius: 12px; margin: 8px 0; padding: 4px 12px 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0 10px; }
+  .dialog .labelgroup legend { padding: 0 4px; font-size: 13px; color: var(--secondary-text-color); }
+  .dialog .labelgroup label.check { min-height: 40px; margin: 0; }
+  .dialog .labelgroup .hint { grid-column: 1 / -1; margin: 4px 0 0; }
+  .dialog img.labelpreview { display: block; max-width: 100%; max-height: 180px; margin: 8px auto; border: 1px solid var(--divider-color); border-radius: 6px; }
+  .dialog .labellinks a { color: var(--primary-color); min-height: 32px; }
+  .dialog .labellinks { display: flex; flex-wrap: wrap; gap: 8px 14px; }
   .dialog .choices { display: flex; flex-direction: column; gap: 8px; }
   .dialog button.choice { display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; text-align: left; font: inherit; cursor: pointer;
     padding: 10px 12px; border-radius: 12px; border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); }

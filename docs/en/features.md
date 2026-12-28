@@ -81,7 +81,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 ## 🥡 Containers, bags and compartments
 
 - [reusable containers and bags](stock.md#bags-and-packs), also vacuum bags from the butcher
-- [your own QR codes](scanning.md#your-own-qr-codes) and labels, [NFC tags](scanning.md#nfc-tags), the original Zwilling codes
+- [your own QR codes](scanning.md#your-own-qr-codes) and labels, on request [printed right after putting away](scanning.md#print-a-label-right-away), [NFC tags](scanning.md#nfc-tags), the original Zwilling codes
 - compartment tags for drawers
 - find everything [with a scan](scanning.md#scanning-in-the-app)
 

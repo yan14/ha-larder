@@ -578,9 +578,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.43.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.44.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.43.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.44.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
@@ -655,7 +655,13 @@ const hass = {
     if (msg.type === "larder/season") return { month: new Date().getMonth() + 1, now: de ? ["Grünkohl", "Rosenkohl", "Feldsalat", "Pastinaken", "Äpfel"] : ["Kale", "Brussels sprouts", "Lamb's lettuce", "Parsnips", "Apples"],
       entries: (de ? [["Äpfel", [8, 9, 10, 11, 12, 1, 2, 3]], ["Erdbeeren", [5, 6, 7]], ["Feldsalat", [10, 11, 12, 1, 2, 3]], ["Grünkohl", [11, 12, 1, 2]], ["Kürbis", [8, 9, 10, 11]], ["Spargel", [4, 5, 6]]] : [["Apples", [8, 9, 10, 11, 12, 1, 2, 3]], ["Asparagus", [4, 5, 6]], ["Kale", [11, 12, 1, 2]], ["Lamb's lettuce", [10, 11, 12, 1, 2, 3]], ["Pumpkin", [8, 9, 10, 11]], ["Strawberries", [5, 6, 7]]]).map(([name, months], i) => ({ id: `s${i}`, name, months, builtin: true, changed: false })) };
     if (msg.type === "larder/season_save" || msg.type === "larder/season_delete") return { entries: [], now: [] };
-    if (msg.type === "larder/settings") return { pets: { pattern: "katzen|hunde|cat food|dog food", own: {} }, recipe_days: 3, soon_days: 3, claims_due: [{ id: "a1", name: de ? "Waschmaschine" : "Washing machine", since: "2026-01-01" }], warranties: appliances(de).filter((a) => a.status === "soon").map(({ id, name, until, days_left }) => ({ id, name, until, days_left })) };
+    // 7.44 (#268): label printing – no printer here, so nobody confirms
+    if (msg.type === "larder/label_print_info") return { settings: { mode: "ask", kinds: ["container", "bag"], areas: [], size: "62x29" }, kinds: ["container", "bag", "pack", "household", "medicine"], listening: true, answers: true,
+      areas: (de ? ["Gefrierschrank", "Kühlschrank", "Vorrat"] : ["Freezer", "Fridge", "Pantry"]).map((name, i) => ({ id: `la${i}`, name })),
+      sizes: [[62, 29], [54, 25], [89, 36], [50, 30], [40, 30], [40, 12]].map(([w, h]) => ({ key: `${w}x${h}`, width_mm: w, height_mm: h, preview: `../images/label-${w}x${h}-${de ? "de" : "en"}.png` })) };
+    if (msg.type === "larder/label_print_set") return { settings: {} };
+    if (msg.type === "larder/label_print_now") return { sent: [{ print_id: "p1", product: "" }], already: false, listening: true };
+    if (msg.type === "larder/settings") return { features: { label_print: true }, pets: { pattern: "katzen|hunde|cat food|dog food", own: {} }, recipe_days: 3, soon_days: 3, claims_due: [{ id: "a1", name: de ? "Waschmaschine" : "Washing machine", since: "2026-01-01" }], warranties: appliances(de).filter((a) => a.status === "soon").map(({ id, name, until, days_left }) => ({ id, name, until, days_left })) };
     if (msg.type === "larder/appliance_save") return { appliance: { ...(appliances(de).find((a) => a.id === msg.appliance_id) || { id: "new", photos: {}, status: "none", until: null }), ...Object.fromEntries(Object.entries(msg).filter(([, v]) => v !== null)), ...(msg.device_ids ? { devices: msg.device_ids.map((id) => ({ id, name: { h1: "NetBox NB 420", h2: "Volume 1", h3: "Volume 2", h6: "TV" }[id] || (de ? "Gerät" : "Device") })) } : {}) } };
     if (msg.type === "larder/appliance_devices") return { devices: [
       { id: "h1", name: "NetBox NB 420", brand: "NetBox", model: "NB 420", area: de ? "Büro" : "Office", integration: "NetBox", appliance: { id: "a4", name: "NAS" } },

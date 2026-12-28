@@ -462,7 +462,8 @@
               "feature_reasons": "Doel en reden",
               "feature_calories": "Calorieën in de statistiek",
               "feature_pets": "Huisdieren",
-              "feature_appliances": "Apparaten en garanties"
+              "feature_appliances": "Apparaten en garanties",
+              "feature_label_print": "Etiket meteen afdrukken"
             },
             "data_description": {
               "feature_prices": "Prijzen, waarden en kosten in de voorraad, recepten en het weekmenu.",
@@ -473,7 +474,8 @@
               "feature_reasons": "Na het pakken of weggooien zeg je met één tik waarvoor of waarom – voor de statistiek en het maandrapport. Uit = geen vraag.",
               "feature_calories": "Toont hoeveel kilocalorieën zijn gegeten en weggegooid, voor zover de voedingswaarden bekend zijn.",
               "feature_pets": "Een eigen kant 🐾 voor voer, strooisel en dergelijke, met verbruik, voorspelling en eigen boodschappenlijst. Standaard uit.",
-              "feature_appliances": "Apparaten met aankoopdatum, einde van de garantie, bon en handleiding (Meer → 🛡 Apparaten), met een herinnering voordat de garantie afloopt."
+              "feature_appliances": "Apparaten met aankoopdatum, einde van de garantie, bon en handleiding (Meer → 🛡 Apparaten), met een herinnering voordat de garantie afloopt.",
+              "feature_label_print": "Na het opbergen een etiket afdrukken met je etikettenprinter in Home Assistant (Meer → 🏷 Etiketten afdrukken). Uit = geen vraag, geen gebeurtenis, geen afdruk. Het A4-etikettenvel blijft. Standaard uit."
             }
           },
           "community": {

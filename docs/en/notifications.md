@@ -48,6 +48,7 @@ The quickest way: **More → 🔔 Notifications** shows the name of your phone, 
 | [Appliances and warranties](appliances.md) | appliances whose warranty ends soon, on the chosen weekdays (since 7.34) |
 | [Monthly budget](dashboard.md#statistics) | when the spending of the month gets close to the budget or goes over it (since 7.19) |
 | [After cooking](recipes.md#cooking-mode) | some time after *Cooked* a reminder (dishwasher) or an action of your own (since 7.17) |
+| [Print label](scanning.md#print-a-label-right-away) | no message: hands new labels to your label printer (since 7.44) |
 
 Besides that, the scanning phone gets a notification after an NFC scan (setting *NFC: notify the phone*), and the [overview sensors](reference.md#overview-sensors) work in your own automations.
 

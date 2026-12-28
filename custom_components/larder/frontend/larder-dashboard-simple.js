@@ -12,7 +12,7 @@ const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).se
 const REPO = "https://github.com/yan14/ha-larder/blob/main/blueprints/automation/larder/";
 export const BLUEPRINTS = ["expiry_notification", "battery_alerts", "stocktake_due", "medicine_reminder", "weekly_review", "rescue_list", "meal_today", "stock_alerts"];
 /** 6.32 (#330): the other blueprints, behind "More blueprints" – so the dialog really has every one. */
-export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce", "cooking_timer", "offer_alerts", "warranty_reminder", "tag_take", "appliance_take", "after_cooking", "budget", "temperature_alert"];
+export const MORE_BLUEPRINTS = ["opened_reminder", "store_reminder", "shopping_started", "delivery_day", "monthly_report", "year_review", "fridge_door", "compartment_announce", "cooking_timer", "offer_alerts", "warranty_reminder", "tag_take", "appliance_take", "after_cooking", "budget", "temperature_alert", "print_label"];
 
 /** my.home-assistant.io link that opens the import dialog of a Larder blueprint. */
 export function blueprintImportUrl(name) {
@@ -83,6 +83,7 @@ const TEXT = {
       cooking_timer: ["Kochtimer", "Ansage oder Push, wenn ein Timer im Kochmodus abgelaufen ist."],
       warranty_reminder: ["Garantien", "Bevor die Garantie eines Geräts endet."],
       temperature_alert: ["Zu warm", "Gefrierschrank oder Kühlschrank ist zu warm – und wenn er wieder kalt ist. Braucht einen Temperatursensor am Bereich."],
+      print_label: ["Etikett drucken", "Gibt Etiketten nach dem Einlagern an deinen Etikettendrucker."],
       tag_take: ["Per Tag oder QR-Code entnehmen", "Tag scannen (z. B. am Klopapier) – das Handy fragt „1× Klopapier entnehmen?“, Ja bucht es aus und sagt, wie viel noch da ist."],
       appliance_take: ["Gerät bucht selbst", "Kaffeemaschine, Futterautomat oder Spülmaschine fertig – eine feste Menge (z. B. 18 g Kaffeebohnen) geht aus dem Vorrat, auf Wunsch mit Push und ↩ Rückgängig."],
       after_cooking: ["Nach dem Kochen", "Einige Zeit nach „Gekocht“ eine Erinnerung, z. B. „Lasagne – Spülmaschine starten?“, oder eine eigene Aktion."],
@@ -165,6 +166,7 @@ const TEXT = {
       cooking_timer: ["Cooking timer", "An announcement or push when a timer of the cooking mode is done."],
       warranty_reminder: ["Warranties", "Before the warranty of an appliance ends."],
       temperature_alert: ["Too warm", "Freezer or fridge is too warm – and when it is cold again. Needs a temperature sensor at the area."],
+      print_label: ["Print label", "Hands labels to your label printer after putting away."],
       tag_take: ["Take by tag or QR code", "Scan a tag (e.g. at the toilet paper) – the phone asks “Take 1× toilet paper?”, Yes takes it out and says how much is left."],
       appliance_take: ["Appliance books itself", "Coffee machine, pet feeder or dishwasher done – a fixed amount (e.g. 18 g of coffee beans) leaves the stock, with a push and ↩ Undo if you like."],
       after_cooking: ["After cooking", "Some time after “Cooked” a reminder, e.g. “Lasagne – start the dishwasher?”, or an action of your own."],
@@ -257,6 +259,7 @@ const TEXT = {
       cooking_timer: ["Minuteur cuisine", "Une annonce ou un push quand un minuteur du mode cuisine est terminé."],
       warranty_reminder: ["Garanties", "Avant la fin de la garantie d'un appareil."],
       temperature_alert: ["Trop chaud", "Congélateur ou réfrigérateur trop chaud – et quand il est de nouveau froid. Nécessite un capteur de température dans la pièce."],
+      print_label: ["Imprimer l'étiquette", "Transmet les étiquettes à votre imprimante après le rangement."],
       tag_take: ["Prendre par tag ou QR code", "Scanne un tag (p. ex. au papier toilette) – le téléphone demande « Prendre 1× papier toilette ? », Oui le retire et dit ce qui reste."],
       appliance_take: ["Un appareil enregistre", "Machine à café, distributeur de croquettes ou lave-vaisselle terminé – une quantité fixe (p. ex. 18 g de café) quitte le stock, avec notification et ↩ Annuler si tu veux."],
       after_cooking: ["Après la cuisine", "Quelque temps après « Cuisiné », un rappel, p. ex. « Lasagnes – lancer le lave-vaisselle ? », ou une action à toi."],
@@ -339,6 +342,7 @@ const TEXT = {
       cooking_timer: ["Kooktimer", "Een melding of push als een timer van de kookmodus klaar is."],
       warranty_reminder: ["Garanties", "Voordat de garantie van een apparaat afloopt."],
       temperature_alert: ["Te warm", "Vriezer of koelkast is te warm – en wanneer hij weer koud is. Vereist een temperatuursensor bij de ruimte."],
+      print_label: ["Etiket afdrukken", "Geeft etiketten na het opbergen aan je etikettenprinter."],
       tag_take: ["Pakken via tag of QR-code", "Scan een tag (bijv. bij het wc-papier) – de telefoon vraagt „1× wc-papier pakken?”, Ja boekt het af en zegt hoeveel er nog is."],
       appliance_take: ["Apparaat boekt zelf", "Koffiemachine, voerautomaat of vaatwasser klaar – een vaste hoeveelheid (bijv. 18 g koffiebonen) gaat uit de voorraad, desgewenst met melding en ↩ Ongedaan maken."],
       after_cooking: ["Na het koken", "Enige tijd na „Gekookt” een herinnering, bijv. „Lasagne – vaatwasser aanzetten?”, of een eigen actie."],

@@ -462,7 +462,8 @@
               "feature_reasons": "But et raison",
               "feature_calories": "Calories dans les statistiques",
               "feature_pets": "Animaux",
-              "feature_appliances": "Appareils et garanties"
+              "feature_appliances": "Appareils et garanties",
+              "feature_label_print": "Imprimer l'étiquette aussitôt"
             },
             "data_description": {
               "feature_prices": "Prix, valeurs et coûts dans le stock, les recettes et le menu.",
@@ -473,7 +474,8 @@
               "feature_reasons": "Après avoir pris ou jeté quelque chose, un appui dit pour quoi ou pourquoi – pour les statistiques et le rapport mensuel. Désactivé = pas de question.",
               "feature_calories": "Montre combien de kilocalories ont été mangées et jetées, si les valeurs nutritives sont connues.",
               "feature_pets": "Un côté à part 🐾 pour nourriture, litière etc., avec consommation, prévision et liste de courses propre. Désactivé par défaut.",
-              "feature_appliances": "Appareils avec date d'achat, fin de garantie, ticket et notice (Plus → 🛡 Appareils), avec un rappel avant la fin de la garantie."
+              "feature_appliances": "Appareils avec date d'achat, fin de garantie, ticket et notice (Plus → 🛡 Appareils), avec un rappel avant la fin de la garantie.",
+              "feature_label_print": "Imprimer une étiquette après le rangement, avec votre imprimante d'étiquettes dans Home Assistant (Plus → 🏷 Impression d'étiquettes). Désactivé = pas de question, d'événement ni d'impression. La planche A4 reste. Désactivé par défaut."
             }
           },
           "community": {
