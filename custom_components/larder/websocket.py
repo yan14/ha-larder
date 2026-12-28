@@ -19,6 +19,7 @@ from .devices import device_of
 from .disposable import DATA_RETIRED, retired_text
 from .entity import kind_of
 from .entries import entity_id_of
+from .errors import send_error
 from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, features
 from .journal import journal_user
 from .nfc import SHORTCUTS, async_get_nfc
@@ -60,7 +61,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
 
 
 def _error(connection: websocket_api.ActiveConnection, msg_id: int, err: HomeAssistantError) -> None:
-    connection.send_error(msg_id, "estimate_error", str(err))
+    send_error(connection, msg_id, "estimate_error", err)
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/estimates"})

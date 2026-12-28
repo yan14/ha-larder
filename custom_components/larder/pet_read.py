@@ -18,6 +18,7 @@ from homeassistant.exceptions import HomeAssistantError
 from .ai_access import refuse_ai
 from .const import DOMAIN
 from .content_photo import async_ask_photo, read_photo
+from .errors import async_error_text
 from .estimate import EstimateError
 from .pet_food import ANALYSIS, clean_facts
 from .pets import pets_on
@@ -96,7 +97,7 @@ class PetReadView(HomeAssistantView):
             return self.json(parse_label(await async_ask_photo(hass, *photo, "Larder: label of pet food", build_instructions(), STRUCTURE)))
         except HomeAssistantError as err:
             key = getattr(err, "translation_key", None) or "recipe_photo_failed"
-            return self.json({"error": key, "message": str(err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
+            return self.json({"error": key, "message": await async_error_text(hass, err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
 
 
 @callback

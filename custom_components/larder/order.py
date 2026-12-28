@@ -23,6 +23,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, KIND_MEDICINE, PANEL_URL_PATH, pick
+from .errors import send_error
 from .estimate import async_get_estimator
 from .journal import journal_user
 from .request_ids import REQUEST_ID, idempotent
@@ -151,7 +152,7 @@ async def ws_order_to_list(hass: HomeAssistant, connection: websocket_api.Active
         try:
             ok, text = await async_shop_product(hass, name)
         except HomeAssistantError as err:
-            connection.send_error(msg["id"], "no_list", str(err))
+            send_error(connection, msg["id"], "no_list", err)
             return
         if ok:
             added.append(text)

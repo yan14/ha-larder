@@ -4,6 +4,16 @@
 
 export const isAdmin = (hass) => !!(hass && hass.user && hass.user.is_admin);
 
+/** 7.45.1: a date field with its name beside it – an empty one is a blank box on the iPhone. `field.hidden` hides both. */
+export function dateField(input, label) {
+  const field = document.createElement("label");
+  field.className = "datefield";
+  const name = document.createElement("span");
+  name.textContent = label;
+  field.append(name, input);
+  return field;
+}
+
 export function navigate(path) {
   window.history.pushState(null, "", path);
   window.dispatchEvent(new Event("location-changed"));

@@ -29,6 +29,7 @@ from homeassistant.util import dt as dt_util
 from .const import DATA_STOCK, DOMAIN, KIND_CONTAINER, PACK_KINDS, lang_code, larder_id
 from .devices import entry_of
 from .entity import kind_of
+from .errors import send_error
 from .journal import after_events, async_get_journal, journal_scope, journal_user
 from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
@@ -380,7 +381,7 @@ async def ws_mix_save(hass: HomeAssistant, connection: websocket_api.ActiveConne
     try:
         mix = (await async_get_mixes(hass)).put(msg.get("mix_id"), msg["name"], msg["unit"], msg["parts"])
     except MixError as err:
-        connection.send_error(msg["id"], err.code, str(err))
+        send_error(connection, msg["id"], err.code, err)
         return
     connection.send_result(msg["id"], {**await async_page(hass), "saved": mix["id"]})
 
@@ -405,7 +406,7 @@ async def ws_mix_check(hass: HomeAssistant, connection: websocket_api.ActiveConn
     try:
         connection.send_result(msg["id"], _public_plan(plan_mix(hass, await _mix(hass, msg["mix_id"]), msg["grams"])))
     except MixError as err:
-        connection.send_error(msg["id"], err.code, str(err))
+        send_error(connection, msg["id"], err.code, err)
 
 
 @websocket_api.websocket_command(
@@ -424,10 +425,10 @@ async def ws_mix_make(hass: HomeAssistant, connection: websocket_api.ActiveConne
     try:
         result = await async_make(hass, await _mix(hass, msg["mix_id"]), msg["grams"], msg["device_id"], msg["partial"], connection.user.id)
     except MixError as err:
-        connection.send_error(msg["id"], err.code, str(err))
+        send_error(connection, msg["id"], err.code, err)
         return
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "mix_failed", str(err))
+        send_error(connection, msg["id"], "mix_failed", err)
         return
     connection.send_result(msg["id"], {**result, **await async_page(hass)})
 

@@ -19,6 +19,7 @@ from .const import CONF_CC, DATA_STOCK, DOMAIN, KIND_HOUSEHOLD, KIND_MEDICINE, K
 from .devices import cc_of_device, device_of, entry_of
 from .entity import kind_of
 from .entries import entity_id_of, state_of
+from .errors import send_error
 from .food_safety import ASK, LEVELS, Food, rate
 from .journal import after_events, async_get_journal, journal_scope, journal_user, undo_id_of
 from .request_ids import REQUEST_ID, idempotent
@@ -160,7 +161,7 @@ async def ws_temperature_discard(hass: HomeAssistant, connection: websocket_api.
                 finally:
                     history.pop_pending(cc)
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "discard_failed", str(err))
+        send_error(connection, msg["id"], "discard_failed", err)
         return
     undo_id = undo_id_of(await (await async_get_journal(hass)).async_flush(scope["group"]))
     connection.send_result(msg["id"], {"thrown": len(todo), **({"undo_id": undo_id} if undo_id else {})})

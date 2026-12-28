@@ -19,6 +19,7 @@ from homeassistant.core import HomeAssistant
 
 from .ai import ai_available, async_generate
 from .const import DOMAIN
+from .errors import send_error
 from .estimate import EstimateError, async_get_estimator
 from .journal import journal_user
 from .recipe_book import _LINES, async_get_recipe_book
@@ -141,7 +142,7 @@ async def ws_recipe_translate(hass: HomeAssistant, connection: websocket_api.Act
     try:
         result = await async_translate(hass, title, ingredients, steps)
     except EstimateError as err:
-        connection.send_error(msg["id"], err.translation_key or "ai_failed", str(err))
+        send_error(connection, msg["id"], err.translation_key or "ai_failed", err)
         return
     if recipe is None:
         connection.send_result(msg["id"], {"recipe": {k: result[k] for k in ("title", "ingredients", "steps")}, "kept": result["kept"]})

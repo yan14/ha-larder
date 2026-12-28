@@ -32,6 +32,7 @@ from . import shelf_life
 from .const import CONF_KIND, DOMAIN, KIND_BAG, KIND_PACK, PACK_KINDS, larder_id
 from .devices import entry_of, larder_devices
 from .entity import kind_of
+from .errors import larder_error, send_error
 from .journal import journal_user
 
 SCOPE_FOOD = "food"
@@ -321,7 +322,7 @@ def ws_area_scope_set(hass: HomeAssistant, connection: websocket_api.ActiveConne
     try:
         async_set_area_scope(hass, msg["area_id"], msg["scope"])
     except ValueError as err:
-        connection.send_error(msg["id"], "invalid", str(err))
+        send_error(connection, msg["id"], "invalid", err)
         return
     ws_area_scopes(hass, connection, msg)
 
@@ -341,7 +342,7 @@ async def async_convert_kind(hass: HomeAssistant, device_id: str, kind: str) -> 
     cc = larder_id(device)
     entry = entry_of(hass, cc)
     if entry is None or kind_of(entry) not in PACK_KINDS or (kind == KIND_BAG and kind_of(entry) != KIND_PACK):
-        raise HomeAssistantError("not a pack, household item or medicine")
+        raise larder_error("entry_unfit")
     if kind_of(entry) != kind:
         update: dict[str, Any] = {"data": {**entry.data, CONF_KIND: kind}}
         if kind == KIND_BAG:
@@ -373,7 +374,7 @@ async def ws_convert_kind(hass: HomeAssistant, connection: websocket_api.ActiveC
     try:
         await async_convert_kind(hass, msg["device_id"], msg["kind"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "not_found", str(err))
+        send_error(connection, msg["id"], "not_found", err)
         return
     connection.send_result(msg["id"], {"kind": msg["kind"]})
 

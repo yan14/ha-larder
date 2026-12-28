@@ -142,7 +142,7 @@
       "message": "Trage zuerst den Inhalt der Dose ein."
     },
     "no_area": {
-      "message": "Weise der Dose zuerst einen Bereich zu (Lagerort), damit die Schätzung zum Ort passt."
+      "message": "Wähle zuerst einen Bereich (Lagerort), damit die Schätzung zum Ort passt."
     },
     "ai_failed": {
       "message": "Die KI-Schätzung ist fehlgeschlagen: {error}"
@@ -302,6 +302,21 @@
     },
     "shopping_list_failed": {
       "message": "Die Einkaufsliste hat den Eintrag nicht angenommen: {error}"
+    },
+    "entry_unfit": {
+      "message": "Das geht mit diesem Eintrag nicht."
+    },
+    "create_failed": {
+      "message": "Der Eintrag konnte nicht angelegt werden."
+    },
+    "area_gone": {
+      "message": "Diesen Bereich gibt es nicht mehr."
+    },
+    "entry_gone": {
+      "message": "Diesen Eintrag gibt es nicht mehr."
+    },
+    "template_gone": {
+      "message": "Diese Vorlage gibt es nicht mehr."
     }
   },
   "options": {

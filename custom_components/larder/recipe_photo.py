@@ -24,6 +24,7 @@ from homeassistant.exceptions import HomeAssistantError
 from .ai import ai_available, async_generate
 from .ai_access import refuse_ai
 from .const import DOMAIN
+from .errors import async_error_text
 from .estimate import EstimateError, async_get_estimator
 from .recipes import MAX_LINE, MAX_LINES, MAX_TITLE, _as_list
 
@@ -211,7 +212,7 @@ class RecipePhotoView(HomeAssistantView):
             recipe = await async_recipe_from_files(hass, files, hint)
         except HomeAssistantError as err:
             key = getattr(err, "translation_key", None) or "recipe_photo_failed"
-            return self.json({"error": key, "message": str(err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
+            return self.json({"error": key, "message": await async_error_text(hass, err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
         return self.json({"recipe": recipe})
 
 

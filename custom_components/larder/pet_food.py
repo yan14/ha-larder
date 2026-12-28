@@ -32,6 +32,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, KIND_HOUSEHOLD
+from .errors import send_error
 from .journal import journal_user
 from .keys import product_key
 from .pets import is_pet, pets_on
@@ -455,7 +456,7 @@ async def ws_animal_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
     try:
         animal = (await async_get_pet_food(hass)).save_animal({"id": msg.get("animal_id"), "name": msg["name"], "kind": msg["kind"], "avoid": msg["avoid"]})
     except ValueError as err:
-        connection.send_error(msg["id"], str(err), str(err))
+        send_error(connection, msg["id"], str(err), err)
         return
     connection.send_result(msg["id"], {"animal": animal})
 

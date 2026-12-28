@@ -23,6 +23,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 
 from .const import DOMAIN
+from .errors import send_error
 from .journal import journal_user
 
 DATA_COOKING = "cooking_mode"
@@ -312,7 +313,7 @@ async def ws_cooking_heat(hass: HomeAssistant, connection: websocket_api.ActiveC
             context=connection.context(msg),
         )
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "script_failed", str(err))
+        send_error(connection, msg["id"], "script_failed", err)
         return
     connection.send_result(msg["id"], {"script": script, **heat})
 

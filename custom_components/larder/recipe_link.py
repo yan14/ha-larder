@@ -27,6 +27,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .ai import ai_available, async_generate
 from .const import DOMAIN
+from .errors import send_error
 from .journal import journal_user
 
 MAX_BYTES = 3_000_000
@@ -275,7 +276,7 @@ async def ws_recipe_from_url(hass: HomeAssistant, connection: websocket_api.Acti
     try:
         recipe = await async_recipe_from_url(hass, msg["url"])
     except RecipeLinkError as err:
-        connection.send_error(msg["id"], err.code, str(err))
+        send_error(connection, msg["id"], err.code, err)
         return
     connection.send_result(msg["id"], {"recipe": recipe})
 

@@ -18,6 +18,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
+from .errors import send_error
 from .journal import journal_user
 
 MAX_TEXT = 20000
@@ -145,7 +146,7 @@ async def ws_recipe_from_text(hass: HomeAssistant, connection: websocket_api.Act
         try:
             recipe = await async_recipe_by_ai(hass, msg["text"])
         except RecipeLinkError as err:
-            connection.send_error(msg["id"], err.code, str(err))
+            send_error(connection, msg["id"], err.code, err)
             return
         connection.send_result(msg["id"], {"recipe": {**recipe, "source": "text"}})
         return

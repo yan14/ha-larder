@@ -411,7 +411,7 @@ ENTRIES: tuple[Entry, ...] = (
        "suppennudel|suppeneinlage|buchstabennudel|buchstaben|sternchennudel|sternchensuppe|sternchen|fadennudel|alphabet pasta|soup noodle",
        3, 4, 90, 365, pri=3),
     _e("pasta", "Nudeln (trocken) / gekocht", "Pasta (dry) / cooked", "dry",
-       "nudel|pasta|spaghetti|penne|fusilli|makkaroni|macaroni|tagliatelle|spaetzle|farfalle|rigatoni|tortellini|ritornelli|orecchiette|gnocchi|lasagneplatten|ravioli|linguine|conchiglie|hoernchen|spirelli|gemelli|tortiglioni|bandnudel|eiernudel|mie nudel|glasnudel|reisnudel|udon|soba|ramen",
+       "nudel|pasta|spaghetti|penne|fusilli|makkaroni|macaroni|tagliatelle|spaetzle|farfalle|rigatoni|tortellini|tortelini|tortelloni|ritornelli|orecchiette|gnocchi|lasagneplatten|ravioli|linguine|conchiglie|hoernchen|spirelli|gemelli|tortiglioni|bandnudel|eiernudel|mie nudel|glasnudel|reisnudel|udon|soba|ramen",
        3, 4, 90, 365, pri=1),
     _e("rice_raw", "Milchreis / Rundkornreis (roh)", "Pudding rice (raw)", "dry",
        "milchreis+roh|milchreis+ungekocht|milchreis+trocken|rundkornreis|milchreisreis|pudding rice",
@@ -1061,6 +1061,26 @@ def only_sealed(content: str, language: str | None = None, entry_id: str | None 
     return any(e.id in SEALED for e in (find_entry(p, language) for p in split_items(content)) if e is not None)
 
 
+# 7.45.1: the filling is not the food: "Rindfleisch Tortellini" are noodles and no meat ("verbrauchen bis", 3 days),
+# "Käsetortelloni" no cheese; also as often misspelt ("Tortelini"). Not when the name says more (soup, gratin, can).
+_FILLED_PASTA = re.compile(r"tortel+[io]n+[ei]|raviol[io]|cappelletti|agnolotti|cannelloni|mezzelune|panzerotti|girasoli")
+_FILLED_DISH = re.compile(r"maultasche|(?:kaese?|ks) ?spaetzle|gyoza|pierogi|piroggen|pelmeni")
+_INSTANT = re.compile(r"\binstant|yum ?yum|cup ?noodles?\b")
+_FILLING_CATS = ("raw_meat", "deli", "fish", "dairy", "produce")
+
+
+def _by_the_dough(text: str, entry: Entry | None) -> Entry | None:
+    if entry is None or (entry.cat not in _FILLING_CATS and entry.id != "cake"):  # "Torte|lloni" is no cake either
+        return entry
+    if _FILLED_PASTA.search(text):
+        return _BY_ID["pasta"]
+    if _FILLED_DISH.search(text):
+        return _BY_ID["dish"]
+    if _INSTANT.search(text):
+        return _BY_ID["dry_mix"]
+    return entry
+
+
 # 7.33 (#485): only as the whole name – not in "Kokoswasser", "Thunfisch in Wasser" or "Eau de vie"
 _WITH = re.compile(r" (?:in|im|mit|with|au|aux|a la|met) ")
 _ALONE = {"wasser": "water", "stilles wasser": "water", "water": "water", "eau": "water",
@@ -1071,7 +1091,7 @@ _ALONE = {"wasser": "water", "stilles wasser": "water", "water": "water", "eau":
 def _find_entry(normed: str, lang: str) -> Entry | None:
     if (row := _ALONE.get(normed)) is not None:
         return _BY_ID[row]
-    entry = _long_life(f" {normed} ", _find_by_words(normed, lang))
+    entry = _by_the_dough(normed, _long_life(f" {normed} ", _find_by_words(normed, lang)))
     if entry is not None and entry.cat == "drink" and len(parts := _WITH.split(normed, maxsplit=1)) == 2 and (food := _find_entry(parts[0], lang)):
         # 7.33 (#485): "Hähnchen in Cola" is chicken, "Ananas in Saft" is canned
         if entry.id == "juice" and food.id in ("berries", "apple", "citrus", "fruit"):
@@ -1495,7 +1515,7 @@ def past_ok(content: str | None, storage: str | None, language: str | None = Non
         if entry is None or entry.id in USE_BY_IDS:
             return None
         name = f" {norm(part)} "
-        if _HALF.search(name) or _EGG_PASTA.search(name):
+        if _HALF.search(name) or _EGG_PASTA.search(name) or _FILLED_PASTA.search(name):
             return None
         if entry.id in _PAST_CAN and (storage == PANTRY or entry.id not in _CLOSED_IF_CANNED or _CANNED.search(name)):
             kinds.add("can")

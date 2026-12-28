@@ -28,6 +28,7 @@ from .const import DATA_STOCK, DOMAIN, PACK_KINDS, larder_id
 from .devices import device_of, entry_of, larder_devices
 from .entity import kind_of
 from .entries import entity_id_of
+from .errors import send_error
 from .estimate import storage_context
 from .journal import journal_user
 from .request_ids import REQUEST_ID, idempotent
@@ -159,7 +160,7 @@ async def ws_freeze(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     try:
         result = await async_freeze(hass, cc or "")
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "freeze_failed", str(err))
+        send_error(connection, msg["id"], "freeze_failed", err)
         return
     connection.send_result(msg["id"], result)
 

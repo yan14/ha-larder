@@ -25,6 +25,7 @@ from homeassistant.util import dt as dt_util
 from . import shelf_life
 from .const import DOMAIN, KIND_HOUSEHOLD, KIND_PACK
 from .devices import cc_of_device, entry_of
+from .errors import larder_error, send_error
 from .estimate import storage_context
 from .journal import journal_user
 from .keys import product_key
@@ -168,7 +169,7 @@ async def async_put_away_save(hass: HomeAssistant, rows: list[dict[str, Any]]) -
             area_id = row.get("area_id", pack["area_id"]) or None
             compartment = " ".join(str(row.get("compartment", pack["compartment"]) or "").split())[:60]
             if area_id and ar.async_get(hass).async_get_area(area_id) is None:
-                raise HomeAssistantError("unknown area")
+                raise larder_error("area_gone")
             if (area_id, compartment) != ((pack["area_id"] or None), pack["compartment"]):
                 moved = pack_of(hass, cc_of_device(hass, device_id))
                 if moved is not None:
@@ -268,7 +269,7 @@ async def async_put_away_rename(hass: HomeAssistant, device_id: str, content: st
     content = " ".join(content.split())
     pack = pack_of(hass, cc_of_device(hass, device_id))
     if pack is None or not content:
-        raise HomeAssistantError("entry not found")
+        raise larder_error("entry_gone")
     if content == pack["content"]:
         return {"device_id": device_id}
     if count >= pack["count"]:
@@ -287,7 +288,7 @@ async def async_set_product_price(hass: HomeAssistant, content: str, price: floa
     """#170: price of one pack of a product, on all its packs (own price); without packs it is remembered."""
     key = product_key(content)
     if not key:
-        raise HomeAssistantError("no product")
+        raise larder_error("entry_unfit")
     store = " ".join(str(store or "").split())[:60] or None
     changed = 0
     for pack in pack_entries(hass):
@@ -348,7 +349,7 @@ async def ws_put_away_save(hass: HomeAssistant, connection: websocket_api.Active
     try:
         result = await async_put_away_save(hass, msg["rows"])
     except (HomeAssistantError, ValueError) as err:
-        connection.send_error(msg["id"], "save_failed", str(err))
+        send_error(connection, msg["id"], "save_failed", err)
         return
     connection.send_result(msg["id"], result)
 
@@ -369,7 +370,7 @@ async def ws_put_away_remove(hass: HomeAssistant, connection: websocket_api.Acti
     try:
         result = await async_put_away_remove(hass, msg["device_id"], msg.get("count"), msg["ticked"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "remove_failed", str(err))
+        send_error(connection, msg["id"], "remove_failed", err)
         return
     connection.send_result(msg["id"], result)
 
@@ -389,7 +390,7 @@ async def ws_put_away_rename(hass: HomeAssistant, connection: websocket_api.Acti
     try:
         result = await async_put_away_rename(hass, msg["device_id"], msg["content"], msg["count"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "rename_failed", str(err))
+        send_error(connection, msg["id"], "rename_failed", err)
         return
     connection.send_result(msg["id"], result)
 
@@ -408,7 +409,7 @@ async def ws_price_set(hass: HomeAssistant, connection: websocket_api.ActiveConn
     try:
         changed = await async_set_product_price(hass, msg["content"], msg.get("price") or None, msg.get("store"))
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "price_failed", str(err))
+        send_error(connection, msg["id"], "price_failed", err)
         return
     connection.send_result(msg["id"], {"packs": changed})
 

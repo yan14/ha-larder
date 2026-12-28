@@ -26,6 +26,7 @@ from homeassistant.helpers import area_registry as ar
 from .const import DOMAIN, KIND_BAG, KIND_CONTAINER, PACK_KINDS
 from .devices import cc_of_device, device_of
 from .entity import kind_of
+from .errors import send_error
 from .journal import after_events, async_get_journal, journal_scope, journal_user, undo_id_of
 from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
@@ -217,7 +218,7 @@ def _answer(run: Callable[[HomeAssistant, websocket_api.ActiveConnection, dict[s
             except Unauthorized:
                 raise
             except HomeAssistantError as err:
-                connection.send_error(msg["id"], "shelf_failed", str(err))
+                send_error(connection, msg["id"], "shelf_failed", err)
                 return
         booked = await _async_booked(hass, scope["group"])
         if booked and msg.get("stocktake"):  # 7.26 (#463): for the summary and the undo of the whole stocktake
@@ -325,7 +326,7 @@ async def ws_shelf_undo(hass: HomeAssistant, connection: websocket_api.ActiveCon
     try:
         records = await journal.async_undo_booking(msg["undo_id"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "undo_failed", str(err))
+        send_error(connection, msg["id"], "undo_failed", err)
         return
     connection.send_result(msg["id"], {"undone": len(records)})
 

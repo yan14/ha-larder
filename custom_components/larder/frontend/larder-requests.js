@@ -58,6 +58,18 @@ export const REQUEST_TEXTS = {
 export const randomId = () =>
   globalThis.crypto && globalThis.crypto.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
+/** 7.45.1: Home Assistant sends the text of an error in English, with its key – put it into the language of the user. */
+export async function localizedError(hass, err) {
+  if (!err || err.translation_domain !== "larder" || !err.translation_key || !hass.loadBackendTranslation) return err;
+  try {
+    const localize = await hass.loadBackendTranslation("exceptions", "larder");
+    const text = localize(`component.larder.exceptions.${err.translation_key}.message`, err.translation_placeholders || {});
+    return text ? { ...err, code: err.code, message: text, translated: true } : err;
+  } catch {
+    return err;
+  }
+}
+
 /** A plain message for an error of callWS; `kind` tells whether the booking may have been lost on the way. */
 export function friendlyError(err, lang) {
   const t = pickLang(REQUEST_TEXTS, { language: lang });
@@ -66,6 +78,7 @@ export function friendlyError(err, lang) {
   if (code === "offline") return { kind: "offline", message: t.offline };
   if (code === 3 || code === 1 || code === "timeout" || /connection lost|not connected|socket/i.test(message)) return { kind: "connection", message: t.noConnection };
   if (code === "unauthorized") return { kind: "other", message: t.adminOnly };
+  if (err && err.translated) return { kind: "other", message };
   if (code === "invalid_format") return { kind: "other", message: t.invalid };
   if (code === "unknown_error" || code === "home_assistant_error" || !message) return { kind: "other", message: t.failed };
   return { kind: "other", message }; // Larder's own errors are already readable
@@ -75,7 +88,13 @@ export function friendlyError(err, lang) {
 export function wrapHass(hass, state = { open: new Map() }) {
   if (!hass || hass.__larderWrapped) return hass;
   const callWS = async (msg) => {
-    const raw = (m) => measured((m && m.type) || "", () => hass.callWS(m));
+    const raw = async (m) => {
+      try {
+        return await measured((m && m.type) || "", () => hass.callWS(m));
+      } catch (err) {
+        throw await localizedError(hass, err);
+      }
+    };
     const lang = String(hass.language || "en");
     if (!msg || !BOOKINGS.has(msg.type)) return raw(msg);
     const key = JSON.stringify(msg);
@@ -112,9 +131,17 @@ export function wrapHass(hass, state = { open: new Map() }) {
       clearTimeout(timer);
     }
   };
+  const callService = (...args) => {
+    const done = hass.callService(...args);
+    if (!done || typeof done.catch !== "function") return done;
+    return done.catch(async (err) => {
+      throw await localizedError(hass, err);
+    });
+  };
   return new Proxy(hass, {
     get(target, prop) {
       if (prop === "callWS") return callWS;
+      if (prop === "callService" && target.callService) return callService;
       if (prop === "__larderWrapped") return true;
       if (prop === "__larderRaw") return target;
       const value = target[prop];

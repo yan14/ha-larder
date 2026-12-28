@@ -22,6 +22,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN, PANEL_URL_PATH, pick
+from .errors import larder_error, send_error
 from .journal import journal_user
 from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
@@ -95,7 +96,7 @@ async def async_apply_template(hass: HomeAssistant, key: str) -> dict[str, Any]:
     stock = await async_get_stock(hass)
     template = stock.shopping_templates.get(key)
     if template is None:
-        raise HomeAssistantError("unknown template")
+        raise larder_error("template_gone")
     added, already, failed = [], [], []
     for raw in template.get("items") or []:
         item = _clean(raw)
@@ -189,7 +190,7 @@ async def ws_shopping_template_apply(hass: HomeAssistant, connection: websocket_
     try:
         result = await async_apply_template(hass, msg["key"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "not_found", str(err))
+        send_error(connection, msg["id"], "not_found", err)
         return
     connection.send_result(msg["id"], result)
 

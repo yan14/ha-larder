@@ -28,6 +28,7 @@ from .const import CONF_CC, DATA_STOCK, DOMAIN, KIND_CONTAINER, KIND_MEDICINE, K
 from .devices import cc_of_device, device_of, entry_of
 from .entity import kind_of
 from .entries import state_of
+from .errors import send_error
 from .journal import after_events, async_get_journal, journal_scope, journal_user, undo_id_of
 from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
@@ -235,7 +236,7 @@ async def ws_transfer_info(hass: HomeAssistant, connection: websocket_api.Active
             raise _error("portion_source")
         source = _source(hass, cc)
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "no_amount", str(err))
+        send_error(connection, msg["id"], "no_amount", err)
         return
     connection.send_result(msg["id"], {"product": source["content"], "amount": source["have"], "unit": source["unit"], "counted": source["counted"], "targets": targets(hass, source, hidden)})
 
@@ -256,7 +257,7 @@ async def ws_transfer_amount(hass: HomeAssistant, connection: websocket_api.Acti
             leisure_too=_allowed(hass, connection),
         )
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "transfer_failed", str(err))
+        send_error(connection, msg["id"], "transfer_failed", err)
         return
     connection.send_result(msg["id"], result)
 

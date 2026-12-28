@@ -3,6 +3,15 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.45.1
+
+Bug fixes.
+
+- **Best-before field without a name:** an empty date field is a blank box on the iPhone. It now has its name beside it, in *Recently put away*, after ticking off in the shopping list and in the compartment view.
+- **The filling is not the food:** "Rindfleisch Tortellini" were treated as raw meat (meat icon, "use by", 3 days in the fridge), "Käsetortelloni" as cheese. Filled pasta now counts as pasta, also when misspelt ("Tortelini"); the same for Maultaschen, cheese spaetzle, gyoza and instant noodles with a meat in the name. Tortillas have an icon of their own.
+- **Another place in *Recently put away*:** when you choose another area, the line above says so, and an estimate made for the old place disappears.
+- **Errors in your language:** messages of Larder's actions came in English, for example when a best-before date was to be estimated without an area. They now come in the language of the user.
+
 ## 7.45.0
 
 Block 130: several people in the household (#53). A feature of its own, off by default (*Configure → Features → Who put what away*). Switched off there is nothing of it, and nothing is stored in addition.

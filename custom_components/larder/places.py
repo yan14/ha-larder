@@ -23,6 +23,7 @@ from homeassistant.helpers.storage import Store
 from .const import APP_URL_PREFIX, CONF_CC, DOMAIN, PANEL_URL_PATH
 from .devices import device_of
 from .entries import entity_id_of
+from .errors import send_error
 from .journal import journal_user
 from .singleton import async_singleton
 from .storage_guard import load_guarded
@@ -198,7 +199,7 @@ async def ws_place_link(hass: HomeAssistant, connection: websocket_api.ActiveCon
     try:
         await places.async_link(msg["tag_id"], msg["area_id"] or None, msg["compartment"], await async_get_nfc(hass))
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "place_failed", str(err))
+        send_error(connection, msg["id"], "place_failed", err)
         return
     connection.send_result(msg["id"], {"links": places.links()})
 

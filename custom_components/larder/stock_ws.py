@@ -12,6 +12,7 @@ from homeassistant.exceptions import HomeAssistantError
 
 from .const import CONF_SECTION_ORDER, DOMAIN, KIND_HOUSEHOLD, KIND_PACK
 from .devices import cc_of_device
+from .errors import send_error
 from .estimate import async_get_estimator
 from .journal import journal_user
 from .keys import product_key, store_key
@@ -99,7 +100,7 @@ async def ws_stock_min(hass: HomeAssistant, connection: websocket_api.ActiveConn
     try:
         await stock.async_set_minimum(msg["content"], msg["min"], msg.get("kind"))
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "stock_failed", str(err))
+        send_error(connection, msg["id"], "stock_failed", err)
         return
     connection.send_result(msg["id"], {"products": stock_overview(hass, stock.minimums, stock)})
 
@@ -302,7 +303,7 @@ async def ws_pack_open(hass: HomeAssistant, connection: websocket_api.ActiveConn
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="open_invalid")
         result = await async_open_pack(hass, cc, msg.get("area_id", None) if "area_id" in msg else None, msg.get("compartment"))
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "open_failed", str(err))
+        send_error(connection, msg["id"], "open_failed", err)
         return
     connection.send_result(msg["id"], result)
 
@@ -358,7 +359,7 @@ async def ws_pack_take(hass: HomeAssistant, connection: websocket_api.ActiveConn
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
         result = await async_take_one(hass, cc, msg["outcome"], msg.get("amount"))
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "take_failed", str(err))
+        send_error(connection, msg["id"], "take_failed", err)
         return
     connection.send_result(msg["id"], result)
 
@@ -386,7 +387,7 @@ async def ws_put_away(hass: HomeAssistant, connection: websocket_api.ActiveConne
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
         result = await async_put_away(hass, msg.get("code", ""), msg.get("content"), msg["packs"], msg.get("best_before"), msg.get("best_before_read"))
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "put_away_failed", str(err))
+        send_error(connection, msg["id"], "put_away_failed", err)
         return
     _hide_leisure_place(hass, connection.user, result)
     connection.send_result(msg["id"], result)
@@ -476,7 +477,7 @@ async def ws_section_own(hass: HomeAssistant, connection: websocket_api.ActiveCo
         else:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "section_failed", str(err))
+        send_error(connection, msg["id"], "section_failed", err)
         return
     connection.send_result(msg["id"], {"key": key, "order": section_order(hass), "own": dict(stock.own_sections)})
 
@@ -589,7 +590,7 @@ async def ws_pack_move(hass: HomeAssistant, connection: websocket_api.ActiveConn
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
         result = await async_move_packs(hass, cc, msg["count"], msg.get("area_id"), msg["compartment"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "move_failed", str(err))
+        send_error(connection, msg["id"], "move_failed", err)
         return
     connection.send_result(msg["id"], result)
 

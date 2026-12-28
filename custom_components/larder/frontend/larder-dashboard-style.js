@@ -667,7 +667,13 @@ export const STYLE = `
   .rowrename { display: flex; gap: 6px; flex: 1 1 100%; }
   .rowrename input { flex: 1; min-width: 0; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: none; color: inherit; }
   .dialog .putedit { flex-direction: column; align-items: stretch; }
-  .putfields { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  /* 7.45.1: an empty date field is a blank box on the iPhone, and taller than the others */
+  .datefield { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary-text-color); }
+  .dialog label.datefield { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .datefield[hidden], .dialog label.datefield[hidden], .otherplace { display: none; }
+  .datefield input { flex: 1; min-width: 130px; color: var(--primary-text-color); }
+  input[type="date"] { -webkit-appearance: none; appearance: none; min-height: 38px; box-sizing: border-box; }
+  .putfields { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-end; }
   .putfields input, .putfields select, .priceedit input { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: none; color: inherit; min-width: 0; }
   .putfields input[data-f="pa-price"] { width: 80px; }
   .putfields input[data-f="pa-compartment"] { width: 110px; }

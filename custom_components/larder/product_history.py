@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .days import local_day
+from .errors import send_error
 from .history import async_get_history
 from .journal import journal_user
 from .keys import product_key
@@ -173,7 +174,7 @@ async def ws_recent_add(hass: HomeAssistant, connection: websocket_api.ActiveCon
     try:
         result = await async_recent_add(hass, msg["content"], msg["packs"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "recent_add_failed", str(err))
+        send_error(connection, msg["id"], "recent_add_failed", err)
         return
     connection.send_result(msg["id"], result)
 

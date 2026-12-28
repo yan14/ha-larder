@@ -142,7 +142,7 @@
       "message": "Enter the contents of the container first."
     },
     "no_area": {
-      "message": "Assign an area (storage place) to the container first so the estimate fits the place."
+      "message": "Choose an area (storage place) first so the estimate fits the place."
     },
     "ai_failed": {
       "message": "The AI estimate failed: {error}"
@@ -302,6 +302,21 @@
     },
     "shopping_list_failed": {
       "message": "The shopping list did not take the entry: {error}"
+    },
+    "entry_unfit": {
+      "message": "That does not work with this entry."
+    },
+    "create_failed": {
+      "message": "The entry could not be created."
+    },
+    "area_gone": {
+      "message": "This area does not exist any more."
+    },
+    "entry_gone": {
+      "message": "This entry does not exist any more."
+    },
+    "template_gone": {
+      "message": "This template does not exist any more."
     }
   },
   "options": {

@@ -31,6 +31,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN, KIND_PACK
+from .errors import send_error
 from .journal import journal_user
 
 _LOGGER = logging.getLogger(__name__)
@@ -194,7 +195,7 @@ async def ws_grocy_preview(hass: HomeAssistant, connection: websocket_api.Active
     try:
         preview = build_preview(hass, await async_fetch(hass, msg["url"], msg["api_key"]))
     except GrocyError as err:
-        connection.send_error(msg["id"], "grocy_failed", str(err))
+        send_error(connection, msg["id"], "grocy_failed", err)
         return
     connection.send_result(msg["id"], preview)
 
@@ -214,7 +215,7 @@ async def ws_grocy_import(hass: HomeAssistant, connection: websocket_api.ActiveC
         preview = build_preview(hass, await async_fetch(hass, msg["url"], msg["api_key"]))
         result = await async_import(hass, preview, msg["areas"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "grocy_failed", str(err))
+        send_error(connection, msg["id"], "grocy_failed", err)
         return
     connection.send_result(msg["id"], result)
 

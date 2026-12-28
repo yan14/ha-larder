@@ -37,6 +37,7 @@ from .days import local_day
 from .devices import device_of, entry_of
 from .entity import kind_of
 from .entries import entity_id_of
+from .errors import larder_error
 from .estimate import async_get_estimator
 from .keys import product_key
 from .shopping import async_add_to_shopping_list, shopping_list_for
@@ -154,7 +155,7 @@ async def async_shop_product(hass: HomeAssistant, content: str) -> tuple[bool, s
     product = {**(stock.minimums.get(key, {}).get("product") or {}), **{k: v for k, v in product.items() if v}}
     todo = shopping_list_for(hass, product["name"], product.get("kind"))
     if not todo:
-        raise HomeAssistantError("no shopping list chosen in the settings")
+        raise larder_error("no_shopping_list")
     text, buy = _shopping_entry(
         hass, product, int(product.get("min") or 1), int(product.get("count") or 0), getattr(estimator, "shopping_details", True)
     )

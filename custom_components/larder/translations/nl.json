@@ -142,7 +142,7 @@
       "message": "Vul eerst de inhoud van de doos in."
     },
     "no_area": {
-      "message": "Wijs de doos eerst een ruimte (bewaarplek) toe, zodat de schatting bij de plek past."
+      "message": "Kies eerst een ruimte (bewaarplaats), zodat de schatting bij de plek past."
     },
     "ai_failed": {
       "message": "De schatting door de AI is mislukt: {error}"
@@ -302,6 +302,21 @@
     },
     "shopping_list_failed": {
       "message": "De boodschappenlijst nam de regel niet aan: {error}"
+    },
+    "entry_unfit": {
+      "message": "Dat kan niet met dit item."
+    },
+    "create_failed": {
+      "message": "Het item kon niet worden aangemaakt."
+    },
+    "area_gone": {
+      "message": "Deze ruimte bestaat niet meer."
+    },
+    "entry_gone": {
+      "message": "Dit item bestaat niet meer."
+    },
+    "template_gone": {
+      "message": "Dit sjabloon bestaat niet meer."
     }
   },
   "options": {

@@ -34,6 +34,7 @@ from .area_storage import area_kind
 from .const import DATA_STOCK, DOMAIN, PANEL_URL_PATH, pick
 from .devices import cc_of_device, device_of
 from .entries import entity_id_of, value_of
+from .errors import larder_error
 from .estimate import storage_context
 from .journal import journal_user
 from .keys import product_key
@@ -418,7 +419,7 @@ class MealPlan:
         from .shopping import any_list  # noqa: PLC0415
 
         if not any_list(self.hass):
-            raise HomeAssistantError("no shopping list")
+            raise larder_error("no_shopping_list")
         out: dict[str, list[str]] = {"added": [], "already": [], "updated": []}
         for want in await self.async_week_wanted(days, start):
             name, amount = want["name"], amount_of(list(want["plans"].values()))
@@ -474,7 +475,7 @@ class MealPlan:
         if plan is None:
             return None
         if not any_list(self.hass):
-            raise HomeAssistantError("no shopping list")
+            raise larder_error("no_shopping_list")
         missing = self.missing_ingredients(plan)
         added = 0
         for item in missing:

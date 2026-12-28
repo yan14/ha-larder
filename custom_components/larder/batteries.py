@@ -33,6 +33,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, KIND_HOUSEHOLD, KIND_PACK, PANEL_URL_PATH, pick
+from .errors import send_error
 from .journal import after_events, journal_scope, journal_user
 from .keys import product_key
 from .request_ids import REQUEST_ID, idempotent
@@ -536,7 +537,7 @@ async def ws_battery_replaced(hass: HomeAssistant, connection: websocket_api.Act
     try:
         result = await async_replaced(hass, msg["device_id"], connection.user.id if connection.user else None)
     except ServiceValidationError as err:
-        connection.send_error(msg["id"], "not_found", str(err))
+        send_error(connection, msg["id"], "not_found", err)
         return
     connection.send_result(msg["id"], {**result, "overview": await async_overview(hass)})
 
@@ -675,7 +676,7 @@ async def ws_rechargeable_charged(hass: HomeAssistant, connection: websocket_api
     try:
         row = await async_charged(hass, msg["key"])
     except ServiceValidationError as err:
-        connection.send_error(msg["id"], "not_found", str(err))
+        send_error(connection, msg["id"], "not_found", err)
         return
     connection.send_result(msg["id"], {"charged": row, **(await async_overview(hass))})
 
@@ -688,7 +689,7 @@ async def ws_rechargeable_empty(hass: HomeAssistant, connection: websocket_api.A
     try:
         row = await async_empty(hass, msg["key"])
     except ServiceValidationError as err:
-        connection.send_error(msg["id"], "not_found", str(err))
+        send_error(connection, msg["id"], "not_found", err)
         return
     connection.send_result(msg["id"], {"empty": row, **(await async_overview(hass))})
 

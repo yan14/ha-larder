@@ -28,6 +28,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, cal
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
 from .const import DOMAIN
+from .errors import send_error
 from .journal import journal_user
 
 _LOGGER = logging.getLogger(__name__)
@@ -567,7 +568,7 @@ async def ws_mealie_search(hass: HomeAssistant, connection: websocket_api.Active
     try:
         recipes = await async_search_checked(hass, msg["query"])
     except MealieError as err:
-        connection.send_error(msg["id"], "mealie_failed", str(err))
+        send_error(connection, msg["id"], "mealie_failed", err)
         return
     connection.send_result(msg["id"], {"recipes": recipes})
 
@@ -583,7 +584,7 @@ async def ws_mealie_take(hass: HomeAssistant, connection: websocket_api.ActiveCo
     try:
         recipe = await async_recipe(hass, msg["recipe_id"])
     except MealieError as err:
-        connection.send_error(msg["id"], "mealie_failed", str(err))
+        send_error(connection, msg["id"], "mealie_failed", err)
         return
     book = await async_get_recipe_book(hass)
     if existing := next((r for r in book.as_list() if recipe.get("mealie_id") and r.get("mealie_id") == recipe["mealie_id"]), None):
@@ -613,7 +614,7 @@ async def ws_mealie_ideas(hass: HomeAssistant, connection: websocket_api.ActiveC
     try:
         ideas = await async_ideas(hass, msg["limit"])
     except MealieError as err:
-        connection.send_error(msg["id"], "mealie_failed", str(err))
+        send_error(connection, msg["id"], "mealie_failed", err)
         return
     connection.send_result(msg["id"], {"recipes": ideas})
 

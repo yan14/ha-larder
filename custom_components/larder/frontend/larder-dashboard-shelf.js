@@ -6,6 +6,7 @@
  * status), refresh(), reopen() }. `state` lives as long as the view: what is typed, unfolded, picked and counted.
  */
 
+const { dateField } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.45.1
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -370,7 +371,7 @@ export function installShelf(Dashboard, { el, isAdmin, listAreas, scopeOfKind, i
       let date = null;
       if (row.kind !== "household" && !isLeisureArea(row.areaId)) {
         date = input("date", "shelf-new-date", t.dateLabel);
-        fields.append(date);
+        fields.append(dateField(date, t.dateLabel));
         const photo = this._datePhotoButton ? this._datePhotoButton(date) : null;
         if (photo) fields.append(photo);
       }
@@ -396,7 +397,7 @@ export function installShelf(Dashboard, { el, isAdmin, listAreas, scopeOfKind, i
     const box = el("div", "shelfmore");
     const date = input("date", "shelf-date-input", t.dateLabel, iso || "");
     const photo = this._datePhotoButton ? this._datePhotoButton(date) : null;
-    box.append(date, ...(photo ? [photo] : []), button("primary", t.save, async () => {
+    box.append(dateField(date, t.dateLabel), ...(photo ? [photo] : []), button("primary", t.save, async () => {
       if (!date.value) return;
       try {
         await hass.callService("date", "set_value", { entity_id: row.dev.entities.date, date: date.value });

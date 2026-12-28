@@ -7,6 +7,7 @@
 
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
+const { dateField } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.45.1
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 const { checkoutTexts } = await import(`./larder-dashboard-checkout.js${new URL(import.meta.url).search}`); // 7.3 (Block 88)
 const { seasonTexts } = await import(`./larder-dashboard-season.js${new URL(import.meta.url).search}`); // 7.4 (#354)
@@ -1039,7 +1040,7 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     save.dataset.role = "shop-details-save";
     // household items have no best-before date to enter here; 📷 reads the printed date (5.1)
     const photo = done.kind === "household" ? null : this._datePhotoButton(date);
-    box.append(...[price, done.kind === "household" ? null : date, photo, save, suggest].filter(Boolean));
+    box.append(...[price, done.kind === "household" ? null : dateField(date, t.bestBefore), photo, save, suggest].filter(Boolean));
     row.after(box);
     return box;
   };

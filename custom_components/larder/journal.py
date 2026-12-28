@@ -42,6 +42,7 @@ from .const import CONF_CC, DATA_STOCK, DISPOSABLE_KINDS, DOMAIN, PACK_KINDS, la
 from .devices import cc_of_device, device_of, entry_of
 from .entity import kind_of
 from .entries import entity_id_of
+from .errors import send_error
 from .journal_pack import pack, unpack
 from .keys import product_key
 from .measure import Worked, async_get_measure
@@ -770,7 +771,7 @@ async def ws_journal_undo(hass: HomeAssistant, connection: websocket_api.ActiveC
     try:
         record = await journal.async_undo(msg["record_id"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "undo_failed", str(err))
+        send_error(connection, msg["id"], "undo_failed", err)
         return
     connection.send_result(msg["id"], {"record": record})
 
@@ -812,7 +813,7 @@ async def ws_undo_recent(hass: HomeAssistant, connection: websocket_api.ActiveCo
             # "it was thrown away" – the same pack(s) again, as thrown away
             await _async_redo_thrown(hass, record)
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "undo_failed", str(err))
+        send_error(connection, msg["id"], "undo_failed", err)
         return
     connection.send_result(msg["id"], {"record": result})
 

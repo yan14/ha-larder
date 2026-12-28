@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .devices import cc_of_device
 from .entries import entity_id_of
+from .errors import send_error
 from .journal import journal_user
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
@@ -187,7 +188,7 @@ async def ws_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
             )
     except HomeAssistantError as err:
         history.pop_pending(cc)
-        connection.send_error(msg["id"], "empty_failed", str(err))
+        send_error(connection, msg["id"], "empty_failed", err)
         return
     history.pop_pending(cc)  # in case nothing was emptied
     connection.send_result(msg["id"], {})

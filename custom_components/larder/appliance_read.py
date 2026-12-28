@@ -23,6 +23,7 @@ from .ai_access import refuse_ai
 from .appliance_claims import clean_contact
 from .const import DOMAIN
 from .content_photo import async_ask_photo, read_photo
+from .errors import async_error_text
 from .estimate import EstimateError, feature_on
 from .voucher_photo import parse_date
 
@@ -152,7 +153,7 @@ class ApplianceReadView(HomeAssistantView):
             return self.json(parse_appliance(answer, slot, today))
         except HomeAssistantError as err:
             key = getattr(err, "translation_key", None) or "recipe_photo_failed"
-            return self.json({"error": key, "message": str(err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
+            return self.json({"error": key, "message": await async_error_text(hass, err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
 
 
 @callback

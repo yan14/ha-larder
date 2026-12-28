@@ -11,7 +11,7 @@
 /** Texts in the user's language; French and Dutch fall back to English for anything missing. */
 const { installLeisureKind } = await import(`./larder-dashboard-leisure-kind.js${new URL(import.meta.url).search}`); // 7.23.1
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
-const { parsePrice } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.27
+const { dateField, parsePrice } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.27
 export { parsePrice };
 
 /** 6.27: "5. Dez." instead of "2026-12-05" (ISO day from the backend, shown in the user's language). */
@@ -538,9 +538,12 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
       const box = el("div", "putrow putedit");
       box.dataset.id = r.device_id;
       const head = el("div", "text");
+      const whereText = (place) => [place, r.day ? t.day(shortDay(r.day, hass)) : null].filter(Boolean).join(" · ");
+      const placeNow = [r.area, r.compartment].filter(Boolean).join(" · ");
+      const where = el("span", "sub", whereText(placeNow));
       head.append(
         el("span", "name", `${r.content} ${t.added(r.added, r.count)}`),
-        el("span", "sub", [r.area, r.compartment, r.day ? t.day(shortDay(r.day, hass)) : null].filter(Boolean).join(" · ")),
+        where,
       );
       const headline = el("div", "puthead");
       const reload = async () => {
@@ -595,9 +598,10 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
       fields.append(price);
       let date = null;
       let photo = null;
+      let dateBox = null;
       if (r.kind !== "household") {
         date = input("date", r.best_before || "", t.date, "pa-date"); // 7.19.2: a suggestion is never filled in by itself
-        fields.append(date);
+        fields.append((dateBox = dateField(date, t.date)));
         if (this._datePhotoButton) fields.append((photo = this._datePhotoButton(date)));
       }
       const area = el("select");
@@ -617,6 +621,20 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
       const compartment = input("text", r.compartment || "", t.compartment, "pa-compartment");
       compartment.maxLength = 60;
       fields.append(area, compartment);
+      // 7.45.1: another place – say so, and take back an estimate that was made for the old one
+      area.addEventListener("change", () => {
+        const next = area.selectedOptions[0] ? area.selectedOptions[0].textContent : "";
+        const moved = (area.value || "") !== (r.area_id || "");
+        where.textContent = whereText(moved ? [placeNow, next].filter(Boolean).join(" → ") : placeNow);
+        const offer = box.querySelector(".suggestbox");
+        if (!offer || !r.suggest || r.suggest.source !== "table") return;
+        offer.classList.toggle("otherplace", moved);
+        if (moved && date.dataset.guessed) {
+          date.value = r.best_before || "";
+          date.classList.remove("suggested");
+          delete date.dataset.guessed;
+        }
+      });
       let name = null;
       let kind = null;
       let leisure = null;
@@ -639,7 +657,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
         // 7.23.1: "Genuss / Hobby" too; it needs no best-before date
         const known = [...area.options].filter((o) => o.value).map((o) => ({ id: o.value, name: o.textContent }));
         const showDate = () => {
-          for (const node of [date, photo, box.querySelector(".suggestbox")]) if (node) node.hidden = leisure.isLeisure();
+          for (const node of [date, dateBox, photo, box.querySelector(".suggestbox")]) if (node) node.hidden = leisure.isLeisure();
         };
         leisure = installLeisureKind({ el, kind, area, areas: () => known, isLeisureArea, label: t.kinds.leisure, noArea: t.noArea, original: r.kind === "medicine" ? "medicine" : "pack", onChange: () => showDate() });
         box.append(headline, own, fields);
@@ -653,7 +671,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
           box.append(suggestion);
         }
       }
-      if (leisure && date) for (const node of [date, photo, box.querySelector(".suggestbox")]) if (node) node.hidden = leisure.isLeisure();
+      if (leisure && date) for (const node of [date, dateBox, photo, box.querySelector(".suggestbox")]) if (node) node.hidden = leisure.isLeisure();
       inputs.set(r.device_id, { row: r, price, date, area, compartment, name, kind, leisure });
       return box;
     };

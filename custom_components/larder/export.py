@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN, UNITS, lang_code
 from .entity import kind_of
 from .entries import entity_id_of, value_of
+from .errors import send_error
 from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, cache_key, storage_context
 from .expiry import days_left, soon_days, status_for
 from .history import async_get_history
@@ -318,7 +319,7 @@ async def ws_import(
     try:
         result = await async_import_estimates(hass, msg["data"], msg["replace"])
     except vol.Invalid as err:
-        connection.send_error(msg["id"], "invalid_file", str(err))
+        send_error(connection, msg["id"], "invalid_file", err)
         return
     estimator = await async_get_estimator(hass)
     connection.send_result(msg["id"], {**result, "entries": estimator.list_entries()})

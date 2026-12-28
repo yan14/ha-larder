@@ -30,6 +30,7 @@ from .const import DATA_STOCK, DOMAIN, SIGNAL_STOCK_CHANGED
 from .devices import cc_of_device, device_of, entry_of
 from .entity import kind_of
 from .entries import entity_id_of, state_of
+from .errors import send_error
 from .journal import journal_user
 from .keys import product_key
 from .weights import WeightError, amount_text, entry_amount, held_amount, is_container, is_open, summary, update_entered
@@ -624,7 +625,7 @@ async def ws_pack_weight(hass: HomeAssistant, connection: websocket_api.ActiveCo
     try:
         result = await async_set_weights(hass, cc, data)
     except ServiceValidationError as err:
-        connection.send_error(msg["id"], err.translation_key or "invalid", str(err))
+        send_error(connection, msg["id"], err.translation_key or "invalid", err)
         return
     stock = _stock(hass)
     result["sensor"] = (stock.weight_sensors.get(cc) if stock is not None else None) or ""

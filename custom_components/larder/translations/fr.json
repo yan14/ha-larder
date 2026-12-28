@@ -142,7 +142,7 @@
       "message": "Saisissez d'abord le contenu de la boîte."
     },
     "no_area": {
-      "message": "Attribuez d'abord une pièce (emplacement) à la boîte pour que l'estimation corresponde à l'endroit."
+      "message": "Choisissez d'abord une pièce (lieu de stockage) pour que l'estimation corresponde au lieu."
     },
     "ai_failed": {
       "message": "L'estimation par l'IA a échoué : {error}"
@@ -302,6 +302,21 @@
     },
     "shopping_list_failed": {
       "message": "La liste de courses n'a pas accepté l'entrée : {error}"
+    },
+    "entry_unfit": {
+      "message": "Ce n'est pas possible avec cette entrée."
+    },
+    "create_failed": {
+      "message": "L'entrée n'a pas pu être créée."
+    },
+    "area_gone": {
+      "message": "Cette pièce n'existe plus."
+    },
+    "entry_gone": {
+      "message": "Cette entrée n'existe plus."
+    },
+    "template_gone": {
+      "message": "Ce modèle n'existe plus."
     }
   },
   "options": {

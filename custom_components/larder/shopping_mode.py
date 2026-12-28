@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 
 from .barcodes import expand_remembered
 from .const import DOMAIN, KIND_PACK, PACK_KINDS
+from .errors import larder_error, send_error
 from .journal import journal_user
 from .keys import product_key, store_key
 from .request_ids import REQUEST_ID, idempotent
@@ -406,7 +407,7 @@ async def async_shopping_details(
     cc = larder_id(device) if device else None
     entry = next((e for e in hass.config_entries.async_loaded_entries(DOMAIN) if cc and e.data.get(CONF_CC) == cc), None)
     if entry is None:
-        raise HomeAssistantError("entry not found")
+        raise larder_error("entry_gone")
     ents = entry.runtime_data.resettable
     if price:
         # 5.9 (#139/#141): the store goes with the price
@@ -493,7 +494,7 @@ async def ws_shopping_mode(hass: HomeAssistant, connection: websocket_api.Active
         result = await async_shopping_view(hass, msg.get("store"), leisure_allowed(hass, connection.user))
     except Exception as err:  # noqa: BLE001 - say why instead of an empty page
         _LOGGER.exception("Einkaufsmodus konnte nicht geladen werden")
-        connection.send_error(msg["id"], "shopping_failed", str(err) or type(err).__name__)
+        send_error(connection, msg["id"], "shopping_failed", err)
         return
     connection.send_result(msg["id"], result)
 
@@ -524,7 +525,7 @@ async def ws_shopping_check(hass: HomeAssistant, connection: websocket_api.Activ
                 return
         result = await async_shopping_check(hass, msg["list"], msg["uid"], msg["summary"], msg.get("packs"), msg.get("store"))
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "check_failed", str(err))
+        send_error(connection, msg["id"], "check_failed", err)
         return
     connection.send_result(msg["id"], result)
 
@@ -602,7 +603,7 @@ async def ws_shopping_note(hass: HomeAssistant, connection: websocket_api.Active
     try:
         await hass.services.async_call("todo", "update_item", data, blocking=True)
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "note_failed", str(err))
+        send_error(connection, msg["id"], "note_failed", err)
         return
     connection.send_result(msg["id"], {"description": text, "summary": data.get("rename", msg["summary"])})
 
@@ -661,7 +662,7 @@ async def ws_shopping_remove(hass: HomeAssistant, connection: websocket_api.Acti
             "todo", "remove_item", {"entity_id": msg["list"], "item": msg["uid"]}, blocking=True
         )
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "remove_failed", str(err))
+        send_error(connection, msg["id"], "remove_failed", err)
         return
     content = _base_name(msg["summary"]) if msg["summary"] else ""
     minimum = bool(content and stock.minimum(content))
@@ -686,7 +687,7 @@ async def ws_shopping_undo(hass: HomeAssistant, connection: websocket_api.Active
     try:
         result = await async_shopping_undo(hass, msg["list"], msg["uid"], msg.get("device_id"), msg["added"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "undo_failed", str(err))
+        send_error(connection, msg["id"], "undo_failed", err)
         return
     connection.send_result(msg["id"], result)
 
@@ -700,7 +701,7 @@ async def ws_shopping_scan(hass: HomeAssistant, connection: websocket_api.Active
     try:
         result = await async_shopping_scan(hass, msg["code"], msg.get("store"))
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "scan_failed", str(err))
+        send_error(connection, msg["id"], "scan_failed", err)
         return
     connection.send_result(msg["id"], result)
 
@@ -725,7 +726,7 @@ async def ws_shopping_details(hass: HomeAssistant, connection: websocket_api.Act
     try:
         result = await async_shopping_details(hass, msg["device_id"], msg["added"], msg.get("price"), best, msg.get("store"), learn=not msg["guessed"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "details_failed", str(err))
+        send_error(connection, msg["id"], "details_failed", err)
         return
     connection.send_result(msg["id"], result)
 
@@ -848,7 +849,7 @@ async def ws_receipt_add(hass: HomeAssistant, connection: websocket_api.ActiveCo
         ]
         result = await async_receipt_add(hass, items, msg.get("area_id"), msg.get("compartment"), msg.get("store"))
     except (vol.Invalid, HomeAssistantError) as err:
-        connection.send_error(msg["id"], "receipt_failed", str(err))
+        send_error(connection, msg["id"], "receipt_failed", err)
         return
     connection.send_result(msg["id"], result)
 
@@ -870,7 +871,7 @@ async def ws_bought_add(hass: HomeAssistant, connection: websocket_api.ActiveCon
     try:
         result = await async_bought_add(hass, msg["item_id"])
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "bought_add_failed", str(err))
+        send_error(connection, msg["id"], "bought_add_failed", err)
         return
     stock = await async_get_stock(hass)
     connection.send_result(msg["id"], {**result, "items": list(reversed(stock.bought))})

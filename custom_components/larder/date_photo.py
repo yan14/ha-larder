@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 from .ai_access import refuse_ai
 from .const import DOMAIN
 from .content_photo import async_ask_photo, read_photo
+from .errors import async_error_text
 from .estimate import EstimateError
 
 URL = f"/api/{DOMAIN}/date_photo"
@@ -123,7 +124,7 @@ class DatePhotoView(HomeAssistantView):
             found = await (async_opened_from_photo if opened else async_date_from_photo)(hass, *photo)
         except HomeAssistantError as err:
             key = getattr(err, "translation_key", None) or "recipe_photo_failed"
-            return self.json({"error": key, "message": str(err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
+            return self.json({"error": key, "message": await async_error_text(hass, err)}, HTTPStatus.UNPROCESSABLE_ENTITY)
         return self.json({"opened_days": found} if opened else {"date": found})
 
 

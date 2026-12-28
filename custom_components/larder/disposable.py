@@ -44,6 +44,7 @@ from .const import (
 from .devices import cc_of_device, device_of
 from .entity import kind_of
 from .entries import entity_id_of
+from .errors import larder_error, send_error
 from .estimate import async_get_estimator
 from .journal import journal_user
 from .nfc import async_get_nfc
@@ -188,7 +189,7 @@ async def async_create_items(
 ) -> list[dict[str, Any]]:
     """Create bags or packs and fill them right away. Returns device_id, cc, name per entry."""
     if kind not in DISPOSABLE_KINDS:
-        raise HomeAssistantError("unsupported kind")
+        raise larder_error("entry_unfit")
     estimator = await async_get_estimator(hass)
     names = next_names(hass, kind, len(items))
     dr.async_get(hass)
@@ -203,7 +204,7 @@ async def async_create_items(
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_IMPORT}, data=data)
         entry = result.get("result")
         if entry is None:
-            raise HomeAssistantError("could not create the entry")
+            raise larder_error("create_failed")
         ents = entry.runtime_data.resettable
         await ents["content"].async_set_value(str(item["content"]).strip())
         size = int(item.get("pack_size") or 1) if kind in PACK_KINDS else 1
@@ -357,7 +358,7 @@ async def ws_create_items(
             for made, item in zip(created, msg["items"], strict=False):
                 stock.log_put_away(made["device_id"], str(item["content"]), msg["kind"], int(item.get("quantity") or 1), item.get("best_before_read"))
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "create_failed", str(err))
+        send_error(connection, msg["id"], "create_failed", err)
         return
     connection.send_result(msg["id"], {"items": created})
 
@@ -381,7 +382,7 @@ async def ws_transfer(
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="transfer_invalid")
         result = await async_transfer(hass, pack, target)
     except HomeAssistantError as err:
-        connection.send_error(msg["id"], "transfer_failed", str(err))
+        send_error(connection, msg["id"], "transfer_failed", err)
         return
     connection.send_result(msg["id"], result)
 
