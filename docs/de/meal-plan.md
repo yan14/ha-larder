@@ -5,7 +5,7 @@
 Planen, was es wann gibt – Larder sagt, was fehlt und was rechtzeitig auftauen muss.
 
 <!-- toc -->
-- **[Planen](#planen)**: [Für einen Wochentag planen](#für-einen-wochentag-planen) · [Mahlzeiten, Einträge ohne Rezept, Kosten](#mahlzeiten-einträge-ohne-rezept-kosten) · [Auftau-Erinnerung](#auftau-erinnerung)
+- **[Planen](#planen)**: [Für einen Wochentag planen](#für-einen-wochentag-planen) · [Mahlzeiten, Einträge ohne Rezept, Kosten](#mahlzeiten-einträge-ohne-rezept-kosten) · [Auftau-Erinnerung](#auftau-erinnerung) · [Rechtzeitig anfangen](#rechtzeitig-anfangen)
 - **[Wochenvorschlag](#wochenvorschlag)**
 - **[Woche füllen nach Regeln](#woche-füllen-nach-regeln)**
 - **[Saisonkalender](#saisonkalender)**
@@ -53,6 +53,19 @@ Steht eine Dose, die ein geplantes Gericht braucht, im **Gefrierschrank** (nach 
 - in der [täglichen Zusammenfassung](notifications.md#tägliche-zusammenfassung) als erste Zeilen („🧊 Bolognese-Sauce (Dose 4) für Spaghetti Bolognese, morgen“) und in der Sprachausgabe; die Push-Nachricht bekommt den Knopf **Aufgetaut**. Dafür wird die Zusammenfassung auch geschickt, wenn nichts abläuft.
 
 **Aufgetaut** wirkt wie der Knopf **Aufgetaut** auf der Karte (kürzt das MHD) und stellt [variable Dosen](containers.md#dosen-befüllen) in den Kühlschrank, wenn es genau einen Kühlschrank-Bereich gibt.
+
+### Rechtzeitig anfangen
+
+Seit 7.50 achtet Larder auf lange Wartezeiten in den Schritten: *über Nacht marinieren*, *den Teig 24 Stunden ruhen lassen*, *12 Stunden smoken* (ab vier Stunden, in allen vier Sprachen). Ein geplantes Gericht damit steht rechtzeitig vorher, meist am Vortag,
+
+- auf der Startseite unter **⏳ Rechtzeitig anfangen**, mit dem Knopf **✓ Angefangen**,
+- in der [täglichen Zusammenfassung](notifications.md#tägliche-zusammenfassung), mit dem Knopf **Angefangen** im Push. Damit sie dafür auch kommt, wenn nichts abläuft, den Blueprint einmal neu importieren.
+
+**🕕 Essen um …** im Reiter *Woche* gilt für alle Gerichte einer Mahlzeit. Larder rechnet zurück und sagt für jedes, wann du anfangen musst, damit alles zusammen fertig ist (*15:00 · Braten*, *17:20 · Knödel*). Auch *Was gibt's heute?* nennt es.
+
+- Es ist eine **Schätzung** aus der Gesamtzeit im Rezept. Ist sie kürzer als die Wartezeiten in den Schritten, zählt Larder beides zusammen; *über Nacht* zählt als 12 Stunden.
+- Ohne Gesamtzeit im Rezept rechnet Larder keine Uhrzeit aus, ohne lange Wartezeit erinnert es nicht.
+- Abschalten: **Einstellungen → Larder → Konfigurieren → Rezepte & Wochenplan → Rechtzeitig anfangen**.
 
 ## Wochenvorschlag
 

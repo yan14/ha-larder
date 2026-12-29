@@ -36,6 +36,7 @@ Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** beim Ha
 | Mahlzeiten im Wochenplan | Frühstück, Mittag, Abend | Mahlzeiten eines Tages, mit Komma getrennt (seit 6.14), siehe [Wochenplan](meal-plan.md#wochenplan) |
 | Ernährung im Haushalt | keine | Vegan, vegetarisch, glutenfrei, laktosefrei, koscher, halal – KI-Rezepte und Wochenvorschlag halten sich daran (seit 6.15.1), siehe [Rezeptbuch](recipes.md#rezeptbuch) |
 | Auftauen: Tage vorher | 1 | Auftau-Erinnerung für Dosen im Gefrierschrank, siehe [Wochenplan](meal-plan.md#wochenplan) |
+| Rechtzeitig anfangen | an | Erinnert an geplante Gerichte mit langer Wartezeit (seit 7.50), siehe [Rechtzeitig anfangen](meal-plan.md#rechtzeitig-anfangen) |
 | Vorrat: Tage bis zum nächsten Einkauf | 7 Tage | Für wie viele Tage Verbrauch der vorgeschlagene Mindestbestand reicht und ab wann ein Produkt *bald leer* ist, siehe [Vorrat](stock.md#bestand) |
 | Bald leer: gleich auf die Einkaufsliste | aus | Produkte, die bald leer sind, kommen sofort auf die Einkaufsliste, siehe [Vorrat](stock.md#bestand) |
 | Ziel: weggeworfen unter … % | 0 (kein Ziel) | Monatsziel für den Anteil Weggeworfenes (seit 6.17): Startseite, Statistik, Monatsbericht und Wochenrückblick zeigen den Stand, siehe [Statistik](dashboard.md#statistik) |

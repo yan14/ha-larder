@@ -462,22 +462,26 @@ triggers:
       - "weiter im rezept"
       - "wie geht es weiter"
       - "wie geht's weiter"
+      - "nächster schritt (bei|beim|bei den|bei der|für|vom|von) {name}"
   - trigger: conversation
     id: "cook_next|en"
     command:
       - "next step"
       - "what's the next step"
       - "what is the next step"
+      - "next step (for|of) [the ]{name}"
   - trigger: conversation
     id: "cook_next|fr"
     command:
       - "étape suivante"
       - "quelle est l'étape suivante"
+      - "étape suivante (pour|de|du) {name}"
   - trigger: conversation
     id: "cook_next|nl"
     command:
       - "volgende stap"
       - "wat is de volgende stap"
+      - "volgende stap (voor|van|bij) [de |het ]{name}"
   - trigger: conversation
     id: "cook_back|de"
     command:

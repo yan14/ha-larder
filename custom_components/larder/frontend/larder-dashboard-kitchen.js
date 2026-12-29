@@ -12,6 +12,8 @@
 const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
+const { dishesTexts } = await import(`./larder-dashboard-dishes.js${new URL(import.meta.url).search}`); // 7.50 (#504)
+
 const REFRESH_MS = 5 * 60 * 1000;
 
 const TEXT = {
@@ -286,10 +288,12 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
   };
 
   /** Start the cooking mode for a recipe of the recipe book (servings as chosen on the recipe). */
-  proto.openCooking = async function openCooking(recipe, persons = null) {
+  proto.openCooking = async function openCooking(recipe, persons = null, { add = null } = {}) {
     if (!recipe || !recipe.id) return;
     this.watchCooking();
-    const session = await this._cookCall({ type: "cooking_start", data: { recipe_id: recipe.id, ...(persons ? { servings: persons } : {}) } });
+    const beside = add === null ? await this.askAddDish() : add; // 7.50 (#504)
+    if (beside === null) return;
+    const session = await this._cookCall({ type: "cooking_start", data: { recipe_id: recipe.id, ...(persons ? { servings: persons } : {}), ...(beside ? { add: true } : {}) } });
     if (session === undefined) return;
     this._cookRecipe = recipe;
     this._setCooking(session);
@@ -328,21 +332,26 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     this._update();
   };
 
+  /** The dish on the screen – another device may have switched meanwhile (7.50, #504). */
+  proto._cookId = function _cookId() {
+    return this._cooking && this._cooking.dishes ? { session: this._cooking.id } : {};
+  };
+
   proto._cookMove = async function _cookMove(move) {
-    const session = await this._cookCall({ type: "cooking_step", data: { move } });
+    const session = await this._cookCall({ type: "cooking_step", data: { move, ...this._cookId() } });
     if (session) this._setCooking(session);
   };
 
   proto._cookTimer = async function _cookTimer(seconds, name) {
     const t = kitchenTexts(this._hass);
-    const res = await this._cookCall({ type: "cooking_timer", data: { seconds, ...(name ? { name } : {}) } });
+    const res = await this._cookCall({ type: "cooking_timer", data: { seconds, ...(name ? { name } : {}), ...this._cookId() } });
     if (res && !res.timer) this.showNotice(t.timerFull);
   };
 
-  proto._cookStop = async function _cookStop() {
-    await this._cookCall({ type: "cooking_stop", data: {} });
-    this._setCooking(null);
-    this.hideCooking();
+  proto._cookStop = async function _cookStop(stay = false) {
+    const rest = await this._cookCall({ type: "cooking_stop", data: this._cookId() });
+    this._setCooking(rest || null);
+    if (!rest || !stay) this.hideCooking();
   };
 
   /** Seconds left of a timer, counted on from the last update. */
@@ -406,13 +415,14 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     const box = el("div", "cooktimers");
     box.dataset.role = "cook-timers";
     for (const timer of session.timers || []) {
+      const called = timer.dish && timer.dish !== timer.name ? `${timer.name} · ${timer.dish}` : timer.name; // 7.50 (#504)
       const chip = el("div", `cooktimer${timer.done ? " done" : ""}`);
       chip.dataset.timer = timer.id;
-      if (timer.done) chip.append(el("span", "name", t.timerDone(timer.name)));
-      else chip.append(el("span", "name", `⏱ ${timer.name}`), el("span", "left", clock(this._timerLeft(timer))));
+      if (timer.done) chip.append(el("span", "name", t.timerDone(called)));
+      else chip.append(el("span", "name", `⏱ ${called}`), el("span", "left", clock(this._timerLeft(timer))));
       if (withCancel) {
         const x = button("timerx", "✕", () => this._cookCall({ type: "cooking_timer", data: { cancel: timer.id } }), "cook-timer-cancel");
-        x.setAttribute("aria-label", t.timerCancel(timer.name));
+        x.setAttribute("aria-label", t.timerCancel(called));
         chip.append(x);
       }
       box.append(chip);
@@ -439,8 +449,8 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     title.id = "cookmode-title";
     title.tabIndex = -1;
     const persons = session.servings ? el("span", "sub", t.persons(session.servings)) : null;
-    head.append(title, ...(persons ? [persons] : []), button("", t.hide, () => this.hideCooking(), "cook-hide"), button("", t.stop, () => {
-      if (!(session.timers || []).some((x) => !x.done) || window.confirm(t.stopAsk)) this._cookStop();
+    head.append(title, ...(persons ? [persons] : []), button("", t.hide, () => this.hideCooking(), "cook-hide"), button("", session.dishes ? dishesTexts(this._hass).stopDish : t.stop, () => {
+      if (!(session.timers || []).some((x) => !x.done && (!x.session || x.session === session.id)) || window.confirm(t.stopAsk)) this._cookStop(true);
     }, "cook-stop"));
 
     const body = el("div", "cookbody");
@@ -469,7 +479,7 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
         const heat = button("", `${t.heat(step.heat.temperature)}${mode ? ` · ${mode}` : ""}`, async () => {
           heat.disabled = true;
           try {
-            await this._hass.callWS({ type: `${DOMAIN}/cooking_heat`, step: at });
+            await this._hass.callWS({ type: `${DOMAIN}/cooking_heat`, step: at, ...this._cookId() });
             this.showNotice(t.heatDone(step.heat.temperature));
           } catch {
             this.showNotice(t.heatFailed);
@@ -510,25 +520,16 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     }, "cook-timer-own"));
     body.append(own);
 
-    // ingredients for the chosen servings – converted units show the original
-    const parts = session.parts && session.parts.length ? session.parts : (session.lines || []).map((line) => ({ line }));
-    const ing = el("details", "cookings");
-    ing.open = !steps.length;
-    ing.append(el("summary", "", t.ingredients(parts.length)));
-    const ul = el("ul");
-    for (const part of parts) {
-      const li = el("li", "", part.line);
-      if (part.original) li.append(el("span", "sub original", ` (${part.original})`));
-      ul.append(li);
-    }
-    ing.append(ul);
-    body.append(ing);
+    // all steps and the ingredients for the chosen servings, to tick off (7.50, #504)
+    body.append(this.cookIngredients(session));
+    const all = this.cookAllSteps(session);
+    if (all) body.append(all);
 
     const nav = el("div", "cooknav");
     nav.append(button("", t.back, () => this._cookMove(-1), "cook-back"));
     if (last) {
       nav.append(button("submit", t.cooked, async () => {
-        const recipe = this._cookRecipe || ((this._recipes || []).find((r) => r.id === session.recipe_id)) || { id: session.recipe_id, title: session.title };
+        const recipe = cookRecipe || { id: session.recipe_id, title: session.title };
         await this._cookStop();
         if (this.openCookDialog) this.openCookDialog(recipe);
       }, "cook-done"));
@@ -537,7 +538,12 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     }
     nav.querySelector("[data-role=cook-back]").disabled = at === 0;
 
-    root.replaceChildren(head, this._timerChips(t, session, true), body, nav);
+        // a tick draws everything anew: the focus stays where it was
+    const at0 = this.shadowRoot.activeElement;
+    const key = at0 && root.contains(at0) && at0.dataset.role ? `[data-role="${at0.dataset.role}"]${at0.dataset.index ? `[data-index="${at0.dataset.index}"]` : ""}` : null;
+    root.replaceChildren(head, this.cookTabs(session), this._timerChips(t, session, true), body, nav);
+    const again = key && !root.contains(at0) ? root.querySelector(key) : null;
+    if (again) again.focus({ preventScroll: true });
   };
 
   // ----- 7.1 (#55): the kitchen view for a wall tablet -----
@@ -674,7 +680,10 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     if (this._cooking) {
       const s = this._cooking;
       const box = tile("kitchen-cooking", t.cooking);
-      box.append(el("p", "", t.cookingStep(s.title, Math.min((s.step || 0) + 1, Math.max(1, (s.steps || []).length)), Math.max(1, (s.steps || []).length))));
+      for (const d of s.dishes || [{ title: s.title, step: s.step || 0, steps: (s.steps || []).length }]) {
+        const steps = Math.max(1, d.steps);
+        box.append(el("p", "", t.cookingStep(d.title, Math.min(d.step + 1, steps), steps))); // 7.50 (#504): every dish
+      }
       box.append(this._timerChips(t, s, false), button("submit", t.resume, () => this.showCooking(), "kitchen-resume"));
     }
     const soon = tile("kitchen-soon", t.soon);

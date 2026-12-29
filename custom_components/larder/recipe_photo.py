@@ -57,6 +57,7 @@ STRUCTURE: dict[str, Any] = {
     },
     "title": {"required": False, "selector": {"text": {}}},
     "minutes": {"required": False, "selector": {"number": {"min": 1, "max": 1440, "mode": "box"}}},
+    "work_minutes": {"required": False, "selector": {"number": {"min": 1, "max": 1440, "mode": "box"}}},
     "servings": {"required": False, "selector": {"number": {"min": 1, "max": 100, "mode": "box"}}},
     "ingredients": {"required": False, "selector": {"text": {"multiple": True}}},
     "steps": {"required": False, "selector": {"text": {"multiple": True}}},
@@ -73,6 +74,7 @@ def build_instructions(language: str, count: int, hint: str = "") -> str:
         "If the ingredients are grouped ('For the dough', 'Sauce'), keep each group heading as its own entry ending with ':'.",
         "steps: the preparation steps in order, one short entry each.",
         "minutes: total time if it is stated or clearly derivable, otherwise leave it out.",
+        "work_minutes: active working or preparation time if it is stated, otherwise leave it out.",
         "servings: number of servings if stated.",
         f"Write title, ingredients and steps in the language with code '{language}' "
         "(translate if the recipe is in another language).",
@@ -100,6 +102,10 @@ def parse_recipe(data: Any, language: str) -> dict[str, Any]:
     if minutes is not None and not 1 <= minutes <= 1440:
         minutes = None
     try:
+        work = int(round(float(data["work_minutes"]))) if data.get("work_minutes") else 0  # 7.50 (#504)
+    except (TypeError, ValueError, OverflowError):
+        work = 0
+    try:
         servings = int(round(float(data["servings"]))) if data.get("servings") else None
     except (TypeError, ValueError, OverflowError):
         servings = None
@@ -110,6 +116,7 @@ def parse_recipe(data: Any, language: str) -> dict[str, Any]:
     return {
         "title": title,
         "minutes": minutes,
+        **({"work_minutes": work} if 1 <= work <= 1440 else {}),
         "ingredients": [line[:MAX_LINE] for line in ingredients],
         "steps": [line[:MAX_LINE] for line in steps],
         "source": "photo",

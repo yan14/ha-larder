@@ -209,7 +209,7 @@ actions:
     data: "{{ dict({'days': days | int, 'include_expired': include_expired}, **({'targets': push_targets} if personal else {})) }}"
     response_variable: result
   - condition: template
-    value_template: "{{ result.count > 0 or (result.thaw | default([]) | length > 0) }}"
+    value_template: "{{ result.count > 0 or result.thaw | default([]) | length > 0 or result.start | default([]) | length > 0 }}"
   - if:
       - condition: template
         value_template: "{{ recipes }}"
@@ -244,7 +244,8 @@ actions:
         {%- if buttons -%}
         {{ {'url': '/larder', 'clickAction': '/larder',
             'actions': ([{'action': 'LARDER_THAWED', 'title': result.labels.thawed | default('Thawed')}]
-                        if result.thaw | default([]) | length > 0 else []) + [
+                        if result.thaw | default([]) | length > 0 else []) + ([{'action': 'LARDER_STARTED', 'title': result.labels.started | default('Started')}]
+                        if result.start | default([]) | length > 0 else []) + [
               {'action': 'URI', 'title': result.labels.recipes | default('Recipes'), 'uri': recipes_uri},
               {'action': 'URI', 'title': result.labels.dashboard | default('Dashboard'), 'uri': '/larder'}
             ]} }}

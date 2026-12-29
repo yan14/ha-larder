@@ -5,7 +5,7 @@ const { addMethods, field } = await import(`./larder-tools.js${new URL(import.me
 const { vesselTexts } = await import(`./larder-dashboard-vessel.js${new URL(import.meta.url).search}`); // 7.48 (#502)
 
 export function installRecipes(Dashboard, deps) {
-  const { DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, el, fmtAmount, isAdmin, kitchenTexts, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts } = deps;
+  const { DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, dishesTexts, el, fmtAmount, isAdmin, kitchenTexts, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts } = deps;
   addMethods(Dashboard, class {
   // ----- Recipes -----
 
@@ -267,7 +267,7 @@ export function installRecipes(Dashboard, deps) {
     const node = el("article", "recipe");
     node.dataset.id = recipe.id || "";
     const h = el("h3", "", recipe.title);
-    if (recipe.minutes) h.append(el("span", "meta", t.minutes(recipe.minutes)));
+    if (recipe.minutes || recipe.work_minutes) h.append(el("span", "meta", this.recipeTime(recipe)));
     const mark = suggestion === null ? this.recipeRatingMark(recipe) : null; // 7.7 (#390)
     if (mark) h.append(mark);
     const pic = suggestion === null ? this.recipeImage(recipe) : null; // 7.7 (#388)
@@ -553,6 +553,7 @@ export function installRecipes(Dashboard, deps) {
         [
           ["newest", t.sortNewest], ["name", t.sortName], ["fit", t.sortFit], ["rating", recipeBookTexts(this._hass).sortRating],
           ["cooked", cooking2Texts(this._hass).sortCooked], ["longago", cooking2Texts(this._hass).sortLongAgo], // 7.8 (#394)
+          ["work", dishesTexts(this._hass).sortWork], // 7.50 (#504)
         ],
         this._opts.recipeSort,
         (value) => {
@@ -680,6 +681,7 @@ export function installRecipes(Dashboard, deps) {
     if (this._opts.recipeSort === "name") list.sort((a, b) => a.title.localeCompare(b.title, lang, { sensitivity: "base" }));
     if (this._opts.recipeSort === "rating") list = this.sortByRating(list); // 7.7 (#390)
     if (["cooked", "longago"].includes(this._opts.recipeSort)) list = this.sortByCooked(list, this._opts.recipeSort); // 7.8 (#394)
+    if (this._opts.recipeSort === "work") list = this.sortByWork(list); // 7.50 (#504)
     if (this._opts.recipeSort === "fit") {
       // 6.4 (#138): what can be cooked from the stock, without AI – fitting ones first, the rest after
       if (!this._cookRanking) this.loadCookRanking();
@@ -1149,6 +1151,14 @@ export function installRecipes(Dashboard, deps) {
     minutes.inputMode = "numeric";
     minutes.dataset.f = "minutes";
     minutes.value = recipe && recipe.minutes ? String(recipe.minutes) : "";
+    // 7.50 (#504): how much of it is work
+    const work = el("input");
+    work.type = "number";
+    work.min = "1";
+    work.max = "1440";
+    work.inputMode = "numeric";
+    work.dataset.f = "work-minutes";
+    work.value = recipe && recipe.work_minutes ? String(recipe.work_minutes) : "";
     // 6.14 (#186): servings – the base for scaling portions
     const servings = el("input");
     servings.type = "number";
@@ -1198,6 +1208,7 @@ export function installRecipes(Dashboard, deps) {
       this.translateField({ title, ingredients, steps }), // 7.20 (#441)
       field(t.recipeTitle, title),
       field(t.recipeMinutes, minutes),
+      field(dishesTexts(this._hass).workField, work),
       field(t.recipeServings, servings),
       field(t.recipeDiets, dietBox),
       field(seasonTexts(this._hass).tagsLabel, tagsInput),
@@ -1225,6 +1236,9 @@ export function installRecipes(Dashboard, deps) {
     const minutes = parseInt(value("minutes"), 10);
     const payload = { title, ingredients: lines(value("ingredients")), steps: lines(value("steps")) };
     if (minutes > 0) payload.minutes = Math.min(minutes, 1440);
+    const work = parseInt(value("work-minutes"), 10); // 7.50 (#504)
+    if (work > 0) payload.work_minutes = Math.min(work, 1440);
+    else if (this._editing && this._editing.work_minutes) payload.work_minutes = null; // empty clears it
     const servings = parseInt(value("servings"), 10);
     if (servings > 0) payload.servings = Math.min(servings, 100);
     if (this._dietBox) {

@@ -154,7 +154,7 @@ export function installStart(Dashboard, deps) {
     if (this._cooking) {
       // 7.1 (#351): a cooking mode runs (maybe started on the tablet or by voice) – back into it
       const k = kitchenTexts(hass);
-      const resume = el("button", "chip resume", `${k.resume}: ${this._cooking.title}`);
+      const resume = el("button", "chip resume", `${k.resume}: ${this.cookedTitles().join(" + ")}`);
       resume.type = "button";
       resume.dataset.role = "cook-resume";
       resume.addEventListener("click", () => this.showCooking());
@@ -222,6 +222,8 @@ export function installStart(Dashboard, deps) {
       if (head) head.replaceWith(el("p", "lead", head.textContent));
       thawed.append(...thawPlan.childNodes);
     }
+    const early = this.feature("meal_plan") ? this.startInTimeBox() : null; // 7.50 (#504)
+    if (early) frag.append(early);
     if (thawed) frag.append(thawed);
     const recall = this._recallBox();
     if (recall) frag.insertBefore(recall, frag.childNodes[1] || null);

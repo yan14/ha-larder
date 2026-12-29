@@ -3,6 +3,18 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.50.0
+
+Block 135: cooking with a schedule (#504). For one recipe everything works as before.
+
+- **Several dishes at once** in the cooking mode: roast, dumplings and red cabbage side by side, each with its own servings and *Cooked*. All timers stand together with the name of their dish. Phone, tablet, kitchen view and voice see the same.
+- **Tick off** ingredients and steps while cooking, the same on every device.
+- **⏳ Start in time:** planned dishes that marinate overnight, rest for 24 hours or smoke for 12 are named in time on the start page and in the daily summary. Can be switched off in the settings.
+- **🕕 Eat at …** in the week plan: Larder says when to start each dish, so that everything is ready together (an estimate).
+- **Working time** beside the total time, also from links, photos and the files of other apps; sort by *Least work*.
+- **Blueprints:** import *Larder – daily summary*, *Larder – morning announcement* and *Larder – by voice* once more, so that the reminder also comes when nothing expires and *next step for the red cabbage* works.
+- **For developers:** `larder/cooking_start` takes `add`, the other cooking commands a `session`; new are `larder/cooking_switch`, `larder/cooking_tick`, `larder/plan_time` and `larder/plan_started`. `larder.get_expiring` also returns `start`.
+
 ## 7.49.0
 
 Block 134: more kitchen equipment, and the menu *More* in order (#501, #503).

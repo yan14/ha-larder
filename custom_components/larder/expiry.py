@@ -574,9 +574,17 @@ def async_setup_services(hass: HomeAssistant) -> None:
         ]
         thaw = (await async_get_plan(hass)).thaw_items()
         thaw_summary, thaw_speech, thaw_button = thaw_texts(thaw, language)
+        # 7.50 (#504): dishes with a long waiting time – after what has to thaw
+        from .start_time import start_texts  # noqa: PLC0415
+
+        start = await (await async_get_plan(hass)).async_start_items()
+        start_summary, start_speech, start_button = start_texts(start, language)
+        ahead = bool(thaw or start)
+        thaw_summary = "\n\n".join(p for p in (thaw_summary, start_summary) if p)
+        thaw_speech = " ".join(p for p in (thaw_speech, start_speech) if p)
         summary = build_summary(items, language)
         speech = build_speech(items, language)
-        if thaw:
+        if ahead:
             # thaw reminder first; without expiring containers only that
             summary = f"{thaw_summary}\n\n{summary}" if items else thaw_summary
             speech = f"{thaw_speech} {speech}" if items else thaw_speech
@@ -591,11 +599,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
                     "everyone": everyone,  # one of `targets`: also gets what is for all
                     "count": len(mine),
                     "items": mine,
-                    "summary": "\n\n".join(p for p in (thaw_summary if thaw and everyone else "", build_summary(mine, language) if mine else "") if p),
-                    "summary_short": "\n\n".join(p for p in (thaw_summary if thaw and everyone else "", build_summary(mine, language, short=True) if mine else "") if p),
+                    "summary": "\n\n".join(p for p in (thaw_summary if ahead and everyone else "", build_summary(mine, language) if mine else "") if p),
+                    "summary_short": "\n\n".join(p for p in (thaw_summary if ahead and everyone else "", build_summary(mine, language, short=True) if mine else "") if p),
                 }
                 for target, everyone, mine in await async_share_out(hass, items, call.data["targets"])
-                if mine or (thaw and everyone)
+                if mine or (ahead and everyone)
             ]
         return {
             "count": len(items),
@@ -603,10 +611,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
             "items": items,
             **pushes,
             "thaw": thaw,
+            "start": start,  # 7.50 (#504)
             "summary": summary,
-            "summary_short": f"{thaw_summary}\n\n{build_summary(items, language, short=True)}" if thaw and items else (thaw_summary if thaw else build_summary(items, language, short=True)),
+            "summary_short": f"{thaw_summary}\n\n{build_summary(items, language, short=True)}" if ahead and items else (thaw_summary if ahead else build_summary(items, language, short=True)),
             "speech": speech,
-            "labels": {**pick(LABELS, language), "thawed": thaw_button},
+            "labels": {**pick(LABELS, language), "thawed": thaw_button, "started": start_button},
             "language": lang_code(language),  # 7.47 (#500): for texts of a blueprint
         }
 

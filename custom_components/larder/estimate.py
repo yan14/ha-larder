@@ -62,6 +62,7 @@ from .const import (
     CONF_SECTION_ORDER,
     CONF_SHOPPING_DETAILS,
     CONF_SOON_DAYS,
+    CONF_START_REMINDER,
     CONF_STOCK_LEAD_DAYS,
     CONF_SUPPLY_CHECK,
     CONF_SUPPLY_DAYS,
@@ -350,6 +351,7 @@ SETTINGS: dict[str, tuple[str, Any, Any]] = {
     CONF_MEAL_CALENDAR: ("meal_calendar", None, _entity),
     CONF_OWN_CALENDAR: ("own_calendar", None, lambda value, default: default if value is None else bool(value)),  # 6.21 (#306)
     CONF_THAW_DAYS: ("thaw_days", DEFAULT_THAW_DAYS, _number(0, 3)),
+    CONF_START_REMINDER: ("start_reminder", True, _flag),  # 7.50 (#504)
     CONF_DIETS: ("diets", [], lambda value, default: [k for k in DIETS if isinstance(value, (list, tuple)) and k in value]),
     CONF_MEALS: ("meals", "", lambda value, default: ", ".join(p.strip() for p in str(value or "").split(",") if p.strip())[:200] or default),
     CONF_VACUUM_DEFAULT: ("vacuum_default", True, _flag),

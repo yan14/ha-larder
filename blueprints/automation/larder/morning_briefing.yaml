@@ -120,7 +120,7 @@ actions:
         {% set t = texts.get(lang, texts['en']) %}
         {% set plans = meals.plans if dish and meals is defined and meals else [] %}
         {% set missing = plans | map(attribute='missing') | sum(start=[]) | unique | list %}
-        {% set found = food.count > 0 or food.thaw | default([]) | length > 0 %}
+        {% set found = food.count > 0 or food.thaw | default([]) | length > 0 or food.start | default([]) | length > 0 %}
         {% if plans or found %}{{ t[0] }}
         {%- if plans %} {{ t[1] }} {{ plans | map(attribute='title') | join(t[3]) }}.{% endif %}
         {%- if missing %} {{ t[2] }} {{ missing[:5] | join(', ') }}.{% endif %}

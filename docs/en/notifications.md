@@ -103,7 +103,7 @@ data:
   include_expired: true
 response_variable: result
 # result.count, result.expired, result.summary (text with bullets for a push),
-# result.speech (sentences to read out), result.labels (button titles),
+# result.speech (sentences to read out), result.labels (button titles), result.thaw, result.start (since 7.50: start in time),
 # result.items (name, content, quantity, unit, area, best_before, days_left, status,
 #   line: the text of one entry, actions: its buttons for a push)
 ```

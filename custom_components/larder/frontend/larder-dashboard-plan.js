@@ -13,7 +13,7 @@ export function installPlan(Dashboard, deps) {
     if (!hass || !hass.callWS) return;
     try {
       const res = await hass.callWS({ type: `${DOMAIN}/plan_list` });
-      this._plans = { plans: (res && res.plans) || [], thaw: (res && res.thaw) || [], meals: (res && res.meals) || [], weekCost: (res && res.week_cost) || null };
+      this._plans = { plans: (res && res.plans) || [], thaw: (res && res.thaw) || [], start: (res && res.start) || [], mealTimes: (res && res.meal_times) || {}, meals: (res && res.meals) || [], weekCost: (res && res.week_cost) || null };
     } catch {
       this._plans = null;
     }
@@ -110,6 +110,8 @@ export function installPlan(Dashboard, deps) {
         cost.dataset.role = "plan-cost";
         li.append(cost);
       }
+      const timing = this.planTimeParts(plan); // 7.50 (#504)
+      if (timing.line) li.append(timing.line);
       const actions = el("span", "planactions");
       const cooked = el("button", "act", `✓ ${t.planCooked}`);
       cooked.type = "button";
@@ -139,6 +141,7 @@ export function installPlan(Dashboard, deps) {
         this.loadPlans();
       });
       actions.append(later);
+      if (withDelete && timing.act) actions.append(timing.act);
       if (plan.missing && plan.missing.length) {
         const shop = el("button", "act", `🛒 ${t.planShopping(plan.missing.length)}`);
         shop.type = "button";

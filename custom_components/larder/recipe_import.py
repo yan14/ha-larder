@@ -70,7 +70,7 @@ def _finish(recipe: dict[str, Any], fmt: str) -> dict[str, Any] | None:
         "steps": [str(s)[:300] for s in recipe.get("steps") or []][:100],
         "format": fmt,
     }
-    for key in ("minutes", "servings", "rating"):
+    for key in ("minutes", "work_minutes", "servings", "rating"):
         if recipe.get(key):
             out[key] = recipe[key]
     if str(recipe.get("url") or "").startswith(("http://", "https://")):
@@ -94,6 +94,7 @@ def from_paprika(data: dict[str, Any]) -> dict[str, Any] | None:
             "ingredients": _lines(data.get("ingredients")),
             "steps": _lines(data.get("directions")),
             "minutes": minutes_of(data.get("total_time"), data.get("cook_time"), data.get("prep_time")),
+            "work_minutes": minutes_of(data.get("prep_time")),
             "servings": servings_from(data.get("servings")),
             "url": data.get("source_url"),
             "tags": data.get("categories") or [],
@@ -144,6 +145,7 @@ def from_tandoor(data: dict[str, Any]) -> dict[str, Any] | None:
             "ingredients": ingredients,
             "steps": steps,
             "minutes": total or minutes or None,
+            "work_minutes": minutes_of(data.get("working_time")),
             "servings": servings_from(data.get("servings")),
             "url": data.get("source_url"),
             "tags": [k.get("name") if isinstance(k, dict) else k for k in data.get("keywords") or []],
@@ -222,6 +224,7 @@ def from_cooklang(text: str, name: str) -> dict[str, Any] | None:
             "ingredients": ingredients,
             "steps": steps,
             "minutes": minutes_of(meta.get("time"), meta.get("duration"), meta.get("time required"), meta.get("cook time")),
+            "work_minutes": minutes_of(meta.get("prep time")),
             "servings": servings_from(meta.get("servings"), meta.get("serves")),
             "url": meta.get("source") or meta.get("source.url"),
             "tags": [t.strip() for t in re.split(r"[,;]", meta.get("tags", "").strip("[]")) if t.strip()],
@@ -341,6 +344,7 @@ _RECIPE = vol.Schema(
         vol.Optional("ingredients", default=list): vol.All([vol.All(str, vol.Length(max=300))], vol.Length(max=100)),
         vol.Optional("steps", default=list): vol.All([vol.All(str, vol.Length(max=300))], vol.Length(max=100)),
         vol.Optional("minutes"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=1440))),
+        vol.Optional("work_minutes"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=1440))),
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
         vol.Optional("rating"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=5))),
         vol.Optional("url"): vol.Any(None, vol.All(str, vol.Length(max=500), vol.Match(r"^https?://"))),
@@ -376,6 +380,7 @@ async def ws_recipe_import(hass: HomeAssistant, connection: websocket_api.Active
             saved = await book.async_save(
                 title=recipe["title"], ingredients=recipe["ingredients"], steps=recipe["steps"], minutes=recipe.get("minutes"),
                 source="import", url=recipe.get("url"), servings=recipe.get("servings"), tags=recipe.get("tags"),
+                work_minutes=recipe.get("work_minutes"),
             )
         except OverflowError:
             full = True

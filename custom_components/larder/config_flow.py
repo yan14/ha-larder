@@ -73,6 +73,7 @@ from .const import (
     CONF_SIZE,
     CONF_SOON_DAYS,
     CONF_SOURCE,
+    CONF_START_REMINDER,
     CONF_STOCK_LEAD_DAYS,
     CONF_SUPPLY_CHECK,
     CONF_SUPPLY_DAYS,
@@ -310,7 +311,7 @@ class LarderConfigFlow(ConfigFlow, domain=DOMAIN):
 OPTION_SECTIONS: dict[str, tuple[str, ...]] = {
     "shelf_life": (CONF_ESTIMATE_MODE, CONF_OPENED_DAYS, CONF_THAWED_DAYS, CONF_SOON_DAYS, CONF_LONG_SOON_DAYS, CONF_VACUUM_DEFAULT),
     "shopping": (CONF_TODO_ENTITY, CONF_TODO_HOUSEHOLD, CONF_TODO_PHARMACY, CONF_TODO_LEISURE, CONF_TODO_PETS, CONF_SHOPPING_DETAILS, CONF_STOCK_LEAD_DAYS, CONF_REORDER_SHOPPING),
-    "meal_plan": (CONF_RECIPE_DAYS, CONF_MEAL_CALENDAR, CONF_PLAN_SOURCE, CONF_PLAN_DAYS, CONF_THAW_DAYS, CONF_FREEZER_FIRST_WEEKS, CONF_MEALS, CONF_DIETS, CONF_MEALIE_PLAN),
+    "meal_plan": (CONF_RECIPE_DAYS, CONF_MEAL_CALENDAR, CONF_PLAN_SOURCE, CONF_PLAN_DAYS, CONF_THAW_DAYS, CONF_START_REMINDER, CONF_FREEZER_FIRST_WEEKS, CONF_MEALS, CONF_DIETS, CONF_MEALIE_PLAN),
     "notifications": (
         CONF_CALENDAR_ENTITY, CONF_OWN_CALENDAR, CONF_NFC_NOTIFY, CONF_REPAIR_HINTS, CONF_TEMPERATURE_WARNING,
         CONF_RECALL_CHECK, CONF_RECALL_STATE, CONF_WATCH_ALLERGENS, CONF_WASTE_GOAL, CONF_MONTHLY_BUDGET, CONF_MILESTONES,
@@ -447,6 +448,7 @@ class LarderOptionsFlow(OptionsFlow):
                         vol.Optional(CONF_THAW_DAYS, default=DEFAULT_THAW_DAYS): NumberSelector(
                             NumberSelectorConfig(min=0, max=3, step=1, mode=NumberSelectorMode.BOX)
                         ),
+                        vol.Optional(CONF_START_REMINDER, default=True): BooleanSelector(),  # 7.50 (#504)
                         vol.Optional(CONF_FREEZER_FIRST_WEEKS, default=DEFAULT_FREEZER_FIRST_WEEKS): NumberSelector(
                             NumberSelectorConfig(min=0, max=26, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="wk")
                         ),

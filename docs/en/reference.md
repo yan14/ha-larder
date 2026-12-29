@@ -36,6 +36,7 @@ Settings → Devices & services → **Larder** → **Configure** on the main ent
 | Meals in the meal plan | Breakfast, Lunch, Dinner | Meals of a day, separated by commas (since 6.14), see [Meal plan](meal-plan.md#meal-plan) |
 | Diets in the household | none | Vegan, vegetarian, gluten-free, lactose-free, kosher, halal – AI recipes and the week suggestion keep to them (since 6.15.1), see [Recipe book](recipes.md#recipe-book) |
 | Thawing: days ahead | 1 | Thaw reminder for frozen containers of a planned dish, see [Meal plan](meal-plan.md#meal-plan) |
+| Start in time | on | Reminds of planned dishes with a long waiting time (since 7.50), see [Start in time](meal-plan.md#start-in-time) |
 | Stock: days until the next shopping trip | 7 days | How many days of use the suggested minimum stock covers and when a product is *running low*, see [Stock](stock.md#stock) |
 | Running low: add to the shopping list right away | off | Products running low go onto the shopping list at once, see [Stock](stock.md#stock) |
 | Goal: thrown away below … % | 0 (none) | Monthly goal for the share thrown away (since 6.17): start page, statistics, monthly report and weekly review show how it stands, see [Statistics](dashboard.md#statistics) |

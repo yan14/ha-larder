@@ -963,6 +963,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
   const dir = "../../custom_components/larder/frontend/";
   const tables = [
     ["larder-dashboard-items.js", "itemTexts"],
+    ["larder-dashboard-dishes.js", "dishesTexts"],
     ["larder-dashboard-care.js", "careTexts"],
     ["larder-dashboard-shelf.js", "shelfTexts"],
     ["larder-dashboard-stocktake.js", "stocktakeTexts"],

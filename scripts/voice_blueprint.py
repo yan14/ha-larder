@@ -118,10 +118,10 @@ S = {
   "nl": ["vul [de ]" + C["nl"] + " {container} met {content}"],
  },
  "cook_next": {
-  "de": ["nächster schritt", "weiter im rezept", "wie geht es weiter", "wie geht's weiter"],
-  "en": ["next step", "what's the next step", "what is the next step"],
-  "fr": ["étape suivante", "quelle est l'étape suivante"],
-  "nl": ["volgende stap", "wat is de volgende stap"],
+  "de": ["nächster schritt", "weiter im rezept", "wie geht es weiter", "wie geht's weiter", "nächster schritt (bei|beim|bei den|bei der|für|vom|von) {name}"],
+  "en": ["next step", "what's the next step", "what is the next step", "next step (for|of) [the ]{name}"],
+  "fr": ["étape suivante", "quelle est l'étape suivante", "étape suivante (pour|de|du) {name}"],
+  "nl": ["volgende stap", "wat is de volgende stap", "volgende stap (voor|van|bij) [de |het ]{name}"],
  },
  "cook_back": {
   "de": ["vorheriger schritt", "[einen ]schritt zurück"],

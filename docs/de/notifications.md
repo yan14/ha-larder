@@ -103,7 +103,7 @@ data:
   include_expired: true
 response_variable: result
 # result.count, result.expired, result.summary (Text mit Aufzählung für den Push),
-# result.speech (Sätze zum Vorlesen), result.labels (Texte der Knöpfe),
+# result.speech (Sätze zum Vorlesen), result.labels (Texte der Knöpfe), result.thaw, result.start (seit 7.50: rechtzeitig anfangen),
 # result.items (name, content, quantity, unit, area, best_before, days_left, status,
 #   line: der Text eines Eintrags, actions: seine Knöpfe für eine Push)
 ```

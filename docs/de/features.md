@@ -67,7 +67,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 - Rezepte aus Foto ✨, PDF ✨ oder Link, Ideen aus Resten ✨
 - [Kochmodus](recipes.md#kochmodus) Schritt für Schritt mit Timern, auch per Sprache, und [Küchen-Ansicht](recipes.md#küchen-ansicht) fürs Wandtablet
 - Portionen umrechnen, Nährwerte pro Portion, Ernährung und Allergene
-- [Wochenplan](meal-plan.md#wochenplan) mit Einkaufsliste, Kosten und Auftau-Erinnerung
+- [Wochenplan](meal-plan.md#wochenplan) mit Einkaufsliste, Kosten, Auftau-Erinnerung und [wann du anfangen musst](meal-plan.md#rechtzeitig-anfangen)
 - *Gekocht* nimmt die Zutaten aus dem Vorrat, Reste kommen in eine Dose
 
 ## 🧻 Haushalt, Batterien, Apotheke, Gutscheine

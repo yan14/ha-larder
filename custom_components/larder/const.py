@@ -95,6 +95,7 @@ CONF_FEATURES = tuple(f"feature_{name}" for name in FEATURES)
 CONF_MEALS = "meals"  # 6.14 (#251): meals of a day in the meal plan (comma-separated; empty = by language)
 CONF_THAW_DAYS = "thaw_days"  # thaw reminder this many days before the planned day
 DEFAULT_THAW_DAYS = 1
+CONF_START_REMINDER = "start_reminder"  # 7.50 (#504): name dishes with a long waiting time in time
 CONF_TEMPERATURE_WARNING = "temperature_warning"  # warning if a storage place with a sensor is too warm
 CONF_INVENTORY_EVENT = "inventory_event"  # 7.23 (#439): larder_inventory_changed for food and household
 CONF_REPAIR_HINTS = "repair_hints"  # repair hints for containers without area, without date, long expired

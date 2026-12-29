@@ -215,6 +215,8 @@ def to_larder(recipe: dict[str, Any], comma: bool = True) -> dict[str, Any]:
             recipe.get("recipe_yield"), recipe.get("recipeYield"),
         ),
     }
+    if work := minutes_of(recipe.get("prep_time"), recipe.get("prepTime")):  # 7.50 (#504)
+        out["work_minutes"] = min(1440, work)
     if url.startswith(("http://", "https://")):
         out["url"] = url[:500]
     if tags:
@@ -597,7 +599,7 @@ async def ws_mealie_take(hass: HomeAssistant, connection: websocket_api.ActiveCo
         saved = await book.async_save(
             title=recipe["title"], ingredients=recipe["ingredients"], steps=recipe["steps"], minutes=recipe.get("minutes"),
             source="mealie", url=recipe.get("url"), servings=recipe.get("servings"), tags=recipe.get("tags"),
-            mealie_id=recipe.get("mealie_id"),
+            mealie_id=recipe.get("mealie_id"), work_minutes=recipe.get("work_minutes"),
         )
     except OverflowError:
         connection.send_error(msg["id"], "too_many", "too many recipes")

@@ -5,7 +5,7 @@
 Plan what to eat when – Larder says what is missing and what has to thaw in time.
 
 <!-- toc -->
-- **[Planning](#planning)**: [Planning for a weekday](#planning-for-a-weekday) · [Meals, entries without a recipe, costs](#meals-entries-without-a-recipe-costs) · [Thaw reminder](#thaw-reminder)
+- **[Planning](#planning)**: [Planning for a weekday](#planning-for-a-weekday) · [Meals, entries without a recipe, costs](#meals-entries-without-a-recipe-costs) · [Thaw reminder](#thaw-reminder) · [Start in time](#start-in-time)
 - **[Week suggestion](#week-suggestion)**
 - **[Fill the week by rules](#fill-the-week-by-rules)**
 - **[Seasonal calendar](#seasonal-calendar)**
@@ -53,6 +53,19 @@ If a container needed for a planned dish stands in the **freezer** (by the area'
 - in the [daily summary](notifications.md#daily-summary) as the first lines ("🧊 Bolognese sauce (Box 4) for Spaghetti Bolognese, tomorrow") and in the voice output; the push gets a button **Thawed**. The summary is sent for this even when nothing expires.
 
 **Thawed** works like the **Thawed** button on the card (shortens the best-before date) and moves [flexible containers](containers.md#filling-containers) to the fridge if there is exactly one fridge area.
+
+### Start in time
+
+Since 7.50 Larder looks for long waiting times in the steps: *marinate overnight*, *let the dough rest for 24 hours*, *smoke for 12 hours* (from four hours, in all four languages). A planned dish with one is named in time, mostly the day before,
+
+- on the start page under **⏳ Start in time**, with a button **✓ Started**,
+- in the [daily summary](notifications.md#daily-summary), with a button **Started** in the push. Import the blueprint once more, so that it is also sent for this when nothing expires.
+
+**🕕 Eat at …** on the *Week* tab counts for all dishes of a meal. Larder works backwards and says for each when to start, so that everything is ready together (*15:00 · Roast*, *17:20 · Dumplings*). *What's for dinner today?* names it, too.
+
+- It is an **estimate** from the total time in the recipe. If that is shorter than the waiting times in the steps, Larder adds both; *overnight* counts as 12 hours.
+- Without a total time in the recipe there is no start time, without a long waiting time no reminder.
+- Switch it off: **Settings → Larder → Configure → Recipes & week plan → Start in time**.
 
 ## Week suggestion
 

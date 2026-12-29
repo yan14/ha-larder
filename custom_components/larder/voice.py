@@ -96,6 +96,7 @@ _NEEDS = {
 }
 # optional slots
 _OPTIONAL = {
+    COOK_NEXT: ("name",), COOK_BACK: ("name",), COOK_REPEAT: ("name",),  # 7.50 (#504): the dish, when several are cooked
     COOK_TIMER: ("name",), PUT_AWAY: ("place",), EXPIRING: ("place",), PLAN_SHOW: ("day",), PLAN_ADD: ("day",),
     PLAN_MOVE: ("day",), COOKED: ("product",), SHOP_FOR: ("day",),
 }
@@ -107,9 +108,9 @@ _DESCRIPTIONS = {
     THAW: "Larder: a frozen product was taken out to thaw – shortens its date, moves it to the fridge. Slot product: its name.",
     SHELF_LIFE: "Larder: how long a food keeps (fridge, freezer, pantry, after opening), from Larder's shelf-life table, without AI. Slot product: the food, may say 'opened' or a place.",
     UNDO: "Larder: undo the last booking the same person made by voice in the last 10 minutes.",
-    COOK_NEXT: "Larder cooking mode: go to the next step of the recipe being cooked and read it.",
-    COOK_BACK: "Larder cooking mode: go back one step of the recipe being cooked and read it.",
-    COOK_REPEAT: "Larder cooking mode: read the current step of the recipe being cooked again.",
+    COOK_NEXT: "Larder cooking mode: go to the next step of the recipe being cooked and read it. Optional slot name: the dish, if several are being cooked.",
+    COOK_BACK: "Larder cooking mode: go back one step of the recipe being cooked and read it. Optional slot name: the dish, if several are being cooked.",
+    COOK_REPEAT: "Larder cooking mode: read the current step of the recipe being cooked again. Optional slot name: the dish, if several are being cooked.",
     COOK_AMOUNT: "Larder cooking mode: how much of an ingredient the recipe being cooked needs (for the chosen servings). Slot product: the ingredient.",
     COOK_TIMER: "Larder cooking mode: start a named kitchen timer. Slot minutes: the minutes (number); optional slot name: what it is for.",
     COOK_TIMER_LEFT: "Larder cooking mode: how long the running kitchen timers still take.",
@@ -229,6 +230,7 @@ _TEXT: dict[str, dict[str, Any]] = {
         "undone": lambda what: f"Okay, rückgängig gemacht: {what}.",
         "undo_none": "In den letzten 10 Minuten hast du nichts per Sprache gebucht.",
         "kinds": {"added": "eingeräumt", "eaten": "gegessen", "thrown": "weggeworfen", "opened": "angebrochen", "moved": "umgeräumt", "taken": "entnommen"},
+        "which_dish": lambda names: f"Welches Gericht meinst du: {names}?",
         "no_session": "Gerade läuft kein Kochmodus. Starte ihn bei einem Rezept mit Kochen starten.",
         "step": lambda n, total, text: f"Schritt {n} von {total}: {text}",
         "last": "Das war der letzte Schritt. Guten Appetit!",
@@ -312,6 +314,7 @@ _TEXT: dict[str, dict[str, Any]] = {
         "undone": lambda what: f"Okay, undone: {what}.",
         "undo_none": "You have not booked anything by voice in the last 10 minutes.",
         "kinds": {"added": "put away", "eaten": "eaten", "thrown": "thrown away", "opened": "opened", "moved": "moved", "taken": "taken out"},
+        "which_dish": lambda names: f"Which dish do you mean: {names}?",
         "no_session": "No cooking mode is running. Start it on a recipe with Start cooking.",
         "step": lambda n, total, text: f"Step {n} of {total}: {text}",
         "last": "That was the last step. Enjoy your meal!",
@@ -395,6 +398,7 @@ _TEXT: dict[str, dict[str, Any]] = {
         "undone": lambda what: f"D'accord, annulé : {what}.",
         "undo_none": "Tu n'as rien réservé à la voix ces 10 dernières minutes.",
         "kinds": {"added": "rangé", "eaten": "mangé", "thrown": "jeté", "opened": "entamé", "moved": "déplacé", "taken": "retiré"},
+        "which_dish": lambda names: f"De quel plat parles-tu : {names} ?",
         "no_session": "Aucun mode cuisine n'est en cours. Lance-le sur une recette avec Commencer à cuisiner.",
         "step": lambda n, total, text: f"Étape {n} sur {total} : {text}",
         "last": "C'était la dernière étape. Bon appétit !",
@@ -478,6 +482,7 @@ _TEXT: dict[str, dict[str, Any]] = {
         "undone": lambda what: f"Oké, ongedaan gemaakt: {what}.",
         "undo_none": "Je hebt de laatste 10 minuten niets met spraak geboekt.",
         "kinds": {"added": "opgeborgen", "eaten": "gegeten", "thrown": "weggegooid", "opened": "aangebroken", "moved": "verplaatst", "taken": "uitgenomen"},
+        "which_dish": lambda names: f"Welk gerecht bedoel je: {names}?",
         "no_session": "Er loopt geen kookmodus. Start die bij een recept met Beginnen met koken.",
         "step": lambda n, total, text: f"Stap {n} van {total}: {text}",
         "last": "Dat was de laatste stap. Eet smakelijk!",
@@ -1466,13 +1471,33 @@ def _read_step(state: dict[str, Any], text: dict[str, Any]) -> str:
     return text["step"](state["step"] + 1, len(steps), steps[state["step"]]["text"])
 
 
+def _dish(mode, slots, text) -> tuple[dict[str, Any] | None, Answer | None]:
+    """7.50 (#504): the dish somebody means – named in the slot `name`, else the active one."""
+    if mode.session is None:
+        return None, Answer(text["no_session"], ok=False)
+    name = (slots.get("name") or "").strip()
+    if not name or len(mode.dishes) == 1:
+        return mode.session, None
+    found = mode.find(name)
+    if len(found) == 1:
+        return found[0], None
+    titles = [d["title"] for d in found or mode.dishes]
+    return None, Answer(text["which_dish"](_join(titles, text["and"])), ok=False, data={"dishes": titles})
+
+
+def _of_dish(mode, session: dict[str, Any], speech: str) -> str:
+    """With several dishes the answer says which one."""
+    return f"{session['title']}: {speech}" if len(mode.dishes) > 1 else speech
+
+
 async def _cook_move(hass, slots, lang, text, move: int) -> Answer:
     mode = _cooking(hass)
-    if mode.session is None:
-        return Answer(text["no_session"], ok=False)
-    at_end = move > 0 and mode.session["step"] >= len(mode.session["steps"]) - 1
-    state = mode.go(move=move) if move else mode.state()
-    return Answer(text["last"] if at_end else _read_step(state, text), data={"step": state["step"]})
+    session, problem = _dish(mode, slots, text)
+    if problem:
+        return problem
+    at_end = move > 0 and session["step"] >= len(session["steps"]) - 1
+    state = mode.go(move=move, dish_id=session["id"]) if move or slots.get("name") else mode.state()
+    return Answer(_of_dish(mode, session, text["last"] if at_end else _read_step(state, text)), data={"step": state["step"]})
 
 
 async def _cook_next(hass, slots, lang, text) -> Answer:
@@ -1493,10 +1518,11 @@ async def _cook_amount(hass, slots, lang, text) -> Answer:
         return Answer(text["no_session"], ok=False)
     query = _key(slots["product"])
     word = re.compile(rf"(?<!\w){re.escape(query)}")
-    lines = [line for line in mode.session["lines"] if word.search(_key(line))]
-    if not lines:
+    found = [(d, lines) for d in mode.dishes if (lines := [line for line in d["lines"] if word.search(_key(line))])]
+    if not found:
         return Answer(text["cook_amount_none"](slots["product"]), ok=False)
-    return Answer(text["cook_amount"](_join(lines, text["and"])), data={"lines": lines})
+    speech = " ".join(_of_dish(mode, d, text["cook_amount"](_join(lines, text["and"]))) for d, lines in found)
+    return Answer(speech, data={"lines": [line for _d, lines in found for line in lines]})
 
 
 async def _cook_timer(hass, slots, lang, text) -> Answer:
@@ -1507,7 +1533,8 @@ async def _cook_timer(hass, slots, lang, text) -> Answer:
     if not minutes or minutes <= 0:
         return Answer(text["missing_slot"], ok=False)
     name = (slots.get("name") or "").strip() or mode.session["title"]
-    timer = mode.start_timer(int(minutes * 60), name)
+    of = [d for d in mode.dishes if d["title"].casefold() == name.casefold()]  # 7.50 (#504): the timer of another dish
+    timer = mode.start_timer(int(minutes * 60), name, of[0]["id"] if of else None)
     if timer is None:
         return Answer(text["timer_full"], ok=False)
     return Answer(text["timer_set"](timer["name"], _duration(text, timer["seconds"])), booked=True, data={"timer": timer["id"]})

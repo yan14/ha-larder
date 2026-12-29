@@ -22,13 +22,13 @@ URL = f"/api/{DOMAIN}/recipe.html"
 DATA_VIEW = "recipe_print_view"
 
 _TEXT: dict[str, dict[str, Any]] = {
-    "de": {"print": "🖨 Drucken", "servings": lambda n: f"für {n} Personen", "minutes": lambda n: f"{n} Min.",
+    "de": {"print": "🖨 Drucken", "servings": lambda n: f"für {n} Personen", "minutes": lambda n: f"{n} Min.", "work": lambda n: f"{n} Min. Arbeit",
            "ingredients": "Zutaten", "steps": "Zubereitung", "source": "Quelle", "qr": "In Larder öffnen", "none": "Kein Rezept gefunden."},
-    "en": {"print": "🖨 Print", "servings": lambda n: f"serves {n}", "minutes": lambda n: f"{n} min",
+    "en": {"print": "🖨 Print", "servings": lambda n: f"serves {n}", "minutes": lambda n: f"{n} min", "work": lambda n: f"{n} min work",
            "ingredients": "Ingredients", "steps": "Method", "source": "Source", "qr": "Open in Larder", "none": "No recipe found."},
-    "fr": {"print": "🖨 Imprimer", "servings": lambda n: f"pour {n} personnes", "minutes": lambda n: f"{n} min",
+    "fr": {"print": "🖨 Imprimer", "servings": lambda n: f"pour {n} personnes", "minutes": lambda n: f"{n} min", "work": lambda n: f"{n} min de travail",
            "ingredients": "Ingrédients", "steps": "Préparation", "source": "Source", "qr": "Ouvrir dans Larder", "none": "Aucune recette trouvée."},
-    "nl": {"print": "🖨 Afdrukken", "servings": lambda n: f"voor {n} personen", "minutes": lambda n: f"{n} min",
+    "nl": {"print": "🖨 Afdrukken", "servings": lambda n: f"voor {n} personen", "minutes": lambda n: f"{n} min", "work": lambda n: f"{n} min werk",
            "ingredients": "Ingrediënten", "steps": "Bereiding", "source": "Bron", "qr": "Openen in Larder", "none": "Geen recept gevonden."},
 }
 
@@ -67,6 +67,8 @@ def build_recipe(recipe: dict[str, Any], info: dict[str, Any] | None, image: str
         meta.append(text["servings"](int(servings)))
     if recipe.get("minutes"):
         meta.append(text["minutes"](int(recipe["minutes"])))
+    if recipe.get("work_minutes") and recipe["work_minutes"] != recipe.get("minutes"):  # 7.50 (#504)
+        meta.append(text["work"](int(recipe["work_minutes"])))
     parts = (info or {}).get("parts") or [{"line": line} for line in recipe.get("ingredients") or []]
     items = []
     for part in parts:

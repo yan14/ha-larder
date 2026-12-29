@@ -20,6 +20,29 @@ export const STYLE = `
   .cookmode { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     overflow-y: auto; background: var(--primary-background-color); color: var(--primary-text-color); }
   .cookmode[hidden] { display: none; }
+  .cookdishes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cookdishes button, .cookpick button, .cookpick select { min-height: 44px; padding: 4px 14px; border-radius: 10px; font: inherit; font-size: 16px; border: 1px solid var(--divider-color);
+    background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; }
+  .cookdishes button[data-role=cook-dish] { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; max-width: 60vw; text-align: left; }
+  .cookdishes button.active { border-color: var(--primary-color); box-shadow: inset 0 0 0 1px var(--primary-color); font-weight: 600; }
+  .cookdishes .sub { font-size: 13px; font-weight: 400; color: var(--secondary-text-color); }
+  .cookpick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cookpick select { flex: 1 1 180px; min-width: 0; }
+  .cookpick button.submit { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: transparent; }
+  .cookings .cookticks { list-style: none; padding: 0; }
+  .cookticks li { display: flex; align-items: flex-start; gap: 10px; }
+  .cookticks label { display: flex; align-items: flex-start; gap: 10px; min-height: 36px; cursor: pointer; }
+  .cookticks input { width: 22px; height: 22px; flex: none; margin: 2px 0 0; accent-color: var(--primary-color); }
+  .cookticks input:checked ~ * { text-decoration: line-through; color: var(--secondary-text-color); }
+  .cookticks button.link { min-height: 36px; margin: 0; padding: 2px 0; text-decoration: none; border: none; background: none; font: inherit; text-align: left; color: var(--primary-text-color); cursor: pointer; }
+  .cookticks li.now button.link { font-weight: 600; }
+  .startrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+  .startrow + .startrow { border-top: 1px solid var(--divider-color); }
+  .startrow .name { display: flex; flex-direction: column; min-width: 0; }
+  .startrow .sub { font-size: 12px; color: var(--secondary-text-color); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .startrow button { flex: none; min-height: 40px; padding: 6px 14px; border-radius: 18px; font: inherit; font-size: 14px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-color); cursor: pointer; }
+  .mealtimes { margin: 0; padding-left: 20px; }
+  .mealtimes li { margin: 4px 0; }
   .cookhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   .cookhead h2 { flex: 1 1 auto; margin: 0; font-size: 22px; font-weight: 600; color: var(--primary-text-color); text-transform: none; letter-spacing: normal; }
   .cookhead h2:focus { outline: none; }

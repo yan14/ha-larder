@@ -211,6 +211,7 @@ class RecipeBook:
         image_url: str | None = None,
         equipment: list[str] | None = None,
         cookware: list[str] | None = None,
+        work_minutes: int | None | bool = False,  # 7.50 (#504): False = not said, None = clear it
         mealie_id: str | None = None,
         note: str | None = None,
         original: dict[str, Any] | None = None,
@@ -227,6 +228,7 @@ class RecipeBook:
             "ingredients": _clean(ingredients),
             "steps": _clean(steps),
             "minutes": minutes,
+            **({"work_minutes": int(work)} if (work := (existing or {}).get("work_minutes") if work_minutes is False else work_minutes) else {}),  # 7.50 (#504)
             **({"servings": int(servings)} if servings else {}),  # 6.14 (#186): for scaling portions
             **({"diets": [d for d in DIETS if d in diets]} if diets else {}),  # 6.15.1 (#291)
             # 7.4 (#353): own tags for the plan rules ("Fisch", "schnell", "Pasta"); without tags the old ones stay
@@ -546,6 +548,7 @@ def _household(book: RecipeBook) -> dict[str, Any]:
         vol.Optional("ingredients", default=list): _LINES,
         vol.Optional("steps", default=list): _LINES,
         vol.Optional("minutes"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=1440))),
+        vol.Optional("work_minutes"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=1440))),
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
         vol.Optional("diets"): [vol.In(DIETS)],
         vol.Optional("tags"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=20)),
@@ -586,6 +589,7 @@ async def ws_recipe_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
             image_url=msg.get("image_url"),
             equipment=msg.get("equipment"),
             cookware=msg.get("cookware"),
+            work_minutes=msg.get("work_minutes", False),
             note=msg.get("note"),
             original=msg.get("original"),
         )

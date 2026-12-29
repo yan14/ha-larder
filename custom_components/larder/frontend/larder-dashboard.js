@@ -14,7 +14,7 @@ const FETCH_BEGAN = (globalThis.performance && performance.getEntriesByName && (
 export const PARTS = `
   larder-a11y larder-dashboard-appliances larder-dashboard-areas larder-dashboard-balance larder-dashboard-barcodes larder-dashboard-batteries larder-dashboard-calories larder-dashboard-care
   larder-dashboard-checkout larder-dashboard-claims larder-dashboard-labelprint larder-dashboard-community larder-dashboard-cook larder-dashboard-cooking2 larder-dashboard-data
-  larder-dashboard-datacare larder-dashboard-diagnosis larder-dashboard-draft larder-dashboard-fields larder-dashboard-groups larder-dashboard-history larder-dashboard-items larder-dashboard-journal
+  larder-dashboard-datacare larder-dashboard-diagnosis larder-dashboard-dishes larder-dashboard-draft larder-dashboard-fields larder-dashboard-groups larder-dashboard-history larder-dashboard-items larder-dashboard-journal
   larder-dashboard-kitchen larder-dashboard-leisure-kind larder-dashboard-mealie larder-dashboard-mixes larder-dashboard-offers larder-dashboard-offline larder-dashboard-people
   larder-dashboard-petfood larder-dashboard-pets larder-dashboard-photocheck larder-dashboard-pictures larder-dashboard-plan larder-dashboard-portion larder-dashboard-prices larder-dashboard-putaway
   larder-dashboard-reasons larder-dashboard-recipebook larder-dashboard-recipes larder-dashboard-recipes2 larder-dashboard-rescue
@@ -94,6 +94,7 @@ const { installCheckout, checkoutTexts } = await import(`./larder-dashboard-chec
 const { installSeason, seasonTexts } = await import(`./larder-dashboard-season.js${VERSION_QUERY}`); // 7.4 (Block 89)
 const { installRecipeBook, recipeBookTexts, sectionOf } = await import(`./larder-dashboard-recipebook.js${VERSION_QUERY}`); // 7.7 (Block 92)
 const { installCooking2, cooking2Texts } = await import(`./larder-dashboard-cooking2.js${VERSION_QUERY}`); // 7.8 (Block 93)
+const { installDishes, dishesTexts } = await import(`./larder-dashboard-dishes.js${VERSION_QUERY}`); // 7.50 (Block 135)
 const { installRecipes2, recipes2Texts } = await import(`./larder-dashboard-recipes2.js${VERSION_QUERY}`); // 7.9 (Block 94)
 const { installMealie, mealieTexts } = await import(`./larder-dashboard-mealie.js${VERSION_QUERY}`); // 7.10 (Block 95)
 const { installOffline } = await import(`./larder-dashboard-offline.js${VERSION_QUERY}`); // 7.32 (#484)
@@ -333,7 +334,7 @@ function loadOptions() {
       mode: MODES.includes(raw.mode) ? raw.mode : "grid",
       sort: ["date", "area", "place", "name", "category"].includes(raw.sort) ? raw.sort : "date",
       areaSort: ["name", "count", "soon"].includes(raw.areaSort) ? raw.areaSort : "name",
-      recipeSort: ["newest", "name", "fit", "rating", "cooked", "longago"].includes(raw.recipeSort) ? raw.recipeSort : "newest",
+      recipeSort: ["newest", "name", "fit", "rating", "cooked", "longago", "work"].includes(raw.recipeSort) ? raw.recipeSort : "newest",
       recipePeriod: RECIPE_PERIODS.includes(raw.recipePeriod) ? raw.recipePeriod : "default",
       recipeServings: Number.isInteger(raw.recipeServings) && raw.recipeServings >= 0 && raw.recipeServings <= 12 ? raw.recipeServings : 0,
       labelLayout: LABEL_LAYOUTS[raw.labelLayout] ? raw.labelLayout : "3x8",
@@ -1043,7 +1044,7 @@ export class LarderDashboard extends HTMLElement {
       this._view === "start" ? [(this.readDraft() || {}).at, this._month, this._putAwayOpen, this._batteries, this._tidy && [this._tidy.due, this._tidy.open]] : null,
       this._view === "recipes" ? this._recipeTab : null,
       this._view === "kitchen" ? this.kitchenSig() : null,
-      this._view === "start" || this._view === "recipes" ? !!this._cooking : null,
+      this._view === "start" || this._view === "recipes" ? this.cookedTitles() : null,
     ]);
     if (sig === this._sig) return;
     this._sig = sig;
@@ -2461,7 +2462,7 @@ export class LarderDashboard extends HTMLElement {
 // 7.28: first, the parts below may extend these methods
 installAreas(LarderDashboard, { DOMAIN, STORAGE_ICONS, el, isAdmin, isLarderLabel, isScopeLabel, leisureInfo, texts });
 installStart(LarderDashboard, { CATEGORY_ICONS, DOMAIN, SOON_DAYS, START_OPEN_BOXES, dayClass, daysLabel, el, fmtShort, isAdmin, isSoon, kitchenTexts, listAreas, money, navigate, putAwayTexts, saveOptions, sideOf, sortRows, texts, todoLists });
-installRecipes(LarderDashboard, { DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, el, fmtAmount, isAdmin, kitchenTexts, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts });
+installRecipes(LarderDashboard, { DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, dishesTexts, el, fmtAmount, isAdmin, kitchenTexts, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts });
 installPlan(LarderDashboard, { DOMAIN, el, isAdmin, money, scopeOfKind, sortRows, texts });
 installStats(LarderDashboard, { DOMAIN, balanceTexts, el, petTexts, petsOn, seasonTexts });
 installData(LarderDashboard, { DOMAIN, LABEL_DESIGNS, LABEL_LAYOUTS, el, isAdmin, saveOptions, texts });
@@ -2504,6 +2505,7 @@ installStocktake(LarderDashboard, { el, isAdmin, isLeisureArea, DOMAIN, iconOf }
 installSimple(LarderDashboard, { el, DOMAIN, isAdmin });
 installVoice(LarderDashboard, { el, isAdmin });
 installKitchen(LarderDashboard, { el, DOMAIN, texts, scopeOfKind, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk) });
+installDishes(LarderDashboard, { el, DOMAIN }); // 7.50 (#504)
 installOffline(LarderDashboard, { el, DOMAIN });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });
 installCheckout(LarderDashboard, { el, DOMAIN, isAdmin, sectionNames });

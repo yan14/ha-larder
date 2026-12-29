@@ -67,7 +67,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 - recipes from a photo ✨, PDF ✨ or link, ideas from leftovers ✨
 - [cooking mode](recipes.md#cooking-mode) step by step with timers, also by voice, and a [kitchen view](recipes.md#kitchen-view) for a wall tablet
 - scaling portions, nutrition per serving, diets and allergens
-- [meal plan](meal-plan.md#meal-plan) with shopping list, costs and thawing reminder
+- [meal plan](meal-plan.md#meal-plan) with shopping list, costs, thawing reminder and [when to start cooking](meal-plan.md#start-in-time)
 - *Cooked* takes the ingredients out of stock, leftovers go into a container
 
 ## 🧻 Household, batteries, pharmacy, vouchers
