@@ -112,6 +112,8 @@ export function installPlan(Dashboard, deps) {
       }
       const timing = this.planTimeParts(plan); // 7.50 (#504)
       if (timing.line) li.append(timing.line);
+      const standIn = this.standInNode ? this.standInNode(plan.stand_ins) : null; // 7.51 (#505)
+      if (standIn) li.append(standIn);
       const actions = el("span", "planactions");
       const cooked = el("button", "act", `✓ ${t.planCooked}`);
       cooked.type = "button";

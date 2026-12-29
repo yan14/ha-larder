@@ -339,6 +339,8 @@ export function installDishes(Dashboard, { el, DOMAIN }) {
       if (part.original) text.append(el("span", "sub original", ` (${part.original})`));
       if (part.section) li.append(el("strong", "", part.line));
       else {
+        const swap = this.swapNode ? this.swapNode(session, part.line) : null; // 7.51 (#505)
+        if (swap) text.append(swap);
         label.append(this._cookCheck(session, "lines", i, part.line), text);
         li.append(label);
       }

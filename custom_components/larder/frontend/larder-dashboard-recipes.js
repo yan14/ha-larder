@@ -4,6 +4,8 @@
 const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { vesselTexts } = await import(`./larder-dashboard-vessel.js${new URL(import.meta.url).search}`); // 7.48 (#502)
 
+const { variantsTexts } = await import(`./larder-dashboard-variants.js${new URL(import.meta.url).search}`); // 7.51 (#505)
+
 export function installRecipes(Dashboard, deps) {
   const { DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, dishesTexts, el, fmtAmount, isAdmin, kitchenTexts, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts } = deps;
   addMethods(Dashboard, class {
@@ -17,6 +19,7 @@ export function installRecipes(Dashboard, deps) {
       const res = await hass.callWS({ type: `${DOMAIN}/recipes` });
       this._recipes = Array.isArray(res && res.recipes) ? res.recipes : [];
       this._cookbooks = Array.isArray(res && res.cookbooks) ? res.cookbooks : []; // 7.7 (#391)
+      this._substitutes = (res && res.substitutes) || []; // 7.51 (#505)
       this._setEquipment(res); // 7.8 (#395), 7.17 (#415), 7.49 (#503)
     } catch {
       this._recipes = this._recipes || [];
@@ -281,6 +284,8 @@ export function installRecipes(Dashboard, deps) {
       const line = el("div", "sub fit", t.fitLine(fit));
       line.dataset.role = "recipe-fit";
       node.append(line);
+      const standIn = this.standInNode ? this.standInNode(fit.stand_ins) : null; // 7.51 (#505)
+      if (standIn) line.append(" ", standIn);
     }
     const ingredients = suggestion !== null ? [...(recipe.uses || []), ...(recipe.extra_ingredients || [])] : recipe.ingredients || [];
     const steps = recipe.steps || [];
@@ -338,13 +343,15 @@ export function installRecipes(Dashboard, deps) {
       let stepsShown = steps;
       if (suggestion === null && recipe.id) {
         const persons = (this._recipePersons || {})[recipe.id] || null;
-        const info = this._recipeInfo && this._recipeInfo.get(`${recipe.id}:${persons || ""}`);
+        const info = this._recipeInfo && this._recipeInfo.get(this.recipeScaleKey(recipe.id));
         if (!info) this.loadRecipeInfo(recipe.id, persons);
         else {
           shown = info.lines || ingredients;
           parts = info.parts || null;
           if (info.steps && info.steps.length) stepsShown = info.steps; // 7.1 (#358): °F as °C
-          if (info.servings) {
+          const tin = this.tinNode(recipe); // 7.51 (#505)
+          if (tin) body.append(tin);
+          if (info.servings && !tin) {
             const row = el("div", "persons");
             row.dataset.role = "recipe-persons";
             const set = (n) => {
@@ -456,6 +463,8 @@ export function installRecipes(Dashboard, deps) {
       if (suggestion === null && recipe.id) actions.append(...this.recipeOutButtons(recipe)); // 7.9 (#400, #401)
       if (!isAdmin(this._hass)) {
         node.append(actions);
+        const more = suggestion === null && recipe.id ? this.recipeMoreNode(recipe) : null; // 7.51 (#505)
+        if (more) node.append(more);
         return node;
       }
       if (suggestion !== null) {
@@ -479,6 +488,8 @@ export function installRecipes(Dashboard, deps) {
         actions.append(edit, ...this.recipePhotoButtons(recipe), del); // 7.7 (#388)
       }
       node.append(actions);
+      const more = suggestion === null && recipe.id ? this.recipeMoreNode(recipe) : null; // 7.51 (#505)
+      if (more) node.append(more);
     }
     return node;
   }
@@ -825,13 +836,14 @@ export function installRecipes(Dashboard, deps) {
 
   /** 6.14 (#186/#260): scaled lines and cost of a recipe for n persons (cached until the stock changes). */
   async loadRecipeInfo(recipeId, persons = null) {
-    const key = `${recipeId}:${persons || ""}`;
+    const key = this.recipeScaleKey(recipeId);
+    const { scale } = this.recipeScale({ id: recipeId }); // 7.51 (#505)
     this._recipeInfo = this._recipeInfo || new Map();
     this._recipeInfoBusy = this._recipeInfoBusy || new Set();
     if (this._recipeInfoBusy.has(key) || !this._hass || !this._hass.callWS) return;
     this._recipeInfoBusy.add(key);
     try {
-      const res = await this._hass.callWS({ type: `${DOMAIN}/recipe_info`, recipe_id: recipeId, ...(persons ? { servings: persons } : {}) });
+      const res = await this._hass.callWS({ type: `${DOMAIN}/recipe_info`, recipe_id: recipeId, ...(scale ? { scale } : persons ? { servings: persons } : {}) });
       this._recipeInfo.set(key, res);
     } catch {
       this._recipeInfo.set(key, { lines: null, servings: null, for: null, cost: null, failed: true });
@@ -843,13 +855,12 @@ export function installRecipes(Dashboard, deps) {
   }
 
   /** 6.4 (#136): cooked from the recipe book – check what is taken from the stock, then take it. */
-  async openCookDialog(recipe) {
+  async openCookDialog(recipe, scaled = null) {
     const hass = this._hass;
     const t = texts(hass);
     let data;
-    const persons = (this._recipePersons || {})[recipe.id] || null;
     try {
-      data = await hass.callWS({ type: `${DOMAIN}/cook_check`, recipe_id: recipe.id, ...(persons ? { servings: persons } : {}) });
+      data = await hass.callWS({ type: `${DOMAIN}/cook_check`, recipe_id: recipe.id, ...(scaled || this.recipeScale(recipe)) }); // 7.51 (#505): also for another tin
     } catch {
       this.showNotice(t.cookFailed);
       return;
@@ -875,7 +886,7 @@ export function installRecipes(Dashboard, deps) {
             return;
           }
           this._recipeInfo = null;
-          this.openCookDialog(recipe);
+          this.openCookDialog(recipe, scaled);
         });
         wrap.append(box, el("span", "", t.checkOnly));
         row.append(wrap);
@@ -943,6 +954,12 @@ export function installRecipes(Dashboard, deps) {
       } else {
         row.append(el("span", "sub", t.cookNot));
       }
+      const own = ing.own_substitutes || []; // 7.51 (#505)
+      if (own.length && !ing.matches.length && !(ing.substitutes || []).some((s) => s.own)) {
+        const hint = el("span", "sub", variantsTexts(hass).swapOwn(own.map((s) => s.use.join(", ") + (s.note ? ` (${s.note})` : "")).join(" · ")));
+        hint.dataset.role = "cook-own-substitute";
+        row.append(hint);
+      }
       list.append(row);
     }
     const status = el("p", "hint");
@@ -962,7 +979,7 @@ export function installRecipes(Dashboard, deps) {
           else if (sel._take > 1) amounts[sel.value] = sel._take;
         }
         // 7.8 (#394): also with nothing taken – "cooked" goes into the history
-        const servings = this._recipeInfo && this._recipeInfo.for;
+        const servings = data.for; // 7.51: for the history – was never sent before
         res = await hass.callWS({
           type: `${DOMAIN}/cook_done`, device_ids: ids, recipe_id: recipe.id, ...(!recipe.id && recipe.title ? { title: recipe.title } : {}),
           ...(Object.keys(amounts).length ? { amounts } : {}), ...(Object.keys(grams).length ? { grams } : {}), ...(servings ? { servings } : {}),

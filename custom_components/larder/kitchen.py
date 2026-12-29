@@ -175,8 +175,28 @@ def substitute_set(name: str) -> tuple[str, ...] | None:
     return best[1] if best else None
 
 
-def substitutes_for(name: str, items: list[dict[str, Any]], exclude: set[str] | None = None, lang: str = "de") -> list[dict[str, Any]]:
-    """Entries in stock that can stand in for a missing ingredient – what expires first first, at most three."""
+def substitutes_for(
+    name: str, items: list[dict[str, Any]], exclude: set[str] | None = None, lang: str = "de", own: list[dict[str, Any]] | None = None
+) -> list[dict[str, Any]]:
+    """Entries in stock that can stand in for a missing ingredient – what expires first first, at most three.
+
+    7.51 (#505): the household's own substitutes (`own`: the rules for this ingredient) come before the table."""
+    mine = _own_substitutes(items, exclude, own)
+    taken = {id(s["item"]) for s in mine}
+    return [*mine, *(s for s in _table_substitutes(name, items, exclude, lang) if id(s["item"]) not in taken)][:3]
+
+
+def _own_substitutes(items: list[dict[str, Any]], exclude: set[str] | None, rules: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for rule in rules or []:
+        for word in rule["use"]:
+            fits = [i for i in items if i.get("cc") not in (exclude or set()) and _contains(str(i.get("content") or "").casefold(), word.casefold())]
+            fits.sort(key=lambda i: i.get("days_left") if i.get("days_left") is not None else 9999)
+            out.extend({"item": i, "note": rule.get("note"), "own": True} for i in fits[:1] if all(i is not o["item"] for o in out))
+    return out
+
+
+def _table_substitutes(name: str, items: list[dict[str, Any]], exclude: set[str] | None, lang: str) -> list[dict[str, Any]]:
     group = substitute_set(name)
     if not group:
         return []

@@ -23,6 +23,7 @@ from .errors import send_error
 from .estimate import EstimateError, async_get_estimator
 from .journal import journal_user
 from .recipe_book import _LINES, async_get_recipe_book
+from .recipe_versions import async_get_versions, content_of
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -151,6 +152,7 @@ async def ws_recipe_translate(hass: HomeAssistant, connection: websocket_api.Act
     if recipe is None or (recipe["title"], recipe.get("ingredients") or [], recipe.get("steps") or []) != (title, ingredients, steps):
         connection.send_error(msg["id"], "changed", "the recipe was changed in the meantime")
         return
+    before = content_of(recipe)
     recipe.setdefault(
         "original",
         {"title": title, "ingredients": ingredients, "steps": steps, **({"check_only": list(recipe["check_only"])} if recipe.get("check_only") else {})},
@@ -158,6 +160,7 @@ async def ws_recipe_translate(hass: HomeAssistant, connection: websocket_api.Act
     _swap_checks(recipe, ingredients, result["ingredients"])
     recipe.update({k: result[k] for k in ("title", "ingredients", "steps")})
     await book._async_write()  # noqa: SLF001
+    await (await async_get_versions(hass)).async_keep(before, recipe)  # 7.51 (#505)
     connection.send_result(msg["id"], {"recipe": recipe, "kept": result["kept"]})
 
 
@@ -172,6 +175,7 @@ async def ws_recipe_original(hass: HomeAssistant, connection: websocket_api.Acti
     if recipe is None or not (original := recipe.get("original")):
         connection.send_error(msg["id"], "not_found", "no original")
         return
+    before = content_of(recipe)
     if len(original["ingredients"]) == len(recipe.get("ingredients") or []):
         _swap_checks(recipe, recipe.get("ingredients") or [], original["ingredients"])
     elif original.get("check_only"):
@@ -179,4 +183,5 @@ async def ws_recipe_original(hass: HomeAssistant, connection: websocket_api.Acti
     recipe.update({k: original[k] for k in ("title", "ingredients", "steps")})
     recipe.pop("original")
     await book._async_write()  # noqa: SLF001
+    await (await async_get_versions(hass)).async_keep(before, recipe)
     connection.send_result(msg["id"], {"recipe": recipe})

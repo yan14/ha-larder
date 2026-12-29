@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.51:** **🌡 Kerntemperatur mit Thermometer** – dazu Backformen umrechnen, eigener Ersatz und frühere Fassungen von Rezepten.
+>
 > **7.50:** **🕕 Kochen mit Zeitplan** – mehrere Gerichte gleichzeitig, und Larder sagt, wann du anfangen musst.
 >
 > **7.49:** **🔌 Smoker, Pizzaofen, Dutch Oven und mehr** – Larder erkennt, was ein Rezept braucht, und Timer laufen bis 24 Stunden.
->
-> **7.48:** **🥡 Neue Dosen und Beutel mit einem Scan** – anlegen, befüllen, Fach und Leergewicht in einem Dialog.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

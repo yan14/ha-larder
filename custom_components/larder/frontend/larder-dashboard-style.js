@@ -29,6 +29,36 @@ export const STYLE = `
   .cookpick { display: flex; flex-wrap: wrap; gap: 8px; }
   .cookpick select { flex: 1 1 180px; min-width: 0; }
   .cookpick button.submit { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: transparent; }
+  .cooktimers.probes:empty { display: none; }
+  .cooktimer.lost { background: color-mix(in srgb, var(--error-color, #db4437) 18%, transparent); }
+  .corebox { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 12px 0; padding: 10px 12px; border-radius: 10px; text-align: left; border: 1px solid var(--divider-color); }
+  .corebox p { margin: 0; }
+  .corebox .warn { color: color-mix(in srgb, var(--error-color, #db4437) 75%, var(--primary-text-color, #000)); }
+  .corebox .sub { font-size: 14px; color: var(--secondary-text-color); }
+  .corebox button { min-height: 44px; margin-top: 4px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--divider-color); font: inherit; background: var(--secondary-background-color); color: var(--primary-text-color); cursor: pointer; }
+  .dialog .coresources, .dialog .coresources a { color: var(--primary-color); font-size: 13px; margin: 0; }
+  .coretable { display: flex; flex-direction: column; gap: 8px; }
+  .corerow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid var(--divider-color); }
+  .corerow .name { flex: 1 1 100%; font-size: 14px; }
+  .corerow.active .name { font-weight: 600; }
+  .corerow .chip { min-height: 36px; padding: 4px 12px; border-radius: 18px; border: 1px solid var(--divider-color); font: inherit; font-size: 14px; background: none; color: var(--primary-text-color); cursor: pointer; }
+  .corerow .chip:disabled { cursor: default; }
+  .recipemore { margin-top: 10px; }
+  .recipemore summary { display: flex; align-items: center; min-height: 36px; cursor: pointer; color: var(--primary-color); }
+  .tinactive { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--primary-color) 12%, transparent); }
+  .tinactive p { margin: 4px 0; }
+  .tinactive button { min-height: 36px; padding: 0; border: none; background: none; font: inherit; color: var(--primary-color); cursor: pointer; }
+  .tinfields { margin: 0; padding: 10px; border: 1px solid var(--divider-color); border-radius: 10px; min-width: 0; }
+  .tinfields select { width: 100%; }
+  .tinsizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 8px; align-items: end; }
+  .tinfields .hint { margin: 6px 0 0; }
+  .tinresult { margin: 0; font-size: 18px; font-weight: 600; }
+  .swaplist { list-style: none; margin: 0; padding: 0; }
+  .swaplist li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+  .swaplist button { min-width: 40px; min-height: 40px; border: none; background: none; font: inherit; color: var(--primary-text-color); cursor: pointer; }
+  .versions details { border-top: 1px solid var(--divider-color); padding: 6px 0; }
+  .versions summary { min-height: 36px; cursor: pointer; }
+  .versions button { min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--divider-color); font: inherit; background: none; color: var(--primary-color); cursor: pointer; }
   .cookings .cookticks { list-style: none; padding: 0; }
   .cookticks li { display: flex; align-items: flex-start; gap: 10px; }
   .cookticks label { display: flex; align-items: flex-start; gap: 10px; min-height: 36px; cursor: pointer; }
@@ -425,6 +455,7 @@ export const STYLE = `
   .errorbox .error { margin: 4px 0; font-weight: 600; }
   .errordetail { font-size: 12px; color: var(--secondary-text-color); margin: 0 0 4px; overflow-wrap: anywhere; }
   .overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); padding: 16px; }
+  .overlay { z-index: 40; } /* 7.51: also over the cooking mode */
   .dialog { background: var(--card-background-color, #fff); color: var(--primary-text-color); border-radius: 14px; padding: 18px;
     width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
   /* 6.11.2: ✕ top right, sticky while the dialog scrolls, without taking space */

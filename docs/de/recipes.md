@@ -9,6 +9,7 @@ Dein Rezeptbuch, der Kochmodus und Ideen aus dem, was da ist. Rezeptbuch, Vorrat
 - **[Rezeptbuch](#rezeptbuch)**
 - **[Kochmodus](#kochmodus)**
 - **[Gekocht, Küchengeräte und Mengen](#gekocht-küchengeräte-und-mengen)**
+- **[Kerntemperatur, Backform und eigene Fassungen](#kerntemperatur-backform-und-eigene-fassungen)**
 - **[Rezeptideen](#rezeptideen)**
 - **[Fotos, Sterne und Ordnung](#fotos-sterne-und-ordnung)**
 - **[Suchen, Text, teilen und drucken](#suchen-text-teilen-und-drucken)**
@@ -102,6 +103,29 @@ Seit 7.8:
 - **Zutaten im Schritt:** Der Kochmodus zeigt unter jedem Schritt die Zutaten, die er nennt, mit der umgerechneten Menge (*Mehl und Eier verrühren* → *200 g Mehl*, *2 Eier*).
 - **Brüche:** Stück, Löffel und Tassen als *½*, *¼*, *1½*, Gramm und Milliliter als Dezimalzahl – auch nach dem Umrechnen und im Kochmodus. Der Knopf **½ Brüche / 0,5 Dezimal** über dem Rezeptbuch schaltet um (merkt sich das Gerät).
 - **Woche füllen und Ideen** nehmen Favoriten und gut bewertete Rezepte zuerst, Rezepte, die lange nicht gekocht wurden, bekommen einen Bonus, mit 1–2 Sternen bewertete kommen zuletzt. Neue Regel pro Wochentag: **♥ Favorit** (♥ oder ab 4 Sternen).
+
+## Kerntemperatur, Backform und eigene Fassungen
+
+Seit 7.51:
+
+- **🌡 Kerntemperatur im Kochmodus:** Geht es um Fleisch, Geflügel oder Fisch, zeigt der Schritt, was das Rezept nennt, und darunter die sicheren Werte mit Quelle. Liegt das Rezept darunter, warnt Larder.
+- **Thermometer verbinden:** Wähle je Gericht einen Temperatur-Sensor aus Home Assistant und ein Ziel. Oben steht dann *62 °C → 68 °C · noch 6 °C*; ist das Ziel erreicht, klingelt es, und der Blueprint **Kochtimer** sagt es an. Meldet sich der Sensor länger als fünf Minuten nicht, sagt Larder das auch. Larder liest den Sensor nur und schaltet nie ein Gerät.
+- **🍰 Backform umrechnen** (im Rezept unter **⋯ Mehr**): von der Form im Rezept auf deine, rund, eckig, Kasten oder Blech. Gerechnet wird nach der Fläche; kennst du beide Höhen, nach dem Volumen. Die Größe im Rezept (*Springform (26 cm)*, *9 x 13 inch pan*) erkennt Larder selbst. Zutaten, *Gekocht*, Kochmodus und Druck folgen. Die Backzeit rechnet Larder nicht um, sie ändert sich aber: Mach die Stäbchenprobe. Der Wochenplan rechnet weiter nach Personen.
+- **↔ Eigener Ersatz** (Administratoren): *Statt Sahne nehmen wir Hafersahne, gleiche Menge*, für alle Rezepte oder nur für eines. Er kommt vor der eingebauten Tabelle und erscheint bei *Gekocht*, bei fehlenden Zutaten im Wochenplan, bei *Passt zum Vorrat* und im Kochmodus. Gebucht wird weiter nur, was du auswählst.
+- **⧉ Kopieren** (Administratoren): eine Kopie zum Verändern, mit Text, Notiz und Foto. Sterne und Verlauf bleiben beim Original.
+- **🕘 Frühere Fassungen:** Larder behält die letzten fünf Fassungen eines Rezepts, mit Datum und Name. **↩ Zurückholen** tauscht den Text zurück; die jetzige Fassung bleibt dabei erhalten.
+
+| | Sicherer Wert | Quelle |
+|---|---|---|
+| Geflügel | 74 °C | USDA |
+| Hackfleisch, Bratwurst | 71 °C | USDA |
+| Rind, Kalb, Schwein, Lamm am Stück | 63 °C und 3 Minuten ruhen | USDA |
+| | oder 70 °C, 2 Minuten halten | BfR |
+| Wild, Kaninchen | 71 °C | USDA |
+| Fisch | 63 °C | USDA |
+| Reste aufwärmen | 74 °C | USDA |
+
+Die Werte sind Richtwerte und keine Garantie. Das BfR empfiehlt für alle Sorten 70 °C, zwei Minuten lang, überall im Inneren. Miss an der dicksten Stelle, nicht am Knochen. Für Kinder, Schwangere, Ältere und Kranke besser ganz durchgaren. Quellen: [USDA FSIS](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart), [BfR](https://www.bfr.bund.de/cm/350/verbrauchertipps-schutz-vor-lebensmittelbedingten-infektionen-mit-campylobacter.pdf).
 
 ## Rezeptideen
 

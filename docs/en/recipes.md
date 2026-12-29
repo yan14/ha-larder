@@ -9,6 +9,7 @@ Your recipe book, the cooking mode and ideas from what is there. Recipe book, st
 - **[Recipe book](#recipe-book)**
 - **[Cooking mode](#cooking-mode)**
 - **[Cooked, equipment and amounts](#cooked-equipment-and-amounts)**
+- **[Core temperature, baking tin and own versions](#core-temperature-baking-tin-and-own-versions)**
 - **[Recipe ideas](#recipe-ideas)**
 - **[Photos, stars and order](#photos-stars-and-order)**
 - **[Search, text, share and print](#search-text-share-and-print)**
@@ -102,6 +103,29 @@ Since 7.8:
 - **Ingredients in the step:** the cooking mode shows below each step the ingredients it names, with the scaled amount (*mix flour and eggs* → *200 g flour*, *2 eggs*).
 - **Fractions:** pieces, spoons and cups as *½*, *¼*, *1½*, grams and millilitres as decimals – also after scaling and in the cooking mode. The button **½ fractions / 0.5 decimals** above the recipe book switches (remembered per device).
 - **Fill the week and the ideas** take favourites and well-rated recipes first, recipes not cooked for a long time get a bonus, those rated 1–2 stars come last. New rule per weekday: **♥ Favourite** (♥ or 4 stars and more).
+
+## Core temperature, baking tin and own versions
+
+Since 7.51:
+
+- **🌡 Core temperature in the cooking mode:** when it is about meat, poultry or fish, the step shows what the recipe says and below it the safe values with their source. If the recipe is below them, Larder warns.
+- **Connect a thermometer:** choose a temperature sensor of Home Assistant and a target per dish. The top then shows *62 °C → 68 °C · 6 °C to go*; when the target is reached it rings, and the blueprint **cooking timer** says it. If the sensor is silent for more than five minutes, Larder says that too. Larder only reads the sensor and never switches a device.
+- **🍰 Convert the baking tin** (in the recipe under **⋯ More**): from the tin in the recipe to yours, round, square, loaf or tray. It goes by the area; if you know both heights, by the volume. The size in the recipe (*springform tin (26 cm)*, *9 x 13 inch pan*) Larder recognises itself. Ingredients, *Cooked*, cooking mode and print follow. Larder does not convert the baking time, but it does change: test with a skewer. The week plan still goes by servings.
+- **↔ Own substitutes** (administrators): *instead of cream we take oat cream, same amount*, for all recipes or only for one. They come before the built-in table and show at *Cooked*, for missing ingredients in the week plan, at *Fits the stock* and in the cooking mode. Still only what you choose is booked.
+- **⧉ Copy** (administrators): a copy to change, with text, note and photo. Stars and history stay with the original.
+- **🕘 Earlier versions:** Larder keeps the last five versions of a recipe, with date and name. **↩ Take back** swaps the text back; the present version is kept too.
+
+| | Safe value | Source |
+|---|---|---|
+| Poultry | 74 °C (165 °F) | USDA |
+| Minced meat, sausages | 71 °C (160 °F) | USDA |
+| Beef, veal, pork, lamb, whole piece | 63 °C (145 °F) and 3 minutes of rest | USDA |
+| | or 70 °C (158 °F), hold 2 minutes | BfR |
+| Game, rabbit | 71 °C (160 °F) | USDA |
+| Fish | 63 °C (145 °F) | USDA |
+| Reheating leftovers | 74 °C (165 °F) | USDA |
+
+These are guide values and no guarantee. The German BfR recommends 70 °C for two minutes everywhere inside, for all kinds. Measure at the thickest part, not at the bone. For children, pregnant, elderly and ill people better cook it through. Sources: [USDA FSIS](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart), [BfR](https://www.bfr.bund.de/cm/350/verbrauchertipps-schutz-vor-lebensmittelbedingten-infektionen-mit-campylobacter.pdf).
 
 ## Recipe ideas
 

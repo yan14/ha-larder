@@ -9,7 +9,9 @@ blueprint *Larder – cooking timer* says it on a speaker. *Cooked* at the end u
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import timedelta
 from functools import partial
+import math
 import re
 import time
 from typing import Any
@@ -17,14 +19,18 @@ import uuid
 
 import voluptuous as vol
 
+from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.components import websocket_api
+from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
+from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .const import DOMAIN
+from .core_temp import MAX_C as CORE_MAX, MIN_C as CORE_MIN, kind_of, step_core, table as core_table
 from .equipment import missing_cookware, needs, needs_cookware, needs_thermometer
 from .errors import send_error
 from .journal import journal_user
@@ -37,6 +43,9 @@ MAX_DISHES = 6  # 7.50 (#504)
 MAX_SECONDS = 24 * 3600  # 7.49 (#503): a smoker takes its time
 STORAGE_KEY = f"{DOMAIN}.cooking"  # 7.49: a timer survives a restart of Home Assistant
 KEEP_SECONDS = 48 * 3600
+PROBE_EVERY = timedelta(minutes=1)  # 7.51 (#505): how long a thermometer has been quiet
+PROBE_QUIET = 15 * 60  # seconds without a new value
+PROBE_LOST = 5 * 60  # seconds without any value: said aloud
 
 # "20 Minuten", "10–12 min", "1 Stunde", "1 1/2 hours", "45 mins", "2 heures", "30 minuten", "1 uur"
 _DURATION = re.compile(
@@ -91,6 +100,19 @@ def get_ready(recipe: dict[str, Any], book: Any) -> list[dict[str, Any]]:
     return [{"key": key, **({"missing": True} if key in lacking else {})} for key in names]
 
 
+def swaps_of(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """7.51 (#505): per ingredient line what can stand in: an own substitute, or – for what is missing – something in stock."""
+    out: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        there = next(iter(row.get("substitutes") or []), None)
+        own = next(iter(row.get("own_substitutes") or []), None)
+        if there and (there.get("own") or not own):
+            out[row["line"]] = {"use": there["content"], "there": True, **({"note": there["note"]} if there.get("note") else {})}
+        elif own:
+            out[row["line"]] = {"use": " / ".join(own["use"]), **({"note": own["note"]} if own.get("note") else {})}
+    return out
+
+
 class CookingMode:
     """What the household cooks: one dish, or several side by side (7.50, #504).
 
@@ -103,6 +125,7 @@ class CookingMode:
         self._active: str | None = None
         self._listeners: list[Callable[[dict[str, Any] | None], None]] = []
         self._cancel: dict[str, Callable[[], None]] = {}
+        self._unprobe: Callable[[], None] | None = None
         self._store: Store[dict[str, Any]] = Store(hass, 1, STORAGE_KEY)
 
     # ----- state -----
@@ -131,7 +154,9 @@ class CookingMode:
         # every timer of every dish: nothing boils over while another dish is on the screen
         ordered = [session, *(d for d in self.dishes if d is not session)]
         return {
-            **{k: v for k, v in session.items() if k != "timers"},
+            **{k: v for k, v in session.items() if k not in ("timers", "probe")},
+            # 7.51 (#505): the thermometers of all dishes
+            **({"probes": [self._probe_state(d) for d in ordered if d.get("probe")]} if any(d.get("probe") for d in ordered) else {}),
             "timers": [
                 {
                     **t, "left": max(0, round(t["ends"] - now)) if not t.get("done") else 0,
@@ -191,6 +216,7 @@ class CookingMode:
     @callback
     def _resume(self, _hass: HomeAssistant) -> None:
         now = time.time()
+        self._watch_probes()
         for timer in [t for d in self.dishes for t in d["timers"]]:
             if timer.get("done") or timer["id"] in self._cancel:
                 continue
@@ -215,17 +241,19 @@ class CookingMode:
 
     # ----- session -----
 
-    async def async_start(self, recipe: dict[str, Any], servings: int | None, user: str | None, add: bool = False) -> dict[str, Any] | None:
+    async def async_start(
+        self, recipe: dict[str, Any], servings: int | None, user: str | None, add: bool = False, scale: float | None = None, tin: str | None = None
+    ) -> dict[str, Any] | None:
         """Cook a recipe: in place of what is cooked now, or (`add`) beside it. None = too many dishes."""
         from .cooking import async_recipe_info  # noqa: PLC0415 - avoids an import cycle
         from .preheat import step_heat  # noqa: PLC0415
         from .recipe_book import async_get_recipe_book, notes_for_cooking  # noqa: PLC0415
 
-        info = await async_recipe_info(self.hass, recipe, servings)
+        info = await async_recipe_info(self.hass, recipe, servings, scale)
         book = await async_get_recipe_book(self.hass)
         if not add:
             self.stop(notify=False)
-        elif same := next((d for d in self.dishes if d.get("recipe_id") and d.get("recipe_id") == recipe.get("id") and d.get("servings") == info.get("for")), None):
+        elif same := next((d for d in self.dishes if d.get("recipe_id") and d.get("recipe_id") == recipe.get("id") and d.get("servings") == info.get("for") and d.get("scale") == scale), None):
             return self.switch(same["id"])  # it is being cooked already
         elif len(self.dishes) >= MAX_DISHES:
             return None
@@ -238,14 +266,19 @@ class CookingMode:
             "servings": info.get("for"),
             "lines": info.get("lines") or [],
             "parts": info.get("parts") or [],
+            **({"scale": scale, "tin": (tin or "")[:60]} if scale else {}),  # 7.51 (#505): for another baking tin
+            **({"core_kind": kind} if (kind := kind_of(str(recipe.get("title") or "")) or kind_of(" · ".join(recipe.get("ingredients") or []))) else {}),
+            **({"swaps": swaps} if (swaps := swaps_of(info.get("ingredients") or [])) else {}),
             # 7.8 (#396): the ingredients a step names, with the scaled amount
             "steps": [
                 {
                     "text": step, "timers": step_timers(step), "ingredients": step_ingredients(step, info.get("lines") or []),
                     # 7.17 (#415): only for equipment with a script
                     **({"heat": heat} if (heat := step_heat(step, book.equipment)) and heat["equipment"] in book.equipment_scripts else {}),
+                    # 7.51 (#505): the temperature inside – from the step as it was written (°F below 200 is not converted)
+                    **({"core": core} if (core := step_core(written, recipe)) else {}),
                 }
-                for step in steps
+                for step, written in zip(steps, recipe.get("steps") or [], strict=False)
             ],
             "step": 0,
             "timers": [],
@@ -268,6 +301,7 @@ class CookingMode:
         self.dishes = [d for d in self.dishes if d not in gone]
         if self._active not in [d["id"] for d in self.dishes]:
             self._active = self.dishes[0]["id"] if self.dishes else None
+        self._watch_probes()
         if notify:
             self._changed()
 
@@ -373,6 +407,104 @@ class CookingMode:
         )
         self._changed()
 
+    # ----- 7.51 (#505): a thermometer inside the food -----
+
+    def _probe_value(self, probe: dict[str, Any]) -> tuple[float | None, float | None]:
+        """(°C, seconds since the sensor last reported) – (None, …) while it says nothing."""
+        state = self.hass.states.get(probe["entity_id"])
+        if state is None:
+            return None, None
+        quiet = max(0.0, time.time() - state.last_reported.timestamp())
+        try:
+            value = float(state.state)
+        except ValueError:  # unknown, unavailable
+            return None, quiet
+        if state.attributes.get("unit_of_measurement") == UnitOfTemperature.FAHRENHEIT:
+            value = TemperatureConverter.convert(value, UnitOfTemperature.FAHRENHEIT, UnitOfTemperature.CELSIUS)
+        return (round(value, 1), quiet) if math.isfinite(value) else (None, quiet)
+
+    def _probe_state(self, session: dict[str, Any]) -> dict[str, Any]:
+        probe = session["probe"]
+        value, quiet = self._probe_value(probe)
+        state = self.hass.states.get(probe["entity_id"])
+        return {
+            "session": session["id"], "dish": session["title"], "entity_id": probe["entity_id"],
+            "name": state.name if state else probe["entity_id"], "target": probe["target"],
+            **({"now": value, "to_go": round(max(0.0, probe["target"] - value), 1)} if value is not None else {"lost": True}),
+            **({"quiet": round(quiet / 60)} if value is not None and quiet is not None and quiet > PROBE_QUIET else {}),
+            **({"reached": True} if probe.get("reached") else {}),
+        }
+
+    @callback
+    def set_probe(self, entity_id: str | None, target: float | None, dish_id: str | None = None) -> dict[str, Any] | None:
+        """Watch a temperature sensor for a dish (None ends it). Larder only reads it."""
+        session = self.dish(dish_id)
+        if session is None:
+            return None
+        if entity_id and target:
+            session["probe"] = {"entity_id": entity_id, "target": round(float(target), 1)}
+        else:
+            session.pop("probe", None)
+        self._watch_probes()
+        if session.get("probe"):
+            self._check_probe(session)
+        self._changed()
+        return self.state(dish_id)
+
+    @callback
+    def _watch_probes(self) -> None:
+        if self._unprobe:
+            self._unprobe()
+            self._unprobe = None
+        entities = sorted({d["probe"]["entity_id"] for d in self.dishes if d.get("probe")})
+        if not entities:
+            return
+        stops = [async_track_state_change_event(self.hass, entities, self._probe_changed), async_track_time_interval(self.hass, self._probe_changed, PROBE_EVERY)]
+
+        def stop() -> None:
+            for cancel in stops:
+                cancel()
+
+        self._unprobe = stop
+
+    @callback
+    def _probe_changed(self, _event: Any) -> None:
+        said = [self._check_probe(d) for d in self.dishes if d.get("probe")]
+        if any(said):
+            self._changed()  # also into the file
+            return
+        state = self.state()
+        for listener in list(self._listeners):
+            listener(state)
+
+    @callback
+    def _check_probe(self, session: dict[str, Any]) -> bool:
+        """Reached, or lost for minutes: said once, with the event of the cooking timers."""
+        from .voice import core_text  # noqa: PLC0415
+
+        probe = session["probe"]
+        value, _quiet = self._probe_value(probe)
+        if value is None:
+            since = probe.setdefault("lost_since", time.time())
+            if probe.get("lost") or time.time() - since < PROBE_LOST:
+                return False
+            probe["lost"] = True
+            self._fire_core(session, core_text(self.hass, session["title"], None), None)
+            return True
+        back = probe.pop("lost_since", None) is not None
+        probe.pop("lost", None)
+        if value < probe["target"] or probe.get("reached"):
+            return back
+        probe["reached"] = True
+        self._fire_core(session, core_text(self.hass, session["title"], value), value)
+        return True
+
+    @callback
+    def _fire_core(self, session: dict[str, Any], message: str, value: float | None) -> None:
+        # the event of the timers, so that the blueprint a household has already says it
+        core = {"entity_id": session["probe"]["entity_id"], "target": session["probe"]["target"], "temperature": value, "lost": value is None}
+        self.hass.bus.async_fire(EVENT_TIMER, {"name": session["title"], "recipe": session["title"], "message": message, "core": core})
+
     def timers_left(self) -> list[tuple[str, int]]:
         now = time.time()
         first = self.session
@@ -396,6 +528,8 @@ def get_cooking(hass: HomeAssistant) -> CookingMode:
         vol.Required("recipe_id"): str,
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
         vol.Optional("add", default=False): bool,  # 7.50 (#504): beside what is cooked now
+        vol.Optional("scale"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0.1, max=10))),  # 7.51 (#505): another baking tin
+        vol.Optional("tin"): vol.All(str, vol.Length(max=60)),
     }
 )
 @websocket_api.async_response
@@ -408,7 +542,7 @@ async def ws_cooking_start(hass: HomeAssistant, connection: websocket_api.Active
         connection.send_error(msg["id"], "not_found", "recipe not found")
         return
     user = connection.user.name if connection.user else None
-    state = await get_cooking(hass).async_start(recipe, msg.get("servings"), user, msg["add"])
+    state = await get_cooking(hass).async_start(recipe, msg.get("servings"), user, msg["add"], msg.get("scale"), msg.get("tin"))
     if state is None:
         connection.send_error(msg["id"], "too_many", "too many dishes at once")
         return
@@ -527,6 +661,37 @@ def ws_cooking_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveCo
     send(mode.state())
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/core_temperatures"})
+@callback
+def ws_core_temperatures(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """7.51 (#505): the table with its sources."""
+    connection.send_result(msg["id"], core_table())
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/cooking_probe",
+        vol.Optional("entity_id"): vol.Any(None, vol.All(str, vol.Match(r"^sensor\.[a-z0-9_]+$"))),  # None: no thermometer any more
+        vol.Optional("target"): vol.All(vol.Coerce(float), vol.Range(min=CORE_MIN, max=CORE_MAX)),  # °C
+        vol.Optional("session"): str,
+    }
+)
+@callback
+def ws_cooking_probe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """7.51 (#505): a temperature sensor of Home Assistant for a dish – only read, never controlled."""
+    entity_id = msg.get("entity_id")
+    if entity_id:
+        state = hass.states.get(entity_id)
+        units = (UnitOfTemperature.CELSIUS, UnitOfTemperature.FAHRENHEIT)
+        if state is None or not connection.user.permissions.check_entity(entity_id, POLICY_READ) or state.attributes.get("unit_of_measurement") not in units:
+            connection.send_error(msg["id"], "not_found", "no temperature sensor")
+            return
+        if msg.get("target") is None:
+            connection.send_error(msg["id"], "invalid_format", "target missing")
+            return
+    connection.send_result(msg["id"], get_cooking(hass).set_probe(entity_id, msg.get("target"), msg.get("session")))
+
+
 def async_setup_cooking_mode(hass: HomeAssistant) -> None:
-    for command in (ws_cooking_start, ws_cooking_step, ws_cooking_timer, ws_cooking_heat, ws_cooking_stop, ws_cooking_subscribe, ws_cooking_tick, ws_cooking_switch):
+    for command in (ws_cooking_start, ws_cooking_step, ws_cooking_timer, ws_cooking_heat, ws_cooking_stop, ws_cooking_subscribe, ws_cooking_tick, ws_cooking_switch, ws_cooking_probe, ws_core_temperatures):
         websocket_api.async_register_command(hass, command)

@@ -104,7 +104,7 @@ test("after cooking: always into the history, then stars and a photo of the plat
   $(el, 'form.dialog [data-role="cook-take"]').click();
   await flush();
   await flush();
-  assert.deepEqual(hass.sent.find((m) => m.type === `${D}/cook_done`), { type: `${D}/cook_done`, device_ids: [], recipe_id: "r3" });
+  assert.deepEqual(hass.sent.find((m) => m.type === `${D}/cook_done`), { type: `${D}/cook_done`, device_ids: [], recipe_id: "r3", servings: 4 });
   const feedback = $(el, 'form.dialog [data-role="cooked-feedback"]');
   assert.match(feedback.textContent, /Wie war's\?/);
   assert.equal(feedback.querySelectorAll('[data-role="recipe-star"]').length, 5);

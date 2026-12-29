@@ -437,6 +437,9 @@ class MealPlan:
         today = dt_util.now().date()
         until = (today + timedelta(days=WEEK_DAYS)).isoformat()
         plans, total, unpriced, counted = [], 0.0, 0, 0
+        from .recipe_book import async_get_recipe_book  # noqa: PLC0415 - avoids an import cycle
+
+        book = await async_get_recipe_book(self.hass)
         listed = self.list(today)
         # 7.33 (#490): the prices once for all dishes, not once per dish
         stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
@@ -445,6 +448,8 @@ class MealPlan:
             public = {**self._public(plan), **self.timing(plan, recipes.get(plan.get("recipe_id")))}  # 7.50 (#504)
             if image := images.get(plan.get("recipe_id")):  # 7.16 (#411): the week-plan card
                 public["image"] = image
+            if swaps := self.stand_ins(public["missing"], items, book.substitutes, plan.get("recipe_id")):  # 7.51 (#505)
+                public["stand_ins"] = swaps
             cost = await self.async_cost(plan, items, products)
             if cost is not None:
                 public["cost"] = cost
@@ -545,6 +550,21 @@ class MealPlan:
 
         await async_note_cooked(self.hass, plan.get("recipe_id"), plan.get("servings"), title=plan.get("title"), result=result)  # 7.8 (#394)
         return {"emptied": emptied, "taken": taken, **({"recipe_id": plan["recipe_id"]} if plan.get("recipe_id") else {})}
+
+    @staticmethod
+    def stand_ins(missing: list[str], items: list[dict[str, Any]], own: list[dict[str, Any]], recipe_id: str | None) -> dict[str, str]:
+        """7.51 (#505): missing line → the household's own substitute that is in stock."""
+        from .kitchen import substitutes_for  # noqa: PLC0415
+        from .product_units import base_name  # noqa: PLC0415
+        from .recipe_versions import rules_for  # noqa: PLC0415 - avoids an import cycle
+
+        out = {}
+        for line in missing if own else []:
+            name = base_name(line)
+            subs = substitutes_for(name, items, own=rules_for(name, own, recipe_id))
+            if subs and subs[0].get("own"):
+                out[line] = subs[0]["item"]["content"]
+        return out
 
     def missing_ingredients(self, plan: dict[str, Any]) -> list[str]:
         """Ingredients of the plan that are in none of the chosen containers (rough comparison of words)."""

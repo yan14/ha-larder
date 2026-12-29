@@ -363,8 +363,7 @@ export function installRecipes2(Dashboard, { el, DOMAIN, isAdmin }) {
 
   proto.openRecipeShare = function openRecipeShare(recipe) {
     const t = recipes2Texts(this._hass);
-    const persons = (this._recipePersons || {})[recipe.id] || null;
-    const info = this._recipeInfo instanceof Map ? this._recipeInfo.get(`${recipe.id}:${persons || ""}`) : null;
+    const info = this._recipeInfo instanceof Map ? this._recipeInfo.get(this.recipeScaleKey(recipe.id)) : null; // 7.51: also for another tin
     const text = recipeText(recipe, t, { lines: info && info.parts ? info.parts : null, servings: (info && info.for) || null });
     const area = el("textarea");
     area.readOnly = true;
@@ -429,7 +428,9 @@ export function installRecipes2(Dashboard, { el, DOMAIN, isAdmin }) {
       else {
         params.set("id", recipe.id);
         const persons = (this._recipePersons || {})[recipe.id];
-        if (persons) params.set("servings", String(persons));
+        const { scale } = this.recipeScale(recipe); // 7.51 (#505)
+        if (scale) params.set("scale", String(scale));
+        else if (persons) params.set("servings", String(persons));
       }
       if (qr.checked) params.set("qr", "1");
       try {

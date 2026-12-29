@@ -112,7 +112,7 @@ def _base_url(hass: HomeAssistant) -> str | None:
         return None
 
 
-async def async_recipe_page(hass: HomeAssistant, recipe_ids: list[str], servings: int | None, with_qr: bool, title: str | None = None) -> str:
+async def async_recipe_page(hass: HomeAssistant, recipe_ids: list[str], servings: int | None, with_qr: bool, title: str | None = None, scale: float | None = None) -> str:
     from .checkout import qr_svg  # noqa: PLC0415
     from .cooking import async_recipe_info  # noqa: PLC0415
     from .recipe_book import async_get_recipe_book  # noqa: PLC0415
@@ -129,7 +129,7 @@ async def async_recipe_page(hass: HomeAssistant, recipe_ids: list[str], servings
         if recipe is None:
             continue
         first = first or recipe.get("title")
-        info = await async_recipe_info(hass, recipe, servings)
+        info = await async_recipe_info(hass, recipe, servings, scale)
         image = pictures.url(recipe_id) or recipe.get("image_url")
         qr = qr_svg(f"{base}/{PANEL_URL_PATH}?view=recipes&recipe={recipe_id}") if base else None
         articles.append(build_recipe(recipe, info, image, qr, language))
@@ -150,16 +150,20 @@ class RecipePrintView(HomeAssistantView):
             servings = max(1, min(100, int(request.query["servings"]))) if request.query.get("servings") else None
         except ValueError:
             servings = None
+        try:  # 7.51 (#505): for another baking tin
+            scale = max(0.1, min(10.0, float(request.query["scale"]))) if request.query.get("scale") else None
+        except ValueError:
+            scale = None
         title = None
         if cookbook_id := request.query.get("cookbook"):
             book = await async_get_recipe_book(hass)
             cookbook = next((c for c in book.cookbooks if c["id"] == cookbook_id), None)
             ids = book.cookbook_recipes(cookbook) if cookbook else []
             title = cookbook["name"] if cookbook else None
-            servings = None  # every recipe for its own servings
+            servings = scale = None  # every recipe for its own servings
         else:
             ids = [request.query.get("id", "")]
-        page = await async_recipe_page(hass, ids, servings, request.query.get("qr") == "1", title)
+        page = await async_recipe_page(hass, ids, servings, request.query.get("qr") == "1", title, scale)
         return web.Response(text=page, content_type="text/html", headers={"Cache-Control": "no-store"})
 
 

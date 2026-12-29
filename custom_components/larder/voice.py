@@ -241,6 +241,8 @@ _TEXT: dict[str, dict[str, Any]] = {
         "timer_left": lambda items: f"Noch {items}.",
         "timer_none": "Es läuft kein Timer.",
         "timer_item": lambda name, dur: f"{name} {dur}",
+        "core_reached": lambda dish, temp: f"{dish}: Die Kerntemperatur ist erreicht, {temp}.",
+        "core_lost": lambda dish: f"{dish}: Das Thermometer meldet sich nicht mehr. Bitte nachsehen.",
         "timer_done": lambda name: f"Der Timer {name} ist abgelaufen.",
         "minutes": lambda n: "1 Minute" if n == 1 else f"{n} Minuten",
         "seconds": lambda n: f"{n} Sekunden",
@@ -325,6 +327,8 @@ _TEXT: dict[str, dict[str, Any]] = {
         "timer_left": lambda items: f"Still {items}.",
         "timer_none": "No timer is running.",
         "timer_item": lambda name, dur: f"{name} {dur}",
+        "core_reached": lambda dish, temp: f"{dish}: core temperature reached, {temp}.",
+        "core_lost": lambda dish: f"{dish}: the thermometer does not answer any more. Please check.",
         "timer_done": lambda name: f"The timer {name} is done.",
         "minutes": lambda n: "1 minute" if n == 1 else f"{n} minutes",
         "seconds": lambda n: f"{n} seconds",
@@ -409,6 +413,8 @@ _TEXT: dict[str, dict[str, Any]] = {
         "timer_left": lambda items: f"Encore {items}.",
         "timer_none": "Aucun minuteur ne tourne.",
         "timer_item": lambda name, dur: f"{name} {dur}",
+        "core_reached": lambda dish, temp: f"{dish} : température à cœur atteinte, {temp}.",
+        "core_lost": lambda dish: f"{dish} : le thermomètre ne répond plus. À vérifier.",
         "timer_done": lambda name: f"Le minuteur {name} est terminé.",
         "minutes": lambda n: "1 minute" if n == 1 else f"{n} minutes",
         "seconds": lambda n: f"{n} secondes",
@@ -493,6 +499,8 @@ _TEXT: dict[str, dict[str, Any]] = {
         "timer_left": lambda items: f"Nog {items}.",
         "timer_none": "Er loopt geen timer.",
         "timer_item": lambda name, dur: f"{name} {dur}",
+        "core_reached": lambda dish, temp: f"{dish}: kerntemperatuur bereikt, {temp}.",
+        "core_lost": lambda dish: f"{dish}: de thermometer meldt zich niet meer. Even kijken.",
         "timer_done": lambda name: f"De timer {name} is klaar.",
         "minutes": lambda n: "1 minuut" if n == 1 else f"{n} minuten",
         "seconds": lambda n: f"{n} seconden",
@@ -1456,6 +1464,16 @@ def _duration(text: dict[str, Any], seconds: int) -> str:
 
 def timer_done_text(hass: HomeAssistant, name: str) -> str:
     return pick(_TEXT, _lang(hass.config.language))["timer_done"](name)
+
+
+def core_text(hass: HomeAssistant, dish: str, celsius: float | None) -> str:
+    """7.51 (#505): the core temperature is reached (in the unit of the household) – or the thermometer is silent."""
+    text = pick(_TEXT, _lang(hass.config.language))
+    if celsius is None:
+        return text["core_lost"](dish)
+    unit = hass.config.units.temperature_unit
+    value = round(celsius * 9 / 5 + 32) if unit == "°F" else round(celsius)
+    return text["core_reached"](dish, f"{value} {unit}")
 
 
 def _cooking(hass: HomeAssistant):

@@ -43,6 +43,7 @@ from .product_units import (
     servings_line,
 )
 from .recipe_book import async_get_recipe_book, servings_of
+from .recipe_versions import rules_for
 from .request_ids import REQUEST_ID, idempotent
 
 _LOGGER = logging.getLogger(__name__)
@@ -102,12 +103,14 @@ def stock_items(hass: HomeAssistant) -> list[dict[str, Any]]:
 
 
 def match_ingredients(
-    ingredients: list[str], items: list[dict[str, Any]], check_only: list[bool] | None = None, lang: str = "en", stand_ins: bool = True
+    ingredients: list[str], items: list[dict[str, Any]], check_only: list[bool] | None = None, lang: str = "en", stand_ins: bool = True,
+    own: list[dict[str, Any]] | None = None, recipe_id: str | None = None,
 ) -> list[dict[str, Any]]:
     """Per ingredient line the entries in stock it names (earliest date first) and the one chosen first.
 
     6.15 (#258): a line marked *only check* (`check_only[i]`) counts for the stock check, but nothing is picked.
-    `stand_ins` (7.36): look for substitutes of what is missing.
+    `stand_ins` (7.36): look for substitutes of what is missing. `own` (7.51, #505): the household's own ones, `recipe_id`
+    for those of one recipe.
     """
     from .week_plan import contents_of  # noqa: PLC0415 - avoids an import cycle
 
@@ -141,10 +144,12 @@ def match_ingredients(
         # 6.11 (#255): "500 g Mehl" with only 300 g there – only when every match has a known amount
         if stand_ins and not staple and not matches and not only_check:
             # 7.1 (#357): missing – what in stock can stand in, what expires first first (chosen in the dialog)
-            subs = substitutes_for(base_name(line), items, used, lang)
+            subs = substitutes_for(base_name(line), items, used, lang, rules_for(base_name(line), own, recipe_id) if own else None)
             if subs:
-                row["substitutes"] = [{**_public(s["item"]), **({"note": s["note"]} if s["note"] else {})} for s in subs]
+                row["substitutes"] = [{**_public(s["item"]), **({"note": s["note"]} if s["note"] else {}), **({"own": True} if s.get("own") else {})} for s in subs]
                 row["_subs"] = [s["item"] for s in subs]
+        if own and not staple and (rules := rules_for(base_name(line), own, recipe_id)):
+            row["own_substitutes"] = [{"use": r["use"], **({"note": r["note"]} if r.get("note") else {})} for r in rules]
         # 7.15 (#405): the amount this line uses from the chosen pack or container, and what stays
         if pick is not None and pick.get("by_amount") and pick.get("amount"):
             if (use := need_amount(line, pick["content"], pick.get("conversions"))) and use["unit"] == pick["amount"][1]:
@@ -229,12 +234,19 @@ def expand_recipe(
     return out
 
 
-def rank_recipes(recipes: list[dict[str, Any]], items: list[dict[str, Any]], soon_days: int = 3) -> list[dict[str, Any]]:
+def own_stand_ins(rows: list[dict[str, Any]]) -> dict[str, str]:
+    """7.51 (#505): missing line → what the household takes instead and has in stock."""
+    return {row["line"]: str(sub["content"]) for row in rows if not row["matches"] for sub in (row.get("substitutes") or [])[:1] if sub.get("own")}
+
+
+def rank_recipes(
+    recipes: list[dict[str, Any]], items: list[dict[str, Any]], soon_days: int = 3, own: list[dict[str, Any]] | None = None
+) -> list[dict[str, Any]]:
     """#138: recipes by the share of their ingredients in stock, then by how much of it expires soon."""
     ranked = []
     for recipe in recipes:
         expanded = expand_recipe(recipe, recipes)
-        matched = match_ingredients([line for line, _, _ in expanded], items, [check for _, check, _ in expanded])
+        matched = match_ingredients([line for line, _, _ in expanded], items, [check for _, check, _ in expanded], own=own, recipe_id=recipe["id"])
         lines = [m for m in matched if not m["staple"]]
         if not lines:
             continue
@@ -248,6 +260,7 @@ def rank_recipes(recipes: list[dict[str, Any]], items: list[dict[str, Any]], soo
                 "total": len(lines),
                 "soon": soon,
                 "missing": [m["line"] for m in lines if not m["matches"]][:8],
+                **({"stand_ins": swaps} if (swaps := own_stand_ins([m for m in lines if not m["matches"]])) else {}),  # 7.51 (#505)
                 "short": [m["line"] for m in lines if m.get("short")][:8],  # 6.11 (#255): there, but too little
             }
         )
@@ -422,21 +435,24 @@ async def async_recipe_lines(hass: HomeAssistant, recipe: dict[str, Any], servin
     return [line for line, _, _ in expand_recipe(recipe, (await async_get_recipe_book(hass)).as_list(), factor, comma)]
 
 
-async def async_recipe_info(hass: HomeAssistant, recipe: dict[str, Any], servings: int | None = None) -> dict[str, Any]:
-    """6.14 (#186/#260): the recipe for `servings` persons – scaled lines, stock check and cost."""
+async def async_recipe_info(hass: HomeAssistant, recipe: dict[str, Any], servings: int | None = None, scale: float | None = None) -> dict[str, Any]:
+    """6.14 (#186/#260): the recipe for `servings` persons – scaled lines, stock check and cost.
+
+    7.51 (#505): `scale` – times the whole recipe instead, for another baking tin."""
     base = servings_of(recipe)
-    want = servings or base
-    factor = (want / base) if base and want else 1.0
+    want = max(1, round(base * scale)) if base and scale else servings or base
+    factor = scale or ((want / base) if base and want else 1.0)
     comma = (hass.config.language or "en")[:2] in ("de", "fr", "nl")
     originals: dict[str, str] = {}
     sections: dict[int, list[str]] = {}
-    expanded = expand_recipe(recipe, (await async_get_recipe_book(hass)).as_list(), factor, comma, originals=originals, sections=sections)
+    book = await async_get_recipe_book(hass)
+    expanded = expand_recipe(recipe, book.as_list(), factor, comma, originals=originals, sections=sections)
     lines = [line for line, _, _ in expanded]
     checks = [check for _, check, _ in expanded]
     items = stock_items(hass)
     cost = recipe_cost(hass, lines, items)
     per = round(cost["total"] / want, 2) if cost["total"] is not None and want else None
-    ingredients = match_ingredients(lines, items, checks, (hass.config.language or "en")[:2])
+    ingredients = match_ingredients(lines, items, checks, (hass.config.language or "en")[:2], own=book.substitutes, recipe_id=recipe.get("id"))
     for row, (_, _, source) in zip(ingredients, expanded, strict=False):
         if source:
             row["from"] = source  # 6.15 (#259): a line of a recipe in the recipe
@@ -521,12 +537,15 @@ def _ccs_of(hass: HomeAssistant, device_ids: list[str]) -> list[str]:
 
 # ---------- WebSocket ----------
 
+SCALE = vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0.1, max=10)))
+
 
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/cook_check",
         vol.Required("recipe_id"): str,
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
+        vol.Optional("scale"): SCALE,  # 7.51 (#505)
     }
 )
 @websocket_api.async_response
@@ -536,7 +555,7 @@ async def ws_cook_check(hass: HomeAssistant, connection: websocket_api.ActiveCon
     if recipe is None:
         connection.send_error(msg["id"], "not_found", "recipe not found")
         return
-    info = await async_recipe_info(hass, recipe, msg.get("servings"))
+    info = await async_recipe_info(hass, recipe, msg.get("servings"), msg.get("scale"))
     info["ingredients"] = [{k: v for k, v in row.items() if not k.startswith("_")} for row in info["ingredients"]]
     connection.send_result(msg["id"], {"title": recipe["title"], **info})
 
@@ -546,6 +565,7 @@ async def ws_cook_check(hass: HomeAssistant, connection: websocket_api.ActiveCon
         vol.Required("type"): f"{DOMAIN}/recipe_info",
         vol.Required("recipe_id"): str,
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
+        vol.Optional("scale"): SCALE,  # 7.51 (#505)
     }
 )
 @websocket_api.async_response
@@ -556,7 +576,7 @@ async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveCo
     if recipe is None:
         connection.send_error(msg["id"], "not_found", "recipe not found")
         return
-    info = await async_recipe_info(hass, recipe, msg.get("servings"))
+    info = await async_recipe_info(hass, recipe, msg.get("servings"), msg.get("scale"))
     connection.send_result(msg["id"], {k: info[k] for k in ("servings", "for", "factor", "lines", "parts", "cost", "nutrition", "steps")})
 
 
@@ -599,7 +619,7 @@ async def ws_cook_ranking(hass: HomeAssistant, connection: websocket_api.ActiveC
     book = await async_get_recipe_book(hass)
     recipes = book.as_list()
     lacking = {r["id"] for r in recipes if book.missing_equipment(r)}  # 7.8 (#395): left out
-    ranked = [r for r in rank_recipes(recipes, stock_items(hass), soon_days(hass)) if r["recipe_id"] not in lacking]
+    ranked = [r for r in rank_recipes(recipes, stock_items(hass), soon_days(hass), book.substitutes) if r["recipe_id"] not in lacking]
     connection.send_result(msg["id"], {"recipes": ranked})
 
 

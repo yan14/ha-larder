@@ -3,6 +3,18 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.51.0
+
+Block 136: the temperature inside, baking tins, own substitutes and versions (#505). Recipes and what you have saved stay as they are.
+
+- **🌡 Core temperature** in the cooking mode for meat, poultry and fish: what the recipe says first, then the safe values of USDA and BfR, with a warning when the recipe is below them. Guide values, no guarantee.
+- **Connect a thermometer:** choose a temperature sensor and a target per dish; Larder shows how far it is to go, rings when it is reached and says when the sensor goes silent. Larder only reads the sensor. °C and °F.
+- **🍰 Convert the baking tin** (recipe → *⋯ More*): from a 26 cm springform tin to 18 cm, a tray or a loaf tin. Ingredients, *Cooked*, the cooking mode and the print follow; for the baking time there is only a hint.
+- **↔ Own substitutes:** *instead of cream we take oat cream*, for all recipes or only one. They show at *Cooked*, for missing ingredients, in the week plan and in the cooking mode.
+- **⧉ Copy a recipe**, and **🕘 earlier versions:** the last five, with date and name, can be taken back.
+- **Fixed:** *Cooked* now notes for how many servings you cooked; the history never showed it from the recipe book.
+- **For developers:** new are `larder/core_temperatures`, `larder/cooking_probe`, `larder/recipe_copy`, `larder/recipe_versions`, `larder/recipe_restore` and `larder/substitute_save`; `larder/recipe_info`, `larder/cook_check` and `larder/cooking_start` take `scale`. The event `larder_cooking_timer` also comes from a thermometer, then with `core`.
+
 ## 7.50.0
 
 Block 135: cooking with a schedule (#504). For one recipe everything works as before.

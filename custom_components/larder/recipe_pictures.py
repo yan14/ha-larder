@@ -87,7 +87,17 @@ class PictureFolder:
         self.keys[name] = version
         return self.url(recipe_id)
 
+    async def async_copy(self, source: str, target: str) -> None:
+        """7.51 (#505): the photo of a copied recipe."""
+        name = _file_name(source)
+        if name in self.keys and (data := await self.hass.async_add_executor_job(self._read, name)):
+            await self.async_save(target, data)
 
+    def _read(self, name: str) -> bytes | None:
+        try:
+            return (self.folder / name).read_bytes()
+        except OSError:
+            return None
 
 
 async def async_get_recipe_pictures(hass: HomeAssistant) -> PictureFolder:
