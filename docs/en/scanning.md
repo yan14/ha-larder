@@ -85,7 +85,7 @@ Since 7.44, **off by default**. With a label printer in Home Assistant, Larder p
 
 1. Switch on **Settings → Devices & services → Larder → Configure → Features → Print a label right away**.
 2. Import the blueprint **Larder – print label** and enter the action of your printer under *Print* (examples below).
-3. **More → 🏷 Label printing** (administrators): *ask every time* or *print right away*, what for (containers and bags from the start), in which areas, and the size. **Print a test label** tries it all out.
+3. **More → 🏷 Set up label printer** (administrators): *ask every time* or *print right away*, what for (containers and bags from the start), in which areas, and the size. **Print a test label** tries it all out.
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fprint_label.yaml)
 

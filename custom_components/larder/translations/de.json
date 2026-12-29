@@ -500,7 +500,7 @@
               "feature_calories": "Zeigt, wie viele Kilokalorien gegessen und weggeworfen wurden, soweit die Nährwerte bekannt sind.",
               "feature_pets": "Eigene Seite 🐾 für Futter, Streu und Ähnliches, mit Verbrauch, Vorhersage und eigener Einkaufsliste. Standardmäßig aus.",
               "feature_appliances": "Geräte mit Kaufdatum, Garantieende, Beleg und Anleitung (Mehr → 🛡 Geräte), mit Erinnerung vor dem Ende der Garantie.",
-              "feature_label_print": "Nach dem Einlagern ein Etikett drucken, über deinen Etikettendrucker in Home Assistant (Mehr → 🏷 Etikettendruck). Aus = keine Frage, kein Ereignis, kein Druck. Der A4-Etikettenbogen bleibt. Standardmäßig aus.",
+              "feature_label_print": "Nach dem Einlagern ein Etikett drucken, über deinen Etikettendrucker in Home Assistant (Mehr → 🏷 Etikettendrucker einrichten). Aus = keine Frage, kein Ereignis, kein Druck. Der A4-Etikettenbogen bleibt. Standardmäßig aus.",
               "feature_people": "Zeigt, wer etwas eingeräumt, entnommen oder geleert hat, und erinnert auf Wunsch nur die Person, die es betrifft (Mehr → 👥 Personen). Aus = nichts davon wird angezeigt oder zusätzlich gespeichert. Standardmäßig aus."
             }
           },

@@ -263,7 +263,7 @@ test("non-administrator: an empty container opens the detail view, adding only f
   await go(el, "more");
   assert.equal($(el, '[data-role="menu-settings"]'), null);
   // the setup is for administrators, only "Compartments & tags" is for everyone
-  assert.deepEqual($$(el, 'section.more[data-section="setup"] button').map((b) => b.dataset.role), ["menu-places"]);
+  assert.deepEqual($$(el, 'section.more[data-section="setup"] button').map((b) => b.dataset.role), ["menu-quick", "menu-notify", "menu-voice", "menu-kitchen", "menu-places"]);
   await go(el, "containers");
   $$(el, "main .tile").find((t) => t.dataset.id === "d5").click();
   assert.equal(el._classic.getAttribute("only"), "d5");

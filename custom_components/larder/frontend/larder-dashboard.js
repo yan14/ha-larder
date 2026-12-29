@@ -1191,17 +1191,12 @@ export class LarderDashboard extends HTMLElement {
         ["menu-leftovers", t.leftStore, true, () => this.openLeftovers()], // 6.35 (#339)
         ["menu-stocktake", `📋 ${this.stocktakeTitle()}`, true, () => this.setView("stocktake")],
         ["menu-batch", cook.batch, this.canBatch(), () => this.openBatchDialog()],
-        ["menu-quick", togetherTexts(hass).quickMenu, true, () => this.openQuickAccess()], // 6.20 (#303)
-        ["menu-notify", simpleTexts(hass).menu, true, () => this.openNotifySetup()], // 6.28 (#321)
-        ["menu-voice", voiceTexts(hass).menu, true, () => this.openVoiceSetup()], // 7.0 (#348)
-        ["menu-kitchen", kitchenTexts(hass).menuKitchen, true, () => this.setView("kitchen")], // 7.1 (#55)
         ["menu-cards", checkoutTexts(hass).menuCards, true, () => this.openLoyaltyCards()], // 7.3 (#352)
         ["menu-season", seasonTexts(hass).menu, true, () => this.openSeason()], // 7.4 (#354)
       ]],
       // 6.29 (#328): everything on paper together, the household on its own
       ["print", [
         ["menu-labels", `🖨 ${t.menuLabels}`, true, () => this.openLabelDialog()],
-        ["menu-label-print", labelPrintTexts(hass).menu, admin && this.labelPrintOn(), () => this.openLabelPrint()], // 7.44 (#268)
         ["menu-contents-print", tidyTexts(hass).printMenu, true, () => this.openContentsPrint()], // 6.26 (#183)
         ["menu-week-print", `🗓 ${t.printWeekMenu}`, this.feature("meal_plan"), () => this.openWeekPrint()],
       ]],
@@ -1223,7 +1218,13 @@ export class LarderDashboard extends HTMLElement {
           this.openDataCare();
         }],
       ]],
+      // 7.49 (#501): what is set up once, together – not between the things of every day
       ["setup", [
+        ["menu-label-print", labelPrintTexts(hass).menu, admin && this.labelPrintOn(), () => this.openLabelPrint()], // 7.44 (#268)
+        ["menu-quick", togetherTexts(hass).quickMenu, true, () => this.openQuickAccess()], // 6.20 (#303)
+        ["menu-notify", simpleTexts(hass).menu, true, () => this.openNotifySetup()], // 6.28 (#321)
+        ["menu-voice", voiceTexts(hass).menu, true, () => this.openVoiceSetup()], // 7.0 (#348)
+        ["menu-kitchen", kitchenTexts(hass).menuKitchen, true, () => this.setView("kitchen")], // 7.1 (#55)
         ["menu-places", `🏷 ${t.menuPlaces}`, true, () => this.openPlacesOverview()],
         ["menu-areas", `📍 ${t.menuAreas}`, admin, () => {
           this.setView("areas");
@@ -1235,13 +1236,16 @@ export class LarderDashboard extends HTMLElement {
         ["menu-sizes", cook.sizes, admin && this.feature("containers"), () => this.openSizesDialog()],
         ["menu-data", `📦 ${t.menuData}`, admin, () => this.openDataDialog()],
         ["menu-barcodes", barcodeTexts(hass).menu, admin, () => this.openBarcodes()], // 7.31 (#477)
+        ["menu-equipment", cooking2Texts(hass).equipment, admin && this.feature("recipes"), () => this.openEquipmentDialog()], // 7.49 (#503)
         ["menu-fields", fieldTexts(hass).menu, admin, () => this.openFields()], // 7.38 (#267)
-        // 6.7 (#201): one icon per entry (no second 📥, 📋 or 🛟)
-        ["menu-grocy", `🔄 ${t.grocyMenu}`, admin, () => this.openGrocyImport()],
-        ["menu-recipe-import", `📚 ${mealieTexts(this._hass).importMenu}`, admin && this.feature("recipes"), () => this.openRecipeImport(), mealieTexts(this._hass).importSub], // 7.10 (#376)
         ["menu-estimates", `🧠 ${t.menuEstimates}`, admin, () => this.setView("estimates"), t.menuEstimatesSub],
         ["menu-diagnosis", diagnosisTexts(hass).menu, admin, () => this.openDiagnosis()], // 7.30 (#475)
         ["menu-settings", `⚙ ${t.menuSettings}`, admin, () => navigate(`/config/integrations/integration/${DOMAIN}`)],
+      ]],
+      ["takeover", [
+        // 6.7 (#201): one icon per entry (no second 📥, 📋 or 🛟)
+        ["menu-grocy", `🔄 ${t.grocyMenu}`, admin, () => this.openGrocyImport()],
+        ["menu-recipe-import", `📚 ${mealieTexts(this._hass).importMenu}`, admin && this.feature("recipes"), () => this.openRecipeImport(), mealieTexts(this._hass).importSub], // 7.10 (#376)
       ]],
     ];
   }

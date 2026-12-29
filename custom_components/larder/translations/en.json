@@ -500,7 +500,7 @@
               "feature_calories": "Shows how many kilocalories were eaten and thrown away, as far as the nutrition is known.",
               "feature_pets": "A side of its own 🐾 for food, litter and the like, with consumption, forecast and an own shopping list. Off by default.",
               "feature_appliances": "Appliances with purchase date, end of warranty, receipt and manual (More → 🛡 Appliances), with a reminder before the warranty ends.",
-              "feature_label_print": "Print a label after putting something away, with your label printer in Home Assistant (More → 🏷 Label printing). Off = no question, no event, no print. The A4 label sheet stays. Off by default.",
+              "feature_label_print": "Print a label after putting something away, with your label printer in Home Assistant (More → 🏷 Set up label printer). Off = no question, no event, no print. The A4 label sheet stays. Off by default.",
               "feature_people": "Shows who put something away, took it or emptied it, and on request reminds only the person it concerns (More → 👥 People). Off = none of it is shown or stored in addition. Off by default."
             }
           },

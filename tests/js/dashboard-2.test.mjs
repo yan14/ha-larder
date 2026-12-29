@@ -415,7 +415,7 @@ test("More (5.0, was ⋮): sections, remembered estimates (administrators only) 
   await flush();
   await go(el, "more");
   assert.equal($(el, "h1").textContent, "Mehr");
-  assert.deepEqual($$(el, "section.more h3").map((h) => h.textContent), ["Alltag", "Drucken", "Haushalt", "Überblick", "Einrichtung"]);
+  assert.deepEqual($$(el, "section.more h3").map((h) => h.textContent), ["Alltag", "Drucken", "Haushalt", "Überblick", "Einrichtung", "Übernehmen"]);
   assert.deepEqual($$(el, 'section.more[data-section="overview"] button').map((b) => b.dataset.role), ["menu-stock", "menu-stats", "menu-journal", "menu-rescue", "menu-supply", "menu-datacare"]);
   assert.equal($(el, '[data-role="menu-estimates"] span').textContent, "🧠 Haltbarkeiten (gelernt)"); // 6.7 (#201)
   $(el, '[data-role="menu-estimates"]').click();

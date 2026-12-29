@@ -339,10 +339,12 @@ doses.forEach(([name, area, content, days, category, kind = "container"], i) => 
 });
 const recipes = de ? [
   { id: "r1", title: "Mac'n Cheese", minutes: 30, ingredients: ["250 g Makkaroni", "200 g Käse", "Milch"], steps: ["Nudeln 10 Minuten in Salzwasser kochen.", "Käsesauce rühren: Butter schmelzen, Milch und Käse dazu, 5 Minuten köcheln.", "Alles mischen und 15 Minuten bei 200 °C überbacken."], source: "manual", created: "2" },
-  { id: "r2", title: "Lasagne", minutes: 60, ingredients: ["Lasagneplatten", "Bolognese-Sauce", "Béchamel"], steps: ["Schichten und 40 Minuten backen."], source: "ai", created: "1", rating: 5, favorite: true, tags: ["Sonntag"] },
+  { id: "r2", title: "Lasagne", minutes: 60, ingredients: ["Lasagneplatten", "Bolognese-Sauce", "Béchamel"], steps: ["Schichten und 40 Minuten backen."], needs: ["oven"], needs_cookware: ["baking_dish"], source: "ai", created: "1", rating: 5, favorite: true, tags: ["Sonntag"] },
+  { id: "r3", title: "Pulled Pork", minutes: 780, ingredients: ["2,5 kg Schweinenacken", "4 EL Rub", "200 ml Apfelsaft"], steps: ["Fleisch mit dem Rub einreiben, Smoker auf 110 °C bringen.", "12 Stunden smoken, bis die Kerntemperatur 92 °C erreicht.", "30 Minuten ruhen lassen und zupfen."], needs: ["smoker"], source: "manual", created: "0" },
 ] : [
   { id: "r1", title: "Mac'n Cheese", minutes: 30, ingredients: ["250 g macaroni", "200 g cheese", "1 cup milk"], steps: ["Cook the pasta in salted water for 10 minutes.", "Stir the cheese sauce: melt butter, add milk and cheese, simmer 5 minutes.", "Mix everything and bake at 400°F for 15 minutes."], source: "manual", created: "2" },
-  { id: "r2", title: "Lasagne", minutes: 60, ingredients: ["Lasagne sheets", "Bolognese sauce", "Béchamel"], steps: ["Layer and bake for 40 minutes."], source: "ai", created: "1", rating: 5, favorite: true, tags: ["Sunday"] },
+  { id: "r2", title: "Lasagne", minutes: 60, ingredients: ["Lasagne sheets", "Bolognese sauce", "Béchamel"], steps: ["Layer and bake for 40 minutes."], needs: ["oven"], needs_cookware: ["baking_dish"], source: "ai", created: "1", rating: 5, favorite: true, tags: ["Sunday"] },
+  { id: "r3", title: "Pulled pork", minutes: 780, ingredients: ["2.5 kg pork shoulder", "4 tbsp rub", "200 ml apple juice"], steps: ["Rub the meat, bring the smoker to 110 °C.", "Smoke the meat for 12 hours until the core temperature is 92 °C.", "Rest for 30 minutes and pull."], needs: ["smoker"], source: "manual", created: "0" },
 ];
 const suggestions = de ? [
   { title: "Lachs-Pasta", minutes: 20, uses: ["Lachs", "Penne"], extra_ingredients: ["Sahne", "Zitrone"], steps: ["Penne kochen.", "Lachs in Sahne garen und untermischen."] },
@@ -353,6 +355,7 @@ const suggestions = de ? [
 for (const [id, name] of [["todo.einkaufsliste", de ? "Einkaufsliste" : "Shopping list"], ["todo.drogerie", de ? "Drogerie" : "Drugstore"], ["todo.metzger", de ? "Metzger" : "Butcher"]]) {
   states[id] = { entity_id: id, state: id === "todo.einkaufsliste" ? "4" : "0", attributes: { friendly_name: name } };
 }
+let demoKitchen = { equipment: ["oven", "microwave", "grill", "blender"], equipment_scripts: {}, cookware: ["baking_dish", "wok"], equipment_new: ["smoker", "pizza_oven", "fire_pit", "steamer", "rice_cooker", "waffle_iron", "bread_maker", "deep_fryer", "raclette", "ice_cream_maker", "dehydrator"] }; // 7.49 (#503)
 let demoCooking = null;
 // 7.19 (#336, #114): sample spending, always for the months up to today
 // 7.22 (#436): own mixes
@@ -475,10 +478,10 @@ const hass = {
     // 7.1 (#351): the cooking mode – one session, kept in the page
     if (msg.type === "larder/cooking_start") {
       const r = recipes.find((x) => x.id === msg.recipe_id) || recipes[0];
-      const timersOf = (text) => [...text.matchAll(/(\d+)\s*(Minuten|minutes)/g)].map((m) => ({ seconds: Number(m[1]) * 60, label: m[0] }));
+      const timersOf = (text) => [...text.matchAll(/(\d+)\s*(Minuten|minutes|Stunden|hours)/g)].map((m) => ({ seconds: Number(m[1]) * (/^[SH]/i.test(m[2]) ? 3600 : 60), label: m[0] }));
       const steps = r.steps.map((text) => ({ text: text.replace(/400°F/, "200 °C (400 °F)"), timers: timersOf(text) }));
       const lines = r.ingredients.map((l) => l.replace("1 cup milk", "250 ml milk"));
-      demoCooking = { recipe_id: r.id, title: r.title, servings: 2, lines, parts: lines.map((line, i) => ({ line, ...(line !== r.ingredients[i] ? { original: r.ingredients[i] } : {}) })), steps, step: 0, timers: [] };
+      demoCooking = { recipe_id: r.id, title: r.title, servings: 2, lines, parts: lines.map((line, i) => ({ line, ...(line !== r.ingredients[i] ? { original: r.ingredients[i] } : {}) })), steps, step: 0, timers: [], ready: [...(r.needs || []), ...(r.needs_cookware || []), ...(r.id === "r3" ? ["thermometer"] : [])].map((key) => ({ key })) };
       return demoCooking;
     }
     if (msg.type === "larder/cooking_step" && demoCooking) {
@@ -578,9 +581,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.48.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.49.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.48.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.49.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
@@ -643,7 +646,11 @@ const hass = {
         ],
         cost_per_month: 8.88, complete: false };
     }
-    if (msg.type === "larder/recipes") return { recipes, cookbooks: [{ id: "c1", name: de ? "Sonntag" : "Sunday", kind: "filter", filter: { tags: [de ? "Sonntag" : "Sunday"] }, recipe_ids: ["r2"] }] };
+    if (msg.type === "larder/recipes") return { recipes, cookbooks: [{ id: "c1", name: de ? "Sonntag" : "Sunday", kind: "filter", filter: { tags: [de ? "Sonntag" : "Sunday"] }, recipe_ids: ["r2"] }], ...demoKitchen };
+    if (msg.type === "larder/equipment_save") {
+      demoKitchen = { ...demoKitchen, equipment: msg.equipment, ...(msg.cookware ? { cookware: msg.cookware } : {}), ...(msg.asked ? { equipment_new: [] } : {}) };
+      return demoKitchen;
+    }
     // 7.7 (Block 92): stars and ♥ are kept in the page only
     if (msg.type === "larder/recipe_rate") {
       const r = recipes.find((x) => x.id === msg.recipe_id);

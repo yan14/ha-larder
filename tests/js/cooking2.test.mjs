@@ -121,11 +121,11 @@ test("equipment: household dialog, editor field", async () => {
   let form = $(el, "form.dialog");
   const boxes = [...form.querySelectorAll('[data-role="equipment-household"] input')];
   boxes.find((b) => b.value === "airfryer").checked = true;
-  form.querySelector('[data-f="equipment-own"]').value = "Dörrautomat, ";
+  form.querySelector('[data-f="equipment-own"]').value = "Entsafter, ";
   form.dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
   await flush();
   await flush();
-  assert.deepEqual(hass.sent.at(-1), { type: `${D}/equipment_save`, equipment: ["airfryer", "Dörrautomat"] });
+  assert.deepEqual(hass.sent.at(-1), { type: `${D}/equipment_save`, equipment: ["airfryer", "Entsafter"], cookware: [], asked: true });
   // the editor: prefilled with what the recipe needs, sent only when changed
   $(el, 'main .recipe[data-id="r2"] h3').click();
   await flush();
@@ -133,7 +133,7 @@ test("equipment: household dialog, editor field", async () => {
   form = $(el, "form.dialog");
   const field = form.querySelector('[data-role="recipe-equipment-field"]');
   assert.deepEqual([...field.querySelectorAll("input:checked")].map((b) => b.value), ["blender"]);
-  assert.ok([...field.querySelectorAll("input")].some((b) => b.value === "Dörrautomat"));
+  assert.ok([...field.querySelectorAll("input")].some((b) => b.value === "Entsafter"));
   field.querySelector('input[value="microwave"]').checked = true;
   form.dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
   await flush();

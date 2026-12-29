@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.49:** **🔌 Smoker, pizza oven, Dutch oven and more** – Larder recognises what a recipe needs, and timers run up to 24 hours.
+>
 > **7.48:** **🥡 New containers and bags with one scan** – add, fill, compartment and empty weight in one dialog.
 >
 > **7.47:** Three blueprints instead of ten: *Alerts*, *What ends soon* and *Reviews*, plus new ones for the morning, shopping done, put away and a door left open.
->
-> **7.46:** **⚡ Faster after an update** – the dashboard is sent packed: 0.6 instead of 2.1 MB.
 
 All versions: [changelog](CHANGELOG.md).
 

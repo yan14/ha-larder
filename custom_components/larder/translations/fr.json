@@ -500,7 +500,7 @@
               "feature_calories": "Montre combien de kilocalories ont été mangées et jetées, si les valeurs nutritives sont connues.",
               "feature_pets": "Un côté à part 🐾 pour nourriture, litière etc., avec consommation, prévision et liste de courses propre. Désactivé par défaut.",
               "feature_appliances": "Appareils avec date d'achat, fin de garantie, ticket et notice (Plus → 🛡 Appareils), avec un rappel avant la fin de la garantie.",
-              "feature_label_print": "Imprimer une étiquette après le rangement, avec votre imprimante d'étiquettes dans Home Assistant (Plus → 🏷 Impression d'étiquettes). Désactivé = pas de question, d'événement ni d'impression. La planche A4 reste. Désactivé par défaut.",
+              "feature_label_print": "Imprimer une étiquette après le rangement, avec votre imprimante d'étiquettes dans Home Assistant (Plus → 🏷 Configurer l'imprimante d'étiquettes). Désactivé = pas de question, d'événement ni d'impression. La planche A4 reste. Désactivé par défaut.",
               "feature_people": "Montre qui a rangé, pris ou vidé quelque chose et, si vous le souhaitez, ne prévient que la personne concernée (Plus → 👥 Personnes). Désactivé = rien n'est affiché ni enregistré en plus. Désactivé par défaut."
             }
           },

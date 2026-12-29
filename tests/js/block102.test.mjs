@@ -40,7 +40,7 @@ test("a script per device: chosen in the equipment dialog, sent only when there 
   assert.ok(heat.querySelector('select[data-script="grill"]'));
   form.dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
   await flush();
-  assert.deepEqual(sent, [{ type: `${D}/equipment_save`, equipment: ["oven", "grill"], scripts: { oven: "script.backofen" } }]);
+  assert.deepEqual(sent, [{ type: `${D}/equipment_save`, equipment: ["oven", "grill"], cookware: [], asked: true, scripts: { oven: "script.backofen" } }]);
   el.remove();
 });
 

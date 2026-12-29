@@ -594,12 +594,11 @@ async def ws_cook_done(hass: HomeAssistant, connection: websocket_api.ActiveConn
 @websocket_api.async_response
 @journal_user
 async def ws_cook_ranking(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from .equipment import missing as equipment_missing  # noqa: PLC0415
     from .expiry import soon_days  # noqa: PLC0415
 
     book = await async_get_recipe_book(hass)
     recipes = book.as_list()
-    lacking = {r["id"] for r in recipes if equipment_missing(r, book.equipment)}  # 7.8 (#395): left out
+    lacking = {r["id"] for r in recipes if book.missing_equipment(r)}  # 7.8 (#395): left out
     ranked = [r for r in rank_recipes(recipes, stock_items(hass), soon_days(hass)) if r["recipe_id"] not in lacking]
     connection.send_result(msg["id"], {"recipes": ranked})
 

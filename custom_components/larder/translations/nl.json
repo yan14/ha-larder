@@ -500,7 +500,7 @@
               "feature_calories": "Toont hoeveel kilocalorieën zijn gegeten en weggegooid, voor zover de voedingswaarden bekend zijn.",
               "feature_pets": "Een eigen kant 🐾 voor voer, strooisel en dergelijke, met verbruik, voorspelling en eigen boodschappenlijst. Standaard uit.",
               "feature_appliances": "Apparaten met aankoopdatum, einde van de garantie, bon en handleiding (Meer → 🛡 Apparaten), met een herinnering voordat de garantie afloopt.",
-              "feature_label_print": "Na het opbergen een etiket afdrukken met je etikettenprinter in Home Assistant (Meer → 🏷 Etiketten afdrukken). Uit = geen vraag, geen gebeurtenis, geen afdruk. Het A4-etikettenvel blijft. Standaard uit.",
+              "feature_label_print": "Na het opbergen een etiket afdrukken met je etikettenprinter in Home Assistant (Meer → 🏷 Etikettenprinter instellen). Uit = geen vraag, geen gebeurtenis, geen afdruk. Het A4-etikettenvel blijft. Standaard uit.",
               "feature_people": "Laat zien wie iets heeft opgeborgen, gepakt of leeggemaakt en herinnert desgewenst alleen de persoon om wie het gaat (Meer → 👥 Personen). Uit = niets daarvan wordt getoond of extra bewaard. Standaard uit."
             }
           },

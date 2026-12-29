@@ -17,8 +17,7 @@ export function installRecipes(Dashboard, deps) {
       const res = await hass.callWS({ type: `${DOMAIN}/recipes` });
       this._recipes = Array.isArray(res && res.recipes) ? res.recipes : [];
       this._cookbooks = Array.isArray(res && res.cookbooks) ? res.cookbooks : []; // 7.7 (#391)
-      this._equipment = Array.isArray(res && res.equipment) ? res.equipment : null; // 7.8 (#395)
-      this._equipmentScripts = (res && res.equipment_scripts) || {}; // 7.17 (#415)
+      this._setEquipment(res); // 7.8 (#395), 7.17 (#415), 7.49 (#503)
     } catch {
       this._recipes = this._recipes || [];
     } finally {
@@ -712,6 +711,11 @@ export function installRecipes(Dashboard, deps) {
       }
       frag.append(cookbooks);
       frag.append(this.recipeFilterField()); // 7.9 (#389)
+      const news = this.equipmentNews(); // 7.49 (#503)
+      if (news) frag.append(news);
+      const byDevice = this.equipmentFilter(list);
+      if (byDevice.node) frag.append(byDevice.node);
+      list = byDevice.list;
     }
     list = this.applyCookbook(list);
     list = this.filterRecipes(list); // 7.9 (#389): the filter field
@@ -735,7 +739,7 @@ export function installRecipes(Dashboard, deps) {
     }
     if (this._recipeDiet) list = list.filter((r) => dietsOf(r).includes(this._recipeDiet));
     if (!this._recipes) frag.append(el("p", "note", "…")); // 7.36: still on their way
-    else if (!list.length) frag.append(el("p", "note", this._cookbook && (this._recipes || []).length ? recipeBookTexts(this._hass).cookbookEmpty : t.recipesEmpty));
+    else if (!list.length) frag.append(el("p", "note", this._recipeDevice && (this._recipes || []).length ? cooking2Texts(this._hass).filterNone : this._cookbook && (this._recipes || []).length ? recipeBookTexts(this._hass).cookbookEmpty : t.recipesEmpty));
     for (const recipe of list) frag.append(this._recipeNode(recipe, t));
     this._main.replaceChildren(frag);
   }
@@ -1233,6 +1237,7 @@ export function installRecipes(Dashboard, deps) {
       if (tags.length || (this._editing && (this._editing.tags || []).length)) payload.tags = tags; // empty clears them
     }
     if (this._equipmentField && this._equipmentField.changed()) payload.equipment = this._equipmentField.value(); // 7.8 (#395)
+    if (this._equipmentField && this._equipmentField.cookwareChanged()) payload.cookware = this._equipmentField.cookware(); // 7.49 (#503)
     if (this._translatedFrom) payload.original = this._translatedFrom; // 7.20 (#441)
     if (this._editing && this._editing.id) payload.recipe_id = this._editing.id;
     else if (this._editing && this._editing.source === "photo") payload.source = "photo";

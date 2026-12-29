@@ -3,6 +3,19 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.49.0
+
+Block 134: more kitchen equipment, and the menu *More* in order (#501, #503).
+
+- **More devices:** smoker, pizza oven, fire pit, steamer, rice cooker, waffle iron, bread maker, deep fryer, raclette/fondue, ice cream maker and dehydrator. If you ticked your equipment before, Larder asks once which of them you have; until then none counts as missing. Own names like *Smoker* or *Pizza oven* become the new entry and keep their script.
+- **Pots, pans & tins** as a group of their own: Dutch oven, roasting tin, wok, grill pan, cast-iron pan, baking dish, springform tin, pizza stone, tajine and own ones. Only a hint, a recipe is never left out for it.
+- **Get ready:** the cooking mode shows at the first step what you need, also a core thermometer.
+- **Recipe book:** filter by device or tin.
+- **Timers up to 24 hours** from the steps (*smoke for 12 hours*), before 6. The cooking mode and its timers go on after a restart of Home Assistant; a timer that ended meanwhile is reported right after the start.
+- **Menu More:** notifications, quick access, by voice, kitchen view and *Set up label printer* (was *Label printing*) are now under **Setup**, imports from Grocy and recipe apps under **Import**. All links still work.
+- **Fixed:** a recipe for the Dutch oven or the pizza oven asked for an oven, a gas grill was not recognised, *BBQ sauce* counted as a grill. *🔥 Preheat* works up to 500 °C for a pizza oven and up to 350 °C for a grill.
+- **For developers:** `larder/recipes` also returns `cookware` and `equipment_new`, `larder/equipment_save` takes `cookware` and `asked`; `larder_cooking_timer` carries `late` (seconds) when a timer ended during a restart.
+
 ## 7.48.0
 
 Block 133: one scan, one dialog (#502). Everything that worked before still does.

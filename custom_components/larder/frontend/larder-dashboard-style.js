@@ -365,7 +365,15 @@ export const STYLE = `
   .cooknotes { border-left: 4px solid var(--primary-color); padding: 4px 12px; margin: 0 0 12px; text-align: left; }
   .cooknotes p { margin: 4px 0; }
   .cookedfeedback { border: 1px solid var(--divider-color); border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; }
-  .equipmentpick { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .dialog .equipmentpick .checks, .equipmentpick .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 6px 4px; max-height: none; }
+  .equipmentpick .check { overflow-wrap: anywhere; gap: 4px; }
+  .equipmentpick summary { min-height: 36px; display: flex; align-items: center; cursor: pointer; color: var(--primary-color); }
+  .equipmentpick .grouphead { margin: 10px 0 4px; font-weight: 600; }
+  .equipmentnews .row2 { display: flex; flex-wrap: wrap; gap: 8px; }
+  .equipmentnews button { min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--divider-color); font: inherit; cursor: pointer; background: var(--card-background-color); color: var(--primary-text-color); }
+  .equipmentnews button.submit { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: transparent; }
+  .devicefilter select { width: 100%; min-height: 40px; border-radius: 10px; border: 1px solid var(--divider-color); padding: 6px 10px; font: inherit; background: var(--card-background-color); color: var(--primary-text-color); }
+  .cookready { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--primary-color) 12%, transparent); text-align: left; }
   .stepingredients { margin: 0 0 10px; padding-left: 20px; font-size: 1.05em; }
   .tile.withpic .tilepic { width: 100%; height: 64px; object-fit: cover; border-radius: 10px; }
   .row .rowpic { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; flex: none; }

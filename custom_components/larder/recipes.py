@@ -91,6 +91,7 @@ def build_instructions(
     seasonal: list[str] | None = None,
     equipment: list[str] | None = None,
     favorites: list[str] | None = None,
+    cookware: list[str] | None = None,
 ) -> str:
     lines = [
         "You suggest simple home-cooking ideas that use up food before it spoils.",
@@ -146,6 +147,7 @@ def build_instructions(
             if equipment
             else []
         ),
+        *([f"Cookware they also have (use it where it suits): {', '.join(cookware)}."] if cookware else []),  # 7.49 (#503)
         *(
             # 7.8 (#398): dishes the household likes – a hint for taste, not a list to repeat
             [f"Dishes the household likes (for its taste): {', '.join(favorites[:10])}."]
@@ -302,6 +304,7 @@ async def async_suggest_recipes(
         diets=list(getattr(estimator, "diets", []) or []),
         seasonal=(await async_get_season(hass)).now(dt_util.now().month, language),
         equipment=equipment_names(book.equipment),
+        cookware=equipment_names(book.cookware),
         favorites=[r["title"] for r in book.as_list() if r.get("favorite") or int(r.get("rating") or 0) >= 4],
     )
     try:

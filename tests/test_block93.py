@@ -37,13 +37,13 @@ def test_recognise_equipment() -> None:
     assert recognise({"steps": ["Im Mixtopf 10 Sek./Stufe 5 zerkleinern, Varoma"]}) == ["thermomix"]
     assert recognise({"steps": ["Cook in the Instant Pot for 8 minutes"]}) == ["pressure_cooker"]
     assert recognise({"steps": ["Zwiebeln in der Pfanne anbraten"]}) == []
-    assert recognise({"steps": ["Im Dörrautomat trocknen"]}, ["Dörrautomat"]) == ["Dörrautomat"]
-    assert clean_equipment(["Oven", "oven", " Dörrautomat ", "", "x" * 40]) == ["oven", "Dörrautomat", "x" * 30]
+    assert recognise({"steps": ["Im Entsafter pressen"]}, ["Entsafter"]) == ["Entsafter"]
+    assert clean_equipment(["Oven", "oven", " Entsafter ", "", "x" * 40]) == ["oven", "Entsafter", "x" * 30]
     recipe = {"steps": ["Im Backofen backen", "In der Mikrowelle schmelzen"]}
     assert missing(recipe, None) == [] and missing(recipe, []) == []
     assert missing(recipe, ["oven"]) == ["microwave"]
     assert needs({**recipe, "equipment": []}) == [] and missing({**recipe, "equipment": []}, ["oven"]) == []
-    assert equipment_names(["airfryer", "Dörrautomat"]) == ["air fryer", "Dörrautomat"] and equipment_names([]) is None
+    assert equipment_names(["airfryer", "Entsafter"]) == ["air fryer", "Entsafter"] and equipment_names([]) is None
 
 
 async def test_equipment_in_the_book(hass: HomeAssistant, hass_ws_client, hass_admin_user) -> None:
@@ -58,10 +58,10 @@ async def test_equipment_in_the_book(hass: HomeAssistant, hass_ws_client, hass_a
     assert kept["equipment"] == ["oven"]  # editing without the field keeps it
     data = await _recipes(hass, hass_ws_client)
     assert data["equipment"] is None and data["recipes"][0]["needs"] == ["oven"] and "missing_equipment" not in data["recipes"][0]
-    res = await _ws(hass, hass_ws_client, type="larder/equipment_save", equipment=["airfryer", "Dörrautomat"])
-    assert res["result"]["equipment"] == ["airfryer", "Dörrautomat"]
+    res = await _ws(hass, hass_ws_client, type="larder/equipment_save", equipment=["airfryer", "Entsafter"])
+    assert res["result"]["equipment"] == ["airfryer", "Entsafter"]
     data = await _recipes(hass, hass_ws_client)
-    assert data["equipment"] == ["airfryer", "Dörrautomat"] and data["recipes"][0]["missing_equipment"] == ["oven"]
+    assert data["equipment"] == ["airfryer", "Entsafter"] and data["recipes"][0]["missing_equipment"] == ["oven"]
     # left out of the ideas from the book
     ranked = (await _ws(hass, hass_ws_client, type="larder/cook_ranking"))["result"]["recipes"]
     assert pommes["id"] not in [r["recipe_id"] for r in ranked]

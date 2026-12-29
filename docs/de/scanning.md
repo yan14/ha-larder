@@ -85,7 +85,7 @@ Seit 7.44, **standardmäßig aus**. Mit einem Etikettendrucker in Home Assistant
 
 1. **Einstellungen → Geräte & Dienste → Larder → Konfigurieren → Funktionen → Etikett gleich mitdrucken** einschalten.
 2. Den Blueprint **Larder – print label** importieren und bei *Print* die Aktion deines Druckers eintragen (Beispiele unten).
-3. **Mehr → 🏷 Etikettendruck** (Administratoren): *jedes Mal fragen* oder *sofort drucken*, wofür (von Anfang an Dosen und Beutel), in welchen Bereichen und die Größe. **Testetikett drucken** probiert alles aus.
+3. **Mehr → 🏷 Etikettendrucker einrichten** (Administratoren): *jedes Mal fragen* oder *sofort drucken*, wofür (von Anfang an Dosen und Beutel), in welchen Bereichen und die Größe. **Testetikett drucken** probiert alles aus.
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fprint_label.yaml)
 

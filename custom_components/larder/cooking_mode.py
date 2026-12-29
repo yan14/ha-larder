@@ -21,15 +21,21 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.start import async_at_started
+from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
+from .equipment import missing_cookware, needs, needs_cookware, needs_thermometer
 from .errors import send_error
 from .journal import journal_user
+from .storage_guard import load_guarded
 
 DATA_COOKING = "cooking_mode"
 EVENT_TIMER = f"{DOMAIN}_cooking_timer"
 MAX_TIMERS = 6
-MAX_SECONDS = 6 * 3600
+MAX_SECONDS = 24 * 3600  # 7.49 (#503): a smoker takes its time
+STORAGE_KEY = f"{DOMAIN}.cooking"  # 7.49: a timer survives a restart of Home Assistant
+KEEP_SECONDS = 48 * 3600
 
 # "20 Minuten", "10–12 min", "1 Stunde", "1 1/2 hours", "45 mins", "2 heures", "30 minuten", "1 uur"
 _DURATION = re.compile(
@@ -75,6 +81,15 @@ def step_timers(step: str) -> list[dict[str, Any]]:
     return out[:3]
 
 
+def get_ready(recipe: dict[str, Any], book: Any) -> list[dict[str, Any]]:
+    """7.49 (#503): what to get ready before the first step: devices, cookware, a thermometer."""
+    lacking = {*book.missing_equipment(recipe), *missing_cookware(recipe, book.cookware)}
+    names = [*needs(recipe, book.equipment), *needs_cookware(recipe, book.cookware)]
+    if needs_thermometer(recipe):
+        names.append("thermometer")
+    return [{"key": key, **({"missing": True} if key in lacking else {})} for key in names]
+
+
 class CookingMode:
     """The one cooking session of the household (a new start replaces it)."""
 
@@ -83,6 +98,7 @@ class CookingMode:
         self.session: dict[str, Any] | None = None
         self._listeners: list[Callable[[dict[str, Any] | None], None]] = []
         self._cancel: dict[str, Callable[[], None]] = {}
+        self._store: Store[dict[str, Any]] = Store(hass, 1, STORAGE_KEY)
 
     # ----- state -----
 
@@ -108,8 +124,38 @@ class CookingMode:
 
         return remove
 
+    async def async_load(self) -> None:
+        """7.49 (#503): go on after a restart. What ended meanwhile is said as soon as Home Assistant runs."""
+        load_guarded(await self._store.async_load(), self._load_data, "cooking")
+        if self.session is not None:
+            async_at_started(self.hass, self._resume)
+
+    def _load_data(self, data: dict[str, Any]) -> None:
+        session = data.get("session")
+        if not isinstance(session, dict) or not isinstance(session.get("steps"), list):
+            return
+        timers = [
+            t for t in session.get("timers") or []
+            if isinstance(t, dict) and t.get("id") and isinstance(t.get("ends"), int | float) and isinstance(t.get("name"), str)
+        ]
+        newest = max([float(session.get("started") or 0), *(t["ends"] for t in timers)])
+        if time.time() - newest < KEEP_SECONDS:
+            self.session = {**session, "timers": timers, "step": int(session.get("step") or 0), "title": str(session.get("title") or "")}
+
+    @callback
+    def _resume(self, _hass: HomeAssistant) -> None:
+        now = time.time()
+        for timer in list((self.session or {}).get("timers") or []):
+            if timer.get("done") or timer["id"] in self._cancel:
+                continue
+            if timer["ends"] <= now:
+                self._finish(timer["id"])
+            else:
+                self._cancel[timer["id"]] = async_call_later(self.hass, timer["ends"] - now, partial(self._finished_at, timer["id"]))
+
     @callback
     def _changed(self) -> None:
+        self.hass.async_create_task(self._store.async_save({"session": self.session} if self.session else {}), "larder cooking")
         state = self.state()
         for listener in list(self._listeners):
             listener(state)
@@ -145,6 +191,7 @@ class CookingMode:
             "timers": [],
             "user": user,
             "started": time.time(),
+            **({"ready": ready} if (ready := get_ready(recipe, book)) else {}),  # 7.49 (#503)
         }
         self._changed()
         return self.state()
@@ -218,9 +265,13 @@ class CookingMode:
         timer["done"] = True
         from .voice import timer_done_text  # noqa: PLC0415
 
+        late = round(time.time() - timer["ends"])
         self.hass.bus.async_fire(
             EVENT_TIMER,
-            {"name": timer["name"], "recipe": self.session["title"], "message": timer_done_text(self.hass, timer["name"])},
+            {
+                "name": timer["name"], "recipe": self.session["title"], "message": timer_done_text(self.hass, timer["name"]),
+                **({"late": late} if late > 60 else {}),  # 7.49: it ended while Home Assistant was restarting
+            },
         )
         self._changed()
 

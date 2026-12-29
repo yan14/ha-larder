@@ -63,6 +63,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 ## 🍳 Cooking and planning
 
 - [recipe book](recipes.md#recipe-book) with *fits the stock* and substitutes from the stock
+- [kitchen equipment](recipes.md#cooked-equipment-and-amounts) from the oven to the smoker, plus pots and tins: Larder shows what a recipe needs
 - recipes from a photo ✨, PDF ✨ or link, ideas from leftovers ✨
 - [cooking mode](recipes.md#cooking-mode) step by step with timers, also by voice, and a [kitchen view](recipes.md#kitchen-view) for a wall tablet
 - scaling portions, nutrition per serving, diets and allergens

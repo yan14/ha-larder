@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .equipment import recognise
+from .equipment import canonical, recognise
 
 MODES: dict[str, re.Pattern[str]] = {
     key: re.compile(pattern, re.IGNORECASE)
@@ -28,6 +28,7 @@ _TEMP = re.compile(
 # the temperature inside the food is not the one of the oven
 _CORE = re.compile(r"kern\w*\W+(?:\w+\W+){0,3}$|(?:core|internal|kerntemperatuur|à\s+c(?:œ|oe)ur)\W+(?:\w+\W+){0,3}$", re.IGNORECASE)
 MIN_C, MAX_C = 40, 300
+MAX_BY = {"pizza_oven": 500, "grill": 350}  # 7.49 (#503): what gets hotter than an oven
 
 
 def step_heat(step: str, own: list[str] | None = None) -> dict[str, Any] | None:
@@ -41,7 +42,7 @@ def step_heat(step: str, own: list[str] | None = None) -> dict[str, Any] | None:
         unit = (match.group(2) or match.group(3) or "C")[0].upper()
         if unit == "F":
             value = round((value - 32) * 5 / 9 / 5) * 5
-        if not MIN_C <= value <= MAX_C or _CORE.search(text[: match.start()]):
+        if not MIN_C <= value <= MAX_BY.get(needs[0], MAX_C) or _CORE.search(text[: match.start()]):
             continue
         # "180 °C Ober-/Unterhitze (160 °C Umluft)": the mode closest to this temperature
         near = [(min(abs(m.start() - match.end()), abs(match.start() - m.end())), key) for key, p in MODES.items() for m in p.finditer(text)]
@@ -52,4 +53,5 @@ def step_heat(step: str, own: list[str] | None = None) -> dict[str, Any] | None:
 def clean_scripts(values: dict[str, Any] | None, equipment: list[str] | None) -> dict[str, str]:
     """{"oven": "script.backofen"} – only for equipment the household has."""
     have = set(equipment or [])
-    return {k: v for k, v in (values or {}).items() if k in have and isinstance(v, str) and re.fullmatch(r"script\.[a-z0-9_]+", v)}
+    named = {canonical(k): v for k, v in (values or {}).items()}  # 7.49: an own "Smoker" keeps its script
+    return {k: v for k, v in named.items() if k in have and isinstance(v, str) and re.fullmatch(r"script\.[a-z0-9_]+", v)}

@@ -70,7 +70,8 @@ Wo finde ich was, und wer darf was? Die Details stehen auf den verlinkten Seiten
 | eine Buchung rückgängig machen | **↩ Rückgängig** in der Meldung direkt danach (2 Minuten) oder **Mehr → 📒 Journal** 🔑 ([Journal](dashboard.md#journal)) |
 | Larder ausprobieren, ohne es zu installieren | die [Online-Demo](https://yan14.github.io/ha-larder/?lang=de&tour=1) mit kurzer Einführung |
 | eine Fehlermeldung oder Protokoll-Warnung verstehen, einen Fehler melden | [Probleme lösen und Fehler melden](troubleshooting.md#probleme-lösen-und-fehler-melden) |
-| Bereiche (mit ihrer Lagerart), Abteilungen (auch eigene), Größen, eigene Felder, Export, Import aus Grocy, Einstellungen ändern | **Mehr → Einrichtung** 🔑 |
+| Bereiche (mit ihrer Lagerart), Abteilungen (auch eigene), Größen, eigene Felder, Küchengeräte, Export, Einstellungen ändern | **Mehr → Einrichtung** 🔑 |
+| aus Grocy, Paprika, Mealie, Tandoor oder Cooklang umziehen | **Mehr → Übernehmen** 🔑 |
 
 Alles Weitere steht unter **Mehr**; auf der Seite **Vorrat** ordnet **Gruppiert nach** nach Bereich, Fach oder Kategorie.
 

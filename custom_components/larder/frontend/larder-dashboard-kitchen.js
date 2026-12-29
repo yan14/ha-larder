@@ -460,6 +460,8 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
       if (stepIngredients) body.append(stepIngredients);
       const notes = at === 0 && this.cookingNotes ? this.cookingNotes(session) : null; // 7.18 (#416)
       if (notes) body.prepend(notes);
+      const ready = at === 0 && this.cookReady ? this.cookReady(session) : null; // 7.49 (#503)
+      if (ready) body.prepend(ready);
       const timers = el("div", "cookstarts");
       if (step.heat) {
         // 7.17 (#415): the script of the equipment, only by tap
@@ -492,7 +494,7 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     const minutes = el("input");
     minutes.type = "number";
     minutes.min = "1";
-    minutes.max = "360";
+    minutes.max = "1440";
     minutes.value = "10";
     minutes.dataset.f = "cook-timer-minutes";
     minutes.setAttribute("aria-label", t.timerMinutes);

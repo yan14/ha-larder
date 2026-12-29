@@ -2,7 +2,7 @@
  * Larder dashboard (7.44, #268): print a label when something is put away.
  *
  * Only while the feature "label_print" is on (off by default): the question after putting away, "print label" at an entry
- * and More → 🏷 Label printing. Larder hands the label to an automation (blueprint print_label), it knows no printer.
+ * and More → 🏷 Set up label printer. Larder hands the label to an automation (blueprint print_label), it knows no printer.
  */
 
 const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
@@ -11,12 +11,12 @@ const { blueprintImportUrl } = await import(`./larder-dashboard-simple.js${new U
 
 const TEXT = {
   de: {
-    menu: "🏷 Etikettendruck", title: "🏷 Etikettendruck", entry: "🏷 Etikett drucken",
+    menu: "🏷 Etikettendrucker einrichten", title: "🏷 Etikettendrucker einrichten", entry: "🏷 Etikett drucken",
     ask: (name) => `🏷 Etikett für ${name} drucken?`, askMore: (n, names) => `🏷 ${n} Etiketten drucken? ${names}`,
     yes: "Drucken", no: "Nein", close: "Schließen",
     sent: (n) => (n === 1 ? "🏷 Etikett an den Drucker gegeben." : `🏷 ${n} Etiketten an den Drucker gegeben.`),
     nothing: "Kein Etikett nötig: Da ist nichts mehr drin.", already: "Schon auf einem anderen Gerät gedruckt.",
-    nobody: "Noch nimmt keine Automation die Etiketten entgegen. Ein Administrator richtet sie unter Mehr → 🏷 Etikettendruck ein.",
+    nobody: "Noch nimmt keine Automation die Etiketten entgegen. Ein Administrator macht das unter „Mehr → 🏷 Etikettendrucker einrichten“.",
     failed: (name, why) => `⚠ Etikett für ${name} nicht gedruckt. ${why} Eingelagert ist trotzdem alles.`,
     why: { timeout: "Der Drucker hat nicht geantwortet.", condition: "Die Bedingung im Blueprint war nicht erfüllt, zum Beispiel weil der Drucker aus ist." }, other: (e) => (e ? `Meldung: ${e}.` : ""),
     intro: "Larder macht aus jedem neuen Eintrag ein fertiges Etikett und gibt es an eine Automation weiter. Die schickt es an deinen Drucker.",
@@ -30,12 +30,12 @@ const TEXT = {
     error: "Das hat gerade nicht geklappt.",
   },
   en: {
-    menu: "🏷 Label printing", title: "🏷 Label printing", entry: "🏷 Print label",
+    menu: "🏷 Set up label printer", title: "🏷 Set up label printer", entry: "🏷 Print label",
     ask: (name) => `🏷 Print a label for ${name}?`, askMore: (n, names) => `🏷 Print ${n} labels? ${names}`,
     yes: "Print", no: "No", close: "Close",
     sent: (n) => (n === 1 ? "🏷 Label handed to the printer." : `🏷 ${n} labels handed to the printer.`),
     nothing: "No label needed: there is nothing in it any more.", already: "Already printed on another device.",
-    nobody: "No automation takes the labels yet. An administrator sets it up under More → 🏷 Label printing.",
+    nobody: "No automation takes the labels yet. An administrator sets it up under More → 🏷 Set up label printer.",
     failed: (name, why) => `⚠ The label for ${name} was not printed. ${why} Everything is put away all the same.`,
     why: { timeout: "The printer did not answer.", condition: "The condition in the blueprint did not hold, for example because the printer is off." }, other: (e) => (e ? `Message: ${e}.` : ""),
     intro: "Larder turns every new entry into a finished label and hands it to an automation, which sends it to your printer.",
@@ -49,12 +49,12 @@ const TEXT = {
     error: "That did not work just now.",
   },
   fr: {
-    menu: "🏷 Impression d'étiquettes", title: "🏷 Impression d'étiquettes", entry: "🏷 Imprimer l'étiquette",
+    menu: "🏷 Configurer l'imprimante d'étiquettes", title: "🏷 Configurer l'imprimante d'étiquettes", entry: "🏷 Imprimer l'étiquette",
     ask: (name) => `🏷 Imprimer une étiquette pour ${name} ?`, askMore: (n, names) => `🏷 Imprimer ${n} étiquettes ? ${names}`,
     yes: "Imprimer", no: "Non", close: "Fermer",
     sent: (n) => (n === 1 ? "🏷 Étiquette transmise à l'imprimante." : `🏷 ${n} étiquettes transmises à l'imprimante.`),
     nothing: "Pas d'étiquette nécessaire : il n'y a plus rien dedans.", already: "Déjà imprimée sur un autre appareil.",
-    nobody: "Aucune automatisation ne prend encore les étiquettes. Un administrateur la configure sous Plus → 🏷 Impression d'étiquettes.",
+    nobody: "Aucune automatisation ne prend encore les étiquettes. Un administrateur la configure sous Plus → 🏷 Configurer l'imprimante d'étiquettes.",
     failed: (name, why) => `⚠ L'étiquette pour ${name} n'a pas été imprimée. ${why} Tout est rangé quand même.`,
     why: { timeout: "L'imprimante n'a pas répondu.", condition: "La condition du blueprint n'était pas remplie, par exemple parce que l'imprimante est éteinte." }, other: (e) => (e ? `Message : ${e}.` : ""),
     intro: "Larder fait de chaque nouvelle entrée une étiquette prête et la transmet à une automatisation, qui l'envoie à votre imprimante.",
@@ -68,12 +68,12 @@ const TEXT = {
     error: "Cela n'a pas marché.",
   },
   nl: {
-    menu: "🏷 Etiketten afdrukken", title: "🏷 Etiketten afdrukken", entry: "🏷 Etiket afdrukken",
+    menu: "🏷 Etikettenprinter instellen", title: "🏷 Etikettenprinter instellen", entry: "🏷 Etiket afdrukken",
     ask: (name) => `🏷 Etiket voor ${name} afdrukken?`, askMore: (n, names) => `🏷 ${n} etiketten afdrukken? ${names}`,
     yes: "Afdrukken", no: "Nee", close: "Sluiten",
     sent: (n) => (n === 1 ? "🏷 Etiket aan de printer gegeven." : `🏷 ${n} etiketten aan de printer gegeven.`),
     nothing: "Geen etiket nodig: er zit niets meer in.", already: "Al op een ander apparaat afgedrukt.",
-    nobody: "Nog geen automatisering neemt de etiketten aan. Een beheerder stelt die in onder Meer → 🏷 Etiketten afdrukken.",
+    nobody: "Nog geen automatisering neemt de etiketten aan. Een beheerder stelt die in onder Meer → 🏷 Etikettenprinter instellen.",
     failed: (name, why) => `⚠ Het etiket voor ${name} is niet afgedrukt. ${why} Alles is toch opgeborgen.`,
     why: { timeout: "De printer heeft niet geantwoord.", condition: "Aan de voorwaarde in de blueprint was niet voldaan, bijvoorbeeld omdat de printer uit staat." }, other: (e) => (e ? `Melding: ${e}.` : ""),
     intro: "Larder maakt van elk nieuw item een kant-en-klaar etiket en geeft het aan een automatisering. Die stuurt het naar je printer.",
@@ -224,7 +224,7 @@ export function installLabelPrint(Dashboard, { el, DOMAIN }) {
     }
   };
 
-  // ----- More → 🏷 Label printing (administrators) -----
+  // ----- More → 🏷 Set up label printer (administrators) -----
 
   proto.openLabelPrint = async function openLabelPrint() {
     const hass = this._hass;

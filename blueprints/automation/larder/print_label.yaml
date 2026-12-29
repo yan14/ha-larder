@@ -2,7 +2,7 @@ blueprint:
   name: Larder – print label
   description: >
     Hands a label from Larder to your label printer. Switch on "Print a label right away" in the settings of Larder
-    first (Features), then choose size and occasion under More → Label printing.
+    first (Features), then choose size and occasion under More → Set up label printer.
     Your actions can use these variables: image_url (finished picture, black and white, valid for one hour),
     width and height (pixels), product, best_before_text, stored_text, place, qr, kind, reason (put_away, again, test).
     Ein Etikett von Larder an den Etikettendrucker geben.

@@ -25,7 +25,19 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DIETS, DOMAIN
-from .equipment import clean_equipment, missing as equipment_missing, needs as equipment_needs, recognise
+from .equipment import (
+    FIRST,
+    KNOWN,
+    clean_cookware,
+    clean_equipment,
+    missing as equipment_missing,
+    missing_cookware,
+    needs as equipment_needs,
+    needs_cookware,
+    recognise,
+    recognise_cookware,
+    split_cookware,
+)
 from .journal import journal_user
 from .preheat import clean_scripts
 from .singleton import async_singleton
@@ -146,6 +158,8 @@ class RecipeBook:
         self.cookbooks: list[dict[str, Any]] = []  # 7.7 (#391)
         self.equipment: list[str] | None = None  # 7.8 (#395): None = not ticked yet
         self.equipment_scripts: dict[str, str] = {}  # 7.17 (#415): equipment → script to preheat it
+        self.cookware: list[str] = []  # 7.49 (#503): only for hints
+        self.equipment_asked: list[str] = list(FIRST)  # 7.49: the known devices the household was asked about
 
     async def async_load(self) -> None:
         load_guarded(await self._store.async_load(), self._load_data, "recipes")  # 6.34 (#334)
@@ -156,6 +170,10 @@ class RecipeBook:
         self.cookbooks = [c for c in data.get("cookbooks") or [] if isinstance(c, dict) and c.get("id") and c.get("name")]
         equipment = data.get("equipment")
         self.equipment = clean_equipment(equipment) if isinstance(equipment, list) else None
+        # 7.49 (#503): an own "Wok" among the devices is cookware now
+        self.cookware = clean_cookware([*(data.get("cookware") or []), *split_cookware(equipment if isinstance(equipment, list) else None)])
+        asked = data.get("equipment_asked")
+        self.equipment_asked = [k for k in KNOWN if k in asked] if isinstance(asked, list) else list(FIRST)
         scripts = data.get("equipment_scripts")
         self.equipment_scripts = clean_scripts(scripts if isinstance(scripts, dict) else None, self.equipment)
 
@@ -166,6 +184,8 @@ class RecipeBook:
                 "cookbooks": self.cookbooks,
                 **({"equipment": self.equipment} if self.equipment is not None else {}),
                 **({"equipment_scripts": self.equipment_scripts} if self.equipment_scripts else {}),
+                **({"cookware": self.cookware} if self.cookware else {}),
+                **({"equipment_asked": self.equipment_asked} if self.equipment_asked != list(FIRST) else {}),
             }
         )
 
@@ -190,6 +210,7 @@ class RecipeBook:
         tags: list[str] | None = None,
         image_url: str | None = None,
         equipment: list[str] | None = None,
+        cookware: list[str] | None = None,
         mealie_id: str | None = None,
         note: str | None = None,
         original: dict[str, Any] | None = None,
@@ -233,6 +254,12 @@ class RecipeBook:
                 recipe["equipment"] = chosen
         elif existing and isinstance(existing.get("equipment"), list):
             recipe["equipment"] = existing["equipment"]
+        if cookware is not None:  # 7.49 (#503): the same for cookware
+            picked = clean_cookware(cookware)
+            if [c.casefold() for c in picked] != [c.casefold() for c in recognise_cookware(recipe, self.cookware)]:
+                recipe["cookware"] = picked
+        elif existing and isinstance(existing.get("cookware"), list):
+            recipe["cookware"] = existing["cookware"]
         self._recipes[recipe["id"]] = recipe
         await self._async_write()
         return recipe
@@ -303,7 +330,22 @@ class RecipeBook:
         await self._async_write()
         return target
 
-    async def async_set_equipment(self, equipment: list[str], scripts: dict[str, str] | None = None) -> list[str]:
+    def missing_equipment(self, recipe: dict[str, Any]) -> list[str]:
+        """What the household lacks for a recipe – devices it was not asked about yet are not missing (7.49)."""
+        return equipment_missing(recipe, self.equipment, self.equipment_asked)
+
+    @property
+    def equipment_new(self) -> list[str]:
+        """Devices Larder learned since the household ticked its equipment ([] while it ticked nothing)."""
+        have = self.equipment or []
+        return [k for k in KNOWN if k not in self.equipment_asked and k not in have] if have else []
+
+    async def async_set_equipment(
+        self, equipment: list[str], scripts: dict[str, str] | None = None, cookware: list[str] | None = None, asked: bool = False
+    ) -> list[str]:
+        self.cookware = clean_cookware([*(self.cookware if cookware is None else cookware), *split_cookware(equipment)])
+        if asked:
+            self.equipment_asked = list(KNOWN)
         self.equipment = clean_equipment(equipment)
         self.equipment_scripts = clean_scripts(self.equipment_scripts if scripts is None else scripts, self.equipment)
         await self._async_write()
@@ -467,8 +509,12 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         extra: dict[str, Any] = {}
         if needs := equipment_needs(recipe, book.equipment):  # 7.8 (#395)
             extra["needs"] = needs
-        if lacking := equipment_missing(recipe, book.equipment):
+        if lacking := book.missing_equipment(recipe):
             extra["missing_equipment"] = lacking
+        if ware := needs_cookware(recipe, book.cookware):  # 7.49 (#503): only a hint
+            extra["needs_cookware"] = ware
+        if lacking := missing_cookware(recipe, book.cookware):
+            extra["missing_cookware"] = lacking
         if recipe.get("cooked"):  # 7.8 (#394): the photos of the plates
             extra["cooked"] = [{**e, **({"plate_url": url} if e.get("plate") and (url := pictures.url(e["plate"])) else {})} for e in recipe["cooked"]]
         recipes.append(
@@ -480,7 +526,16 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
             }
         )
     cookbooks = [{**c, "recipe_ids": book.cookbook_recipes(c), "kind": "picked" if "recipe_ids" in c else "filter"} for c in book.cookbooks]
-    connection.send_result(msg["id"], {"recipes": recipes, "cookbooks": cookbooks, "equipment": book.equipment, "equipment_scripts": book.equipment_scripts})
+    connection.send_result(msg["id"], {"recipes": recipes, "cookbooks": cookbooks, **_household(book)})
+
+
+def _household(book: RecipeBook) -> dict[str, Any]:
+    return {
+        "equipment": book.equipment,
+        "equipment_scripts": book.equipment_scripts,
+        "cookware": book.cookware,
+        "equipment_new": book.equipment_new,
+    }
 
 
 @websocket_api.websocket_command(
@@ -497,7 +552,8 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
         vol.Optional("source", default="manual"): vol.In(["manual", "ai", "photo", "link", "text", "mealie", "import"]),
         vol.Optional("url"): vol.Any(None, vol.All(str, vol.Length(max=500), vol.Match(r"^https?://"))),
         vol.Optional("image_url"): vol.Any(None, vol.All(str, vol.Length(max=1000), vol.Match(r"^https://"))),
-        vol.Optional("equipment"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=30)),
+        vol.Optional("equipment"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=60)),
+        vol.Optional("cookware"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=60)),
         vol.Optional("note"): vol.All(str, vol.Length(max=MAX_NOTE)),  # 7.18 (#416)
         # 7.20 (#441): what a recipe translated before saving said
         vol.Optional("original"): {
@@ -529,6 +585,7 @@ async def ws_recipe_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
             tags=msg.get("tags"),
             image_url=msg.get("image_url"),
             equipment=msg.get("equipment"),
+            cookware=msg.get("cookware"),
             note=msg.get("note"),
             original=msg.get("original"),
         )
@@ -703,7 +760,9 @@ async def ws_cookbook_delete(hass: HomeAssistant, connection: websocket_api.Acti
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/equipment_save",
-        vol.Required("equipment"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=40)),
+        vol.Required("equipment"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=60)),
+        vol.Optional("cookware"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=60)),
+        vol.Optional("asked", default=False): bool,
         vol.Optional("scripts"): {str: vol.All(str, vol.Match(r"^script\.[a-z0-9_]+$"))},  # 7.17 (#415)
     }
 )
@@ -713,5 +772,5 @@ async def ws_cookbook_delete(hass: HomeAssistant, connection: websocket_api.Acti
 async def ws_equipment_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """7.8 (#395): what the household has in the kitchen."""
     book = await async_get_recipe_book(hass)
-    equipment = await book.async_set_equipment(msg["equipment"], msg.get("scripts"))
-    connection.send_result(msg["id"], {"equipment": equipment, "equipment_scripts": book.equipment_scripts})
+    await book.async_set_equipment(msg["equipment"], msg.get("scripts"), msg.get("cookware"), msg["asked"])
+    connection.send_result(msg["id"], _household(book))

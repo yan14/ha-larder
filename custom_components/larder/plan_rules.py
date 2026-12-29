@@ -185,12 +185,11 @@ async def async_fill_week(hass: HomeAssistant, days: int = 7, start: date | None
     rules = (await async_get_plan_rules(hass)).rules
     estimator = await async_get_estimator(hass)
     diets = list(getattr(estimator, "diets", []) or [])
-    from .equipment import missing as equipment_missing  # noqa: PLC0415
 
     recipe_book = await async_get_recipe_book(hass)
     book = [
         r for r in recipe_book.as_list()
-        if fits_diets(r.get("diets"), diets) and not equipment_missing(r, recipe_book.equipment)  # 7.8 (#395)
+        if fits_diets(r.get("diets"), diets) and not recipe_book.missing_equipment(r)  # 7.8 (#395)
     ]
     plan = await async_get_plan(hass)
     meals = meals_of(hass)
