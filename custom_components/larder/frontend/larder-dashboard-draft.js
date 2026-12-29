@@ -97,6 +97,7 @@ export function installDraft(Dashboard, { el }) {
     if (type === "putaway") return this.openPutAway({ noScan: true, unknown: data.unknown });
     if (type === "placed") return this.openPlacedCreate(data.items, { ...data.options, auto: false, values: data.values });
     if (type === "putlist") return this.openPutAwayList(data.devices, { newIds: data.newIds || [], values: data.values });
+    if (type === "vessel") return this.openVessel({ kind: data.kind, values: data }); // 7.48 (#502)
     if (type === "items") return this.openItemsDialog(data.kind, { ...(data.preset || {}), values: data });
     this.clearDraft();
     return null;

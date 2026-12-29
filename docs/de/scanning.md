@@ -22,7 +22,7 @@ In der Home Assistant App (**iOS und Android**) hat das Dashboard **einen 📷-K
 - **Fach-Etikett:** die [Fach-Ansicht](#fächer).
 
 - **Bekannte Dose:** ihre Karte öffnet sich, eine leere Dose gleich mit dem Befüllen-Dialog. Das Ereignis `larder_dose_scanned` wird wie bei jedem Scan ausgelöst.
-- **Noch nicht angelegter Zwilling-Code** (Administratoren): der Dialog **Dose hinzufügen** öffnet sich, der Code ist schon eingetragen.
+- **Noch nicht angelegter Zwilling-Code** (Administratoren): der Dialog **[Neue Dose](containers.md#neue-dose-in-einem-schritt)** öffnet sich, der Code ist schon verbunden.
 - **Alles andere:** der Scanner meldet „Kein Larder-Code“ und bleibt für den nächsten Versuch offen.
 
 Der Knopf erscheint nur in der App auf einem Gerät mit Kamera, nicht im Browser am PC. Außerhalb der App nimmst du für eigene Codes die Kamera-App und für Zwilling-Codes den [iOS-Kurzbefehl](#ios-kurzbefehl-für-die-originalen-zwilling-codes).
@@ -151,19 +151,17 @@ rest_command:
 
 ## NFC-Tags
 
-<p align="center"><img src="../images/add-dialog-nfc-de.png" width="560" alt="Dose hinzufügen: NFC-Tag scannen"></p>
-
 Statt einen QR-Code zu drucken, kannst du einen NFC-Tag auf die Dose kleben. Dafür werden die **Tags** von Home Assistant genutzt: Jeder Scan löst ein `tag_scanned`-Ereignis aus, und die Integration merkt sich, welcher Tag zu welcher Dose gehört. Tags mit einem Namen unter Einstellungen → Tags (für etwas anderes genutzt) werden ignoriert.
 
-**Sticker beschreiben** (5.3.1). Überall, wo Larder einen neuen Sticker beschreibt – *＋ → Neuen NFC-Tag beschreiben*, **✍ Neuen Sticker beschreiben** auf der Karte einer Dose ohne Tag, **✍ Sticker beschreiben** in einem Fach, NFC für mehrere Beutel –, kommt ein eigener Schritt: **📡 Jetzt beschreiben** öffnet das Fenster der App, **📡 Nochmal beschreiben**, falls keins aufging, **Fertig** geht weiter (bei einer neuen Dose zum Befüllen). Einen leeren Sticker kann man nicht *scannen* (das Handy liest nur beschriebene Tags); *NFC-Tag scannen* weist darauf hin und verweist aufs Beschreiben.
+**Sticker beschreiben** (5.3.1). Überall, wo Larder einen neuen Sticker beschreibt – im Dialog *Neue Dose* und beim Anlegen von Beuteln, **✍ Neuen Sticker beschreiben** auf der Karte einer Dose ohne Tag, **✍ Sticker beschreiben** in einem Fach, NFC für mehrere Beutel –, kommt ein eigener Schritt: **📡 Jetzt beschreiben** öffnet das Fenster der App, **📡 Nochmal beschreiben**, falls keins aufging, **Fertig** geht weiter. Einen leeren Sticker kann man nicht *scannen* (das Handy liest nur beschriebene Tags); deshalb gibt es einen eigenen Knopf zum Beschreiben.
 
-**Neuer Tag? Einfach scannen** (5.3). Ein Tag, den Larder noch nicht kennt, fragt **📡 Neuer NFC-Tag – wofür ist er?**: für ein **Fach** (Bereich und Fach, mit den benutzten Fächern als Vorschlag), für eine **Dose** (Administratoren), seit 6.23 **🔌 Als Akku** (siehe [Batterien & Akkus](household.md#batterien--akkus)), seit 6.20 **📲 Als Schnellzugriff** (öffnet Einräumen, Entnehmen, Hinzufügen oder Einkaufen, siehe [Schnellzugriff](gut-zu-wissen.md#schnellzugriff)) oder **Ignorieren** (nie wieder fragen). Ist das Dashboard offen, erscheint die Frage dort, sonst bekommt das scannende Handy eine Benachrichtigung, die sie öffnet (Einstellung *NFC: Handy benachrichtigen*). Dazu wird das Ereignis `larder_unknown_tag` (`tag_id`, `scanned_by`) ausgelöst.
+**Neuer Tag? Einfach scannen** (5.3). Ein Tag, den Larder noch nicht kennt, fragt **📡 Neuer NFC-Tag – wofür ist er?**: seit 7.48 zuerst **🥡 Neue Dose** (Administratoren) und **🛍 Neuer Beutel**, beides [in einem Schritt](containers.md#neue-dose-in-einem-schritt) angelegt, befüllt und verbunden; sonst für ein **Fach** (Bereich und Fach, mit den benutzten Fächern als Vorschlag), für eine **vorhandene Dose** (Administratoren), seit 6.23 **🔌 Als Akku** (siehe [Batterien & Akkus](household.md#batterien--akkus)), seit 6.20 **📲 Als Schnellzugriff** (öffnet Einräumen, Entnehmen, Hinzufügen oder Einkaufen, siehe [Schnellzugriff](gut-zu-wissen.md#schnellzugriff)) oder **Ignorieren** (nie wieder fragen). Ist das Dashboard offen, erscheint die Frage dort, sonst bekommt das scannende Handy eine Benachrichtigung, die sie öffnet (Einstellung *NFC: Handy benachrichtigen*). Dazu wird das Ereignis `larder_unknown_tag` (`tag_id`, `scanned_by`) ausgelöst.
 
-**Der schnellste Weg (in der Home-Assistant-App):** Dashboard öffnen, **＋** auf der Seite **Vorrat** **→ Neuen NFC-Tag beschreiben** wählen, einen Namen eingeben und **Hinzufügen** drücken. Larder legt die Dose an, erstellt einen neuen Tag in Home Assistant und verknüpft beides. Danach öffnet die App das Beschreiben: Handy an einen leeren NFC-Tag halten, fertig. Die Option erscheint nur in der Companion-App auf einem Handy, das NFC-Tags beschreiben kann (nicht im Browser am Rechner).
+**Der schnellste Weg:** Beschriebenen Sticker ans Handy halten und **🥡 Neue Dose** wählen. Ist der Sticker noch leer (nur in der Home-Assistant-App): **＋** auf der Seite **Vorrat** **→ Dose**, Inhalt eintragen, **✍ Leeren Sticker beschreiben** antippen, **Anlegen**. Larder legt die Dose an, verknüpft den neuen Tag, und danach öffnet die App das Beschreiben. Der Knopf erscheint nur auf einem Handy, das NFC-Tags beschreiben kann.
 
 Hast du schon einen mit der Home-Assistant-App beschriebenen Tag (Einstellungen → Companion-App → NFC, oder Einstellungen → Tags), verknüpfst du ihn stattdessen:
 
-1. **Mit einer Dose verknüpfen** im Dashboard (Administratoren): Auf der Karte **NFC-Tag verknüpfen** drücken und das Handy an den Tag halten. Oder **＋ → NFC-Tag scannen**: Das legt eine neue Dose an und verknüpft den Tag gleich mit.
+1. **Mit einer Dose verknüpfen** im Dashboard (Administratoren): Auf der Karte **NFC-Tag verknüpfen** drücken und das Handy an den Tag halten. Für eine neue Dose den Tag einfach scannen (siehe oben).
 2. **Später scannen.** Ist das Dashboard offen, öffnet es die Dose (eine leere mit dem Befüll-Dialog). Sonst bekommt das scannende Handy (Companion-App) eine Benachrichtigung, deren Antippen das Dashboard bei dieser Dose öffnet. Das iPhone zeigt nach dem Lesen eines Tags ein eigenes Banner, das zuerst angetippt wird.
 
 Für eigene Automationen löst ein verknüpfter Scan das Ereignis `larder_dose_scanned` aus (`cc`, `device_id`, `name`, `scanned_by`). Die Benachrichtigung lässt sich in den Einstellungen abschalten („NFC: Handy benachrichtigen“). Eine Dose hat höchstens einen Tag, und ein Tag gehört zu genau einer Dose.
@@ -224,14 +222,14 @@ Namen vergeben, z. B. „Dose scannen“. Über das Teilen-Symbol lässt er sich
 Kurzbefehl starten, QR-Code auf der Dose scannen. Die Home-Assistant-App öffnet sich dann:
 
 - **Dose bekannt:** im Dashboard „Larder“ mit der Karte der Dose. Eine leere Dose öffnet gleich den Dialog **Befüllen** (siehe [Dosen befüllen](containers.md#dosen-befüllen)).
-- **Dose neu:** im Dashboard „Larder“. Dort öffnet sich der Dialog **Dose hinzufügen** mit bereits eingetragenem Code. Optional Name und Bereich eingeben und **Hinzufügen** tippen. Das geht nur mit einem Administrator-Konto, andere Nutzer sehen einen Hinweis mit dem gescannten Code.
+- **Dose neu:** im Dashboard „Larder“. Dort öffnet sich der Dialog **[Neue Dose](containers.md#neue-dose-in-einem-schritt)** mit bereits verbundenem Code. Eintragen, was hineinkommt, und **Anlegen** tippen. Das geht nur mit einem Administrator-Konto, andere Nutzer sehen einen Hinweis mit dem gescannten Code.
 
 Hast du mehrere Home-Assistant-Server in der App, fragt sie beim Öffnen, welcher gemeint ist.
 
 ## QR-Codes und NFC-Tags kurz erklärt
 
 - **Dosen** tragen ihren eigenen QR-Code (oder den originalen Zwilling-Code) oder einen NFC-Tag; **Fächer** (eine Schublade, eine Box, ein Regal) bekommen einen eigenen Tag oder ein QR-Etikett, damit ein Scan zeigt, was dort liegt.
-- **Leere Sticker lassen sich nicht scannen** – das Handy liest nur beschriebene Tags. Wähle **Neuen NFC-Tag beschreiben** / **✍ Neuen Sticker beschreiben**: Ein eigener Schritt öffnet das Fenster der App (**Nochmal beschreiben**, falls keins aufging).
+- **Leere Sticker lassen sich nicht scannen** – das Handy liest nur beschriebene Tags. Wähle **✍ Leeren Sticker beschreiben** / **✍ Neuen Sticker beschreiben**: Ein eigener Schritt öffnet das Fenster der App (**Nochmal beschreiben**, falls keins aufging).
 - **Einen neuen, schon beschriebenen Tag** kannst du einfach scannen: Larder fragt, ob er für ein Fach, eine Dose, ein [Schnellzugriff](gut-zu-wissen.md#schnellzugriff) ist oder ignoriert werden soll.
 - **Tags mit einem Namen unter Einstellungen → Tags** gehören zu etwas anderem und werden nie angefasst.
 - Details: [Scannen](scanning.md).

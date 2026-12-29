@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.48:** **🥡 New containers and bags with one scan** – add, fill, compartment and empty weight in one dialog.
+>
 > **7.47:** Three blueprints instead of ten: *Alerts*, *What ends soon* and *Reviews*, plus new ones for the morning, shopping done, put away and a door left open.
 >
 > **7.46:** **⚡ Faster after an update** – the dashboard is sent packed: 0.6 instead of 2.1 MB.
->
-> **7.45:** **👥 Several people** – Larder shows who put something away and, if you like, reminds only that person (off by default).
 
 All versions: [changelog](CHANGELOG.md).
 
@@ -101,8 +101,3 @@ All versions: [changelog](CHANGELOG.md).
 - **Languages:** English, German, French, Dutch.
 - **How it began:** Larder replaces the Zwilling app, which is discontinued at the end of 2026 ([the story](docs/en/features.md#why-this-project)). It used to be called *Zwilling Food Storage*.
 - **Found a bug or have an idea?** Please open an [issue](https://github.com/yan14/ha-larder/issues). Developing: [CONTRIBUTING](CONTRIBUTING.md).
-
-## Similar projects
-
-- [Grocy](https://github.com/iamkarlson/grocy): the Home Assistant integration for the self-hosted Grocy server (stock, best-before dates, shopping lists, chores). Switching over: Larder [imports the stock from Grocy](docs/en/dashboard.md#import-from-grocy).
-- [Fridge Assistant](https://github.com/MaxGramser/fridge_assistant): inventory for fridge, freezer and pantry with barcodes, AI shelf life and printed labels.

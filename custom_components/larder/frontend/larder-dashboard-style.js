@@ -681,6 +681,18 @@ export const STYLE = `
     .datefield:focus-within span { visibility: hidden; }
   }
   input[type="date"] { -webkit-appearance: none; appearance: none; min-height: 38px; box-sizing: border-box; }
+  .vessel { display: flex; flex-direction: column; gap: 10px; }
+  .vesselmore > *:not(summary) { margin: 0 0 10px; }
+  .vesselmore > .hint { margin-top: -6px; }
+  .vesselcontent button { color: var(--primary-text-color); }
+  .vesselmore summary { cursor: pointer; color: var(--primary-color); padding: 6px 0; }
+  .vesselcontent, .vesselrow { display: flex; gap: 6px; align-items: center; }
+  .dialog .vesselcontent input[type="text"] { flex: 1; min-width: 0; }
+  .dialog .vesselrow > input, .dialog .vesselrow > select { flex: 1 1 0; min-width: 0; box-sizing: border-box; }
+  .vesselrow .datefield { flex: 1 1 200px; }
+  .dialog .stickerline { border: 1px dashed var(--divider-color); border-radius: 10px; padding: 8px 10px; }
+  .dialog .stickerline p { margin: 0; }
+  .dialog .stickerline p.ok { color: var(--primary-text-color); }
   .draftbox p { margin: 0 0 8px; }
   .draftbuttons { display: flex; gap: 8px; flex-wrap: wrap; }
   .putfields { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }

@@ -1712,6 +1712,7 @@ class LarderPanel extends HTMLElement {
           <label class="field"><span data-l="bestBefore"></span><input type="date" data-f="bestBefore"></label>
           <div class="hint" data-w="bbhint" data-l="fillBestBeforeHint" hidden></div>
           <label class="check" data-w="estimate"><input type="checkbox" data-f="estimate" checked><span data-l="fillEstimate"></span></label>
+          <label class="field" data-w="tare" hidden><span data-l="fillTare"></span><input type="text" data-f="tare" inputmode="decimal"></label>
           <div class="error" role="alert"></div>
           <button type="button" class="link onlymove" data-l="fillOnlyMove" hidden></button>
           <div class="buttons"><button type="button" class="cancel"></button><button type="submit" class="submit"></button></div>
@@ -2245,7 +2246,8 @@ class LarderPanel extends HTMLElement {
     const dev = this._devices.find(
       (d) => !pending.known.has(d.deviceId) && d.entities.text && states[d.entities.text],
     );
-    if (!dev || (!pending.onCreated && !this._cards.has(dev.deviceId))) return;
+    // embedded without cards (6.30) the dialog needs none: 7.48 (#502), it did not open by itself any more
+    if (!dev || (!pending.onCreated && !this.hasAttribute("embedded") && !this._cards.has(dev.deviceId))) return;
     this._pendingFill = null;
     if (pending.onCreated) pending.onCreated(dev.deviceId);
     else this.highlight(dev.deviceId, true);
@@ -2345,10 +2347,13 @@ class LarderPanel extends HTMLElement {
       const st = states[d.entities.flexible];
       return !!st && st.state === "on";
     });
+    // 7.48 (#502): for one container always – several keep their own places
+    const placed = flexible[0] || (many ? null : dev);
+    this._fillPlaces = !many;
     const areaWrap = this._fillForm.querySelector('[data-w="area"]');
-    areaWrap.hidden = !(isAdmin(hass) && flexible.length);
+    areaWrap.hidden = !(isAdmin(hass) && placed);
     if (!areaWrap.hidden) {
-      const current = flexible[0].areaId || "";
+      const current = placed.areaId || "";
       const areas = listAreas(hass, this.larderLabel, current, "food");
       f("area").replaceChildren(
         ...[{ id: "", name: t.noArea }, ...areas].map((a) => {
@@ -2362,18 +2367,19 @@ class LarderPanel extends HTMLElement {
     }
     // the compartment belongs to the place: ask for it together with the area for variable containers
     const compWrap = this._fillForm.querySelector('[data-w="compartment"]');
-    compWrap.hidden = areaWrap.hidden || !states[flexible[0] && flexible[0].entities.compartment];
+    compWrap.hidden = areaWrap.hidden || !states[placed.entities.compartment];
     if (!compWrap.hidden) {
-      const comp = states[flexible[0].entities.compartment];
+      const comp = states[placed.entities.compartment];
       f("compartment").value = isValidState(comp) ? comp.state : "";
       f("compartment").placeholder = t.compartmentHint;
       // suggest compartments of the chosen area (changes with the area)
       const refresh = attachCompartmentChips(f("compartment"), () => knownCompartments(hass, this._devices, f("area").value), () => {});
       // 6.2 (#160): where the same is, where it was last time, else the emptiest compartment
-      const suggest = attachPlaceSuggestion(hass, { area: f("area"), compartment: f("compartment"), getContent: () => f("content").value, deviceId: flexible[0].deviceId });
+      const suggest = attachPlaceSuggestion(hass, { area: f("area"), compartment: f("compartment"), getContent: () => f("content").value, deviceId: placed.deviceId });
       f("area").onchange = (ev) => {
         refresh(ev);
         suggest();
+        if (this._fillByPlace) this._fillByPlace();
       };
       this._suggestPlace = suggest;
     } else {
@@ -2391,6 +2397,25 @@ class LarderPanel extends HTMLElement {
     // 6.8 (#218): how an empty date and the estimate go together
     this._fillForm.querySelector('[data-w="bbhint"]').hidden = !canEstimate;
     f("estimate").checked = true;
+    // 7.48 (#502): the empty weight, while it is not known yet
+    const tareWrap = this._fillForm.querySelector('[data-w="tare"]');
+    tareWrap.hidden = true;
+    f("tare").value = "";
+    if (!many && hass.callWS) {
+      hass.callWS({ type: `${DOMAIN}/vessel_info`, device_id: dev.deviceId }).then((res) => {
+        if (res && res.kind === "container" && res.tare === null && this._fillDevices[0] === dev.deviceId) tareWrap.hidden = false;
+      }, () => {});
+    }
+    // leftovers: the short date is for the fridge
+    const guess = (preset && preset.bestBefore) || null;
+    const byPlace = () => {
+      if (!guess || !this.isFreezer) return;
+      const frozen = this.isFreezer(areaWrap.hidden ? dev.areaId : f("area").value);
+      if (frozen && f("bestBefore").value === guess) f("bestBefore").value = "";
+      else if (!frozen && !f("bestBefore").value) f("bestBefore").value = guess;
+    };
+    byPlace();
+    this._fillByPlace = byPlace;
     this._fillForm.querySelector(".error").textContent = "";
     this._fillForm.querySelector("button.onlymove").hidden = !(this.hasAttribute("embedded") && isAdmin(hass));
     this._fillOverlay.hidden = false;
@@ -2593,6 +2618,7 @@ class LarderPanel extends HTMLElement {
       area: this._fillForm.querySelector('[data-w="area"]').hidden ? undefined : f("area").value,
       compartment: this._fillForm.querySelector('[data-w="compartment"]').hidden ? undefined : f("compartment").value.trim(),
       product: this._scannedProduct || null,
+      placed: this._fillPlaces,
     };
     const wantEstimate =
       f("estimate").checked && !this._fillForm.querySelector('[data-w="estimate"]').hidden && !values.bestBefore;
@@ -2610,6 +2636,8 @@ class LarderPanel extends HTMLElement {
           const size = (sizes && sizes[dev.deviceId]) || boxSize;
           await hass.callWS({ type: `${DOMAIN}/size_fill`, device_id: dev.deviceId, size }).catch(() => {});
         }
+        const tare = this._fillForm.querySelector('[data-w="tare"]').hidden ? 0 : Number(String(f("tare").value).replace(",", "."));
+        if (tare > 0 && hass.callWS) await hass.callWS({ type: `${DOMAIN}/pack_weight`, device_id: dev.deviceId, tare });
       }
     } catch (err) {
       errorEl.textContent = (err && err.message) || t.fillFailed;
@@ -2667,10 +2695,11 @@ class LarderPanel extends HTMLElement {
     }
     // variable storage place: put the container into the chosen area
     const flex = states[ids.flexible];
-    if (values.area !== undefined && flex && flex.state === "on" && (dev.areaId || "") !== values.area && hass.callWS) {
+    const movable = values.placed || (flex && flex.state === "on"); // 7.48 (#502)
+    if (values.area !== undefined && movable && (dev.areaId || "") !== values.area && hass.callWS) {
       await hass.callWS({ type: "config/device_registry/update", device_id: dev.deviceId, area_id: values.area || null });
     }
-    if (values.compartment !== undefined && flex && flex.state === "on" && ids.compartment) {
+    if (values.compartment !== undefined && movable && ids.compartment) {
       await hass.callService("text", "set_value", { entity_id: ids.compartment, value: values.compartment });
       rememberCompartment(values.area !== undefined ? values.area : dev.areaId, values.compartment);
     }

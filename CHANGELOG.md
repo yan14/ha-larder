@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.48.0
+
+Block 133: one scan, one dialog (#502). Everything that worked before still does.
+
+- **A new container in one go:** scan an unknown NFC tag or QR code and choose **🥡 New container** or **🛍 New bag**. One dialog creates it, links the tag and fills it: content (the only thing needed), amount, date, area and compartment, with the compartments in use to tap. Name, empty weight and vacuum are under *More*. No second and third scan. Also from **＋ New → Container** and **Store leftovers**; *Create empty* is still there.
+- **Sticker:** hold a written one to the phone while the dialog is open, or let Larder write a blank one afterwards (app). The dialog for bags can do that as well.
+- **Filling an empty container** always asks for area and compartment, and for the empty weight while it is not known.
+- **Fixed:** after adding a container the fill dialog did not open by itself any more (since 6.30). Leftovers put into the freezer kept the date for the fridge. The search in the stock could lose the cursor after the first letter.
+- **For developers:** `larder/vessel_create` (WebSocket) creates, fills, links and weighs in one call.
+
 ## 7.47.1
 
 - **A scanned product could get lost when putting away:** if it has a minimum stock (or is reordered automatically) and nothing of it was there, Larder took it for a known one, booked nothing and still said it was put away. Now it is created like any new product.

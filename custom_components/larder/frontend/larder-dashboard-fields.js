@@ -277,6 +277,7 @@ export function installFields(Dashboard, { el, DOMAIN, isAdmin }) {
     this.loadFields().then((data) => {
       if (!data || !data.fields.length || !input.isConnected || !input.value.trim()) return;
       if (done) done();
+      else if (this._view === "containers") this._refreshResults(); // 7.48 (#502): drawing the whole page would take the focus away
       else {
         this._sig = "";
         this._update();

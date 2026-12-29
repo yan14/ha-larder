@@ -306,6 +306,15 @@
     "entry_unfit": {
       "message": "Dat kan niet met dit item."
     },
+    "vessel_code_invalid": {
+      "message": "Dit is geen geldige dooscode."
+    },
+    "vessel_code_used": {
+      "message": "Deze doos bestaat al."
+    },
+    "vessel_no_content": {
+      "message": "Vul in wat erin gaat."
+    },
     "create_failed": {
       "message": "Het item kon niet worden aangemaakt."
     },

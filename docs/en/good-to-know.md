@@ -44,7 +44,7 @@ Where do I find what, and who may do what? The details are on the linked pages.
 | photograph the best-before date instead of typing it | when putting away **Price/date → 📷** ✨ |
 | set my own shelf life for a product | **More → 🧠 Shelf lives (learned)** 🔑 or in the product view; all ways: [Remembered estimates](best-before.md#managing-remembered-estimates) |
 | know what is thawed and must not be refrozen | card and start page show **thawed** ([Storing safely](best-before.md#storing-safely-use-by-date-thawed-do-not-refreeze)) |
-| store leftovers (also without a recipe) | **Start → 🥡 Store leftovers** or **More → 🥡 Store leftovers**: type what is left, then an empty container, **🛍 Into a bag** or **📦 Into a box (no label)** – contents *goulash (leftover from …)* and the short leftovers date are filled in; after **🍳 Cooked** Larder asks by itself |
+| store leftovers (also without a recipe) | **Start → 🥡 Store leftovers** or **More → 🥡 Store leftovers**: type what is left, then an empty container, **🥡 New container**, **🛍 Into a bag** or **📦 Into a box (no label)** – contents *goulash (leftover from …)* and the short leftovers date are filled in; after **🍳 Cooked** Larder asks by itself |
 | put several things on the list at once | paste a list (one line per product) into **Onto the list …** ([in short](shopping.md#shopping-list-in-short)) |
 | be reminded at the store what is missing | blueprint **Reminder at the store** under **More → 🔔 Notifications → More blueprints** ([Shopping together](shopping.md#shopping-together)) |
 | compare prices in different stores | **🛒 Shopping → 📍 Where are you?** and **🏪 Prices per store** in the product view ([Shopping list](shopping.md#setting-up-the-shopping-list)) |

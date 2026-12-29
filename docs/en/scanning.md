@@ -22,7 +22,7 @@ In the Home Assistant app (**iOS and Android**) the dashboard has **one 📷 but
 - **Compartment label:** the [compartment view](#compartments).
 
 - **Known container:** its card opens; an empty container opens the fill dialog right away. The event `larder_dose_scanned` fires as with any other scan.
-- **Zwilling code that has not been added yet** (administrators): the dialog **Add container** opens with the code already filled in.
+- **Zwilling code that has not been added yet** (administrators): the dialog **[New container](containers.md#new-container-in-one-step)** opens, the code is already linked.
 - **Anything else:** the scanner says "Not a Larder code" and stays open for the next try.
 
 The button only appears in the app on a device with a camera, not in a desktop browser. Outside the app, use the camera app for your own codes and the [iOS Shortcut](#ios-shortcut-for-the-original-zwilling-codes) for Zwilling codes.
@@ -151,19 +151,17 @@ rest_command:
 
 ## NFC tags
 
-<p align="center"><img src="../images/add-dialog-nfc-en.png" width="560" alt="Add container: scan NFC tag"></p>
-
 Instead of printing a QR code you can stick an NFC tag on the container. This uses Home Assistant's own **tags**: every scan fires a `tag_scanned` event, and the integration remembers which tag belongs to which container. Tags with a name in Settings → Tags (used for something else) are ignored.
 
-**Writing a sticker** (5.3.1). Wherever Larder writes a new sticker – *＋ → Write a new NFC tag*, **✍ Write a new sticker** on the card of a container without a tag, **✍ Write sticker** in a compartment, NFC for several bags – a step of its own comes up: **📡 Write now** opens the app's writer, **📡 Write again** if no window opened, **Done** goes on (after a new container: to the fill dialog). A blank sticker cannot be *scanned* (the phone only reads written tags); *Scan NFC tag* says so and points to writing instead.
+**Writing a sticker** (5.3.1). Wherever Larder writes a new sticker – in the dialog *New container* and when adding bags, **✍ Write a new sticker** on the card of a container without a tag, **✍ Write sticker** in a compartment, NFC for several bags – a step of its own comes up: **📡 Write now** opens the app's writer, **📡 Write again** if no window opened, **Done** goes on. A blank sticker cannot be *scanned* (the phone only reads written tags); so there is a button of its own for writing.
 
-**New tag? Just scan it** (5.3). A tag Larder does not know yet asks **📡 New NFC tag – what is it for?**: a **compartment** (area and compartment, with the compartments in use as suggestions), a **container** (administrators), since 6.23 **🔌 As a rechargeable** (see [batteries & rechargeables](household.md#batteries--rechargeables)), since 6.20 **📲 As a shortcut** (opens put away, take out, add or shopping, see [quick access](good-to-know.md#quick-access)) or **Ignore** (never ask again). With the dashboard open the question appears there, otherwise the scanning phone gets a notification that opens it (setting *NFC: notify the phone*). The event `larder_unknown_tag` (`tag_id`, `scanned_by`) fires as well.
+**New tag? Just scan it** (5.3). A tag Larder does not know yet asks **📡 New NFC tag – what is it for?**: since 7.48 first **🥡 New container** (administrators) and **🛍 New bag**, both created, filled and linked [in one step](containers.md#new-container-in-one-step); else a **compartment** (area and compartment, with the compartments in use as suggestions), an **existing container** (administrators), since 6.23 **🔌 As a rechargeable** (see [batteries & rechargeables](household.md#batteries--rechargeables)), since 6.20 **📲 As a shortcut** (opens put away, take out, add or shopping, see [quick access](good-to-know.md#quick-access)) or **Ignore** (never ask again). With the dashboard open the question appears there, otherwise the scanning phone gets a notification that opens it (setting *NFC: notify the phone*). The event `larder_unknown_tag` (`tag_id`, `scanned_by`) fires as well.
 
-**Quickest way (in the Home Assistant app):** open the dashboard, press **＋** on the **Larder** page **→ Write a new NFC tag**, enter a name and press **Add**. Larder creates the container, creates a new tag in Home Assistant, links the two, and the app opens its tag writer: hold the phone to an empty NFC tag, done. The option only appears in the Companion app on a phone that can write NFC tags (not in a desktop browser).
+**Quickest way:** hold a written sticker to the phone and choose **🥡 New container**. If the sticker is still blank (only in the Home Assistant app): **＋** on the **Larder** page **→ Container**, enter the content, tap **✍ Write a blank sticker**, then **Create**. Larder creates the container and links the new tag, then the app opens its writer. The button only appears on a phone that can write NFC tags.
 
 If you already have a tag written with the Home Assistant app (Settings → Companion App → NFC, or Settings → Tags), link it instead:
 
-1. **Link it to a container** in the dashboard (administrators): on the card press **Link NFC tag** and hold the phone to the tag. Or use **＋ → Scan NFC tag**, which creates a new container and links the tag in one go.
+1. **Link it to a container** in the dashboard (administrators): on the card press **Link NFC tag** and hold the phone to the tag. For a new container simply scan the tag (see above).
 2. **Scan it later.** If the dashboard is open, it opens the container (an empty one with the fill dialog). Otherwise the scanning phone (Companion app) gets a notification, and tapping it opens the dashboard on that container. iPhones show their own banner after reading a tag, tap it first.
 
 For your own automations a linked scan fires the event `larder_dose_scanned` (`cc`, `device_id`, `name`, `scanned_by`). The notification can be switched off in the settings ("NFC: notify the phone"). One container has at most one tag, and a tag belongs to one container.
@@ -224,14 +222,14 @@ Give it a name, e.g. "Scan container". Using the share icon you can add it to th
 Run the Shortcut and scan the QR code on the container. The Home Assistant app then opens:
 
 - **Container known:** on the dashboard "Larder" with the card of the container. An empty container opens the **Fill** dialog straight away (see [Filling containers](containers.md#filling-containers)).
-- **Container new:** on the dashboard "Larder", where the **Add container** dialog opens with the scanned code already filled in. Optionally enter a name and area and tap **Add**. This needs an administrator account; other users get a note with the scanned code.
+- **Container new:** on the dashboard "Larder", where the **[New container](containers.md#new-container-in-one-step)** dialog opens with the scanned code already linked. Enter what goes in and tap **Create**. This needs an administrator account; other users get a note with the scanned code.
 
 If you have several Home Assistant servers in the app, it asks which one you mean when opening.
 
 ## QR codes and NFC tags in short
 
 - **Containers** carry their own QR code (or the original Zwilling code) or an NFC tag; **compartments** (a drawer, a box, a shelf) get a tag or QR label of their own, so a scan shows everything that is there.
-- **Blank stickers cannot be scanned** – the phone only reads written tags. Choose **Write a new NFC tag** / **✍ Write a new sticker**: a step of its own opens the app's writer (**Write again** if no window opened).
+- **Blank stickers cannot be scanned** – the phone only reads written tags. Choose **✍ Write a blank sticker** / **✍ Write a new sticker**: a step of its own opens the app's writer (**Write again** if no window opened).
 - **A new tag that is already written** can simply be scanned: Larder asks whether it is for a compartment, a container, a [quick access](good-to-know.md#quick-access) or should be ignored.
 - **Tags with a name in Settings → Tags** belong to something else and are never touched.
 - Details: [Scanning](scanning.md).

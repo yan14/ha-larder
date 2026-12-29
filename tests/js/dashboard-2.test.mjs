@@ -462,8 +462,8 @@ test("links from scans: ?open opens the container (empty ones for filling), ?add
   window.history.replaceState(null, "", "/larder?add=NEU7");
   el = mount(makeHass(DOSES));
   await flush();
-  assert.equal(el._classic.shadowRoot.querySelector(".overlay").hidden, false);
-  assert.equal(el._classic.shadowRoot.querySelector('[data-f="code"]').value, "NEU7");
+  assert.equal($(el, ".overlay").hidden, false);
+  assert.equal($(el, '[data-f="vessel-code"]').value, "NEU7");
   window.history.replaceState(null, "", "/");
 });
 
@@ -524,7 +524,7 @@ test("own QR code (?cc=): open the container like with NFC, report the scan, unk
   ({ el } = await run("EEE"));
   assert.equal(el._classic.shadowRoot.querySelector(".overlay.fill").hidden, false);
   ({ el, hass } = await run("NEU"));
-  assert.equal(el._classic.shadowRoot.querySelector('[data-f="code"]').value, "NEU");
+  assert.equal($(el, '[data-f="vessel-code"]').value, "NEU");
   assert.ok(!hass.wsCalls.some((m) => m.type === `${D}/report_scan`));
   ({ el } = await run("NEU", { admin: false }));
   assert.match($(el, ".notice").textContent, /NEU/);

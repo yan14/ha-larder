@@ -306,6 +306,15 @@
     "entry_unfit": {
       "message": "That does not work with this entry."
     },
+    "vessel_code_invalid": {
+      "message": "This is not a valid container code."
+    },
+    "vessel_code_used": {
+      "message": "This container already exists."
+    },
+    "vessel_no_content": {
+      "message": "Please enter what goes in."
+    },
     "create_failed": {
       "message": "The entry could not be created."
     },

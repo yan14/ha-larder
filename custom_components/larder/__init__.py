@@ -115,6 +115,7 @@ from .temperature import async_get_temperature_watch
 from .temperature_ws import async_setup_temperature_websocket
 from .tidy import async_setup_tidy, async_start_tidy, async_stop_tidy
 from .together import async_setup_together
+from .vessel import async_setup_vessel_websocket
 from .voice import async_setup_voice
 from .voucher_photo import async_setup_voucher_photo
 from .vouchers import async_get_vouchers, async_setup_voucher_websocket
@@ -182,6 +183,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_plan_websocket(hass)
     async_setup_product_websocket(hass)
     async_setup_disposable_websocket(hass)
+    async_setup_vessel_websocket(hass)  # 7.48 (#502)
     await async_get_retired(hass)
     async_setup_stock_websocket(hass)
     async_setup_recall_websocket(hass)

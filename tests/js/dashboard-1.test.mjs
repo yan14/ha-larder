@@ -271,13 +271,10 @@ test("non-administrator: an empty container opens the detail view, adding only f
 
 test("Add opens the dialog of the normal dashboard", async () => {
   const el = mount(makeHass(DOSES));
-  let opened = 0;
-  el._classic.openAddDialog = () => opened++;
   await go(el, "containers");
   $(el, '[data-role="add"]').click();
   $(el, '[data-role="add-container"]').click();
-  assert.equal(opened, 1);
-  assert.equal($(el, ".overlay").hidden, true);
+  assert.equal($(el, "form.dialog h2").textContent, "Neue Dose"); // 7.48 (#502): one dialog that also fills
   assert.equal($(el, "#search").hidden, false);
 });
 
@@ -810,7 +807,7 @@ test("single scan (📷): opens known containers, adds unknown Zwilling codes", 
   await flush();
   const added = [];
   const filled = [];
-  el._classic.openAddDialog = (code) => added.push(code);
+  el.openVessel = ({ code }) => added.push(code);
   el._classic.openFillDialog = (id) => filled.push(id);
 
   // 5.0: one scan button in the header on every page (6.7, #193: no second one on the start page)

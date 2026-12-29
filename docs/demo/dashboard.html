@@ -578,9 +578,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.47.1", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.48.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.47.1", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.48.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
@@ -610,6 +610,9 @@ const hass = {
       ];
       return { records: r.filter((x) => !msg.kind || x.kind === msg.kind), users: [{ id: "u2", name: "Anna" }, { id: "u1", name: "Yan" }], areas: [], days: 30 };
     }
+    if (msg.type === "larder/vessel_create") return { device_id: null, cc: "DEMO", name: msg.name || (msg.kind === "bag" ? (de ? "Beutel 3" : "Bag 3") : (de ? "Dose 13" : "Container 13")), kind: msg.kind, problems: [] };
+    if (msg.type === "larder/vessel_info") return { kind: "container", tare: null };
+    if (msg.type === "larder/tag_hold") return {};
     if (msg.type === "larder/area_scopes") return { scopes, plan: {} };
     if (msg.type === "larder/area_storage" || msg.type === "larder/area_storage_set") {
       const recognised = { kitchen: null, cellar: "pantry", pantry: "pantry", freezer: "freezer" };

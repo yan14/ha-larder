@@ -306,6 +306,15 @@
     "entry_unfit": {
       "message": "Ce n'est pas possible avec cette entrée."
     },
+    "vessel_code_invalid": {
+      "message": "Ce n'est pas un code de boîte valide."
+    },
+    "vessel_code_used": {
+      "message": "Cette boîte existe déjà."
+    },
+    "vessel_no_content": {
+      "message": "Indiquez ce qui y va."
+    },
     "create_failed": {
       "message": "L'entrée n'a pas pu être créée."
     },

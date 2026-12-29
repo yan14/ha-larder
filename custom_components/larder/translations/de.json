@@ -306,6 +306,15 @@
     "entry_unfit": {
       "message": "Das geht mit diesem Eintrag nicht."
     },
+    "vessel_code_invalid": {
+      "message": "Das ist kein gültiger Dosen-Code."
+    },
+    "vessel_code_used": {
+      "message": "Diese Dose ist bereits angelegt."
+    },
+    "vessel_no_content": {
+      "message": "Bitte eintragen, was hineinkommt."
+    },
     "create_failed": {
       "message": "Der Eintrag konnte nicht angelegt werden."
     },

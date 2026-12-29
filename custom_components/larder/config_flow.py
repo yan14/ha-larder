@@ -252,6 +252,22 @@ class LarderConfigFlow(ConfigFlow, domain=DOMAIN):
         from .disposable import async_get_retired  # noqa: PLC0415 - avoids an import cycle
 
         retired = await async_get_retired(self.hass)
+        if data.get("container"):
+            # 7.48 (#502): a container from the one dialog, with its own code or a new one
+            parsed = parse_qr(data.get(CONF_QR_CODE))
+            code = parsed.cc if parsed else generate_code({*self._async_current_ids(), *retired.codes})
+            await self.async_set_unique_id(code)
+            self._abort_if_unique_id_configured()
+            return self.async_create_entry(
+                title=data.get("name") or f"Dose {code}",
+                data={
+                    CONF_CC: code,
+                    CONF_TC: parsed.tc if parsed else None,
+                    CONF_SIZE: parsed.size if parsed else None,
+                    CONF_SOURCE: SOURCE_ZWILLING if parsed else SOURCE_GENERATED,
+                    **{key: data[key] for key in (CONF_AREA, CONF_INITIAL) if data.get(key)},
+                },
+            )
         code = generate_code({*self._async_current_ids(), *retired.codes})  # never reuse codes
         await self.async_set_unique_id(code)
         self._abort_if_unique_id_configured()

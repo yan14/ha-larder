@@ -2980,10 +2980,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     if (this.openPutAwayChoice) choices.append(choice("add-putaway", "📥", t.addPutAway, t.addPutAwayHint, () => this.openPutAwayChoice()));
     if (isAdmin(this._hass) && (!this.feature || this.feature("containers"))) {
       choices.append(
-        choice("add-container", "🥡", t.kindContainer, t.kindContainerHint, () => {
-          this._closeDialog();
-          this._classic.openAddDialog();
-        }),
+        choice("add-container", "🥡", t.kindContainer, t.kindContainerHint, () => this.openVessel()), // 7.48 (#502)
       );
     }
     choices.append(
@@ -3369,6 +3366,9 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       replaceField = el("div", "replacefield");
       replaceField.append(field(t.replaceEveryOptional, row), el("p", "hint", t.replaceEveryHint));
     }
+    // 7.48 (#502): the sticker of a bag right here
+    const mark = { tag: null, write: false };
+    const sticker = bag && this.stickerLine ? this.stickerLine(mark) : null;
     const error = el("div", "error");
     error.setAttribute("role", "alert");
     const submit = button("submit", t.create, null, "submit");
@@ -3384,6 +3384,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       ...(replaceField ? [replaceField] : []),
       status,
       ...(vacuum ? [vacuum] : []),
+      ...(sticker ? [sticker] : []),
       error,
       buttonsRow(button("cancel", t.cancel, () => this._closeDialog()), submit),
     );
@@ -3499,7 +3500,8 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
         const pets = preset && preset.pets ? items.map((i) => i.content) : [];
         const unknown = [...new Set(pets.filter((content) => !isPet({ kind: "household", content })))];
         if (unknown.length) await this.setPet(unknown, true); // 7.24 (#103): added as pet supplies, whatever the name
-        if (created.length) this._itemsCreated(kind, created, pets.length ? "pets" : null);
+        if (created.length && (mark.tag || mark.write)) await this._bagStickers(created, mark);
+        else if (created.length) this._itemsCreated(kind, created, pets.length ? "pets" : null);
         else {
           this.setScope(scopeOfKind(kind));
           this.setView("containers");
@@ -3537,6 +3539,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       if (receiptStore && receiptStore.value) receiptStore.hidden = false;
       if (vacuum) vacuum.querySelector("input").checked = before.vacuum !== false;
     }
+    if (preset && preset.dateGuess && this.followFreezer) this.followFreezer(area, rows.querySelector('[data-i="date"]'), preset.dateGuess); // 7.48 (#502)
     this.keepDraft("items", rows, () => {
       const kept = [...rows.children].map((row) => ({
         fields: Object.fromEntries([...row.querySelectorAll("[data-i]")].map((node) => [node.dataset.i, node.value])),
@@ -3552,6 +3555,30 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     this._overlay.hidden = false;
     if (startReceipt) startReceipt();
     else rows.querySelector('[data-i="content"]').focus();
+  };
+
+  /** 7.48 (#502): the sticker chosen in the dialog goes to the first bag, the others follow one after another. */
+  proto._bagStickers = async function _bagStickers(created, mark) {
+    const [first, ...others] = created;
+    const rest = () => {
+      if (others.length) this.openNfcSeries(others);
+      else {
+        this.setScope(scopeOfKind("bag"));
+        this.setView("containers");
+        this.showNotice(itemTexts(this._hass).createdBag(created.length));
+      }
+    };
+    const tagId = mark.tag || this._classic._newTagId();
+    try {
+      await this._classic._linkTag({ tag_id: tagId, device_id: first.device_id });
+    } catch (err) {
+      this._itemsCreated("bag", created);
+      this.showNotice((err && err.message) || itemTexts(this._hass).nfcFailed);
+      return;
+    }
+    this._closeDialog();
+    if (mark.write) await this.writeSticker(tagId, `${first.name} ${first.content}`.trim(), rest);
+    else rest();
   };
 
   /** After creating: label the bags (NFC stickers one after another or print labels). */

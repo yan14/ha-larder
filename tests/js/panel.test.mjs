@@ -1704,7 +1704,7 @@ test("'Fill' only appears for an empty container and opens the dialog with sugge
   assert.equal(overlay.hidden, false);
   assert.match($(el, "form.fillform h2").textContent, /Leer/);
   assert.deepEqual($$(el, "datalist option").map((o) => o.value), ["Pizza", "Suppe"]);
-  assert.deepEqual(hass.wsCalls.filter((m) => m.type !== `${D}/nfc_tags` && m.type !== `${D}/settings`), [{ type: `${D}/contents` }]);
+  assert.deepEqual(hass.wsCalls.filter((m) => m.type !== `${D}/nfc_tags` && m.type !== `${D}/settings` && m.type !== `${D}/vessel_info`), [{ type: `${D}/contents` }]);
   assert.equal($(el, 'form.fillform [data-f="vacuum"]').checked, true);
   assert.ok($(el, 'form.fillform [data-f="filledAt"]').value.length > 0);
 
@@ -1926,8 +1926,11 @@ test(`variable storage place: switch and "back to after emptying" on the card, a
     ["switch", "turn_on", "switch.d2_variabler_lagerort"],
   ]);
 
-  // fill dialog: area only with a variable storage place, saving moves the container
+  // fill dialog: the area of one container always (7.48, #502), of several only with a variable storage place
   el.openFillDialog("d2");
+  assert.equal($(el, 'form.fillform [data-w="area"]').hidden, false);
+  el.closeFillDialog();
+  el.openFillDialog(["d2", "d3"].filter((id) => el._devices.some((d) => d.deviceId === id)).concat("d2"));
   assert.equal($(el, 'form.fillform [data-w="area"]').hidden, true);
   el.closeFillDialog();
   el.openFillDialog("d1");

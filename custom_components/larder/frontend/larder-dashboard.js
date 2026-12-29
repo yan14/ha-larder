@@ -20,14 +20,14 @@ export const PARTS = `
   larder-dashboard-reasons larder-dashboard-recipebook larder-dashboard-recipes larder-dashboard-recipes2 larder-dashboard-rescue
   larder-dashboard-safety larder-dashboard-search larder-dashboard-season larder-dashboard-shelf larder-dashboard-shopping larder-dashboard-simple
   larder-dashboard-start larder-dashboard-stats larder-dashboard-stocktake larder-dashboard-strings larder-dashboard-style larder-dashboard-supply
-  larder-dashboard-temperature larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vouchers
+  larder-dashboard-temperature larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vessel larder-dashboard-vouchers
   larder-dashboard-weights larder-icons larder-lang larder-panel larder-panel-strings larder-panel-style larder-requests larder-tools
 `.trim().split(/\s+/);
 await Promise.all(PARTS.map((name) => import(`./${name}.js${VERSION_QUERY}`)));
 const { attachPlaceSuggestion, areaAllows, hassChanged, isLeisureArea, leisureInfo, loadLeisure, rememberedLeisure, scopeOfKind, setAreaScopes, setCompartmentPictures, todoLists, attachCompartmentChips, collectDevices, daysUntil, isLarderLabel, knownCompartments, listAreas, rememberCompartment, soonDaysOf, SOON_DAYS } = await import(
   `./larder-panel.js${VERSION_QUERY}`
 );
-const { installItems, fmtAmount } = await import(`./larder-dashboard-items.js${VERSION_QUERY}`);
+const { installItems, fmtAmount, itemTexts } = await import(`./larder-dashboard-items.js${VERSION_QUERY}`);
 const { wrapHass } = await import(`./larder-requests.js${VERSION_QUERY}`); // 6.34 (#333)
 const { field, isAdmin, mark, navigate, untilDone } = await import(`./larder-tools.js${VERSION_QUERY}`); // 7.27
 mark("files", FETCH_BEGAN);
@@ -46,6 +46,7 @@ const { fieldTexts, installFields } = await import(`./larder-dashboard-fields.js
 const { installTemperature } = await import(`./larder-dashboard-temperature.js${VERSION_QUERY}`); // 7.40 (#188)
 const { installLabelPrint, labelPrintTexts } = await import(`./larder-dashboard-labelprint.js${VERSION_QUERY}`); // 7.44 (#268)
 const { installPeople, peopleTexts } = await import(`./larder-dashboard-people.js${VERSION_QUERY}`); // 7.45 (#53)
+const { installVessel } = await import(`./larder-dashboard-vessel.js${VERSION_QUERY}`); // 7.48 (#502)
 const { installDraft } = await import(`./larder-dashboard-draft.js${VERSION_QUERY}`); // 7.47.1
 const { installClaims } = await import(`./larder-dashboard-claims.js${VERSION_QUERY}`); // 7.43 (#497)
 const { installPetFood, petFoodTexts } = await import(`./larder-dashboard-petfood.js${VERSION_QUERY}`); // 7.42 (#496)
@@ -459,6 +460,7 @@ export class LarderDashboard extends HTMLElement {
       const t = texts(this._hass);
       if (ids.length) this.showNotice(t.filledNotice(ids.length), { label: t.labelNow, run: () => this.openLabelDialog(ids) });
     });
+    this._classic.isFreezer = (areaId) => this.isFreezerArea(areaId); // 7.48 (#502)
     this._classic.addEventListener("larder-transfer", (ev) => this.openTransferDialog(ev.detail.deviceId));
     this._classic.addEventListener("larder-move", (ev) => this.openMoveDialog(ev.detail.deviceId));
     this._classic.addEventListener("larder-open-pack", (ev) => this.openOpenDialog(ev.detail.deviceId));
@@ -647,7 +649,7 @@ export class LarderDashboard extends HTMLElement {
       deviceId = null;
     }
     if (!deviceId) {
-      if (isAdmin(hass)) this._classic.openAddDialog(cc);
+      if (isAdmin(hass)) this.openVessel({ code: cc }); // 7.48 (#502)
       else this.showNotice(texts(hass).adminOnly(cc));
       return;
     }
@@ -706,7 +708,7 @@ export class LarderDashboard extends HTMLElement {
           this.showNotice(ev.data.message); // NFC sticker of a bag that was already emptied
           return;
         }
-        if (!id || this._scan || this._selecting || !this.isConnected) return; // series scan only selects
+        if (!id || this._scan || this._selecting || !this.isConnected || this._classic._capture) return; // series scan only selects; 7.48: a dialog waits for a tag
         const row = this._rows().find((r) => r.id === id);
         if (!row) return;
         if (this._view !== "containers") this.setView("containers");
@@ -807,7 +809,7 @@ export class LarderDashboard extends HTMLElement {
     } else if (add) {
       // unknown container scanned: dialog "Add container" with the code
       this.setView("containers");
-      if (isAdmin(this._hass)) this._classic.openAddDialog(add);
+      if (isAdmin(this._hass)) this.openVessel({ code: add });
       else this.showNotice(texts(this._hass).adminOnly(add));
     }
   }
@@ -1599,7 +1601,7 @@ export class LarderDashboard extends HTMLElement {
     }
     if (!res.device_id) {
       // unknown: add, with the whole code (Zwilling codes contain type and size)
-      if (isAdmin(hass)) this._classic.openAddDialog(code.trim());
+      if (isAdmin(hass)) this.openVessel({ code: code.trim() });
       else this.showNotice(texts(hass).adminOnly(res.cc));
       return true;
     }
@@ -2444,6 +2446,7 @@ export class LarderDashboard extends HTMLElement {
 
   _closeDialog() {
     this.draftClosed(); // 7.47.1
+    if (this._classic.cancelCapture) this._classic.cancelCapture("vessel"); // 7.48 (#502)
     this._overlay.hidden = true;
     this._editing = null;
     if (this._photoCheck) this._photoCheck.free(); // 7.21 (#443): the photo of the shopping is not kept
@@ -2489,6 +2492,7 @@ installPrices(LarderDashboard, { el, DOMAIN }); // 7.41 (#495)
 installPetFood(LarderDashboard, { el, DOMAIN, petsOn, isPet, preparePhoto }); // 7.42 (#496)
 installAppliances(LarderDashboard, { el, DOMAIN, listAreas }); // 7.34 (Block 119)
 installDraft(LarderDashboard, { el }); // 7.47.1
+installVessel(LarderDashboard, { DOMAIN, el, listAreas, itemTexts, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion }); // 7.48 (#502)
 installPeople(LarderDashboard, { el, DOMAIN }); // 7.45 (#53)
 installLabelPrint(LarderDashboard, { el, DOMAIN }); // 7.44 (#268)
 installClaims(LarderDashboard, { el, DOMAIN }); // 7.43 (#497)

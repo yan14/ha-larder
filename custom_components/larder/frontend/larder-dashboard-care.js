@@ -6,6 +6,7 @@
 
 
 const { button, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
+const { vesselTexts } = await import(`./larder-dashboard-vessel.js${new URL(import.meta.url).search}`); // 7.48 (#502)
 const { stocktakeTexts } = await import(`./larder-dashboard-stocktake.js${new URL(import.meta.url).search}`); // 7.26 (Block 111)
 const { newShelfState, shelfTexts } = await import(`./larder-dashboard-shelf.js${new URL(import.meta.url).search}`); // 7.25 (Block 110)
 
@@ -613,7 +614,18 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
       this.openPlace(area.value, compartment.value.trim(), t.placeTagDone);
     });
     toPlace.dataset.role = "assign-place";
-    const parts = [el("h2", "", t.assignTitle), el("p", "hint", t.assignHint), el("h3", "", t.assignPlaceTitle), field(t.assignArea, area), field(t.compartment.split(" (")[0], compartment), toPlace];
+    // 7.48 (#502): first what a new sticker is mostly for – a new container or bag, all in one dialog
+    const v = vesselTexts(hass);
+    const fresh = el("div", "choices");
+    for (const [role, title, hint, kind] of [["assign-new-container", v.newContainer, v.newContainerHint, "container"], ["assign-new-bag", v.newBag, v.newBagHint, "bag"]]) {
+      if (kind === "container" && (!admin || (this.feature && !this.feature("containers")))) continue;
+      const b = button("choice", "", () => this.openVessel({ kind, tag: tagId }));
+      b.dataset.role = role;
+      const [icon, ...words] = title.split(" ");
+      b.append(el("span", "ico", icon), el("span", "name", words.join(" ")), el("span", "sub", hint));
+      fresh.append(b);
+    }
+    const parts = [el("h2", "", t.assignTitle), el("p", "hint", t.assignHint), fresh, el("h3", "", t.assignPlaceTitle), field(t.assignArea, area), field(t.compartment.split(" (")[0], compartment), toPlace];
     if (admin) {
       // container or bag without a tag yet
       const rows = this._rows().filter((r) => ["container", "bag"].includes(r.kind) && !(this._classic._nfcLinks || {})[r.id]);

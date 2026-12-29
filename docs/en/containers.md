@@ -5,33 +5,36 @@
 Containers and jars you fill again and again: adding, filling, leftovers and batch cooking.
 
 <!-- toc -->
-- **[Adding a container](#adding-a-container)**: [From the dashboard (recommended)](#from-the-dashboard-recommended) · [Through the integration](#through-the-integration) · [Renaming a container](#renaming-a-container)
+- **[Adding a container](#adding-a-container)**: [New container in one step](#new-container-in-one-step) · [From the dashboard (recommended)](#from-the-dashboard-recommended) · [Through the integration](#through-the-integration) · [Renaming a container](#renaming-a-container)
 - **[Filling containers](#filling-containers)**: [Several contents in one container](#several-contents-in-one-container) · [Batch cooking](#batch-cooking) · [Container sizes](#container-sizes) · [Nutrition](#nutrition) · [Allergens in the household](#allergens-in-the-household) · [Own mixes](#own-mixes)
 - **[Moved](#moved)**
 <!-- /toc -->
 
 ## Adding a container
 
-There are four ways. The two NFC ways need the Home Assistant app on a phone with NFC:
+### New container in one step
 
-| Way | For |
+<p align="center"><img src="../images/dashboard-vessel-en.png" width="250" alt="New container dialog"></p>
+
+Since 7.48 everything happens in one dialog: add, link the tag or code, fill. Only **what goes in** is needed. Containers are added by administrators, bags by everybody.
+
+1. **Open it:** scan a tag or QR code Larder does not know yet and choose **🥡 New container**. Or **＋** on the **Larder** page **→ Container**. Or **🥡 Store leftovers → New container**.
+2. **Enter:** the content (also by barcode or 📷 photo), amount, best-before date (empty = Larder estimates), area and compartment. The compartments in use in this area are below to tap.
+3. **More:** name, **empty weight** (for [weighing](stock.md) later), vacuum, *Moves between places* (flexible storage place), shopping list and the code on the container, e.g. from Zwilling.
+4. **Create.** If the page reloads before that, what you entered is kept.
+
+| Label | How |
 |---|---|
-| **Create new QR code** | Containers without a code; Larder creates an ID and a [QR code to print](scanning.md#your-own-qr-codes) |
-| **Read Zwilling QR code** | Original Zwilling containers |
-| **Write a new NFC tag** | Blank NFC sticker; Larder creates the container and the tag and writes it |
-| **Scan NFC tag** | Tag that is already written; Larder creates the container and links it |
+| Written NFC sticker | hold it to the phone while the dialog is open |
+| Blank NFC sticker | **✍ Write a blank sticker** (only in the app on a phone that can write tags); it is written after creating |
+| Zwilling QR code | scan it with 📷 or enter the content of the code under **More** |
+| Own QR code | nothing to do; tap **🖨 Label** after creating |
 
 ### From the dashboard (recommended)
 
-**＋** on the **Larder** page of the dashboard offers all four ways:
-
-<p align="center"><img src="../images/add-dialog-en.png" width="560" alt="Add container dialog"></p>
-
-- **Create new QR code** generates a new unique ID. Afterwards open the card (or the device) and print the QR code.
-- **Read Zwilling QR code** needs the content of the original code or just the ID. When you come from [📷 in the app](scanning.md#scanning-in-the-app) or the iOS Shortcut, the field is already filled in.
-- **Write a new NFC tag** only appears in the app on a phone that can write tags. For **Scan NFC tag** you hold the phone to the tag. Details in [NFC tags](scanning.md#nfc-tags).
-- Name and area are optional. You can change both later (the area right on the card).
-- **Vacuum**, **Add to shopping list when emptied** (once a shopping list is chosen) and **Flexible storage place** with **After emptying, back to** can be set right away; you can change them later on the card.
+- **Create empty** adds a container without content, e.g. when you take in many new ones.
+- Name and area can be changed later (the area right on the card), as can vacuum, shopping list and flexible storage place.
+- Several bags at once: **＋ → Bag** ([bags and packs](stock.md)); the sticker can be linked right there as well.
 
 ### Through the integration
 
@@ -61,7 +64,7 @@ Settings → Devices & services → **Larder** → the container's entry → Mor
 
 <p align="center"><img src="../images/fill-dialog-en.png" width="560" alt="Fill container dialog"></p>
 
-An empty container shows a **Fill** button. It opens a small dialog: **contents** (with suggestions from what you entered before, newest first, then your remembered estimates), **quantity and unit** (optional), **vacuum**, **stored on** (the date only, preset to today), optionally a **best-before date**, and **Estimate best before automatically** (only if estimating is on and the date is empty; a hint says: *leave it empty – Larder estimates*). The dialog asks once **Do you have a vacuum sealer?** – *No* turns the preset off and removes the tick from empty containers; the **Barcode** button scans bought food. **Save** sets everything and estimates the date.
+An empty container shows a **Fill** button. It opens a small dialog: **contents** (with suggestions from what you entered before, newest first, then your remembered estimates), **quantity and unit** (optional), **vacuum**, **stored on** (the date only, preset to today), optionally a **best-before date**, and **Estimate best before automatically** (only if estimating is on and the date is empty; a hint says: *leave it empty – Larder estimates*). The dialog asks once **Do you have a vacuum sealer?** – *No* turns the preset off and removes the tick from empty containers; the **Barcode** button scans bought food. While Larder does not know the **empty weight** of the container, it asks for it (optional, since 7.48). **Save** sets everything and estimates the date.
 
 **Bought food:** in the Home Assistant app the button **Barcode** next to the contents scans the barcode on the package and fills in the product name from [Open Food Facts](https://world.openfoodfacts.org) (free product database, needs internet). Brand, package size, EAN and the [nutrition](#nutrition) are taken over too. The best-before date is printed on the package; enter it in the dialog. Nothing found or offline: type the contents as usual.
 
@@ -112,9 +115,9 @@ In the [settings](reference.md#settings) choose the allergens your household wat
 
 After saving, a short notice offers **🖨 Label** for exactly the container(s) just filled (handy for freezer bags and bags); it opens the [label sheet](scanning.md#label-sheet) with your last format and design.
 
-The dialog also opens by itself right after you add a new container in the dashboard (including after writing an NFC tag), so you can fill it straight away. It also opens after a scan (📷 in the app, own QR code, NFC tag, Shortcut) when the container is empty; a container that already has contents opens its card.
+A new container is filled right when you [add it](#new-container-in-one-step). The dialog opens by itself after a scan (📷 in the app, own QR code, NFC tag, Shortcut) when the container is empty; a container that already has contents opens its card.
 
-**Containers that move around:** some containers always stand in the same place, others (for example vacuum boxes) are in the fridge one day and in the 0 °C drawer the next. Switch on **Flexible storage place** on the card of such a container. The fill dialog then also asks for the **area** (administrators), so the estimate uses the right place, and **Empty container** puts the container back into the area chosen under **After emptying, back to** (for example the pantry where the empty boxes are kept). Containers without the switch keep their area and the fill dialog does not ask. For flexible containers the dialog also asks for the **compartment**; when the container goes back after emptying, the compartment is cleared.
+**Containers that move around:** some containers always stand in the same place, others (for example vacuum boxes) are in the fridge one day and in the 0 °C drawer the next. Switch on **Flexible storage place** on the card of such a container. The fill dialog asks for **area** (administrators) and **compartment**, since 7.48 for every container, so the estimate uses the right place. **Empty container** puts a container with the switch back into the area chosen under **After emptying, back to** (for example the pantry where the empty boxes are kept). Containers without the switch stay where they are. When the container goes back after emptying, the compartment is cleared.
 
 **Several containers at once:** select the empty containers (or scan them one after another) and press **Fill (n)**: the same dialog fills all of them, see [Selecting several containers](dashboard.md#selecting-several-containers).
 

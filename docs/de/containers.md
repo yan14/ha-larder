@@ -5,33 +5,36 @@
 Dosen und Gläser, die du immer wieder befüllst: anlegen, befüllen, Reste und Vorkochen.
 
 <!-- toc -->
-- **[Dose anlegen](#dose-anlegen)**: [Im Dashboard (empfohlen)](#im-dashboard-empfohlen) · [Über die Integration](#über-die-integration) · [Dose umbenennen](#dose-umbenennen)
+- **[Dose anlegen](#dose-anlegen)**: [Neue Dose in einem Schritt](#neue-dose-in-einem-schritt) · [Im Dashboard (empfohlen)](#im-dashboard-empfohlen) · [Über die Integration](#über-die-integration) · [Dose umbenennen](#dose-umbenennen)
 - **[Dosen befüllen](#dosen-befüllen)**: [Mehrere Inhalte in einer Dose](#mehrere-inhalte-in-einer-dose) · [Vorkochen](#vorkochen) · [Behältergrößen](#behältergrößen) · [Nährwerte](#nährwerte) · [Allergene im Haushalt](#allergene-im-haushalt) · [Eigene Mischungen](#eigene-mischungen)
 - **[Umgezogen](#umgezogen)**
 <!-- /toc -->
 
 ## Dose anlegen
 
-Es gibt vier Wege. Für die beiden NFC-Wege brauchst du die Home Assistant App auf einem Handy mit NFC:
+### Neue Dose in einem Schritt
 
-| Weg | Wofür |
+<p align="center"><img src="../images/dashboard-vessel-de.png" width="250" alt="Dialog Neue Dose"></p>
+
+Seit 7.48 geht alles in einem Dialog: anlegen, Tag oder Code verbinden, befüllen. Pflicht ist nur, **was hineinkommt**. Dosen legen Administratoren an, Beutel alle.
+
+1. **Öffnen:** einen Tag oder QR-Code scannen, den Larder noch nicht kennt, und **🥡 Neue Dose** wählen. Oder **＋** auf der Seite **Vorrat** **→ Dose**. Oder **🥡 Reste einlagern → Neue Dose**.
+2. **Eintragen:** Inhalt (auch per Strichcode oder 📷 Foto), Menge, MHD (leer = Larder schätzt), Bereich und Fach. Die benutzten Fächer des Bereichs stehen zum Antippen darunter.
+3. **Mehr:** Name, **Leergewicht** (zum späteren [Wiegen](stock.md)), Vakuum, *Steht mal hier, mal dort* (Variabler Lagerort), Einkaufsliste und der Code auf der Dose, z. B. von Zwilling.
+4. **Anlegen.** Wird die Seite vorher neu geladen, bleibt das Eingetragene erhalten.
+
+| Kennzeichnung | So geht es |
 |---|---|
-| **Neuen QR-Code erstellen** | Dosen ohne Code; Larder erzeugt eine ID und einen [QR-Code zum Ausdrucken](scanning.md#eigene-qr-codes) |
-| **Zwilling-QR-Code einlesen** | Originale Zwilling-Dosen |
-| **Neuen NFC-Tag beschreiben** | Leerer NFC-Sticker; Larder legt Dose und Tag an und beschreibt ihn |
-| **NFC-Tag scannen** | Schon beschriebener Tag; Larder legt die Dose an und verknüpft ihn |
+| Beschriebener NFC-Sticker | ans Handy halten, solange der Dialog offen ist |
+| Leerer NFC-Sticker | **✍ Leeren Sticker beschreiben** (nur in der App auf einem Handy, das Tags beschreiben kann); beschrieben wird nach dem Anlegen |
+| Zwilling-QR-Code | mit 📷 scannen oder den Inhalt des Codes unter **Mehr** eintragen |
+| Eigener QR-Code | nichts tun; nach dem Anlegen **🖨 Etikett** antippen |
 
 ### Im Dashboard (empfohlen)
 
-**＋** auf der Seite **Vorrat** des Dashboards bietet alle vier Wege:
-
-<p align="center"><img src="../images/add-dialog-de.png" width="560" alt="Dialog Dose hinzufügen"></p>
-
-- **Neuen QR-Code erstellen** erzeugt eine neue eindeutige ID. Danach die Karte (oder das Gerät) öffnen und den QR-Code ausdrucken.
-- **Zwilling-QR-Code einlesen** braucht den Inhalt des originalen Codes oder nur die ID. Kommst du von [📷 in der App](scanning.md#scannen-in-der-app) oder vom iOS-Kurzbefehl, ist das Feld schon ausgefüllt.
-- **Neuen NFC-Tag beschreiben** erscheint nur in der App auf einem Handy, das Tags beschreiben kann. Bei **NFC-Tag scannen** hältst du das Handy an den Tag. Details unter [NFC-Tags](scanning.md#nfc-tags).
-- Name und Bereich sind optional. Beides lässt sich später ändern (den Bereich direkt auf der Karte).
-- **Vakuum**, **Beim Leeren auf die Einkaufsliste** (sobald eine Einkaufsliste gewählt ist) und **Variabler Lagerort** mit **Nach dem Leeren zurück in** lassen sich gleich mit setzen; ändern kannst du sie später auf der Karte.
+- **Leer anlegen** legt eine Dose ohne Inhalt an, z. B. wenn du viele neue Dosen aufnimmst.
+- Name und Bereich lassen sich später ändern (den Bereich direkt auf der Karte), ebenso Vakuum, Einkaufsliste und Variabler Lagerort.
+- Mehrere Beutel auf einmal: **＋ → Beutel** ([Beutel und Packungen](stock.md)); auch dort lässt sich der Sticker gleich verbinden.
 
 ### Über die Integration
 
@@ -61,7 +64,7 @@ Einstellungen → Geräte & Dienste → **Larder** → Eintrag der Dose → Mehr
 
 <p align="center"><img src="../images/fill-dialog-de.png" width="560" alt="Dialog Dose befüllen"></p>
 
-Eine leere Dose zeigt den Button **Befüllen**. Er öffnet einen kleinen Dialog: **Inhalt** (mit Vorschlägen aus früheren Eingaben, neueste zuerst, danach deine gemerkten Schätzungen), **Menge und Einheit** (optional), **Vakuum**, **Eingelagert am** (nur das Datum, vorbelegt mit heute), optional ein **MHD** und **MHD automatisch schätzen** (nur wenn die Schätzung aktiv und das MHD leer ist; ein Hinweis sagt: *leer lassen – Larder schätzt*). Beim ersten Mal fragt der Dialog **Hast du ein Vakuumiergerät?** – *Nein* schaltet die Vorbelegung aus und nimmt leeren Dosen den Haken; der Knopf **Strichcode** scannt gekaufte Ware. **Speichern** setzt alles und schätzt das MHD.
+Eine leere Dose zeigt den Button **Befüllen**. Er öffnet einen kleinen Dialog: **Inhalt** (mit Vorschlägen aus früheren Eingaben, neueste zuerst, danach deine gemerkten Schätzungen), **Menge und Einheit** (optional), **Vakuum**, **Eingelagert am** (nur das Datum, vorbelegt mit heute), optional ein **MHD** und **MHD automatisch schätzen** (nur wenn die Schätzung aktiv und das MHD leer ist; ein Hinweis sagt: *leer lassen – Larder schätzt*). Beim ersten Mal fragt der Dialog **Hast du ein Vakuumiergerät?** – *Nein* schaltet die Vorbelegung aus und nimmt leeren Dosen den Haken; der Knopf **Strichcode** scannt gekaufte Ware. Kennt Larder das **Leergewicht** der Dose noch nicht, fragt es danach (freiwillig, seit 7.48). **Speichern** setzt alles und schätzt das MHD.
 
 **Gekaufte Ware:** In der Home Assistant App scannt der Knopf **Strichcode** neben dem Inhalt den Strichcode auf der Packung und trägt den Produktnamen aus [Open Food Facts](https://de.openfoodfacts.org) ein (freie Produktdatenbank, braucht Internet). Marke, Packungsgröße, EAN und die [Nährwerte](#nährwerte) werden mit übernommen. Das MHD steht auf der Packung; trag es im Dialog ein. Nichts gefunden oder offline: Inhalt wie gewohnt eintippen.
 
@@ -112,9 +115,9 @@ In den [Einstellungen](reference.md#einstellungen) wählst du die Allergene, auf
 
 Nach dem Speichern bietet ein kurzer Hinweis **🖨 Etikett** für genau die eben befüllte(n) Dose(n) an (praktisch für Gefrierbeutel und Beutel); er öffnet den [Etikettenbogen](scanning.md#etikettenbogen) mit deinem letzten Format und Design.
 
-Der Dialog öffnet sich auch von selbst direkt nach dem Anlegen einer neuen Dose im Dashboard (auch nach dem Beschreiben eines NFC-Tags), sodass du sie gleich befüllen kannst. Ebenso nach einem Scan (📷 in der App, eigener QR-Code, NFC-Tag, Kurzbefehl), wenn die Dose leer ist; eine Dose mit Inhalt öffnet ihre Karte.
+Eine neue Dose befüllst du gleich beim [Anlegen](#neue-dose-in-einem-schritt). Der Dialog öffnet sich von selbst nach einem Scan (📷 in der App, eigener QR-Code, NFC-Tag, Kurzbefehl), wenn die Dose leer ist; eine Dose mit Inhalt öffnet ihre Karte.
 
-**Dosen, die umziehen:** Manche Dosen stehen immer am selben Ort, andere (z. B. Vakuumdosen) mal im Kühlschrank, mal im 0-Grad-Fach. Schalte bei solchen Dosen auf der Karte **Variabler Lagerort** ein. Dann fragt der Befüll-Dialog auch nach dem **Bereich** (Administratoren), damit die Schätzung den richtigen Ort nimmt, und **Behälter leeren** stellt die Dose zurück in den Bereich unter **Nach dem Leeren zurück in** (z. B. den Vorratsraum, in dem die leeren Dosen stehen). Dosen ohne den Schalter behalten ihren Bereich, und der Dialog fragt nicht. Bei variablen Dosen fragt der Dialog auch nach dem **Fach**; kommt die Dose nach dem Leeren zurück, wird das Fach geleert.
+**Dosen, die umziehen:** Manche Dosen stehen immer am selben Ort, andere (z. B. Vakuumdosen) mal im Kühlschrank, mal im 0-Grad-Fach. Schalte bei solchen Dosen auf der Karte **Variabler Lagerort** ein. Der Befüll-Dialog fragt nach **Bereich** (Administratoren) und **Fach**, seit 7.48 bei jeder Dose, damit die Schätzung den richtigen Ort nimmt. **Behälter leeren** stellt eine Dose mit dem Schalter zurück in den Bereich unter **Nach dem Leeren zurück in** (z. B. den Vorratsraum, in dem die leeren Dosen stehen). Dosen ohne den Schalter bleiben, wo sie sind. Kommt die Dose nach dem Leeren zurück, wird das Fach geleert.
 
 **Mehrere Dosen auf einmal:** Die leeren Dosen auswählen (oder nacheinander scannen) und **Befüllen (n)** drücken: Derselbe Dialog befüllt alle, siehe [Mehrere Dosen auswählen](dashboard.md#mehrere-dosen-auswählen).
 

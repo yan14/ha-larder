@@ -40,6 +40,8 @@ Bags and packs can be added by everyone in the household, containers only by adm
 
 **Bags.** Choose the area (e.g. the freezer) and enter one row per content; **×** makes several bags with the same content (4 × minced meat, 500 g each). **Vacuum sealed** is preset, and the best-before date is [estimated](best-before.md#best-before-estimate) unless you enter one. The bags are named "Bag 1", "Bag 2" … Afterwards mark each bag:
 
+Since 7.48 the first sticker can be linked or written right in the dialog. Otherwise afterwards:
+
 - **📡 NFC stickers** goes through the new bags one after another: **✍ Write sticker** in the Home Assistant app writes a blank sticker, or simply scan a sticker that is already written; **Skip** leaves a bag without one.
 - **🖨 Labels** opens the [label sheet](scanning.md#label-sheet) for exactly these bags.
 

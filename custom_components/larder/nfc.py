@@ -96,6 +96,7 @@ class NfcTags:
         self.ignored: set[str] = set()
         self.shortcuts: dict[str, str] = {}  # 6.20 (#303): tag_id -> action
         self._asked: dict[str, float] = {}
+        self._held: dict[str, float] = {}
 
     async def async_load(self) -> None:
         tags = await self._store.async_load()
@@ -202,10 +203,15 @@ class NfcTags:
             return cc
         raise NfcError("nfc_unknown_container")
 
-    async def async_link(self, tag_id: str, cc: str) -> None:
-        """Link a tag with a container. A container has at most one tag."""
-        tag_id = tag_id.strip()
-        if not tag_id:
+    def hold(self, tag_id: str) -> None:
+        """7.48 (#502): a dialog just read this tag and will link it – do not ask what it is for."""
+        import time  # noqa: PLC0415
+
+        self._held[tag_id] = time.monotonic()
+
+    def check_free(self, tag_id: str, cc: str | None = None) -> None:
+        """Raise if the tag belongs to a compartment or another container."""
+        if not tag_id.strip():
             raise NfcError("nfc_no_tag")
         places = self.hass.data.get(DOMAIN, {}).get("places")
         if places is not None and (place := places.by_tag(tag_id)):
@@ -216,6 +222,11 @@ class NfcTags:
         if owner and owner != cc:
             entry = self._entry(owner)
             raise NfcError("nfc_tag_in_use", name=entry.title if entry else owner)
+
+    async def async_link(self, tag_id: str, cc: str) -> None:
+        """Link a tag with a container. A container has at most one tag."""
+        tag_id = tag_id.strip()
+        self.check_free(tag_id, cc)
         for old in [t for t, linked in self._tags.items() if linked == cc]:
             del self._tags[old]
         self._tags[tag_id] = cc
@@ -373,6 +384,11 @@ class NfcTags:
     async def _ask_unknown(self, tag_id: str, scanner: str | None) -> None:
         if self.is_known(tag_id) or tag_id in self.ignored:
             return  # linked in the dashboard in the meantime
+        import time  # noqa: PLC0415
+
+        if (held := self._held.pop(tag_id, None)) is not None and time.monotonic() - held < ASK_AGAIN:
+            self._asked.pop(tag_id, None)  # the dialog may be closed without it: the next scan asks
+            return
         self.hass.bus.async_fire(EVENT_UNKNOWN_TAG, {"tag_id": tag_id, "scanned_by": scanner})
         estimator = await async_get_estimator(self.hass)
         service = self._notify_service(scanner) if estimator.nfc_notify else None
@@ -386,9 +402,9 @@ class NfcTags:
                 service,
                 {
                     "title": "Larder",
-                    "message": "Neuer NFC-Tag – antippen, um ihn einem Fach oder einer Dose zuzuordnen."
+                    "message": "Neuer NFC-Tag – antippen, um eine Dose oder einen Beutel damit anzulegen."
                     if de
-                    else "New NFC tag – tap to assign it to a compartment or a container.",
+                    else "New NFC tag – tap to create a container or a bag with it.",
                     "data": {"url": url, "clickAction": url, "tag": f"larder-tag-{tag_id}"},
                 },
                 blocking=True,

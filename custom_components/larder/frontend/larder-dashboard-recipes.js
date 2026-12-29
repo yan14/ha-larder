@@ -2,6 +2,7 @@
  * 7.28 (#481): recipes – ideas of the AI, the own ones, cooking and leftovers – split off from larder-dashboard.js, unchanged.
  */
 const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
+const { vesselTexts } = await import(`./larder-dashboard-vessel.js${new URL(import.meta.url).search}`); // 7.48 (#502)
 
 export function installRecipes(Dashboard, deps) {
   const { DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, el, fmtAmount, isAdmin, kitchenTexts, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts } = deps;
@@ -1029,7 +1030,21 @@ export function installRecipes(Dashboard, deps) {
       });
       chips.append(chip);
     }
-    if (empties.length) parts.push(chips);
+    if (isAdmin(this._hass) && this.openVessel) {
+      // 7.48 (#502): or into a container Larder does not know yet
+      const add = el("button", "chip", vesselTexts(this._hass).newContainer);
+      add.type = "button";
+      add.dataset.role = "leftover-new";
+      add.addEventListener("click", () => {
+        const value = name();
+        if (!value) return;
+        const p = preset(value);
+        this._closeDialog();
+        this.openVessel({ preset: { ...p, guess: true } });
+      });
+      chips.append(add);
+    }
+    if (chips.children.length) parts.push(chips);
     if (free) {
       // without a container: a bag, or a box without a tag (an entry like a pack)
       const other = el("div", "chips");
@@ -1042,7 +1057,7 @@ export function installRecipes(Dashboard, deps) {
           if (!value) return;
           const p = preset(value);
           this._closeDialog();
-          this.openItemsDialog(kind, { rows: [{ content: p.content, date: p.bestBefore, unit: "portions", quantity: 1 }] });
+          this.openItemsDialog(kind, { rows: [{ content: p.content, date: p.bestBefore, unit: "portions", quantity: 1 }], ...(kind === "bag" || kind === "pack" ? { dateGuess: p.bestBefore } : {}) });
         });
         other.append(b);
       }

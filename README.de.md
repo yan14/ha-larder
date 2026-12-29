@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.48:** **🥡 Neue Dosen und Beutel mit einem Scan** – anlegen, befüllen, Fach und Leergewicht in einem Dialog.
+>
 > **7.47:** Drei Blueprints statt zehn: *Meldungen*, *Was bald endet* und *Rückblicke*, dazu neu Morgenansage, Einkauf fertig, Eingeräumt und Tür zu lange offen.
 >
 > **7.46:** **⚡ Schneller nach dem Update** – das Dashboard lädt gepackt: 0,6 statt 2,1 MB.
->
-> **7.45:** **👥 Mehrere Personen** – Larder zeigt, wer etwas eingelagert hat, und erinnert auf Wunsch nur diese Person (standardmäßig aus).
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 
@@ -101,8 +101,3 @@ Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 - **Sprachen:** Deutsch, Englisch, Französisch, Niederländisch.
 - **Entstanden** ist Larder als Ersatz für die Zwilling-App, die Ende 2026 eingestellt wird ([die Geschichte](docs/de/features.md#warum-dieses-projekt)). Früher hieß es *Zwilling Food Storage*.
 - **Fehler gefunden oder eine Idee?** Gern als [Issue](https://github.com/yan14/ha-larder/issues). Mitentwickeln: [CONTRIBUTING](CONTRIBUTING.md) (englisch).
-
-## Ähnliche Projekte
-
-- [Grocy](https://github.com/iamkarlson/grocy): die Home-Assistant-Integration für den selbst gehosteten Grocy-Server (Bestand, MHD, Einkaufslisten, Aufgaben). Wer umsteigt: Larder [übernimmt den Bestand aus Grocy](docs/de/dashboard.md#aus-grocy-übernehmen).
-- [Fridge Assistant](https://github.com/MaxGramser/fridge_assistant): Inventar für Kühlschrank, Gefrierschrank und Vorrat mit Strichcode, KI-Haltbarkeit und gedruckten Etiketten.
