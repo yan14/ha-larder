@@ -29,6 +29,7 @@ from .ai import ai_available, async_generate
 from .const import DOMAIN
 from .errors import send_error
 from .journal import journal_user
+from .recipe_share import MAX_CODE, ShareError, decode, find_code
 
 MAX_BYTES = 3_000_000
 TIMEOUT = 20
@@ -272,14 +273,22 @@ def og_image(page: str) -> str | None:
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{DOMAIN}/recipe_from_url", vol.Required("url"): vol.All(str, vol.Length(max=500), vol.Match(r"^https?://"))}
+    {vol.Required("type"): f"{DOMAIN}/recipe_from_url", vol.Required("url"): vol.All(str, vol.Length(max=MAX_CODE + 200), vol.Match(r"^https?://"))}
 )
 @websocket_api.require_admin
 @websocket_api.async_response
 @journal_user
 async def ws_recipe_from_url(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     try:
-        recipe = await async_recipe_from_url(hass, msg["url"])
+        if code := find_code(msg["url"]):  # 7.52 (#506): a shared recipe is in the link itself – nothing is loaded
+            recipe = {**decode(code), "source": "link", "shared": True}
+        elif len(msg["url"]) > 500:
+            raise RecipeLinkError("unreadable", "address too long")
+        else:
+            recipe = await async_recipe_from_url(hass, msg["url"])
+    except ShareError as err:
+        connection.send_error(msg["id"], f"share_{err.code}", "the shared recipe cannot be read")
+        return
     except RecipeLinkError as err:
         send_error(connection, msg["id"], err.code, err)
         return

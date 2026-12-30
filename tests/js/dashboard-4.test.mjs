@@ -964,6 +964,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
   const tables = [
     ["larder-dashboard-items.js", "itemTexts"],
     ["larder-dashboard-core.js", "coreTexts"],
+    ["larder-dashboard-share.js", "shareTexts"],
     ["larder-dashboard-variants.js", "variantsTexts"],
     ["larder-dashboard-dishes.js", "dishesTexts"],
     ["larder-dashboard-care.js", "careTexts"],

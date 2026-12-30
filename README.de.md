@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.52:** **🔳 Rezepte per QR-Code teilen** – auch mit Leuten ohne Larder, dazu alle Rezepte als Datei sichern.
+>
 > **7.51:** **🌡 Kerntemperatur mit Thermometer** – dazu Backformen umrechnen, eigener Ersatz und frühere Fassungen von Rezepten.
 >
 > **7.50:** **🕕 Kochen mit Zeitplan** – mehrere Gerichte gleichzeitig, und Larder sagt, wann du anfangen musst.
->
-> **7.49:** **🔌 Smoker, Pizzaofen, Dutch Oven und mehr** – Larder erkennt, was ein Rezept braucht, und Timer laufen bis 24 Stunden.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

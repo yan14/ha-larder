@@ -265,6 +265,7 @@ Im Dashboard **Mehr → 📦 Export und Import** (Administratoren):
 - **🕘 Verlauf (CSV)**: jede geleerte Befüllung mit Dose, Inhalt, Menge, Eingelagert am, MHD, Geleert am, Tage gelagert, ob sie abgelaufen war und ob sie gegessen oder weggeworfen wurde. Ohne die Frage geleerte Dosen (Automation, Geräteseite) haben kein Ergebnis.
 - **💾 Gemerkte Schätzungen (Sicherung)**: alle [gemerkten MHD-Werte](best-before.md#gemerkte-schätzungen-verwalten) als JSON-Datei.
 - **Schätzungen einlesen**: liest so eine Datei wieder ein, z. B. nach einer Neuinstallation oder auf einem zweiten Home Assistant. Eigene Korrekturen bleiben, wenn die Datei für dieselbe Kombination nur einen Tabellen- oder KI-Wert hat; mit **Vorhandene Schätzungen vorher löschen** ersetzt die Datei alles. Ungültige Einträge werden übersprungen und gezählt.
+- **📤 Rezepte exportieren**: siehe [Rezepte aus anderen Apps](recipes.md#mealie-und-rezepte-aus-anderen-apps).
 
 Die Downloads öffnen sich über einen Link, der fünf Minuten gilt, auch in der Home Assistant App.
 

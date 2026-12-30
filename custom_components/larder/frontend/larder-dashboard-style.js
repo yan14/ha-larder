@@ -37,6 +37,12 @@ export const STYLE = `
   .corebox .sub { font-size: 14px; color: var(--secondary-text-color); }
   .corebox button { min-height: 44px; margin-top: 4px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--divider-color); font: inherit; background: var(--secondary-background-color); color: var(--primary-text-color); cursor: pointer; }
   .dialog .coresources, .dialog .coresources a { color: var(--primary-color); font-size: 13px; margin: 0; }
+  .shareqr { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 12px 0; text-align: center; }
+  .shareqr img { width: min(100%, 340px); height: auto; border-radius: 10px; }
+  .shareqr .sub { font-size: 14px; color: var(--secondary-text-color); }
+  .shareway > .hint { margin-top: 10px; }
+  .shareway textarea { width: 100%; box-sizing: border-box; }
+  .exportlist { max-height: 240px; overflow: auto; }
   .coretable { display: flex; flex-direction: column; gap: 8px; }
   .corerow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid var(--divider-color); }
   .corerow .name { flex: 1 1 100%; font-size: 14px; }

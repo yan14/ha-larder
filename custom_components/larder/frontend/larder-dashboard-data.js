@@ -2,6 +2,7 @@
  * 7.28 (#481): export, import and QR labels – split off from larder-dashboard.js, unchanged.
  */
 const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
+const { shareTexts } = await import(`./larder-dashboard-share.js${new URL(import.meta.url).search}`); // 7.52 (#506)
 
 export function installData(Dashboard, deps) {
   const { DOMAIN, LABEL_DESIGNS, LABEL_LAYOUTS, el, isAdmin, saveOptions, texts } = deps;
@@ -53,7 +54,7 @@ export function installData(Dashboard, deps) {
     close.type = "button";
     close.addEventListener("click", () => this._closeDialog());
     buttons.append(close);
-    form.replaceChildren(el("h2", "", t.dataTitle), inventory, historyLink, estimates, pick, el("p", "hint", t.dataImportHint), replaceWrap, status, error, buttons);
+    form.replaceChildren(el("h2", "", t.dataTitle), inventory, historyLink, estimates, ...this._recipeExportRow(), pick, el("p", "hint", t.dataImportHint), replaceWrap, status, error, buttons);
     file.addEventListener("change", () => this._importEstimates(file, replace.checked));
     this._submit = null;
     this._overlay.hidden = false;
@@ -64,6 +65,17 @@ export function installData(Dashboard, deps) {
     } catch {
       error.textContent = t.dataLinkFailed;
     }
+  }
+
+  /** 7.52 (#506): recipes have a file of their own. */
+  _recipeExportRow() {
+    if (!isAdmin(this._hass) || !this.feature("recipes")) return [];
+    const t = shareTexts(this._hass);
+    const open = el("button", "", t.exportLink);
+    open.type = "button";
+    open.dataset.role = "export-recipes";
+    open.addEventListener("click", () => this.openRecipeExport());
+    return [open, el("p", "hint", t.exportHint)];
   }
 
   async _importEstimates(input, replace) {

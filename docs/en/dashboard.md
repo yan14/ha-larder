@@ -265,6 +265,7 @@ In the dashboard **More → 📦 Export and import** (administrators):
 - **🕘 History (CSV)**: every emptied filling with container, contents, quantity, filled on, best before, emptied on, days stored, whether it was expired and whether it was eaten or thrown away. Containers emptied without the question (automation, device page) have no outcome.
 - **💾 Remembered estimates (backup)**: all [remembered best-before values](best-before.md#managing-remembered-estimates) as a JSON file.
 - **Import estimates**: reads such a file back, for example after a reinstall or on a second Home Assistant. Your own corrections are kept when the file only has a table or AI value for the same combination; with **Delete existing estimates first** the file replaces everything. Invalid entries are skipped and counted.
+- **📤 Export recipes**: see [recipes from other apps](recipes.md#mealie-and-recipes-from-other-apps).
 
 The downloads open via a link that is valid for five minutes, also in the Home Assistant app.
 

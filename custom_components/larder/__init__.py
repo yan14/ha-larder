@@ -87,6 +87,7 @@ from .reasons import async_setup_reasons_websocket
 from .recall import async_get_recalls, async_setup_recall_websocket
 from .receipt_photo import async_setup_receipt_photo
 from .recipe_book import async_setup_recipe_book_websocket
+from .recipe_export import async_setup_recipe_export
 from .recipe_import import async_setup_recipe_import
 from .recipe_link import async_setup_recipe_link_websocket
 from .recipe_photo import async_setup_recipe_photo
@@ -227,6 +228,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_recipe_print(hass)  # 7.9 (#401)
     async_setup_mealie(hass)  # 7.10 (#374, #375, #377)
     async_setup_recipe_import(hass)  # 7.10 (#376)
+    async_setup_recipe_export(hass)  # 7.52 (#506): also sharing by link and QR code
     await async_setup_offers(hass)  # 7.11 (Block 96)
     async_setup_week_nutrition(hass)  # 7.12 (#384)
     async_setup_mark_opened(hass)  # 7.13 (#426): by target or by product name

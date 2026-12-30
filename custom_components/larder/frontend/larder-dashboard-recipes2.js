@@ -3,7 +3,7 @@
  *
  * #389 the 🔍 search finds recipes too (title, ingredients, tags – tolerant of typos and endings), plus a filter
  * field above the recipe book. #399 📋 a recipe from pasted text (rules, optionally the AI). #400 📤 a recipe as text
- * (share sheet or copy). #401 🖨 a print view of a recipe or a whole cookbook (signed link to
+ * (share sheet or copy; since 7.52 the dialog is in larder-dashboard-share.js). #401 🖨 a print view of a recipe or a whole cookbook (signed link to
  * /api/larder/recipe.html). `installRecipes2` attaches the methods.
  */
 
@@ -44,6 +44,7 @@ const TEXT = {
     printBook: (name) => `🖨 „${name}“ drucken`,
     printIntro: "Öffnet eine Druckseite – dort Drucken oder Als PDF sichern.",
     printQr: "QR-Code zum Rezept in Larder",
+    printShare: "Großer QR-Code mit dem ganzen Rezept – für alle, auch ohne Larder",
     printOpen: "Druckseite öffnen",
     printFailed: "Die Druckseite ging gerade nicht.",
   },
@@ -80,6 +81,7 @@ const TEXT = {
     printBook: (name) => `🖨 Print "${name}"`,
     printIntro: "Opens a print page – print there or save as PDF.",
     printQr: "QR code to the recipe in Larder",
+    printShare: "Large QR code with the whole recipe – for everyone, also without Larder",
     printOpen: "Open print page",
     printFailed: "The print page did not work just now.",
   },
@@ -116,6 +118,7 @@ const TEXT = {
     printBook: (name) => `🖨 Imprimer « ${name} »`,
     printIntro: "Ouvre une page à imprimer – ou à enregistrer en PDF.",
     printQr: "QR code vers la recette dans Larder",
+    printShare: "Grand QR code avec toute la recette – pour tous, même sans Larder",
     printOpen: "Ouvrir la page",
     printFailed: "La page n'a pas fonctionné.",
   },
@@ -152,6 +155,7 @@ const TEXT = {
     printBook: (name) => `🖨 „${name}” afdrukken`,
     printIntro: "Opent een afdrukpagina – daar afdrukken of als PDF opslaan.",
     printQr: "QR-code naar het recept in Larder",
+    printShare: "Grote QR-code met het hele recept – voor iedereen, ook zonder Larder",
     printOpen: "Afdrukpagina openen",
     printFailed: "De afdrukpagina lukte niet.",
   },
@@ -342,7 +346,7 @@ export function installRecipes2(Dashboard, { el, DOMAIN, isAdmin }) {
         const res = await hass.callWS({ type: `${DOMAIN}/recipe_from_text`, text, ...(ai ? { ai: true } : {}) });
         this.openRecipeDialog(res.recipe);
       } catch (err) {
-        status.textContent = err && err.code === "no_recipe" ? t.textNone : t.textFailed;
+        status.textContent = this.shareError(err) || (err && err.code === "no_recipe" ? t.textNone : t.textFailed);
         for (const b of buttons.querySelectorAll("button")) b.disabled = false;
       }
     };
@@ -359,49 +363,6 @@ export function installRecipes2(Dashboard, { el, DOMAIN, isAdmin }) {
     area.focus();
   };
 
-  // ----- #400 -----
-
-  proto.openRecipeShare = function openRecipeShare(recipe) {
-    const t = recipes2Texts(this._hass);
-    const info = this._recipeInfo instanceof Map ? this._recipeInfo.get(this.recipeScaleKey(recipe.id)) : null; // 7.51: also for another tin
-    const text = recipeText(recipe, t, { lines: info && info.parts ? info.parts : null, servings: (info && info.for) || null });
-    const area = el("textarea");
-    area.readOnly = true;
-    area.rows = 14;
-    area.value = text;
-    area.dataset.f = "recipe-share-text";
-    area.setAttribute("aria-label", t.shareTitle);
-    const status = el("p", "hint");
-    status.setAttribute("role", "status");
-    const buttons = el("div", "buttons");
-    buttons.append(button("cancel", t.close, () => this._closeDialog()));
-    buttons.append(
-      button("", t.copy, async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          status.textContent = t.copied;
-        } catch {
-          area.select();
-          status.textContent = t.copyFailed;
-        }
-      }, "recipe-share-copy"),
-    );
-    if (typeof navigator !== "undefined" && navigator.share) {
-      buttons.append(
-        button("submit", t.send, async () => {
-          try {
-            await navigator.share({ title: recipe.title, text });
-          } catch {
-            /* cancelled */
-          }
-        }, "recipe-share-send"),
-      );
-    }
-    this._submit = null;
-    this._form.replaceChildren(el("h2", "", t.shareTitle), el("p", "hint", t.shareHint), area, status, buttons);
-    this._overlay.hidden = false;
-  };
-
   // ----- #401 -----
 
   proto.openRecipePrint = function openRecipePrint({ recipe = null, cookbook = null } = {}) {
@@ -413,6 +374,13 @@ export function installRecipes2(Dashboard, { el, DOMAIN, isAdmin }) {
     qr.dataset.f = "print-qr";
     qr.checked = !!(this._opts && this._opts.printQr);
     box.append(qr, el("span", "", t.printQr));
+    // 7.52 (#506): the recipe itself as a QR code
+    const shareBox = el("label", "check");
+    const share = el("input");
+    share.type = "checkbox";
+    share.dataset.f = "print-share";
+    share.checked = !!(this._opts && this._opts.printShare);
+    shareBox.append(share, el("span", "", t.printShare));
     const link = el("a", "pdf", t.printOpen);
     link.target = "_blank";
     link.rel = "noopener";
@@ -422,6 +390,7 @@ export function installRecipes2(Dashboard, { el, DOMAIN, isAdmin }) {
     const status = el("p", "hint");
     const refresh = async () => {
       if (this._opts) this._opts.printQr = qr.checked;
+      if (this._opts) this._opts.printShare = share.checked;
       link.hidden = true;
       const params = new URLSearchParams();
       if (cookbook) params.set("cookbook", cookbook.id);
@@ -433,6 +402,7 @@ export function installRecipes2(Dashboard, { el, DOMAIN, isAdmin }) {
         else if (persons) params.set("servings", String(persons));
       }
       if (qr.checked) params.set("qr", "1");
+      if (share.checked) params.set("share", "1");
       try {
         const signed = await hass.callWS({ type: "auth/sign_path", path: `/api/${DOMAIN}/recipe.html?${params}`, expires: 300 });
         link.href = hass.hassUrl ? hass.hassUrl(signed.path) : signed.path;
@@ -443,10 +413,11 @@ export function installRecipes2(Dashboard, { el, DOMAIN, isAdmin }) {
       }
     };
     qr.addEventListener("change", refresh);
+    share.addEventListener("change", refresh);
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.close, () => this._closeDialog()));
     this._submit = null;
-    this._form.replaceChildren(el("h2", "", cookbook ? t.printBook(cookbook.name) : t.printTitle), el("p", "hint", t.printIntro), box, link, status, buttons);
+    this._form.replaceChildren(el("h2", "", cookbook ? t.printBook(cookbook.name) : t.printTitle), el("p", "hint", t.printIntro), box, shareBox, link, status, buttons);
     this._overlay.hidden = false;
     return refresh();
   };

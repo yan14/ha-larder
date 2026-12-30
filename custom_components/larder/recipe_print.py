@@ -2,7 +2,7 @@
 
 `GET /api/larder/recipe.html?id=…&servings=4&qr=1` or `?cookbook=…` (a signed link from the dashboard): title, photo,
 servings and time, the ingredients scaled to `servings` (with section headings, #393), the steps; optionally a QR
-code that opens the recipe in Larder. A whole cookbook prints one recipe per page. *Print* or *Save as PDF* in
+code that opens the recipe in Larder, and (7.52, `share=1`) a large one that holds the whole recipe. A whole cookbook prints one recipe per page. *Print* or *Save as PDF* in
 the browser.
 """
 
@@ -23,13 +23,13 @@ DATA_VIEW = "recipe_print_view"
 
 _TEXT: dict[str, dict[str, Any]] = {
     "de": {"print": "🖨 Drucken", "servings": lambda n: f"für {n} Personen", "minutes": lambda n: f"{n} Min.", "work": lambda n: f"{n} Min. Arbeit",
-           "ingredients": "Zutaten", "steps": "Zubereitung", "source": "Quelle", "qr": "In Larder öffnen", "none": "Kein Rezept gefunden."},
+           "ingredients": "Zutaten", "steps": "Zubereitung", "source": "Quelle", "qr": "In Larder öffnen", "scan": "Ganzes Rezept: mit der Kamera scannen", "none": "Kein Rezept gefunden."},
     "en": {"print": "🖨 Print", "servings": lambda n: f"serves {n}", "minutes": lambda n: f"{n} min", "work": lambda n: f"{n} min work",
-           "ingredients": "Ingredients", "steps": "Method", "source": "Source", "qr": "Open in Larder", "none": "No recipe found."},
+           "ingredients": "Ingredients", "steps": "Method", "source": "Source", "qr": "Open in Larder", "scan": "The whole recipe: scan with the camera", "none": "No recipe found."},
     "fr": {"print": "🖨 Imprimer", "servings": lambda n: f"pour {n} personnes", "minutes": lambda n: f"{n} min", "work": lambda n: f"{n} min de travail",
-           "ingredients": "Ingrédients", "steps": "Préparation", "source": "Source", "qr": "Ouvrir dans Larder", "none": "Aucune recette trouvée."},
+           "ingredients": "Ingrédients", "steps": "Préparation", "source": "Source", "qr": "Ouvrir dans Larder", "scan": "Toute la recette : scanner avec l'appareil photo", "none": "Aucune recette trouvée."},
     "nl": {"print": "🖨 Afdrukken", "servings": lambda n: f"voor {n} personen", "minutes": lambda n: f"{n} min", "work": lambda n: f"{n} min werk",
-           "ingredients": "Ingrediënten", "steps": "Bereiding", "source": "Bron", "qr": "Openen in Larder", "none": "Geen recept gevonden."},
+           "ingredients": "Ingrediënten", "steps": "Bereiding", "source": "Bron", "qr": "Openen in Larder", "scan": "Het hele recept: scan met de camera", "none": "Geen recept gevonden."},
 }
 
 _STYLE = """
@@ -53,11 +53,13 @@ ol { padding-left: 20px; margin: 0; }
 ol li { margin-bottom: 6px; }
 footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 16px; font-size: 11px; color: #333; }
 .qr svg { width: 84px; height: 84px; }
+.share { margin-top: 16px; text-align: center; page-break-inside: avoid; break-inside: avoid; }
+.share svg { width: 62mm; height: 62mm; display: block; margin: 0 auto; }
 @media print { .bar { display: none; } body { margin: 0; } }
 """
 
 
-def build_recipe(recipe: dict[str, Any], info: dict[str, Any] | None, image: str | None, qr: str | None, language: str) -> str:
+def build_recipe(recipe: dict[str, Any], info: dict[str, Any] | None, image: str | None, qr: str | None, language: str, share: str | None = None) -> str:
     """One recipe as an <article>."""
     text = pick(_TEXT, language)
     esc = html.escape
@@ -82,11 +84,12 @@ def build_recipe(recipe: dict[str, Any], info: dict[str, Any] | None, image: str
     source = recipe.get("url")
     foot_left = f'{esc(text["source"])}: {esc(source)}' if source else ""
     foot_right = f'<div class="qr" title="{esc(text["qr"])}">{qr}</div>' if qr else ""
+    large = f'<div class="share">{share}<strong>{esc(recipe.get("title") or "")}</strong><br>{esc(text["scan"])}</div>' if share else ""
     return (
         f'<article><header><div class="text"><h1>{esc(recipe.get("title") or "")}</h1>'
         f'<div class="meta">{esc(" · ".join(meta))}</div></div>{photo}</header>'
         f'<div class="cols"><section><h2>{esc(text["ingredients"])}</h2><ul>{"".join(items)}</ul></section>'
-        f'<section><h2>{esc(text["steps"])}</h2><ol>{steps}</ol></section></div>'
+        f'<section><h2>{esc(text["steps"])}</h2><ol>{steps}</ol></section></div>{large}'
         f"<footer><span>{foot_left}</span>{foot_right}</footer></article>"
     )
 
@@ -112,11 +115,12 @@ def _base_url(hass: HomeAssistant) -> str | None:
         return None
 
 
-async def async_recipe_page(hass: HomeAssistant, recipe_ids: list[str], servings: int | None, with_qr: bool, title: str | None = None, scale: float | None = None) -> str:
+async def async_recipe_page(hass: HomeAssistant, recipe_ids: list[str], servings: int | None, with_qr: bool, title: str | None = None, scale: float | None = None, with_share: bool = False) -> str:
     from .checkout import qr_svg  # noqa: PLC0415
     from .cooking import async_recipe_info  # noqa: PLC0415
     from .recipe_book import async_get_recipe_book  # noqa: PLC0415
     from .recipe_pictures import async_get_recipe_pictures  # noqa: PLC0415
+    from .recipe_share import async_shared, share_link, share_qr  # noqa: PLC0415
 
     book = await async_get_recipe_book(hass)
     pictures = await async_get_recipe_pictures(hass)
@@ -132,7 +136,8 @@ async def async_recipe_page(hass: HomeAssistant, recipe_ids: list[str], servings
         info = await async_recipe_info(hass, recipe, servings, scale)
         image = pictures.url(recipe_id) or recipe.get("image_url")
         qr = qr_svg(f"{base}/{PANEL_URL_PATH}?view=recipes&recipe={recipe_id}") if base else None
-        articles.append(build_recipe(recipe, info, image, qr, language))
+        code = await hass.async_add_executor_job(share_qr, share_link(await async_shared(hass, recipe, servings, scale))) if with_share else None
+        articles.append(build_recipe(recipe, info, image, qr, language, code[0] if code else None))
     return build_page(articles, title or first or "Larder", language)
 
 
@@ -163,7 +168,7 @@ class RecipePrintView(HomeAssistantView):
             servings = scale = None  # every recipe for its own servings
         else:
             ids = [request.query.get("id", "")]
-        page = await async_recipe_page(hass, ids, servings, request.query.get("qr") == "1", title, scale)
+        page = await async_recipe_page(hass, ids, servings, request.query.get("qr") == "1", title, scale, request.query.get("share") == "1")
         return web.Response(text=page, content_type="text/html", headers={"Cache-Control": "no-store"})
 
 

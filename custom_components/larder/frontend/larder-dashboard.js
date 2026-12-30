@@ -20,7 +20,7 @@ export const PARTS = `
   larder-dashboard-reasons larder-dashboard-recipebook larder-dashboard-recipes larder-dashboard-recipes2 larder-dashboard-rescue
   larder-dashboard-safety larder-dashboard-search larder-dashboard-season larder-dashboard-shelf larder-dashboard-shopping larder-dashboard-simple
   larder-dashboard-start larder-dashboard-stats larder-dashboard-stocktake larder-dashboard-strings larder-dashboard-style larder-dashboard-supply
-  larder-dashboard-temperature larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vessel larder-dashboard-variants larder-dashboard-vouchers
+  larder-dashboard-temperature larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vessel larder-dashboard-share larder-dashboard-variants larder-dashboard-vouchers
   larder-dashboard-weights larder-icons larder-lang larder-panel larder-panel-strings larder-panel-style larder-requests larder-tools
 `.trim().split(/\s+/);
 await Promise.all(PARTS.map((name) => import(`./${name}.js${VERSION_QUERY}`)));
@@ -96,6 +96,7 @@ const { installRecipeBook, recipeBookTexts, sectionOf } = await import(`./larder
 const { installCooking2, cooking2Texts } = await import(`./larder-dashboard-cooking2.js${VERSION_QUERY}`); // 7.8 (Block 93)
 const { installDishes, dishesTexts } = await import(`./larder-dashboard-dishes.js${VERSION_QUERY}`); // 7.50 (Block 135)
 const { installCore } = await import(`./larder-dashboard-core.js${VERSION_QUERY}`); // 7.51 (Block 136)
+const { installShare, SHARE_PAGE } = await import(`./larder-dashboard-share.js${VERSION_QUERY}`); // 7.52 (Block 137)
 const { installVariants } = await import(`./larder-dashboard-variants.js${VERSION_QUERY}`); // 7.51 (Block 136)
 const { installRecipes2, recipes2Texts } = await import(`./larder-dashboard-recipes2.js${VERSION_QUERY}`); // 7.9 (Block 94)
 const { installMealie, mealieTexts } = await import(`./larder-dashboard-mealie.js${VERSION_QUERY}`); // 7.10 (Block 95)
@@ -346,6 +347,7 @@ function loadOptions() {
       itemArea: raw.itemArea && typeof raw.itemArea === "object" ? raw.itemArea : {},
       scope: ["household", "pharmacy", "voucher", "pets"].includes(raw.scope) ? raw.scope : "food",
       dataCareSeen: typeof raw.dataCareSeen === "string" ? raw.dataCareSeen : "", // 4.12: month the data care box was dismissed
+      shareWay: raw.shareWay === "text" ? "text" : "code", // 7.52 (#506)
       coreSensor: typeof raw.coreSensor === "string" ? raw.coreSensor : "", // 7.51 (#505)
       tin: raw.tin && typeof raw.tin === "object" ? raw.tin : null,
       amounts: raw.amounts === "decimals" ? "decimals" : "fractions", // 7.8 (#397)
@@ -772,6 +774,13 @@ export class LarderDashboard extends HTMLElement {
       // 6.6 (#177): the delivery day push – put away right away
       window.history.replaceState(null, "", window.location.pathname);
       if (this.openPutAwayChoice) this.openPutAwayChoice();
+      return;
+    }
+    if (params.get("share")) {
+      // 7.52 (#506): "Open in Larder" on the page of a shared recipe
+      const share = params.get("share");
+      window.history.replaceState(null, "", window.location.pathname);
+      if (this.openSharedRecipe) this.openSharedRecipe(`${SHARE_PAGE}#${share}`);
       return;
     }
     if (!view && !open && !add && !cc && !problem && !place && !assignTag && !params.has("recipes")) return;
@@ -1589,6 +1598,7 @@ export class LarderDashboard extends HTMLElement {
     }
     // 6.31 (#318): a rechargeable or a change item (own label, the device's own code) before the product lookup
     if (this.openByCode && (await this.openByCode(code))) return true;
+    if (await this.openSharedRecipe(code)) return true; // 7.52 (#506): the QR code of a recipe
     let res;
     try {
       res = await hass.callWS({ type: `${DOMAIN}/resolve_code`, code });
@@ -2511,6 +2521,7 @@ installVoice(LarderDashboard, { el, isAdmin });
 installKitchen(LarderDashboard, { el, DOMAIN, texts, scopeOfKind, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk) });
 installDishes(LarderDashboard, { el, DOMAIN }); // 7.50 (#504)
 installCore(LarderDashboard, { el, DOMAIN, saveOptions }); // 7.51 (#505)
+installShare(LarderDashboard, { el, DOMAIN, saveOptions }); // 7.52 (#506)
 installVariants(LarderDashboard, { el, DOMAIN, saveOptions }); // 7.51 (#505)
 installOffline(LarderDashboard, { el, DOMAIN });
 installShopping(LarderDashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts });

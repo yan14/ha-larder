@@ -512,6 +512,11 @@ const hass = {
       const r = recipes.find((x) => x.id === msg.recipe_id);
       return { versions: r && r.versions ? [{ id: "v1", until: day(-9), by: "Yan", title: r.title, ingredients: r.ingredients.slice(0, 2), steps: r.steps }] : [] };
     }
+    if (msg.type === "larder/recipe_share") {
+      const { SHARE } = await import("./share-data.js");
+      return SHARE[`${de ? "de" : "en"}:${msg.recipe_id}`] || { link: "https://yan14.github.io/ha-larder/r/", qr: null };
+    }
+    if (msg.type === "larder/recipe_export") return { path: "/api/larder/recipe_export/demo", count: msg.recipe_ids ? msg.recipe_ids.length : msg.cookbook ? 1 : recipes.length };
     if (msg.type === "larder/recipe_copy") {
       const copy = { ...recipes.find((x) => x.id === msg.recipe_id), id: `c${Date.now()}`, title: msg.title, versions: undefined };
       recipes.push(copy);
@@ -660,9 +665,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.51.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.52.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.51.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.52.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]

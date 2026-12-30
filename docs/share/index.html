@@ -1,0 +1,23 @@
+<!doctype html>
+<!--
+  7.52 (#506): the page of a shared recipe (https://yan14.github.io/ha-larder/r/#…). The recipe is in the part after "#",
+  which the browser keeps to itself; share.js unpacks it here. Nothing is loaded from elsewhere, nothing is sent.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Larder</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="share.css">
+</head>
+<body>
+<main id="recipe" aria-live="polite"></main>
+<noscript><p>This page needs JavaScript to unpack the recipe from the link. / Diese Seite braucht JavaScript, um das Rezept aus dem Link auszupacken.</p></noscript>
+<script type="module" src="share.js"></script>
+</body>
+</html>

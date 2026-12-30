@@ -93,6 +93,11 @@ class PictureFolder:
         if name in self.keys and (data := await self.hass.async_add_executor_job(self._read, name)):
             await self.async_save(target, data)
 
+    def read(self, key: str) -> bytes | None:
+        """7.52 (#506): the photo of a key, for the export (runs in the executor)."""
+        name = _file_name(key)
+        return self._read(name) if name in self.keys else None
+
     def _read(self, name: str) -> bytes | None:
         try:
             return (self.folder / name).read_bytes()

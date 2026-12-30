@@ -10,33 +10,51 @@ Formats:
 - Mealie: the recipe export (zip with one JSON per recipe) or one recipe JSON; schema.org JSON works too.
 - Tandoor: the export zip (one zip per recipe with `recipe.json`) or one `recipe.json`.
 - Cooklang: `.cook` files, alone or in a zip (the file name is the title).
+- 7.52 (#506): Larder's own export (recipe_export.py) with photos, notes, stars, history and cookbooks, and other zips
+  in the layout of the Nextcloud Cookbook app (`recipe.json` with `full.jpg` beside it).
+
+The uploaded file waits in a temporary file until the import (`token` in the preview), so that photos do not travel to the
+browser and back.
 """
 
 from __future__ import annotations
 
+from contextlib import suppress
 import gzip
 import io
 import json
+import os
+from pathlib import Path
 import re
-from typing import Any
+import secrets
+import tempfile
+from typing import TYPE_CHECKING, Any
 import zipfile
+import zlib
 
 from aiohttp import web
 import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant, callback
 
 from .const import DOMAIN
 from .journal import journal_user
 from .mealie import minutes_of, servings_from, to_larder
+from .recipe_export import from_larder
+
+if TYPE_CHECKING:
+    from .recipe_book import RecipeBook
 
 URL = f"/api/{DOMAIN}/recipe_import"
 DATA_VIEW = "recipe_import_view"
-MAX_UPLOAD = 25 * 1024 * 1024
+MAX_UPLOAD = 100 * 1024 * 1024  # 7.52: with photos (before 25 MB)
+DATA_UPLOAD = "recipe_import_upload"
 MAX_ENTRY = 5 * 1024 * 1024  # one file inside a zip, unpacked
 MAX_ENTRIES = 5000
+MAX_PHOTO = 15 * 1024 * 1024
 MAX_IMPORT = 500
 
 
@@ -234,6 +252,8 @@ def from_cooklang(text: str, name: str) -> dict[str, Any] | None:
 
 
 def _from_json(data: Any) -> list[dict[str, Any]]:
+    if isinstance(data, dict) and isinstance(data.get("larder"), dict) and (own := from_larder(data)):  # 7.52 (#506)
+        return [{**own[0], "format": "larder", "_extra": own[1]}]
     if isinstance(data, list):
         return [r for item in data for r in _from_json(item)]
     if not isinstance(data, dict):
@@ -274,13 +294,14 @@ def _read(name: str, raw: bytes, depth: int = 0) -> list[dict[str, Any]]:
     return []
 
 
-def _read_zip(raw: bytes, depth: int) -> list[dict[str, Any]]:
+def _read_zip(raw: bytes | Path, depth: int) -> list[dict[str, Any]]:
     try:
-        archive = zipfile.ZipFile(io.BytesIO(raw))
-    except zipfile.BadZipFile:
+        archive = zipfile.ZipFile(raw if isinstance(raw, Path) else io.BytesIO(raw))
+    except (zipfile.BadZipFile, OSError):
         return []
     out: list[dict[str, Any]] = []
     with archive:
+        names = {i.filename for i in archive.infolist()[: MAX_ENTRIES * 2]}
         for info in archive.infolist()[:MAX_ENTRIES]:
             lower = info.filename.casefold()
             if info.is_dir() or info.file_size > MAX_ENTRY or "__macosx" in lower:
@@ -289,8 +310,17 @@ def _read_zip(raw: bytes, depth: int) -> list[dict[str, Any]]:
                 continue
             if lower.endswith(".json") and lower.rsplit("/", 1)[-1] in ("database.json",):
                 continue  # a whole Mealie backup: its tables are not recipes
-            with archive.open(info) as entry:
-                out.extend(_read(info.filename, entry.read(MAX_ENTRY + 1), depth + 1))
+            try:
+                with archive.open(info) as entry:
+                    found = _read(info.filename, entry.read(MAX_ENTRY + 1), depth + 1)
+            except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError, EOFError, zlib.error):
+                continue  # damaged or with a password
+            if isinstance(raw, Path) and lower.rsplit("/", 1)[-1] == "recipe.json" and len(found) == 1:  # 7.52: its photos
+                folder = info.filename[: -len("recipe.json")]
+                photos = {"": f"{folder}full.jpg", **{e["plate"]: folder + e["plate"] for e in (found[0].get("_extra") or {}).get("cooked") or [] if e.get("plate")}}
+                if photos := {k: v for k, v in photos.items() if v in names}:
+                    found[0]["_photos"] = photos
+            out.extend(found)
             if len(out) >= MAX_IMPORT:
                 break
     return out[:MAX_IMPORT]
@@ -301,13 +331,62 @@ def parse_file(name: str, raw: bytes) -> list[dict[str, Any]]:
     return _read(name or "", raw)
 
 
+def read_upload(name: str, path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The recipes of an uploaded file and the cookbooks (only in Larder's own export)."""
+    with path.open("rb") as file:
+        zipped = file.read(2) == b"PK"
+    if not zipped:
+        return parse_file(name, path.read_bytes()), []
+    recipes = _read_zip(path, 0)
+    cookbooks: list[dict[str, Any]] = []
+    with suppress(KeyError, ValueError, OSError, zipfile.BadZipFile), zipfile.ZipFile(path) as archive, archive.open("larder.json") as entry:
+        data = json.loads(entry.read(MAX_ENTRY))
+        if isinstance(data, dict) and isinstance(data.get("cookbooks"), list):
+            cookbooks = [c for c in data["cookbooks"][:50] if isinstance(c, dict) and isinstance(c.get("name"), str) and c["name"].strip()]
+    return recipes, cookbooks
+
+
+def read_photo(path: Path, name: str) -> bytes | None:
+    """A photo of the uploaded file, as small as Larder keeps them."""
+    from .recipe_pictures import MAX_BYTES  # noqa: PLC0415
+
+    try:
+        with zipfile.ZipFile(path) as archive, archive.open(name) as entry:
+            data = entry.read(MAX_PHOTO + 1)
+    except (KeyError, OSError, RuntimeError, NotImplementedError, EOFError, zipfile.BadZipFile, zlib.error):
+        return None
+    if not data.startswith(b"\xff\xd8") or len(data) > MAX_PHOTO:
+        return None
+    if len(data) <= MAX_BYTES:
+        return data
+    return _smaller(data)
+
+
+def _smaller(data: bytes) -> bytes | None:
+    from PIL import Image, ImageOps  # noqa: PLC0415 - part of Home Assistant
+
+    try:
+        with Image.open(io.BytesIO(data)) as picture:
+            if picture.width * picture.height > 60_000_000:
+                return None
+            picture.draft("RGB", (1280, 1280))
+            small = ImageOps.exif_transpose(picture).convert("RGB")
+            small.thumbnail((640, 640))
+            out = io.BytesIO()
+            small.save(out, "JPEG", quality=80)
+            return out.getvalue()
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return None
+
+
 def preview(recipes: list[dict[str, Any]], book: list[dict[str, Any]]) -> dict[str, Any]:
     """How many recipes, which are already there (by title) – also twice in the file."""
     seen = {_text(r.get("title")).casefold() for r in book}
     rows = []
     for recipe in recipes:
         key = recipe["title"].casefold()
-        rows.append({**recipe, **({"duplicate": True} if key in seen else {})})
+        shown = {k: v for k, v in recipe.items() if not k.startswith("_")}
+        rows.append({**shown, **({"photo": True} if recipe.get("_photos") else {}), **({"duplicate": True} if key in seen else {})})
         seen.add(key)
     formats = sorted({r["format"] for r in recipes})
     return {"count": len(rows), "duplicates": sum(1 for r in rows if r.get("duplicate")), "formats": formats, "recipes": rows}
@@ -328,14 +407,51 @@ class RecipeImportView(HomeAssistantView):
             return self.json_message("administrators only", 401)
         if (request.content_length or 0) > MAX_UPLOAD:
             return self.json_message("too_big", 413)
-        raw = await request.content.read(MAX_UPLOAD + 1)
-        if len(raw) > MAX_UPLOAD:
+        await _async_forget_upload(hass)
+        path = await _async_receive(hass, request)
+        if path is None:
             return self.json_message("too_big", 413)
-        recipes = await hass.async_add_executor_job(parse_file, request.query.get("name", ""), raw)
+        recipes, cookbooks = await hass.async_add_executor_job(read_upload, request.query.get("name", ""), path)
         if not recipes:
+            await hass.async_add_executor_job(_remove, path)
             return self.json_message("no_recipes", 400)
+        for i, recipe in enumerate(recipes):
+            recipe["key"] = i
+        token = secrets.token_urlsafe(8)
+        hass.data.setdefault(DOMAIN, {})[DATA_UPLOAD] = {"token": token, "path": path, "recipes": recipes, "cookbooks": cookbooks}
         book = await async_get_recipe_book(hass)
-        return self.json(preview(recipes, book.as_list()))
+        shown = preview(recipes, book.as_list())
+        return self.json({**shown, "token": token, **({"photos": n} if (n := sum(1 for r in recipes if r.get("_photos"))) else {}), **({"cookbooks": len(cookbooks)} if cookbooks else {})})
+
+
+async def _async_receive(hass: HomeAssistant, request: web.Request) -> Path | None:
+    """The body into a temporary file, piece by piece; None when it is too big."""
+    handle, name = await hass.async_add_executor_job(tempfile.mkstemp, "", "larder-import-")
+    size = 0
+    try:
+        async for chunk in request.content.iter_chunked(262_144):
+            size += len(chunk)
+            if size > MAX_UPLOAD:
+                break
+            await hass.async_add_executor_job(os.write, handle, chunk)
+    except BaseException:
+        size = MAX_UPLOAD + 1
+        raise
+    finally:
+        await hass.async_add_executor_job(os.close, handle)
+        if size > MAX_UPLOAD:
+            await hass.async_add_executor_job(_remove, Path(name))
+    return None if size > MAX_UPLOAD else Path(name)
+
+
+def _remove(path: Path) -> None:
+    with suppress(OSError):
+        path.unlink()
+
+
+async def _async_forget_upload(hass: HomeAssistant) -> None:
+    if upload := hass.data.get(DOMAIN, {}).pop(DATA_UPLOAD, None):
+        await hass.async_add_executor_job(_remove, upload["path"])
 
 
 _RECIPE = vol.Schema(
@@ -349,6 +465,7 @@ _RECIPE = vol.Schema(
         vol.Optional("rating"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=5))),
         vol.Optional("url"): vol.Any(None, vol.All(str, vol.Length(max=500), vol.Match(r"^https?://"))),
         vol.Optional("tags"): vol.All([vol.All(str, vol.Length(max=30))], vol.Length(max=20)),
+        vol.Optional("key"): int,  # 7.52: which one of the uploaded file
     },
     extra=vol.REMOVE_EXTRA,
 )
@@ -359,6 +476,7 @@ _RECIPE = vol.Schema(
         vol.Required("type"): f"{DOMAIN}/recipe_import",
         vol.Required("recipes"): vol.All([_RECIPE], vol.Length(min=1, max=MAX_IMPORT)),
         vol.Optional("skip_duplicates", default=True): bool,
+        vol.Optional("token"): vol.All(str, vol.Length(max=40)),  # 7.52 (#506): from the preview – photos and the rest of the file
     }
 )
 @websocket_api.require_admin
@@ -371,25 +489,90 @@ async def ws_recipe_import(hass: HomeAssistant, connection: websocket_api.Active
     seen = {_text(r.get("title")).casefold() for r in book.as_list()}
     added = skipped = 0
     full = False
+    upload = hass.data.get(DOMAIN, {}).get(DATA_UPLOAD) if msg.get("token") else None
+    if upload and upload["token"] != msg["token"]:
+        upload = None
+    waiting = {r["key"]: r for r in upload["recipes"]} if upload else {}
+    new_ids: dict[str, str] = {}  # recipe of the file → the one here, for the cookbooks
     for recipe in msg["recipes"]:
+        rest = waiting.get(recipe.get("key")) or {}
+        extra = rest.get("_extra") or {}
         key = _text(recipe["title"]).casefold()
         if msg["skip_duplicates"] and key in seen:
             skipped += 1
+            if extra.get("old_id") and (same := next((r["id"] for r in book.as_list() if _text(r.get("title")).casefold() == key), None)):
+                new_ids[extra["old_id"]] = same
             continue
         try:
             saved = await book.async_save(
                 title=recipe["title"], ingredients=recipe["ingredients"], steps=recipe["steps"], minutes=recipe.get("minutes"),
                 source="import", url=recipe.get("url"), servings=recipe.get("servings"), tags=recipe.get("tags"),
-                work_minutes=recipe.get("work_minutes"),
+                work_minutes=recipe.get("work_minutes"), write=False,
+                **{k: extra[k] for k in ("diets", "equipment", "cookware", "image_url", "note", "original") if k in extra},
             )
         except OverflowError:
             full = True
             break
         if recipe.get("rating"):
-            await book.async_rate(saved["id"], recipe["rating"], None)
+            saved["rating"] = recipe["rating"]
+        if upload:
+            await _async_restore(hass, book, saved, extra, rest.get("_photos") or {}, upload["path"])
+        if extra.get("old_id"):
+            new_ids[extra["old_id"]] = saved["id"]
         seen.add(key)
         added += 1
-    connection.send_result(msg["id"], {"added": added, "skipped": skipped, "full": full})
+    if added:
+        await book.async_write()
+    result: dict[str, Any] = {"added": added, "skipped": skipped, "full": full}
+    if upload:
+        if cookbooks := await _async_cookbooks(book, upload["cookbooks"], new_ids):
+            result["cookbooks"] = cookbooks
+        await _async_forget_upload(hass)
+    connection.send_result(msg["id"], result)
+
+
+async def _async_restore(hass: HomeAssistant, book: RecipeBook, recipe: dict[str, Any], extra: dict[str, Any], photos: dict[str, str], path: Path) -> None:
+    """What only Larder's own export knows, and the photos (the caller writes the book)."""
+    from .recipe_pictures import async_get_recipe_pictures  # noqa: PLC0415
+    from .recipe_versions import clean_substitutes  # noqa: PLC0415
+
+    pictures = await async_get_recipe_pictures(hass)
+    recipe.update({k: extra[k] for k in ("favorite", "check_only", "cooked", "cooked_count", "created") if k in extra})
+    if photos.get("") and (data := await hass.async_add_executor_job(read_photo, path, photos[""])):
+        await pictures.async_save(recipe["id"], data)
+    for i, entry in enumerate(recipe.get("cooked") or []):
+        plate = entry.pop("plate", None)
+        if plate and photos.get(plate) and (data := await hass.async_add_executor_job(read_photo, path, photos[plate])):
+            entry["plate"] = f"{recipe['id']}-plate-{i}"
+            await pictures.async_save(entry["plate"], data)
+    if extra.get("substitutes"):
+        book.substitutes = clean_substitutes([*book.substitutes, *({**rule, "recipe_id": recipe["id"]} for rule in extra["substitutes"])])
+
+
+async def _async_cookbooks(book: RecipeBook, cookbooks: list[dict[str, Any]], new_ids: dict[str, str]) -> int:
+    """The cookbooks of the file that are not there yet (by name), with the recipes under their new ids."""
+    from .recipe_book import clean_filter  # noqa: PLC0415
+
+    names = {_text(c.get("name")).casefold() for c in book.cookbooks}
+    count = 0
+    for cookbook in cookbooks:
+        name = _text(cookbook["name"])[:40]
+        if name.casefold() in names:
+            continue
+        clean: dict[str, Any] = {"name": name}
+        if isinstance(cookbook.get("recipe_ids"), list):
+            clean["recipe_ids"] = [new_ids[i] for i in cookbook["recipe_ids"] if isinstance(i, str) and i in new_ids]
+        try:
+            if isinstance(cookbook.get("filter"), dict):
+                clean["filter"] = clean_filter(cookbook["filter"])
+            await book.async_save_cookbook(clean)
+        except OverflowError:
+            break
+        except (TypeError, ValueError):
+            continue
+        names.add(name.casefold())
+        count += 1
+    return count
 
 
 @callback
@@ -398,6 +581,11 @@ def async_setup_recipe_import(hass: HomeAssistant) -> None:
     if domain_data.get(DATA_VIEW):
         return
     domain_data[DATA_VIEW] = True
+
+    async def forget(_event: Any) -> None:
+        await _async_forget_upload(hass)
+
+    hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, forget)
     websocket_api.async_register_command(hass, ws_recipe_import)
     if getattr(hass, "http", None) is not None:
         hass.http.register_view(RecipeImportView())

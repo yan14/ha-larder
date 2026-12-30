@@ -223,8 +223,9 @@ class RecipeBook:
         mealie_id: str | None = None,
         note: str | None = None,
         original: dict[str, Any] | None = None,
+        write: bool = True,
     ) -> dict[str, Any]:
-        """Create a recipe or (with `recipe_id`) replace it."""
+        """Create a recipe or (with `recipe_id`) replace it. `write=False`: many at once, the caller writes at the end."""
         existing = self._recipes.get(recipe_id) if recipe_id else None
         if recipe_id and existing is None:
             raise KeyError(recipe_id)
@@ -271,7 +272,8 @@ class RecipeBook:
         elif existing and isinstance(existing.get("cookware"), list):
             recipe["cookware"] = existing["cookware"]
         self._recipes[recipe["id"]] = recipe
-        await self._async_write()
+        if write:
+            await self._async_write()
         if existing:  # 7.51 (#505): the version before stays for a while
             await (await async_get_versions(self._hass)).async_keep(content_of(existing), recipe)
         return recipe
@@ -436,7 +438,7 @@ class RecipeBook:
         if self._recipes.pop(recipe_id, None) is None:
             return False
         for book in self.cookbooks:
-            if recipe_id in book.get("recipe_ids") or []:
+            if recipe_id in (book.get("recipe_ids") or []):  # 7.52: a cookbook with a filter has none
                 book["recipe_ids"] = [r for r in book["recipe_ids"] if r != recipe_id]
         self.substitutes = [s for s in self.substitutes if s.get("recipe_id") != recipe_id]
         await self._async_write()

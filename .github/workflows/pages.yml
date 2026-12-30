@@ -38,6 +38,9 @@ jobs:
           cp -r custom_components/larder/frontend _site/custom_components/larder/frontend
           cp assets/icon.svg _site/assets/icon.svg
           cp docs/demo/start.html _site/index.html
+          # 7.52 (#506): the page of a shared recipe – its address /ha-larder/r/ is in QR codes and must stay
+          cp -r docs/share _site/r
+          cp assets/icon.svg _site/r/icon.svg
           version=$(jq -r .version custom_components/larder/manifest.json)
           sed -i "s/__VERSION__/${version}/g" _site/index.html
           touch _site/.nojekyll
@@ -46,6 +49,7 @@ jobs:
           set -e
           test -f _site/docs/demo/dashboard.html
           test -f _site/custom_components/larder/frontend/larder-dashboard.js
+          test -f _site/r/index.html && test -f _site/r/share.js && test -f _site/r/share.css
           # the demo must not load anything from the root of the host (it lives under /ha-larder/)
           ! grep -nE '(import|src=|href=)\s*"?/(custom_components|docs)/' _site/docs/demo/*.html _site/index.html
       - uses: actions/configure-pages@v5

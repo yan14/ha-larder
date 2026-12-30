@@ -36,17 +36,18 @@ const TEXT = {
     ideasLoad: "Ideen laden",
     ideasNone: "Kein Mealie-Rezept passt gerade zum Vorrat.",
     importMenu: "Rezepte importieren",
-    importSub: "Paprika, Mealie, Tandoor, Cooklang",
+    importSub: "Larder, Paprika, Mealie, Tandoor, Cooklang",
     importTitle: "📚 Rezepte importieren",
-    importIntro: "Wähle eine Export-Datei: Paprika (.paprikarecipes), Mealie- oder Tandoor-Export (.zip / .json) oder Cooklang (.cook). Einmalig, nichts geht online.",
+    importIntro: "Wähle eine Export-Datei: Larder (.zip), Paprika (.paprikarecipes), Mealie- oder Tandoor-Export (.zip / .json) oder Cooklang (.cook). Einmalig, nichts geht online.",
     importFile: "Datei wählen",
     importBusy: "Datei wird gelesen …",
     importNone: "In der Datei habe ich keine Rezepte gefunden.",
-    importTooBig: "Die Datei ist zu groß (höchstens 25 MB).",
+    importTooBig: "Die Datei ist zu groß (höchstens 100 MB).",
     importFailed: "Das Lesen ging gerade nicht.",
     importFound: (n, dup) => `${n} Rezept${n === 1 ? "" : "e"} gefunden${dup ? `, ${dup} schon im Rezeptbuch` : ""}.`,
     importSkip: "Rezepte, die es schon gibt, überspringen",
     importGo: (n) => `${n} übernehmen`,
+    importPhotos: (n) => `📷 mit ${n} ${n === 1 ? "Foto" : "Fotos"}`,
     importDone: (added, skipped) => `${added} Rezept${added === 1 ? "" : "e"} übernommen${skipped ? `, ${skipped} übersprungen` : ""}.`,
     importFull: "Das Rezeptbuch ist voll (500 Rezepte).",
     duplicate: "schon da",
@@ -77,17 +78,18 @@ const TEXT = {
     ideasLoad: "Load ideas",
     ideasNone: "No Mealie recipe fits the stock right now.",
     importMenu: "Import recipes",
-    importSub: "Paprika, Mealie, Tandoor, Cooklang",
+    importSub: "Larder, Paprika, Mealie, Tandoor, Cooklang",
     importTitle: "📚 Import recipes",
-    importIntro: "Choose an export file: Paprika (.paprikarecipes), a Mealie or Tandoor export (.zip / .json) or Cooklang (.cook). Once, nothing goes online.",
+    importIntro: "Choose an export file: Larder (.zip), Paprika (.paprikarecipes), a Mealie or Tandoor export (.zip / .json) or Cooklang (.cook). Once, nothing goes online.",
     importFile: "Choose file",
     importBusy: "Reading the file …",
     importNone: "I found no recipes in the file.",
-    importTooBig: "The file is too big (25 MB at most).",
+    importTooBig: "The file is too big (100 MB at most).",
     importFailed: "Reading did not work just now.",
     importFound: (n, dup) => `${n} recipe${n === 1 ? "" : "s"} found${dup ? `, ${dup} already in the recipe book` : ""}.`,
     importSkip: "Skip recipes that are already there",
     importGo: (n) => `Take over ${n}`,
+    importPhotos: (n) => `📷 with ${n} ${n === 1 ? "photo" : "photos"}`,
     importDone: (added, skipped) => `${added} recipe${added === 1 ? "" : "s"} taken over${skipped ? `, ${skipped} skipped` : ""}.`,
     importFull: "The recipe book is full (500 recipes).",
     duplicate: "already there",
@@ -118,17 +120,18 @@ const TEXT = {
     ideasLoad: "Charger les idées",
     ideasNone: "Aucune recette Mealie ne convient au stock pour l'instant.",
     importMenu: "Importer des recettes",
-    importSub: "Paprika, Mealie, Tandoor, Cooklang",
+    importSub: "Larder, Paprika, Mealie, Tandoor, Cooklang",
     importTitle: "📚 Importer des recettes",
-    importIntro: "Choisis un fichier d'export : Paprika (.paprikarecipes), export Mealie ou Tandoor (.zip / .json) ou Cooklang (.cook). Une seule fois, rien ne va en ligne.",
+    importIntro: "Choisis un fichier d'export : Larder (.zip), Paprika (.paprikarecipes), export Mealie ou Tandoor (.zip / .json) ou Cooklang (.cook). Une seule fois, rien ne va en ligne.",
     importFile: "Choisir un fichier",
     importBusy: "Lecture du fichier …",
     importNone: "Je n'ai trouvé aucune recette dans le fichier.",
-    importTooBig: "Le fichier est trop grand (25 Mo au plus).",
+    importTooBig: "Le fichier est trop grand (100 Mo au plus).",
     importFailed: "La lecture n'a pas marché.",
     importFound: (n, dup) => `${n} recette${n === 1 ? "" : "s"} trouvée${n === 1 ? "" : "s"}${dup ? `, ${dup} déjà dans le livre` : ""}.`,
     importSkip: "Ignorer les recettes déjà présentes",
     importGo: (n) => `Reprendre ${n}`,
+    importPhotos: (n) => `📷 avec ${n} ${n === 1 ? "photo" : "photos"}`,
     importDone: (added, skipped) => `${added} recette${added === 1 ? "" : "s"} reprise${added === 1 ? "" : "s"}${skipped ? `, ${skipped} ignorée${skipped === 1 ? "" : "s"}` : ""}.`,
     importFull: "Le livre de recettes est plein (500 recettes).",
     duplicate: "déjà là",
@@ -159,17 +162,18 @@ const TEXT = {
     ideasLoad: "Ideeën laden",
     ideasNone: "Nu past geen Mealie-recept bij de voorraad.",
     importMenu: "Recepten importeren",
-    importSub: "Paprika, Mealie, Tandoor, Cooklang",
+    importSub: "Larder, Paprika, Mealie, Tandoor, Cooklang",
     importTitle: "📚 Recepten importeren",
-    importIntro: "Kies een exportbestand: Paprika (.paprikarecipes), een Mealie- of Tandoor-export (.zip / .json) of Cooklang (.cook). Eenmalig, er gaat niets online.",
+    importIntro: "Kies een exportbestand: Larder (.zip), Paprika (.paprikarecipes), een Mealie- of Tandoor-export (.zip / .json) of Cooklang (.cook). Eenmalig, er gaat niets online.",
     importFile: "Bestand kiezen",
     importBusy: "Bestand wordt gelezen …",
     importNone: "Ik vond geen recepten in het bestand.",
-    importTooBig: "Het bestand is te groot (hoogstens 25 MB).",
+    importTooBig: "Het bestand is te groot (hoogstens 100 MB).",
     importFailed: "Lezen lukte niet.",
     importFound: (n, dup) => `${n} recept${n === 1 ? "" : "en"} gevonden${dup ? `, ${dup} al in het receptenboek` : ""}.`,
     importSkip: "Recepten die er al zijn overslaan",
     importGo: (n) => `${n} overnemen`,
+    importPhotos: (n) => `📷 met ${n} ${n === 1 ? "foto" : "foto's"}`,
     importDone: (added, skipped) => `${added} recept${added === 1 ? "" : "en"} overgenomen${skipped ? `, ${skipped} overgeslagen` : ""}.`,
     importFull: "Het receptenboek is vol (500 recepten).",
     duplicate: "al aanwezig",
@@ -380,7 +384,7 @@ export function installMealie(Dashboard, { el, DOMAIN, isAdmin }) {
       out.replaceChildren();
       skipWrap.hidden = true;
       refresh();
-      if (chosen.size > 25 * 1024 * 1024) {
+      if (chosen.size > 100 * 1024 * 1024) {
         status.textContent = t.importTooBig;
         return;
       }
@@ -396,7 +400,7 @@ export function installMealie(Dashboard, { el, DOMAIN, isAdmin }) {
         status.textContent = t.importFailed;
         return;
       }
-      status.textContent = t.importFound(preview.count, preview.duplicates);
+      status.textContent = `${t.importFound(preview.count, preview.duplicates)}${preview.photos ? ` ${t.importPhotos(preview.photos)}` : ""}`;
       skipWrap.hidden = !preview.duplicates;
       const list = el("ul", "importlist");
       for (const recipe of preview.recipes.slice(0, 50)) {
@@ -412,7 +416,7 @@ export function installMealie(Dashboard, { el, DOMAIN, isAdmin }) {
       if (!preview) return;
       go.disabled = true;
       try {
-        const res = await hass.callWS({ type: `${DOMAIN}/recipe_import`, recipes: preview.recipes, skip_duplicates: skip.checked });
+        const res = await hass.callWS({ type: `${DOMAIN}/recipe_import`, recipes: preview.recipes, skip_duplicates: skip.checked, ...(preview.token ? { token: preview.token } : {}) });
         this._closeDialog();
         this.showNotice(res.full ? `${t.importDone(res.added, res.skipped)} ${t.importFull}` : t.importDone(res.added, res.skipped));
         await this.loadRecipes();

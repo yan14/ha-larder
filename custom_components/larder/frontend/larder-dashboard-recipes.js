@@ -4,6 +4,7 @@
 const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { vesselTexts } = await import(`./larder-dashboard-vessel.js${new URL(import.meta.url).search}`); // 7.48 (#502)
 
+const { shareTexts } = await import(`./larder-dashboard-share.js${new URL(import.meta.url).search}`); // 7.52 (#506)
 const { variantsTexts } = await import(`./larder-dashboard-variants.js${new URL(import.meta.url).search}`); // 7.51 (#505)
 
 export function installRecipes(Dashboard, deps) {
@@ -721,6 +722,13 @@ export function installRecipes(Dashboard, deps) {
         print.dataset.role = "cookbook-print";
         print.addEventListener("click", () => this.openRecipePrint({ cookbook: chosen }));
         cookbooks.append(print);
+        if (isAdmin(this._hass)) {
+          const out = el("button", "link", shareTexts(this._hass).exportShort); // 7.52 (#506)
+          out.type = "button";
+          out.dataset.role = "cookbook-export";
+          out.addEventListener("click", () => this.openRecipeExport(chosen));
+          cookbooks.append(out);
+        }
       }
       frag.append(cookbooks);
       frag.append(this.recipeFilterField()); // 7.9 (#389)
@@ -1140,7 +1148,7 @@ export function installRecipes(Dashboard, deps) {
         if (res.recipe && res.recipe.ai && this.showNotice) this.showNotice(t.linkAiRead); // 6.16.1 (#293)
       } catch (err) {
         const code = err && err.code;
-        status.textContent = code === "no_recipe" ? t.linkNone : code === "blocked" ? t.linkBlocked : t.linkFailed;
+        status.textContent = this.shareError(err) || (code === "no_recipe" ? t.linkNone : code === "blocked" ? t.linkBlocked : t.linkFailed);
         submit.disabled = false;
       }
     };

@@ -3,6 +3,18 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.52.0
+
+Block 137: recipes out of Larder and back (#506).
+
+- **🔳 Share a recipe as a QR code or a link** (open recipe → *📤 Share*): the whole recipe is in the code and in the link. Friends scan it with the phone camera and see it on a simple page, also without Larder. Nothing is uploaded; photo, notes, stars and history stay with you. Sharing as text is still there.
+- **Take over a shared recipe:** scan its code with 📷 in Larder, or paste the link under *🔗 Link* or *📋 Text*. You check it before it is saved.
+- **On paper:** *🖨 Print* can add a large QR code with the whole recipe.
+- **📤 Export recipes** (*More → Export and import*): all, a cookbook or chosen ones as one file with photos, in an open format other recipe apps read. With notes, stars and history it is a backup that *Import recipes* reads again completely, also cookbooks.
+- **Import:** files up to 100 MB, and the photos of the recipes come along.
+- **Fixed:** deleting a recipe failed when there was a cookbook that collects by a filter.
+- **For developers:** new are `larder/recipe_share` and `larder/recipe_export`; `larder/recipe_import` takes the `token` of the preview.
+
 ## 7.51.0
 
 Block 136: the temperature inside, baking tins, own substitutes and versions (#505). Recipes and what you have saved stay as they are.

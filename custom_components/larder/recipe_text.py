@@ -20,6 +20,7 @@ from homeassistant.core import HomeAssistant
 from .const import DOMAIN
 from .errors import send_error
 from .journal import journal_user
+from .recipe_share import ShareError, decode, find_code
 
 MAX_TEXT = 20000
 
@@ -140,6 +141,14 @@ def parse_text(text: str) -> dict[str, Any] | None:
 @journal_user
 async def ws_recipe_from_text(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#399: by rules; with `ai` the AI task reads it (only what is there)."""
+    if code := find_code(msg["text"]):  # 7.52 (#506): a message with a shared recipe
+        try:
+            recipe = {**decode(code), "source": "link", "shared": True}
+        except ShareError as err:
+            connection.send_error(msg["id"], f"share_{err.code}", "the shared recipe cannot be read")
+            return
+        connection.send_result(msg["id"], {"recipe": recipe})
+        return
     if msg["ai"]:
         from .recipe_link import RecipeLinkError, async_recipe_by_ai  # noqa: PLC0415
 

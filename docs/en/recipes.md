@@ -170,8 +170,11 @@ Since 7.9:
 
 - **🔍 Search recipes:** the field above the recipe book filters by title, ingredients, tags and method – tolerant of typos and endings (*Lasange* finds *Lasagne*, *potato* finds *potatoes*) and together with cookbook, diet and sort order. The 🔍 search at the top finds recipes too (under **📖 Recipes**); a tap opens the recipe.
 - **📋 Recipe from text** (administrators): paste text from WhatsApp, a mail or a web page → **Split**. Larder recognises the title (first line), *Ingredients* / *Method*, bullets, numbered steps, *Serves 4* and *30 min*, also without headings; sections like *For the dough:* stay. Then the recipe opens to check. With an AI set up, **✨ Tidy up with AI** sorts out messy text.
-- **📤 Share:** in an open recipe – title, servings (as scaled right now), ingredients, steps and source as text, via the share sheet or to copy; for everyone, also without Home Assistant.
-- **🖨 Print:** in an open recipe a clean print page (photo, ingredients for the chosen servings, steps) – there **Print** or **Save as PDF**; optionally a **QR code** that opens the recipe in Larder. With a cookbook chosen, **🖨 Print "name"** prints the whole cookbook, one recipe per page.
+- **📤 Share:** in an open recipe, as it is converted right now.
+  - **🔳 QR code and link** (since 7.52): the whole recipe is in the code and in the link: title, ingredients, steps, servings, times and source. Whoever scans it with the phone camera sees the recipe on a simple page, also without Larder. Nothing is uploaded; the part of the link after `#` stays in the browser. Photo, notes, stars and history are not included. Very long recipes come as a link only.
+  - **📋 Text:** via the share sheet or to copy.
+- **Take over a shared recipe** (administrators): scan the QR code with **📷** at the top of Larder, or paste the link under **🔗 Link** or **📋 Text**. The usual dialog opens to check it; it is only saved with **Save**.
+- **🖨 Print:** in an open recipe a clean print page (photo, ingredients for the chosen servings, steps) – there **Print** or **Save as PDF**; optionally a **QR code** that opens the recipe in Larder, and a large one (62 mm) with the whole recipe for everyone. With a cookbook chosen, **🖨 Print "name"** prints the whole cookbook, one recipe per page.
 
 ## Mealie and recipes from other apps
 
@@ -181,6 +184,7 @@ Since 7.10. Larder never talks to Mealie itself, only through Home Assistant's o
 - **🥘 Ideas from Mealie** (everyone, on the recipes page): **Load ideas** shows Mealie recipes that use what expires soon – the one that saves the most first, without AI. By voice: *What can I cook from Mealie?* In the [daily summary](notifications.md#daily-summary), *Add recipe ideas from Mealie* adds them (action `larder.mealie_ideas`).
 - **Mealie meal plan in the week plan** (setting under *Recipes & week plan*, off by default): the Mealie meal plan of the next two weeks shows in the [week plan](meal-plan.md#meal-plan) with the mark *Mealie*, with missing ingredients, thaw reminder and **✓ Cooked** like any dish. What you plan in Larder also goes to the Mealie meal plan (a recipe from Mealie as the recipe, anything else as a note). Deleting an entry in Larder deletes it in Mealie too, and it does not come back. An entry deleted in Mealie disappears from Larder while it is not cooked.
 - **📚 Import recipes** (**More → Import**, administrators): export files from **Paprika** (`.paprikarecipes`), **Mealie** and **Tandoor** (export `.zip` or `.json`) and **Cooklang** (`.cook`, also several in a `.zip`). The preview shows how many recipes are in it and which are already there (same title). **Skip recipes that are already there** is on. Once, like the Grocy import: nothing goes online, nothing is merged, pictures stay out. Paprika stars come along.
+- **📤 Export recipes** (since 7.52, **More → 📦 Export and import** or next to *Print cookbook*, administrators): all recipes, a cookbook or chosen ones as one zip file with photos, in the open format [schema.org](https://schema.org/Recipe). Mealie and Tandoor read it when importing as *Nextcloud Cookbook*. With **Also notes, stars and history** it is your backup: Larder reads everything again under **📚 Import recipes**, also cookbooks and own substitutes. Better without it when you pass the file on, because the history contains names.
 
 ## Kitchen view
 

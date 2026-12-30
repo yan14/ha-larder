@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.52:** **🔳 Share recipes by QR code** – also with people without Larder, plus all recipes as a backup file.
+>
 > **7.51:** **🌡 Core temperature with a thermometer** – plus converting baking tins, own substitutes and earlier versions of recipes.
 >
 > **7.50:** **🕕 Cooking with a schedule** – several dishes at once, and Larder says when to start.
->
-> **7.49:** **🔌 Smoker, pizza oven, Dutch oven and more** – Larder recognises what a recipe needs, and timers run up to 24 hours.
 
 All versions: [changelog](CHANGELOG.md).
 
