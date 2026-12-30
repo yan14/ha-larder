@@ -3,6 +3,22 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.55.0
+
+Block 140: set it where you need it, and a push for one product (#509).
+
+- **🔔 Tell me when it runs low:** open a product and tick your phone. Larder sends the push itself, only for this product, once until there is enough again. Everyone in the household can do that; *More → 🔔 Notifications* lists what was chosen. For automations there is the new event `larder_low_alert`.
+- **⚙ Settings on their page** (administrators, take effect at once, the dialog of the integration stays): *expiring soon* on the start page and in the view of the larder, *goal and budget* in the statistics, the *shopping lists* under *Shopping → ⋯ More*.
+- **🎯 Minimum stock** right from the search result and from an item of the shopping list.
+- **Week plan:** *📅 Another day* moves a dish to any day of the next two weeks.
+- **⏰ Ready at …** in a recipe (*⋯ More*) says when to start, without planning it.
+- **Own substitutes** also under *More → ↔ Own substitutes*; the same product twice joins one line.
+- **Containers** have *Move* on their card like packs, and *Store leftovers* asks where the container goes (administrators). Its choices name size and place.
+- **Shopping list:** says when something is on the list already.
+- **Batteries:** the overview names where they are.
+- **Export and import:** says how to back up everything.
+- **Notifications:** set up in plain words, no blueprint knowledge needed.
+
 ## 7.54.0
 
 Block 139: the pages are clear again, the list comes first (#508). No function was removed.

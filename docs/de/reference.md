@@ -10,6 +10,8 @@
 
 ## Einstellungen
 
+**Dort, wo man sie braucht** (seit 7.55, Administratoren): **⚙** neben *Das sollte bald weg* und in **⚙ Ansicht** auf der Seite *Vorrat* (ab wann etwas bald abläuft), **⚙ Ziel und Budget** in der Statistik, **⚙ Einkaufslisten** unter *Einkaufen → ⋯ Mehr*. Es sind dieselben Einstellungen wie hier, sie wirken sofort und ohne Neustart.
+
 Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** beim Haupteintrag **Larder** (die Einstellungen gelten für alle Dosen). Seit 6.7 ist das Formular in Abschnitte geteilt – **Haltbarkeit (MHD)**, **Einkaufen**, **Rezepte & Wochenplan**, **Hinweise & Benachrichtigungen**, **Notvorrat**, **Funktionen** (seit 6.16), **Community** (seit 6.19), **Angebote, Coupons und Kassenbons** (seit 7.11) und **Erweitert** (die KI-Aufgabe, *KI für alle im Haushalt*); die letzten sieben sind zugeklappt:
 
 | Einstellung | Standard | Wirkung |
@@ -183,6 +185,7 @@ Seit 7.17, für Automationen mit dem Auslöser *Ereignis*:
 | `larder_cooked` | nach *Gekocht* (Rezept, Wochenplan, Sprache, `larder.cooked`) | `recipe`, `recipe_id`, `servings`, `who`, `user_id`, `emptied`, `undo_id`, `undo_action` (seit 7.23) |
 | `larder_put_away` | etwas kam neu in den Vorrat (je Eintrag; nicht beim Umräumen und Rückgängig machen) | `product`, `brand`, `count`, `kind`, `area`, `area_id`, `compartment`, `best_before`, `device_id`, `name`, `who`, `user_id`, `leisure` (Bereich *Genuss / Hobby*); seit 7.47 stimmt `best_before` auch bei neuen Packungen, dazu `title` und `recent` (alles, was seit der letzten Pause von zwei Minuten dazukam) |
 | `larder_label_print` | nach dem Einlagern soll ein Etikett gedruckt werden, nur mit der Funktion [Etikett gleich mitdrucken](scanning.md#etikett-gleich-mitdrucken) | `print_id`, `image_url`, `width`, `height`, `product`, `best_before_text`, `stored_text`, `place`, `qr`, `reason` … |
+| `larder_low_alert` (seit 7.55) | ein Produkt mit **🔔 Bescheid sagen** wird knapp | `name`, `count`, `min`, `lasts_days`, `phones`, `title`, `message` |
 | `larder_shopping_done` | **🏁 Einkauf fertig** auf der Seite Einkaufen | `store`, `count`, `total` (soweit Preise bekannt sind), `open`, `who`, `user_id`; seit 7.47 `title`, `message`, `button`, `url` |
 | `larder_budget` | 80 % oder 100 % des Monatsbudgets sind erreicht (je einmal im Monat, seit 7.19) | `level` (80 oder 100), `amount`, `spent`, `left`, `percent`, `month`; seit 7.47 `title`, `message`, `url` |
 

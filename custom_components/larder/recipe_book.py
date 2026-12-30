@@ -513,6 +513,7 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     from .product_units import ingredient_lines  # noqa: PLC0415
     from .recipe_pictures import async_get_recipe_pictures  # noqa: PLC0415
     from .season import async_get_season  # noqa: PLC0415
+    from .start_time import total_minutes  # noqa: PLC0415
 
     season = await async_get_season(hass)
     pictures = await async_get_recipe_pictures(hass)
@@ -535,6 +536,8 @@ async def ws_recipes(hass: HomeAssistant, connection: websocket_api.ActiveConnec
             extra["missing_cookware"] = lacking
         if tin := recognise_tin(recipe):  # 7.51 (#505)
             extra["tin"] = tin
+        if (total := total_minutes(recipe.get("minutes"), recipe.get("steps"))) and total != recipe.get("minutes"):  # 7.55 (#509)
+            extra["total_minutes"] = total
         if kept := versions.get(recipe["id"]):
             extra["versions"] = len(kept)
         if recipe.get("cooked"):  # 7.8 (#394): the photos of the plates

@@ -642,7 +642,7 @@ export function installBatteries(Dashboard, { el, DOMAIN }) {
           "span",
           "sub",
           [
-            r.products.map((p) => `${p.name} (${p.count})`).join(", "),
+            r.products.map((p) => `${p.name} (${p.count}${p.places && p.places.length ? `, 📍 ${p.places.join(", ")}` : ""})`).join(", "),
             r.rechargeable && r.rechargeable.count ? t.rechargeableStock(r.rechargeable.count, r.rechargeable.charged) : "",
             r.devices ? t.used(r.devices) : "",
             r.listed ? t.listed : "",

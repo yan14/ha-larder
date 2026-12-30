@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.55:** **🔔 Bescheid sagen, wenn es knapp wird** – Push für einzelne Produkte, und ⚙ Einstellungen dort, wo man sie braucht.
+>
 > **7.54:** **🧹 Wieder übersichtlich** – die Liste zuerst, 📤 Entnehmen, eigene Startseite, Suche und Favoriten unter *Mehr*.
 >
 > **7.53:** **🧪 Nutzertest** – Meldungen immer im Blick, *Was fehlt?* am Rezept und Haken im Laden zurücknehmen.
->
-> **7.52:** **🔳 Rezepte per QR-Code teilen** – auch mit Leuten ohne Larder, dazu alle Rezepte als Datei sichern.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

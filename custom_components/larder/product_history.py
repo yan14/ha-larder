@@ -139,6 +139,10 @@ async def ws_product_history(hass: HomeAssistant, connection: websocket_api.Acti
         (p for p in stock_overview(hass, minimums, stock, {key}) if p["key"] == key and (p["count"] or p["min"] or p.get("auto"))),
         None,
     )
+    from .low_alert import phones_of  # noqa: PLC0415 - 7.55 (#509)
+
+    result["low_alert"] = phones_of(stock, msg["content"])
+    result["lead_days"] = int(getattr(hass.data.get(DOMAIN, {}).get("estimator"), "stock_lead_days", 7) or 7)
     from .price_trends import product_trend  # noqa: PLC0415 - 7.41 (#495)
 
     if trend := product_trend(hass, stock, msg["content"], dt_util.now().date()):

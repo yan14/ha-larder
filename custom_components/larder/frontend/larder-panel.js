@@ -1396,7 +1396,7 @@ class DoseCard {
     takeAmount.hidden = weigh.hidden || !(["grams", "milliliters"].includes(unitNow) || Number(attrsNow.net_grams) > 0);
     takeAmount.textContent = t.takeAmount;
     const move = this.q("button.move");
-    move.hidden = !(packLike && hasContentNow);
+    move.hidden = !((packLike || kind === "bag" || (kind === "container" && this._panel.hass && this._panel.hass.user && this._panel.hass.user.is_admin)) && hasContentNow); // 7.55 (#509): containers too, by administrators
     move.textContent = t.movePack;
     // oldest first: are the same goods somewhere else with an earlier date?
     const older = this.q(".olderhint");

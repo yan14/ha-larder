@@ -56,6 +56,7 @@ from .labels import async_setup_labels
 from .learning import async_setup_learning_websocket
 from .leisure_log import async_get_leisure_log, async_setup_leisure_api
 from .leisure_stock import async_setup_get_stock
+from .low_alert import async_setup_low_alerts
 from .mealie import async_setup_mealie
 from .measure import async_get_measure, async_setup_measure
 from .mixes import async_setup_mixes_websocket
@@ -65,6 +66,7 @@ from .offers import async_setup_offers
 from .opened_service import async_setup_mark_opened
 from .order import async_setup_order
 from .own_fields import async_setup_fields
+from .page_settings import async_setup_page_settings
 from .panel import async_setup_panel, async_teardown_panel
 from .people import async_setup_people
 from .pet_food import async_setup_pet_food
@@ -207,6 +209,8 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     await get_cooking(hass).async_load()  # 7.49 (#503)
     async_setup_freezing_websocket(hass)
     async_setup_rescue_service(hass)
+    async_setup_low_alerts(hass)  # 7.55 (#509)
+    async_setup_page_settings(hass)  # 7.55 (#509)
     async_setup_meal_today_service(hass)  # 6.14 (#187)
     async_setup_order(hass)
     async_setup_recipe_link_websocket(hass)

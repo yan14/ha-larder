@@ -12,6 +12,8 @@
 const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
+const { inplaceTexts } = await import(`./larder-dashboard-inplace.js${new URL(import.meta.url).search}`);
+
 const TEXT = {
   de: {
     button: "Suchen",
@@ -171,13 +173,14 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
 
   /** One product onto the shopping list, with a word about it. */
   proto.putOnList = async function putOnList(name) {
+    let res;
     try {
-      await this._hass.callWS({ type: `${DOMAIN}/shopping_add`, item: name });
+      res = await this._hass.callWS({ type: `${DOMAIN}/shopping_add`, item: name });
     } catch (err) {
       this.showNotice((err && err.message) || String(err));
       return false;
     }
-    this.showNotice(searchTexts(this._hass).listed(name));
+    this.showNotice(res && res.created === false ? inplaceTexts(this._hass).already(name) : searchTexts(this._hass).listed(name)); // 7.55 (#509)
     return true;
   };
 

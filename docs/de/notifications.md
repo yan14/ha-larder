@@ -2,13 +2,13 @@
 
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/notifications.md)
 
-Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Handys, schickt eine Testnachricht und importiert jeden Blueprint mit einem Tipp.
+Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Handys, schickt eine Testnachricht und richtet jede Nachricht mit wenigen Tipps ein. Für ein einzelnes Produkt braucht es nicht einmal das: [Bescheid sagen, wenn es knapp wird](#ein-einzelnes-produkt).
 
 <!-- toc -->
 - **[Benachrichtigungen: welcher Blueprint wofür?](#benachrichtigungen-welcher-blueprint-wofür)**
 - **[Drei für fast alles](#drei-für-fast-alles)**
 - **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Nur an die Person, die es betrifft](#nur-an-die-person-die-es-betrifft)
-- **[Bald leer und Rückrufe](#bald-leer-und-rückrufe)**
+- **[Bald leer und Rückrufe](#bald-leer-und-rückrufe)**: [Ein einzelnes Produkt](#ein-einzelnes-produkt)
 - **[Angebrochenes](#angebrochenes)**
 - **[Retten-Liste der Woche](#retten-liste-der-woche)**
 - **[Ablaufende Medikamente](#ablaufende-medikamente)**
@@ -132,6 +132,15 @@ Für eigene Automationen: `larder.get_expiring` mit `targets` (Liste von notify-
 Der Blueprint schickt einen Push, wenn ein Produkt [bald leer](stock.md#bestand) ist und wenn eine [Rückrufwarnung](stock.md#rückrufwarnungen) zu etwas im Vorrat passt; beides lässt sich einzeln ein- und ausschalten. Er erinnert auf Wunsch auch, wenn ein Haushaltsartikel [gewechselt werden sollte](household.md#haushaltsartikel) (Ereignis `larder_replace_due` mit `name`, `due`, `weeks`, `title`, `message`, `key`, `months`, `due_by`, `url` – und mit dem Knopf **🔁 Gewechselt** in der Push, siehe [Wechsel](household.md#wechsel)). Antippen öffnet die Startseite von Larder. Die Ereignisse `larder_running_low` (`name`, `count`, `min`, `lasts_days`, `message`) und `larder_recall` (`title`, `reason`, `link`, `products`, `places`, `message`) gehen auch für eigene Automationen. Von Hand ausgeführt, schickt die Automation eine Test-Benachrichtigung.
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fstock_alerts.yaml)
+
+### Ein einzelnes Produkt
+
+**🔔 Bescheid sagen, wenn es knapp wird** (seit 7.55): Öffne ein Produkt (🔍 Suchen → antippen → **📦 Bestand & Verlauf**, oder den Namen in der Bestands-Ansicht) und hake dein Handy an. Larder schickt die Push selbst, ohne Automatisierung und ohne Administrator:
+
+- wenn weniger als der Mindestbestand da ist; ohne Mindestbestand, wenn nur noch eins da ist,
+- oder wenn es laut Verbrauch höchstens noch die *Tage bis zum nächsten Einkauf* reicht.
+
+Sie kommt einmal und erst wieder, wenn zwischendurch genug da war. **Mehr → 🔔 Benachrichtigungen → Einzelne Produkte** zeigt, was gewählt ist. Wer auch *Bald leer* aus dem Blueprint **Meldungen** bekommt, hört von einem solchen Produkt unter Umständen zweimal. Für Automatisierungen gibt es das Ereignis `larder_low_alert`.
 
 ## Angebrochenes
 

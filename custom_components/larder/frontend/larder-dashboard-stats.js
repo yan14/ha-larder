@@ -66,6 +66,8 @@ export function installStats(Dashboard, deps) {
       el("span", "grow"),
     );
     frag.append(bar);
+    const money = this.settingsLink("money"); // 7.55 (#509)
+    if (money) frag.append(money);
     if (this._statsDays === "year") {
       // 6.17 (#286): the year review instead of a period
       this.renderYear(frag, t);

@@ -1262,7 +1262,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       this._codeAdded(added);
     });
     another.dataset.role = "code-new";
-    const parts = [el("h2", "", res.name), el("p", "lead", t.codeOldest(placeName(res.entries[0], t))), list, another, this._historyLink(res.name, "code-history")];
+    const parts = [el("h2", "", res.name), el("p", "lead", t.codeOldest(placeName(res.entries[0], t))), list, another, this.minimumButton(res.name), this._historyLink(res.name, "code-history")]; // 7.55 (#509): the minimum right here
     parts.push(buttonsRow(close));
     form.replaceChildren(...parts);
     this._submit = null;
@@ -2877,7 +2877,8 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
     const states = hass.states || {};
     const qty = Number((states[row.dev.entities.number] || {}).state) || 1;
     const unit = (states[row.dev.entities.select] || {}).state;
-    const total = ["pieces", "portions"].includes(unit) && qty > 0 ? qty : 1;
+    const whole = ["container", "bag"].includes(row.kind); // 7.55 (#509): they move as a whole
+    const total = !whole && ["pieces", "portions"].includes(unit) && qty > 0 ? qty : 1;
     const count = el("input");
     count.type = "number";
     count.min = "1";
@@ -2904,10 +2905,10 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
     this._form.replaceChildren(
       el("h2", "", t.moveTitle),
       el("p", "nfcitem", `${row.content} · ${[row.areaName, row.compartment].filter(Boolean).join(" · ")}`),
-      field(t.moveCount(total), count),
+      ...(whole ? [] : [field(t.moveCount(total), count)]),
       field(t.moveTo, area),
       field(t.compartment, compartment),
-      el("p", "hint", t.moveHint),
+      ...(whole ? [] : [el("p", "hint", t.moveHint)]),
       error,
       buttonsRow(button("cancel", t.cancel, () => this._closeDialog()), submit),
     );

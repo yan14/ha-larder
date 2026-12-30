@@ -10,8 +10,9 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 
-from .const import CONF_SECTION_ORDER, DOMAIN, KIND_HOUSEHOLD, KIND_PACK
-from .devices import cc_of_device
+from .const import CONF_SECTION_ORDER, DOMAIN, KIND_CONTAINER, KIND_HOUSEHOLD, KIND_PACK
+from .devices import cc_of_device, entry_of
+from .entity import kind_of
 from .errors import send_error
 from .estimate import async_get_estimator
 from .journal import journal_user
@@ -585,6 +586,9 @@ async def ws_cook_again_action(
 @journal_user
 async def ws_pack_move(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     cc = cc_of_device(hass, msg["device_id"])
+    if cc and (entry := entry_of(hass, cc)) is not None and kind_of(entry) == KIND_CONTAINER and not connection.user.is_admin:
+        connection.send_error(msg["id"], "unauthorized", "only administrators move containers")  # as with ☑ Select
+        return
     try:
         if not cc:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")

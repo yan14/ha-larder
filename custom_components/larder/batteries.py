@@ -130,10 +130,14 @@ def stock_by_type(hass: HomeAssistant, packs: list[dict[str, Any]] | None = None
         kind = _battery_of(item)
         if not kind:
             continue
-        row = out.setdefault(kind, {"count": 0, "products": {}, "entries": []})
+        row = out.setdefault(kind, {"count": 0, "products": {}, "entries": [], "places": {}})
         row["count"] += item["count"]
         row["products"][item["content"]] = row["products"].get(item["content"], 0) + item["count"]
         row["entries"].append(item)
+        if place := " · ".join(p for p in (item.get("area"), item.get("compartment")) if p):  # 7.55 (#509): where they are
+            row["places"].setdefault(item["content"], [])
+            if place not in row["places"][item["content"]]:
+                row["places"][item["content"]].append(place)
     for row in out.values():
         row["entries"].sort(key=lambda p: (not p["opened"], p["best_before"] or "9999"))
     return out
@@ -292,7 +296,10 @@ async def async_overview(hass: HomeAssistant) -> dict[str, Any]:
             "type": kind,
             "count": have.get(kind, {}).get("count", 0),
             "minimum": stock.battery_minimums.get(kind, 0),
-            "products": [{"name": n, "count": c} for n, c in (have.get(kind, {}).get("products") or {}).items()],
+            "products": [
+                {"name": n, "count": c, "places": (have[kind].get("places") or {}).get(n, [])}
+                for n, c in (have.get(kind, {}).get("products") or {}).items()
+            ],
             "devices": sum(1 for d in devices if d["type"] == kind),
             "listed": kind in stock.battery_listed,
             "rechargeable": rechargeable.get(kind, {"count": 0, "charged": 0}),

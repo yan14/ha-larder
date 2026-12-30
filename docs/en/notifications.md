@@ -2,13 +2,13 @@
 
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/notifications.md)
 
-The quickest way: **More → 🔔 Notifications** shows the name of your phone, sends a test message and imports every blueprint with one tap.
+The quickest way: **More → 🔔 Notifications** shows the name of your phone, sends a test message and sets up every message with a few taps. A single product does not even need that: [tell me when it runs low](#a-single-product).
 
 <!-- toc -->
 - **[Notifications: which blueprint for what?](#notifications-which-blueprint-for-what)**
 - **[Three for almost everything](#three-for-almost-everything)**
 - **[Daily summary](#daily-summary)**: [Only to the person it concerns](#only-to-the-person-it-concerns)
-- **[Running low and recalls](#running-low-and-recalls)**
+- **[Running low and recalls](#running-low-and-recalls)**: [A single product](#a-single-product)
 - **[Opened items](#opened-items)**
 - **[Rescue list of the week](#rescue-list-of-the-week)**
 - **[Medicines expiring](#medicines-expiring)**
@@ -132,6 +132,15 @@ For your own automations: `larder.get_expiring` with `targets` (a list of notify
 The blueprint sends a push when a product will soon [run low](stock.md#stock) and when a [recall warning](stock.md#recall-warnings) matches something in stock; both can be switched on or off. It can also remind you when a household item is [due for replacement](household.md#household-items) (event `larder_replace_due` with `name`, `due`, `weeks`, `title`, `message`; also `key`, `months`, `due_by` and `url` – and with the button **🔁 Changed** in the push, see [Changes](household.md#changes)). Tapping it opens the Larder start page. The events `larder_running_low` (`name`, `count`, `min`, `lasts_days`, `message`) and `larder_recall` (`title`, `reason`, `link`, `products`, `places`, `message`) work for your own automations too. Running the automation by hand sends a test notification.
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fstock_alerts.yaml)
+
+### A single product
+
+**🔔 Tell me when it runs low** (since 7.55): open a product (🔍 Search → tap it → **📦 Stock & history**, or its name in the stock view) and tick your phone. Larder sends the push itself, without an automation and without an administrator:
+
+- when there is less than the minimum stock; without a minimum, when only one is left,
+- or when by consumption it lasts at most the *days until the next shopping trip*.
+
+It comes once, and again only after there was enough in between. **More → 🔔 Notifications → Single products** shows what is chosen. If you also get *Running low* from the blueprint **Alerts**, you may hear about such a product twice. For automations there is the event `larder_low_alert`.
 
 ## Opened items
 

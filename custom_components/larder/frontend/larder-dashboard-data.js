@@ -54,7 +54,7 @@ export function installData(Dashboard, deps) {
     close.type = "button";
     close.addEventListener("click", () => this._closeDialog());
     buttons.append(close);
-    form.replaceChildren(el("h2", "", t.dataTitle), inventory, historyLink, estimates, ...this._recipeExportRow(), pick, el("p", "hint", t.dataImportHint), replaceWrap, status, error, buttons);
+    form.replaceChildren(el("h2", "", t.dataTitle), this.backupAllRow(), inventory, historyLink, estimates, ...this._recipeExportRow(), pick, el("p", "hint", t.dataImportHint), replaceWrap, status, error, buttons);
     file.addEventListener("change", () => this._importEstimates(file, replace.checked));
     this._submit = null;
     this._overlay.hidden = false;

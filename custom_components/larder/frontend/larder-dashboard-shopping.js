@@ -7,9 +7,10 @@
 
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
-const { button, dateField, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.45.1
+const { button, dateField, field, isAdmin } = await import(`./larder-tools.js${new URL(import.meta.url).search}`); // 7.45.1
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 const { checkoutTexts } = await import(`./larder-dashboard-checkout.js${new URL(import.meta.url).search}`); // 7.3 (Block 88)
+const { inplaceTexts } = await import(`./larder-dashboard-inplace.js${new URL(import.meta.url).search}`); // 7.55 (#509)
 const { seasonTexts } = await import(`./larder-dashboard-season.js${new URL(import.meta.url).search}`); // 7.4 (#354)
 
 /** "→ Pantry · Shelf" for the notice after ticking off. */
@@ -670,6 +671,7 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
       item("shop-share", checkoutTexts(this._hass).share, () => this.openShopShare()), // 7.3 (#362)
       item("shop-cards", checkoutTexts(this._hass).menuCards, () => this.openLoyaltyCards()), // 7.3 (#352)
       item("shop-reload", t.reload, () => this.loadShopping()),
+      ...(isAdmin(this._hass) ? [item("shop-settings", inplaceTexts(this._hass).groups.shopping, () => this.openPageSettings("shopping"))] : []), // 7.55 (#509)
     );
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.close, () => this._closeDialog()));
@@ -917,7 +919,7 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
     save.dataset.role = "shop-note-save";
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.close, () => this._closeDialog()), save);
-    this._form.replaceChildren(el("h2", "", baseNameShown(item.summary)), field(t.noteAmount, amountIn), field(t.noteLabel, noteIn), el("p", "hint", t.noteKeep), ...[this.priceCheck(baseNameShown(item.summary))].filter(Boolean), status, buttons); // 7.41 (#495)
+    this._form.replaceChildren(el("h2", "", baseNameShown(item.summary)), field(t.noteAmount, amountIn), field(t.noteLabel, noteIn), el("p", "hint", t.noteKeep), this.minimumButton(baseNameShown(item.summary)), ...[this.priceCheck(baseNameShown(item.summary))].filter(Boolean), status, buttons); // 7.41 (#495)
     this._submit = null;
     this._overlay.hidden = false;
     amountIn.focus();

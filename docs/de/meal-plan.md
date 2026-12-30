@@ -33,7 +33,7 @@ Beim Einplanen stehen über dem Datum **Heute · Morgen · Mi 9. · Do 10. …**
 - **Für wie viele Personen:** beim Einplanen eines Rezepts mit Portionen; Zutaten, Kosten und Einkaufsliste rechnen damit.
 - **Kosten:** an jedem Gericht *ca. 5,60 €*, oben **Diese Woche ca. 38 € · 2 ohne Preis** (die nächsten 7 Tage).
 - **🛒 Einkaufsliste für die Woche:** sammelt die fehlenden Zutaten aller Gerichte der nächsten 7 Tage, lässt weg, was im Vorrat ist, fasst gleiche zusammen (*Sahne (300 ml)*, *Eier (3×)*) und setzt sie auf die Liste – nichts doppelt. Zusammengefasst wird nur dieselbe Zutat, ähnliche bleiben getrennt.
-- **→ Morgen** verschiebt ein Gericht um einen Tag (mit Kalendertermin).
+- **→ Morgen** verschiebt ein Gericht um einen Tag (mit Kalendertermin), **📅 Anderer Tag** (seit 7.55, im Reiter *Woche*) auf jeden Tag der nächsten zwei Wochen.
 - **🥗 Die Woche im Überblick** (seit 7.12) unter den Plänen: Energie und Eiweiß pro Portion der Gerichte der nächsten 7 Tage zusammen und im Schnitt, der Anteil Gemüse und Obst an den Zutaten und die Fleisch-, Fisch- und vegetarischen Tage. Die Nährwerte kommen von den Produkten im Vorrat (wie beim [Rezept](recipes.md#rezeptbuch)); fehlen sie bei einem Gericht, steht *unvollständig* dabei. Hinweise wie *4× Fleisch diese Woche*, *noch kein Fisch*, *wenig Gemüse* oder *Freitag ist Fischtag – geplant: Gulasch* (aus den [Regeln](#woche-füllen-nach-regeln)). Zur Orientierung, kein Ernährungs-Tracker. Per Sprache: *Wie viele Kalorien hat die Lasagne pro Portion?*
 - **🍽 Was gibt's heute?** Der Blueprint schickt am Nachmittag (Standard 16:00) eine Push-Nachricht mit den heutigen Gerichten, was fehlt und was noch auftauen muss, mit **✓ Gekocht** und **→ Morgen** für das Abendessen. Dahinter steckt die Aktion `larder.get_meal_today`.
 
@@ -60,6 +60,8 @@ Seit 7.50 achtet Larder auf lange Wartezeiten in den Schritten: *über Nacht mar
 
 - auf der Startseite unter **⏳ Rechtzeitig anfangen**, mit dem Knopf **✓ Angefangen**,
 - in der [täglichen Zusammenfassung](notifications.md#tägliche-zusammenfassung), mit dem Knopf **Angefangen** im Push. Damit sie dafür auch kommt, wenn nichts abläuft, den Blueprint einmal neu importieren.
+
+**⏰ Fertig um …** (seit 7.55, im geöffneten Rezept unter **⋯ Mehr**) sagt auch ohne Einplanen, wann du anfangen musst.
 
 **🕕 Essen um …** im Reiter *Woche* gilt für alle Gerichte einer Mahlzeit. Larder rechnet zurück und sagt für jedes, wann du anfangen musst, damit alles zusammen fertig ist (*15:00 · Braten*, *17:20 · Knödel*). Auch *Was gibt's heute?* nennt es.
 

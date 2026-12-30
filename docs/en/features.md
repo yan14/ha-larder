@@ -34,6 +34,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 
 ## ⏰ Seeing what expires soon
 
+- **🔔 Tell me when it runs low**: [a push for single products](notifications.md#a-single-product)
 - on the start page (boxes in your own order) and in the daily push
 - Larder [estimates the date](best-before.md#best-before-estimate) from a shelf-life table (optionally ✨), also from a photo ✨; your own shelf life per product 🔑
 - [opened items](stock.md#opened-packs): how long something keeps once opened

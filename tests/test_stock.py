@@ -119,10 +119,10 @@ async def test_move_split_and_merge_packs(hass: HomeAssistant, hass_ws_client) -
     assert dr.async_get(hass).async_get(new) is None
     assert hass.states.get(_eid(hass, "number", src["cc"])).state == "5.0"
 
-    # packs only
+    # since 7.55 (#509) a container too, always as a whole
     dose = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, "AAAA")})
     res = await _ws(hass, hass_ws_client, type="larder/pack_move", device_id=dose.id, count=1, area_id=fridge.id)
-    assert not res["success"]
+    assert res["result"] == {"moved": 1, "merged": False, "device_id": dose.id}
 
 
 async def test_receipt_photo(hass: HomeAssistant, hass_client, ready) -> None:  # noqa: F811

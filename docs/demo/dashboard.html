@@ -491,7 +491,7 @@ function demoPrices() {
 const hass = {
   entities, devices, states, language: lang, user: { is_admin: !member, name: member ? "Anna" : "Yan" },
   areas: Object.fromEntries(Object.entries(areas).map(([k, v]) => [k, { area_id: k, name: v, labels: areaLabels[k] || [] }])),
-  services: { ai_task: { generate_data: {} }, larder: { suggest_recipes: {} } },
+  services: { notify: { mobile_app_yan: {}, mobile_app_anna: {} }, ai_task: { generate_data: {} }, larder: { suggest_recipes: {} } },
   auth: { external: { config: { canWriteTag: false, hasBarCodeScanner: true }, fireMessage() {}, addCommandHandler() {}, _commandHandler() {} } },
   hassUrl: (p) => p, callService() {}, callApi: async () => ({}),
   fetchWithAuth: async (url) => String(url || "").includes("/appliance_read") // 7.37 (Block 122)
@@ -676,9 +676,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.54.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.55.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.54.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.55.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]

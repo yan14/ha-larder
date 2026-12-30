@@ -88,6 +88,8 @@ class Stock:
         self.pet_keys: dict[str, bool] = {}  # 7.24 (#103): said by the household, against the name
         # buy again by consumption (5.2, #128): product → {"name", "last": ISO date put on the list}
         self.auto_reorder: dict[str, dict[str, Any]] = {}
+        # 7.55 (#509): "tell me when it runs low": product → {"name", "phones": [notify actions], "told"}
+        self.low_alerts: dict[str, dict[str, Any]] = {}
         self.opened_after: dict[str, dict[str, Any]] = {}  # 5.7: product → days after opening (from the pack)
         self.storage_days: dict[str, dict[str, Any]] = {}  # 5.8: product → own storage time per place kind
         self.stores: dict[str, dict[str, Any]] = {}  # 5.9: store key → name and own order of sections
@@ -191,6 +193,11 @@ class Stock:
         self.price_history = {k: [p for p in v if isinstance(p, dict)] for k, v in (data.get("price_history") or {}).items() if isinstance(v, list)}
         self.recent = [r for r in data.get("recent") or [] if isinstance(r, dict) and r.get("content")]
         self.auto_reorder = {str(k): v for k, v in (data.get("auto_reorder") or {}).items() if isinstance(v, dict)}
+        self.low_alerts = {
+            str(k): {"name": str(v["name"]), "phones": [str(p) for p in v["phones"] if isinstance(p, str)], "told": bool(v.get("told"))}
+            for k, v in (data.get("low_alerts") or {}).items()
+            if isinstance(v, dict) and v.get("name") and isinstance(v.get("phones"), list)
+        }
         self.opened_after = {str(k): v for k, v in (data.get("opened_after") or {}).items() if isinstance(v, dict) and v.get("days")}
         self.storage_days = {str(k): v for k, v in (data.get("storage_days") or {}).items() if isinstance(v, dict)}
         self.stores = {str(k): v for k, v in (data.get("stores") or {}).items() if isinstance(v, dict) and v.get("name")}
@@ -232,6 +239,7 @@ class Stock:
             "price_history": self.price_history,
             "recent": self.recent,
             "auto_reorder": self.auto_reorder,
+            **({"low_alerts": self.low_alerts} if self.low_alerts else {}),  # 7.55 (#509)
             "opened_after": self.opened_after,
             "storage_days": self.storage_days,
             "stores": self.stores,
@@ -784,6 +792,10 @@ class Stock:
         from .shopping_mode import async_check_recurring  # noqa: PLC0415 - avoids an import cycle
 
         self.hass.async_create_task(async_check_recurring(self.hass), f"{DOMAIN}_recurring")
+        if self.low_alerts:
+            from .low_alert import async_check_low_alerts  # noqa: PLC0415 - 7.55 (#509): the forecast moves without a booking
+
+            self.hass.async_create_task(async_check_low_alerts(self.hass), f"{DOMAIN}_low_alerts")
         if self.auto_reorder:
             from .stock import async_check_auto_reorder  # noqa: PLC0415 - the bookings use this module
 

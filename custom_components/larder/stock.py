@@ -26,6 +26,7 @@ from .const import (
     DATA_STOCK,
     DOMAIN,
     KIND_BAG,
+    KIND_CONTAINER,
     KIND_HOUSEHOLD,
     KIND_PACK,
     NON_FOOD_KINDS,
@@ -419,12 +420,12 @@ async def _async_move_packs(
 
     entries = {e.data.get(CONF_CC): e for e in hass.config_entries.async_loaded_entries(DOMAIN)}
     entry = entries.get(cc)
-    if entry is None or kind_of(entry) not in (*PACK_KINDS, KIND_BAG):
+    if entry is None or kind_of(entry) not in (*PACK_KINDS, KIND_BAG, KIND_CONTAINER):
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
     if area_id and ar.async_get(hass).async_get_area(area_id) is None:
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key="move_invalid")
-    if kind_of(entry) == KIND_BAG:
-        # bags always move as a whole (stocktake: "elsewhere"), nothing is merged
+    if kind_of(entry) in (KIND_BAG, KIND_CONTAINER):  # 7.55 (#509): containers too
+        # they always move as a whole (stocktake: "elsewhere"), nothing is merged
         await _async_relocate(hass, cc, area_id, compartment)
         device = device_of(hass, cc)
         return {"moved": 1, "merged": False, "device_id": device.id if device else None}

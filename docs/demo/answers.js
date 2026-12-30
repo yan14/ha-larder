@@ -18,6 +18,13 @@ export function moreAnswers(hass, { de, day }) {
   const answer = hass.callWS;
   const moved = {};
   const gone = new Set();
+  const settings = {
+    money: { waste_goal: 15, monthly_budget: 400 },
+    shopping: { todo_entity: "todo.einkauf", todo_household: "todo.drogerie", todo_pharmacy: null, todo_pets: null, todo_leisure: null, stock_lead_days: 7, shopping_details: true, reorder_shopping: false },
+    dates: { soon_days: 3, long_soon_days: 60, opened_days: 3, thawed_days: 2 },
+  };
+  const low = new Map([[de ? "Haselnusscreme" : "Hazelnut spread", ["notify.mobile_app_yan"]]]);
+  const alerts = () => [...low].map(([name, phones]) => ({ name, phones }));
   const rows = () => Object.values(hass.entities).filter((e) => /_c$/.test(e.entity_id) && hass.states[e.entity_id].state)
     .map((e) => ({ id: e.device_id, content: hass.states[e.entity_id].state, kind: hass.states[e.entity_id].attributes.kind, date: (hass.states[`date.${e.device_id}_b`] || {}).state }))
     .filter((r) => ["container", "bag", "pack", undefined].includes(r.kind));
@@ -46,6 +53,23 @@ export function moreAnswers(hass, { de, day }) {
       if (!res.plans) return res;
       const plans = res.plans.filter((p) => !gone.has(p.id)).map((p) => (moved[p.id] ? { ...p, date: shift(p.date, moved[p.id]) } : p)).sort((a, b) => a.date.localeCompare(b.date));
       return { ...res, plans };
+    }
+    // 7.55 (#509): settings on their pages and "tell me when it runs low"
+    if (what === "page_settings") return { values: { ...settings[msg.group] }, currency: "EUR", lists: [{ entity_id: "todo.einkauf", name: de ? "Einkaufsliste" : "Shopping list" }, { entity_id: "todo.drogerie", name: de ? "Drogerie" : "Drugstore" }] };
+    if (what === "page_settings_save") {
+      Object.assign(settings[msg.group], msg.values);
+      return { values: { ...settings[msg.group] } };
+    }
+    if (what === "settings") return { ...(await answer(msg)), soon_days: settings.dates.soon_days };
+    if (what === "low_alerts") return { alerts: alerts() };
+    if (what === "low_alert_set") {
+      if (msg.phones.length) low.set(msg.content, msg.phones);
+      else low.delete(msg.content);
+      return { phones: msg.phones, low: false, alerts: alerts() };
+    }
+    if (what === "product_history") {
+      const res = await answer(msg);
+      return { ...res, low_alert: low.get((res.product && res.product.name) || msg.content) || [], lead_days: settings.shopping.stock_lead_days };
     }
     if (what === "plan_move") {
       moved[msg.plan_id] = (moved[msg.plan_id] || 0) + (msg.days || 1);

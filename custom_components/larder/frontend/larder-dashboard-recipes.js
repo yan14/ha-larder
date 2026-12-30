@@ -8,7 +8,7 @@ const { shareTexts } = await import(`./larder-dashboard-share.js${new URL(import
 const { variantsTexts } = await import(`./larder-dashboard-variants.js${new URL(import.meta.url).search}`); // 7.51 (#505)
 
 export function installRecipes(Dashboard, deps) {
-  const { viewTexts, DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, dishesTexts, el, fmtAmount, isAdmin, kitchenTexts, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts } = deps;
+  const { inplaceTexts, viewTexts, DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, dishesTexts, el, fmtAmount, isAdmin, kitchenTexts, listAreas, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts } = deps;
   addMethods(Dashboard, class {
   // ----- Recipes -----
 
@@ -1082,14 +1082,33 @@ export function installRecipes(Dashboard, deps) {
     };
     const preset = (value) => (this.leftoverPreset ? this.leftoverPreset(value) : { content: value });
     const chips = el("div", "chips");
+    // 7.55 (#509): the container goes somewhere else than where it stood empty
+    const place = el("select");
+    if (empties.length && isAdmin(this._hass)) {
+      place.dataset.f = "leftover-place";
+      for (const a of [{ id: "", name: inplaceTexts(this._hass).placeKeep }, ...listAreas(this._hass, this._classic.larderLabel, null, "food")]) {
+        const option = el("option", "", a.name);
+        option.value = a.id;
+        place.append(option);
+      }
+      parts.push(field(inplaceTexts(this._hass).place, place));
+    }
     for (const row of empties.slice(0, 12)) {
-      const chip = el("button", "chip", row.name);
+      const chip = el("button", "chip", [row.name, row.size, row.areaName].filter(Boolean).join(" · "));
       chip.type = "button";
       chip.dataset.id = row.id;
       chip.dataset.role = "leftover-container";
-      chip.addEventListener("click", () => {
+      chip.addEventListener("click", async () => {
         const value = name();
         if (!value) return;
+        if (place.value && place.value !== row.areaId) {
+          try {
+            await this._hass.callWS({ type: `${DOMAIN}/pack_move`, device_id: row.id, count: 1, area_id: place.value, compartment: "" });
+          } catch (err) {
+            error.textContent = (err && err.message) || inplaceTexts(this._hass).failed;
+            return;
+          }
+        }
         this._closeDialog();
         // 6.25 (#191): "leftover from 27 Nov" in the contents and on the label, and the short leftovers shelf life
         this._classic.openFillDialog(row.id, preset(value));

@@ -56,6 +56,9 @@ def _area_name(hass: HomeAssistant, area_id: str | None) -> str | None:
 @callback
 def async_tell(hass: HomeAssistant, parts: list[dict[str, Any]], pending: dict[str, Any], records: list[dict[str, Any]]) -> None:
     """From the journal, after a booking: the triggers of each entry, and `larder_put_away`."""
+    from .low_alert import async_low_alerts_booked  # noqa: PLC0415 - avoids an import cycle
+
+    async_low_alerts_booked(hass, parts)  # 7.55 (#509): also after an undo
     if pending.get("kind") == "undo":
         return
     from .household import leisure_area_ids  # noqa: PLC0415

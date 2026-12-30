@@ -10,6 +10,8 @@
 
 ## Settings
 
+**Where you need them** (since 7.55, administrators): **⚙** next to *Use these soon* and in **⚙ View** on the *Larder* page (from when on something expires soon), **⚙ Goal and budget** in the statistics, **⚙ Shopping lists** under *Shopping → ⋯ More*. They are the same settings as here and take effect at once, without a restart.
+
 Settings → Devices & services → **Larder** → **Configure** on the main entry **Larder** (the settings apply to all containers). Since 6.7 the form has sections – **Shelf life**, **Shopping**, **Recipes & meal plan**, **Hints & notifications**, **Emergency supply**, **Features** (since 6.16), **Community** (since 6.19), **Offers, coupons and receipts** (since 7.11) and **Advanced** (the AI task, *AI for everyone in the household*); the last seven start folded:
 
 | Setting | Default | What it does |
@@ -183,6 +185,7 @@ Since 7.17, for automations with the trigger *Event*:
 | `larder_cooked` | after *Cooked* (recipe, week plan, voice, `larder.cooked`) | `recipe`, `recipe_id`, `servings`, `who`, `user_id`, `emptied`, `undo_id`, `undo_action` (since 7.23) |
 | `larder_put_away` | something new came into the stock (per entry; not when moving or undoing) | `product`, `brand`, `count`, `kind`, `area`, `area_id`, `compartment`, `best_before`, `device_id`, `name`, `who`, `user_id`, `leisure` (*Genuss / Hobby* area); since 7.47 `best_before` is right for new packs as well, plus `title` and `recent` (everything added since the last pause of two minutes) |
 | `larder_label_print` | a label is to be printed after putting away, only with the feature [Print a label right away](scanning.md#print-a-label-right-away) | `print_id`, `image_url`, `width`, `height`, `product`, `best_before_text`, `stored_text`, `place`, `qr`, `reason` … |
+| `larder_low_alert` (since 7.55) | a product with **🔔 Tell me** runs low | `name`, `count`, `min`, `lasts_days`, `phones`, `title`, `message` |
 | `larder_shopping_done` | **🏁 Shopping done** on the Shopping page | `store`, `count`, `total` (as far as prices are known), `open`, `who`, `user_id`; since 7.47 `title`, `message`, `button`, `url` |
 | `larder_budget` | 80 % or 100 % of the monthly budget is reached (once per month each, since 7.19) | `level` (80 or 100), `amount`, `spent`, `left`, `percent`, `month`; since 7.47 `title`, `message`, `url` |
 

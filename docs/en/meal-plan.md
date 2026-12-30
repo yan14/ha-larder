@@ -33,7 +33,7 @@ When planning, **Today · Tomorrow · Wed 9 · Thu 10 …** sit above the date t
 - **For how many persons:** when planning a recipe with servings; ingredients, cost and the shopping list use it.
 - **Cost:** *about €5.60* on every dish, on top **This week about €38 · 2 without a price** (the next 7 days).
 - **🛒 Shopping list for the week:** collects the missing ingredients of all dishes of the next 7 days, leaves out what is in stock, merges the same ingredient (*cream (300 ml)*, *eggs (3×)*) and puts them on the list – nothing twice. Only the same ingredient is merged, similar ones stay apart.
-- **→ Tomorrow** moves a dish by a day (with its calendar entry).
+- **→ Tomorrow** moves a dish by a day (with its calendar entry), **📅 Another day** (since 7.55, on the *Week* tab) to any day of the next two weeks.
 - **🥗 The week at a glance** (since 7.12) below the plans: energy and protein per portion of the dishes of the next 7 days together and on average, the share of vegetables and fruit among the ingredients and the meat, fish and vegetarian days. The nutrition comes from the products in stock (like for a [recipe](recipes.md#recipe-book)); a dish without it is marked *incomplete*. Hints like *4× meat this week*, *no fish yet*, *little vegetables* or *Friday is fish day – planned: goulash* (from the [rules](#fill-the-week-by-rules)). For orientation, not a diet tracker. By voice: *How many calories does the lasagne have per portion?*
 - **🍽 What's for dinner today?** The blueprint sends a push in the afternoon (default 16:00) with today's dishes, what is missing and what still has to thaw, with **✓ Cooked** and **→ Tomorrow** for dinner. Behind it is the action `larder.get_meal_today`.
 
@@ -60,6 +60,8 @@ Since 7.50 Larder looks for long waiting times in the steps: *marinate overnight
 
 - on the start page under **⏳ Start in time**, with a button **✓ Started**,
 - in the [daily summary](notifications.md#daily-summary), with a button **Started** in the push. Import the blueprint once more, so that it is also sent for this when nothing expires.
+
+**⏰ Ready at …** (since 7.55, in an open recipe under **⋯ More**) says when to start even without planning it.
 
 **🕕 Eat at …** on the *Week* tab counts for all dishes of a meal. Larder works backwards and says for each when to start, so that everything is ready together (*15:00 · Roast*, *17:20 · Dumplings*). *What's for dinner today?* names it, too.
 

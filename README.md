@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.55:** **🔔 Tell me when it runs low** – a push for single products, and ⚙ settings where you need them.
+>
 > **7.54:** **🧹 Clear again** – the list first, 📤 Take out, your own start page, search and favourites under *More*.
 >
 > **7.53:** **🧪 User test** – messages always in view, *What is missing?* in recipes and taking back a tick in the shop.
->
-> **7.52:** **🔳 Share recipes by QR code** – also with people without Larder, plus all recipes as a backup file.
 
 All versions: [changelog](CHANGELOG.md).
 

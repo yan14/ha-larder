@@ -2,8 +2,9 @@
  * Larder dashboard (7.54, #508): what keeps the pages tidy – "Take out", the boxes of the start page to choose and sort,
  * the folded view menus, and the search and favourites under More.
  */
-const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
+const { button, isAdmin } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
+const { inplaceTexts } = await import(`./larder-dashboard-inplace.js${new URL(import.meta.url).search}`);
 const { searchTexts } = await import(`./larder-dashboard-search.js${new URL(import.meta.url).search}`);
 
 const TEXT = {
@@ -60,7 +61,7 @@ const TEXT = {
       rescue: "Was diese Woche weg muss, einplanen oder einfrieren", supply: "Reicht der Vorrat für den Notfall?", datacare: "Fehlende Angaben nachtragen",
       "label-print": "Etiketten auf dem eigenen Drucker", quick: "Scannen per Widget, Kurzbefehl oder NFC", notify: "Täglich, was abläuft", voice: "Was du Assist sagen kannst", kitchen: "Große Ansicht für das Tablet an der Wand",
       places: "Fächer mit NFC oder QR", areas: "Räume, Schränke und was dort liegt", sections: "Reihenfolge im Laden", sizes: "Volumen deiner Dosen", data: "Sichern, übertragen, Tabelle",
-      barcodes: "Gemerkte Barcodes ansehen und ändern", equipment: "Ofen, Grill, Töpfe und Formen für Rezepte", fields: "Eigene Angaben zu Produkten", diagnosis: "Wenn etwas langsam ist oder klemmt", settings: "Warnzeit, Budget, KI und mehr",
+      barcodes: "Gemerkte Barcodes ansehen und ändern", swap: "Was bei euch wofür einspringt", equipment: "Ofen, Grill, Töpfe und Formen für Rezepte", fields: "Eigene Angaben zu Produkten", diagnosis: "Wenn etwas langsam ist oder klemmt", settings: "Warnzeit, Budget, KI und mehr",
       grocy: "Bestand aus Grocy holen",
     },
   },
@@ -117,7 +118,7 @@ const TEXT = {
       rescue: "Plan or freeze what has to go this week", supply: "Is the stock enough for an emergency?", datacare: "Fill in what is missing",
       "label-print": "Labels on your own printer", quick: "Scan by widget, shortcut or NFC", notify: "What expires, every day", voice: "What you can say to Assist", kitchen: "Large view for the tablet on the wall",
       places: "Compartments with NFC or QR", areas: "Rooms, cupboards and what is kept there", sections: "The order in the shop", sizes: "Volume of your containers", data: "Back up, transfer, spreadsheet",
-      barcodes: "See and change remembered barcodes", equipment: "Oven, grill, pots and tins for recipes", fields: "Your own details on products", diagnosis: "When something is slow or stuck", settings: "Warning time, budget, AI and more",
+      barcodes: "See and change remembered barcodes", swap: "What stands in for what at home", equipment: "Oven, grill, pots and tins for recipes", fields: "Your own details on products", diagnosis: "When something is slow or stuck", settings: "Warning time, budget, AI and more",
       grocy: "Take over your stock from Grocy",
     },
   },
@@ -174,7 +175,7 @@ const TEXT = {
       rescue: "Prévoir ou congeler ce qui doit partir cette semaine", supply: "Le stock suffit-il en cas d’urgence ?", datacare: "Compléter ce qui manque",
       "label-print": "Étiquettes sur votre imprimante", quick: "Scanner par widget, raccourci ou NFC", notify: "Chaque jour, ce qui expire", voice: "Ce que vous pouvez dire à Assist", kitchen: "Grande vue pour la tablette au mur",
       places: "Compartiments avec NFC ou QR", areas: "Pièces, placards et leur contenu", sections: "L’ordre dans le magasin", sizes: "Volume de vos boîtes", data: "Sauvegarder, transférer, tableau",
-      barcodes: "Voir et modifier les codes-barres connus", equipment: "Four, grill, casseroles et moules pour les recettes", fields: "Vos propres informations sur les produits", diagnosis: "Quand c’est lent ou bloqué", settings: "Délai d’alerte, budget, IA et plus",
+      barcodes: "Voir et modifier les codes-barres connus", swap: "Ce qui remplace quoi chez vous", equipment: "Four, grill, casseroles et moules pour les recettes", fields: "Vos propres informations sur les produits", diagnosis: "Quand c’est lent ou bloqué", settings: "Délai d’alerte, budget, IA et plus",
       grocy: "Reprendre le stock de Grocy",
     },
   },
@@ -231,7 +232,7 @@ const TEXT = {
       rescue: "Wat deze week weg moet, plannen of invriezen", supply: "Is de voorraad genoeg voor nood?", datacare: "Aanvullen wat ontbreekt",
       "label-print": "Etiketten op je eigen printer", quick: "Scannen met widget, opdracht of NFC", notify: "Elke dag wat verloopt", voice: "Wat je tegen Assist kunt zeggen", kitchen: "Groot beeld voor de tablet aan de muur",
       places: "Vakken met NFC of QR", areas: "Ruimtes, kasten en wat daar ligt", sections: "De volgorde in de winkel", sizes: "Inhoud van je bakken", data: "Back-up, overzetten, spreadsheet",
-      barcodes: "Onthouden barcodes bekijken en wijzigen", equipment: "Oven, grill, pannen en vormen voor recepten", fields: "Eigen gegevens bij producten", diagnosis: "Als iets traag is of hapert", settings: "Waarschuwtijd, budget, AI en meer",
+      barcodes: "Onthouden barcodes bekijken en wijzigen", swap: "Wat bij jullie waarvoor invalt", equipment: "Oven, grill, pannen en vormen voor recepten", fields: "Eigen gegevens bij producten", diagnosis: "Als iets traag is of hapert", settings: "Waarschuwtijd, budget, AI en meer",
       grocy: "Voorraad uit Grocy overnemen",
     },
   },
@@ -298,7 +299,17 @@ export function installView(Dashboard, { el, DOMAIN, texts, saveOptions, isSoon,
     const tiles = el("div", "tiles");
     const all = this._urgentAll || urgent.length <= 7;
     for (const row of all ? urgent : urgent.slice(0, 6)) tiles.append(this._soonTile(row, t));
-    box.append(el("p", "lead", vt.urgent), tiles);
+    const head = el("div", "urgenthead");
+    head.append(el("p", "lead", vt.urgent));
+    if (isAdmin(this._hass)) {
+      // 7.55 (#509): from when on something is in this list
+      const label = inplaceTexts(this._hass).groups.dates;
+      const set = button("icon", "⚙", () => this.openPageSettings("dates"), "urgent-settings");
+      set.title = label;
+      set.setAttribute("aria-label", label);
+      head.append(set);
+    }
+    box.append(head, tiles);
     if (urgent.length > 7) {
       box.append(button("link", all ? vt.urgentLess : vt.urgentAll(urgent.length), () => {
         this._urgentAll = !all;

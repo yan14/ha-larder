@@ -20,7 +20,7 @@ export const PARTS = `
   larder-dashboard-reasons larder-dashboard-recipebook larder-dashboard-recipes larder-dashboard-recipes2 larder-dashboard-rescue
   larder-dashboard-safety larder-dashboard-search larder-dashboard-season larder-dashboard-shelf larder-dashboard-shopping larder-dashboard-simple
   larder-dashboard-start larder-dashboard-stats larder-dashboard-stocktake larder-dashboard-strings larder-dashboard-style larder-dashboard-supply
-  larder-dashboard-temperature larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vessel larder-dashboard-share larder-dashboard-variants larder-dashboard-view larder-dashboard-vouchers
+  larder-dashboard-temperature larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vessel larder-dashboard-share larder-dashboard-variants larder-dashboard-view larder-dashboard-inplace larder-dashboard-vouchers
   larder-dashboard-weights larder-icons larder-lang larder-panel larder-panel-strings larder-panel-style larder-requests larder-tools
 `.trim().split(/\s+/);
 await Promise.all(PARTS.map((name) => import(`./${name}.js${VERSION_QUERY}`)));
@@ -97,6 +97,7 @@ const { installCooking2, cooking2Texts } = await import(`./larder-dashboard-cook
 const { installDishes, dishesTexts } = await import(`./larder-dashboard-dishes.js${VERSION_QUERY}`); // 7.50 (Block 135)
 const { installCore } = await import(`./larder-dashboard-core.js${VERSION_QUERY}`); // 7.51 (Block 136)
 const { installShare, SHARE_PAGE } = await import(`./larder-dashboard-share.js${VERSION_QUERY}`); // 7.52 (Block 137)
+const { inplaceTexts, installInplace } = await import(`./larder-dashboard-inplace.js${VERSION_QUERY}`); // 7.55 (Block 140)
 const { installView, viewOptions, viewTexts } = await import(`./larder-dashboard-view.js${VERSION_QUERY}`); // 7.54 (Block 139)
 const { installVariants } = await import(`./larder-dashboard-variants.js${VERSION_QUERY}`); // 7.51 (Block 136)
 const { installRecipes2, recipes2Texts } = await import(`./larder-dashboard-recipes2.js${VERSION_QUERY}`); // 7.9 (Block 94)
@@ -1273,6 +1274,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-data", `📦 ${t.menuData}`, admin, () => this.openDataDialog()],
         ["menu-barcodes", barcodeTexts(hass).menu, admin, () => this.openBarcodes()], // 7.31 (#477)
         ["menu-equipment", cooking2Texts(hass).equipment, admin && this.feature("recipes"), () => this.openEquipmentDialog()], // 7.49 (#503)
+        ["menu-swap", inplaceTexts(hass).swapMenu, admin && this.feature("recipes"), () => this.openSubstitutes(null)], // 7.55 (#509)
         ["menu-fields", fieldTexts(hass).menu, admin, () => this.openFields()], // 7.38 (#267)
         ["menu-estimates", `🧠 ${t.menuEstimates}`, admin, () => this.setView("estimates"), t.menuEstimatesSub],
         ["menu-diagnosis", diagnosisTexts(hass).menu, admin, () => this.openDiagnosis()], // 7.30 (#475)
@@ -2152,6 +2154,8 @@ export class LarderDashboard extends HTMLElement {
     fold.append(this._groupBar(), bar);
     const free = this._opts.scope !== "food" ? null : this._freeLine(); // free containers belong to food
     if (free) fold.append(free);
+    const soonLink = this.settingsLink("dates"); // 7.55 (#509)
+    if (soonLink) fold.append(soonLink);
     const viewrow = el("div", "viewrow");
     viewrow.append(fold);
     // 6.29 (#328): the stock (all packs by product, minimum, prices) is a view of this page
@@ -2486,8 +2490,8 @@ export class LarderDashboard extends HTMLElement {
 // 7.28: first, the parts below may extend these methods
 installAreas(LarderDashboard, { DOMAIN, STORAGE_ICONS, el, isAdmin, isLarderLabel, isScopeLabel, leisureInfo, texts });
 installStart(LarderDashboard, { viewTexts, CATEGORY_ICONS, DOMAIN, SOON_DAYS, START_OPEN_BOXES, dayClass, daysLabel, el, fmtShort, isAdmin, isSoon, kitchenTexts, listAreas, money, navigate, putAwayTexts, saveOptions, sideOf, sortRows, texts, todoLists });
-installRecipes(LarderDashboard, { viewTexts, DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, dishesTexts, el, fmtAmount, isAdmin, kitchenTexts, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts });
-installPlan(LarderDashboard, { DOMAIN, el, isAdmin, money, scopeOfKind, sortRows, texts });
+installRecipes(LarderDashboard, { inplaceTexts, viewTexts, DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, dishesTexts, el, fmtAmount, isAdmin, kitchenTexts, listAreas, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts });
+installPlan(LarderDashboard, { inplaceTexts, DOMAIN, el, isAdmin, money, scopeOfKind, sortRows, texts });
 installStats(LarderDashboard, { DOMAIN, balanceTexts, el, petTexts, petsOn, seasonTexts });
 installData(LarderDashboard, { DOMAIN, LABEL_DESIGNS, LABEL_LAYOUTS, el, isAdmin, saveOptions, texts });
 installItems(LarderDashboard, { viewTexts, sideOf, petsOn, petTexts, isPet, el, isAdmin, listAreas, todoLists, scopeOfKind, isLeisureArea, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion, preparePhoto });
@@ -2533,6 +2537,7 @@ installDishes(LarderDashboard, { el, DOMAIN }); // 7.50 (#504)
 installCore(LarderDashboard, { el, DOMAIN, saveOptions }); // 7.51 (#505)
 installShare(LarderDashboard, { el, DOMAIN, saveOptions }); // 7.52 (#506)
 installView(LarderDashboard, { el, DOMAIN, texts, saveOptions, isSoon, sortRows, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk) }); // 7.54 (#508)
+installInplace(LarderDashboard, { el, DOMAIN, navigate }); // 7.55 (#509)
 installVariants(LarderDashboard, { el, DOMAIN, saveOptions }); // 7.51 (#505)
 installOffline(LarderDashboard, { el, DOMAIN });
 installShopping(LarderDashboard, { viewTexts, el, DOMAIN, todoLists, sectionNames, togetherTexts });

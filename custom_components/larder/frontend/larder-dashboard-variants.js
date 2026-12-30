@@ -4,6 +4,8 @@
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 const { button, field, isAdmin } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
+const { inplaceTexts } = await import(`./larder-dashboard-inplace.js${new URL(import.meta.url).search}`);
+
 const TEXT = {
   de: {
     more: "⋯ Mehr",
@@ -290,7 +292,7 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
   proto.recipeMoreNode = function recipeMoreNode(recipe, rare = []) {
     const t = variantsTexts(this._hass);
     const bakes = recipe.tin || (recipe.needs || []).includes("oven") || (recipe.needs_cookware || []).some((k) => ["springform", "baking_dish"].includes(k));
-    const items = [...(bakes ? [button("", t.tin, () => this.openTinDialog(recipe), "recipe-tin-open")] : [])];
+    const items = [...(bakes ? [button("", t.tin, () => this.openTinDialog(recipe), "recipe-tin-open")] : []), ...(recipe.id ? [button("", inplaceTexts(this._hass).readyAt, () => this.openReadyAt(recipe), "recipe-ready-at")] : [])];
     if (isAdmin(this._hass)) {
       items.push(button("", t.swap, () => this.openSubstitutes(recipe), "recipe-swap"), button("", t.copy, () => this.openRecipeCopy(recipe), "recipe-copy"));
       if (recipe.versions) items.push(button("", t.versions(recipe.versions), () => this.openVersions(recipe), "recipe-versions"));
@@ -430,8 +432,8 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
     const options = el("datalist");
     options.id = "larder-swap-names";
     what.setAttribute("list", options.id);
-    const info = this._recipeInfo && this._recipeInfo.get(this.recipeScaleKey(recipe.id));
-    for (const line of (info && info.lines) || recipe.ingredients || []) {
+    const info = recipe && this._recipeInfo && this._recipeInfo.get(this.recipeScaleKey(recipe.id));
+    for (const line of (info && info.lines) || (recipe && recipe.ingredients) || []) {
       const option = el("option");
       option.value = bareName(line);
       if (option.value) options.append(option);
@@ -456,12 +458,12 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
       return true;
     };
     const draw = () => {
-      const rules = (this._substitutes || []).filter((r) => !r.recipe_id || r.recipe_id === recipe.id);
+      const rules = (this._substitutes || []).filter((r) => !r.recipe_id || !recipe || r.recipe_id === recipe.id);
       list.replaceChildren(
         ...rules.map((r) => {
           const li = el("li");
           const words = el("span", "name", t.swapLine(r.for, r.use.join(", ")));
-          const sub = [r.note, r.recipe_id ? t.swapHere : ""].filter(Boolean).join(" · ");
+          const sub = [r.note, r.recipe_id ? (recipe ? t.swapHere : ((this._recipes || []).find((x) => x.id === r.recipe_id) || {}).title || "") : ""].filter(Boolean).join(" · ");
           if (sub) words.append(el("span", "sub", ` (${sub})`));
           const x = button("", "✕", () => save({ substitute_id: r.id, for: r.for, use: [] }), "swap-delete");
           x.setAttribute("aria-label", t.swapDelete(r.for));
@@ -481,11 +483,27 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
       this._update();
     }), add);
     this._editing = null;
-    this._form.replaceChildren(el("h2", "", t.swapTitle), el("p", "hint", t.swapIntro), list, field(t.swapFor, what), options, field(t.swapUse, use), field(t.swapNote, note), only, error, buttons);
+    this._form.replaceChildren(el("h2", "", t.swapTitle), el("p", "hint", t.swapIntro), list, field(t.swapFor, what), options, field(t.swapUse, use), field(t.swapNote, note), ...(recipe ? [only] : []), error, buttons);
     this._submit = async () => {
       const uses = use.value.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 5);
       if (!what.value.trim() || !uses.length) {
         error.textContent = t.swapNeed;
+        return;
+      }
+      // 7.55 (#509): the same product twice – what is new joins the line that is there
+      const scope = recipe && box.checked ? recipe.id : null;
+      const same = (this._substitutes || []).find((r) => r.for.trim().toLowerCase() === what.value.trim().toLowerCase() && (r.recipe_id || null) === scope);
+      if (same) {
+        const known = same.use.map((u) => u.toLowerCase());
+        const more = uses.filter((u) => !known.includes(u.toLowerCase()));
+        const line = t.swapLine(same.for, [...same.use, ...more].slice(0, 5).join(", "));
+        if (more.length && same.use.length < 5) {
+          if (!(await save({ substitute_id: same.id, for: same.for, use: [...same.use, ...more].slice(0, 5), note: note.value.trim() || same.note || "", ...(scope ? { recipe_id: scope } : {}) }))) return;
+        }
+        error.textContent = inplaceTexts(this._hass).swapSame(line);
+        what.value = "";
+        use.value = "";
+        note.value = "";
         return;
       }
       if (await save({ for: what.value.trim(), use: uses, note: note.value.trim(), ...(box.checked ? { recipe_id: recipe.id } : {}) })) {

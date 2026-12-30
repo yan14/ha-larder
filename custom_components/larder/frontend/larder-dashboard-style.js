@@ -1171,5 +1171,14 @@ export const STYLE = `
   .shopinfo > button, .shopinfo > details > summary { font-size: 13px; padding: 6px 12px; min-height: 36px; }
   .searchrow1 .recipefilter { flex: 1 1 200px; margin: 0; }
   .stockitem [data-role="stock-to-list"] { display: block; min-height: 34px; }
+  .urgenthead { display: flex; align-items: center; gap: 4px; }
+  .urgenthead .lead { margin: 0; }
+  .urgenthead + .tiles { margin-top: 8px; }
+  .urgenthead button.icon { min-width: 40px; min-height: 40px; border: 0; background: none; font: inherit; color: var(--secondary-text-color); cursor: pointer; }
+  button.link.settingslink { display: block; min-height: 40px; text-align: left; }
+  .dialog button[data-role="low-alert-open"] { text-align: left; }
+  .dialog button.chip[data-role="plan-day"]:not(.active) { background: none; border: 1px solid var(--divider-color); color: var(--primary-text-color); }
+  .lowalert { display: flex; flex-direction: column; gap: 4px; }
+  .lowalert .hint { margin: 0; }
   .startsetuprow select { width: 132px; font-size: 14px; padding: 6px 4px; }
 `;

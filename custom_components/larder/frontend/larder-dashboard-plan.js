@@ -4,7 +4,7 @@
 const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
 export function installPlan(Dashboard, deps) {
-  const { DOMAIN, el, isAdmin, money, scopeOfKind, sortRows, texts } = deps;
+  const { DOMAIN, el, isAdmin, money, scopeOfKind, sortRows, texts, inplaceTexts } = deps;
   addMethods(Dashboard, class {
   // ----- Wochenplan -----
 
@@ -146,6 +146,12 @@ export function installPlan(Dashboard, deps) {
         this.loadPlans();
       });
       actions.append(later);
+      // 7.55 (#509): or to any other day
+      const other = el("button", "act", inplaceTexts(this._hass).otherDay);
+      other.type = "button";
+      other.dataset.role = "plan-other-day";
+      other.addEventListener("click", () => this.openPlanDay(plan));
+      if (withDelete) actions.append(other);
       if (withDelete && timing.act) actions.append(timing.act);
       if (plan.missing && plan.missing.length) {
         const shop = el("button", "act", `🛒 ${t.planShopping(plan.missing.length)}`);

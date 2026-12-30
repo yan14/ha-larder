@@ -33,6 +33,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 
 ## ⏰ Sehen, was bald abläuft
 
+- **🔔 Bescheid sagen, wenn es knapp wird**: [Push für einzelne Produkte](notifications.md#ein-einzelnes-produkt)
 - auf der Startseite (Kästen frei sortierbar) und in der täglichen Push
 - Larder [schätzt das MHD](best-before.md#mhd-schätzung) aus einer Haltbarkeitstabelle (optional ✨), auch vom Foto ✨; eigene Haltbarkeit pro Produkt 🔑
 - [das MHD ist kein Wegwerfdatum](best-before.md#das-mhd-ist-kein-wegwerfdatum): bei geschlossenen Dosen, Gläsern und Trockenem sagt Larder, worauf du achten solltest
