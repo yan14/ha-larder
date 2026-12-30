@@ -73,7 +73,7 @@ Wo finde ich was, und wer darf was? Die Details stehen auf den verlinkten Seiten
 | Bereiche (mit ihrer Lagerart), Abteilungen (auch eigene), Größen, eigene Felder, Küchengeräte, Export, Einstellungen ändern | **Mehr → Einrichtung** 🔑 |
 | aus Grocy, Paprika, Mealie, Tandoor oder Cooklang umziehen | **Mehr → Übernehmen** 🔑 |
 
-Alles Weitere steht unter **Mehr**; auf der Seite **Vorrat** ordnet **Gruppiert nach** nach Bereich, Fach oder Kategorie.
+Alles Weitere steht unter **Mehr**; auf der Seite **Vorrat** ordnet **⚙ Ansicht → Gruppiert nach** nach Bereich, Fach oder Kategorie.
 
 ## Schnellzugriff
 

@@ -87,7 +87,7 @@ const TEXT = {
     check: "Abhaken",
     added: (r) => `→ ${[r.area, r.compartment].filter(Boolean).join(" · ") || "Vorrat"}${r.added > 1 ? ` (+${r.added})` : ""}`,
     unknown: "unbekannt – zu Hause beim Einräumen anlegen",
-    extrasSummary: (store) => (store ? `🏪 ${store} · gemeinsam einkaufen · Vorlagen` : "🏪 Laden · gemeinsam einkaufen · Vorlagen"),
+    extrasSummary: (store) => (store ? `🏪 ${store}` : "🏪 Laden"),
     loading: "Einkaufslisten werden geladen …",
     loadFailed: (msg) => `Die Einkaufslisten konnten nicht geladen werden${msg ? `: ${msg}` : "."}`,
     listFailed: (name, msg) => `${name}: nicht lesbar (${msg})`,
@@ -189,7 +189,7 @@ const TEXT = {
     check: "Tick off",
     added: (r) => `→ ${[r.area, r.compartment].filter(Boolean).join(" · ") || "stock"}${r.added > 1 ? ` (+${r.added})` : ""}`,
     unknown: "unknown – add it at home when putting away",
-    extrasSummary: (store) => (store ? `🏪 ${store} · shop together · templates` : "🏪 Store · shop together · templates"),
+    extrasSummary: (store) => (store ? `🏪 ${store}` : "🏪 Store"),
     loading: "Loading the shopping lists …",
     loadFailed: (msg) => `The shopping lists could not be loaded${msg ? `: ${msg}` : "."}`,
     listFailed: (name, msg) => `${name}: cannot be read (${msg})`,
@@ -291,7 +291,7 @@ const TEXT = {
     check: "Cocher",
     added: (r) => `→ ${[r.area, r.compartment].filter(Boolean).join(" · ") || "stock"}${r.added > 1 ? ` (+${r.added})` : ""}`,
     unknown: "inconnu – à ajouter à la maison en rangeant",
-    extrasSummary: (store) => (store ? `🏪 ${store} · courses à plusieurs · modèles` : "🏪 Magasin · courses à plusieurs · modèles"),
+    extrasSummary: (store) => (store ? `🏪 ${store}` : "🏪 Magasin"),
     loading: "Chargement des listes de courses …",
     loadFailed: (msg) => `Les listes de courses n'ont pas pu être chargées${msg ? ` : ${msg}` : "."}`,
     listFailed: (name, msg) => `${name} : illisible (${msg})`,
@@ -393,7 +393,7 @@ const TEXT = {
     check: "Afvinken",
     added: (r) => `→ ${[r.area, r.compartment].filter(Boolean).join(" · ") || "voorraad"}${r.added > 1 ? ` (+${r.added})` : ""}`,
     unknown: "onbekend – thuis bij het opbergen toevoegen",
-    extrasSummary: (store) => (store ? `🏪 ${store} · samen boodschappen · sjablonen` : "🏪 Winkel · samen boodschappen · sjablonen"),
+    extrasSummary: (store) => (store ? `🏪 ${store}` : "🏪 Winkel"),
     loading: "Boodschappenlijsten worden geladen …",
     loadFailed: (msg) => `De boodschappenlijsten konden niet worden geladen${msg ? `: ${msg}` : "."}`,
     listFailed: (name, msg) => `${name}: niet leesbaar (${msg})`,
@@ -464,7 +464,7 @@ export function shoppingTexts(hass) {
   return pickLang(TEXT, hass);
 }
 
-export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames, togetherTexts }) {
+export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, sectionNames, togetherTexts }) {
   const proto = Dashboard.prototype;
   const STORE_KEY = `${DOMAIN}.shop_store`;
 
@@ -814,13 +814,20 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       this.openShopPaste(lines);
     });
     wrap.append(form);
-    // 6.10 (#243): bought often / lately – not what is on a list already
+    // 6.10 (#243): bought often / lately – not what is on a list already; 7.54 (#508): one line to swipe
     const open = new Set(((this._shopping && this._shopping.items) || []).map((i) => baseName(i.summary)));
     const chips = (suggest.chips || []).filter((name) => !open.has(baseName(name)));
-    if (chips.length) {
+    const lacking = button("chip", viewTexts(this._hass).lacking, () => this.openLacking());
+    lacking.dataset.role = "shop-lacking";
+    if (!chips.length) {
+      const box = el("div", "chips shopchips");
+      box.append(lacking);
+      wrap.append(box);
+    } else {
       const box = el("div", "chips shopchips");
       box.dataset.role = "shop-chips";
-      box.append(el("span", "hint", t.chipsLabel));
+      box.setAttribute("aria-label", t.chipsLabel);
+      box.append(lacking);
       for (const name of chips) {
         const chip = button("chip", `＋ ${name}`, async () => {
           chip.disabled = true;
@@ -1103,25 +1110,31 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
     const names = sectionNames(hass);
     const data = this._shopping;
     const frag = document.createDocumentFragment();
-    const bar = el("div", "bar");
-    bar.append(el("span", "grow"));
+    // 7.54 (#508): one row, the symbol above the word
+    const bar = el("div", "bar stacked");
+    const stacked = (cls, label, run) => {
+      const b = button(cls, "", run);
+      const at = label.indexOf(" ");
+      b.append(el("span", "ico", label.slice(0, at + 1)), el("span", "word", label.slice(at + 1)));
+      return b;
+    };
     if (this._classic._hasBarcodeScanner && this._classic._hasBarcodeScanner()) {
-      const scan = button("", t.scan, () => this._classic.scanBarcodeSeries((code) => this._shopScan(code)));
+      const scan = stacked("", t.scan, () => this._classic.scanBarcodeSeries((code) => this._shopScan(code)));
       scan.dataset.role = "shop-scan";
       bar.append(scan);
     }
     // 6.7 (#193): one way to put the shopping away
-    const putAway = button("", t.putAway, () => this.openPutAwayChoice());
+    const putAway = stacked("", t.putAway, () => this.openPutAwayChoice());
     putAway.dataset.role = "shop-putaway";
     bar.append(putAway);
     // 7.3 (#359): at the checkout – loyalty card and vouchers of the shop
     const ct = checkoutTexts(hass);
-    const checkout = button("", ct.checkout, () => this.openCheckout((this._shopping && this._shopping.store) || null));
+    const checkout = stacked("", ct.checkout, () => this.openCheckout((this._shopping && this._shopping.store) || null));
     checkout.dataset.role = "shop-checkout";
     checkout.setAttribute("aria-label", ct.checkoutLabel);
     bar.append(checkout);
     // 6.9 (#224): order, recurring and refresh under "⋯" – the page refreshes itself
-    const more = button("", `⋯ ${t.moreButton}`, () => this.openShopMore());
+    const more = stacked("", `⋯ ${t.moreButton}`, () => this.openShopMore());
     more.dataset.role = "shop-more";
     bar.append(more);
     frag.append(bar);
@@ -1145,8 +1158,9 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       }
       this._shopIntro = seen < INTRO_TIMES;
     }
-    if (this._shopIntro) frag.append(el("p", "lead", t.intro));
     if (!data.error && data.configured !== false) frag.append(this._shopAddRow(t));
+    // 7.54 (#508): shop, amount and "Done" side by side, so the list starts right below
+    const info = el("div", "viewrow shopinfo");
     if (!data.error) {
       const extras = el("details", "shopextras");
       extras.dataset.role = "shop-extras";
@@ -1156,25 +1170,22 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       extras.append(this._storeBar(data, t));
       // 6.20 (#248, #247): "I am going shopping" and the templates
       if (data.configured !== false && this._togetherBar) extras.append(this._togetherBar(data));
-      frag.append(extras);
+      info.append(extras);
     }
     const all = (data.items || []).filter((i) => !i.kept);
     const kept = (data.items || []).filter((i) => i.kept); // 7.3 (#360): not got today – next time
     const total = data.items ? this._shopTotal(data.store ? all.filter((i) => i.here !== false) : all, t) : null;
-    if (total) frag.append(total);
+    if (total) info.append(total);
+    const finish = this.shopFinishButton ? this.shopFinishButton(data, packsOf) : null; // 7.17 (#414)
+    if (finish) info.append(finish);
+    if (info.childElementCount) frag.append(info);
     const learned = this._orderSuggestion(data, t); // 7.18 (#418)
     if (learned) frag.append(learned);
-    const finish = this.shopFinishButton ? this.shopFinishButton(data, packsOf) : null; // 7.17 (#414)
-    if (finish) {
-      const row = el("div", "bar");
-      row.append(finish);
-      frag.append(row);
-    }
     // 5.9: at a store, what is only bought elsewhere goes to the end (folded)
     const here = data.store ? all.filter((i) => i.here !== false) : all;
     // 7.11 (#379): "🏷 Only offers"
     const offerBar = this.offerFilter ? this.offerFilter(here) : null;
-    if (offerBar) frag.append(offerBar);
+    if (offerBar) info.append(offerBar);
     const items = this._onlyOffers ? here.filter((i) => i.offer) : here;
     const elsewhere = data.store ? all.filter((i) => i.here === false) : [];
     if (data.error) {
@@ -1240,7 +1251,8 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       row.append(text);
       // 7.3 (#360): not got it here – next trip or another shop
       if (!done) {
-        const missed = button("strike", "⏭", () => this.openShopMissed(item));
+        const missed = button("strike worded", "⏭", () => this.openShopMissed(item));
+        missed.append(el("span", "word", viewTexts(hass).later)); // 7.54 (#508)
         missed.dataset.role = "shop-missed";
         missed.title = ct.missed;
         missed.setAttribute("aria-label", `${ct.missed}: ${item.summary}`);
@@ -1248,7 +1260,8 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       }
       // 6.9.3 (#242): strike it off – not needed any more, nothing goes into stock
       if (!done) {
-        const strike = button("strike", "✕", () => this._shopRemove(item));
+        const strike = button("strike worded", "✕", () => this._shopRemove(item));
+        strike.append(el("span", "word", viewTexts(hass).strike));
         strike.dataset.role = "shop-remove";
         strike.title = t.removeLabel;
         strike.setAttribute("aria-label", `${t.removeLabel}: ${item.summary}`);
@@ -1316,6 +1329,17 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       }
       frag.append(extra);
     }
+    const finishBelow = finish && this.shopFinishButton(data, packsOf);
+    if (finishBelow) {
+      // 7.54 (#508): at the end of the list as well, with the next step
+      const row = el("div", "bar finishbar");
+      finishBelow.dataset.role = "shop-finish-below";
+      const put = button("", t.putAway, () => this.openPutAwayChoice());
+      put.dataset.role = "shop-putaway-below";
+      row.append(finishBelow, put);
+      frag.append(row);
+    }
+    if (this._shopIntro && !data.error) frag.append(el("p", "lead", t.intro));
     if (this._shopUnknown.length) {
       // 5.0 (#121): like put away – food packs and household items separately
       frag.append(...this._unknownButtons(this._shopUnknown, "shop-add-unknown", () => (this._shopUnknown = []), t.addUnknown));

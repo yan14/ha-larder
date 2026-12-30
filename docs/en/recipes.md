@@ -25,13 +25,13 @@ All recipe features use the Home Assistant **AI Task** integration (the same one
 
 The **Recipes** page is your own recipe book (stored in Home Assistant, `.storage/larder.recipes`). Everyone can read it; administrators add (**＋**), edit and delete recipes. Sort by newest or by name; tap a recipe to see ingredients and steps.
 
-**Recipe from a photo or file** (📷 *Photo / PDF*, administrators; with the choice **📷 Photo** or **📄 PDF**): take a photo of a recipe from a cookbook or a card, pick up to four photos (for example two pages) or a PDF. The AI reads the recipe, translates it into your language if needed and opens it for you to **check**; nothing is saved until you tap *Save*. The selected AI task must support attachments (for example Anthropic, OpenAI, Google). Photos are shrunk before uploading, are kept in Home Assistant's media folder (`media/larder/recipe_photos`) only while they are read and are deleted afterwards. Only the photo or file is sent, to the AI service you chose.
+**Recipe from a photo or file** (**＋ Recipe → 📷 Photo / PDF**, administrators; with the choice **📷 Photo** or **📄 PDF**): take a photo of a recipe from a cookbook or a card, pick up to four photos (for example two pages) or a PDF. The AI reads the recipe, translates it into your language if needed and opens it for you to **check**; nothing is saved until you tap *Save*. The selected AI task must support attachments (for example Anthropic, OpenAI, Google). Photos are shrunk before uploading, are kept in Home Assistant's media folder (`media/larder/recipe_photos`) only while they are read and are deleted afterwards. Only the photo or file is sent, to the AI service you chose.
 
 **Cooking with the stock**:
 
 - **🍳 Cooked** on a recipe of the book shows what Larder takes from the stock – per ingredient the container or pack with the earliest date (salt, pepper, water and oil count as always there). Change a pick or choose *not from the stock*, then **Take from the stock**: a pack less, a portion of a container with several, else the container is emptied as eaten. *Cooked* in the meal plan does the same.
 - Afterwards **🥡 Store the leftovers?** offers the empty containers; one tap opens the fill dialog with the dish as contents and the date estimated. This works without a recipe too – **🥡 Store leftovers** on the start page and under **More**, into a container, a bag or a box without a label.
-- Sort **Fits the stock** puts the recipes first whose ingredients are there – without AI – with *✓ 3/4 there · 1 expiring soon · missing: cream*.
+- **✅ Fits the stock** (since 7.54 a button above the recipe book, also a sorting in the **⚙** line) puts the recipes first whose ingredients are there – without AI – with *✓ 3/4 there · 1 expiring soon · missing: cream*.
 
 **Servings and cost**: when a recipe has **servings** (add them when editing; photo and link recipes bring them along) it shows **👥 − 4 persons ＋**. The ingredients are scaled (500 g mince for 4 → 250 g for 2), *Cooked* checks the scaled amounts (*⚠ only 500 g there (1000 g needed)*) and takes as many packs (1000 g with 500 g packs = 2). Next to it **💶 about €1.40 per serving · €5.60 in total** from the prices in the stock: proportional when amount and [contents per piece](stock.md#groups-contents-and-unit-price) are known, else by the piece or one pack; *n without a price* counts what has no price.
 
@@ -101,7 +101,7 @@ Since 7.8:
 - **Filter by device** (since 7.49): the choice **All devices & tins** above the recipe book shows only recipes for the smoker, the wok …
 - **⏲ Working time** (since 7.50): beside the total time a recipe has a field *of which working time*. The recipe shows *13 h · 45 min work*, and the sorting **Least work** puts first what is little work. Larder takes both from links, photos and the files of other apps when they say so.
 - **Ingredients in the step:** the cooking mode shows below each step the ingredients it names, with the scaled amount (*mix flour and eggs* → *200 g flour*, *2 eggs*).
-- **Fractions:** pieces, spoons and cups as *½*, *¼*, *1½*, grams and millilitres as decimals – also after scaling and in the cooking mode. The button **½ fractions / 0.5 decimals** above the recipe book switches (remembered per device).
+- **Fractions:** pieces, spoons and cups as *½*, *¼*, *1½*, grams and millilitres as decimals – also after scaling and in the cooking mode. The button **½ fractions / 0.5 decimals** in the **⚙** line above the recipe book switches (remembered per device).
 - **Fill the week and the ideas** take favourites and well-rated recipes first, recipes not cooked for a long time get a bonus, those rated 1–2 stars come last. New rule per weekday: **♥ Favourite** (♥ or 4 stars and more).
 
 **🛒 What is missing?** (since 7.53, in an open recipe) shows the ingredients that are not in stock and puts the ticked ones onto the shopping list. If something in stock can stand in, it is named and not ticked in advance.

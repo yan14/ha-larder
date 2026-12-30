@@ -158,6 +158,6 @@ The built-in table itself is not edited here. Entries you add or change simply t
 ## Storing safely: use-by date, thawed, do not refreeze
 
 - **Use-by instead of best-before** for raw minced meat, poultry, meat, game, raw sausages and raw fish (by the shelf-life table): the card shows **use by: tomorrow**, after it **⛔ do not eat any more** – no "still good", *do not eat any more* in the daily summary, and the push has no **Best-before +2 days** and no freezing any more, only *Thrown away* and *Used up*. In the freezer the best quality still applies. In the **product view** change it under **Date**: automatic, use-by or best-before (e.g. for cured ham with a best-before date).
-- **🧊 Thawed – eat soon:** what you mark as thawed (button *Thawed*, meal plan, push) Larder remembers with the day; the start page lists everything thawed with until when.
+- **🧊 Thawed – eat soon:** what you mark as thawed (button *Thawed*, meal plan, push) Larder remembers with the day; on the start page it is under *Use these soon*, with until when.
 - **Do not refreeze:** when thawed raw food is to go back into the freezer (🧊 *Freeze* on the start page or in the rescue list, *Move* into a freezer area), Larder asks first: *cook it first, then freeze it*. Not for cooked food (dishes, leftovers).
 - **Leftovers labelled:** after *Cooked* → *Store the leftovers* the contents say *Lasagne (leftover from Dec 5)* – on the label too – and the date is 3 days later (can be changed in the dialog).

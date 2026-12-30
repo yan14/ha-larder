@@ -169,6 +169,18 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
     return input._clearBox;
   };
 
+  /** One product onto the shopping list, with a word about it. */
+  proto.putOnList = async function putOnList(name) {
+    try {
+      await this._hass.callWS({ type: `${DOMAIN}/shopping_add`, item: name });
+    } catch (err) {
+      this.showNotice((err && err.message) || String(err));
+      return false;
+    }
+    this.showNotice(searchTexts(this._hass).listed(name));
+    return true;
+  };
+
   proto.openSearch = function openSearch(initial = "") {
     const hass = this._hass;
     const t = searchTexts(hass);
@@ -265,14 +277,8 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
           add.dataset.role = "search-add";
           const list = button("", t.listIt(q), async () => {
             list.disabled = true;
-            try {
-              await hass.callWS({ type: `${DOMAIN}/shopping_add`, item: q });
-              this._closeDialog();
-              this.showNotice(t.listed(q));
-            } catch (err) {
-              list.disabled = false;
-              this.showNotice((err && err.message) || String(err));
-            }
+            if (await this.putOnList(q)) this._closeDialog();
+            else list.disabled = false;
           });
           list.dataset.role = "search-list";
           const row = el("div", "buttons searchnone");

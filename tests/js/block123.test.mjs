@@ -81,7 +81,7 @@ test("the stock view shows, filters and searches", async () => {
   assert.deepEqual(names(el), ["Süßkartoffel"]);
   choose(filter("b"), "Italien");
   assert.deepEqual(names(el), []);
-  assert.match($(el, ".note:last-child").textContent, /Filter/);
+  assert.match($(el, "main > .note:last-child").textContent, /Filter/);
   role(el, "field-filter-reset").click();
   assert.deepEqual(names(el), ["Penne", "Reis", "Süßkartoffel"]);
   choose(filter("a"), "\u0000");

@@ -467,7 +467,10 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     title.id = "cookmode-title";
     title.tabIndex = -1;
     const persons = session.servings ? el("span", "sub", t.persons(session.servings)) : null;
-    head.append(title, ...(persons ? [persons] : []), button("", t.hide, () => this.hideCooking(), "cook-hide"), button("", session.dishes ? dishesTexts(this._hass).stopDish : t.stop, () => {
+    // 7.54 (#508): two lines – the title, then dishes, servings and buttons
+    const tools = el("div", "cooktools");
+    head.append(title, tools);
+    tools.append(...(persons ? [persons] : []), this.cookAddButton(root), button("", t.hide, () => this.hideCooking(), "cook-hide"), button("", session.dishes ? dishesTexts(this._hass).stopDish : t.stop, () => {
       if (!(session.timers || []).some((x) => !x.done && (!x.session || x.session === session.id)) || window.confirm(t.stopAsk)) this._cookStop(true);
     }, "cook-stop"));
 
@@ -567,7 +570,7 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
         // a tick draws everything anew: the focus stays where it was
     const at0 = this.shadowRoot.activeElement;
     const key = at0 && root.contains(at0) && at0.dataset.role ? `[data-role="${at0.dataset.role}"]${at0.dataset.index ? `[data-index="${at0.dataset.index}"]` : ""}` : null;
-    root.replaceChildren(head, this.cookTabs(session), this._timerChips(t, session, true), this.probeChips(session), body, nav);
+    root.replaceChildren(head, ...[this.cookTabs(session)].filter((n) => n.childElementCount), this._timerChips(t, session, true), this.probeChips(session), body, nav);
     const again = key && !root.contains(at0) ? root.querySelector(key) : null;
     if (again) again.focus({ preventScroll: true });
   };

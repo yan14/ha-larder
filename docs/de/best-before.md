@@ -158,6 +158,6 @@ Die eingebaute Tabelle selbst wird hier nicht bearbeitet. Eigene und geänderte 
 ## Sicher lagern: Verbrauchsdatum, aufgetaut, nicht wieder einfrieren
 
 - **Verbrauchsdatum statt MHD** für rohes Hackfleisch, Geflügel, Fleisch, Wild, rohe Bratwurst und rohen Fisch (laut Haltbarkeitstabelle): Die Karte zeigt **verbrauchen: morgen**, danach **⛔ nicht mehr essen** – kein „noch gut“, in der täglichen Zusammenfassung *nicht mehr essen*, und in der Push gibt es kein **MHD +2 Tage** und kein Einfrieren mehr, nur *Weggeworfen* und *Verbraucht*. Im Gefrierschrank gilt weiter die beste Qualität. In der **Produkt-Ansicht** stellst du unter **Datum** um: automatisch, Verbrauchsdatum oder MHD (z. B. für Rohschinken mit MHD).
-- **🧊 Aufgetaut – bald essen:** Was du als aufgetaut markierst (Knopf *Aufgetaut*, Wochenplan, Push), merkt sich Larder mit dem Tag; die Startseite listet alles Aufgetaute mit bis wann.
+- **🧊 Aufgetaut – bald essen:** Was du als aufgetaut markierst (Knopf *Aufgetaut*, Wochenplan, Push), merkt sich Larder mit dem Tag; auf der Startseite steht es unter *Das sollte bald weg*, mit bis wann.
 - **Nicht wieder einfrieren:** Willst du etwas Aufgetautes, Rohes wieder einfrieren (🧊 *Einfrieren* auf der Startseite oder in der Rettungsliste, *Verschieben* in einen Gefrierbereich), fragt Larder nach: *erst garen, dann einfrieren*. Bei Gekochtem (Gerichte, Reste) nicht.
 - **Reste beschriftet:** Nach *Gekocht* → *Reste einlagern* steht im Inhalt *Lasagne (Rest vom 5. Dez.)* – auch auf dem Etikett – und das Datum ist 3 Tage später (änderbar im Dialog).

@@ -627,7 +627,7 @@ test("Block 58 (#243–#246): chips, amount and note, running total, pasting lin
   await flush();
   await flush();
   // chips without what is on the list already
-  assert.deepEqual([...$$(el, '[data-role="shop-chips"] .chip')].map((c) => c.dataset.name), ["Butter"]);
+  assert.deepEqual([...$$(el, '[data-role="shop-chips"] .chip[data-name]')].map((c) => c.dataset.name), ["Butter"]);
   // total: 2 × 1.50, one item without a price
   assert.match($(el, '[data-role="shop-total"]').textContent, /3,00\s€ offen · 1 ohne Preis/);
   assert.match($(el, '[data-uid="u1"]').textContent, /📝 2×/);

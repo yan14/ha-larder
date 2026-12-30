@@ -34,7 +34,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 
 ## ⏰ Seeing what expires soon
 
-- on the start page and in the daily push
+- on the start page (boxes in your own order) and in the daily push
 - Larder [estimates the date](best-before.md#best-before-estimate) from a shelf-life table (optionally ✨), also from a photo ✨; your own shelf life per product 🔑
 - [opened items](stock.md#opened-packs): how long something keeps once opened
 - [storing safely](best-before.md#storing-safely-use-by-date-thawed-do-not-refreeze): use-by dates for raw meat and fish, *thawed – do not refreeze*

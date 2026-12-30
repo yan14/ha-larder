@@ -287,7 +287,7 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
   };
 
   /** "⋯ More" of an open recipe: what is needed now and then. */
-  proto.recipeMoreNode = function recipeMoreNode(recipe) {
+  proto.recipeMoreNode = function recipeMoreNode(recipe, rare = []) {
     const t = variantsTexts(this._hass);
     const bakes = recipe.tin || (recipe.needs || []).includes("oven") || (recipe.needs_cookware || []).some((k) => ["springform", "baking_dish"].includes(k));
     const items = [...(bakes ? [button("", t.tin, () => this.openTinDialog(recipe), "recipe-tin-open")] : [])];
@@ -295,6 +295,8 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
       items.push(button("", t.swap, () => this.openSubstitutes(recipe), "recipe-swap"), button("", t.copy, () => this.openRecipeCopy(recipe), "recipe-copy"));
       if (recipe.versions) items.push(button("", t.versions(recipe.versions), () => this.openVersions(recipe), "recipe-versions"));
     }
+    items.unshift(...rare.filter((b) => b.dataset.role !== "delete"));
+    items.push(...rare.filter((b) => b.dataset.role === "delete")); // 7.54 (#508): not next to anything
     if (!items.length) return null;
     const box = el("details", "recipemore");
     box.dataset.role = "recipe-more";

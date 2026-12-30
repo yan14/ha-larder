@@ -30,6 +30,7 @@ Everything on the **🛒 Shopping** page ([shopping mode](#shopping-mode)):
 - **Total:** on top *about €19.24 open · €5.37 in the basket · 1 without a price* – with the chosen store's prices, else the last paid ones.
 - **Store sections:** the list follows your store (pasta & rice, canned food, baking, spices, international food, sweets & snacks …). **More → 🏪 Store sections** changes the order and adds **own sections**; on a product's card you choose its section. **📍 Where are you?** filters by store, **＋ Store** adds one.
 - **Up to date without a button:** the page refreshes itself when someone else adds something. *Prepare the order*, *Recurring*, *Templates* and *Refresh* are under **⋯ More**.
+- **The list first** (since 7.54): shop, total and **🏁 Done** are in one line, *quickly add* is a row to swipe. **🛒 What do we lack?** shows everything below its minimum, with **🛒 Onto the list** on every product. **Done** and **Put away** are below the list as well.
 - **Shopping together**: **📣 I am going shopping** asks the household whether anything is missing; **📋 Templates** like *Barbecue* put everything onto the list with one tap; at the store a push reminds you of what is open ([how](#shopping-together)).
 
 ## Shopping mode
@@ -38,7 +39,7 @@ The **🛒 Shopping** page *is* the shopping mode, there is no separate switch. 
 
 - **Ticking off** completes the item on its to-do list and puts it **into stock right away**: at its usual place, with brand, package and price as known and as many packs as Larder asked for (*→ Pantry · Shelf (+2)*). A short notice says where it went. **Undo** in it opens the item again and takes the pack out of stock.
 - **Unknown items** are collected. You add them at home when putting away, not in the shop: **＋ Add n new items** opens the pack dialog with their names, household goods (by the product databases) separately as household items. *Bought – into stock?* does not offer them again.
-- **At the top of the page:** the explanation only shows on the first three visits, **🏪 Store · shop together · templates** is one folded line. **Onto the list …** puts something on its own list, else on the default list, nothing twice.
+- **At the top of the page:** the explanation is below the list on the first three visits only, **🏪 Store** (with *I am going shopping* and the templates) is folded. **Onto the list …** puts something on its own list, else on the default list, nothing twice.
 
 Amount and note, striking off, the total and pasting whole lists are explained above under [Shopping list in short](#shopping-list-in-short).
 

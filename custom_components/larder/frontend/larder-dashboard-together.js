@@ -197,7 +197,7 @@ export const QUICK = [
   ["shopping", "?view=shopping", "quickShopping"],
 ];
 
-export function installTogether(Dashboard, { el, DOMAIN, isAdmin }) {
+export function installTogether(Dashboard, { viewTexts, el, DOMAIN, isAdmin }) {
   const proto = Dashboard.prototype;
   const docs = (lang) => `https://github.com/yan14/ha-larder/blob/main/docs/${lang === "de" ? "de/gut-zu-wissen.md#schnellzugriff" : "en/good-to-know.md#quick-access"}`;
 
@@ -245,17 +245,23 @@ export function installTogether(Dashboard, { el, DOMAIN, isAdmin }) {
     const t = togetherTexts(this._hass);
     const bar = el("div", "togetherbar");
     bar.dataset.role = "shop-together";
-    const going = button("chip going", t.going, async () => {
+    // 7.54 (#508): it stays visible that the others know
+    const on = !!this._shopGoing && Date.now() - this._shopGoing < 3 * 3600 * 1000;
+    const going = button(`chip going${on ? " on" : ""}`, on ? viewTexts(this._hass).goingOn : t.going, async () => {
       going.disabled = true;
       try {
         await this._hass.callWS({ type: `${DOMAIN}/shopping_started`, ...(data && data.store ? { store: data.store } : {}) });
         this.showNotice(t.goingDone(data && data.store));
+        this._shopGoing = Date.now();
+        this._sig = "";
+        this._update();
       } catch {
         this.showNotice(t.goingFailed);
       }
       going.disabled = false;
     });
     going.dataset.role = "shop-going";
+    going.setAttribute("aria-pressed", String(on));
     bar.append(going);
     const templates = this._shopTemplates || [];
     if (templates.length) {
@@ -288,6 +294,7 @@ export function installTogether(Dashboard, { el, DOMAIN, isAdmin }) {
         return;
       }
       const money = total ? new Intl.NumberFormat(this._hass.language || "de", { style: "currency", currency: "EUR" }).format(total) : null;
+      this._shopGoing = 0;
       this.showNotice(t.finishDone(count, money));
       await this.loadShopping();
     });

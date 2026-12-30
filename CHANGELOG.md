@@ -3,6 +3,21 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.54.0
+
+Block 139: the pages are clear again, the list comes first (#508). No function was removed.
+
+- **Start page:** everything that has to go soon is in one list at the top – food, household, medicines, vouchers and what is thawed. *To do* shows the first few and folds the rest.
+- **📤 Take out** on the start page: search, scan or tap what expires soon, then *used up*, *thrown away* or *only a part*.
+- **⚙ Customise the start page:** sort the boxes and choose for each one whether it is open, folded or off (on this device).
+- **Larder:** grouping, sorting, filter, tiles and select fold into one line that names what is active. Tiles of packs show how many there are, and with many areas the tabs can be swiped instead of being cut off.
+- **Shopping:** the list starts right at the top. *What do we lack?* shows what is below its minimum, with *Onto the list* on every product. *Done* and *Put away* are below the list too, the buttons say *later* and *remove*, and *You are shopping* stays visible.
+- **Recipes:** search first, *Fits the stock* as one button, all ways to add a recipe behind *＋ Recipe*. *Start cooking* is the main button, *Delete* is at the end of *More*.
+- **Cooking mode:** its head takes two lines instead of three, and *Continue cooking* is on every page.
+- **More:** a search, a short explanation for every entry, and ☆ for favourites at the top.
+- **Dialogs:** the heading stays while scrolling, so ✕ no longer covers a button.
+- **Fixed:** the stock page forgot *columns* after a reload, the start page whether *more sections* was open.
+
 ## 7.53.0
 
 Block 138: four people without any knowledge of Larder tried everyday tasks (#507). This is what got better.

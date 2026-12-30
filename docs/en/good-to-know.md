@@ -73,7 +73,7 @@ Where do I find what, and who may do what? The details are on the linked pages.
 | change areas (with their storage kind), store sections (own ones too), sizes, own fields, kitchen equipment, export, settings | **More → Setup** 🔑 |
 | move over from Grocy, Paprika, Mealie, Tandoor or Cooklang | **More → Import** 🔑 |
 
-Everything that else there is is under **More**; on the **Larder** page **Grouped by** sorts by area, compartment or category.
+Everything that else there is is under **More**; on the **Larder** page **⚙ View → Grouped by** sorts by area, compartment or category.
 
 ## Quick access
 

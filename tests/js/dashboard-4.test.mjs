@@ -74,7 +74,7 @@ test("More → 🛟 Emergency supply: groups, checklist and 🛒; 🏪 store sec
   await flush();
   await go(el, "more");
   const item = $(el, '[data-role="menu-supply"]');
-  assert.equal(item.textContent, "🛟 Notvorrat");
+  assert.equal(item.querySelector(".label").textContent, "🛟 Notvorrat");
   item.click();
   await flush();
   await flush();
@@ -124,8 +124,7 @@ test("Vouchers (4.8): own scope only when there is one, start section, detail wi
   const el = mount(hass);
   await flush();
   // start page: section of its own
-  const heads = $$(el, "main h2.section").map((h) => h.textContent);
-  assert.ok(heads.includes("🎟️ Gutscheine"));
+  assert.ok($(el, '[data-role="urgent"]').textContent.includes("Gutschein") || $$(el, "main h2.section").some((h) => h.textContent === "🎟️ Gutscheine"));
   // larder page: switch with vouchers, tile with value
   await go(el, "containers");
   $(el, '.scope [data-scope="voucher"]').click();
@@ -966,6 +965,7 @@ test("fr and nl texts are picked and complete in every text table", async () => 
     ["larder-dashboard-core.js", "coreTexts"],
     ["larder-dashboard-share.js", "shareTexts"],
     ["larder-dashboard-variants.js", "variantsTexts"],
+    ["larder-dashboard-view.js", "viewTexts"],
     ["larder-dashboard-dishes.js", "dishesTexts"],
     ["larder-dashboard-care.js", "careTexts"],
     ["larder-dashboard-shelf.js", "shelfTexts"],

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { $, $$, DOSES, D, dom, flush, go, makeHass, mount } from "./dashboard-setup.mjs";
 import { bareName } from "../../custom_components/larder/frontend/larder-dashboard-variants.js";
+import { START_BOXES } from "../../custom_components/larder/frontend/larder-dashboard-view.js";
 import { moreAnswers, splitRecipe } from "../../docs/demo/answers.js";
 
 const settle = async (n = 8) => {
@@ -37,7 +38,7 @@ function kitchen(answers = {}, opts = {}) {
 
 test("every folded section of the start page has a name in every language", () => {
   const source = readFileSync(new URL("../../custom_components/larder/frontend/larder-dashboard-start.js", import.meta.url), "utf8");
-  const keys = [...source.matchAll(/folded\.push\(\["(\w+)"/g)].map((m) => m[1]);
+  const keys = START_BOXES.filter((key) => !["todo", "early"].includes(key)); // those two have names of their own
   const scopes = JSON.parse(/const others = (\[[^\]]+\])/.exec(source)[1]);
   assert.ok(keys.length >= 2 && scopes.includes("pets"));
   for (const lang of ["de", "en", "fr", "nl"]) {

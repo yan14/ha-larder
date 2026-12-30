@@ -4,7 +4,7 @@
 const { addMethods, button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
 export function installStart(Dashboard, deps) {
-  const { CATEGORY_ICONS, DOMAIN, SOON_DAYS, START_OPEN_BOXES, dayClass, daysLabel, el, fmtShort, isAdmin, isSoon, kitchenTexts, listAreas, money, navigate, putAwayTexts, saveOptions, sideOf, sortRows, texts, todoLists } = deps;
+  const { viewTexts, CATEGORY_ICONS, DOMAIN, SOON_DAYS, START_OPEN_BOXES, dayClass, daysLabel, el, fmtShort, isAdmin, isSoon, kitchenTexts, listAreas, money, navigate, putAwayTexts, saveOptions, sideOf, sortRows, texts, todoLists } = deps;
   addMethods(Dashboard, class {
   // ----- Start page -----
 
@@ -151,15 +151,9 @@ export function installStart(Dashboard, deps) {
     const hass = this._hass;
     const frag = document.createDocumentFragment();
     frag.append(el("div", "hello", t.hello(hass.user && hass.user.name)));
-    if (this._cooking) {
-      // 7.1 (#351): a cooking mode runs (maybe started on the tablet or by voice) – back into it
-      const k = kitchenTexts(hass);
-      const resume = el("button", "chip resume", `${k.resume}: ${this.cookedTitles().join(" + ")}`);
-      resume.type = "button";
-      resume.dataset.role = "cook-resume";
-      resume.addEventListener("click", () => this.showCooking());
-      frag.append(resume);
-    }
+    // 7.1 (#351): a cooking mode runs (maybe started on the tablet or by voice) – back into it
+    const resume = this.cookResume(kitchenTexts(hass).resume);
+    if (resume) frag.append(resume);
     if (rows.length) frag.append(this._quickActions(t));
     if (!rows.length) {
       // 4.7: nothing in Larder yet – three steps instead of empty boxes
@@ -168,28 +162,22 @@ export function installStart(Dashboard, deps) {
       return;
     }
     const scopeOf = sideOf;
-    // 6.29 (#327): thawed food has its own box – not twice on the start page
-    const soon = sortRows(rows.filter((r) => scopeOf(r) === "food" && isSoon(r) && !(r.thawed && !r.frozen && this._thawedBox)), "date", this._lang());
     const isHh = (item) => scopeOf(item) !== "food";
     // household and pharmacy: expiring soon (with their longer warning), running low, bought
     const others = ["household", "pets", "pharmacy", "voucher"].filter((scope) => this.scopesInUse().includes(scope)).map((scope) => ({
       scope,
-      soon: sortRows(rows.filter((r) => scopeOf(r) === scope && isSoon(r)), "date", this._lang()),
+      soon: rows.some((r) => scopeOf(r) === scope && isSoon(r)),
       low: scope === "voucher" ? null : this._lowBox((item) => scopeOf(item) === scope),
       replace: scope === "household" ? this._replaceBox() : null,
       bought: scope === "voucher" ? null : this._boughtBox((item) => scopeOf(item) === scope),
       used: rows.some((r) => scopeOf(r) === scope),
     })).filter((s) => s.used || s.low || s.bought || s.replace);
-    // sections once household items or medicines are in use: food first, the others below
-    if (others.length) frag.append(el("h2", "section", `🍎 ${t.scopes.food}`));
     const draft = this.draftReminder(); // 7.47.1: scanned or typed before the page was reloaded
     if (draft) frag.append(draft);
-    if (soon.length) {
-      frag.append(el("p", "lead", t.soonTitle));
-      const box = el("div", "tiles");
-      // 6.8 (#210): eaten / freeze right at the tile
-      for (const row of soon) box.append(this._soonTile(row, t));
-      frag.append(box);
+    // 7.54 (#508): everything that has to go soon in one list – food, household, pharmacy, vouchers and what is thawed
+    const urgent = this.urgentBox(rows, t);
+    if (urgent) {
+      frag.append(urgent);
       if (this._freezable === undefined) this.loadFreezable();
     } else {
       frag.append(el("p", "lead", t.soonNone(rows.length ? rows[0].soon : SOON_DAYS)));
@@ -204,83 +192,69 @@ export function installStart(Dashboard, deps) {
       line.replaceChildren(b);
       return line;
     };
-    const todo = [
-      toStats(this.goalLine()), // 6.17 (#287): the month against the goal
-      toStats(this.budgetLine()), // 7.19 (#114)
+    const budget = toStats(this.budgetLine()); // 7.19 (#114)
+    const over = !!budget && budget.classList.contains("miss"); // used up: that is something to act on
+    const todo = this.todoBox(t.todoTitle, [
+      this.warrantyLine(), // 7.34 (Block 119)
+      this.claimLine(), // 7.43 (#497)
+      this.batteryReminder && this.batteryReminder(), // 6.22 (Block 70)
+      over ? budget : null,
+      this.openTakeLine(), // 7.26 (#462)
+      this.stocktakeReminder && this.stocktakeReminder(), // 6.26 (#182)
       this.mixLine(), // 7.22 (#436)
       this.rotateLine(), // 7.24 (#109)
       this.putAwayReminder && this.putAwayReminder(), // 6.18 (#298): details left for later
-      this.batteryReminder && this.batteryReminder(), // 6.22 (Block 70)
-      this.warrantyLine(), // 7.34 (Block 119)
-      this.claimLine(), // 7.43 (#497)
-      this.openTakeLine(), // 7.26 (#462)
-      this.stocktakeReminder && this.stocktakeReminder(), // 6.26 (#182)
       this.notifyReminder && this.notifyReminder(), // 6.28 (#321)
-    ].filter(Boolean);
-    if (todo.length) {
-      const box = el("section", "stat todo");
-      box.dataset.role = "todo";
-      box.append(el("h3", "", t.todoTitle), ...todo);
-      frag.append(box);
-    }
-    const thawed = this._thawedBox && this._thawedBox(); // 6.25 (#189)
+    ].filter(Boolean));
     const thawPlan = this.feature("meal_plan") ? this._thawBox(t) : null;
-    if (thawed && thawPlan) {
-      // 6.29 (#327): "thawed – eat soon" and "to thaw" in one box
-      const head = thawPlan.querySelector("h3");
-      if (head) head.replaceWith(el("p", "lead", head.textContent));
-      thawed.append(...thawPlan.childNodes);
-    }
     const early = this.feature("meal_plan") ? this.startInTimeBox() : null; // 7.50 (#504)
-    if (early) frag.append(early);
-    if (thawed) frag.append(thawed);
     const recall = this._recallBox();
     if (recall) frag.insertBefore(recall, frag.childNodes[1] || null);
     const warm = this.temperatureBox(); // 7.40 (#188): the most urgent of all
     if (warm) frag.insertBefore(warm, frag.childNodes[1] || null);
     // 6.8 (#209): the two most urgent boxes stay open, everything else folds into one line with counters
-    const boxes = [
-      ["thaw", thawed ? null : thawPlan], // merged into the thawed box above
+    const food = [
+      ["thaw", thawPlan],
       ["low", this._lowBox((item) => !isHh(item))],
       ["bought", this._boughtBox((item) => !isHh(item))],
       ["planned", this.feature("meal_plan") ? this._plannedBox(t, false) : null],
       ["opened", this._openedBox(t, rows.filter((r) => !isHh(r)))],
       ["again", this._againBox()],
-    ].filter(([, node]) => node);
-    const open = boxes.slice(0, START_OPEN_BOXES);
-    const folded = boxes.slice(START_OPEN_BOXES).map(([key, node]) => [key, [node]]);
-    for (const [, node] of open) frag.append(node);
+    ].filter(([, node]) => node).map(([key, node], i) => [key, [node], i < START_OPEN_BOXES]);
+    const boxes = [...(todo ? [["todo", [todo], true]] : []), ...(early ? [["early", [early], true]] : []), ...food];
     for (const other of others) {
       const parts = [];
       const head = el("h2", "section", `${{ pharmacy: "💊", voucher: "🎟️", pets: "🐾" }[other.scope] || "🧻"} ${t.scopes[other.scope]}`);
       head.dataset.role = `${other.scope}-section`;
       parts.push(head);
-      if (other.soon.length) {
-        parts.push(el("p", "lead", t.soonOther));
-        const box = el("div", "tiles");
-        box.dataset.role = `${other.scope}-soon`;
-        for (const row of other.soon) box.append(this._tile(row, t, { showArea: true }));
-        parts.push(box);
-      }
       if (other.replace) parts.push(other.replace);
       if (other.low) parts.push(other.low);
       if (other.bought) parts.push(other.bought);
-      if (!other.soon.length && !other.low && !other.bought && !other.replace) parts.push(el("p", "lead", { pharmacy: t.pharmacyFine, voucher: t.voucherFine }[other.scope] || t.householdFine));
-      // something due soon or running low in the household stays open; a quiet section folds
-      if (other.soon.length || other.low || other.replace) frag.append(...parts);
-      else folded.push([other.scope, parts]);
+      if (parts.length === 1) {
+        if (other.soon) continue; // it is in the list at the top
+        parts.push(el("p", "lead", { pharmacy: t.pharmacyFine, voucher: t.voucherFine }[other.scope] || t.householdFine));
+      }
+      // something running low in the household stays open; a quiet section folds
+      boxes.push([other.scope, parts, !!(other.low || other.replace)]);
     }
-    const month = this._monthTile(t);
-    if (month) folded.push(["month", [month]]);
+    const month = [toStats(this.goalLine()), over ? null : budget, this._monthTile(t)].filter(Boolean); // 6.17 (#287)
+    if (month.length) boxes.push(["month", month, false]);
     const care = this._dataCareBox();
-    if (care) folded.push(["datacare", [care]]);
+    if (care) boxes.push(["datacare", [care], false]);
+    // 7.54 (#508): in the order and state chosen on this device
+    const { open, folded } = this.arrangeStart(boxes);
+    frag.append(...open);
     if (folded.length) frag.append(this._startMore(t, folded));
     const help = el("div", "help");
     const show = el("button", "", t.helpContainers);
     show.type = "button";
     show.dataset.role = "containers";
-    show.addEventListener("click", () => this.setView("containers", { soon: soon.length > 0 }));
-    help.append(show);
+    show.addEventListener("click", () => this.setView("containers", { soon: !!urgent }));
+    const setup = el("button", "link", viewTexts(hass).startSetup);
+    setup.type = "button";
+    setup.dataset.role = "start-setup";
+    setup.addEventListener("click", () => this.openStartSetup());
+    help.append(show, setup);
     frag.append(help);
     this._main.replaceChildren(frag);
   }
@@ -290,7 +264,7 @@ export function installStart(Dashboard, deps) {
     const details = el("details", "startmore");
     details.dataset.role = "start-more";
     details.open = !!this._opts.startMoreOpen;
-    const names = folded.map(([key]) => t.startMoreNames[key] || t.scopes[key] || key);
+    const names = folded.map(([key]) => this.startBoxName(key, t));
     const summary = el("summary", "");
     summary.append(el("span", "", t.startMore(folded.length)), el("span", "sub", names.join(" · ")));
     details.append(summary);
@@ -320,7 +294,10 @@ export function installStart(Dashboard, deps) {
   _soonTile(row, t) {
     const wrap = el("div", "soontile");
     wrap.dataset.id = row.id;
-    wrap.append(this._tile(row, t, { showArea: true }));
+    const tile = this._tile(row, t, { showArea: true });
+    if (row.thawed && !row.frozen) tile.append(el("span", "kcal thawed", this.thawedText(row))); // 7.54 (#508)
+    wrap.append(tile);
+    if (row.kind === "voucher") return wrap;
     const acts = el("div", "tileacts");
     const act = (role, label, title, run) => {
       const b = el("button", "", label);
@@ -568,6 +545,7 @@ export function installStart(Dashboard, deps) {
     };
     // 6.7 (#193): one button, three ways inside (scan, receipt/invoice, by hand)
     add("putaway", putAwayTexts(hass).choiceTitle, () => this.openPutAwayChoice());
+    add("take", viewTexts(hass).take, () => this.openTake()); // 7.54 (#508)
     add("leftovers", t.leftStore, () => this.openLeftovers()); // 6.35 (#339)
     if (this._canGenerate()) {
       add("recipes", `🍳 ${t.quickRecipe}`, () => {

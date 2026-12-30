@@ -30,6 +30,7 @@ Alles auf der Seite **🛒 Einkaufen** ([Einkaufsmodus](#einkaufsmodus)):
 - **Summe:** oben *ca. 19,24 € offen · 5,37 € im Korb · 1 ohne Preis* – mit den Preisen des gewählten Ladens, sonst den zuletzt bezahlten.
 - **Abteilungen:** Die Liste steht in der Reihenfolge deines Ladens (Nudeln & Reis, Konserven, Backen, Gewürze, Internationale Küche, Süßes & Snacks …). **Mehr → 🏪 Abteilungen** ändert die Reihenfolge und legt **eigene Abteilungen** an; auf der Karte eines Produkts wählst du seine Abteilung. **📍 Wo bist du?** filtert nach Laden, **＋ Geschäft** legt einen an.
 - **Aktuell ohne Knopf:** Die Seite aktualisiert sich selbst, wenn jemand anderes etwas auf die Liste setzt. *Bestellung vorbereiten*, *Wiederkehrend*, *Vorlagen* und *Aktualisieren* stehen unter **⋯ Mehr**.
+- **Die Liste zuerst** (seit 7.54): Laden, Summe und **🏁 Einkauf fertig** stehen in einer Zeile, *Schnell dazu* ist eine Reihe zum Wischen. **🛒 Was fehlt?** zeigt alles unter dem Mindestbestand, mit **🛒 Auf die Liste** an jedem Produkt. **Einkauf fertig** und **Einräumen** stehen auch unter der Liste.
 - **Gemeinsam einkaufen**: **📣 Ich gehe einkaufen** fragt den Haushalt, ob noch etwas fehlt; **📋 Vorlagen** wie *Grillen* setzen mit einem Tipp alles auf die Liste; im Laden erinnert eine Push an das Offene ([so geht's](#gemeinsam-einkaufen)).
 
 ## Einkaufsmodus
@@ -38,7 +39,7 @@ Die Seite **🛒 Einkaufen** *ist* der Einkaufsmodus, einen eigenen Schalter gib
 
 - **Abhaken** erledigt den Eintrag auf seiner To-do-Liste und bringt ihn **gleich in den Vorrat**: an seinen üblichen Ort, mit Marke, Packung und Preis, soweit bekannt, und so vielen Packungen, wie Larder bestellt hat (*→ Vorratskammer · Regal (+2)*). Eine kurze Meldung sagt, wohin es kam. **Rückgängig** darin öffnet den Eintrag wieder und nimmt die Packung aus dem Vorrat.
 - **Unbekanntes** wird gesammelt. Du legst es zu Hause beim Einräumen an, nicht im Laden: **＋ n neue Artikel anlegen** öffnet den Packungs-Dialog mit den Namen, Haushaltswaren (laut Produktdatenbanken) getrennt als Haushaltsartikel. *Eingekauft – in den Vorrat?* bietet sie nicht noch einmal an.
-- **Oben auf der Seite:** Der Erklärsatz kommt nur bei den ersten drei Besuchen, **🏪 Laden · gemeinsam einkaufen · Vorlagen** ist eine eingeklappte Zeile. **Auf die Liste …** setzt etwas auf seine eigene Liste, sonst auf die Standardliste, nichts doppelt.
+- **Oben auf der Seite:** Der Erklärsatz steht nur bei den ersten drei Besuchen unter der Liste, **🏪 Laden** (mit *Ich gehe einkaufen* und den Vorlagen) ist eingeklappt. **Auf die Liste …** setzt etwas auf seine eigene Liste, sonst auf die Standardliste, nichts doppelt.
 
 Menge und Notiz, Streichen, Summe und das Einfügen ganzer Listen stehen oben unter [Einkaufsliste: kurz erklärt](#einkaufsliste-kurz-erklärt).
 

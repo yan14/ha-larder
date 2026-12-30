@@ -86,7 +86,7 @@ test("Start: greeting, only containers expiring soon, help buttons", async () =>
   const el = mount(makeHass(DOSES));
   assert.equal($(el, "h1").textContent, "Larder");
   assert.equal($(el, ".hello").textContent, "Hallo Yan");
-  assert.match($(el, ".lead").textContent, /bald verbraucht/);
+  assert.match($(el, ".lead").textContent, /bald weg/);
   assert.deepEqual(names(el), ["Chili", "Lachs", "Reis"]); // expired first, then by days left
   // 6.7 (#198): plain words
   assert.deepEqual($$(el, "main .tile .badge").map((b) => b.textContent), ["seit gestern abgelaufen", "morgen", "in 3 Tagen"]);
@@ -94,7 +94,7 @@ test("Start: greeting, only containers expiring soon, help buttons", async () =>
   assert.equal($$(el, "nav button").length, 5);
   assert.deepEqual($$(el, "nav button").map((b) => b.textContent), ["🏠Start", "🥫Vorrat", "🛒Einkaufen", "📖Rezepte", "⋯Mehr"]);
   // 5.0: quick actions at the top (put away for everyone; recipe idea with AI)
-  assert.deepEqual($$(el, "main .quick button").map((b) => b.dataset.role), ["putaway", "leftovers", "recipes"]);
+  assert.deepEqual($$(el, "main .quick button").map((b) => b.dataset.role), ["putaway", "take", "leftovers", "recipes"]);
   // areas and categories are groupings of the Larder page
   await go(el, "areas");
   assert.equal($(el, 'nav button[data-view="containers"]').classList.contains("active"), true);
@@ -263,7 +263,7 @@ test("non-administrator: an empty container opens the detail view, adding only f
   await go(el, "more");
   assert.equal($(el, '[data-role="menu-settings"]'), null);
   // the setup is for administrators, only "Compartments & tags" is for everyone
-  assert.deepEqual($$(el, 'section.more[data-section="setup"] button').map((b) => b.dataset.role), ["menu-quick", "menu-notify", "menu-voice", "menu-kitchen", "menu-places"]);
+  assert.deepEqual($$(el, 'section.more[data-section="setup"] button.moreitem').map((b) => b.dataset.role), ["menu-quick", "menu-notify", "menu-voice", "menu-kitchen", "menu-places"]);
   await go(el, "containers");
   $$(el, "main .tile").find((t) => t.dataset.id === "d5").click();
   assert.equal(el._classic.getAttribute("only"), "d5");

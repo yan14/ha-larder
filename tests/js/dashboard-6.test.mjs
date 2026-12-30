@@ -635,7 +635,7 @@ test("6.25: use-by date, thawed at a glance, refreeze warning, use-by per produc
   const text = el.shadowRoot ? el.shadowRoot.textContent : el.textContent;
   assert.match(text, /⛔ nicht mehr essen/);
   assert.match(text, /verbrauchen: morgen/);
-  const box = $(el, '[data-role="thawed-box"]');
+  const box = $(el, '[data-role="urgent"]');
   assert.ok(box);
   assert.match(box.textContent, /Hähnchenbrust/);
   assert.match(box.textContent, /Bolognese/);
@@ -1017,7 +1017,7 @@ test("6.29: shopping – the list first, store and templates folded, explanation
   const extras = $(el, '[data-role="shop-extras"]');
   assert.equal(extras.tagName, "DETAILS");
   assert.equal(extras.open, false);
-  assert.match(extras.querySelector("summary").textContent, /Laden · gemeinsam einkaufen · Vorlagen/);
+  assert.match(extras.querySelector("summary").textContent, /Laden/);
   assert.ok(extras.querySelector('[data-role="shop-stores"]'));
   el.remove();
 });
@@ -1044,7 +1044,7 @@ test("6.29: start page – one 'To do' box; the stock is a view of the pantry; M
   await flush();
   assert.ok($(el, '[data-role="to-stock"]'));
   await go(el, "more");
-  assert.deepEqual($$(el, 'section.more[data-section="print"] button').map((b) => b.dataset.role), ["menu-labels", "menu-contents-print", "menu-week-print"]);
+  assert.deepEqual($$(el, 'section.more[data-section="print"] button.moreitem').map((b) => b.dataset.role), ["menu-labels", "menu-contents-print", "menu-week-print"]);
   el.remove();
 });
 

@@ -266,8 +266,11 @@ export function installDishes(Dashboard, { el, DOMAIN }) {
         bar.append(b);
       }
     }
-    bar.append(button("", t.addDish, () => this.pickDish(bar), "cook-add"));
     return bar;
+  };
+
+  proto.cookAddButton = function cookAddButton(root) {
+    return button("", dishesTexts(this._hass).addDish, () => this.pickDish(root.querySelector(".cookhead")), "cook-add");
   };
 
   /** One more dish from within the cooking mode: what is planned for today first. */

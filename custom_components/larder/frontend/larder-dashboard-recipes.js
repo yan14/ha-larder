@@ -8,7 +8,7 @@ const { shareTexts } = await import(`./larder-dashboard-share.js${new URL(import
 const { variantsTexts } = await import(`./larder-dashboard-variants.js${new URL(import.meta.url).search}`); // 7.51 (#505)
 
 export function installRecipes(Dashboard, deps) {
-  const { DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, dishesTexts, el, fmtAmount, isAdmin, kitchenTexts, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts } = deps;
+  const { viewTexts, DIET_ICONS, DIET_KEYS, DOMAIN, PHOTO_MAX_FILES, RECIPE_PERIODS, balanceTexts, cooking2Texts, dietsOf, dishesTexts, el, fmtAmount, isAdmin, kitchenTexts, money, petsOn, preparePhoto, recipeBookTexts, recipeServiceData, recipes2Texts, saveOptions, seasonTexts, sectionOf, setOwnSections, setPets, texts } = deps;
   addMethods(Dashboard, class {
   // ----- Recipes -----
 
@@ -448,10 +448,11 @@ export function installRecipes(Dashboard, deps) {
         const k = kitchenTexts(this._hass);
         const mode = el("button", "", k.start);
         mode.type = "button";
+        mode.className = "primary"; // 7.54 (#508): what one opens a recipe for
         mode.dataset.role = "cook-mode";
         mode.setAttribute("aria-label", k.startLabel(recipe.title));
         mode.addEventListener("click", () => this.openCooking(recipe, (this._recipePersons || {})[recipe.id] || null));
-        actions.append(mode);
+        actions.prepend(mode);
       }
       if (suggestion === null && recipe.id) {
         // 6.4 (#136): cooked – takes the ingredients from the stock
@@ -462,10 +463,16 @@ export function installRecipes(Dashboard, deps) {
         actions.append(cook);
         actions.append(this.recipeMissingButton(recipe)); // 7.53 (#507)
       }
-      if (suggestion === null && recipe.id) actions.append(...this.recipeOutButtons(recipe)); // 7.9 (#400, #401)
+      // 7.54 (#508): share stays, everything rarely used is under "More", deleting at its very end
+      const rare = [];
+      if (suggestion === null && recipe.id) {
+        const [share, ...rest] = this.recipeOutButtons(recipe); // 7.9 (#400, #401)
+        actions.append(share);
+        rare.push(...rest);
+      }
       if (!isAdmin(this._hass)) {
         node.append(actions);
-        const more = suggestion === null && recipe.id ? this.recipeMoreNode(recipe) : null; // 7.51 (#505)
+        const more = suggestion === null && recipe.id ? this.recipeMoreNode(recipe, rare) : null; // 7.51 (#505)
         if (more) node.append(more);
         return node;
       }
@@ -482,15 +489,16 @@ export function installRecipes(Dashboard, deps) {
         edit.type = "button";
         edit.dataset.role = "edit";
         edit.addEventListener("click", () => this.openRecipeDialog(recipe));
-        actions.append(...this.recipeTranslateButtons(recipe)); // 7.20 (#441)
+        rare.push(edit, ...this.recipePhotoButtons(recipe), ...this.recipeTranslateButtons(recipe)); // 7.7 (#388), 7.20 (#441)
         const del = el("button", "danger", t.delete);
         del.type = "button";
         del.dataset.role = "delete";
         del.addEventListener("click", () => this.deleteRecipe(recipe));
-        actions.append(edit, ...this.recipePhotoButtons(recipe), del); // 7.7 (#388)
+        if (recipe.id) rare.push(del);
+        else actions.append(edit, del);
       }
       node.append(actions);
-      const more = suggestion === null && recipe.id ? this.recipeMoreNode(recipe) : null; // 7.51 (#505)
+      const more = suggestion === null && recipe.id ? this.recipeMoreNode(recipe, rare) : null; // 7.51 (#505)
       if (more) node.append(more);
     }
     return node;
@@ -559,27 +567,25 @@ export function installRecipes(Dashboard, deps) {
       return;
     }
     const frag = document.createDocumentFragment();
+    const vt = viewTexts(this._hass);
     frag.append(this._recipeTabs(t));
+    // 7.54 (#508): search and list first; adding, sorting and the ideas of the AI fold into one line each
+    const sorts = [
+      ["newest", t.sortNewest], ["name", t.sortName], ["fit", t.sortFit], ["rating", recipeBookTexts(this._hass).sortRating],
+      ["cooked", cooking2Texts(this._hass).sortCooked], ["longago", cooking2Texts(this._hass).sortLongAgo], // 7.8 (#394)
+      ["work", dishesTexts(this._hass).sortWork], // 7.50 (#504)
+    ];
+    const setSort = (value) => {
+      this._opts.recipeSort = value;
+      saveOptions(this._opts);
+      if (value === "fit") this.loadCookRanking();
+      this._sig = "";
+      this._update();
+    };
+    const fits = this._opts.recipeSort === "fit";
+    const view = this.foldNode("recipe-view", `⚙ ${sorts.find(([key]) => key === this._opts.recipeSort)[1]}`, "viewfold");
     const bar = el("div", "bar");
-    bar.append(
-      this._select(
-        [
-          ["newest", t.sortNewest], ["name", t.sortName], ["fit", t.sortFit], ["rating", recipeBookTexts(this._hass).sortRating],
-          ["cooked", cooking2Texts(this._hass).sortCooked], ["longago", cooking2Texts(this._hass).sortLongAgo], // 7.8 (#394)
-          ["work", dishesTexts(this._hass).sortWork], // 7.50 (#504)
-        ],
-        this._opts.recipeSort,
-        (value) => {
-          this._opts.recipeSort = value;
-          saveOptions(this._opts);
-          if (value === "fit") this.loadCookRanking();
-          this._sig = "";
-          this._update();
-        },
-        t.sort,
-      ),
-      el("span", "grow"),
-    );
+    bar.append(this._select(sorts, this._opts.recipeSort, setSort, t.sort));
     if (this._canGenerate()) {
       const pick = el("button", "", `☑ ${t.pickShort}`); // 6.9 (#233): words, not symbols only
       pick.type = "button";
@@ -591,18 +597,34 @@ export function installRecipes(Dashboard, deps) {
     }
     const mixes = this.mixesButton(); // 7.22 (#436)
     if (mixes) bar.append(mixes);
-    if (isAdmin(this._hass) && this._canGenerate() && this._hass.fetchWithAuth) {
-      // a recipe from a photo goes into the recipe book – that stays with the administrators
-      const photo = el("button", "", `📷 ${t.photoShort}`);
-      photo.type = "button";
-      photo.dataset.role = "photo";
-      photo.setAttribute("aria-label", t.photoRead);
-      photo.title = t.photoRead;
-      photo.disabled = this._photo === "busy";
-      photo.addEventListener("click", () => this.openRecipeFileChoice()); // 6.17 (#294): photo or PDF
-      bar.append(photo);
+    if ((this._recipes || []).length) bar.append(this.amountToggle()); // 7.8: ½ / 0,5
+    view.append(bar);
+    const viewrow = el("div", "viewrow");
+    if ((this._recipes || []).length) {
+      const fit = el("button", `chip${fits ? " active" : ""}`, vt.fits);
+      fit.type = "button";
+      fit.dataset.role = "recipe-fits";
+      fit.setAttribute("aria-pressed", String(fits));
+      fit.addEventListener("click", () => setSort(fits ? "newest" : "fit"));
+      viewrow.append(fit);
     }
+    viewrow.append(view);
+    const searchrow = el("div", "viewrow searchrow1");
+    if ((this._recipes || []).length) searchrow.append(this.recipeFilterField()); // 7.9 (#389)
     if (isAdmin(this._hass)) {
+      const adding = this.foldNode("recipe-add", vt.addRecipe, "addfold");
+      const ways = el("div", "bar");
+      if (this._canGenerate() && this._hass.fetchWithAuth) {
+        // a recipe from a photo goes into the recipe book – that stays with the administrators
+        const photo = el("button", "", `📷 ${t.photoShort}`);
+        photo.type = "button";
+        photo.dataset.role = "photo";
+        photo.setAttribute("aria-label", t.photoRead);
+        photo.title = t.photoRead;
+        photo.disabled = this._photo === "busy";
+        photo.addEventListener("click", () => this.openRecipeFileChoice()); // 6.17 (#294): photo or PDF
+        ways.append(photo);
+      }
       // 6.0 (#165): take over a recipe from a link
       const link = el("button", "", `🔗 ${t.linkShort}`);
       link.type = "button";
@@ -610,24 +632,32 @@ export function installRecipes(Dashboard, deps) {
       link.setAttribute("aria-label", t.linkTitle);
       link.title = t.linkTitle;
       link.addEventListener("click", () => this.openRecipeLink());
-      bar.append(link);
+      ways.append(link);
       const text = this.recipeTextButton(); // 7.9 (#399): from pasted text
-      if (text) bar.append(text);
+      if (text) ways.append(text);
       const mealie = this.mealieButton(); // 7.10 (#374): from Mealie
-      if (mealie) bar.append(mealie);
-      const add = el("button", "", `＋ ${t.recipeShort}`);
+      if (mealie) ways.append(mealie);
+      const add = el("button", "", `✎ ${t.recipeNew}`);
       add.type = "button";
       add.dataset.role = "add-recipe";
       add.setAttribute("aria-label", t.recipeNew);
       add.addEventListener("click", () => this.openRecipeDialog());
-      bar.append(add);
+      ways.append(add);
+      adding.append(ways);
+      searchrow.append(adding);
     }
-    frag.append(bar);
+    frag.append(searchrow, viewrow);
     const planned = this.feature("meal_plan") ? this._plannedBox(t, false) : null;
     if (planned) {
-      // the next days stay visible here, everything else is under Week
+      // the next days stay in reach here, everything else is under Week
       planned.dataset.role = "planned-next";
-      frag.append(planned);
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const plans = (this._plans && this._plans.plans) || [];
+      const first = plans.find((p) => p.date === today && p.title);
+      const fold = this.foldNode("planned", first ? vt.planned(first.title, plans.length - 1) : vt.plannedLater(plans.length));
+      fold.append(planned);
+      frag.append(fold);
     }
     const ai = el("div", "bar ai");
     if (this._canGenerate()) {
@@ -667,7 +697,9 @@ export function installRecipes(Dashboard, deps) {
       const box = el("section", "stat aibox");
       box.dataset.role = "ai-box";
       box.append(el("h3", "", t.aiBoxTitle), el("p", "hint", t.aiBoxHint), ai);
-      frag.append(box);
+      const fold = this.foldNode("ai", vt.aiFold);
+      fold.append(box);
+      frag.append(fold);
     } else if (this._aiSetupHint()) frag.append(this._aiSetupHint());
     const mealieIdeas = this.mealieIdeasBox(); // 7.10 (#377)
     if (mealieIdeas) frag.append(mealieIdeas);
@@ -706,8 +738,7 @@ export function installRecipes(Dashboard, deps) {
     // 7.7 (#391): cookbooks and favourites as chips above the book
     if ((this._recipes || []).length) {
       const cookbooks = this.cookbookBar();
-      // 7.8: ½ / 0,5 and (administrators) the household's kitchen equipment
-      cookbooks.append(this.amountToggle());
+      // 7.8: (administrators) the household's kitchen equipment
       if (isAdmin(this._hass)) {
         const eq = el("button", "link", cooking2Texts(this._hass).equipment);
         eq.type = "button";
@@ -731,12 +762,15 @@ export function installRecipes(Dashboard, deps) {
           cookbooks.append(out);
         }
       }
-      frag.append(cookbooks);
-      frag.append(this.recipeFilterField()); // 7.9 (#389)
+      // 7.54 (#508): the chips stay, what one sets up once is with the view
+      const setup = el("div", "bar");
+      setup.append(...["cookbook-new", "tags-manage", "equipment-manage"].map((role) => cookbooks.querySelector(`[data-role="${role}"]`)).filter(Boolean));
+      if (setup.childElementCount) view.append(setup);
+      if (cookbooks.childElementCount > 1) frag.append(cookbooks);
       const news = this.equipmentNews(); // 7.49 (#503)
       if (news) frag.append(news);
       const byDevice = this.equipmentFilter(list);
-      if (byDevice.node) frag.append(byDevice.node);
+      if (byDevice.node) (this._recipeDevice ? frag : view).append(byDevice.node);
       list = byDevice.list;
     }
     list = this.applyCookbook(list);

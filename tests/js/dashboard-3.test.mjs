@@ -691,7 +691,7 @@ test("Start: sections Lebensmittel and Haushalt; bought household item opens the
   await flush();
   await flush();
   const heads = $$(el, "main h2.section").map((h) => h.textContent);
-  assert.deepEqual(heads, ["🍎 Lebensmittel", "🧻 Haushalt"]);
+  assert.deepEqual(heads, ["🧻 Haushalt"]);
   const household = $(el, '[data-role="household-section"]');
   const before = [...$(el, "main").children];
   const idx = before.indexOf(household);
@@ -958,11 +958,10 @@ test("Pharmacy (4.4): third tab, own section on the start page with the longer w
   await flush();
   const heads = $$(el, "main h2.section").map((h) => h.textContent);
   // 6.8 (#209): a quiet household section folds into "more" at the end
-  assert.deepEqual(heads, ["🍎 Lebensmittel", "💊 Apotheke", "🧻 Haushalt"]);
+  assert.deepEqual(heads, ["🧻 Haushalt"]);
   assert.ok($(el, '[data-role="start-more"] [data-role="household-section"]'));
-  assert.deepEqual([...$(el, '[data-role="pharmacy-soon"]').querySelectorAll(".name")].map((n) => n.textContent), ["Ibuprofen 400"]);
-  // the food list does not show medicines
-  assert.ok(!$$(el, "main .tiles:not([data-role]) .name").map((n) => n.textContent).includes("Ibuprofen 400"));
+  // 7.54 (#508): one list of what has to go soon, medicines included
+  assert.ok($$(el, '[data-role="urgent"] .name').map((n) => n.textContent).includes("Ibuprofen 400"));
   await go(el, "containers");
   $(el, '.scope [data-scope="pharmacy"]').click();
   await flush();

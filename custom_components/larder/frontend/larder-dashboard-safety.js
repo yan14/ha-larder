@@ -74,26 +74,9 @@ export function installSafety(Dashboard, { el, DOMAIN, daysLabel, texts }) {
     }
   };
 
-  /** #189: everything thawed (and not empty), earliest date first. */
-  proto._thawedBox = function _thawedBox() {
-    const hass = this._hass;
-    const rows = this._rows().filter((r) => r.thawed && r.content && !r.frozen);
-    if (!rows.length) return null;
-    const t = safetyTexts(hass);
-    const tt = texts(hass);
-    const box = el("section", "stat thawedbox");
-    box.dataset.role = "thawed-box";
-    box.append(el("h3", "", t.thawedTitle));
-    rows.sort((a, b) => (a.days ?? 999) - (b.days ?? 999));
-    for (const row of rows) {
-      const line = el("div", "thawedrow");
-      const name = el("span", "name");
-      name.append(el("span", "", row.content), el("span", "sub", [row.areaName, t.thawedOn(short(hass, row.thawed))].filter(Boolean).join(" · ")));
-      line.append(name);
-      if (row.days !== null) line.append(el("span", `badge ${row.days < 0 ? "expired" : "soon"}`, daysLabel(tt, row)));
-      box.append(line);
-    }
-    return box;
+  /** #189, 7.54 (#508): "thawed 28.12." on the tile of the start page. */
+  proto.thawedText = function thawedText(row) {
+    return safetyTexts(this._hass).thawedOn(short(this._hass, row.thawed));
   };
 
   /** #190: thawed raw food back into the freezer – true when it may go (not thawed, cooked, or confirmed). */

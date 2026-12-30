@@ -29,7 +29,7 @@ function kitchen(options = {}, household = {}) {
   };
   return { hass, saved };
 }
-const roles = (el, section) => $$(el, `section.more[data-section="${section}"] button`).map((b) => b.dataset.role);
+const roles = (el, section) => $$(el, `section.more[data-section="${section}"] button.moreitem`).map((b) => b.dataset.role);
 
 test("More: set up once is together, imports are a group of their own, nothing is lost", async () => {
   const { hass } = kitchen();

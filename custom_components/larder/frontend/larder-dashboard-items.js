@@ -1122,7 +1122,7 @@ export function buildItems(kind, rows, vacuum = true) {
 /** 7.29 (#474): what "＋" is opened with when Larder suggests a "Genuss / Hobby" area. */
 export const leisurePreset = (place) => (place ? { leisure: true, area_id: place.area_id, ...(place.compartment ? { compartment: place.compartment } : {}) } : {});
 
-export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), petsOn = () => false, petTexts = () => ({}), isPet = () => false, el, isAdmin, listAreas, todoLists, scopeOfKind, isLeisureArea = () => false, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion = null, preparePhoto = async (f) => f }) {
+export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind(p.kind), petsOn = () => false, petTexts = () => ({}), isPet = () => false, el, isAdmin, listAreas, todoLists, scopeOfKind, isLeisureArea = () => false, DOMAIN, attachCompartmentChips, knownCompartments, rememberCompartment, attachPlaceSuggestion = null, preparePhoto = async (f) => f }) {
   const proto = Dashboard.prototype;
 
   const fmtDate = (hass, iso) => {
@@ -2671,7 +2671,7 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     });
     auto.append(autoBox, el("span", "", t.autoReorder));
     auto.title = t.autoReorderHint;
-    item.append(auto);
+    item.append(this.toListButton(p), auto); // 7.54 (#508)
     if (p.price) {
       const parts = [t.priceEach(money(p.price.price, comma), p.price.source === "openprices")];
       if (p.unit_price) parts.push(`${money(p.unit_price.price, comma)} €/${t.perUnit[p.unit_price.per]}`); // 6.11 (#256)
@@ -2766,12 +2766,13 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       this._main.replaceChildren(frag);
       return;
     }
+    let top;
     {
       const bar = el("div", "bar");
       // 6.29 (#328): back to the entries of the same page
       const back = button("", `📦 ${t.stockEntries}`, () => this.setView("containers"));
       back.dataset.role = "stock-entries";
-      bar.append(back, el("span", "grow"));
+      bar.append(back);
       // 6.28 (#323): a minimum for something that is not in stock yet
       if (this.openWatchProduct) {
         const watch = button("", this.watchLabel(), () => this.openWatchProduct(() => this.loadStock()));
@@ -2785,24 +2786,31 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
         putAway.dataset.role = "stock-putaway";
         bar.append(putAway, scan);
       }
-      frag.append(bar);
+      top = bar;
     }
-    frag.prepend(this._scopeSwitch());
     const leisureArea = (p) => (p.places || []).some((place) => isLeisureArea(place.area_id));
     const products = data.products.filter((p) =>
       this._opts.scope === "leisure" ? leisureArea(p) : sideOf(p) === this._opts.scope, // #419
     );
     const groupBar = this.groupBarButtons(products, data.groups); // 7.20 (Block 108)
-    if (groupBar.length) frag.querySelector(".bar").append(...groupBar);
+    // 7.54 (#508): search and list first; the buttons and the explanation fold into one line
+    const fold = this.foldNode("stock", `⋯ ${viewTexts(hass).actions}`);
+    const back = top.querySelector('[data-role="stock-entries"]');
+    frag.append(this._scopeSwitch());
+    top.append(...groupBar);
+    const viewrow = el("div", "viewrow");
+    const lacking = this.lackingChip(products);
+    viewrow.append(back, ...(lacking ? [lacking] : []), fold);
+    fold.append(top);
     const valued = products.filter((p) => p.value);
     const value = Math.round(valued.reduce((sum, p) => sum + p.value, 0) * 100) / 100;
-    frag.append(el("p", "note", t.stockIntro));
+    fold.append(el("p", "note", t.stockIntro));
     if (value) {
       const de = String(hass.language || "").toLowerCase().startsWith("de");
     const comma = /^(de|fr|nl)/.test(String(hass.language || "").toLowerCase());
       const total = el("p", "note", t.stockValue(money(value, comma), valued.length));
       total.dataset.role = "stock-value";
-      frag.append(total);
+      fold.append(total);
     }
     if (!data.shopping_list && products.some((p) => p.min > 0)) frag.append(el("p", "note warn", t.stockNoList));
     if (!products.length) frag.append(el("p", "note", t.stockEmpty));
@@ -2814,7 +2822,9 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
     };
     // 6.12 (#270): search like on the Larder page; only the list is redrawn while typing
     const draw = () => {
-      const fit = this.filterByFields(products, data.groups); // 7.38 (#267)
+      const wanted = this._onlyLacking ? products.filter((p) => p.low) : products;
+      const fit = this.filterByFields(wanted, this._onlyLacking ? (data.groups || []).filter((g) => wanted.some((p) => p.group === g.name || (g.members || []).some((m) => m.name === p.name))) : data.groups); // 7.38 (#267)
+      if (this._onlyLacking && !wanted.length) return el("p", "note", viewTexts(hass).lackingNone);
       if (!fit.products.length && this.fieldFilterOn()) return this.fieldFilterNone();
       return this._stockList(fit.products, fit.groups, this._stockQuery, onChanged);
     };
@@ -2846,10 +2856,12 @@ export function installItems(Dashboard, { sideOf = (p) => scopeOfKind(p.kind), p
       });
       layout.dataset.role = "stock-layout";
       const bar = el("div", "stocksearchbar");
-      bar.append(this._clearable(search), layout);
+      bar.append(this._clearable(search));
+      top.append(layout);
       frag.append(bar);
-      if (filterBar) frag.append(filterBar);
+      if (filterBar) (this.fieldFilterOn() ? frag : fold).append(filterBar);
     }
+    frag.append(viewrow);
     frag.append(list);
     const selectBar = this.stockSelectBar(products); // 7.20 (#451)
     if (selectBar) frag.append(selectBar);
