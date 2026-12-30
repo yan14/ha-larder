@@ -82,6 +82,7 @@ function appliances(de) {
 
 // relative, so the same page works from the repository and on GitHub Pages (yan14.github.io/ha-larder)
 import "../../custom_components/larder/frontend/larder-dashboard.js";
+import { moreAnswers } from "./answers.js"; // 7.53 (#507)
 
 const q = new URLSearchParams(location.search);
 const lang = q.get("lang") || ((navigator.language || "").slice(0, 2) === "de" && !q.has("width") ? "de" : "en");
@@ -89,16 +90,16 @@ document.documentElement.lang = lang;
 // 6.39 (#345): online demo – the bar, unless a screenshot is taken (?width=…) or it is switched off (?bar=0)
 const online = !q.has("width") && q.get("bar") !== "0";
 const DEMO_TEXT = {
-  de: { note: "Demo mit Beispieldaten – nichts wird gespeichert.", lang: "Sprache", theme: "Design", reset: "↺ Zurücksetzen",
+  de: { user: "Ansicht als", users: { "": "👤 Administrator", member: "👤 Mitglied" }, note: "Demo mit Beispieldaten – nichts wird gespeichert.", lang: "Sprache", theme: "Design", reset: "↺ Zurücksetzen",
     themes: { "": "Hell", dark: "Dunkel", ios: "iOS Dark", mushroom: "Mushroom", material: "Material You" },
     unavailable: "In der Demo nicht verfügbar – in Home Assistant öffnet sich hier die Datei oder Seite." },
-  en: { note: "Demo with sample data – nothing is saved.", lang: "Language", theme: "Design", reset: "↺ Reset",
+  en: { user: "View as", users: { "": "👤 Administrator", member: "👤 Member" }, note: "Demo with sample data – nothing is saved.", lang: "Language", theme: "Design", reset: "↺ Reset",
     themes: { "": "Light", dark: "Dark", ios: "iOS Dark", mushroom: "Mushroom", material: "Material You" },
     unavailable: "Not available in the demo – in Home Assistant this opens the file or page." },
-  fr: { note: "Démo avec des données d'exemple – rien n'est enregistré.", lang: "Langue", theme: "Thème", reset: "↺ Réinitialiser",
+  fr: { user: "Voir comme", users: { "": "👤 Administrateur", member: "👤 Membre" }, note: "Démo avec des données d'exemple – rien n'est enregistré.", lang: "Langue", theme: "Thème", reset: "↺ Réinitialiser",
     themes: { "": "Clair", dark: "Sombre", ios: "iOS Dark", mushroom: "Mushroom", material: "Material You" },
     unavailable: "Indisponible dans la démo – dans Home Assistant, cela ouvre le fichier ou la page." },
-  nl: { note: "Demo met voorbeeldgegevens – er wordt niets opgeslagen.", lang: "Taal", theme: "Thema", reset: "↺ Opnieuw",
+  nl: { user: "Bekijken als", users: { "": "👤 Beheerder", member: "👤 Lid" }, note: "Demo met voorbeeldgegevens – er wordt niets opgeslagen.", lang: "Taal", theme: "Thema", reset: "↺ Opnieuw",
     themes: { "": "Licht", dark: "Donker", ios: "iOS Dark", mushroom: "Mushroom", material: "Material You" },
     unavailable: "Niet beschikbaar in de demo – in Home Assistant opent dit het bestand of de pagina." },
 };
@@ -142,6 +143,9 @@ if (online) {
   langSel.dataset.role = "demo-lang";
   const themeSel = select(dt.theme, q.get("theme") || "", Object.entries(dt.themes), (v) => reloadWith({ theme: v }));
   themeSel.dataset.role = "demo-theme";
+  // 7.53 (#507): what somebody without administrator rights sees
+  const userSel = select(dt.user, q.get("user") || "", Object.entries(dt.users), (v) => reloadWith({ user: v }));
+  userSel.dataset.role = "demo-user";
   const reset = document.createElement("button");
   reset.type = "button";
   reset.dataset.role = "demo-reset";
@@ -149,10 +153,10 @@ if (online) {
   reset.addEventListener("click", () => {
     try { localStorage.removeItem("larder.dashboard"); } catch { /* private mode */ }
     const keep = new URLSearchParams();
-    for (const k of ["lang", "theme"]) if (q.get(k)) keep.set(k, q.get(k));
+    for (const k of ["lang", "theme", "user"]) if (q.get(k)) keep.set(k, q.get(k));
     location.search = keep.toString();
   });
-  bar.append(note, langSel, themeSel, reset);
+  bar.append(note, langSel, themeSel, userSel, reset);
   document.body.prepend(bar);
   // links to files of Home Assistant (/api/…) and pages outside Larder (/config/…) do not exist here
   const outside = (url) => /^\/(api|config|auth)\//.test(String(url || "").replace(location.origin, ""));
@@ -171,7 +175,7 @@ if (online) {
     history[name] = (state, title, url) => {
       if (url && String(url).startsWith("/larder")) {
         const next = new URLSearchParams(String(url).split("?")[1] || "");
-        for (const k of ["lang", "theme"]) if (q.get(k)) next.set(k, q.get(k));
+        for (const k of ["lang", "theme", "user"]) if (q.get(k)) next.set(k, q.get(k));
         return original(state, title, `${location.pathname}?${next}`);
       }
       if (url && outside(url)) { demoToast(dt.unavailable); return undefined; }
@@ -181,6 +185,7 @@ if (online) {
 }
 if (q.get("theme")) document.documentElement.dataset.theme = q.get("theme"); // 6.36 (#341)
 const de = lang === "de";
+const member = q.get("user") === "member"; // 7.53 (#507)
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 
@@ -191,6 +196,7 @@ const demoLabels = [
   { label_id: "larder_food", name: de ? "Larder: Lebensmittel" : "Larder: Food" },
   { label_id: "larder_household", name: de ? "Larder: Haushalt" : "Larder: Household" },
   { label_id: "larder", name: "Larder" },
+  { label_id: "larder_leisure", name: de ? "Larder: Genuss" : "Larder: Leisure" },
   { label_id: "larder_pharmacy", name: de ? "Larder: Apotheke" : "Larder: Pharmacy" },
 ];
 // 7.38 (#267): own fields – can be tried out, kept until the page is loaded again
@@ -225,12 +231,12 @@ function demoFields(msg) {
   }
   return { ...JSON.parse(JSON.stringify(ownFields)), result: { fields: 0, values: 0, kept: 0, skipped: 0 } };
 }
-const scopes = { kitchen: "food", freezer: "food", pantry: "both", cellar: "both", bath: "household", utility: "household", cabinet: "pharmacy", office: "both" };
-const areaLabels = { kitchen: ["larder_fridge"], freezer: ["larder_freezer"], pantry: ["larder_pantry"], cellar: ["larder_pantry"], bath: ["larder", "larder_household"], utility: ["larder", "larder_household"], cabinet: ["larder", "larder_pharmacy"], office: [] };
+const scopes = { kitchen: "food", freezer: "food", pantry: "both", cellar: "both", bath: "household", utility: "household", cabinet: "pharmacy", office: "both", hobby: "leisure" }; // 7.53 (#507): the "Genuss / Hobby" area
+const areaLabels = { hobby: ["larder", "larder_leisure"], kitchen: ["larder_fridge"], freezer: ["larder_freezer"], pantry: ["larder_pantry"], cellar: ["larder_pantry"], bath: ["larder", "larder_household"], utility: ["larder", "larder_household"], cabinet: ["larder", "larder_pharmacy"], office: [] };
 areaLabels.kitchen.push("larder_food");
 areaLabels.freezer.push("larder_food");
-const areas = de ? { kitchen: "Küche", cellar: "Keller", pantry: "Vorratskammer", freezer: "Gefrierschrank", bath: "Bad", utility: "Hauswirtschaftsraum", cabinet: "Arzneischrank", office: "Arbeitszimmer" }
-                 : { kitchen: "Kitchen", cellar: "Basement", pantry: "Pantry", freezer: "Freezer", bath: "Bathroom", utility: "Utility room", cabinet: "Medicine cabinet", office: "Study" };
+const areas = de ? { kitchen: "Küche", cellar: "Keller", pantry: "Vorratskammer", freezer: "Gefrierschrank", bath: "Bad", utility: "Hauswirtschaftsraum", cabinet: "Arzneischrank", office: "Arbeitszimmer", hobby: "Hobbyraum" }
+                 : { kitchen: "Kitchen", cellar: "Basement", pantry: "Pantry", freezer: "Freezer", bath: "Bathroom", utility: "Utility room", cabinet: "Medicine cabinet", office: "Study", hobby: "Hobby room" };
 // [Name, Bereich, Inhalt, Tage, Kategorie]
 const doses = de ? [
   ["Dose 1", "kitchen", "Lachs", 1, "fish"],
@@ -261,6 +267,8 @@ const doses = de ? [
   ["Gutschein 2", "office", "IKEA", 210, "voucher", "voucher"],
   ["Artikel 6", "utility", "Katzen-Nassfutter Huhn", null, "hh_pets", "household"],
   ["Artikel 7", "utility", "Hunde-Trockenfutter", null, "hh_petdry", "household"],
+  ["Packung 3", "hobby", "Rotwein Merlot", null, "drink", "pack"],
+  ["Packung 4", "hobby", "Filament PLA schwarz", null, null, "pack"],
 ] : [
   ["Box 1", "kitchen", "Salmon", 1, "fish"],
   ["Box 2", "kitchen", "Chicken curry", 2, "dish"],
@@ -290,6 +298,8 @@ const doses = de ? [
   ["Voucher 2", "office", "IKEA", 210, "voucher", "voucher"],
   ["Item 6", "utility", "Wet cat food chicken", null, "hh_pets", "household"],
   ["Item 7", "utility", "Dry dog food", null, "hh_petdry", "household"],
+  ["Pack 3", "hobby", "Red wine Merlot", null, "drink", "pack"],
+  ["Pack 4", "hobby", "PLA filament black", null, null, "pack"],
 ];
 // household demo data: [pieces, pieces per pack, piece name]
 const hhData = { hh_paper: [12, 8, de ? "Rollen" : "rolls"], hh_cleaning: [55, 40, "Tabs"], hh_laundry: [2, 1, ""], hh_batteries: [6, 4, ""], hh_care: [3, 1, ""], hh_pets: [18, 12, de ? "Beutel" : "pouches"], hh_petdry: [1, 1, ""] };
@@ -363,7 +373,7 @@ const suggestions = de ? [
 ];
 // to-do lists for the shopping list choice (4.1)
 for (const [id, name] of [["todo.einkaufsliste", de ? "Einkaufsliste" : "Shopping list"], ["todo.drogerie", de ? "Drogerie" : "Drugstore"], ["todo.metzger", de ? "Metzger" : "Butcher"]]) {
-  states[id] = { entity_id: id, state: id === "todo.einkaufsliste" ? "4" : "0", attributes: { friendly_name: name } };
+  states[id] = { entity_id: id, state: id === "todo.einkaufsliste" && !q.get("empty") ? "10" : "0", attributes: { friendly_name: name } };
 }
 let demoKitchen = { equipment: ["oven", "microwave", "grill", "blender"], equipment_scripts: {}, cookware: ["baking_dish", "wok"], equipment_new: ["smoker", "pizza_oven", "fire_pit", "steamer", "rice_cooker", "waffle_iron", "bread_maker", "deep_fryer", "raclette", "ice_cream_maker", "dehydrator"] }; // 7.49 (#503)
 let demoCooking = null;
@@ -479,7 +489,7 @@ function demoPrices() {
   };
 }
 const hass = {
-  entities, devices, states, language: lang, user: { is_admin: true, name: "Yan" },
+  entities, devices, states, language: lang, user: { is_admin: !member, name: member ? "Anna" : "Yan" },
   areas: Object.fromEntries(Object.entries(areas).map(([k, v]) => [k, { area_id: k, name: v, labels: areaLabels[k] || [] }])),
   services: { ai_task: { generate_data: {} }, larder: { suggest_recipes: {} } },
   auth: { external: { config: { canWriteTag: false, hasBarCodeScanner: true }, fireMessage() {}, addCommandHandler() {}, _commandHandler() {} } },
@@ -501,6 +511,7 @@ const hass = {
     : { title: "Grandma's apple pie", minutes: 75, ingredients: ["Servings: 12", "500 g apples", "200 g flour", "100 g sugar"], steps: ["Knead the dough.", "Slice the apples.", "Bake for 45 minutes."], source: "photo" } }) }),
   callWS: async (msg) => {
     if (msg.type === "config/label_registry/list") return demoLabels;
+    if (msg.type === "larder/leisure") return { areas: q.get("empty") ? [] : ["hobby"], allowed: !member, everyone: false };
     if (msg.type === "auth/sign_path") return { path: msg.path }; // the demo shows a note instead of the file
     // 7.1 (#351): the cooking mode – one session, kept in the page
     if (msg.type === "larder/core_temperatures") return CORE;
@@ -588,18 +599,18 @@ const hass = {
       return de ? {
         plans: [
           { id: "p0", date: iso(0), title: "Linseneintopf", meal: "Mittag", servings: 2, containers: [], ingredients: ["250 g Linsen", "2 Karotten", "1 Zwiebel", "1 l Gemüsebrühe"], steps: ["Zwiebel und Karotten anschwitzen.", "Linsen und Brühe dazu, 25 Minuten köcheln."] },
-          { id: "p1", date: iso(1), title: "Spaghetti Bolognese", meal: "Abend", servings: 4, containers: [{ device_id: "demo03", name: "Dose 4", content: "Bolognese-Sauce", frozen: true, thawed: false }] },
+          { id: "p1", date: iso(1), title: "Spaghetti Bolognese", meal: "Abend", servings: 4, containers: [{ device_id: "demo04", name: "Dose 5", content: "Hackfleisch", frozen: true, thawed: false }] },
           late.plan,
-          { id: "p2", date: iso(3), title: "Gulasch mit Knödeln", meal: "Abend", servings: 4, containers: [{ device_id: "demo04", name: "Dose 5", content: "Gulasch", frozen: true, thawed: false }] },
+          { id: "p2", date: iso(3), title: "Gulasch mit Knödeln", meal: "Abend", servings: 4, containers: [{ device_id: "demo03", name: "Dose 4", content: "Gulasch", frozen: true, thawed: false }] },
         ],
-        thaw: [{ cc: "X", device_id: "demo03", name: "Dose 4", content: "Bolognese-Sauce", plan: "Spaghetti Bolognese", date: iso(1), days_until: 1 }], meals: ["Mittag", "Abend"], start: late.start } : {
+        thaw: [{ cc: "X", device_id: "demo04", name: "Dose 5", content: "Hackfleisch", plan: "Spaghetti Bolognese", date: iso(1), days_until: 1 }], meals: ["Mittag", "Abend"], start: late.start } : {
         plans: [
           { id: "p0", date: iso(0), title: "Lentil stew", meal: "Lunch", servings: 2, containers: [], ingredients: ["250 g lentils", "2 carrots", "1 onion", "1 l vegetable stock"], steps: ["Sweat the onion and carrots.", "Add lentils and stock, simmer for 25 minutes."] },
-          { id: "p1", date: iso(1), title: "Spaghetti bolognese", meal: "Dinner", servings: 4, containers: [{ device_id: "demo03", name: "Box 4", content: "Bolognese sauce", frozen: true, thawed: false }] },
+          { id: "p1", date: iso(1), title: "Spaghetti bolognese", meal: "Dinner", servings: 4, containers: [{ device_id: "demo04", name: "Box 5", content: "Minced meat", frozen: true, thawed: false }] },
           late.plan,
-          { id: "p2", date: iso(3), title: "Goulash with dumplings", meal: "Dinner", servings: 4, containers: [{ device_id: "demo04", name: "Box 5", content: "Goulash", frozen: true, thawed: false }] },
+          { id: "p2", date: iso(3), title: "Goulash with dumplings", meal: "Dinner", servings: 4, containers: [{ device_id: "demo03", name: "Box 4", content: "Goulash", frozen: true, thawed: false }] },
         ],
-        thaw: [{ cc: "X", device_id: "demo03", name: "Box 4", content: "Bolognese sauce", plan: "Spaghetti bolognese", date: iso(1), days_until: 1 }], meals: ["Lunch", "Dinner"], start: late.start };
+        thaw: [{ cc: "X", device_id: "demo04", name: "Box 5", content: "Minced meat", plan: "Spaghetti bolognese", date: iso(1), days_until: 1 }], meals: ["Lunch", "Dinner"], start: late.start };
     }
     if (msg.type === "larder/spending") return demoSpending();
     if (msg.type === "larder/price_overview") return demoPrices();
@@ -665,9 +676,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.52.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.53.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.52.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.53.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
@@ -795,7 +806,7 @@ const hass = {
       { key: "b", content: "Boiled eggs", area: "Fridge", vacuum: false, days: 7, tip: "", source: "table" },
       { key: "c", content: "Salmon", area: "Fridge", vacuum: true, days: 2, tip: "", source: "learned", origin: "ai" } ] };
     if (msg.type === "larder/nfc_tags") return { links: {}, by_device: {} };
-    if (msg.type === "larder/sizes") return { overview: [{ size: "0,5 l", total: 3, filled: 3, free: 0 }, { size: "1 l", total: 6, filled: 3, free: 3 }, { size: "1,5 l", total: 2, filled: 2, free: 0 }, { size: "2 l", total: 3, filled: 1, free: 2 }], loose: { "1 l": 4, "2 l": 2 }, known: ["0,5 l", "1 l", "1,5 l", "2 l"] };
+    if (msg.type === "larder/sizes") return q.get("empty") ? { overview: [], loose: {}, known: [] } : { overview: [{ size: "0,5 l", total: 3, filled: 3, free: 0 }, { size: "1 l", total: 5, filled: 3, free: 2 }, { size: "1,5 l", total: 2, filled: 2, free: 0 }, { size: "2 l", total: 2, filled: 1, free: 1 }], loose: { "1 l": 4, "2 l": 2 }, known: ["0,5 l", "1 l", "1,5 l", "2 l"] };
     if (msg.type === "larder/plan_suggest") return { source: "book_ai", error: null, others: [{ title: "x", source: "book", uses: [] }], days: de ? [
       { date: day(0), title: "Lachs-Pasta", source: "ai", ingredients: ["Sahne"], uses: [{ device_id: "demo00", content: "Lachs" }, { device_id: "demo05", content: "Penne" }] },
       { date: day(1), title: "Hähnchen-Curry mit Reis", source: "book", recipe_id: "r3", ingredients: [], uses: [{ device_id: "demo01", content: "Hähnchen-Curry" }, { device_id: "demo06", content: "Basmati" }] },
@@ -1061,6 +1072,7 @@ const hass = {
     return {};
   },
 };
+moreAnswers(hass, { de, day });
 if (!online) document.body.style.width = Number(q.get("width") || 390) + "px";
 const opts = {};
 if (q.get("mode")) opts.mode = q.get("mode");

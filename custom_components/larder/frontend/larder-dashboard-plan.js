@@ -131,7 +131,10 @@ export function installPlan(Dashboard, deps) {
       });
       actions.append(cooked);
       // 6.14 (#187): move it to tomorrow
-      const later = el("button", "act", `→ ${t.planTomorrow}`);
+      // 7.53 (#507): "Tomorrow" only moves what is planned for today (or earlier)
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const later = el("button", "act", `→ ${plan.date > today ? t.planDayLater : t.planTomorrow}`);
       later.type = "button";
       later.dataset.role = "plan-tomorrow";
       later.addEventListener("click", async () => {
@@ -187,16 +190,23 @@ export function installPlan(Dashboard, deps) {
     return box;
   }
 
+  /** 7.53 (#507): show a recipe of the book, unfolded and in view (setView closes open recipes, so it comes first). */
+  openBookRecipe(recipeId) {
+    this._recipeTab = "recipes";
+    this.setView("recipes");
+    this._openRecipe = recipeId;
+    this._sig = "";
+    this._update();
+    const node = [...this._main.querySelectorAll(".recipe[data-id]")].find((n) => n.dataset.id === recipeId);
+    if (node && node.scrollIntoView) node.scrollIntoView({ block: "start" });
+  }
+
   /** 6.15.1 (#290): the recipe of a planned dish – the book's recipe, else the ingredients and steps kept with the plan. */
   openPlannedRecipe(plan) {
     const t = texts(this._hass);
     const book = plan.recipe_id && (this._recipes || []).find((r) => r.id === plan.recipe_id);
     if (book) {
-      this._recipeTab = "recipes";
-      this._openRecipe = book.id;
-      this.setView("recipes");
-      this._sig = "";
-      this._update();
+      this.openBookRecipe(book.id);
       return;
     }
     const parts = [el("h2", "", plan.title)];

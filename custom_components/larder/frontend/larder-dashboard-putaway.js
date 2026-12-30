@@ -596,7 +596,8 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
       if (r.kind !== "household") {
         date = input("date", r.best_before || "", t.date, "pa-date"); // 7.19.2: a suggestion is never filled in by itself
         fields.append((dateBox = dateField(date, t.date)));
-        if (this._datePhotoButton) fields.append((photo = this._datePhotoButton(date)));
+        photo = this._datePhotoButton ? this._datePhotoButton(date) : null; // null without AI or administrator rights
+        if (photo) fields.append(photo);
       }
       const area = el("select");
       area.dataset.f = "pa-area";

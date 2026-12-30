@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.53:** **🧪 Nutzertest** – Meldungen immer im Blick, *Was fehlt?* am Rezept und Haken im Laden zurücknehmen.
+>
 > **7.52:** **🔳 Rezepte per QR-Code teilen** – auch mit Leuten ohne Larder, dazu alle Rezepte als Datei sichern.
 >
 > **7.51:** **🌡 Kerntemperatur mit Thermometer** – dazu Backformen umrechnen, eigener Ersatz und frühere Fassungen von Rezepten.
->
-> **7.50:** **🕕 Kochen mit Zeitplan** – mehrere Gerichte gleichzeitig, und Larder sagt, wann du anfangen musst.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

@@ -3,6 +3,19 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.53.0
+
+Block 138: four people without any knowledge of Larder tried everyday tasks (#507). This is what got better.
+
+- **Messages** now float above the navigation: always in view, the page no longer jumps while you tap, and they go away by themselves. *Undo* stays long enough to reach it.
+- **🛒 What is missing?** in an open recipe: puts the missing ingredients onto the shopping list, without planning it first.
+- **In the shop:** tapping a tick again takes it back, and the buttons are larger.
+- **Week plan:** tapping a planned dish really opens its recipe. A dish for a later day moves *1 day later*, the button no longer says *Tomorrow*.
+- **Search:** says when the hidden *Genuss / Hobby* area was not searched, and leads there (only for those who may see it).
+- **Goal and budget** on the start page open the statistics.
+- **Fixed:** the word *null* beside the date in *Recently put away* without AI, the raw word *pets* on the start page, the squashed line under *Untouched for long*, grey unstyled buttons in *More actions*, *Not got it*, *Store leftovers* and the product card, and the cooking mode shining through below its buttons.
+- **Online demo:** has a *Genuss / Hobby* area, can be viewed as a member without administrator rights, and moving meals, cooking from the stock and pasted recipes work in it.
+
 ## 7.52.0
 
 Block 137: recipes out of Larder and back (#506).

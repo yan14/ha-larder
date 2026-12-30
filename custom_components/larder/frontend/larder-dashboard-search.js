@@ -31,6 +31,7 @@ const TEXT = {
     addIt: (q) => `＋ ${q} einräumen`,
     listIt: (q) => `🛒 ${q} auf die Liste`,
     listed: (q) => `${q} steht auf der Einkaufsliste.`,
+    leisure: "🍷 Genuss wird hier nicht durchsucht – dort nachsehen",
   },
   en: {
     button: "Search",
@@ -50,6 +51,7 @@ const TEXT = {
     addIt: (q) => `＋ Put away ${q}`,
     listIt: (q) => `🛒 ${q} onto the list`,
     listed: (q) => `${q} is on the shopping list.`,
+    leisure: "🍷 Leisure is not searched here – look there",
   },
   fr: {
     button: "Rechercher",
@@ -69,6 +71,7 @@ const TEXT = {
     addIt: (q) => `＋ Ranger ${q}`,
     listIt: (q) => `🛒 ${q} sur la liste`,
     listed: (q) => `${q} est sur la liste de courses.`,
+    leisure: "🍷 Plaisir n’est pas inclus ici – y regarder",
   },
   nl: {
     button: "Zoeken",
@@ -88,6 +91,7 @@ const TEXT = {
     addIt: (q) => `＋ ${q} opbergen`,
     listIt: (q) => `🛒 ${q} op de lijst`,
     listed: (q) => `${q} staat op de boodschappenlijst.`,
+    leisure: "🍷 Genot wordt hier niet doorzocht – daar kijken",
   },
 };
 
@@ -274,6 +278,16 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
           const row = el("div", "buttons searchnone");
           row.append(add, list);
           parts.push(row);
+        }
+        // 7.53 (#507): hidden on purpose – but whoever may see the area should know that it was not searched
+        if (q.length >= 2 && this.leisureShown && this.leisureShown()) {
+          const look = button("link", t.leisure, () => {
+            this._closeDialog();
+            this.setView("containers");
+            this.setScope("leisure");
+          });
+          look.dataset.role = "search-leisure";
+          parts.push(look);
         }
       }
       results.replaceChildren(...parts);

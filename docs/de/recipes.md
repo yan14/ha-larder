@@ -104,6 +104,8 @@ Seit 7.8:
 - **Brüche:** Stück, Löffel und Tassen als *½*, *¼*, *1½*, Gramm und Milliliter als Dezimalzahl – auch nach dem Umrechnen und im Kochmodus. Der Knopf **½ Brüche / 0,5 Dezimal** über dem Rezeptbuch schaltet um (merkt sich das Gerät).
 - **Woche füllen und Ideen** nehmen Favoriten und gut bewertete Rezepte zuerst, Rezepte, die lange nicht gekocht wurden, bekommen einen Bonus, mit 1–2 Sternen bewertete kommen zuletzt. Neue Regel pro Wochentag: **♥ Favorit** (♥ oder ab 4 Sternen).
 
+**🛒 Was fehlt?** (seit 7.53, im geöffneten Rezept) zeigt die Zutaten, die nicht im Vorrat sind, und setzt die angehakten auf die Einkaufsliste. Hat etwas im Vorrat das Zeug zum Ersatz, steht es daneben und ist nicht vorgehakt.
+
 ## Kerntemperatur, Backform und eigene Fassungen
 
 Seit 7.51:

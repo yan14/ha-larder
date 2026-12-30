@@ -460,6 +460,7 @@ export function installRecipes(Dashboard, deps) {
         cook.dataset.role = "cook";
         cook.addEventListener("click", () => this.openCookDialog(recipe));
         actions.append(cook);
+        actions.append(this.recipeMissingButton(recipe)); // 7.53 (#507)
       }
       if (suggestion === null && recipe.id) actions.append(...this.recipeOutButtons(recipe)); // 7.9 (#400, #401)
       if (!isAdmin(this._hass)) {
@@ -971,7 +972,7 @@ export function installRecipes(Dashboard, deps) {
       list.append(row);
     }
     const status = el("p", "hint");
-    const take = el("button", "submit", t.cookTake);
+    const take = el("button", "submit", selects.length ? t.cookTake : `✓ ${t.planCooked}`); // 7.53 (#507): nothing to take – say so
     take.type = "button";
     take.dataset.role = "cook-take";
     take.addEventListener("click", async () => {

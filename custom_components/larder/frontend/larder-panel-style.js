@@ -276,7 +276,7 @@ export const STYLE = `
   details.more > summary { cursor: pointer; color: var(--primary-color); font-size: 14px; }
   details.more[open] > summary { margin-bottom: 4px; }
   details.more > * + * { margin-top: 10px; }
-  details.more select.convert { align-self: flex-start; font: inherit; font-size: 14px; }
+  details.more select.convert { align-self: flex-start; font: inherit; font-size: 15px; min-height: 40px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
   details.more select.convert[hidden] { display: none; }
   /* 5.1: date from a photo, product history */
   .bbrow button.datephoto { flex: 0 0 auto; font-size: 18px; padding: 4px 8px; border-radius: 8px; cursor: pointer;

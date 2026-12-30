@@ -1,0 +1,100 @@
+// 7.53 (#507): more answers for the online demo – what the third user test ran into. The demo has no Home Assistant
+// behind it; here moving a planned meal, buying for the week, cooking from the stock and the like work until the page
+// is loaded again.
+
+const words = (text) => String(text || "").toLowerCase().split(/[^a-zäöüßéèçñ]+/).filter((w) => w.length >= 4);
+
+/** Title, ingredients (lines with an amount) and steps of a pasted recipe – much simpler than Larder itself. */
+export function splitRecipe(text) {
+  const lines = String(text || "").split(/\r?\n/).map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
+  if (lines.length < 2) return null;
+  const [title, ...rest] = lines;
+  const body = rest.filter((l) => !/^(zutaten|zubereitung|ingredients|method|steps)\s*:?$/i.test(l));
+  const ingredients = body.filter((l) => /^(\d|½|¼|¾|prise|pinch)/i.test(l) && l.length < 60);
+  return { title, ingredients, steps: body.filter((l) => !ingredients.includes(l)).map((l) => l.replace(/^\d+[.)]\s*/, "")), source: "text" };
+}
+
+export function moreAnswers(hass, { de, day }) {
+  const answer = hass.callWS;
+  const moved = {};
+  const gone = new Set();
+  const rows = () => Object.values(hass.entities).filter((e) => /_c$/.test(e.entity_id) && hass.states[e.entity_id].state)
+    .map((e) => ({ id: e.device_id, content: hass.states[e.entity_id].state, kind: hass.states[e.entity_id].attributes.kind, date: (hass.states[`date.${e.device_id}_b`] || {}).state }))
+    .filter((r) => ["container", "bag", "pack", undefined].includes(r.kind));
+  const shift = (date, days) => {
+    const d = new Date(`${date}T12:00:00`);
+    d.setDate(d.getDate() + days);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const check = async (msg) => {
+    const { recipes } = await answer({ type: "larder/recipes" });
+    const recipe = recipes.find((r) => r.id === msg.recipe_id) || { ingredients: msg.ingredients || [] };
+    return {
+      for: msg.servings || recipe.servings || null,
+      ingredients: recipe.ingredients.map((line) => {
+        const w = words(line);
+        const matches = rows().filter((r) => words(r.content).some((x) => w.includes(x)))
+          .map((r) => ({ device_id: r.id, content: r.content, area: (hass.areas[hass.devices[r.id].area_id] || {}).name, best_before: r.date === "unknown" ? null : r.date }));
+        return { line, matches, pick: matches.length ? matches[0].device_id : null, ...(/^(salz|pfeffer|wasser|öl|salt|pepper|water|oil)\b/i.test(line) ? { staple: true } : {}) };
+      }),
+    };
+  };
+  hass.callWS = async (msg) => {
+    const what = String(msg.type || "").replace("larder/", "");
+    if (what === "plan_list") {
+      const res = await answer(msg);
+      if (!res.plans) return res;
+      const plans = res.plans.filter((p) => !gone.has(p.id)).map((p) => (moved[p.id] ? { ...p, date: shift(p.date, moved[p.id]) } : p)).sort((a, b) => a.date.localeCompare(b.date));
+      return { ...res, plans };
+    }
+    if (what === "plan_move") {
+      moved[msg.plan_id] = (moved[msg.plan_id] || 0) + (msg.days || 1);
+      return { moved: true };
+    }
+    if (what === "plan_delete" || what === "plan_cooked") {
+      gone.add(msg.plan_id);
+      return what === "plan_cooked" ? { emptied: 0, taken: 0 } : {};
+    }
+    if (what === "plan_week_shopping") return { added: de ? ["Linsen", "Karotten", "Zwiebel"] : ["Lentils", "Carrots", "Onion"], already: [] };
+    if (what === "shopping_add_many") return { added: msg.items, already: [], failed: [] };
+    if (what === "cook_check") return check(msg);
+    if (what === "cook_done") return { emptied: (msg.device_ids || []).length, taken: 0 };
+    if (what === "recipe_from_text") {
+      const recipe = splitRecipe(msg.text);
+      if (!recipe) throw Object.assign(new Error("no recipe"), { code: "no_recipe" });
+      return { recipe };
+    }
+    if (what === "stock_code" && msg.content) {
+      const { products } = await answer({ type: "larder/stock" });
+      const p = (products || []).find((x) => x.name.toLowerCase() === msg.content.toLowerCase());
+      if (p && p.key !== "ketchup") {
+        return { name: p.name, entries: p.places.map((e) => ({ ...e, kind: p.kind || "pack" })), known: { content: p.name, kind: p.kind || "pack", product: { brand: p.brand, package: p.package } } };
+      }
+      const row = rows().find((r) => r.content.toLowerCase() === msg.content.toLowerCase());
+      if (!p && row) {
+        const area = hass.devices[row.id].area_id;
+        return { name: row.content, entries: [{ device_id: row.id, area: (hass.areas[area] || {}).name, area_id: area, compartment: (hass.states[`text.${row.id}_compartment`] || {}).state || "", count: 1, best_before: row.date === "unknown" ? null : row.date, kind: "pack" }], known: { content: row.content, kind: "pack", product: {} } };
+      }
+    }
+    if (what === "appliance_save" && msg.bought && msg.warranty_months) {
+      const res = await answer(msg);
+      const until = new Date(`${msg.bought}T12:00:00`);
+      until.setMonth(until.getMonth() + msg.warranty_months);
+      const left = Math.round((until - Date.now()) / 86400000);
+      return { ...res, appliance: { ...res.appliance, until: until.toISOString().slice(0, 10), days_left: left, status: left < 0 ? "ended" : left <= 30 ? "soon" : "ok" } };
+    }
+    if (what === "put_away_save") return { saved: (msg.rows || []).length };
+    if (what === "battery_replaced") {
+      const { devices } = await answer({ type: "larder/batteries" });
+      const d = devices.find((x) => x.device_id === msg.device_id) || {};
+      return { name: d.name, type: d.type, taken: d.in_stock ? d.count || 1 : 0, missing: d.in_stock ? 0 : d.count || 1 };
+    }
+    if (what === "price_check" && /\b(l|ml|liter)\b/i.test(msg.package || "") && msg.price) {
+      const [, n, unit] = /([\d.,]+)\s*(ml|l)/i.exec(msg.package) || [];
+      const value = msg.price / (Number(String(n).replace(",", ".")) * (/ml/i.test(unit) ? 0.001 : 1));
+      const lowest = { day: day(-120), price: 1.09, store: "Aldi", package: "1 l", unit_price: 1.09, per: "l" };
+      return { known: 4, size: { amount: 1, unit: "l" }, basis: "l", value, usual: 1.25, low: 1.09, lowest, last: lowest, count: 4, percent: Math.round((value / 1.25 - 1) * 100), level: value <= 1.09 ? "best" : value <= 1.19 ? "good" : value <= 1.31 ? "usual" : "high" };
+    }
+    return answer(msg);
+  };
+}

@@ -377,6 +377,9 @@ export function isScopeLabel(label) {
   return SCOPE_LABELS.includes(name.replace(/^larder\s*:\s*/, "")) && name.startsWith("larder");
 }
 
+const NOTICE_MS = 6000; // 7.53 (#507)
+const NOTICE_ACTION_MS = 12000; // time enough for "Undo"
+
 export class LarderDashboard extends HTMLElement {
   /** Title on the start page. */
   static appTitle = "Larder";
@@ -407,7 +410,7 @@ export class LarderDashboard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>${STYLE}</style>
       <header><button id="menu" type="button" aria-label="Menu">☰</button><h1></h1><button id="search" type="button">🔍</button><button id="scan" type="button" hidden>📷</button></header>
-      <div class="notice" role="alert" hidden></div>
+      <div class="notice" role="status" aria-live="polite" hidden></div>
       <div class="labelbar" role="status" hidden></div>
       <main></main>
       <nav></nav>
@@ -665,7 +668,7 @@ export class LarderDashboard extends HTMLElement {
     if (row) this.openContainer(row);
   }
 
-  /** Short notice below the header (tapping closes it). */
+  /** Short notice above the navigation (tapping closes it). */
   /** 6.34 (#333): a booking without an answer – say so where the user looks (the open dialog, else the notice). */
   _connectionProblem(message) {
     this._connectionUntil = Date.now() + 3000;
@@ -683,6 +686,17 @@ export class LarderDashboard extends HTMLElement {
   }
 
   _showNotice(text, action = null) {
+    // 7.53 (#507): floats above the navigation (always in view, the page does not jump) and goes away by itself;
+    // it stays while it is touched or a button in it has the focus
+    clearTimeout(this._noticeTimer);
+    const later = (ms) => {
+      this._noticeTimer = setTimeout(() => {
+        if (this._notice.matches(":hover") || this._notice.contains(this.shadowRoot.activeElement)) later(3000);
+        else this._notice.hidden = true;
+      }, ms);
+      if (this._noticeTimer && this._noticeTimer.unref) this._noticeTimer.unref(); // tests under Node
+    };
+    if (text) later(action ? NOTICE_ACTION_MS : NOTICE_MS + String(text).length * 40);
     this._notice.textContent = text || "";
     this._notice.hidden = !text;
     // e.g. "🖨 Label" right after filling; 6.29 (#324): several, e.g. "↩ Undo" and "🗑 It was thrown away"

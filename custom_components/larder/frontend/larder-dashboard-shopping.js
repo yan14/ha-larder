@@ -681,7 +681,8 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
   proto._shopCheck = async function _shopCheck(item) {
     const t = shoppingTexts(this._hass);
     if (this._shopDone[item.uid] && this._shopDone[item.uid].waiting) return this._shopUnwait(item); // 7.32 (#484)
-    if (this._shopDone[item.uid]) return;
+    const ticked = this._shopDone[item.uid];
+    if (ticked) return ticked.busy ? undefined : this._shopUndo(item, ticked); // 7.53 (#507): tapping the tick again takes it back
     const wait = { list: item.list, uid: item.uid, summary: item.summary, packs: packsOf(item), store: this._shopStore || null };
     if (this.shopOffline()) return this._shopWait(wait);
     this._shopDone[item.uid] = { busy: true };
@@ -1214,7 +1215,8 @@ export function installShopping(Dashboard, { el, DOMAIN, todoLists, sectionNames
       check.dataset.role = "shop-check";
       check.setAttribute("aria-label", t.check);
       if (done && done.waiting) check.setAttribute("aria-label", this.shopWaitingLabel(item.summary));
-      check.disabled = !!done && !done.waiting;
+      if (done && !done.waiting) check.setAttribute("aria-label", `${t.undo}: ${item.summary}`);
+      check.disabled = !!done && !!done.busy;
       const text = el("span", "name");
       text.append(el("span", "", item.summary));
       // 6.10 (#244): amount and note; tapping the name edits them

@@ -229,11 +229,7 @@ export function installMealie(Dashboard, { el, DOMAIN, isAdmin }) {
       row.append(
         button("link", t.inBook, () => {
           this._closeDialog();
-          this._recipeTab = "recipes";
-          this.setView("recipes");
-          this._openRecipe = hit.book_id;
-          this._sig = "";
-          this._update();
+          this.openBookRecipe(hit.book_id);
         }, "mealie-open"),
       );
     } else if (isAdmin(this._hass)) {

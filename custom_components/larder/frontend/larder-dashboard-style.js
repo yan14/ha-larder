@@ -8,6 +8,10 @@ export const STYLE = `
   /* 6.27 (newbie test): no grey browser buttons – buttons without their own class look like the others */
   :where(main, .dialog) button:where(:not([class])) { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
     border: 1px solid var(--primary-color); background: var(--card-background-color, #fff); color: var(--primary-color); }
+  /* 7.53 (third user test): the same for buttons whose class has no look of its own in this place, and for selects */
+  :where(main, .dialog, .cookmode) :where(button.chip, button.moreitem, button.submit) { font: inherit; font-size: 14px; min-height: 40px; padding: 6px 14px; border-radius: 10px; cursor: pointer; border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-color); }
+  :where(main, .dialog, .cookmode) :where(button.submit) { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
+  :where(main, .dialog, .cookmode) :where(select) { font: inherit; font-size: 15px; min-height: 40px; max-width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
   :where(main, .dialog) button:where(:not([class])):disabled { opacity: 0.5; cursor: default; }
   .dialog .notifyrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .dialog code.notifyaction { font-size: 13px; padding: 4px 8px; border-radius: 6px; background: var(--secondary-background-color, #f0f0f0); word-break: break-all; }
@@ -101,7 +105,10 @@ export const STYLE = `
   .cookown input[type=number] { width: 80px; }
   .cookings ul { margin: 6px 0; padding-left: 22px; font-size: 18px; }
   .cookings li { margin: 4px 0; }
-  .cooknav { display: flex; gap: 10px; position: sticky; bottom: 0; padding-top: 8px; background: var(--primary-background-color); }
+  :where(.cookmode) :where(input:not([type="checkbox"])) { font: inherit; font-size: 16px; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  .recipe { scroll-margin-top: 72px; }
+  .cooknav { display: flex; gap: 10px; position: sticky; bottom: 0; padding-top: 8px; background: var(--primary-background-color);
+    box-shadow: 0 calc(14px + env(safe-area-inset-bottom, 0px)) 0 var(--primary-background-color); } /* 7.53: nothing shines through below */
   .cooknav button { flex: 1 1 0; min-height: 56px; font-size: 20px; }
   .cooknav button.submit { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
   .cooknav button:disabled { opacity: .5; }
@@ -140,6 +147,8 @@ export const STYLE = `
   .dialog .notifylist .moreblueprints summary { cursor: pointer; padding: 10px 0; color: var(--primary-color); font-weight: 500; }
   .stat.todo > .putreminder, .stat.todo > div, .stat.todo > p, .stat.todo > button { margin: 4px 0; }
   .putreminder > button.link + button.link { margin-left: 12px; color: var(--secondary-text-color); }
+  .stat.todo button.link { text-align: left; }
+  .stat.todo > p button.link, .stat.todo > .goalline { min-height: 32px; }
   .stat.todo > h3 { margin-bottom: 6px; }
   .daychips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
   details.shopextras { margin: 6px 0 10px; }
@@ -214,10 +223,11 @@ export const STYLE = `
   .bar.ai button { flex: 1 1 100%; }
   .bar.search input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 8px 14px; border-radius: 18px;
     border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
-  .notice { margin: 12px 16px 0; padding: 10px 14px; border-radius: 12px; font-size: 14px; cursor: pointer;
-    background: var(--warning-color, #ffa600); color: #000; }
-  .notice button { font: inherit; font-size: 13px; margin-left: 8px; padding: 4px 10px; border-radius: 14px; cursor: pointer;
-    border: 1px solid rgba(0, 0, 0, .4); background: rgba(255, 255, 255, .6); color: #000; }
+  .notice { position: fixed; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); z-index: 45; max-width: 560px; margin: 0 auto; padding: 12px 16px; border-radius: 12px;
+    font-size: 15px; line-height: 1.4; cursor: pointer; background: var(--primary-text-color, #212121); color: var(--card-background-color, #fff); box-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
+  :host([kiosk]) .notice { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .notice button { font: inherit; font-size: 14px; font-weight: 500; margin: 2px 0 2px 8px; padding: 4px 12px; border-radius: 16px; cursor: pointer;
+    border: 1px solid currentColor; background: none; color: inherit; }
   .labelbar { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; z-index: 12; max-width: 520px; margin: 0 auto; padding: 10px 14px;
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-radius: 12px; font-size: 14px; background: var(--card-background-color, #fff); color: var(--primary-text-color);
     border: 1px solid var(--primary-color); box-shadow: 0 4px 16px rgba(0, 0, 0, .3); }
@@ -344,6 +354,7 @@ export const STYLE = `
   .weeknutrition { border-top: 1px solid var(--divider-color, #ddd); margin-top: 8px; padding-top: 8px; }
   .weeknutrition p { margin: 4px 0; }
   .weeknutrition .hints { margin: 4px 0; padding-left: 18px; }
+  .offerline button { margin-left: 8px; }
   .offerline { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .offerline button { min-height: 32px; padding: 0 8px; }
   .badge.mealiemark { background: #a34f00; color: #fff; margin-left: 6px; }
@@ -806,6 +817,9 @@ export const STYLE = `
   .petchecks .sub { display: block; }
   .dialog fieldset.petavoid, .dialog fieldset.petamounts, .dialog fieldset.petvalues { border: 0; margin: 12px 0; padding: 0; min-width: 0; }
   .dialog fieldset legend { font-size: 13px; color: var(--secondary-text-color); padding: 0; }
+  .dialog fieldset.tinfields legend { padding: 0 6px; }
+  .boughtrow.untouched { flex-wrap: wrap; }
+  .boughtrow.untouched .name { flex: 1 1 100%; text-align: left; }
   .petavoid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
   .petavoid legend { grid-column: 1 / -1; }
   .petamount { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
@@ -1085,6 +1099,7 @@ export const STYLE = `
   .chip, .planactions .act, [data-role^="tile-"], [data-role="thawed"], [data-role="shop-remove"], [data-role="shop-check"],
   [data-role="bought-dismiss"], [data-role="shop-going"], [data-role="shop-template"], [data-role="notice-action"], .batterycontrols select { min-height: 36px; }
   [data-role="shop-remove"], [data-role="shop-check"], [data-role="bought-dismiss"] { min-width: 36px; }
+  .boughtrow [data-role="shop-check"], .boughtrow [data-role="shop-remove"], .boughtrow [data-role="shop-missed"] { min-width: 44px; min-height: 44px; } /* 7.53: one hand on the trolley */
   button.link, [data-role="plan-open"], [data-role="stock-product"], [data-role="stock-history"], [data-role="stock-suggest"], .place,
   [data-role="putaway-reminder"], [data-role="battery-reminder"], [data-role="notify-reminder-open"], [data-role="notify-reminder-later"] {
     position: relative;

@@ -195,9 +195,18 @@ export function installStart(Dashboard, deps) {
       frag.append(el("p", "lead", t.soonNone(rows.length ? rows[0].soon : SOON_DAYS)));
     }
     // 6.29 (#327): the hint lines in one box "To do" instead of one under the other
+    // 7.53 (#507): goal and budget lead to the statistics
+    const toStats = (line) => {
+      if (!line) return null;
+      const b = el("button", "link", line.textContent);
+      b.type = "button";
+      b.addEventListener("click", () => this.setView("stats"));
+      line.replaceChildren(b);
+      return line;
+    };
     const todo = [
-      this.goalLine(), // 6.17 (#287): the month against the goal
-      this.budgetLine(), // 7.19 (#114)
+      toStats(this.goalLine()), // 6.17 (#287): the month against the goal
+      toStats(this.budgetLine()), // 7.19 (#114)
       this.mixLine(), // 7.22 (#436)
       this.rotateLine(), // 7.24 (#109)
       this.putAwayReminder && this.putAwayReminder(), // 6.18 (#298): details left for later
@@ -281,7 +290,7 @@ export function installStart(Dashboard, deps) {
     const details = el("details", "startmore");
     details.dataset.role = "start-more";
     details.open = !!this._opts.startMoreOpen;
-    const names = folded.map(([key]) => t.startMoreNames[key] || key);
+    const names = folded.map(([key]) => t.startMoreNames[key] || t.scopes[key] || key);
     const summary = el("summary", "");
     summary.append(el("span", "", t.startMore(folded.length)), el("span", "sub", names.join(" · ")));
     details.append(summary);

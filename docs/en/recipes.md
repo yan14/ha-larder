@@ -104,6 +104,8 @@ Since 7.8:
 - **Fractions:** pieces, spoons and cups as *½*, *¼*, *1½*, grams and millilitres as decimals – also after scaling and in the cooking mode. The button **½ fractions / 0.5 decimals** above the recipe book switches (remembered per device).
 - **Fill the week and the ideas** take favourites and well-rated recipes first, recipes not cooked for a long time get a bonus, those rated 1–2 stars come last. New rule per weekday: **♥ Favourite** (♥ or 4 stars and more).
 
+**🛒 What is missing?** (since 7.53, in an open recipe) shows the ingredients that are not in stock and puts the ticked ones onto the shopping list. If something in stock can stand in, it is named and not ticked in advance.
+
 ## Core temperature, baking tin and own versions
 
 Since 7.51:

@@ -49,6 +49,14 @@ const TEXT = {
     versionUntil: (when, by) => `gültig bis ${when}${by ? `, geändert von ${by}` : ""}`,
     versionBack: "↩ Zurückholen",
     versionDone: "Die Fassung ist wieder da.",
+    missing: "🛒 Was fehlt?",
+    missingTitle: "Was fehlt für dieses Rezept?",
+    missingHint: "Angehakt kommt auf die Einkaufsliste.",
+    missingNone: "Es ist alles da.",
+    missingAdd: "Auf die Einkaufsliste",
+    missingDone: (n) => `${n} auf der Einkaufsliste.`,
+    missingSome: (n) => `${n} auf der Einkaufsliste, der Rest stand schon drauf.`,
+    missingNoList: "Bitte zuerst in den Einstellungen eine Einkaufsliste wählen.",
     save: "Speichern", cancel: "Schließen", failed: "Das hat nicht geklappt.",
   },
   en: {
@@ -95,6 +103,14 @@ const TEXT = {
     versionUntil: (when, by) => `valid until ${when}${by ? `, changed by ${by}` : ""}`,
     versionBack: "↩ Take back",
     versionDone: "The version is back.",
+    missing: "🛒 What is missing?",
+    missingTitle: "What is missing for this recipe?",
+    missingHint: "What is ticked goes onto the shopping list.",
+    missingNone: "Everything is there.",
+    missingAdd: "Onto the shopping list",
+    missingDone: (n) => `${n} on the shopping list.`,
+    missingSome: (n) => `${n} on the shopping list, the rest was already on it.`,
+    missingNoList: "Please choose a shopping list in the settings first.",
     save: "Save", cancel: "Close", failed: "That did not work.",
   },
   fr: {
@@ -141,6 +157,14 @@ const TEXT = {
     versionUntil: (when, by) => `valable jusqu'au ${when}${by ? `, modifiée par ${by}` : ""}`,
     versionBack: "↩ Reprendre",
     versionDone: "La version est de retour.",
+    missing: "🛒 Que manque-t-il ?",
+    missingTitle: "Que manque-t-il pour cette recette ?",
+    missingHint: "Ce qui est coché va sur la liste de courses.",
+    missingNone: "Tout est là.",
+    missingAdd: "Sur la liste de courses",
+    missingDone: (n) => `${n} sur la liste de courses.`,
+    missingSome: (n) => `${n} sur la liste de courses, le reste y était déjà.`,
+    missingNoList: "Choisissez d'abord une liste de courses dans les réglages.",
     save: "Enregistrer", cancel: "Fermer", failed: "Cela n'a pas marché.",
   },
   nl: {
@@ -187,6 +211,14 @@ const TEXT = {
     versionUntil: (when, by) => `geldig tot ${when}${by ? `, gewijzigd door ${by}` : ""}`,
     versionBack: "↩ Terughalen",
     versionDone: "De versie is terug.",
+    missing: "🛒 Wat ontbreekt?",
+    missingTitle: "Wat ontbreekt voor dit recept?",
+    missingHint: "Wat is aangevinkt komt op de boodschappenlijst.",
+    missingNone: "Alles is er.",
+    missingAdd: "Op de boodschappenlijst",
+    missingDone: (n) => `${n} op de boodschappenlijst.`,
+    missingSome: (n) => `${n} op de boodschappenlijst, de rest stond er al.`,
+    missingNoList: "Kies eerst een boodschappenlijst in de instellingen.",
     save: "Opslaan", cancel: "Sluiten", failed: "Dat lukte niet.",
   },
 };
@@ -199,6 +231,9 @@ const SHAPES = ["round", "square", "rect", "loaf", "tray"];
 // what a tin of this shape mostly measures – only to start with, the hint asks to measure
 const USUAL = { round: { a: 26 }, square: { a: 20 }, rect: { a: 30, b: 20 }, loaf: { a: 30, b: 11 }, tray: { a: 45, b: 37 } };
 const one = (shape) => shape === "round" || shape === "square";
+
+/** "500 g Linsen, rot" → "Linsen" */
+export const bareName = (line) => String(line).replace(/^[\d\s.,/½¼¾⅓⅔]+(?:(?:kg|g|ml|l|el|tl|tbsp|tsp|cups?|stück|dosen?|becher|prise)\b\.?)?\s*/i, "").split(/[,(]/)[0].trim();
 
 /** How much of the recipe the new tin takes: area, or volume when both heights are known. */
 export function tinFactor(from, to) {
@@ -396,7 +431,7 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
     const info = this._recipeInfo && this._recipeInfo.get(this.recipeScaleKey(recipe.id));
     for (const line of (info && info.lines) || recipe.ingredients || []) {
       const option = el("option");
-      option.value = String(line).replace(/^[\d\s.,/½¼¾⅓⅔]+(?:(?:kg|g|ml|l|el|tl|tbsp|tsp|cups?|stück|dosen?|becher|prise)\b\.?)?\s*/i, "").split(/[,(]/)[0].trim();
+      option.value = bareName(line);
       if (option.value) options.append(option);
     }
     const only = el("label", "check");
@@ -479,6 +514,64 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
     const node = el("span", "used", `${names.map(([line, use]) => t.swapLine(line, use)).join(" · ")}`);
     node.dataset.role = "stand-ins";
     return node;
+  };
+
+  // ----- 7.53 (#507): what is missing, onto the shopping list -----
+
+  proto.recipeMissingButton = function recipeMissingButton(recipe) {
+    return button("", variantsTexts(this._hass).missing, () => this.openMissing(recipe), "recipe-missing");
+  };
+
+  proto.openMissing = async function openMissing(recipe) {
+    const t = variantsTexts(this._hass);
+    let rows;
+    try {
+      rows = (await this._hass.callWS({ type: `${DOMAIN}/cook_check`, recipe_id: recipe.id, ...this.recipeScale(recipe) })).ingredients || [];
+    } catch {
+      this.showNotice(t.failed);
+      return;
+    }
+    const lines = rows.filter((r) => !r.matches.length && !r.staple && bareName(r.line));
+    const list = el("div", "checks");
+    list.dataset.role = "missing-list";
+    for (const r of lines) {
+      const wrap = el("label", "check");
+      const box = el("input");
+      box.type = "checkbox";
+      box.value = bareName(r.line);
+      box.checked = !(r.substitutes || []).length; // something in stock can stand in
+      const text = el("span", "", r.line);
+      if ((r.substitutes || []).length) text.append(el("span", "sub", ` ${t.swapThere(r.substitutes[0].content)}`));
+      wrap.append(box, text);
+      list.append(wrap);
+    }
+    const status = el("p", "hint");
+    status.setAttribute("role", "status");
+    const buttons = el("div", "buttons");
+    buttons.append(button("cancel", t.cancel, () => this._closeDialog()));
+    if (lines.length) {
+      const add = el("button", "submit", t.missingAdd);
+      add.type = "submit";
+      buttons.append(add);
+    }
+    this._editing = null;
+    this._form.replaceChildren(el("h2", "", t.missingTitle), el("p", "hint", lines.length ? t.missingHint : t.missingNone), list, status, buttons);
+    this._submit = async () => {
+      const items = [...new Set([...list.querySelectorAll("input:checked")].map((b) => b.value))];
+      if (!items.length) return;
+      try {
+        const res = await this._hass.callWS({ type: `${DOMAIN}/shopping_add_many`, items });
+        if (!res.added.length && !res.already.length) {
+          status.textContent = t.missingNoList;
+          return;
+        }
+        this._closeDialog();
+        this.showNotice(res.already.length ? t.missingSome(res.added.length) : t.missingDone(res.added.length));
+      } catch {
+        status.textContent = t.failed;
+      }
+    };
+    this._overlay.hidden = false;
   };
 
   // ----- copy and earlier versions -----
