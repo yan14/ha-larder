@@ -84,7 +84,7 @@ async def test_questions(hass: HomeAssistant, hass_ws_client) -> None:
     until = spoken_date(dt_util.now().date() + timedelta(days=2), "de")
     assert out["speech"] == f"In Dose AAAA ist Chili con Carne, haltbar bis {until}."
     assert (await _say(hass, "container", container="Dose BBBB"))["speech"] == "Dose BBBB ist leer."
-    assert (await _say(hass, "container", container="7"))["speech"] == "Eine Dose 7 kenne ich nicht."
+    assert (await _say(hass, "container", container="7"))["speech"] == "Einen Behälter 7 kenne ich nicht."
     assert "Chili con Carne" in (await _say(hass, "expiring"))["speech"]
     assert (await _say(hass, "cook_today"))["speech"].startswith("Geplant ist nichts. Bald verbraucht werden sollte: Chili con Carne")
     assert (await _say(hass, "running_low"))["speech"] == "Nichts ist unter dem Mindestbestand."

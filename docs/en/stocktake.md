@@ -2,7 +2,7 @@
 
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/stocktake.md)
 
-Count what is really there, area by area. Nothing is booked before the end.
+Count what is really there, place by place. Nothing is booked before the end.
 
 <!-- toc -->
 - **[How to count](#how-to-count)**
@@ -15,7 +15,7 @@ Count what is really there, area by area. Nothing is booked before the end.
 
 ## How to count
 
-**More → 📋 Stocktake** (for everyone in the household) goes through one area, or one compartment of it; **📋 Start stocktake** at the top of the [compartment view](scanning.md#compartments) exactly this compartment – at the end you are back there. Since 7.25 both show the same row, so a compartment can be put in order without a stocktake too:
+**More → 📋 Stocktake** (for everyone in the household) goes through one place, or one compartment of it; **📋 Start stocktake** at the top of the [compartment view](scanning.md#compartments) exactly this compartment – at the end you are back there. Since 7.25 both show the same row, so a compartment can be put in order without a stocktake too:
 
 - **− number ＋** – this much is really there; for containers, packs in grams and opened packs what is left in g or ml. Nothing is booked before you say what happened.
 - **Less there?** **Used**, **🗑 Thrown away** or **✗ Never there** (counted wrong). Only the first two count as consumption and in the statistics. **What is missing was …** sets that for the whole stocktake.
@@ -56,4 +56,4 @@ All compartments are listed under **More → 📋 Stocktake** with the number of
 
 ## Print a contents list
 
-**📄 Print list** in the compartment dialog or **More → 📄 Print contents list** (one compartment, a whole area or everything) opens an A4 page with contents, amount and best-before date, one table per compartment with a few empty lines and a ✓ column. Printed and hung on the freezer, new things are added by hand until the next print. **🖨 Print** in the browser prints it or saves it as a PDF.
+**📄 Print list** in the compartment dialog or **More → 📄 Print contents list** (one compartment, a whole place or everything) opens an A4 page with contents, amount and best-before date, one table per compartment with a few empty lines and a ✓ column. Printed and hung on the freezer, new things are added by hand until the next print. **🖨 Print** in the browser prints it or saves it as a PDF.

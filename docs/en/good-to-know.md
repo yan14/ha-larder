@@ -6,7 +6,7 @@ Where do I find what, and who may do what? The details are on the linked pages.
 
 <!-- toc -->
 - **[Where is what?](#where-is-what)**
-- **[Quick access](#quick-access)**
+- **[Widget, shortcut, NFC](#widget-shortcut-nfc)**
 - **[Who may do what](#who-may-do-what)**
 - **[Hiding features](#hiding-features)**
 - **[Food, household, pharmacy, vouchers](#food-household-pharmacy-vouchers)**
@@ -33,10 +33,10 @@ Where do I find what, and who may do what? The details are on the linked pages.
 | see what I can cook | **📖 Recipes**, sorted by **Fits the stock**; **✨ AI ideas from your leftovers** with an AI |
 | see what has to go this week | **More → ♻️ Rescue this week** |
 | bring containers or packs to another place | **☑ Select → 📍 Move**, an empty container also with **Only move** in the fill dialog ([Moving](stock.md#moving)) |
-| group products (milk), contents per piece, unit price €/kg, amount per tap | product view (product name in **More → 🗃️ Stock**) ([groups and contents](stock.md#groups-contents-and-unit-price)) |
+| group products (milk), contents per piece, unit price €/kg, amount per tap | product view (product name in **More → 🗃️ Products**) ([groups and contents](stock.md#groups-contents-and-unit-price)) |
 | see which details are still missing | **More → 🧹 Data care**: per product what is missing, all in one dialog |
 | see what a product did over time | **📜 History** – in the stock view, the barcode dialog, or **📜 History of …** on a card |
-| see the stock with minimum stock and prices | **More → 🗃️ Stock** |
+| see the stock with minimum stock and prices | **More → 🗃️ Products** |
 | count what is really there | **More → 📋 Stocktake**, or **📋 Start stocktake** in a compartment |
 | link a tag or print a label for a compartment | scan a new tag right at the compartment, or **More → 🏷 Compartments & tags** |
 | see what is opened and how long it still keeps | **Start → 🔓 Opened** (*opened … days ago*), the card shows *keeps … after opening* ([Opened packs](stock.md#opened-packs)); weekly with [Opened items](notifications.md#opened-items) |
@@ -58,11 +58,11 @@ Where do I find what, and who may do what? The details are on the linked pages.
 | be warned about recalls | automatically on the start page; push with **Running low, recalls, changes** ([Recall warnings](stock.md#recall-warnings)) |
 | see what has been lying around untouched | **More → 🧹 Data care → Long untouched** ([Data care](dashboard.md#data-care)) |
 | put away right away with an NFC tag on the fridge | scan a new tag and assign it as **quick access** ([Quick access](#quick-access)) |
-| be warned when the fridge or freezer is too warm | assign a temperature sensor in the area settings; warning on the start page ([Settings](reference.md#settings)) |
-| contribute products to Open Food Facts | **More → 🗃️ Stock →** product → **🌍 Send to Open Food Facts** 🔑 (account in the settings) ([Back to the community](troubleshooting.md#back-to-the-community)) |
+| be warned when the fridge or freezer is too warm | assign a temperature sensor in the place settings; warning on the start page ([Settings](reference.md#settings)) |
+| contribute products to Open Food Facts | **More → 🗃️ Products →** product → **🌍 Send to Open Food Facts** 🔑 (account in the settings) ([Back to the community](troubleshooting.md#back-to-the-community)) |
 | show Larder in your own Home Assistant dashboard (ready-made dashboard, cards, badges, buttons on the tile) | [A whole dashboard in one click](dashboard.md#a-whole-dashboard-in-one-click), [cards](dashboard.md#card-for-your-dashboards) |
 | build automations (e.g. a red light when something expires) | Larder's sensors ([Overview sensors](reference.md#overview-sensors)), actions and events ([For automations](automations.md#for-automations)) |
-| keep wine, tobacco or hobby supplies separate and hidden (without best-before dates) | **More → Edit areas** → area → **For: Genuss / Hobby**; then the **🍷 Genuss** tab ([Genuss / Hobby](areas.md#genuss--hobby)) |
+| keep wine, tobacco or hobby supplies separate and hidden (without best-before dates) | **More → Edit places** → place → **For: Genuss / Hobby**; then the **🍷 Genuss** tab ([Genuss / Hobby](areas.md#genuss--hobby)) |
 | see how much we rescue (rate, streak *🔥 nothing thrown away*) | **More → 📊 Statistics**, at the top ([Statistics](dashboard.md#statistics)) |
 | offers for what we need | Settings → Configure → **Offers, coupons and receipts** (sensors of a leaflet integration); 🏷 on the shopping list ([Offers](shopping.md#offers)) |
 | use recipes from Mealie | **📖 Recipes → 🥘 Mealie** (with the Mealie integration) ([Mealie](recipes.md#mealie-and-recipes-from-other-apps)) |
@@ -70,14 +70,16 @@ Where do I find what, and who may do what? The details are on the linked pages.
 | undo a booking | **↩ Undo** in the message right after (2 minutes) or **More → 📒 Journal** 🔑 ([Journal](dashboard.md#journal)) |
 | try Larder without installing it | the [online demo](https://yan14.github.io/ha-larder/?tour=1) with a short tour |
 | understand an error message or a log warning, report a bug | [Troubleshooting and reporting a bug](troubleshooting.md#troubleshooting-and-reporting-a-bug) |
-| change areas (with their storage kind), store sections (own ones too), sizes, own fields, kitchen equipment, export, settings | **More → Setup** 🔑 |
+| change places (with their storage kind), store sections (own ones too), sizes, own fields, kitchen equipment, export, settings | **More → Setup** 🔑 |
 | move over from Grocy, Paprika, Mealie, Tandoor or Cooklang | **More → Import** 🔑 |
 
-Everything that else there is is under **More**; on the **Larder** page **⚙ View → Grouped by** sorts by area, compartment or category.
+Everything that else there is is under **More**; on the **Larder** page **⚙ View → Grouped by** sorts by place, compartment or category.
 
-## Quick access
+<a id="quick-access"></a>
 
-Fixed links open Larder right at the step – one tap instead of four. **More → 📲 Quick access** shows them ready to copy:
+## Widget, shortcut, NFC
+
+Fixed links open Larder right at the step – one tap instead of four. **More → 📲 Widget, shortcut, NFC** shows them ready to copy:
 
 | Opens | In the app | In the browser |
 |---|---|---|
@@ -88,10 +90,10 @@ Fixed links open Larder right at the step – one tap instead of four. **More �
 
 - **iPhone:** in the *Shortcuts* app create a shortcut with the action **Open URL** and the link from the *In the app* column. Put it on the Home Screen as a widget, into Control Centre or on the Action button.
 - **Android:** the Home Assistant app has widgets and Quick Settings tiles that open a Home Assistant page (*Settings → Companion app → Widgets* or *Manage tiles*); enter `/larder?scan=putaway` as the path.
-- **NFC tag**, e.g. on the fridge: scan a new tag – Larder asks what it is – and under **📲 As a shortcut** choose what it opens. From then on the phone that scans it gets a push that opens exactly that (event `larder_shortcut_scanned` for your own automations). The tags are listed under **More → 📲 Quick access**, where you can remove them.
+- **NFC tag**, e.g. on the fridge: scan a new tag – Larder asks what it is – and under **📲 As a shortcut** choose what it opens. From then on the phone that scans it gets a push that opens exactly that (event `larder_shortcut_scanned` for your own automations). The tags are listed under **More → 📲 Widget, shortcut, NFC**, where you can remove them.
 - A widget that opens the camera **without** Home Assistant does not exist – Larder is not an app of its own. It always opens Home Assistant, but lands right in the scan.
 
-<p align="center"><img src="../images/dashboard-quick-en.png" width="250" alt="Quick access"></p>
+<p align="center"><img src="../images/dashboard-quick-en.png" width="250" alt="Widget, shortcut, NFC"></p>
 
 ## Who may do what
 
@@ -103,7 +105,7 @@ Fixed links open Larder right at the step – one tap instead of four. **More �
 | Add containers, link a tag to a container | | ✓ |
 | Link compartments with tags, print labels | ✓ | |
 | Selection and serial scan, moving, remembered estimates, export and import, settings | | ✓ |
-| Storage kind of areas, own store sections, choosing the shopping list in the first steps | | ✓ |
+| Storage kind of places, own store sections, choosing the shopping list in the first steps | | ✓ |
 | Read the journal / undo a booking | ✓ | ✓ (undo) |
 | AI features (recipe ideas, receipt, shopping photo, date, contents and voucher from a photo) | ✓ with [*AI for everyone in the household*](best-before.md#who-may-use-the-ai) | ✓ (with *AI Task*) |
 | Recipes into the recipe book (also from a photo, PDF or link), learned shelf lives | | ✓ |
@@ -116,7 +118,7 @@ No medicine cabinet, no prices? Under **Settings → Larder → Configure → Fe
 
 ## Food, household, pharmacy, vouchers
 
-The switch at the top of the **Larder** page shows one side at a time. Areas belong to one side (e.g. *Bathroom* → household) or both; see [Food, household or pharmacy](areas.md#food-household-or-pharmacy). Household items and medicines have their own, longer warnings and are not part of the daily summary of food; medicines have their [own reminder](notifications.md#medicines-expiring). *Vouchers* only appears once there is one.
+The switch at the top of the **Larder** page shows one side at a time. Places belong to one side (e.g. *Bathroom* → household) or both; see [Food, household or pharmacy](areas.md#food-household-or-pharmacy). Household items and medicines have their own, longer warnings and are not part of the daily summary of food; medicines have their [own reminder](notifications.md#medicines-expiring). *Vouchers* only appears once there is one.
 
 ## Several people
 
@@ -159,7 +161,7 @@ The names of your animals stay in the dashboard. They are in no action, event or
 
 ## Languages
 
-Larder follows the language of your Home Assistant user: **English**, **German**, **French** and **Dutch** – the dashboard, the cards, the settings, the notifications and speech, the reports and the shelf-life table (food names and area names like *réfrigérateur* or *koelkast* are recognised). Other languages fall back to English. The dashboard sends **your own** language (your Home Assistant profile) when it estimates a date: the words of your language come first (*pommes* are apples for a French user, chips for a German one) and the tip is in your language. Notifications, sensors and automations have no user and use the system language. For German and English, French and Dutch words are not used at all.
+Larder follows the language of your Home Assistant user: **English**, **German**, **French** and **Dutch** – the dashboard, the cards, the settings, the notifications and speech, the reports and the shelf-life table (food names and place names like *réfrigérateur* or *koelkast* are recognised). Other languages fall back to English. The dashboard sends **your own** language (your Home Assistant profile) when it estimates a date: the words of your language come first (*pommes* are apples for a French user, chips for a German one) and the tip is in your language. Notifications, sensors and automations have no user and use the system language. For German and English, French and Dutch words are not used at all.
 
 **One word for one thing**: an opened pack is called **opened** everywhere (*🫙 opened …*, *Opened items*, *Mark as opened*) – in German *angebrochen*, in French *entamé*, in Dutch *aangebroken*. "Open" only means open entries of a list.
 
@@ -196,7 +198,7 @@ These topics have a page of their own. Old links lead here.
 - <a id="larder-by-voice"></a>[Larder by voice](voice.md#larder-by-voice)
 - <a id="for-automations"></a>[For automations](automations.md#for-automations)
 - <a id="for-add-ons"></a>[For add-ons](automations.md#for-add-ons)
-- <a id="for-every-area"></a>[For every area](automations.md#for-every-area)
+- <a id="for-every-area"></a>[For every place](automations.md#for-every-area)
 - <a id="meal-plan-and-calendar"></a>[Meal plan and calendar](automations.md#meal-plan-and-calendar)
 - <a id="storing-safely-use-by-date-thawed-do-not-refreeze"></a>[Storing safely: use-by date, thawed, do not refreeze](best-before.md#storing-safely-use-by-date-thawed-do-not-refreeze)
 - <a id="notifications-which-blueprint-for-what"></a>[Notifications: which blueprint for what?](notifications.md#notifications-which-blueprint-for-what)

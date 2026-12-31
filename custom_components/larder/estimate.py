@@ -394,12 +394,12 @@ def _cap_note(days: int, language: str, own: bool) -> str:
     span = shelf_life.format_duration(days, language)
     lang = str(language or "en").lower()[:2]
     if lang == "de":
-        return f"Begrenzt auf die max. Lagerzeit des Bereichs ({span})." if own else f"KI-Schätzung auf {span} begrenzt."
+        return f"Begrenzt auf die max. Lagerzeit des Orts ({span})." if own else f"KI-Schätzung auf {span} begrenzt."
     if lang == "fr":
-        return f"Limité à la durée de stockage max. de la pièce ({span})." if own else f"Estimation de l'IA limitée à {span}."
+        return f"Limité à la durée de stockage max. du lieu ({span})." if own else f"Estimation de l'IA limitée à {span}."
     if lang == "nl":
-        return f"Begrensd tot de max. bewaartijd van de ruimte ({span})." if own else f"AI-schatting begrensd tot {span}."
-    return f"Capped at the area's max storage time ({span})." if own else f"AI estimate capped at {span}."
+        return f"Begrensd tot de max. bewaartijd van de plek ({span})." if own else f"AI-schatting begrensd tot {span}."
+    return f"Capped at the place's max storage time ({span})." if own else f"AI estimate capped at {span}."
 
 
 def _cap_table(result: shelf_life.TableResult, max_days: int | None, language: str) -> shelf_life.TableResult:

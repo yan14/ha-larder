@@ -55,7 +55,7 @@ The quickest way: **More → 🔔 Notifications** shows the name of your phone, 
 | [After cooking](recipes.md#cooking-mode) | some time after *Cooked* a reminder (dishwasher) or an action of your own (since 7.17) |
 | [Morning announcement](#shopping-putting-away-door-and-morning) | a speaker says what is for dinner, what is missing or has to thaw and what expires (since 7.47) |
 | [Shopping done](#shopping-putting-away-door-and-morning) | *Anna was at Rewe: 12 items. Still open: 3.*, with **Put away** (since 7.47) |
-| [Put away](#shopping-putting-away-door-and-morning) | one message with everything new, if you like only for one area or only without a date (since 7.47) |
+| [Put away](#shopping-putting-away-door-and-morning) | one message with everything new, if you like only for one place or only without a date (since 7.47) |
 | [Door open too long](#shopping-putting-away-door-and-morning) | when the fridge door stays open, with the temperature if you like (since 7.47) |
 | [Print label](scanning.md#print-a-label-right-away) | no message: hands new labels to your label printer (since 7.44) |
 
@@ -135,7 +135,7 @@ The blueprint sends a push when a product will soon [run low](stock.md#stock) an
 
 ### A single product
 
-**🔔 Tell me when it runs low** (since 7.55): open a product (🔍 Search → tap it → **📦 Stock & history**, or its name in the stock view) and tick your phone. Larder sends the push itself, without an automation and without an administrator:
+**🔔 Tell me when it runs low** (since 7.55): open a product (🔍 Search → tap it → **📦 Product & history**, or its name in the stock view) and tick your phone. Larder sends the push itself, without an automation and without an administrator:
 
 - when there is less than the minimum stock; without a minimum, when only one is left,
 - or when by consumption it lasts at most the *days until the next shopping trip*.
@@ -154,7 +154,7 @@ The blueprint **Larder – rescue list of the week** sends once a week (Sunday 1
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Frescue_list.yaml)
 
-**Freeze instead of throwing away**: something in the fridge that expires within 2 days and keeps in the freezer (the table has a freezer value) gets **🧊 Freeze** as a button in the daily summary's push per entry and in the rescue list. A tap moves it to the freezer area and gives it the freezer date of the table, counted from today.
+**Freeze instead of throwing away**: something in the fridge that expires within 2 days and keeps in the freezer (the table has a freezer value) gets **🧊 Freeze** as a button in the daily summary's push per entry and in the rescue list. A tap moves it to the freezer place and gives it the freezer date of the table, counted from today.
 
 ## Medicines expiring
 
@@ -166,7 +166,7 @@ For your own automations: `larder.get_expiring_medicines` (optional `days`, `inc
 
 ## At the fridge and the compartments
 
-Two blueprints: **fridge door reminder** – when the fridge door opens (a contact sensor) and something expires today or has expired, a speaker says *Please use up first: salmon, gouda* (optionally only for one area, at most once every few hours). **Say what is in a compartment** – when the NFC tag or QR label of a [compartment](scanning.md#compartments) is scanned, a speaker says what is in it (*Freezer · Drawer 2: salmon, peas*); optionally only for some compartments.
+Two blueprints: **fridge door reminder** – when the fridge door opens (a contact sensor) and something expires today or has expired, a speaker says *Please use up first: salmon, gouda* (optionally only for one place, at most once every few hours). **Say what is in a compartment** – when the NFC tag or QR label of a [compartment](scanning.md#compartments) is scanned, a speaker says what is in it (*Freezer · Drawer 2: salmon, peas*); optionally only for some compartments.
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Ffridge_door.yaml) [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fcompartment_announce.yaml)
 
@@ -175,7 +175,7 @@ Two blueprints: **fridge door reminder** – when the fridge door opens (a conta
 Four blueprints, all since 7.47:
 
 - **Shopping done** (`shopping_done`): when someone taps **🏁 Shopping done**, *Anna was at Rewe: 12 items, 34.50 €. Still open: 3.* comes with the button **Put away**. Enter whose phone it is under *Not when this person was shopping*, then your own shopping is not reported to you. Actions of your own work as well.
-- **Put away** (`put_away`): two minutes after the last thing one message with everything new, not one per pack. If you like only for some areas or only what has no best-before date yet. *Leisure / Hobby* is only included when you switch it on.
+- **Put away** (`put_away`): two minutes after the last thing one message with everything new, not one per pack. If you like only for some places or only what has no best-before date yet. *Leisure / Hobby* is only included when you switch it on.
 - **Door open too long** (`door_open`): a push or an announcement when the door contact is open longer than the chosen time, with the temperature if you choose a sensor. Three times at most, until the door is closed.
 - **Morning announcement** (`morning_briefing`): *Good morning. Today there is lasagne. Still missing for it: cheese. Salmon expires today.* On the chosen days and only when someone is home. It stays silent when there is nothing to say.
 

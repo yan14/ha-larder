@@ -151,7 +151,7 @@ _ARTICLES = re.compile(
     r"^(?:(?:the|a|an|some|any|der|die|das|den|dem|des|ein|eine|einen|einem|einer|noch|le|la|les|l'|un|une|des|du|de la|de|het|een|nog)\s+|l')+",
     re.IGNORECASE,
 )
-_CONTAINER_WORDS = r"(?:dose|box|container|beh[aä]lter|bo[iî]te|bak|doos|pot)"
+_CONTAINER_WORDS = r"(?:dose|box|container|beh[aä]lter|bo[iî]te|contenant|bak|doos|pot)"
 
 _MONTHS = {
     "de": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
@@ -178,7 +178,7 @@ _TEXT: dict[str, dict[str, Any]] = {
         "where": lambda name, places: f"{name}: {places}.",
         "first": lambda when: f"Das erste {when}.",
         "ask": lambda names: f"Welches meinst du: {names}? Sag bitte den ganzen Namen.",
-        "no_container": lambda q: f"Eine Dose {q} kenne ich nicht.",
+        "no_container": lambda q: f"Einen Behälter {q} kenne ich nicht.",
         "container_empty": lambda name: f"{name} ist leer.",
         "container": lambda name, content, until: f"In {name} ist {content}" + (f", haltbar bis {until}." if until else "."),
         "today_plan": lambda titles: f"Heute gibt es {titles}.",
@@ -216,7 +216,7 @@ _TEXT: dict[str, dict[str, Any]] = {
         "in_place": lambda place, items: f"{place}: {items}.",
         "in_place_empty": lambda place: f"{place}: Dort ist nichts eingetragen.",
         "frozen": lambda name, until: f"Okay, {name} ist eingefroren" + (f", haltbar bis {until}." if until else "."),
-        "no_freezer": "Es gibt keinen Bereich für den Gefrierschrank.",
+        "no_freezer": "Es gibt keinen Ort für den Gefrierschrank.",
         "not_frozen": lambda q: f"{q} ist nicht eingefroren.",
         "already_frozen": lambda name: f"{name} ist schon im Gefrierschrank.",
         "thawed": lambda name, until: f"Okay, {name} taut auf" + (f", verbrauchen bis {until}." if until else "."),
@@ -302,7 +302,7 @@ _TEXT: dict[str, dict[str, Any]] = {
         "in_place": lambda place, items: f"{place}: {items}.",
         "in_place_empty": lambda place: f"{place}: nothing is recorded there.",
         "frozen": lambda name, until: f"Okay, {name} is frozen" + (f", good until {until}." if until else "."),
-        "no_freezer": "There is no area for the freezer.",
+        "no_freezer": "There is no place for the freezer.",
         "not_frozen": lambda q: f"{q} is not frozen.",
         "already_frozen": lambda name: f"{name} is in the freezer already.",
         "thawed": lambda name, until: f"Okay, {name} is thawing" + (f", use by {until}." if until else "."),
@@ -350,7 +350,7 @@ _TEXT: dict[str, dict[str, Any]] = {
         "where": lambda name, places: f"{name} : {places}.",
         "first": lambda when: f"Le premier {when}.",
         "ask": lambda names: f"Lequel veux-tu dire : {names} ? Dis le nom complet, s'il te plaît.",
-        "no_container": lambda q: f"Je ne connais pas de boîte {q}.",
+        "no_container": lambda q: f"Je ne connais pas de contenant {q}.",
         "container_empty": lambda name: f"{name} est vide.",
         "container": lambda name, content, until: f"Dans {name}, il y a {content}" + (f", à consommer avant le {until}." if until else "."),
         "today_plan": lambda titles: f"Aujourd'hui, c'est {titles}.",
@@ -474,7 +474,7 @@ _TEXT: dict[str, dict[str, Any]] = {
         "in_place": lambda place, items: f"{place}: {items}.",
         "in_place_empty": lambda place: f"{place}: daar staat niets.",
         "frozen": lambda name, until: f"Oké, {name} is ingevroren" + (f", houdbaar tot {until}." if until else "."),
-        "no_freezer": "Er is geen ruimte voor de vriezer.",
+        "no_freezer": "Er is geen plek voor de vriezer.",
         "not_frozen": lambda q: f"{q} is niet ingevroren.",
         "already_frozen": lambda name: f"{name} zit al in de vriezer.",
         "thawed": lambda name, until: f"Oké, {name} ontdooit" + (f", opmaken tot {until}." if until else "."),
@@ -896,11 +896,11 @@ async def _how_much(hass, slots, lang, text) -> Answer:
 
 _HOW_MUCH_WORDS = {
     "de": {"opened": ("eine angebrochene Packung", "{n} angebrochene Packungen"), "full": ("eine volle", "{n} volle"),
-           "full_only": ("eine volle Packung", "{n} volle Packungen"), "box": ("eine Dose", "{n} Dosen"), "and": " und "},
+           "full_only": ("eine volle Packung", "{n} volle Packungen"), "box": ("ein Behälter", "{n} Behälter"), "and": " und "},
     "en": {"opened": ("one opened pack", "{n} opened packs"), "full": ("one full", "{n} full"),
            "full_only": ("one full pack", "{n} full packs"), "box": ("one container", "{n} containers"), "and": " and "},
     "fr": {"opened": ("un paquet entamé", "{n} paquets entamés"), "full": ("un plein", "{n} pleins"),
-           "full_only": ("un paquet plein", "{n} paquets pleins"), "box": ("une boîte", "{n} boîtes"), "and": " et "},
+           "full_only": ("un paquet plein", "{n} paquets pleins"), "box": ("un contenant", "{n} contenants"), "and": " et "},
     "nl": {"opened": ("één aangebroken verpakking", "{n} aangebroken verpakkingen"), "full": ("één volle", "{n} volle"),
            "full_only": ("één volle verpakking", "{n} volle verpakkingen"), "box": ("één bak", "{n} bakken"), "and": " en "},
 }

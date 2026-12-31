@@ -44,11 +44,11 @@ After an update with new sentences, import the blueprint **Larder by voice** aga
 | *Next step* · *How much flour do I need?* · *Cooking timer 10 minutes for pasta* | in the [cooking mode](recipes.md#cooking-mode) (since 7.1) |
 | *I ate 2 yoghurts* · *200 grams of flour used up* · *half of the chili* | amounts and number words (*two*, *box three*); half a container stays as it is (since 7.2) |
 | *I bought milk* · *Put 2 packs of pasta in the basement* | put away like **📥 Put away** – at the usual place or the one said, ticks off the shopping list; new things are under *Recently put away* (since 7.2) |
-| *What do we have in the fridge?* · *What is stored in the basement shelf?* | the contents of an area or compartment, what expires first first (since 7.2) |
+| *What do we have in the fridge?* · *What is stored in the basement shelf?* | the contents of a place or compartment, what expires first first (since 7.2) |
 | *I froze the chili* · *I took the minced meat out to thaw* | like **🧊 Freeze** or **Thawed** in the dashboard (since 7.2) |
 | *How long does opened cream keep?* · *How long does minced meat keep in the fridge?* | from the shelf-life table, without AI (since 7.2) |
 | *Undo that* | takes back your last booking by voice of the last 10 minutes – only your own (since 7.2) |
-| *What is here?* · *What expires here?* · *Put the butter here* | "here" is the speaker's area (Voice PE or a satellite with an area); bookings prefer what is in that area (since 7.5) |
+| *What is here?* · *What expires here?* · *Put the butter here* | "here" is the place of the speaker (Voice PE or a satellite with a place); bookings prefer what is in that place (since 7.5) |
 | *What's for dinner tomorrow?* · *What are we eating on Friday?* · *What is planned this week?* | from the [meal plan](meal-plan.md#meal-plan) (since 7.6) |
 | *Plan lasagne for Friday* · *Move the curry to tomorrow* | a recipe of the book (or just the name) for the day; if the day is taken it is added and the satellite asks *Drop pizza?* (since 7.6) |
 | *We cooked* · *I cooked the lasagne* | like **✓ Cooked** on today's dish (since 7.6) |

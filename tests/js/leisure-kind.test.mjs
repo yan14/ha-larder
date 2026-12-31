@@ -68,7 +68,7 @@ test("several leisure areas: the area has to be chosen; a new product there is a
   $(el, '[data-role="putaway-save"]').click();
   await flush();
   assert.equal(sent("put_away_save").length, 0);
-  assert.match($(el, "form.dialog").textContent, /Bitte bei „Stral Orang Tik Tak“ noch den Genuss-Bereich wählen/);
+  assert.match($(el, "form.dialog").textContent, /Bitte bei „Stral Orang Tik Tak“ noch den Ort für Genuss wählen/);
   const there = await open({ rows: [{ ...ROW, area_id: "shisha", leisure: true }] });
   await there.el.openPutAwayList(["n1"], { newIds: ["n1"] });
   assert.equal($(there.el, '[data-f="pa-kind"]').value, "leisure");

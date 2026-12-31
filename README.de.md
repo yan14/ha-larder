@@ -4,7 +4,7 @@
 
 🇩🇪 Deutsch · [🇬🇧 English](README.md)
 
-**Larder weiß, was in Kühlschrank, Gefrierschrank, Vorratsschrank und Haushalt liegt.** Es erinnert dich, bevor etwas abläuft, hält die Einkaufsliste aktuell und hilft, weniger wegzuwerfen – mit eigenem Dashboard in Home Assistant, gemacht fürs Handy. Spezialdosen brauchst du nicht.
+**Larder weiß, was in Kühlschrank, Gefrierschrank, Vorratsschrank und Haushalt liegt.** Es erinnert dich, bevor etwas abläuft, hält die Einkaufsliste aktuell und hilft, weniger wegzuwerfen – mit eigenem Dashboard in Home Assistant, gemacht fürs Handy. Spezialbehälter brauchst du nicht.
 
 ▶ **[Online ausprobieren](#online-ausprobieren)** · [Installation](#installation) · [Dokumentation](#dokumentation)
 
@@ -22,7 +22,7 @@
 - 🛒 **Einkaufen** nach den Abteilungen deines Ladens, auch ohne Netz; Abgehaktes liegt gleich im Vorrat
 - 🍳 **Kochen und planen** – Rezepte, die zum Vorrat passen, Kochmodus und Wochenplan
 - 🧻 **Haushalt** – Klopapier, Batterien, Filterwechsel, Medikamente, Gutscheine, Geräte mit Garantie
-- 🥡 **Dosen wiederfinden** – mit QR-Code oder NFC-Tag, z. B. Zwilling Fresh & Save (optional)
+- 🥡 **Behälter wiederfinden** – mit QR-Code oder NFC-Tag, z. B. Zwilling Fresh & Save (optional)
 - 🗣 **Per Sprache** fragen und buchen: *Haben wir noch Milch?*
 
 **[Alle Funktionen →](docs/de/features.md)**
@@ -52,7 +52,7 @@ Larder taucht nicht auf, oder du kommst von „Zwilling Food Storage“? Siehe [
 
 Das Dashboard **Larder** steht sofort in der Seitenleiste. **🚀 Los geht's** auf der Startseite führt dich durch:
 
-1. **Bereiche prüfen** – was ist Kühlschrank, Gefrierschrank, Vorrat?
+1. **Orte prüfen** – was ist Kühlschrank, Gefrierschrank, Vorrat?
 2. **Einkaufsliste wählen**, wenn du eine in Home Assistant hast.
 3. **📥 Einkauf einräumen** – Strichcodes scannen, das MHD wird vorgeschlagen.
 4. **🔔 Benachrichtigungen** – jeden Tag eine Push mit dem, was bald abläuft.
@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
-> **7.56:** **📍 Alle räumen Dosen um**, nicht mehr nur Administratoren, und große Schrift passt auf jede Seite.
+> **7.57:** **💬 Klarere Wörter** – *Behälter*, *Ort* und *Produkte*; eure eigenen Namen bleiben.
+>
+> **7.56:** **📍 Alle räumen Behälter um**, nicht mehr nur Administratoren, und große Schrift passt auf jede Seite.
 >
 > **7.55:** **🔔 Bescheid sagen, wenn es knapp wird** – Push für einzelne Produkte, und ⚙ Einstellungen dort, wo man sie braucht.
->
-> **7.54:** **🧹 Wieder übersichtlich** – die Liste zuerst, 📤 Entnehmen, eigene Startseite, Suche und Favoriten unter *Mehr*.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 
@@ -74,12 +74,12 @@ Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 | Seite | Darum geht es |
 |---|---|
 | [Installation und erste Schritte](docs/de/installation.md) | Sonderfälle, Umstieg, Einrichtung im Detail |
-| [**Gut zu wissen**](docs/de/gut-zu-wissen.md) | wo finde ich was, Schnellzugriff, wer darf was |
+| [**Gut zu wissen**](docs/de/gut-zu-wissen.md) | wo finde ich was, Widget, Kurzbefehl, NFC, wer darf was |
 | [Alle Funktionen](docs/de/features.md) | die ganze Liste nach Themen |
 | [Einräumen](docs/de/putting-away.md) | Strichcode, Kassenbon, Foto, von Hand |
-| [Vorrat: Beutel und Packungen](docs/de/stock.md) | Bestand, Entnehmen, Angebrochenes, Gewichte, Gruppen, Rückrufe, Notvorrat |
-| [Dosen](docs/de/containers.md) | anlegen, befüllen, Vorkochen, Nährwerte |
-| [Bereiche und Fächer](docs/de/areas.md) | Lagerart, wofür ein Bereich da ist, Genuss / Hobby |
+| [Vorrat: Beutel und Packungen](docs/de/stock.md) | Produkte, Entnehmen, Angebrochenes, Gewichte, Gruppen, Rückrufe, Notvorrat |
+| [Behälter](docs/de/containers.md) | anlegen, befüllen, Vorkochen, Nährwerte |
+| [Orte und Fächer](docs/de/areas.md) | Lagerung, wofür ein Ort da ist, Genuss / Hobby |
 | [Inventur](docs/de/stocktake.md) | zählen, Pause, zu zweit, Inhaltsliste drucken |
 | [MHD-Schätzung](docs/de/best-before.md) | woher das MHD kommt, sicher lagern, weniger wegwerfen |
 | [Einkaufen](docs/de/shopping.md) | Einkaufsliste, im Laden, Angebote, Nachkaufen |

@@ -604,7 +604,7 @@ test("5.3.1: barcode dialog opens the card and transfers; transfer into a new co
   // transfer into a container right from the barcode dialog (the only empty one is d5)
   await el.takeByCode("4000000000001");
   form.querySelector('[data-role="code-transfer"]').click();
-  assert.equal(form.querySelector("h2").textContent, "In Dose umfüllen");
+  assert.equal(form.querySelector("h2").textContent, "In Behälter umfüllen");
   assert.ok(form.querySelector('[data-role="transfer-new"]'));
   // a new container: created through the add dialog, then the pack goes into it
   let opened = null;

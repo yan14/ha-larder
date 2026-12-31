@@ -39,8 +39,8 @@ Settings → Devices & services → **Larder** → **Configure** on the main ent
 | Diets in the household | none | Vegan, vegetarian, gluten-free, lactose-free, kosher, halal – AI recipes and the week suggestion keep to them (since 6.15.1), see [Recipe book](recipes.md#recipe-book) |
 | Thawing: days ahead | 1 | Thaw reminder for frozen containers of a planned dish, see [Meal plan](meal-plan.md#meal-plan) |
 | Start in time | on | Reminds of planned dishes with a long waiting time (since 7.50), see [Start in time](meal-plan.md#start-in-time) |
-| Stock: days until the next shopping trip | 7 days | How many days of use the suggested minimum stock covers and when a product is *running low*, see [Stock](stock.md#stock) |
-| Running low: add to the shopping list right away | off | Products running low go onto the shopping list at once, see [Stock](stock.md#stock) |
+| Stock: days until the next shopping trip | 7 days | How many days of use the suggested minimum stock covers and when a product is *running low*, see [Products](stock.md#stock) |
+| Running low: add to the shopping list right away | off | Products running low go onto the shopping list at once, see [Products](stock.md#stock) |
 | Goal: thrown away below … % | 0 (none) | Monthly goal for the share thrown away (since 6.17): start page, statistics, monthly report and weekly review show how it stands, see [Statistics](dashboard.md#statistics) |
 | Monthly budget | 0 (none) | Budget per month for food and household (since 7.19), see [Statistics](dashboard.md#statistics) |
 | Recall warnings (lebensmittelwarnung.de) | on | Compare public recalls with the stock, see [Recall warnings](stock.md#recall-warnings) |
@@ -54,13 +54,13 @@ Settings → Devices & services → **Larder** → **Configure** on the main ent
 | Features: medicine cabinet, vouchers, household items, prices, meal plan, recipes, product pictures (since 6.24), purpose and reason (since 7.22), calories in the statistics, pets (since 7.24) and [appliances and warranties](appliances.md) (since 7.34) | all on, only pets off | Since 6.16: what is off disappears from the dashboard (tabs, tiles, adding, More) and from the reminders; the data stays and is back when switched on, see [Hiding features](good-to-know.md#hiding-features) |
 | Community: user name, password | empty | Open Food Facts account (also used for Open Prices), since 6.19, see [Back to the community](troubleshooting.md#back-to-the-community) |
 | Community: test server | on | Everything goes to the test servers of Open Food Facts and Open Prices, not into the real databases |
-| Shopping list for Genuss / Hobby (Shopping) | empty | Products from [leisure areas](areas.md#genuss--hobby) go onto this list (since 7.13) |
+| Shopping list for Genuss / Hobby (Shopping) | empty | Products from [leisure places](areas.md#genuss--hobby) go onto this list (since 7.13) |
 | Shopping list for pets (Shopping) | empty | Food and litter go onto this list while [pets](good-to-know.md#pets) is on; empty = household list (since 7.24) |
 | Mealie meal plan in the week plan (Recipes & meal plan) | off | With the Mealie integration the Mealie meal plan shows in the week plan, see [Mealie](recipes.md#mealie-and-recipes-from-other-apps) (since 7.10) |
 | Milestones | on | Milestones for the household in the statistics (*50 things rescued*), see [Statistics](dashboard.md#statistics) (since 7.12) |
 | Offer, coupon and receipt sensors (Offers, coupons and receipts) | empty | Sensors of a leaflet or shop integration, see [Offers](shopping.md#offers) (since 7.11) |
 | AI for everyone in the household (Advanced) | off | Non-administrators get the ✨ buttons too, see [Who may use the AI](best-before.md#who-may-use-the-ai) (since 6.38) |
-| Event for every stock change (Advanced) | off | Fires `larder_inventory_changed` for food, household and medicine cabinet, see [For every area](automations.md#for-every-area) (since 7.23) |
+| Event for every stock change (Advanced) | off | Fires `larder_inventory_changed` for food, household and medicine cabinet, see [For every place](automations.md#for-every-area) (since 7.23) |
 
 The order of the [store sections](shopping.md#store-sections) is set in the dashboard under **More → 🏪 Store sections**.
 
@@ -72,22 +72,22 @@ Larder shows hints under **Settings → System → Repairs** when containers nee
 
 | Hint | When |
 |---|---|
-| **Containers without an area** | A container has no area, so the estimate does not know where the food is stored. |
+| **Containers without a place** | A container has no place, so the estimate does not know where the food is stored. |
 | **Filled containers without a best-before date** | A container has contents but no date. It then appears neither in the daily summary nor in the calendar. |
 | **Containers expired more than 7 days ago** | Time to empty them. |
-| **Larder 4.0: assign areas to food and household** | After the update to 4.0, as long as Larder can suggest a use for at least one area (see [Food or household](areas.md#food-household-or-pharmacy)). **Fix** adds the suggested labels. |
+| **Larder 4.0: assign places to food and household** | After the update to 4.0, as long as Larder can suggest a use for at least one place (see [Food or household](areas.md#food-household-or-pharmacy)). **Fix** adds the suggested labels. |
 
 A hint disappears by itself as soon as no container is affected any more (checked on every change and once a day). You can switch the hints off in the [settings](#settings) ("Repair hints").
 
 **Fix** opens a dialog right in the repairs:
 
-- **without an area**: one area field per container, saving assigns them,
+- **without a place**: one place field per container, saving assigns them,
 - **without a best-before date**: estimates the date for all of them (what the estimate does not know stays in the hint),
 - **expired long ago**: tick containers and empty them; they go into the history as thrown away.
 
 **Learn more** opens the Larder dashboard: one container directly, several on the **Larder** page filtered to exactly these (`/larder?problem=noarea`, `nodate` or `longexpired`).
 
-**Temperature warning.** If an area with a **temperature sensor** (Settings → Areas → area → temperature sensor) is a freezer, fridge or 0 °C drawer by its name or label, Larder warns when it stays too warm: freezer above −12 °C for 30 minutes, fridge above 8 °C or 0 °C drawer above 6 °C for 60 minutes. The repair hint lists the filled containers there; the event `larder_temperature_warning` (`area_id`, `area`, `temperature`, `limit`, `containers`) is for your own push or siren, `larder_temperature_ok` follows when it is cold again (1 °C below the limit). Since 7.40 both events also have `language`. When only the sensor fails, `larder_temperature_ok` is no longer fired. Switch it off with the setting **Temperature warning**. What to do with the food then: [Too warm and power cut](notifications.md#too-warm-and-power-cut).
+**Temperature warning.** If a place with a **temperature sensor** (Settings → Areas → area → temperature sensor) is a freezer, fridge or 0 °C drawer by its name or label, Larder warns when it stays too warm: freezer above −12 °C for 30 minutes, fridge above 8 °C or 0 °C drawer above 6 °C for 60 minutes. The repair hint lists the filled containers there; the event `larder_temperature_warning` (`area_id`, `area`, `temperature`, `limit`, `containers`) is for your own push or siren, `larder_temperature_ok` follows when it is cold again (1 °C below the limit). Since 7.40 both events also have `language`. When only the sensor fails, `larder_temperature_ok` is no longer fired. Switch it off with the setting **Temperature warning**. What to do with the food then: [Too warm and power cut](notifications.md#too-warm-and-power-cut).
 
 ## Reference
 
@@ -100,14 +100,14 @@ Every container becomes a device (identified by its ID, the `cc` parameter of a 
 | **Filled on** | `datetime` | When was the container filled? |
 | **Best before** | `date` | Best-before date (MHD) |
 | **Contents** | `text` | What is in the container? Attributes: `category` and, if known, the [nutrition](containers.md#nutrition) (`kcal_100g`, `kcal_portion`, `nutri_score`, `allergens`, `nutrients`, `brand`, `package`, `ean`) Since 7.15 also the [weights](stock.md#fill-level-and-weights): `tare_grams`, `gross_grams`, `net_grams`, `weights_source` (per value `entered`, `calculated`, `remembered`, `package` …), `left_grams` and `fill_level` (%). |
-| **Compartment** | `text` | Optional place inside the area, e.g. "drawer 2". Kept when emptying; cleared when a flexible container goes back to its storage place |
+| **Compartment** | `text` | Optional spot in the place, e.g. "drawer 2". Kept when emptying; cleared when a flexible container goes back to its place |
 | **Empty container** | `button` | Resets the whole container: **Contents** become empty, **Best before** and **Filled on** are cleared. **Vacuum** is deliberately kept, it is a property of the container, not of its contents |
 | **Quantity** | `number` | How much is in the container, e.g. 4 (0 = not specified). Reset by **Empty container** |
 | **Unit** | `select` | Unit of the quantity: portions (default), pieces, slices, grams or milliliters. Reset to portions by **Empty container**. Both show up in the dashboard, the fill dialog, the `get_expiring` result and the recipe ideas. Tip: use *portions* for finished dishes (chili, soup) and *pieces* or *slices* for countable food (eggs, ham) |
 | **Vacuum** | `switch` | Is the container vacuum-sealed? On by default for new containers; change the preset under **Configure** if most of your boxes are not vacuum-sealed. Used for the estimate |
 | **Shopping list** | `switch` | Should the contents go onto your shopping list when the container is emptied? Off by default, per container, and kept by **Empty container**. Only has an effect once a list is chosen under **Configure**, see [Shopping list](shopping.md#setting-up-the-shopping-list) |
-| **Flexible storage place** | `switch` | For containers that move around (fridge one day, 0 °C drawer the next). Off by default. When on, the fill dialog asks for the area, and **Empty container** puts the container back into the **storage place after emptying**. Kept by **Empty container** |
-| **Storage place after emptying** | `select` | The area a flexible container goes back to when it is emptied (or *stays where it is*). Only used when **Flexible storage place** is on. The area ID is in the attribute `area_id`, so renaming the area does no harm |
+| **Flexible storage place** | `switch` | For containers that move around (fridge one day, 0 °C drawer the next). Off by default. When on, the fill dialog asks for the place, and **Empty container** puts the container back into the **place after emptying**. Kept by **Empty container** |
+| **Storage place after emptying** | `select` | The place a flexible container goes back to when it is emptied (or *stays where it is*). Only used when **Flexible storage place** is on. The place ID is in the attribute `area_id`, so renaming the place does no harm |
 | **Days until best before** | `sensor` | Days left until the best-before date (negative = expired). The attribute `status` is `ok`, `soon` (3 days or less, see [Settings](#settings)), `expired` or `none` |
 | **QR code** | `image` | The container's QR code as an image: scanning it with the camera app opens the container in the Larder dashboard, see [Your own QR codes](scanning.md#your-own-qr-codes) |
 
@@ -145,7 +145,7 @@ Since 6.21 also: `todo.larder_meal_plan` (the meal plan as a to-do list, ticking
 |---|---|
 | `larder.estimate_best_before` | Estimate the best-before date of a container, see [Using it](best-before.md#using-it) |
 | `larder.clear_best_before` / `larder.clear_filled_at` | Clear a single date |
-| `larder.mark_opened` / `larder.mark_thawed` | Shorten the best-before date after opening or thawing (`days` optional). Since 7.13 `mark_opened` also takes `product` instead of a target (optionally an area or device): it opens the closed pack that runs out first and answers with product, area, device, date entity and new best-before date (`already_open` when one is open already) |
+| `larder.mark_opened` / `larder.mark_thawed` | Shorten the best-before date after opening or thawing (`days` optional). Since 7.13 `mark_opened` also takes `product` instead of a target (optionally a place or device): it opens the closed pack that runs out first and answers with product, place, device, date entity and new best-before date (`already_open` when one is open already) |
 | `larder.get_expiring` | List what expires soon, with a ready-made text, see [Daily summary](notifications.md#daily-summary) |
 | `larder.get_expiring_medicines` | The same for medicines, household items with a date and vouchers, see [Medicines expiring](notifications.md#medicines-expiring) |
 | `larder.suggest_recipes` | [Recipe ideas](recipes.md#recipe-ideas) from what expires soon, from all or from selected containers |
@@ -163,8 +163,8 @@ Since 6.21 also: `todo.larder_meal_plan` (the meal plan as a to-do list, ticking
 | `larder.mealie_ideas` | Mealie recipes that use what expires soon – without AI, with `summary` and `speech` (since 7.10), see [Mealie](recipes.md#mealie-and-recipes-from-other-apps) |
 | `larder.get_barcodes` | Own [barcode list](scanning.md#barcode-list) with brand, name, `pack_grams`, `aromas` and `in_stock`, also for what is used up; optionally only one `ean`; administrators only, automations and integrations may (since 7.31) |
 | `larder.get_appliances` | Appliances whose warranty ends soon (or all), with a ready text, see [Appliances and warranties](appliances.md) |
-| `larder.get_stock` | Stock of the *leisure / hobby* areas with brand, grams and the amount per area, administrators only (since 7.9); since 7.13 with `containers` per area (`device_id`, `date_entity_id`, best-before, opened, amount), since 7.15 with `tare_grams`, `gross_grams`, `net_grams`, `weights_source`, `left_grams` and `fill_level`, since 7.15.1 with `opened_on` (the day it was opened) and `price`, `price_source`, `store` (price per pack; the product carries `price` and `price_source`); grams count opened packs with what is left, see [For automations](automations.md#for-automations); since 7.16 with `pack_grams`, barcode, put-away date, minimum stock, use and prices, see [For add-ons](automations.md#for-add-ons); since 7.23 with `scope` food and household too, [For every area](automations.md#for-every-area) |
-| `larder.get_history` | What was taken out of *Genuss / Hobby*, with grams, note and `undo_id`; optional `product`, `area_id`, `since`, `limit`; administrators only (since 7.16), see [For add-ons](automations.md#for-add-ons); since 7.23 with `scope` food and household too, [For every area](automations.md#for-every-area) |
+| `larder.get_stock` | Stock of the *leisure / hobby* places with brand, grams and the amount per place, administrators only (since 7.9); since 7.13 with `containers` per place (`device_id`, `date_entity_id`, best-before, opened, amount), since 7.15 with `tare_grams`, `gross_grams`, `net_grams`, `weights_source`, `left_grams` and `fill_level`, since 7.15.1 with `opened_on` (the day it was opened) and `price`, `price_source`, `store` (price per pack; the product carries `price` and `price_source`); grams count opened packs with what is left, see [For automations](automations.md#for-automations); since 7.16 with `pack_grams`, barcode, put-away date, minimum stock, use and prices, see [For add-ons](automations.md#for-add-ons); since 7.23 with `scope` food and household too, [For every place](automations.md#for-every-area) |
+| `larder.get_history` | What was taken out of *Genuss / Hobby*, with grams, note and `undo_id`; optional `product`, `area_id`, `since`, `limit`; administrators only (since 7.16), see [For add-ons](automations.md#for-add-ons); since 7.23 with `scope` food and household too, [For every place](automations.md#for-every-area) |
 | `larder.transfer` | Move a part in g or ml into a container, not as consumption (since 7.39.1) |
 | `larder.undo` | Take back a booking by its `undo_id`, administrators only (since 7.16) |
 | `larder.voice` | Answer a spoken question or carry out a spoken booking, returns `speech` (since 7.0); with `satellite`/`device_id` follow-up questions on the satellite and "here" (since 7.5, the question also as `ask`); `day` for the week plan (since 7.6), see [Larder by voice](voice.md#larder-by-voice) |
@@ -174,7 +174,7 @@ Since 6.21 also: `todo.larder_meal_plan` (the meal plan as a to-do list, ticking
 
 Items of `larder.get_expiring` carry `kind` (`container`, `bag`, `pack`). If the sticker of a bag that was already emptied is scanned, `larder_dose_scanned` fires with `retired: true` and a `message` instead of `cc` and `device_id`.
 
-`larder_stock_changed` (since 7.16) reports every change in a *Genuss / Hobby* area, see [For add-ons](automations.md#for-add-ons). `larder_inventory_changed` (since 7.23, off by default) reports the same for all other areas, see [For every area](automations.md#for-every-area).
+`larder_stock_changed` (since 7.16) reports every change in a *Genuss / Hobby* place, see [For add-ons](automations.md#for-add-ons). `larder_inventory_changed` (since 7.23, off by default) reports the same for all other places, see [For every place](automations.md#for-every-area).
 
 The event `larder_dose_scanned` (`cc`, `device_id`, `name`, `scanned_by`) fires when a linked [NFC tag](scanning.md#nfc-tags) or one of [your own QR codes](scanning.md#your-own-qr-codes) is scanned (then with `source: qr`). `larder_temperature_warning` and `larder_temperature_ok` belong to the [temperature warning](#repairs), `larder_compartment_scanned` to [compartments](scanning.md#compartments), `larder_running_low`, `larder_recall` and `larder_replace_due` to [running low and recalls](notifications.md#running-low-and-recalls); since 7.15 `larder_running_low` also fires below the [minimum amount](stock.md#fill-level-and-weights) (`reason: amount`, `amount`, `unit`, `min_amount`). `larder_auto_reorder` (`name`, `item`, `lasts_days`) fires when a product goes onto the list [by its consumption](stock.md#stock), `larder_notification_action_done` after a button in a [push](notifications.md#daily-summary). Since 6.20: `larder_shopping_started` (`user_id`, `user`, `store`, `open`, `title`, `message`, `url`) on **📣 I am going shopping** ([shopping together](shopping.md#shopping-together)), `larder_shortcut_scanned` (`tag_id`, `action`, `url`, `scanned_by`) when a [quick-access tag](good-to-know.md#quick-access) is scanned. Since 6.22: `larder_battery_low` (`device_id`, `name`, `level`, `type`, `count`, `in_stock`) and `larder_charge_due` (`id`, `name`, `last`, `overdue_days`, `cycles`), see [batteries & rechargeables](household.md#batteries--rechargeables). Since 6.26: `larder_stocktake_due` (`area_id`, `compartment`, `place`, `count`, `last_checked`, `days`, `url`, `title`, `message`, `button`), see [Stocktake](stocktake.md#stocktake). Since 6.28 `larder_battery_low` and `larder_charge_due` also carry `title`, `message` and `url` (for the *batteries & rechargeables* blueprint). Since 6.31: `larder_change_scanned` (`key`, `name`, `last`, `scanned_by`) when the tag of a [change](household.md#changes) is scanned; `larder_replace_due` also carries `key`, `months`, `due_by` (`date` or `sensor`) and `url`.
 
@@ -183,7 +183,7 @@ Since 7.17, for automations with the trigger *Event*:
 | Event | When | Data |
 |---|---|---|
 | `larder_cooked` | after *Cooked* (recipe, week plan, voice, `larder.cooked`) | `recipe`, `recipe_id`, `servings`, `who`, `user_id`, `emptied`, `undo_id`, `undo_action` (since 7.23) |
-| `larder_put_away` | something new came into the stock (per entry; not when moving or undoing) | `product`, `brand`, `count`, `kind`, `area`, `area_id`, `compartment`, `best_before`, `device_id`, `name`, `who`, `user_id`, `leisure` (*Genuss / Hobby* area); since 7.47 `best_before` is right for new packs as well, plus `title` and `recent` (everything added since the last pause of two minutes) |
+| `larder_put_away` | something new came into the stock (per entry; not when moving or undoing) | `product`, `brand`, `count`, `kind`, `area`, `area_id`, `compartment`, `best_before`, `device_id`, `name`, `who`, `user_id`, `leisure` (*Genuss / Hobby* place); since 7.47 `best_before` is right for new packs as well, plus `title` and `recent` (everything added since the last pause of two minutes) |
 | `larder_label_print` | a label is to be printed after putting away, only with the feature [Print a label right away](scanning.md#print-a-label-right-away) | `print_id`, `image_url`, `width`, `height`, `product`, `best_before_text`, `stored_text`, `place`, `qr`, `reason` … |
 | `larder_low_alert` (since 7.55) | a product with **🔔 Tell me** runs low | `name`, `count`, `min`, `lasts_days`, `phones`, `title`, `message` |
 | `larder_shopping_done` | **🏁 Shopping done** on the Shopping page | `store`, `count`, `total` (as far as prices are known), `open`, `who`, `user_id`; since 7.47 `title`, `message`, `button`, `url` |

@@ -217,7 +217,7 @@ _MONTH_TEXT: dict[str, dict[str, Any]] = {
         "before": lambda b: f" (Vormonat {b} %)",
         "value": lambda m: f"💶 ca. {m} weggeworfen",
         "top": lambda names: f"Am häufigsten weggeworfen: {names}",
-        "speech": lambda label, f, e, eaten, thrown: f"Im {label} wurden {f} Dosen befüllt und {e} geleert. {eaten} davon wurden gegessen und {thrown} weggeworfen.",
+        "speech": lambda label, f, e, eaten, thrown: f"Im {label} wurden {f} Behälter befüllt und {e} geleert. {eaten} davon wurden gegessen und {thrown} weggeworfen.",
         "trend": {
             "better": lambda w, b: f" Das sind {w} Prozent, weniger als im Vormonat mit {b} Prozent.",
             "worse": lambda w, b: f" Das sind {w} Prozent, mehr als im Vormonat mit {b} Prozent.",
@@ -249,7 +249,7 @@ _MONTH_TEXT: dict[str, dict[str, Any]] = {
         "before": lambda b: f" (mois précédent {b} %)",
         "value": lambda m: f"💶 environ {m} jetés",
         "top": lambda names: f"Le plus jeté : {names}",
-        "speech": lambda label, f, e, eaten, thrown: f"En {label}, {f} boîtes ont été remplies et {e} vidées. {eaten} ont été mangées et {thrown} jetées.",
+        "speech": lambda label, f, e, eaten, thrown: f"En {label}, {f} contenants ont été remplis et {e} vidés. {eaten} ont été mangés et {thrown} jetés.",
         "trend": {
             "better": lambda w, b: f" Cela fait {w} pour cent, moins que les {b} pour cent du mois précédent.",
             "worse": lambda w, b: f" Cela fait {w} pour cent, plus que les {b} pour cent du mois précédent.",

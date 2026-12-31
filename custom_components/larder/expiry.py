@@ -85,7 +85,7 @@ _TEXT = {
         "today": "heute",
         "tomorrow": "morgen",
         "in_days": lambda d: f"in {d} Tagen",
-        "unnamed": "Dose",
+        "unnamed": "Behälter",
         "opened_for": lambda d: "seit heute angebrochen" if d == 0 else f"seit {d} {'Tag' if d == 1 else 'Tagen'} angebrochen" if d < 14 else f"seit {round(d / 7)} Wochen angebrochen",
         "units": {
             "portions": lambda n: "1 Portion" if n == 1 else f"{n} Portionen",
@@ -155,7 +155,7 @@ _TEXT = {
         "today": "aujourd'hui",
         "tomorrow": "demain",
         "in_days": lambda d: f"dans {d} jours",
-        "unnamed": "Boîte",
+        "unnamed": "Contenant",
         "opened_for": lambda d: "entamé aujourd'hui" if d == 0 else f"entamé depuis {d} {'jour' if d == 1 else 'jours'}" if d < 14 else f"entamé depuis {round(d / 7)} semaines",
         "units": {
             "portions": lambda n: "1 portion" if n == 1 else f"{n} portions",

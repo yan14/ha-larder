@@ -42,7 +42,7 @@ New versions appear in Home Assistant under **Settings**. Restart Home Assistant
 ## Getting started
 
 1. **Add the integration** ([how](#install)). The **Larder** dashboard appears in the sidebar right away; its start page guides you through the next steps with **🚀 Get started**.
-2. **Check the areas.** Larder takes your areas from Home Assistant (kitchen, basement, bathroom …) and recognises fridge, freezer and pantry by their name – the shelf life depends on it. Under **More → 📍 Edit areas** (or **Areas** in *Get started*) you see and change the storage kind and mark areas for household or pharmacy ([Areas](areas.md#areas-and-labels)).
+2. **Check the places.** Larder takes your places from Home Assistant (kitchen, basement, bathroom …) and recognises fridge, freezer and pantry by their name – the shelf life depends on it. Under **More → 📍 Edit places** (or **Places** in *Get started*) you see and change the storage kind and mark places for household or pharmacy ([Places](areas.md#areas-and-labels)).
 3. **Put the shopping away:** **📥 Put the shopping away** → scan barcodes (Home Assistant app), a receipt or a photo. Known products go to their usual place, the best-before date is suggested ([how](putting-away.md#putting-things-into-stock-the-same-rules-everywhere)).
 4. **A reminder on your phone:** in the dashboard **More → 🔔 Notifications** (or step 4 of *Get started*) – it shows the name of your phone to enter, sends a test message and imports with one tap. Or import the daily summary blueprint directly – then a push arrives every day with what expires soon, with buttons like *Used* or *Freeze*.
 

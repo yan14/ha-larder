@@ -3,6 +3,18 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.57.0
+
+Block 142: clearer words (#511). Nothing works differently, only the names changed. Names you gave (*Box 5*), entities, services, events and blueprints stay as they are.
+
+- **Place** instead of *Area*, as in *Place: fridge, compartment: drawer 2*. In Home Assistant itself it is still called *area*.
+- **Products** instead of *Stock* for the page with everything by product.
+- **How is it stored?** instead of *Storage kind*, **Widget, shortcut, NFC** instead of *Quick access*, **Amounts: ½ or 0.5** instead of *½ fractions*.
+- **Cooking mode:** *Continue later* and *End cooking* instead of *Hide* and *Stop*.
+- **German:** *Behälter* instead of *Dose* (a tin of beans is a pack), *Ort* instead of *Bereich*, *Produkte* instead of *Bestand*. **French:** *contenant* instead of *boîte*, *lieu* instead of *pièce*. **Dutch:** *plek* instead of *ruimte*.
+- **Voice** understands the old words as well as the new ones. For *contenant* in French, import the voice blueprint again.
+- A new container without a name of its own is named in your language, no longer always *Dose …*.
+
 ## 7.56.0
 
 Block 141: everyone moves containers, and large text fits (#510).

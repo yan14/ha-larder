@@ -12,17 +12,17 @@
 - **[Scannen: welche Codes Larder versteht](#scannen-welche-codes-larder-versteht)**
 <!-- /toc -->
 
-Es gibt vier Wege, von einer Dose zu ihrem Eintrag im Dashboard zu kommen. Sie lassen sich beliebig mischen. Für eine Inventur wählt der [Serien-Scan](dashboard.md#mehrere-dosen-auswählen) viele Dosen nacheinander aus.
+Es gibt vier Wege, von einem Behälter zu seinem Eintrag im Dashboard zu kommen. Sie lassen sich beliebig mischen. Für eine Inventur wählt der [Serien-Scan](dashboard.md#mehrere-dosen-auswählen) viele Behälter nacheinander aus.
 
 ## Scannen in der App
 
-In der Home Assistant App (**iOS und Android**) hat das Dashboard **einen 📷-Knopf** oben auf jeder Seite (seit 5.0; dazu eine Schnellaktion auf der Startseite). Er öffnet den Scanner der App und erkennt, was gescannt wurde – **beide Arten von Dosen-Codes** (eigene und die originalen Zwilling-Codes), Strichcodes gekaufter Produkte und Fach-Etiketten:
+In der Home Assistant App (**iOS und Android**) hat das Dashboard **einen 📷-Knopf** oben auf jeder Seite (seit 5.0; dazu eine Schnellaktion auf der Startseite). Er öffnet den Scanner der App und erkennt, was gescannt wurde – **beide Arten von Behälter-Codes** (eigene und die originalen Zwilling-Codes), Strichcodes gekaufter Produkte und Fach-Etiketten:
 
 - **Strichcode eines Produkts (EAN):** die Packungen dieses Produkts mit jedem Ort (−1, anbrechen, verschieben, eine Packung mehr).
 - **Fach-Etikett:** die [Fach-Ansicht](#fächer).
 
-- **Bekannte Dose:** ihre Karte öffnet sich, eine leere Dose gleich mit dem Befüllen-Dialog. Das Ereignis `larder_dose_scanned` wird wie bei jedem Scan ausgelöst.
-- **Noch nicht angelegter Zwilling-Code** (Administratoren): der Dialog **[Neue Dose](containers.md#neue-dose-in-einem-schritt)** öffnet sich, der Code ist schon verbunden.
+- **Bekannter Behälter:** seine Karte öffnet sich, einen leeren Behälter gleich mit dem Befüllen-Dialog. Das Ereignis `larder_dose_scanned` wird wie bei jedem Scan ausgelöst.
+- **Noch nicht angelegter Zwilling-Code** (Administratoren): der Dialog **[Neue Behälter](containers.md#neue-dose-in-einem-schritt)** öffnet sich, der Code ist schon verbunden.
 - **Alles andere:** der Scanner meldet „Kein Larder-Code“ und bleibt für den nächsten Versuch offen.
 
 Der Knopf erscheint nur in der App auf einem Gerät mit Kamera, nicht im Browser am PC. Außerhalb der App nimmst du für eigene Codes die Kamera-App und für Zwilling-Codes den [iOS-Kurzbefehl](#ios-kurzbefehl-für-die-originalen-zwilling-codes).
@@ -37,7 +37,7 @@ Der Knopf erscheint nur in der App auf einem Gerät mit Kamera, nicht im Browser
 
 Die ersten beiden gehen auch ohne Internet. Ein Treffer ist immer ein Vorschlag, den du vor dem Speichern ändern kannst; im Vorrat wird nichts umbenannt.
 
-**Nachgekauft?** Der Barcode merkt sich Inhalt und Leergewicht der *vollen* Packung, ob in Gramm oder Stück gezählt wird, die Art, den Bereich und das Fach. Beim nächsten Einräumen steht alles wieder da (*💾 gemerkt: 200 g · leer 35 g*), auch wenn nichts mehr im Vorrat war. 200 g und 1 kg desselben Produkts behalten ihre eigenen Werte. Es zählt immer der neueste Wert. Öffnungsdatum, Rest, MHD und Preis gehören zur einzelnen Packung und werden nicht gemerkt. Produkte ohne Barcode erkennt Larder am Namen.
+**Nachgekauft?** Der Barcode merkt sich Inhalt und Leergewicht der *vollen* Packung, ob in Gramm oder Stück gezählt wird, die Art, den Ort und das Fach. Beim nächsten Einräumen steht alles wieder da (*💾 gemerkt: 200 g · leer 35 g*), auch wenn nichts mehr im Vorrat war. 200 g und 1 kg desselben Produkts behalten ihre eigenen Werte. Es zählt immer der neueste Wert. Öffnungsdatum, Rest, MHD und Preis gehören zur einzelnen Packung und werden nicht gemerkt. Produkte ohne Barcode erkennt Larder am Namen.
 
 **Füllen:** Neue Packungen kommen beim Einräumen von selbst dazu. Nach dem Update übernimmt ein Knopf einmalig alle Barcodes aus dem Vorrat. Tragen zwei verschiedene Produkte im Vorrat denselben Barcode, nennt die Liste sie.
 
@@ -52,23 +52,23 @@ ean,brand,name,pack_grams,aromas
 
 ## Eigene QR-Codes
 
-Jede Dose hat die Bild-Entität **QR-Code**. Drucke sie aus und klebe sie auf die Dose (Gerät der Dose oder Entität **QR-Code** öffnen, Bild speichern oder drucken; der Inhalt steht auch im Attribut `qr_content`).
+Jeder Behälter hat die Bild-Entität **QR-Code**. Drucke sie aus und klebe sie auf den Behälter (Gerät des Behälters oder Entität **QR-Code** öffnen, Bild speichern oder drucken; der Inhalt steht auch im Attribut `qr_content`).
 
-Scannen mit der Kamera-App funktioniert **wie ein NFC-Tag**: Die Home-Assistant-App öffnet das Dashboard **Larder** bei dieser Dose, eine leere gleich mit dem Befüll-Dialog, und für deine Automationen wird das Ereignis `larder_dose_scanned` ausgelöst (mit `source: qr`). Der Code enthält die ID der Dose (`homeassistant://navigate/larder?cc=<ID>`), nicht die Geräte-ID, und bleibt deshalb gültig, wenn du die Dose löschst und neu anlegst. Hast du mehrere Home-Assistant-Server in der App, fragt sie, welcher gemeint ist.
+Scannen mit der Kamera-App funktioniert **wie ein NFC-Tag**: Die Home-Assistant-App öffnet das Dashboard **Larder** bei diesem Behälter, einen leeren gleich mit dem Befüll-Dialog, und für deine Automationen wird das Ereignis `larder_dose_scanned` ausgelöst (mit `source: qr`). Der Code enthält die ID des Behälters (`homeassistant://navigate/larder?cc=<ID>`), nicht die Geräte-ID, und bleibt deshalb gültig, wenn du den Behälter löschst und neu anlegst. Hast du mehrere Home-Assistant-Server in der App, fragt sie, welcher gemeint ist.
 
 Dieselben Codes funktionieren im [Serien-Scan](dashboard.md#mehrere-dosen-auswählen) des Dashboards.
 
-> Vor Version 2.0 gedruckte Codes öffnen weiterhin die Geräteseite der Dose. Druck sie neu aus, um das neue Verhalten zu bekommen.
+> Vor Version 2.0 gedruckte Codes öffnen weiterhin die Geräteseite des Behälters. Druck sie neu aus, um das neue Verhalten zu bekommen.
 
 ### Etikettenbogen
 
 <p align="center"><img src="../images/dashboard-labels-de.png" width="250" alt="Etiketten drucken"></p>
 
-Viele Etiketten auf einmal drucken: im Dashboard **Mehr → 🖨 Etiketten drucken** (alle Dosen) oder Dosen auswählen und **🖨 Etiketten**. Dann wählst du
+Viele Etiketten auf einmal drucken: im Dashboard **Mehr → 🖨 Etiketten drucken** (alle Behälter) oder Behälter auswählen und **🖨 Etiketten**. Dann wählst du
 
 - das **Format**: einen A4-Bogen mit 3 × 8 (70 × 36 mm), 3 × 7 (70 × 42,3 mm) oder 2 × 4 (105 × 74 mm) Etiketten, wie es sie von Avery Zweckform, Herma und anderen gibt, oder einen **Etikettendrucker** (62 × 29 mm wie Brother DK-11209, 54 × 25 mm wie Dymo 11352, 89 × 36 mm wie Dymo 99012; ein Etikett pro Seite),
 - **Schon benutzte Etiketten überspringen** (nur A4), um auf einem angebrochenen Bogen weiterzumachen,
-- **was aufs Etikett kommt**, mindestens eins von: **QR-Code**, **Name der Dose**, **Inhalt**, **MHD**, **Nährwerte** (kcal, Nutri-Score, Allergene, aus den [Nährwerten](containers.md#nährwerte) der Dose). Ohne QR-Code steht der Text größer in der Mitte, schön für Dosen mit [NFC-Tag](#nfc-tags). Die Schrift wird so groß wie möglich gesetzt und bricht in eine zweite Zeile um statt abgeschnitten zu werden. Nur der Inhalt passt für Dosen, in denen immer dasselbe ist (Zucker, Reis); das MHD ist für Etiketten gedacht, die nicht dauerhaft bleiben (z. B. Gefrierbeutel); nur mit dem Namen bleibt das Etikett gültig, wenn sich der Inhalt ändert,
+- **was aufs Etikett kommt**, mindestens eins von: **QR-Code**, **Name des Behälters**, **Inhalt**, **MHD**, **Nährwerte** (kcal, Nutri-Score, Allergene, aus den [Nährwerten](containers.md#nährwerte) des Behälters). Ohne QR-Code steht der Text größer in der Mitte, schön für Behälter mit [NFC-Tag](#nfc-tags). Die Schrift wird so groß wie möglich gesetzt und bricht in eine zweite Zeile um statt abgeschnitten zu werden. Nur der Inhalt passt für Behälter, in denen immer dasselbe ist (Zucker, Reis); das MHD ist für Etiketten gedacht, die nicht dauerhaft bleiben (z. B. Gefrierbeutel); nur mit dem Namen bleibt das Etikett gültig, wenn sich der Inhalt ändert,
 - das **Design**: schlicht, Rahmen, eingekerbte Ecken oder **Handschrift** (Glas-Etikett mit Handschrift-Font [Kalam](https://fonts.google.com/specimen/Kalam), SIL Open Font License). die **Schriftfarbe** (Schwarz, Dunkelblau, Dunkelgrün, Dunkelrot oder Braun; QR-Code und Rahmen bleiben schwarz) oder **invertiert** (Tafel-Look: schwarzes Etikett mit weißer Schrift und weißem Rahmen, der QR-Code auf einem weißen Feld, damit er sicher lesbar ist; braucht viel Tinte, und ein normaler Drucker kann kein Weiß auf schwarzes Papier drucken),
 - **Larder-Symbol in der Mitte des QR-Codes** (höchste Fehlerkorrektur; auf sehr kleinen Etiketten weggelassen, weil es dort das Scannen unsicher macht),
 - **Schnittlinien**, für normales Papier.
@@ -85,7 +85,7 @@ Seit 7.44, **standardmäßig aus**. Mit einem Etikettendrucker in Home Assistant
 
 1. **Einstellungen → Geräte & Dienste → Larder → Konfigurieren → Funktionen → Etikett gleich mitdrucken** einschalten.
 2. Den Blueprint **Larder – print label** importieren und bei *Print* die Aktion deines Druckers eintragen (Beispiele unten).
-3. **Mehr → 🏷 Etikettendrucker einrichten** (Administratoren): *jedes Mal fragen* oder *sofort drucken*, wofür (von Anfang an Dosen und Beutel), in welchen Bereichen und die Größe. **Testetikett drucken** probiert alles aus.
+3. **Mehr → 🏷 Etikettendrucker einrichten** (Administratoren): *jedes Mal fragen* oder *sofort drucken*, wofür (von Anfang an Behälter und Beutel), an welchen Orten und die Größe. **Testetikett drucken** probiert alles aus.
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fprint_label.yaml)
 
@@ -151,20 +151,20 @@ rest_command:
 
 ## NFC-Tags
 
-Statt einen QR-Code zu drucken, kannst du einen NFC-Tag auf die Dose kleben. Dafür werden die **Tags** von Home Assistant genutzt: Jeder Scan löst ein `tag_scanned`-Ereignis aus, und die Integration merkt sich, welcher Tag zu welcher Dose gehört. Tags mit einem Namen unter Einstellungen → Tags (für etwas anderes genutzt) werden ignoriert.
+Statt einen QR-Code zu drucken, kannst du einen NFC-Tag auf den Behälter kleben. Dafür werden die **Tags** von Home Assistant genutzt: Jeder Scan löst ein `tag_scanned`-Ereignis aus, und die Integration merkt sich, welcher Tag zu welchem Behälter gehört. Tags mit einem Namen unter Einstellungen → Tags (für etwas anderes genutzt) werden ignoriert.
 
-**Sticker beschreiben** (5.3.1). Überall, wo Larder einen neuen Sticker beschreibt – im Dialog *Neue Dose* und beim Anlegen von Beuteln, **✍ Neuen Sticker beschreiben** auf der Karte einer Dose ohne Tag, **✍ Sticker beschreiben** in einem Fach, NFC für mehrere Beutel –, kommt ein eigener Schritt: **📡 Jetzt beschreiben** öffnet das Fenster der App, **📡 Nochmal beschreiben**, falls keins aufging, **Fertig** geht weiter. Einen leeren Sticker kann man nicht *scannen* (das Handy liest nur beschriebene Tags); deshalb gibt es einen eigenen Knopf zum Beschreiben.
+**Sticker beschreiben** (5.3.1). Überall, wo Larder einen neuen Sticker beschreibt – im Dialog *Neuer Behälter* und beim Anlegen von Beuteln, **✍ Neuen Sticker beschreiben** auf der Karte eines Behälters ohne Tag, **✍ Sticker beschreiben** in einem Fach, NFC für mehrere Beutel –, kommt ein eigener Schritt: **📡 Jetzt beschreiben** öffnet das Fenster der App, **📡 Nochmal beschreiben**, falls keins aufging, **Fertig** geht weiter. Einen leeren Sticker kann man nicht *scannen* (das Handy liest nur beschriebene Tags); deshalb gibt es einen eigenen Knopf zum Beschreiben.
 
-**Neuer Tag? Einfach scannen** (5.3). Ein Tag, den Larder noch nicht kennt, fragt **📡 Neuer NFC-Tag – wofür ist er?**: seit 7.48 zuerst **🥡 Neue Dose** (Administratoren) und **🛍 Neuer Beutel**, beides [in einem Schritt](containers.md#neue-dose-in-einem-schritt) angelegt, befüllt und verbunden; sonst für ein **Fach** (Bereich und Fach, mit den benutzten Fächern als Vorschlag), für eine **vorhandene Dose** (Administratoren), seit 6.23 **🔌 Als Akku** (siehe [Batterien & Akkus](household.md#batterien--akkus)), seit 6.20 **📲 Als Schnellzugriff** (öffnet Einräumen, Entnehmen, Hinzufügen oder Einkaufen, siehe [Schnellzugriff](gut-zu-wissen.md#schnellzugriff)) oder **Ignorieren** (nie wieder fragen). Ist das Dashboard offen, erscheint die Frage dort, sonst bekommt das scannende Handy eine Benachrichtigung, die sie öffnet (Einstellung *NFC: Handy benachrichtigen*). Dazu wird das Ereignis `larder_unknown_tag` (`tag_id`, `scanned_by`) ausgelöst.
+**Neuer Tag? Einfach scannen** (5.3). Ein Tag, den Larder noch nicht kennt, fragt **📡 Neuer NFC-Tag – wofür ist er?**: seit 7.48 zuerst **🥡 Neuer Behälter** (Administratoren) und **🛍 Neuer Beutel**, beides [in einem Schritt](containers.md#neue-dose-in-einem-schritt) angelegt, befüllt und verbunden; sonst für ein **Fach** (Ort und Fach, mit den benutzten Fächern als Vorschlag), für einen **vorhandenen Behälter** (Administratoren), seit 6.23 **🔌 Als Akku** (siehe [Batterien & Akkus](household.md#batterien--akkus)), seit 6.20 **📲 Als Kurzbefehl** (öffnet Einräumen, Entnehmen, Hinzufügen oder Einkaufen, siehe [Widget, Kurzbefehl, NFC](gut-zu-wissen.md#schnellzugriff)) oder **Ignorieren** (nie wieder fragen). Ist das Dashboard offen, erscheint die Frage dort, sonst bekommt das scannende Handy eine Benachrichtigung, die sie öffnet (Einstellung *NFC: Handy benachrichtigen*). Dazu wird das Ereignis `larder_unknown_tag` (`tag_id`, `scanned_by`) ausgelöst.
 
-**Der schnellste Weg:** Beschriebenen Sticker ans Handy halten und **🥡 Neue Dose** wählen. Ist der Sticker noch leer (nur in der Home-Assistant-App): **＋** auf der Seite **Vorrat** **→ Dose**, Inhalt eintragen, **✍ Leeren Sticker beschreiben** antippen, **Anlegen**. Larder legt die Dose an, verknüpft den neuen Tag, und danach öffnet die App das Beschreiben. Der Knopf erscheint nur auf einem Handy, das NFC-Tags beschreiben kann.
+**Der schnellste Weg:** Beschriebenen Sticker ans Handy halten und **🥡 Neuer Behälter** wählen. Ist der Sticker noch leer (nur in der Home-Assistant-App): **＋** auf der Seite **Vorrat** **→ Behälter**, Inhalt eintragen, **✍ Leeren Sticker beschreiben** antippen, **Anlegen**. Larder legt den Behälter an, verknüpft den neuen Tag, und danach öffnet die App das Beschreiben. Der Knopf erscheint nur auf einem Handy, das NFC-Tags beschreiben kann.
 
 Hast du schon einen mit der Home-Assistant-App beschriebenen Tag (Einstellungen → Companion-App → NFC, oder Einstellungen → Tags), verknüpfst du ihn stattdessen:
 
-1. **Mit einer Dose verknüpfen** im Dashboard (Administratoren): Auf der Karte **NFC-Tag verknüpfen** drücken und das Handy an den Tag halten. Für eine neue Dose den Tag einfach scannen (siehe oben).
-2. **Später scannen.** Ist das Dashboard offen, öffnet es die Dose (eine leere mit dem Befüll-Dialog). Sonst bekommt das scannende Handy (Companion-App) eine Benachrichtigung, deren Antippen das Dashboard bei dieser Dose öffnet. Das iPhone zeigt nach dem Lesen eines Tags ein eigenes Banner, das zuerst angetippt wird.
+1. **Mit einem Behälter verknüpfen** im Dashboard (Administratoren): Auf der Karte **NFC-Tag verknüpfen** drücken und das Handy an den Tag halten. Für einen neuen Behälter den Tag einfach scannen (siehe oben).
+2. **Später scannen.** Ist das Dashboard offen, öffnet es den Behälter (einen leeren mit dem Befüll-Dialog). Sonst bekommt das scannende Handy (Companion-App) eine Benachrichtigung, deren Antippen das Dashboard bei diesem Behälter öffnet. Das iPhone zeigt nach dem Lesen eines Tags ein eigenes Banner, das zuerst angetippt wird.
 
-Für eigene Automationen löst ein verknüpfter Scan das Ereignis `larder_dose_scanned` aus (`cc`, `device_id`, `name`, `scanned_by`). Die Benachrichtigung lässt sich in den Einstellungen abschalten („NFC: Handy benachrichtigen“). Eine Dose hat höchstens einen Tag, und ein Tag gehört zu genau einer Dose.
+Für eigene Automationen löst ein verknüpfter Scan das Ereignis `larder_dose_scanned` aus (`cc`, `device_id`, `name`, `scanned_by`). Die Benachrichtigung lässt sich in den Einstellungen abschalten („NFC: Handy benachrichtigen“). Ein Behälter hat höchstens einen Tag, und ein Tag gehört zu genau einem Behälter.
 
 ### Ein Stück per Tag entnehmen
 
@@ -174,13 +174,13 @@ Seit 7.13: Der Blueprint **Larder – take one by NFC tag or QR code** nimmt mit
 
 ### Fächer
 
-**Wohin damit?** (seit 6.2) Legst du Beutel oder Packungen an oder füllst eine Dose mit wechselndem Platz, schlägt Larder das Fach vor, sobald der Inhalt eingetragen ist: wo genau dieses Produkt schon liegt, sonst wo es zuletzt lag, sonst – im gewählten Bereich – das Fach mit dem wenigsten darin. Ein Hinweis unter dem Feld sagt, warum; ein selbst eingetipptes Fach wird nie ersetzt. Ähnliche Produkte zählen nie (*Heinz Ketchup* ist nicht *Heinz Ketchup Zero*).
+**Wohin damit?** (seit 6.2) Legst du Beutel oder Packungen an oder füllst einen Behälter mit wechselndem Platz, schlägt Larder das Fach vor, sobald der Inhalt eingetragen ist: wo genau dieses Produkt schon liegt, sonst wo es zuletzt lag, sonst – im gewählten Ort – das Fach mit dem wenigsten darin. Ein Hinweis unter dem Feld sagt, warum; ein selbst eingetipptes Fach wird nie ersetzt. Ähnliche Produkte zählen nie (*Heinz Ketchup* ist nicht *Heinz Ketchup Zero*).
 
 <p align="center"><img src="../images/dashboard-place-de.png" width="250" alt="Fach"></p>
 
-Ein **Fach** (Bereich mit Fach, z. B. *Keller · Regal oben*, oder ein ganzer Bereich) kann einen eigenen NFC-Tag oder ein QR-Etikett bekommen. Scannen öffnet das Fach: alles, was dort liegt, das älteste MHD zuerst, in jeder Zeile mit **− Zahl ＋**, MHD und **⋯** für alles Weitere, dazu **📷 Scannen**, **☑ Auswählen**, **＋ Fehlt hier** und **📋 Inventur starten** genau für dieses Fach (seit 7.25, siehe [Inventur](stocktake.md#inventur)).
+Ein **Fach** (Ort mit Fach, z. B. *Keller · Regal oben*, oder ein ganzer Ort) kann einen eigenen NFC-Tag oder ein QR-Etikett bekommen. Scannen öffnet das Fach: alles, was dort liegt, das älteste MHD zuerst, in jeder Zeile mit **− Zahl ＋**, MHD und **⋯** für alles Weitere, dazu **📷 Scannen**, **☑ Auswählen**, **＋ Fehlt hier** und **📋 Inventur starten** genau für dieses Fach (seit 7.25, siehe [Inventur](stocktake.md#inventur)).
 
-- **Einrichten:** Am einfachsten einen neuen Tag am Fach scannen (siehe *Neuer Tag? Einfach scannen* oben). Sonst das Fach öffnen – **Mehr → 🏷 Fächer & Tags** listet alle Fächer mit Tag-Status, **🏷** neben dem Fach auf einer Karte oder neben jeder Überschrift im Vorrat (sortiert nach *Bereich und Fach*) öffnet es direkt. Oben in der Fach-Ansicht verknüpft **📡 NFC-Tag** einen schon beschriebenen Tag (Handy daran halten) oder **✍ Sticker beschreiben** verknüpft sofort und lässt die App einen leeren Sticker beschreiben; **🖨 Etikett** druckt ein QR-Etikett für das Fach; in *Fächer & Tags* kannst du mehrere Fächer ankreuzen und ihre Etiketten auf einmal drucken. Das kann jeder im Haushalt.
+- **Einrichten:** Am einfachsten einen neuen Tag am Fach scannen (siehe *Neuer Tag? Einfach scannen* oben). Sonst das Fach öffnen – **Mehr → 🏷 Fächer & Tags** listet alle Fächer mit Tag-Status, **🏷** neben dem Fach auf einer Karte oder neben jeder Überschrift im Vorrat (sortiert nach *Ort und Fach*) öffnet es direkt. Oben in der Fach-Ansicht verknüpft **📡 NFC-Tag** einen schon beschriebenen Tag (Handy daran halten) oder **✍ Sticker beschreiben** verknüpft sofort und lässt die App einen leeren Sticker beschreiben; **🖨 Etikett** druckt ein QR-Etikett für das Fach; in *Fächer & Tags* kannst du mehrere Fächer ankreuzen und ihre Etiketten auf einmal drucken. Das kann jeder im Haushalt.
 - **Scannen:** Ist das Dashboard offen, zeigt es das Fach sofort; sonst bekommt das scannende Handy eine Benachrichtigung, die es öffnet (Einstellung *NFC: Handy benachrichtigen*). Ein QR-Etikett scannst du mit **📷** im Dashboard oder mit der Handykamera.
 - Das Ereignis `larder_compartment_scanned` (`area_id`, `compartment`, `name`, `items`, `source`) ist für eigene Automationen.
 - Der Tag hängt am Namen des Fachs: Benennst du das Fach der Einträge um, verknüpfe den Tag neu.
@@ -195,7 +195,7 @@ Der QR-Code enthält einen Link mit dem Schema `zwilling://`, der zur eingestell
 
 ### 1. Webhook-URL herausfinden
 
-Einstellungen → Geräte & Dienste → **Larder** → bei einer Dose **Konfigurieren**. Der Dialog zeigt die Webhook-URL, die nach dem Muster `https://<deine-HA-URL>/api/webhook/<lange-geheime-ID>` aufgebaut ist. Die URL gilt für alle Dosen, du brauchst sie nur einmal. Das Konfigurieren-Fenster kannst du danach mit „Senden“ schließen, es ändert nichts.
+Einstellungen → Geräte & Dienste → **Larder** → bei einem Behälter **Konfigurieren**. Der Dialog zeigt die Webhook-URL, die nach dem Muster `https://<deine-HA-URL>/api/webhook/<lange-geheime-ID>` aufgebaut ist. Die URL gilt für alle Behälter, du brauchst sie nur einmal. Das Konfigurieren-Fenster kannst du danach mit „Senden“ schließen, es ändert nichts.
 
 Die lange ID ist der Zugriffsschutz, behandle die URL also wie ein Passwort. Welche Adresse vorne steht (intern oder extern), richtet sich nach deiner Home-Assistant-Konfiguration. Unterwegs funktioniert der Kurzbefehl nur mit einer von außen erreichbaren Adresse.
 
@@ -215,22 +215,22 @@ App **Kurzbefehle** → neuer Kurzbefehl mit diesen Aktionen, in dieser Reihenfo
 
 Der Screenshot zeigt den fertigen Kurzbefehl. Ersetze `ha.example.org` und `DEINE-WEBHOOK-ID` durch deine eigene Adresse und die ID aus Schritt 1.
 
-Namen vergeben, z. B. „Dose scannen“. Über das Teilen-Symbol lässt er sich zum Home-Bildschirm hinzufügen oder auf die Aktionstaste legen. Beim ersten Lauf fragt iOS nach dem Kamerazugriff und ob der Kurzbefehl die URL aufrufen darf.
+Namen vergeben, z. B. „Behälter scannen“. Über das Teilen-Symbol lässt er sich zum Home-Bildschirm hinzufügen oder auf die Aktionstaste legen. Beim ersten Lauf fragt iOS nach dem Kamerazugriff und ob der Kurzbefehl die URL aufrufen darf.
 
 ### 3. Benutzen
 
-Kurzbefehl starten, QR-Code auf der Dose scannen. Die Home-Assistant-App öffnet sich dann:
+Kurzbefehl starten, QR-Code auf dem Behälter scannen. Die Home-Assistant-App öffnet sich dann:
 
-- **Dose bekannt:** im Dashboard „Larder“ mit der Karte der Dose. Eine leere Dose öffnet gleich den Dialog **Befüllen** (siehe [Dosen befüllen](containers.md#dosen-befüllen)).
-- **Dose neu:** im Dashboard „Larder“. Dort öffnet sich der Dialog **[Neue Dose](containers.md#neue-dose-in-einem-schritt)** mit bereits verbundenem Code. Eintragen, was hineinkommt, und **Anlegen** tippen. Das geht nur mit einem Administrator-Konto, andere Nutzer sehen einen Hinweis mit dem gescannten Code.
+- **Behälter bekannt:** im Dashboard „Larder“ mit der Karte des Behälters. Ein leerer Behälter öffnet gleich den Dialog **Befüllen** (siehe [Behälter befüllen](containers.md#dosen-befüllen)).
+- **Behälter neu:** im Dashboard „Larder“. Dort öffnet sich der Dialog **[Neue Behälter](containers.md#neue-dose-in-einem-schritt)** mit bereits verbundenem Code. Eintragen, was hineinkommt, und **Anlegen** tippen. Das geht nur mit einem Administrator-Konto, andere Nutzer sehen einen Hinweis mit dem gescannten Code.
 
 Hast du mehrere Home-Assistant-Server in der App, fragt sie beim Öffnen, welcher gemeint ist.
 
 ## QR-Codes und NFC-Tags kurz erklärt
 
-- **Dosen** tragen ihren eigenen QR-Code (oder den originalen Zwilling-Code) oder einen NFC-Tag; **Fächer** (eine Schublade, eine Box, ein Regal) bekommen einen eigenen Tag oder ein QR-Etikett, damit ein Scan zeigt, was dort liegt.
+- **Behälter** tragen ihren eigenen QR-Code (oder den originalen Zwilling-Code) oder einen NFC-Tag; **Fächer** (eine Schublade, eine Box, ein Regal) bekommen einen eigenen Tag oder ein QR-Etikett, damit ein Scan zeigt, was dort liegt.
 - **Leere Sticker lassen sich nicht scannen** – das Handy liest nur beschriebene Tags. Wähle **✍ Leeren Sticker beschreiben** / **✍ Neuen Sticker beschreiben**: Ein eigener Schritt öffnet das Fenster der App (**Nochmal beschreiben**, falls keins aufging).
-- **Einen neuen, schon beschriebenen Tag** kannst du einfach scannen: Larder fragt, ob er für ein Fach, eine Dose, ein [Schnellzugriff](gut-zu-wissen.md#schnellzugriff) ist oder ignoriert werden soll.
+- **Einen neuen, schon beschriebenen Tag** kannst du einfach scannen: Larder fragt, ob er für ein Fach, einen Behälter, einen [Kurzbefehl](gut-zu-wissen.md#schnellzugriff) ist oder ignoriert werden soll.
 - **Tags mit einem Namen unter Einstellungen → Tags** gehören zu etwas anderem und werden nie angefasst.
 - Details: [Scannen](scanning.md).
 
@@ -240,12 +240,12 @@ Ein Scan mit **📷** im Dashboard (Scanner der Home Assistant App) prüft der R
 
 | Code | Wofür | So geht's |
 |---|---|---|
-| **Eigener QR-Code von Larder** | Dose, Beutel, Fach | Etikett drucken unter **Mehr → Drucken** ([Eigene QR-Codes](#eigene-qr-codes)) |
+| **Eigener QR-Code von Larder** | Behälter, Beutel, Fach | Etikett drucken unter **Mehr → Drucken** ([Eigene QR-Codes](#eigene-qr-codes)) |
 | **Code eines Akkus oder eines Wechsels** | *Geladen oder leer?* bzw. *Heute gewechselt?* | im Bearbeiten-Dialog **📷 Code scannen** ([Akkus](household.md#batterien--akkus), [Wechsel](household.md#wechsel)) |
 | **Strichcode (EAN/UPC)** auf gekaufter Ware | Produkt finden, entnehmen oder einräumen | einfach scannen – Open Food Facts & Co. kennen den Namen |
-| **Zwilling-Code** auf Zwilling-Dosen | die Dose mit Typ und Größe | einfach scannen |
+| **Zwilling-Code** auf Zwilling-Behältern | den Behälter mit Typ und Größe | einfach scannen |
 
 - **Der Code, den ein Gerät schon hat, zählt auch** – nichts aufkleben: der kleine **Data-Matrix-Code** mit Seriennummer auf einem Werkzeug-Akku (z. B. *Einhell Power X-Change: Art.-Nr. 45.113.99, Ser.-Nr. 4WUMFZX*), ein QR-Code oder Strichcode mit Seriennummer auf einem Gerät oder Filter. Larder vergleicht den ganzen Inhalt; ein Code gehört immer genau zu einem Akku oder Wechsel.
 - **Formate**: Der Scanner der Home Assistant App (iPhone und Android) liest QR, **Data Matrix**, Aztec, PDF417 und die üblichen Strichcodes (EAN-8/13, UPC, Code 39/93/128, ITF). Sehr kleine Data-Matrix-Codes brauchen gutes Licht und etwas Abstand, bis das Bild scharf ist.
-- **NFC-Tags** werden nicht mit 📷 gelesen, sondern einfach ans Handy gehalten; einen neuen Tag ordnet Larder beim ersten Scan zu – Dose, Fach, [Schnellzugriff](gut-zu-wissen.md#schnellzugriff), Akku oder Wechsel. Der QR-Code eines Home-Assistant-Tags (*…/tag/…*) gilt als derselbe Tag.
+- **NFC-Tags** werden nicht mit 📷 gelesen, sondern einfach ans Handy gehalten; einen neuen Tag ordnet Larder beim ersten Scan zu – Behälter, Fach, [Widget, Kurzbefehl, NFC](gut-zu-wissen.md#schnellzugriff), Akku oder Wechsel. Der QR-Code eines Home-Assistant-Tags (*…/tag/…*) gilt als derselbe Tag.
 - **Ohne App** (Kurzbefehl, anderer Scanner): Der [Scan-Webhook](scanning.md) versteht dieselben Codes und öffnet Akku oder Wechsel im Dashboard.

@@ -95,10 +95,10 @@ Kein Netz im Laden? Seit 7.32 bleibt die Einkaufsliste sichtbar und du hakst wei
 
 | Funktion | Wann es etwas auf die Liste setzt | Einrichten |
 |---|---|---|
-| **Beim Leeren auf die Einkaufsliste** | wenn eine Dose geleert wird | Schalter auf der Karte einer Dose |
-| **Mindestbestand** | sobald weniger Packungen da sind als der Mindestbestand | Bestands-Ansicht oder Karte einer Packung |
+| **Beim Leeren auf die Einkaufsliste** | wenn ein Behälter geleert wird | Schalter auf der Karte eines Behälters |
+| **Mindestbestand** | sobald weniger Packungen da sind als der Mindestbestand | Produktübersicht oder Karte einer Packung |
 | **⏳ Bald leer** | wenn ein Produkt mit Mindestbestand laut Prognose nur noch bis zum nächsten Einkauf reicht – auf der Startseite, auf Wunsch gleich auf die Liste | Einstellung *Bald leer: gleich auf die Einkaufsliste* |
-| **🔁 Nach Verbrauch nachkaufen** | wenn es laut Verbrauch nicht bis zum nächsten Einkauf reicht – auch ohne Mindestbestand, einmal pro Einkauf | Bestands-Ansicht, je Produkt |
+| **🔁 Nach Verbrauch nachkaufen** | wenn es laut Verbrauch nicht bis zum nächsten Einkauf reicht – auch ohne Mindestbestand, einmal pro Einkauf | Produktübersicht, je Produkt |
 | **Wiederkehrende Einkäufe** | an festen Wochentagen oder alle n Tage (Brot, Wasser) | **⋯ Mehr → 🔁 Wiederkehrend** im Einkaufsmodus |
 | **Bestellung vorbereiten** | auf Knopfdruck: was bis zur übernächsten Lieferung ausgeht, zum Kopieren oder auf die Liste | **⋯ Mehr → 📦 Bestellung vorbereiten** im Einkaufsmodus |
 | **Wechsel** | was regelmäßig gewechselt oder geprüft wird (Wasserfilter, Entkalken, Rauchmelder) – auch ohne Vorrat, per Code oder Sensor | **Mehr → 🔋 Batterien, Akkus & Wechsel**, Karte eines Haushaltsartikels |
@@ -142,23 +142,23 @@ Der [Einkaufsmodus](#einkaufsmodus) zeigt alle Listen nach Abteilungen in deiner
 
 ## Einkaufsliste einrichten
 
-Unter Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** kannst du eine **To-do-Liste** von Home Assistant wählen, z. B. die eingebaute *Einkaufsliste*, Todoist oder Bring!. Jede Dose hat dann ein Häkchen **Beim Leeren auf die Einkaufsliste** (der Schalter `Einkaufsliste`, standardmäßig aus). Drückst du bei einer Dose mit gesetztem Häkchen **Behälter leeren**, wird ihr Inhalt auf die Liste gesetzt, z. B. „Basmati“.
+Unter Einstellungen → Geräte & Dienste → **Larder** → **Konfigurieren** kannst du eine **To-do-Liste** von Home Assistant wählen, z. B. die eingebaute *Einkaufsliste*, Todoist oder Bring!. Jeder Behälter hat dann ein Häkchen **Beim Leeren auf die Einkaufsliste** (der Schalter `Einkaufsliste`, standardmäßig aus). Drückst du bei einem Behälter mit gesetztem Häkchen **Behälter leeren**, wird sein Inhalt auf die Liste gesetzt, z. B. „Basmati“.
 
 - **Marke und Packung:** Sind sie bekannt (z. B. nach einem [Strichcode-Scan](containers.md#dosen-befüllen)), kommen sie mit auf die Liste: „Haferflocken (Kölln, 500 g)“. Ein offenes „Haferflocken“ gilt als derselbe Eintrag und kommt nicht doppelt. Abschaltbar in den Einstellungen; bei mehreren Inhalten („Salami, Leberwurst“) kommen nur die Namen.
-- Nicht alles gehört auf die Liste: Reste wie „Pizza-Reste“ lässt du einfach ohne Häkchen, sie werden nie eingetragen. Die Einstellung gehört zur Dose und bleibt beim Leeren erhalten. So wird Reis immer nachgekauft und Pizza nie.
+- Nicht alles gehört auf die Liste: Reste wie „Pizza-Reste“ lässt du einfach ohne Häkchen, sie werden nie eingetragen. Die Einstellung gehört zum Behälter und bleibt beim Leeren erhalten. So wird Reis immer nachgekauft und Pizza nie.
 - Steht ein Eintrag schon offen auf der Liste, wird er nicht doppelt angelegt. Bereits abgehakte Einträge zählen nicht, du kannst dasselbe also erneut einkaufen.
-- Ohne gewählte Liste passiert nichts, und das Häkchen ist ausgeblendet. Ist die Liste nicht erreichbar, wird die Dose trotzdem geleert.
+- Ohne gewählte Liste passiert nichts, und das Häkchen ist ausgeblendet. Ist die Liste nicht erreichbar, wird der Behälter trotzdem geleert.
 
-**Mehrere Listen.** Alles, was Larder auf eine Liste setzt (geleerte Dosen, Mindestbestand, bald leer, Zutaten aus dem Wochenplan, *Mal wieder …?*, 🛒), kommt auf eine dieser Listen:
+**Mehrere Listen.** Alles, was Larder auf eine Liste setzt (geleerte Behälter, Mindestbestand, bald leer, Zutaten aus dem Wochenplan, *Mal wieder …?*, 🛒), kommt auf eine dieser Listen:
 
 | Welche Liste | Wo einstellen | Wofür |
 |---|---|---|
 | **Einkaufsliste (Lebensmittel)** | Konfigurieren | Lebensmittel und Haushaltsartikel ohne eigene Liste |
 | **Einkaufsliste für Haushaltsartikel** | Konfigurieren (optional) | Haushaltsartikel; leer = die Lebensmittel-Liste |
 | **Einkaufsliste für Medikamente** | Konfigurieren (optional) | Medikamente; leer = die Lebensmittel-Liste |
-| **Einkaufsliste für Genuss / Hobby** (seit 7.13) | Konfigurieren (optional) | was in einem [Genuss-Bereich](areas.md#genuss--hobby) liegt oder zuletzt lag; leer = die Liste wie bisher. Auf **🛒 Einkaufen** sehen sie nur, wer Genuss-Bereiche sehen darf |
+| **Einkaufsliste für Genuss / Hobby** (seit 7.13) | Konfigurieren (optional) | was in einem [Genuss-Ort](areas.md#genuss--hobby) liegt oder zuletzt lag; leer = die Liste wie bisher. Auf **🛒 Einkaufen** sehen sie nur, wer Genuss-Orte sehen darf |
 | **Liste je Produkt** | auf der Karte (**Einkaufsliste**) oder im Anlegen-Dialog | dieses Produkt, z. B. *Metzger* für Leberkäse oder *Apotheke* für Pflaster; gemerkt nach Produktname, die nächste Packung landet also auch dort. **Standardliste** stellt zurück |
 
 *Eingekauft – in den Vorrat?* beobachtet jede Liste, auf die Larder geschrieben hat, und *Marke und Packung mit auf die Einkaufsliste* gilt für alle. Wird eine gewählte Liste aus Home Assistant entfernt, nimmt das Produkt wieder die Standardliste.
 
-**Mal wieder …?** Die Startseite schlägt vor, was du in den letzten 90 Tagen mindestens dreimal gegessen hast, aber gerade in keiner Dose und keiner Packung ist („Bolognese, 4× gegessen …“). **🛒 Einkaufsliste** setzt es auf die Liste, **✕** blendet den Vorschlag 30 Tage aus.
+**Mal wieder …?** Die Startseite schlägt vor, was du in den letzten 90 Tagen mindestens dreimal gegessen hast, aber gerade in keinem Behälter und keiner Packung ist („Bolognese, 4× gegessen …“). **🛒 Einkaufsliste** setzt es auf die Liste, **✕** blendet den Vorschlag 30 Tage aus.

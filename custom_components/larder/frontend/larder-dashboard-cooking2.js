@@ -93,8 +93,9 @@ const TEXT = {
     filterNone: "Kein Rezept dafür.",
     stepIngredients: "Zutaten in diesem Schritt",
     amounts: "Mengen",
-    amountsFractions: "½ Brüche",
-    amountsDecimals: "0,5 Dezimal",
+    amountsBoth: "Mengen: ½ oder 0,5",
+    amountsFractions: "½",
+    amountsDecimals: "0,5",
     save: "Speichern",
     cancel: "Abbrechen",
     placePhoto: "📷 Foto vom Fach",
@@ -103,7 +104,7 @@ const TEXT = {
     placePhotoSaved: "Foto gespeichert.",
     placePhotoFailed: "Das Foto ging nicht.",
     placeAlt: (name) => `Foto: ${name}`,
-    areaPhotoHint: "Das Bild eines Bereichs setzt du in Home Assistant: Einstellungen → Bereiche → Bereich bearbeiten.",
+    areaPhotoHint: "Das Bild eines Orts setzt du in Home Assistant: Einstellungen → Bereiche → Bereich bearbeiten.",
   },
   en: {
     cookedTimes: (n) => `🍳 cooked ${n}×`,
@@ -171,8 +172,9 @@ const TEXT = {
     filterNone: "No recipe for it.",
     stepIngredients: "Ingredients in this step",
     amounts: "Amounts",
-    amountsFractions: "½ fractions",
-    amountsDecimals: "0.5 decimals",
+    amountsBoth: "Amounts: ½ or 0.5",
+    amountsFractions: "½",
+    amountsDecimals: "0.5",
     save: "Save",
     cancel: "Cancel",
     placePhoto: "📷 Photo of the compartment",
@@ -181,7 +183,7 @@ const TEXT = {
     placePhotoSaved: "Photo saved.",
     placePhotoFailed: "The photo did not work.",
     placeAlt: (name) => `Photo: ${name}`,
-    areaPhotoHint: "The picture of an area is set in Home Assistant: Settings → Areas → edit the area.",
+    areaPhotoHint: "The picture of a place is set in Home Assistant: Settings → Areas → edit the area.",
   },
   fr: {
     cookedTimes: (n) => `🍳 cuisiné ${n}×`,
@@ -249,8 +251,9 @@ const TEXT = {
     filterNone: "Aucune recette pour cela.",
     stepIngredients: "Ingrédients de cette étape",
     amounts: "Quantités",
-    amountsFractions: "½ fractions",
-    amountsDecimals: "0,5 décimales",
+    amountsBoth: "Quantités : ½ ou 0,5",
+    amountsFractions: "½",
+    amountsDecimals: "0,5",
     save: "Enregistrer",
     cancel: "Annuler",
     placePhoto: "📷 Photo du compartiment",
@@ -259,7 +262,7 @@ const TEXT = {
     placePhotoSaved: "Photo enregistrée.",
     placePhotoFailed: "La photo n'a pas fonctionné.",
     placeAlt: (name) => `Photo : ${name}`,
-    areaPhotoHint: "L'image d'une pièce se règle dans Home Assistant : Paramètres → Pièces.",
+    areaPhotoHint: "L'image d'un lieu se règle dans Home Assistant : Paramètres → Pièces.",
   },
   nl: {
     cookedTimes: (n) => `🍳 ${n}× gekookt`,
@@ -327,8 +330,9 @@ const TEXT = {
     filterNone: "Geen recept hiervoor.",
     stepIngredients: "Ingrediënten in deze stap",
     amounts: "Hoeveelheden",
-    amountsFractions: "½ breuken",
-    amountsDecimals: "0,5 decimalen",
+    amountsBoth: "Hoeveelheden: ½ of 0,5",
+    amountsFractions: "½",
+    amountsDecimals: "0,5",
     save: "Opslaan",
     cancel: "Annuleren",
     placePhoto: "📷 Foto van het vak",
@@ -337,7 +341,7 @@ const TEXT = {
     placePhotoSaved: "Foto opgeslagen.",
     placePhotoFailed: "De foto lukte niet.",
     placeAlt: (name) => `Foto: ${name}`,
-    areaPhotoHint: "De afbeelding van een ruimte stel je in Home Assistant in: Instellingen → Ruimtes.",
+    areaPhotoHint: "De afbeelding van een plek stel je in Home Assistant in: Instellingen → Ruimtes.",
   },
 };
 
@@ -440,7 +444,7 @@ export function installCooking2(Dashboard, { el, DOMAIN, isAdmin, shrinkPicture,
   proto.amountToggle = function amountToggle() {
     const t = cooking2Texts(this._hass);
     const decimals = this._opts.amounts === "decimals";
-    const b = button("", decimals ? t.amountsDecimals : t.amountsFractions, () => {
+    const b = button("", t.amountsBoth, () => {
       this._opts.amounts = decimals ? "fractions" : "decimals";
       saveOptions(this._opts);
       refresh(this);

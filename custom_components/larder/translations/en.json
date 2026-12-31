@@ -15,7 +15,7 @@
         "data": {
           "qr_code": "QR code content or ID",
           "name": "Name (optional)",
-          "area_id": "Area (optional)",
+          "area_id": "Place (optional)",
           "vacuum": "Vacuum",
           "shopping": "Add to shopping list when emptied",
           "flexible": "Flexible storage place",
@@ -27,7 +27,7 @@
         "description": "A new unique ID is generated (format `HA-XXXXXXXX`) that cannot collide with Zwilling codes. Afterwards you find the matching QR code as an image on the device, ready to print and stick on.",
         "data": {
           "name": "Name (optional)",
-          "area_id": "Area (optional)",
+          "area_id": "Place (optional)",
           "vacuum": "Vacuum",
           "shopping": "Add to shopping list when emptied",
           "flexible": "Flexible storage place",
@@ -142,7 +142,7 @@
       "message": "Enter the contents of the container first."
     },
     "no_area": {
-      "message": "Choose an area (storage place) first so the estimate fits the place."
+      "message": "Choose a place first so the estimate fits the place."
     },
     "ai_failed": {
       "message": "The AI estimate failed: {error}"
@@ -154,7 +154,7 @@
       "message": "There is no entry for these contents in the shelf-life table. Enter the best-before date yourself or choose “Table, otherwise AI” in the settings."
     },
     "table_unknown_storage": {
-      "message": "The area “{area}” cannot be matched to a storage place. Name it e.g. fridge, 0 °C compartment, freezer or pantry, or add a temperature sensor to the area."
+      "message": "Larder cannot tell how things are stored at “{area}”. Name it e.g. fridge, 0 °C compartment, freezer or pantry, or add a temperature sensor to the place."
     },
     "table_unsuitable": {
       "message": "{food} should not be stored in “{place}”, so no date is estimated."
@@ -211,13 +211,13 @@
       "message": "No receipt with food was recognised in the photo."
     },
     "move_invalid": {
-      "message": "Only packs can be moved, into an existing area."
+      "message": "Only packs can be moved, into an existing place."
     },
     "open_invalid": {
       "message": "Only an unopened pack can be opened."
     },
     "place_unknown_area": {
-      "message": "This area does not exist."
+      "message": "This place does not exist."
     },
     "place_tag_container": {
       "message": "This tag already belongs to a container, bag or pack."
@@ -319,7 +319,7 @@
       "message": "The entry could not be created."
     },
     "area_gone": {
-      "message": "This area does not exist any more."
+      "message": "This place does not exist any more."
     },
     "entry_gone": {
       "message": "This entry does not exist any more."
@@ -352,7 +352,7 @@
               "long_soon_days": "Medicines and household items with a date (e.g. sunscreen) count as “expires soon” this many days before and are shown in their section on the start page. They are not part of the daily summary.",
               "vacuum_default": "New containers start with the “Vacuum” switch on or off. Existing containers keep their value. Switch it off if most of your boxes are not vacuum-sealed."
             },
-            "description": "Controls how the “Estimate best before” button on the dashboard and the service work. The built-in table works without an AI service and without internet. AI uses the service you set up under Settings → Devices & services → “AI Task”; only the contents, the area name with its hints (temperature sensor, label description), vacuum yes/no and the filling date are sent. Values you corrected yourself always win."
+            "description": "Controls how the “Estimate best before” button on the dashboard and the service work. The built-in table works without an AI service and without internet. AI uses the service you set up under Settings → Devices & services → “AI Task”; only the contents, the place name with its hints (temperature sensor, label description), vacuum yes/no and the filling date are sent. Values you corrected yourself always win."
           },
           "shopping": {
             "name": "Shopping",
@@ -373,7 +373,7 @@
               "shopping_details": "If the brand or package size of a container is known (e.g. after a barcode scan), it goes onto the list with the contents when emptying: \"Oats (Kölln, 500 g)\".",
               "stock_lead_days": "For the suggested minimum stock: as many packs as are used up in this time.",
               "reorder_shopping": "When a product with a minimum stock will only last the “days until the next shopping trip” according to the forecast, the start page lists it under “Running low” (event larder_running_low). With this on, it also goes onto the shopping list right away (once, not twice).",
-              "todo_leisure": "Optional: products from Genuss / Hobby areas (wine, tobacco, spirits …) go onto this list. Empty = the list as before. A list per product has priority.",
+              "todo_leisure": "Optional: products from Genuss / Hobby places (wine, tobacco, spirits …) go onto this list. Empty = the list as before. A list per product has priority.",
               "todo_pets": "For food and litter while the feature “Pets” is on. Empty = the household list."
             }
           },
@@ -422,8 +422,8 @@
             "data_description": {
               "calendar_entity": "Writes each container's best-before date to this calendar as an all-day event (create, move, delete). The calendar must support creating and deleting events, e.g. Google or “Local Calendar” (not CalDAV, which cannot delete). Leave empty = off.",
               "nfc_notify": "When someone scans a linked tag, their phone (Companion app) gets a notification. Tapping it opens the container in the dashboard.",
-              "repair_hints": "Shows hints under Settings → System → Repairs for containers without an area, filled containers without a best-before date and containers that expired at least 7 days ago.",
-              "temperature_warning": "Warns (repair hint and event larder_temperature_warning) when a storage place with a temperature sensor stays too warm: freezer above −12 °C for 30 minutes, fridge above 8 °C or 0 °C drawer above 6 °C for 60 minutes.",
+              "repair_hints": "Shows hints under Settings → System → Repairs for containers without a place, filled containers without a best-before date and containers that expired at least 7 days ago.",
+              "temperature_warning": "Warns (repair hint and event larder_temperature_warning) when a place with a temperature sensor stays too warm: freezer above −12 °C for 30 minutes, fridge above 8 °C or 0 °C drawer above 6 °C for 60 minutes.",
               "recall_check": "Every 6 hours, compares the public recalls of the German portal lebensmittelwarnung.de with the brand and contents of your containers, bags and packs. Matches appear on the start page and the card; event larder_recall for notifications. Only the public feed is fetched, nothing is sent.",
               "recall_state": "Empty = warnings for all German states.",
               "watch_allergens": "Containers whose allergens or contents match get a ⚠ on the card and tile; recipe ideas leave them out and avoid these ingredients. Only a hint, no guarantee.",
@@ -528,7 +528,7 @@
   "services": {
     "estimate_best_before": {
       "name": "Estimate best before",
-      "description": "Estimates the best-before date from the contents, storage place (area), vacuum and filling date – using the built-in table and/or AI depending on the settings. An existing best-before date is never overwritten unless “Overwrite” is on.",
+      "description": "Estimates the best-before date from the contents, place, vacuum and filling date – using the built-in table and/or AI depending on the settings. An existing best-before date is never overwritten unless “Overwrite” is on.",
       "fields": {
         "apply": {
           "name": "Apply",
@@ -602,7 +602,7 @@
         },
         "product": {
           "name": "Product",
-          "description": "Instead of a target: the product name (like larder.take). The pack that is not open yet and runs out first is opened; with an area or device as target only there."
+          "description": "Instead of a target: the product name (like larder.take). The pack that is not open yet and runs out first is opened; with a place or device as target only there."
         }
       }
     },
@@ -618,7 +618,7 @@
     },
     "suggest_recipes": {
       "name": "Suggest recipes",
-      "description": "Asks the AI for recipe ideas that use up containers whose best-before date is near. Returns the recipes and a short summary. Needs the “AI Task” integration; only contents, quantity, remaining days and storage place are sent. Expired containers are left out.",
+      "description": "Asks the AI for recipe ideas that use up containers whose best-before date is near. Returns the recipes and a short summary. Needs the “AI Task” integration; only contents, quantity, remaining days and place are sent. Expired containers are left out.",
       "fields": {
         "days": {
           "name": "Days ahead",
@@ -767,12 +767,12 @@
           "description": "Best-before date (empty = estimate)."
         },
         "area_id": {
-          "name": "Area",
+          "name": "Place",
           "description": "Where (empty = usual place)."
         },
         "compartment": {
           "name": "Compartment",
-          "description": "Compartment in the area."
+          "description": "Compartment at the place."
         }
       }
     },
@@ -846,7 +846,7 @@
         },
         "place": {
           "name": "Place",
-          "description": "Area or compartment (e.g. basement, fridge door)."
+          "description": "Place or compartment (e.g. basement, fridge door)."
         },
         "minutes": {
           "name": "Minutes",
@@ -862,11 +862,11 @@
         },
         "satellite": {
           "name": "Satellite",
-          "description": "The Assist satellite that heard it: it asks follow-up questions, \"here\" is its area (since 7.5)."
+          "description": "The Assist satellite that heard it: it asks follow-up questions, \"here\" is its place (since 7.5)."
         },
         "device_id": {
           "name": "Device",
-          "description": "The device that heard it: \"here\" is its area."
+          "description": "The device that heard it: \"here\" is its place."
         },
         "day": {
           "name": "Day",
@@ -876,19 +876,19 @@
     },
     "get_stock": {
       "name": "Get stock",
-      "description": "Returns the stock for add-ons, spreadsheets and automations: per product and brand the packs, grams (ml for liquids) and the amount per area. Without a scope only “Genuss / Hobby”. Administrators only.",
+      "description": "Returns the stock for add-ons, spreadsheets and automations: per product and brand the packs, grams (ml for liquids) and the amount per place. Without a scope only “Genuss / Hobby”. Administrators only.",
       "fields": {
         "product": {
           "name": "Product",
           "description": "Only products like this (fuzzy, like the search)."
         },
         "area_id": {
-          "name": "Area",
-          "description": "Only this area."
+          "name": "Place",
+          "description": "Only this place."
         },
         "empty": {
           "name": "Empty containers",
-          "description": "Adds a list \"empty\": the empty containers in the areas of the scope – possible targets for larder.transfer."
+          "description": "Adds a list \"empty\": the empty containers in the places of the scope – possible targets for larder.transfer."
         },
         "scope": {
           "name": "Scope",
@@ -933,8 +933,8 @@
           "description": "A certain pack or container instead of the product."
         },
         "area_id": {
-          "name": "Area",
-          "description": "With a product: only in this area."
+          "name": "Place",
+          "description": "With a product: only at this place."
         },
         "tare": {
           "name": "Empty weight",
@@ -964,15 +964,15 @@
     },
     "get_history": {
       "name": "Get history",
-      "description": "Returns what was taken out (up to two years back), newest first: amount in packs and grams, outcome, reason, note or dish, area and the ID for larder.undo. Without a scope only “Genuss / Hobby”. Without a product: all of them. Administrators only.",
+      "description": "Returns what was taken out (up to two years back), newest first: amount in packs and grams, outcome, reason, note or dish, place and the ID for larder.undo. Without a scope only “Genuss / Hobby”. Without a product: all of them. Administrators only.",
       "fields": {
         "product": {
           "name": "Product",
           "description": "Only products like this (fuzzy, like the search)."
         },
         "area_id": {
-          "name": "Area",
-          "description": "Only this area."
+          "name": "Place",
+          "description": "Only this place."
         },
         "since": {
           "name": "Since",
@@ -1183,12 +1183,12 @@
   },
   "issues": {
     "containers_without_area": {
-      "title": "Larder: containers without an area",
+      "title": "Larder: containers without a place",
       "fix_flow": {
         "step": {
           "area": {
-            "title": "Assign areas",
-            "description": "Choose the area each container stands in. Containers left empty stay without an area.\n\n{containers}\n\n**open** jumps straight to the container in the dashboard."
+            "title": "Assign places",
+            "description": "Choose the place each container stands in. Containers left empty stay without a place.\n\n{containers}\n\n**open** jumps straight to the container in the dashboard."
           }
         },
         "abort": {
@@ -1206,7 +1206,7 @@
           },
           "estimate_left": {
             "title": "Still without a date",
-            "description": "The estimate knows no date for these (e.g. unknown contents or no area). **open** takes you straight to the container in the dashboard:\n\n{containers}"
+            "description": "The estimate knows no date for these (e.g. unknown contents or no place). **open** takes you straight to the container in the dashboard:\n\n{containers}"
           }
         },
         "abort": {
@@ -1236,12 +1236,12 @@
       "description": "**{area}** is at {temperature} °C, above {limit} °C for at least {minutes} minutes. Affected containers:\n\n{containers}\n\nCheck whether the door is open or the appliance has failed. The hint disappears as soon as it is cold enough again."
     },
     "area_scopes": {
-      "title": "Larder 4.0: assign areas to food and household",
+      "title": "Larder 4.0: assign places to food and household",
       "fix_flow": {
         "step": {
           "scopes": {
-            "title": "Assign areas",
-            "description": "Version 4.0 adds household items. An area is for food, for household items or for both – controlled by additional labels (`Larder: Food`, `Larder: Household`, since 4.4 `Larder: Pharmacy`). Larder can assign unambiguous areas automatically:\n\n{areas}\n\nLabels are only added; existing labels (e.g. `Larder: Freezer` with temperature and storage time) stay as they are. All other Larder areas are used for both and can be changed in the dashboard under Areas."
+            "title": "Assign places",
+            "description": "Version 4.0 adds household items. A place is for food, for household items or for both – controlled by additional labels (`Larder: Food`, `Larder: Household`, since 4.4 `Larder: Pharmacy`). Larder can assign unambiguous places automatically:\n\n{areas}\n\nLabels are only added; existing labels (e.g. `Larder: Freezer` with temperature and storage time) stay as they are. All other Larder places are used for both and can be changed in the dashboard under Places."
           }
         },
         "abort": {

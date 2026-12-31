@@ -64,7 +64,7 @@ test("#386 tour: offered once, five steps, remembered", async () => {
   assert.match(card.textContent, /Neu hier\?/);
   card.querySelector('[data-role="tour-start"]').click();
   await new Promise((r) => setTimeout(r, 120));
-  assert.match(card.textContent, /Schritt 1 von 5.*Dose befüllen/);
+  assert.match(card.textContent, /Schritt 1 von 5.*Behälter befüllen/);
   assert.ok(el.shadowRoot.querySelector("form.dialog[data-tour-hl], [data-tour-hl]"), "something is marked");
   const filling = () => [...el._classic.shadowRoot.querySelectorAll(".overlay")].some((o) => !o.hidden);
   assert.ok(filling(), "step 1 opens the fill dialog");

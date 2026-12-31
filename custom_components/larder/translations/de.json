@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Dose hinzufügen",
-        "description": "Larder ist eingerichtet – Dosen, Beutel, Packungen und mehr legst du am einfachsten im Dashboard **Larder** in der Seitenleiste an. Hier geht nur eine Dose mit QR-Code:",
+        "title": "Behälter hinzufügen",
+        "description": "Larder ist eingerichtet – Behälter, Beutel, Packungen und mehr legst du am einfachsten im Dashboard **Larder** in der Seitenleiste an. Hier geht nur ein Behälter mit QR-Code:",
         "menu_options": {
           "scan": "Zwilling QR Code einlesen",
           "create": "Neuen QR Code erstellen"
@@ -11,11 +11,11 @@
       },
       "scan": {
         "title": "Zwilling QR Code einlesen",
-        "description": "Scanne den QR-Code auf der Dose (z. B. mit einem Kurzbefehl) und füge den Inhalt hier ein. Alternativ reicht die ID allein (Wert von `cc`, z. B. `34OL`).",
+        "description": "Scanne den QR-Code auf dem Behälter (z. B. mit einem Kurzbefehl) und füge den Inhalt hier ein. Alternativ reicht die ID allein (Wert von `cc`, z. B. `34OL`).",
         "data": {
           "qr_code": "QR-Code-Inhalt oder ID",
           "name": "Name (optional)",
-          "area_id": "Bereich (optional)",
+          "area_id": "Ort (optional)",
           "vacuum": "Vakuum",
           "shopping": "Beim Leeren auf die Einkaufsliste",
           "flexible": "Variabler Lagerort",
@@ -27,7 +27,7 @@
         "description": "Es wird eine neue, eindeutige ID erzeugt (Format `HA-XXXXXXXX`), die nicht mit den Zwilling-Codes kollidiert. Den passenden QR-Code findest du danach als Bild am Gerät und kannst ihn ausdrucken und aufkleben.",
         "data": {
           "name": "Name (optional)",
-          "area_id": "Bereich (optional)",
+          "area_id": "Ort (optional)",
           "vacuum": "Vakuum",
           "shopping": "Beim Leeren auf die Einkaufsliste",
           "flexible": "Variabler Lagerort",
@@ -35,8 +35,8 @@
         }
       },
       "reconfigure": {
-        "title": "Dose umbenennen",
-        "description": "ID der Dose: {cc}. Die ID bleibt, gedruckte QR-Codes und NFC-Tags gelten weiter.",
+        "title": "Behälter umbenennen",
+        "description": "ID des Behälters: {cc}. Die ID bleibt, gedruckte QR-Codes und NFC-Tags gelten weiter.",
         "data": {
           "name": "Name"
         }
@@ -47,8 +47,8 @@
       "name_required": "Bitte einen Namen eingeben."
     },
     "abort": {
-      "already_configured": "Diese Dose ist bereits angelegt.",
-      "reconfigure_successful": "Die Dose wurde umbenannt."
+      "already_configured": "Dieser Behälter ist bereits angelegt.",
+      "reconfigure_successful": "Der Behälter wurde umbenannt."
     }
   },
   "entity": {
@@ -133,16 +133,16 @@
   },
   "exceptions": {
     "nothing_to_reset": {
-      "message": "Für diese Dose ist keine Entität zum Zurücksetzen verfügbar (Inhalt, MHD und „Befüllt am“ sind deaktiviert?)."
+      "message": "Für diesen Behälter ist keine Entität zum Zurücksetzen verfügbar (Inhalt, MHD und „Befüllt am“ sind deaktiviert?)."
     },
     "ai_unavailable": {
       "message": "Die Home-Assistant-Integration „AI Task“ ist nicht eingerichtet."
     },
     "no_content": {
-      "message": "Trage zuerst den Inhalt der Dose ein."
+      "message": "Trage zuerst den Inhalt des Behälters ein."
     },
     "no_area": {
-      "message": "Wähle zuerst einen Bereich (Lagerort), damit die Schätzung zum Ort passt."
+      "message": "Wähle zuerst einen Ort, damit die Schätzung passt."
     },
     "ai_failed": {
       "message": "Die KI-Schätzung ist fehlgeschlagen: {error}"
@@ -154,7 +154,7 @@
       "message": "Zu diesem Inhalt gibt es keinen Eintrag in der Haltbarkeits-Tabelle. Trage das MHD selbst ein oder wähle in den Einstellungen „Tabelle, sonst KI“."
     },
     "table_unknown_storage": {
-      "message": "Der Bereich „{area}“ lässt sich keinem Lagerort zuordnen. Nenne ihn z. B. Kühlschrank, 0-Grad-Fach, Gefrierschrank oder Vorrat, oder hinterlege einen Temperatursensor am Bereich."
+      "message": "Larder erkennt nicht, wie am Ort „{area}“ gelagert wird. Nenne ihn z. B. Kühlschrank, 0-Grad-Fach, Gefrierschrank oder Vorrat, oder hinterlege einen Temperatursensor am Ort."
     },
     "table_unsuitable": {
       "message": "{food} sollte nicht im Lagerort „{place}“ aufbewahrt werden. Ein Datum wird deshalb nicht geschätzt."
@@ -166,7 +166,7 @@
       "message": "Die Tage müssen zwischen {min} und {max} liegen."
     },
     "nfc_unknown_container": {
-      "message": "Diese Dose gibt es nicht."
+      "message": "Diesen Behälter gibt es nicht."
     },
     "nfc_no_tag": {
       "message": "Es wurde keine Tag-ID übergeben."
@@ -193,13 +193,13 @@
       "message": "Auf dem Foto wurde kein Essen erkannt."
     },
     "portion_source": {
-      "message": "Umfüllen geht nur aus einer Packung, einem Beutel oder einer Dose mit Inhalt."
+      "message": "Umfüllen geht nur aus einer Packung, einem Beutel oder einem Behälter mit Inhalt."
     },
     "portion_target": {
-      "message": "Das Ziel muss eine andere Dose sein: leer oder schon mit „{product}“ in derselben Einheit."
+      "message": "Das Ziel muss ein anderer Behälter sein: leer oder schon mit „{product}“ in derselben Einheit."
     },
     "transfer_invalid": {
-      "message": "Umfüllen geht nur von einer Packung mit Inhalt in eine leere Dose oder einen leeren Beutel."
+      "message": "Umfüllen geht nur von einer Packung mit Inhalt in einen leeren Behälter oder einen leeren Beutel."
     },
     "date_photo_none": {
       "message": "Auf dem Foto wurde kein lesbares MHD gefunden."
@@ -211,16 +211,16 @@
       "message": "Auf dem Foto wurde kein Kassenbon mit Lebensmitteln erkannt."
     },
     "move_invalid": {
-      "message": "Verschieben geht nur für Packungen in einen vorhandenen Bereich."
+      "message": "Verschieben geht nur für Packungen an einen vorhandenen Ort."
     },
     "open_invalid": {
       "message": "Anbrechen geht nur bei einer geschlossenen Packung."
     },
     "place_unknown_area": {
-      "message": "Diesen Bereich gibt es nicht."
+      "message": "Diesen Ort gibt es nicht."
     },
     "place_tag_container": {
-      "message": "Dieser Tag gehört schon zu einer Dose, einem Beutel oder einer Packung."
+      "message": "Dieser Tag gehört schon zu einem Behälter, einem Beutel oder einer Packung."
     },
     "place_tag_in_use": {
       "message": "Dieser Tag gehört schon zum Fach {name}."
@@ -283,7 +283,7 @@
       "message": "Die drei Gewichte passen nicht zusammen: Leergewicht + Inhalt muss das Gewicht mit Inhalt ergeben."
     },
     "weights_need_tare": {
-      "message": "Damit Larder aus dem gewogenen Gewicht den Rest ausrechnen kann, zuerst das Leergewicht der Packung oder Dose eintragen."
+      "message": "Damit Larder aus dem gewogenen Gewicht den Rest ausrechnen kann, zuerst das Leergewicht der Packung oder des Behälters eintragen."
     },
     "weights_need_net": {
       "message": "Der Inhalt einer vollen Packung ist nicht bekannt – zuerst den Inhalt (oder Leer- und Gesamtgewicht) eintragen."
@@ -307,10 +307,10 @@
       "message": "Das geht mit diesem Eintrag nicht."
     },
     "vessel_code_invalid": {
-      "message": "Das ist kein gültiger Dosen-Code."
+      "message": "Das ist kein gültiger Behälter-Code."
     },
     "vessel_code_used": {
-      "message": "Diese Dose ist bereits angelegt."
+      "message": "Dieser Behälter ist bereits angelegt."
     },
     "vessel_no_content": {
       "message": "Bitte eintragen, was hineinkommt."
@@ -319,7 +319,7 @@
       "message": "Der Eintrag konnte nicht angelegt werden."
     },
     "area_gone": {
-      "message": "Diesen Bereich gibt es nicht mehr."
+      "message": "Diesen Ort gibt es nicht mehr."
     },
     "entry_gone": {
       "message": "Diesen Eintrag gibt es nicht mehr."
@@ -332,7 +332,7 @@
     "step": {
       "init": {
         "title": "Einstellungen",
-        "description": "**Scan-Webhook**\nTrage diese URL **einmalig** im iOS-Kurzbefehl ein. Sie ist geheim: Wer sie kennt, kann Dosen abfragen.\n\n`{webhook_url}`\n\nNur der Pfad: `{webhook_path}`\n\nDie Anleitung zum Kurzbefehl steht in der README des Projekts.",
+        "description": "**Scan-Webhook**\nTrage diese URL **einmalig** im iOS-Kurzbefehl ein. Sie ist geheim: Wer sie kennt, kann Behälter abfragen.\n\n`{webhook_url}`\n\nNur der Pfad: `{webhook_path}`\n\nDie Anleitung zum Kurzbefehl steht in der README des Projekts.",
         "sections": {
           "shelf_life": {
             "name": "Haltbarkeit (MHD)",
@@ -342,17 +342,17 @@
               "thawed_days": "Haltbarkeit nach dem Auftauen (Tage)",
               "soon_days": "„Läuft bald ab“ ab (Tage)",
               "long_soon_days": "„Läuft bald ab“ für Medikamente, Haushalt und Gutscheine (Tage)",
-              "vacuum_default": "Vakuum-Vorbelegung für neue Dosen"
+              "vacuum_default": "Vakuum-Vorbelegung für neue Behälter"
             },
             "data_description": {
               "estimate_mode": "Zeigt im Dashboard den Button „MHD schätzen“, außer bei „Aus“.",
               "opened_days": "Nur wenn weder die Tabelle (Werte nach dem Öffnen von USDA FoodKeeper) noch die KI den Inhalt am Lagerort kennt: „Angebrochen“ kürzt das MHD auf höchstens so viele Tage ab heute.",
               "thawed_days": "Der Button „Aufgetaut“ im Dashboard kürzt das MHD auf höchstens so viele Tage ab heute. Aufgetautes nicht wieder einfrieren.",
-              "soon_days": "Ab so vielen Resttagen gilt eine Dose als „läuft bald ab“ (Hinweis im Dashboard, Filter, Status des Sensors und Vorgabe für die Ablauf-Übersicht).",
+              "soon_days": "Ab so vielen Resttagen gilt ein Behälter als „läuft bald ab“ (Hinweis im Dashboard, Filter, Status des Sensors und Vorgabe für die Ablauf-Übersicht).",
               "long_soon_days": "Medikamente und Haushaltsartikel mit Datum (z. B. Sonnencreme) gelten so viele Tage vorher als „läuft bald ab“ und stehen dann auf der Startseite in ihrem Abschnitt. In der täglichen Zusammenfassung tauchen sie nicht auf.",
-              "vacuum_default": "Neue Dosen starten mit eingeschaltetem oder ausgeschaltetem Schalter „Vakuum“. Bestehende Dosen behalten ihren Wert. Schalte es aus, wenn die meisten deiner Boxen nicht vakuumiert sind."
+              "vacuum_default": "Neue Behälter starten mit eingeschaltetem oder ausgeschaltetem Schalter „Vakuum“. Bestehende Behälter behalten ihren Wert. Schalte es aus, wenn die meisten deiner Boxen nicht vakuumiert sind."
             },
-            "description": "Legt fest, wie der Button „MHD schätzen“ im Dashboard und der Service arbeiten. Die eingebaute Tabelle funktioniert ohne KI-Dienst und ohne Internet. Eine KI nutzt den Dienst, den du unter Einstellungen → Geräte & Dienste → „AI Task“ eingerichtet hast; dorthin gehen nur Inhalt, Bereichsname mit Hinweisen (Temperatursensor, Label-Beschreibung), Vakuum ja/nein und Befüll-Datum. Vom Nutzer korrigierte Werte gelten immer zuerst."
+            "description": "Legt fest, wie der Button „MHD schätzen“ im Dashboard und der Service arbeiten. Die eingebaute Tabelle funktioniert ohne KI-Dienst und ohne Internet. Eine KI nutzt den Dienst, den du unter Einstellungen → Geräte & Dienste → „AI Task“ eingerichtet hast; dorthin gehen nur Inhalt, Name des Orts mit Hinweisen (Temperatursensor, Label-Beschreibung), Vakuum ja/nein und Befüll-Datum. Vom Nutzer korrigierte Werte gelten immer zuerst."
           },
           "shopping": {
             "name": "Einkaufen",
@@ -367,13 +367,13 @@
               "todo_pets": "Einkaufsliste Haustiere"
             },
             "data_description": {
-              "todo_entity": "Eine To-do-Liste von Home Assistant (z. B. „Einkaufsliste“, Todoist, Bring!). Hierhin kommt alles, was Larder auf die Einkaufsliste setzt: geleerte Dosen mit Schalter „Einkaufsliste“, Mindestbestand, bald leer, Zutaten aus dem Wochenplan (nicht doppelt). Einzelne Produkte können auf ihrer Karte eine andere Liste bekommen. Leer = aus.",
+              "todo_entity": "Eine To-do-Liste von Home Assistant (z. B. „Einkaufsliste“, Todoist, Bring!). Hierhin kommt alles, was Larder auf die Einkaufsliste setzt: geleerte Behälter mit Schalter „Einkaufsliste“, Mindestbestand, bald leer, Zutaten aus dem Wochenplan (nicht doppelt). Einzelne Produkte können auf ihrer Karte eine andere Liste bekommen. Leer = aus.",
               "todo_household": "Eigene To-do-Liste für Haushaltsartikel (z. B. „Drogerie“). Leer = dieselbe Liste wie für Lebensmittel. Einzelne Produkte können auf ihrer Karte eine andere Liste bekommen.",
               "todo_pharmacy": "Eigene To-do-Liste für Medikamente (z. B. „Apotheke“). Leer = dieselbe Liste wie für Lebensmittel.",
-              "shopping_details": "Sind Marke oder Packungsgröße einer Dose bekannt (z. B. nach einem Strichcode-Scan), kommen sie beim Leeren mit auf die Liste: „Haferflocken (Kölln, 500 g)“.",
+              "shopping_details": "Sind Marke oder Packungsgröße eines Behälters bekannt (z. B. nach einem Strichcode-Scan), kommen sie beim Leeren mit auf die Liste: „Haferflocken (Kölln, 500 g)“.",
               "stock_lead_days": "Für den Vorschlag zum Mindestbestand: so viele Packungen, wie in dieser Zeit verbraucht werden.",
               "reorder_shopping": "Reicht ein Produkt mit Mindestbestand laut Prognose nur noch die „Tage bis zum nächsten Einkauf“, steht es auf der Startseite unter „Bald leer“ (Ereignis larder_running_low). Ist das an, kommt es zusätzlich gleich auf die Einkaufsliste (einmal, nicht doppelt).",
-              "todo_leisure": "Optional: Produkte aus Genuss-/Hobby-Bereichen (Wein, Tabak, Spirituosen …) kommen auf diese Liste. Leer = die Liste wie bisher. Eine Liste je Produkt hat Vorrang.",
+              "todo_leisure": "Optional: Produkte aus Orten für Genuss / Hobby (Wein, Tabak, Spirituosen …) kommen auf diese Liste. Leer = die Liste wie bisher. Eine Liste je Produkt hat Vorrang.",
               "todo_pets": "Für Futter und Streu, wenn die Funktion „Haustiere“ an ist. Leer = die Haushaltsliste."
             }
           },
@@ -392,11 +392,11 @@
               "mealie_plan": "Mealie-Essensplan im Wochenplan"
             },
             "data_description": {
-              "recipe_days": "Rezeptideen „aus Resten“ berücksichtigen Dosen, die in so vielen Tagen ablaufen (0 = nur heute). Im Dashboard lässt sich der Zeitraum für einen einzelnen Aufruf ändern oder ganz abschalten.",
+              "recipe_days": "Rezeptideen „aus Resten“ berücksichtigen Behälter, die in so vielen Tagen ablaufen (0 = nur heute). Im Dashboard lässt sich der Zeitraum für einen einzelnen Aufruf ändern oder ganz abschalten.",
               "meal_calendar": "Optional: geplante Gerichte erscheinen dort als ganztägiger Termin „🍽 …“. Ohne Auswahl stehen sie nur im Dashboard.",
               "plan_source": "Woher die Gerichte für „Woche vorschlagen“ im Wochenplan kommen. Die KI braucht eine eingerichtete KI-Aufgabe.",
               "plan_days": "Für so viele Tage ab heute schlägt Larder Gerichte vor (Tage, für die schon etwas geplant ist, werden übersprungen).",
-              "thaw_days": "Wie viele Tage vor dem geplanten Tag die Zusammenfassung an Dosen aus dem Gefrierschrank erinnert (0 = am Tag selbst).",
+              "thaw_days": "Wie viele Tage vor dem geplanten Tag die Zusammenfassung an Behälter aus dem Gefrierschrank erinnert (0 = am Tag selbst).",
               "start_reminder": "Geplante Gerichte, die über Nacht marinieren, lange ruhen oder viele Stunden in den Smoker müssen, stehen rechtzeitig vorher auf der Startseite und in der täglichen Zusammenfassung. Aus = keine Erinnerung.",
               "freezer_first_weeks": "Eingefrorenes, dessen beste Qualität in so vielen Wochen endet, kommt in Wochenvorschlag und Rezeptideen nach vorne – nach dem, was im Kühlschrank bald abläuft. 0 = aus.",
               "meals": "Mahlzeiten eines Tages, mit Komma getrennt (z. B. Frühstück, Mittag, Abend). Leer = Frühstück, Mittag, Abend.",
@@ -420,13 +420,13 @@
               "milestones": "Meilensteine"
             },
             "data_description": {
-              "calendar_entity": "Schreibt das MHD jeder Dose als Ganztags-Termin in diesen Kalender (anlegen, verschieben, löschen). Der Kalender muss Termine anlegen und löschen können, z. B. Google oder „Lokaler Kalender“ (nicht CalDAV, das nicht löschen kann). Leer lassen = aus.",
-              "nfc_notify": "Scannt jemand einen verknüpften Tag, bekommt sein Handy (Companion-App) eine Benachrichtigung. Antippen öffnet die Dose im Dashboard.",
-              "repair_hints": "Zeigt unter Einstellungen → System → Reparaturen Hinweise zu Dosen ohne Bereich, gefüllten Dosen ohne MHD und Dosen, die seit mindestens 7 Tagen abgelaufen sind.",
+              "calendar_entity": "Schreibt das MHD jedes Behälters als Ganztags-Termin in diesen Kalender (anlegen, verschieben, löschen). Der Kalender muss Termine anlegen und löschen können, z. B. Google oder „Lokaler Kalender“ (nicht CalDAV, das nicht löschen kann). Leer lassen = aus.",
+              "nfc_notify": "Scannt jemand einen verknüpften Tag, bekommt sein Handy (Companion-App) eine Benachrichtigung. Antippen öffnet den Behälter im Dashboard.",
+              "repair_hints": "Zeigt unter Einstellungen → System → Reparaturen Hinweise zu Behältern ohne Ort, gefüllten Behältern ohne MHD und Behältern, die seit mindestens 7 Tagen abgelaufen sind.",
               "temperature_warning": "Warnt (Reparaturhinweis und Ereignis larder_temperature_warning), wenn ein Lagerort mit Temperatursensor zu lange zu warm ist: Gefrierschrank über −12 °C für 30 Minuten, Kühlschrank über 8 °C bzw. 0-°C-Fach über 6 °C für 60 Minuten.",
-              "recall_check": "Gleicht alle 6 Stunden die öffentlichen Rückrufe von lebensmittelwarnung.de mit Marke und Inhalt deiner Dosen, Beutel und Packungen ab. Treffer stehen auf der Startseite und der Karte; Ereignis larder_recall für Benachrichtigungen. Abgerufen wird nur der öffentliche Feed, es werden keine Daten gesendet.",
+              "recall_check": "Gleicht alle 6 Stunden die öffentlichen Rückrufe von lebensmittelwarnung.de mit Marke und Inhalt deiner Behälter, Beutel und Packungen ab. Treffer stehen auf der Startseite und der Karte; Ereignis larder_recall für Benachrichtigungen. Abgerufen wird nur der öffentliche Feed, es werden keine Daten gesendet.",
               "recall_state": "Leer = Warnungen für alle Bundesländer.",
-              "watch_allergens": "Dosen, deren Allergene oder Inhalt dazu passen, bekommen ein ⚠ auf Karte und Kachel; Rezeptideen lassen sie weg und meiden diese Zutaten. Nur ein Hinweis, keine Garantie.",
+              "watch_allergens": "Behälter, deren Allergene oder Inhalt dazu passen, bekommen ein ⚠ auf Karte und Kachel; Rezeptideen lassen sie weg und meiden diese Zutaten. Nur ein Hinweis, keine Garantie.",
               "waste_goal": "Monatsziel für den Anteil weggeworfener Lebensmittel (0 = kein Ziel). Startseite, Monatsbericht und Wochenrückblick zeigen, wie der Monat dazu steht.",
               "monthly_budget": "Budget pro Monat für Lebensmittel und Haushalt (0 = keins). Gezählt wird der Wert dessen, was du mit bekanntem Preis in den Vorrat legst. Die Startseite zeigt den Stand, bei 80 % und 100 % kommt das Ereignis larder_budget (Blueprint „Larder – budget“).",
               "own_calendar": "calendar.larder mit MHD, Auftauen und Wochenplan – ohne Einrichtung. Standard: an, solange oben kein Kalender gewählt ist.",
@@ -465,7 +465,7 @@
             "data": {
               "ai_task_entity": "KI-Aufgabe (leer = Standard von Home Assistant)",
               "ai_everyone": "KI für alle im Haushalt",
-              "inventory_event": "Ereignis bei jeder Bestandsänderung"
+              "inventory_event": "Ereignis bei jeder Änderung am Vorrat"
             },
             "data_description": {
               "ai_task_entity": "Nur nötig, wenn du mehrere KI-Dienste eingerichtet hast und eine KI-Stufe gewählt ist.",
@@ -484,7 +484,7 @@
               "feature_meal_plan": "Wochenplan",
               "feature_recipes": "Rezepte",
               "feature_pictures": "Produktbilder",
-              "feature_containers": "Wiederverwendbare Dosen",
+              "feature_containers": "Wiederverwendbare Behälter",
               "feature_reasons": "Zweck und Grund",
               "feature_calories": "Kalorien in der Statistik",
               "feature_pets": "Haustiere",
@@ -493,11 +493,11 @@
               "feature_people": "Wer hat was eingelagert"
             },
             "data_description": {
-              "feature_prices": "Preise, Werte und Kosten in Bestand, Rezepten und Wochenplan.",
+              "feature_prices": "Preise, Werte und Kosten bei Produkten, Rezepten und Wochenplan.",
               "feature_meal_plan": "Wochenplan, Wochenvorschlag und Auftau-Erinnerung.",
               "feature_recipes": "Rezeptbuch und Rezeptideen.",
-              "feature_pictures": "Bild vom Produkt (Open Food Facts oder eigenes Foto) in Bestand, Produkt und Einkaufsliste. Aus = keine Bilder; eigene Fotos werden gelöscht.",
-              "feature_containers": "Dosen mit QR-Code oder NFC-Tag (z. B. Zwilling Fresh & Save). Aus = nur Packungen und Beutel: keine leeren Dosen, kein Vorkochen und keine Behältergrößen im Dashboard.",
+              "feature_pictures": "Bild vom Produkt (Open Food Facts oder eigenes Foto) bei Produkten und auf der Einkaufsliste. Aus = keine Bilder; eigene Fotos werden gelöscht.",
+              "feature_containers": "Behälter mit QR-Code oder NFC-Tag (z. B. Zwilling Fresh & Save). Aus = nur Packungen und Beutel: keine leeren Behälter, kein Vorkochen und keine Behältergrößen im Dashboard.",
               "feature_reasons": "Nach dem Entnehmen und Wegwerfen kannst du mit einem Tipp sagen, wofür oder warum – für Statistik und Monatsbericht. Aus = keine Nachfrage.",
               "feature_calories": "Zeigt, wie viele Kilokalorien gegessen und weggeworfen wurden, soweit die Nährwerte bekannt sind.",
               "feature_pets": "Eigene Seite 🐾 für Futter, Streu und Ähnliches, mit Verbrauch, Vorhersage und eigener Einkaufsliste. Standardmäßig aus.",
@@ -528,11 +528,11 @@
   "services": {
     "estimate_best_before": {
       "name": "MHD schätzen",
-      "description": "Schätzt das MHD aus Inhalt, Lagerort (Bereich), Vakuum und Befüll-Datum – je nach Einstellung mit der eingebauten Tabelle und/oder KI. Ein vorhandenes MHD wird nie überschrieben, außer „Überschreiben“ ist an.",
+      "description": "Schätzt das MHD aus Inhalt, Ort, Vakuum und Befüll-Datum – je nach Einstellung mit der eingebauten Tabelle und/oder KI. Ein vorhandenes MHD wird nie überschrieben, außer „Überschreiben“ ist an.",
       "fields": {
         "apply": {
           "name": "Übernehmen",
-          "description": "Das geschätzte MHD in die Dose eintragen. Aus: nur den Vorschlag zurückgeben."
+          "description": "Das geschätzte MHD in den Behälter eintragen. Aus: nur den Vorschlag zurückgeben."
         },
         "overwrite": {
           "name": "Überschreiben",
@@ -546,11 +546,11 @@
     },
     "clear_best_before": {
       "name": "MHD löschen",
-      "description": "Entfernt das Mindesthaltbarkeitsdatum der Dose."
+      "description": "Entfernt das Mindesthaltbarkeitsdatum des Behälters."
     },
     "clear_filled_at": {
       "name": "„Befüllt am“ löschen",
-      "description": "Entfernt das Befüll-Datum der Dose."
+      "description": "Entfernt das Befüll-Datum des Behälters."
     },
     "get_expiring_medicines": {
       "name": "Ablaufende Medikamente abrufen",
@@ -575,16 +575,16 @@
       }
     },
     "get_expiring": {
-      "name": "Ablaufende Dosen abfragen",
-      "description": "Liefert alle Dosen, deren MHD bald abläuft oder abgelaufen ist, samt fertigem Text für Benachrichtigungen (Antwort: count, expired, items, summary).",
+      "name": "Ablaufende Behälter abfragen",
+      "description": "Liefert alle Behälter, deren MHD bald abläuft oder abgelaufen ist, samt fertigem Text für Benachrichtigungen (Antwort: count, expired, items, summary).",
       "fields": {
         "days": {
           "name": "Tage",
-          "description": "Dosen mit MHD innerhalb so vieler Tage. Ohne Angabe gilt die Einstellung „Läuft bald ab“."
+          "description": "Behälter mit MHD innerhalb so vieler Tage. Ohne Angabe gilt die Einstellung „Läuft bald ab“."
         },
         "include_expired": {
           "name": "Abgelaufene einschließen",
-          "description": "Auch bereits abgelaufene Dosen auflisten."
+          "description": "Auch bereits abgelaufene Behälter auflisten."
         },
         "targets": {
           "name": "Empfänger",
@@ -602,7 +602,7 @@
         },
         "product": {
           "name": "Produkt",
-          "description": "Statt eines Ziels: der Produktname (wie bei larder.take). Geöffnet wird die noch geschlossene Packung, die zuerst abläuft; mit Bereich oder Gerät im Ziel nur dort."
+          "description": "Statt eines Ziels: der Produktname (wie bei larder.take). Geöffnet wird die noch geschlossene Packung, die zuerst abläuft; mit Ort oder Gerät im Ziel nur dort."
         }
       }
     },
@@ -618,11 +618,11 @@
     },
     "suggest_recipes": {
       "name": "Rezepte vorschlagen",
-      "description": "Fragt die KI nach Rezeptideen, die Dosen mit bald ablaufendem MHD aufbrauchen. Liefert die Rezepte und eine kurze Zusammenfassung. Benötigt die Integration „AI Task“; gesendet werden nur Inhalt, Menge, Resttage und Lagerort. Abgelaufene Dosen bleiben außen vor.",
+      "description": "Fragt die KI nach Rezeptideen, die Behälter mit bald ablaufendem MHD aufbrauchen. Liefert die Rezepte und eine kurze Zusammenfassung. Benötigt die Integration „AI Task“; gesendet werden nur Inhalt, Menge, Resttage und Lagerort. Abgelaufene Behälter bleiben außen vor.",
       "fields": {
         "days": {
           "name": "Tage voraus",
-          "description": "Dosen berücksichtigen, die in so vielen Tagen ablaufen. Ohne Angabe gilt der Zeitraum aus den Einstellungen."
+          "description": "Behälter berücksichtigen, die in so vielen Tagen ablaufen. Ohne Angabe gilt der Zeitraum aus den Einstellungen."
         },
         "servings": {
           "name": "Personen",
@@ -633,12 +633,12 @@
           "description": "Wie viele Ideen gewünscht sind (1–5)."
         },
         "all_containers": {
-          "name": "Alle Dosen",
-          "description": "Kein Zeitraum: alle befüllten Dosen berücksichtigen, auch solche ohne MHD (abgelaufene nie)."
+          "name": "Alle Behälter",
+          "description": "Kein Zeitraum: alle befüllten Behälter berücksichtigen, auch solche ohne MHD (abgelaufene nie)."
         },
         "containers": {
-          "name": "Dosen",
-          "description": "Nur diese Dosen verwenden (Geräte), egal wann sie ablaufen. Abgelaufene und leere Dosen werden nie verwendet."
+          "name": "Behälter",
+          "description": "Nur diese Behälter verwenden (Geräte), egal wann sie ablaufen. Abgelaufene und leere Behälter werden nie verwendet."
         }
       }
     },
@@ -654,7 +654,7 @@
     },
     "get_statistics": {
       "name": "Statistik abfragen",
-      "description": "Liefert die Statistik aus dem Verlauf (gegessen, weggeworfen, Anteil weggeworfen, häufigste Inhalte, Lagerdauer) und den aktuellen Bestand.",
+      "description": "Liefert die Statistik aus dem Verlauf (gegessen, weggeworfen, Anteil weggeworfen, häufigste Inhalte, Lagerdauer) und den aktuellen Vorrat.",
       "fields": {
         "days": {
           "name": "Tage",
@@ -730,7 +730,7 @@
         },
         "grams": {
           "name": "Gramm",
-          "description": "Genaue Menge in Gramm oder ml (in 0,1-Schritten), aus Packungen und Dosen mit bekannter Menge: zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen. Aus „Genuss / Hobby“ nur für Administratoren."
+          "description": "Genaue Menge in Gramm oder ml (in 0,1-Schritten), aus Packungen und Behältern mit bekannter Menge: zuerst aus der angebrochenen Packung, dann wird die nächste angebrochen. Aus „Genuss / Hobby“ nur für Administratoren."
         },
         "note": {
           "name": "Notiz",
@@ -767,12 +767,12 @@
           "description": "Mindesthaltbarkeitsdatum (leer = Schätzung)."
         },
         "area_id": {
-          "name": "Bereich",
+          "name": "Ort",
           "description": "Wohin (leer = üblicher Ort)."
         },
         "compartment": {
           "name": "Fach",
-          "description": "Fach im Bereich."
+          "description": "Fach am Ort."
         }
       }
     },
@@ -837,16 +837,16 @@
           "description": "Name wie gesprochen (z. B. Milch, den Ketchup)."
         },
         "container": {
-          "name": "Dose",
-          "description": "Name oder Nummer einer Dose (z. B. Dose 3)."
+          "name": "Behälter",
+          "description": "Name oder Nummer eines Behälters (z. B. Behälter 3)."
         },
         "content": {
           "name": "Inhalt",
-          "description": "Was in die Dose kam."
+          "description": "Was in den Behälter kam."
         },
         "place": {
           "name": "Ort",
-          "description": "Bereich oder Fach (z. B. Keller, Kühlschrank Tür)."
+          "description": "Ort oder Fach (z. B. Keller, Kühlschrank Tür)."
         },
         "minutes": {
           "name": "Minuten",
@@ -862,11 +862,11 @@
         },
         "satellite": {
           "name": "Satellit",
-          "description": "Der Assist-Satellit, der es gehört hat: Rückfragen stellt er, „hier“ ist sein Bereich (seit 7.5)."
+          "description": "Der Assist-Satellit, der es gehört hat: Rückfragen stellt er, „hier“ ist sein Ort (seit 7.5)."
         },
         "device_id": {
           "name": "Gerät",
-          "description": "Das Gerät, das es gehört hat: „hier“ ist sein Bereich."
+          "description": "Das Gerät, das es gehört hat: „hier“ ist sein Ort."
         },
         "day": {
           "name": "Tag",
@@ -876,19 +876,19 @@
     },
     "get_stock": {
       "name": "Vorrat abrufen",
-      "description": "Liefert den Vorrat für Erweiterungen, Tabellen und Automationen: pro Produkt und Marke die Packungen, Gramm (ml bei Flüssigem) und die Menge je Bereich. Ohne Umfang nur „Genuss / Hobby“. Nur für Administratoren.",
+      "description": "Liefert den Vorrat für Erweiterungen, Tabellen und Automationen: pro Produkt und Marke die Packungen, Gramm (ml bei Flüssigem) und die Menge je Ort. Ohne Umfang nur „Genuss / Hobby“. Nur für Administratoren.",
       "fields": {
         "product": {
           "name": "Produkt",
           "description": "Nur Produkte wie dieses (unscharf, wie die Suche)."
         },
         "area_id": {
-          "name": "Bereich",
-          "description": "Nur dieser Bereich."
+          "name": "Ort",
+          "description": "Nur dieser Ort."
         },
         "empty": {
-          "name": "Leere Dosen",
-          "description": "Dazu eine Liste „empty“: die leeren Dosen in den Bereichen des Umfangs – mögliche Ziele für larder.transfer."
+          "name": "Leere Behälter",
+          "description": "Dazu eine Liste „empty“: die leeren Behälter an den Orten des Umfangs – mögliche Ziele für larder.transfer."
         },
         "scope": {
           "name": "Umfang",
@@ -922,7 +922,7 @@
     },
     "set_weight": {
       "name": "Gewichte und Füllstand setzen",
-      "description": "Leergewicht (Tara), Gewicht mit Inhalt (brutto) und Inhalt (netto) einer Packung oder Dose – zwei reichen, der dritte wird berechnet. Außerdem der Rest einer angebrochenen Packung: als Menge, als Anteil in Prozent oder als gewogenes Gewicht (Rest = gewogen − Leergewicht). Das Leergewicht merkt sich Larder für die nächste Packung des Produkts.",
+      "description": "Leergewicht (Tara), Gewicht mit Inhalt (brutto) und Inhalt (netto) einer Packung oder eines Behälters – zwei reichen, der dritte wird berechnet. Außerdem der Rest einer angebrochenen Packung: als Menge, als Anteil in Prozent oder als gewogenes Gewicht (Rest = gewogen − Leergewicht). Das Leergewicht merkt sich Larder für die nächste Packung des Produkts.",
       "fields": {
         "product": {
           "name": "Produkt",
@@ -930,15 +930,15 @@
         },
         "device_id": {
           "name": "Eintrag",
-          "description": "Eine bestimmte Packung oder Dose statt des Produkts."
+          "description": "Eine bestimmte Packung oder einen Behälter statt des Produkts."
         },
         "area_id": {
-          "name": "Bereich",
-          "description": "Mit Produkt: nur in diesem Bereich."
+          "name": "Ort",
+          "description": "Mit Produkt: nur an diesem Ort."
         },
         "tare": {
           "name": "Leergewicht",
-          "description": "Gewicht der leeren Packung oder Dose in Gramm."
+          "description": "Gewicht der leeren Packung oder des Behälters in Gramm."
         },
         "gross": {
           "name": "Gewicht mit Inhalt",
@@ -964,15 +964,15 @@
     },
     "get_history": {
       "name": "Verlauf abrufen",
-      "description": "Liefert, was entnommen wurde (bis zu zwei Jahre zurück), das Neueste zuerst: Menge in Packungen und Gramm, verbraucht oder weggeworfen, Grund, Notiz oder Gericht, Bereich und die ID für larder.undo. Ohne Umfang nur „Genuss / Hobby“. Ohne Produkt: alle. Nur für Administratoren.",
+      "description": "Liefert, was entnommen wurde (bis zu zwei Jahre zurück), das Neueste zuerst: Menge in Packungen und Gramm, verbraucht oder weggeworfen, Grund, Notiz oder Gericht, Ort und die ID für larder.undo. Ohne Umfang nur „Genuss / Hobby“. Ohne Produkt: alle. Nur für Administratoren.",
       "fields": {
         "product": {
           "name": "Produkt",
           "description": "Nur Produkte wie dieses (unscharf wie die Suche)."
         },
         "area_id": {
-          "name": "Bereich",
-          "description": "Nur dieser Bereich."
+          "name": "Ort",
+          "description": "Nur dieser Ort."
         },
         "since": {
           "name": "Seit",
@@ -990,15 +990,15 @@
     },
     "transfer": {
       "name": "Teilmenge umfüllen",
-      "description": "Bucht eine Menge in g oder ml aus einer Packung, einem Beutel oder einer Dose in eine Dose um. Zählt nicht als Verbrauch; ein Eintrag im Journal, mit larder.undo rückgängig machbar. Ist zu wenig da oder passt das Ziel nicht, ändert sich nichts. Mit „Genuss / Hobby“ nur für Administratoren.",
+      "description": "Bucht eine Menge in g oder ml aus einer Packung, einem Beutel oder einem Behälter in einen Behälter um. Zählt nicht als Verbrauch; ein Eintrag im Journal, mit larder.undo rückgängig machbar. Ist zu wenig da oder passt das Ziel nicht, ändert sich nichts. Mit „Genuss / Hobby“ nur für Administratoren.",
       "fields": {
         "source": {
           "name": "Quelle",
-          "description": "Packung, Beutel oder Dose mit bekannter Menge in g oder ml."
+          "description": "Packung, Beutel oder Behälter mit bekannter Menge in g oder ml."
         },
         "target": {
           "name": "Ziel",
-          "description": "Eine Dose: leer oder schon mit demselben Produkt in derselben Einheit."
+          "description": "Ein Behälter: leer oder schon mit demselben Produkt in derselben Einheit."
         },
         "amount": {
           "name": "Menge",
@@ -1142,7 +1142,7 @@
         "have": "Haben wir noch …?",
         "where": "Wo ist …?",
         "expiring": "Was läuft bald ab?",
-        "container": "Was ist in Dose …?",
+        "container": "Was ist in Behälter …?",
         "cook_today": "Was koche ich heute?",
         "running_low": "Was geht zur Neige?",
         "shopping_list": "Was steht auf der Einkaufsliste?",
@@ -1150,7 +1150,7 @@
         "thrown_away": "… weggeworfen",
         "opened": "… angebrochen",
         "add_to_list": "… auf die Einkaufsliste",
-        "fill": "Dose … mit … füllen",
+        "fill": "Behälter … mit … füllen",
         "cook_next": "Kochmodus: nächster Schritt",
         "cook_back": "Kochmodus: Schritt zurück",
         "cook_repeat": "Kochmodus: Schritt wiederholen",
@@ -1183,12 +1183,12 @@
   },
   "issues": {
     "containers_without_area": {
-      "title": "Larder: Dosen ohne Bereich",
+      "title": "Larder: Behälter ohne Ort",
       "fix_flow": {
         "step": {
           "area": {
-            "title": "Bereiche zuweisen",
-            "description": "Wähle für jede Dose den Bereich, in dem sie steht. Leer gelassene Dosen bleiben ohne Bereich.\n\n{containers}\n\nÜber **öffnen** springst du direkt zur Dose im Dashboard."
+            "title": "Orte zuweisen",
+            "description": "Wähle für jeden Behälter den Ort, an dem er steht. Leer gelassene Behälter bleiben ohne Ort.\n\n{containers}\n\nÜber **öffnen** springst du direkt zum Behälter im Dashboard."
           }
         },
         "abort": {
@@ -1197,7 +1197,7 @@
       }
     },
     "filled_without_best_before": {
-      "title": "Larder: Gefüllte Dosen ohne MHD",
+      "title": "Larder: Gefüllte Behälter ohne MHD",
       "fix_flow": {
         "step": {
           "estimate": {
@@ -1206,7 +1206,7 @@
           },
           "estimate_left": {
             "title": "Noch ohne MHD",
-            "description": "Für diese Einträge kennt die Schätzung kein MHD (z. B. Inhalt unbekannt oder kein Bereich). Über **öffnen** springst du direkt zur Dose im Dashboard:\n\n{containers}"
+            "description": "Für diese Einträge kennt die Schätzung kein MHD (z. B. Inhalt unbekannt oder kein Ort). Über **öffnen** springst du direkt zum Behälter im Dashboard:\n\n{containers}"
           }
         },
         "abort": {
@@ -1215,14 +1215,14 @@
       }
     },
     "long_expired": {
-      "title": "Larder: Dosen seit über {days} Tagen abgelaufen",
+      "title": "Larder: Behälter seit über {days} Tagen abgelaufen",
       "fix_flow": {
         "step": {
           "empty": {
-            "title": "Abgelaufene Dosen leeren",
-            "description": "Die angehakten Dosen werden geleert und im Verlauf als weggeworfen eingetragen.\n\n{containers}\n\nÜber **öffnen** springst du direkt zur Dose im Dashboard, falls du lieber dort nachsiehst.",
+            "title": "Abgelaufene Behälter leeren",
+            "description": "Die angehakten Behälter werden geleert und im Verlauf als weggeworfen eingetragen.\n\n{containers}\n\nÜber **öffnen** springst du direkt zum Behälter im Dashboard, falls du lieber dort nachsiehst.",
             "data": {
-              "containers": "Dosen"
+              "containers": "Behälter"
             }
           }
         },
@@ -1233,15 +1233,15 @@
     },
     "temperature_too_high": {
       "title": "Larder: {area} ist zu warm",
-      "description": "In **{area}** sind es {temperature} °C, seit mindestens {minutes} Minuten über {limit} °C. Betroffene Dosen:\n\n{containers}\n\nPrüfe, ob die Tür offen ist oder das Gerät ausgefallen ist. Der Hinweis verschwindet, sobald es wieder kalt genug ist."
+      "description": "In **{area}** sind es {temperature} °C, seit mindestens {minutes} Minuten über {limit} °C. Betroffene Behälter:\n\n{containers}\n\nPrüfe, ob die Tür offen ist oder das Gerät ausgefallen ist. Der Hinweis verschwindet, sobald es wieder kalt genug ist."
     },
     "area_scopes": {
-      "title": "Larder 4.0: Bereiche für Lebensmittel und Haushalt zuordnen",
+      "title": "Larder 4.0: Orte für Lebensmittel und Haushalt zuordnen",
       "fix_flow": {
         "step": {
           "scopes": {
-            "title": "Bereiche zuordnen",
-            "description": "Seit Version 4.0 gibt es Haushaltsartikel. Ein Bereich gilt für Lebensmittel, für Haushalt oder für beides – gesteuert über zusätzliche Labels (`Larder: Lebensmittel`, `Larder: Haushalt`, seit 4.4 `Larder: Apotheke`). Larder kann eindeutige Bereiche automatisch zuordnen:\n\n{areas}\n\nEs werden nur Labels hinzugefügt; bestehende Labels (z. B. `Larder: Gefrierschrank` mit Temperatur und Lagerzeit) bleiben unverändert. Alle anderen Larder-Bereiche gelten für beides und lassen sich im Dashboard unter Bereiche ändern."
+            "title": "Orte zuordnen",
+            "description": "Seit Version 4.0 gibt es Haushaltsartikel. Ein Ort gilt für Lebensmittel, für Haushalt oder für beides – gesteuert über zusätzliche Labels (`Larder: Lebensmittel`, `Larder: Haushalt`, seit 4.4 `Larder: Apotheke`). Larder kann eindeutige Orte automatisch zuordnen:\n\n{areas}\n\nEs werden nur Labels hinzugefügt; bestehende Labels (z. B. `Larder: Gefrierschrank` mit Temperatur und Lagerzeit) bleiben unverändert. Alle anderen Larder-Orte gelten für beides und lassen sich im Dashboard unter Orte ändern."
           }
         },
         "abort": {

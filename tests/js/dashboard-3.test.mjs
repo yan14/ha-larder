@@ -437,7 +437,7 @@ test("larder: free containers per size; the container sizes dialog saves loose c
   await flush();
   await go(el, "containers");
   await flush();
-  assert.equal($(el, '[data-role="free-sizes"]').textContent, "Leere Dosen: 3 × 1 l"); // 6.8 (#214)
+  assert.equal($(el, '[data-role="free-sizes"]').textContent, "Leere Behälter: 3 × 1 l"); // 6.8 (#214)
   $(el, '[data-role="free-sizes"]').click();
   await flush();
   const form = $(el, "form.dialog");
@@ -478,7 +478,7 @@ test("batch cooking: dish, amount, suggest containers, on to filling with amount
   form.querySelector('[data-f="batch-unit"]').value = "milliliters";
   form.querySelector('[data-f="batch-unit"]').dispatchEvent(new Event("change"));
   form.querySelector('[data-role="batch-suggest"]').click();
-  assert.match(form.querySelector('[data-role="batch-preview"]').textContent, /2 Dosen: 2000 ml, 500 ml/);
+  assert.match(form.querySelector('[data-role="batch-preview"]').textContent, /2 Behälter: 2000 ml, 500 ml/);
   form.querySelector('[data-role="batch-next"]').click();
   assert.deepEqual(opened.ids, ["d6", "d7"]);
   assert.deepEqual(opened.preset, { content: "Chili", quantities: { d6: 2000, d7: 500 }, unit: "milliliters", sizes: {} });
@@ -762,7 +762,7 @@ test("Bereiche bearbeiten: use (scope) per area and automatic assignment", async
   await flush();
   await flush();
   const auto = $(el, '[data-role="scope-auto"]');
-  assert.equal(auto.textContent, "Nutzung automatisch zuordnen (1 Bereich)");
+  assert.equal(auto.textContent, "Nutzung automatisch zuordnen (1 Ort)");
   assert.match($(el, 'main [data-area="fridge"] .sub').textContent, /nur Lebensmittel/);
   $(el, 'main [data-area="kitchen"]').click();
   await flush();
@@ -1037,7 +1037,7 @@ test("Start without anything in Larder: 'Get started' with three steps (4.7)", a
   // step 1 opens the areas in edit mode
   $(el, '[data-role="start-1"]').click();
   await flush();
-  assert.equal($(el, "h1").textContent, "Bereiche");
+  assert.equal($(el, "h1").textContent, "Orte");
   // with something in Larder the box is gone
   const full = mount(makeHass(DOSES));
   await flush();

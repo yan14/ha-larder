@@ -172,7 +172,7 @@ const TEXT = {
     foods: { "": "inconnu", wet: "Aliment humide", dry: "Aliment sec", treat: "Friandise", none: "pas un aliment" },
     amounts: "Quantité par jour",
     amountOf: (name) => `${name}, quantité par jour`,
-    units: { g: "g", ml: "ml", pcs: "pièces" },
+    units: { g: "g", ml: "ml", pcs: "lieux" },
     opened: "Se conserve après ouverture (jours)",
     openedDefault: (n, wet) => (wet ? `Sans indication, Larder compte ${n} jours au réfrigérateur. L'emballage est prioritaire.` : `Sans indication, Larder compte ${n} jours, au sec et bien fermé. L'emballage est prioritaire.`),
     ingredients: "Ingrédients",

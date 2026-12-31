@@ -239,22 +239,22 @@ const areas = de ? { kitchen: "Küche", cellar: "Keller", pantry: "Vorratskammer
                  : { kitchen: "Kitchen", cellar: "Basement", pantry: "Pantry", freezer: "Freezer", bath: "Bathroom", utility: "Utility room", cabinet: "Medicine cabinet", office: "Study", hobby: "Hobby room" };
 // [Name, Bereich, Inhalt, Tage, Kategorie]
 const doses = de ? [
-  ["Dose 1", "kitchen", "Lachs", 1, "fish"],
-  ["Dose 2", "kitchen", "Hähnchen-Curry", 2, "dish"],
-  ["Dose 3", "kitchen", "Gouda", 12, "dairy"],
-  ["Dose 4", "freezer", "Gulasch", 120, "dish"],
-  ["Dose 5", "freezer", "Hackfleisch", 60, "raw_meat"],
-  ["Dose 6", "pantry", "Penne", 180, "dry"],
-  ["Dose 7", "pantry", "Basmati", 300, "dry"],
-  ["Dose 8", "cellar", "Bolognese-Sauce", -1, "dish"],
-  ["Dose 9", "kitchen", "Gekochte Eier", 4, "egg"],
-  ["Dose 10", "kitchen", "", null, null],
+  ["Behälter 1", "kitchen", "Lachs", 1, "fish"],
+  ["Behälter 2", "kitchen", "Hähnchen-Curry", 2, "dish"],
+  ["Behälter 3", "kitchen", "Gouda", 12, "dairy"],
+  ["Behälter 4", "freezer", "Gulasch", 120, "dish"],
+  ["Behälter 5", "freezer", "Hackfleisch", 60, "raw_meat"],
+  ["Behälter 6", "pantry", "Penne", 180, "dry"],
+  ["Behälter 7", "pantry", "Basmati", 300, "dry"],
+  ["Behälter 8", "cellar", "Bolognese-Sauce", -1, "dish"],
+  ["Behälter 9", "kitchen", "Gekochte Eier", 4, "egg"],
+  ["Behälter 10", "kitchen", "", null, null],
   ["Beutel 1", "freezer", "Rehgulasch", 150, "raw_meat", "bag"],
   ["Beutel 2", "freezer", "Hackfleisch", 80, "raw_meat", "bag"],
   ["Packung 1", "cellar", "Tomaten gehackt", 400, "produce", "pack"],
   ["Packung 2", "cellar", "Haselnusscreme", 90, "sweet", "pack"],
-  ["Dose 11", "kitchen", "", null, null],
-  ["Dose 12", "cellar", "", null, null],
+  ["Behälter 11", "kitchen", "", null, null],
+  ["Behälter 12", "cellar", "", null, null],
   ["Artikel 1", "bath", "Klopapier", null, "hh_paper", "household"],
   ["Artikel 2", "utility", "Spülmaschinentabs", null, "hh_cleaning", "household"],
   ["Artikel 3", "utility", "Waschmittel", null, "hh_laundry", "household"],
@@ -397,7 +397,7 @@ function demoTiming(iso, meal) {
 // 7.19 (#336, #114): sample spending, always for the months up to today
 // 7.22 (#436): own mixes
 const demoMixes = [
-  { id: "m1", name: de ? "Müsli" : "Muesli", unit: "percent", parts: [{ product: de ? "Haferflocken" : "Oats", amount: 60, percent: 60 }, { product: de ? "Nüsse" : "Nuts", amount: 25, percent: 25 }, { product: de ? "Rosinen" : "Raisins", amount: 15, percent: 15 }], left: 120, last_grams: 800, times: 3, boxes: [{ device_id: "demo-mix", name: de ? "Dose 11" : "Container 11", grams: 120 }], low: true, per_100g: 0.68 },
+  { id: "m1", name: de ? "Müsli" : "Muesli", unit: "percent", parts: [{ product: de ? "Haferflocken" : "Oats", amount: 60, percent: 60 }, { product: de ? "Nüsse" : "Nuts", amount: 25, percent: 25 }, { product: de ? "Rosinen" : "Raisins", amount: 15, percent: 15 }], left: 120, last_grams: 800, times: 3, boxes: [{ device_id: "demo-mix", name: de ? "Behälter 11" : "Container 11", grams: 120 }], low: true, per_100g: 0.68 },
   { id: "m2", name: de ? "Pizzagewürz" : "Pizza seasoning", unit: "grams", parts: [{ product: "Oregano", amount: 20, percent: 50 }, { product: de ? "Basilikum" : "Basil", amount: 20, percent: 50 }], left: 0, boxes: [], low: false },
 ];
 function demoMixCall(msg) {
@@ -599,11 +599,11 @@ const hass = {
       return de ? {
         plans: [
           { id: "p0", date: iso(0), title: "Linseneintopf", meal: "Mittag", servings: 2, containers: [], ingredients: ["250 g Linsen", "2 Karotten", "1 Zwiebel", "1 l Gemüsebrühe"], steps: ["Zwiebel und Karotten anschwitzen.", "Linsen und Brühe dazu, 25 Minuten köcheln."] },
-          { id: "p1", date: iso(1), title: "Spaghetti Bolognese", meal: "Abend", servings: 4, containers: [{ device_id: "demo04", name: "Dose 5", content: "Hackfleisch", frozen: true, thawed: false }] },
+          { id: "p1", date: iso(1), title: "Spaghetti Bolognese", meal: "Abend", servings: 4, containers: [{ device_id: "demo04", name: "Behälter 5", content: "Hackfleisch", frozen: true, thawed: false }] },
           late.plan,
-          { id: "p2", date: iso(3), title: "Gulasch mit Knödeln", meal: "Abend", servings: 4, containers: [{ device_id: "demo03", name: "Dose 4", content: "Gulasch", frozen: true, thawed: false }] },
+          { id: "p2", date: iso(3), title: "Gulasch mit Knödeln", meal: "Abend", servings: 4, containers: [{ device_id: "demo03", name: "Behälter 4", content: "Gulasch", frozen: true, thawed: false }] },
         ],
-        thaw: [{ cc: "X", device_id: "demo04", name: "Dose 5", content: "Hackfleisch", plan: "Spaghetti Bolognese", date: iso(1), days_until: 1 }], meals: ["Mittag", "Abend"], start: late.start } : {
+        thaw: [{ cc: "X", device_id: "demo04", name: "Behälter 5", content: "Hackfleisch", plan: "Spaghetti Bolognese", date: iso(1), days_until: 1 }], meals: ["Mittag", "Abend"], start: late.start } : {
         plans: [
           { id: "p0", date: iso(0), title: "Lentil stew", meal: "Lunch", servings: 2, containers: [], ingredients: ["250 g lentils", "2 carrots", "1 onion", "1 l vegetable stock"], steps: ["Sweat the onion and carrots.", "Add lentils and stock, simmer for 25 minutes."] },
           { id: "p1", date: iso(1), title: "Spaghetti bolognese", meal: "Dinner", servings: 4, containers: [{ device_id: "demo04", name: "Box 5", content: "Minced meat", frozen: true, thawed: false }] },
@@ -676,9 +676,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.56.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.57.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.56.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.57.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]
@@ -708,7 +708,7 @@ const hass = {
       ];
       return { records: r.filter((x) => !msg.kind || x.kind === msg.kind), users: [{ id: "u2", name: "Anna" }, { id: "u1", name: "Yan" }], areas: [], days: 30 };
     }
-    if (msg.type === "larder/vessel_create") return { device_id: null, cc: "DEMO", name: msg.name || (msg.kind === "bag" ? (de ? "Beutel 3" : "Bag 3") : (de ? "Dose 13" : "Container 13")), kind: msg.kind, problems: [] };
+    if (msg.type === "larder/vessel_create") return { device_id: null, cc: "DEMO", name: msg.name || (msg.kind === "bag" ? (de ? "Beutel 3" : "Bag 3") : (de ? "Behälter 13" : "Container 13")), kind: msg.kind, problems: [] };
     if (msg.type === "larder/vessel_info") return { kind: "container", tare: null };
     if (msg.type === "larder/tag_hold") return {};
     if (msg.type === "larder/area_scopes") return { scopes, plan: {} };
@@ -922,15 +922,15 @@ const hass = {
       const place = { area_id: "freezer", name: de ? "Gefrierschrank" : "Freezer", storage: "freezer", limit: -12, since: ago(7), peak: 5.5, minutes: 390, temperature: 3.1, outage: true, ended: null };
       if (msg.type === "larder/temperature_discard") return { thrown: msg.device_ids.length };
       if (msg.type === "larder/temperature_items") return { place, areas: [{ area_id: "cellar", name: de ? "Keller" : "Basement" }], items: (de
-        ? [["Hähnchenbrust", "discard", "thawed_long", "Dose 1"], ["Vanilleeis", "discard", "ice_cream", ""], ["Himbeeren", "today", "thawed_fruit", ""], ["Brötchen", "stay", "robust", ""]]
+        ? [["Hähnchenbrust", "discard", "thawed_long", "Behälter 1"], ["Vanilleeis", "discard", "ice_cream", ""], ["Himbeeren", "today", "thawed_fruit", ""], ["Brötchen", "stay", "robust", ""]]
         : [["Chicken breast", "discard", "thawed_long", "Container 1"], ["Vanilla ice cream", "discard", "ice_cream", ""], ["Raspberries", "today", "thawed_fruit", ""], ["Bread rolls", "stay", "robust", ""]])
         .map(([content, level, reason, name], n) => ({ device_id: `t${n}`, content, level, reason, name, kind: name ? "container" : "pack", compartment: n ? (de ? "Schublade 2" : "Drawer 2") : null })) };
       return q.get("alerts") ? { places: [place], outage: msg.type === "larder/temperature_outage" ? null : { from: ago(9), to: ago(2.5), areas: [{ area_id: "freezer", name: place.name, before: -18, after: 5.5 }] },
         silent: [{ area_id: "fridge", name: de ? "Kühlschrank" : "Fridge", since: ago(30) }] } : { places: [], outage: null, silent: [] };
     }
     if (msg.type === "larder/transfer_info") return { product: de ? "Mehl" : "Flour", amount: 1600, unit: "g", counted: false, targets: [
-      { device_id: "demo08", name: de ? "Dose 8" : "Container 8", area: de ? "Küche" : "Kitchen", compartment: de ? "Backschublade" : "Baking drawer", held: 250 },
-      { device_id: "demo09", name: de ? "Dose 9" : "Container 9", area: de ? "Vorratskammer" : "Pantry", compartment: null, held: 0 },
+      { device_id: "demo08", name: de ? "Behälter 8" : "Container 8", area: de ? "Küche" : "Kitchen", compartment: de ? "Backschublade" : "Baking drawer", held: 250 },
+      { device_id: "demo09", name: de ? "Behälter 9" : "Container 9", area: de ? "Vorratskammer" : "Pantry", compartment: null, held: 0 },
     ] };
     if (msg.type === "larder/transfer_amount") return { amount: msg.amount, unit: "g", source: { left: 1600 - msg.amount, emptied: false }, target: { amount: msg.amount } };
     if (msg.type === "larder/pack_weight_info") return { product: de ? "Mehl" : "Flour", kind: "pack", device_id: msg.device_id, tare_grams: 40, net_grams: 1000, gross_grams: 1040, left_grams: 600, fill_level: 60, weights_source: { tare: "remembered", net: "package", gross: "calculated" }, sensor: "", sensors: [{ entity_id: "sensor.kuechenwaage", name: de ? "Küchenwaage" : "Kitchen scale", grams: 640 }], min_amount: 300 };
@@ -983,11 +983,11 @@ const hass = {
       price_history: [{ price: 2.29 }, { price: 2.49 }, { price: 2.39 }],
       trend: demoTrend(), // 7.41 (#495)
       records: [
-        { emptied: "2026-11-18T19:00:00+01:00", outcome: "eaten", name: de ? "Dose 7" : "Container 7", area: de ? "Kühlschrank" : "Fridge", days_stored: 5 },
-        { emptied: "2026-11-09T19:00:00+01:00", outcome: "thrown", name: de ? "Dose 3" : "Container 3", area: de ? "Kühlschrank" : "Fridge", days_stored: 9 },
+        { emptied: "2026-11-18T19:00:00+01:00", outcome: "eaten", name: de ? "Behälter 7" : "Container 7", area: de ? "Kühlschrank" : "Fridge", days_stored: 5 },
+        { emptied: "2026-11-09T19:00:00+01:00", outcome: "thrown", name: de ? "Behälter 3" : "Container 3", area: de ? "Kühlschrank" : "Fridge", days_stored: 9 },
         { emptied: "2026-10-28T19:00:00+01:00", outcome: "eaten", name: de ? "Packung 2" : "Pack 2", area: de ? "Kühlschrank" : "Fridge", compartment: de ? "Fach oben" : "Top shelf", days_stored: 4 },
-        { emptied: "2026-10-12T19:00:00+01:00", outcome: "eaten", name: de ? "Dose 3" : "Container 3", area: de ? "Kühlschrank" : "Fridge", days_stored: 6 },
-        { emptied: "2026-09-30T19:00:00+01:00", outcome: "thrown", name: de ? "Dose 5" : "Container 5", area: de ? "Kühlschrank" : "Fridge", days_stored: 10 },
+        { emptied: "2026-10-12T19:00:00+01:00", outcome: "eaten", name: de ? "Behälter 3" : "Container 3", area: de ? "Kühlschrank" : "Fridge", days_stored: 6 },
+        { emptied: "2026-09-30T19:00:00+01:00", outcome: "thrown", name: de ? "Behälter 5" : "Container 5", area: de ? "Kühlschrank" : "Fridge", days_stored: 10 },
       ],
     };
     if (msg.type === "larder/bought") return { items: q.get("view") === "start" ? [de

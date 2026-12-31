@@ -173,9 +173,9 @@ test("Larder: sort order is remembered, groups by area and category", async () =
     select.dispatchEvent(new dom.window.Event("change"));
     await flush();
   };
-  assert.deepEqual([...$(el, ".bar select").options].map((o) => o.textContent), ["Ablaufdatum / MHD", "Bereich", "Bereich und Fach", "Alphabetisch", "Kategorie"]);
+  assert.deepEqual([...$(el, ".bar select").options].map((o) => o.textContent), ["Ablaufdatum / MHD", "Ort", "Ort und Fach", "Alphabetisch", "Kategorie"]);
   await pick("area");
-  assert.deepEqual($$(el, "main h2").map((h) => h.textContent), ["Keller", "Küche", "Ohne Bereich"]);
+  assert.deepEqual($$(el, "main h2").map((h) => h.textContent), ["Keller", "Küche", "Ohne Ort"]);
   await pick("category");
   assert.deepEqual($$(el, "main h2").map((h) => h.textContent), ["Milchprodukte", "Gerichte & Reste", "Trockenware", "Leer", "Fisch"]);
   await pick("name");
@@ -202,7 +202,7 @@ test("Larder: groups by area and compartment", async () => {
   select.value = "place";
   select.dispatchEvent(new dom.window.Event("change"));
   await flush();
-  assert.deepEqual($$(el, "main h2").map((h) => h.firstChild.textContent), ["Keller", "Küche · Fach 1", "Küche · Fach 2", "Ohne Bereich"]);
+  assert.deepEqual($$(el, "main h2").map((h) => h.firstChild.textContent), ["Keller", "Küche · Fach 1", "Küche · Fach 2", "Ohne Ort"]);
   // 5.3: 🏷 next to every heading opens the compartment view
   assert.equal($$(el, 'main h2 [data-role="group-place"]').length, 4);
 });
@@ -274,7 +274,7 @@ test("Add opens the dialog of the normal dashboard", async () => {
   await go(el, "containers");
   $(el, '[data-role="add"]').click();
   $(el, '[data-role="add-container"]').click();
-  assert.equal($(el, "form.dialog h2").textContent, "Neue Dose"); // 7.48 (#502): one dialog that also fills
+  assert.equal($(el, "form.dialog h2").textContent, "Neuer Behälter"); // 7.48 (#502): one dialog that also fills
   assert.equal($(el, "#search").hidden, false);
 });
 
@@ -310,7 +310,7 @@ test("manage areas: create with storage type, empty storage places, edit", async
   await el._classic.loadAreaLabel();
   await go(el, "areas");
   // empty storage place with Larder label appears, garage (without label) does not
-  assert.deepEqual(names(el), ["Gefriertruhe", "Keller", "Küche", "Ohne Bereich"]);
+  assert.deepEqual(names(el), ["Gefriertruhe", "Keller", "Küche", "Ohne Ort"]);
 
   // create: first Larder label is suggested, new label possible
   $(el, '[data-role="area-add"]').click();
@@ -377,15 +377,15 @@ test("manage areas: administrators only", async () => {
 test("areas: tiles with count, tapping filters the larder", async () => {
   const el = mount(makeHass(DOSES));
   await go(el, "areas");
-  assert.equal($(el, "h1").textContent, "Bereiche");
-  assert.deepEqual(names(el), ["Keller", "Küche", "Ohne Bereich"]);
+  assert.equal($(el, "h1").textContent, "Orte");
+  assert.deepEqual(names(el), ["Keller", "Küche", "Ohne Ort"]);
   assert.deepEqual($$(el, "main .tile .sub").map((s) => s.textContent), ["2 Einträge", "2 Einträge", "1 Eintrag"]);
   assert.deepEqual($$(el, "main .tile .badge").map((s) => s.textContent), ["2 bald", "1 bald"]);
 
   $$(el, "main .tile")[1].click(); // kitchen
   await flush();
   assert.equal($(el, "h1").textContent, "Vorrat");
-  assert.equal($(el, ".chip span").textContent, "Bereich: Küche");
+  assert.equal($(el, ".chip span").textContent, "Ort: Küche");
   assert.deepEqual(names(el), ["Lachs", "Gouda"]);
 });
 
@@ -397,9 +397,9 @@ test("areas: sort by count, 'Without area' filters containers without area", asy
   sort.dispatchEvent(new dom.window.Event("change"));
   await flush();
   assert.deepEqual(names(el)[0], "Keller");
-  $$(el, "main .tile").find((t) => t.querySelector(".name").textContent === "Ohne Bereich").click();
+  $$(el, "main .tile").find((t) => t.querySelector(".name").textContent === "Ohne Ort").click();
   await flush();
-  assert.equal($(el, ".chip span").textContent, "Bereich: Ohne Bereich");
+  assert.equal($(el, ".chip span").textContent, "Ort: Ohne Ort");
   assert.deepEqual(names(el), ["Leer"]);
 });
 
@@ -642,7 +642,7 @@ test("recipes: period from the settings, changeable and can be switched off", as
   period().dispatchEvent(new Event("change"));
   $(el, '[data-role="generate"]').click();
   await flush();
-  assert.equal($(el, "main .note").textContent, "Keine befüllte Dose gefunden.");
+  assert.equal($(el, "main .note").textContent, "Kein befüllter Behälter gefunden.");
   assert.deepEqual(calls(), [{}, { days: 14 }, { all_containers: true }]);
 
   // the choice survives a reload
@@ -739,7 +739,7 @@ test("selection: tap containers, fill empty ones together, filled ones for recip
   await go(el, "containers");
   $(el, '[data-role="select"]').click();
   await flush();
-  assert.equal($(el, ".selbar .count").textContent, "Tippe Dosen an, um sie auszuwählen.");
+  assert.equal($(el, ".selbar .count").textContent, "Tippe Behälter an, um sie auszuwählen.");
   const tile = (id) => $(el, `main .tile[data-id="${id}"]`);
   for (const id of ["d1", "d4", "d5", "d6"]) tile(id).click();
   await flush();
@@ -761,7 +761,7 @@ test("selection: tap containers, fill empty ones together, filled ones for recip
   assert.equal($(el, "h1").textContent, "Rezepte");
   const call = hass.wsCalls.find((m) => m.type === "call_service");
   assert.deepEqual([...call.service_data.containers].sort(), ["d1", "d4"]);
-  assert.equal($$(el, "main h2")[0].textContent, "Vorschläge aus 2 gewählten Dosen");
+  assert.equal($$(el, "main h2")[0].textContent, "Vorschläge aus 2 gewählten Behältern");
 
   // selection mode ends after filling
   await go(el, "containers");
@@ -815,7 +815,7 @@ test("single scan (📷): opens known containers, adds unknown Zwilling codes", 
   assert.equal($(el, "#scan").hidden, false);
   $(el, '[data-role="scan-one"]').click();
   assert.equal(sent[0].type, "bar_code/scan");
-  assert.equal(sent[0].payload.title, "Dose scannen");
+  assert.equal(sent[0].payload.title, "Behälter scannen");
   assert.notEqual(external._commandHandler, original);
 
   // no Larder code: scanner stays open

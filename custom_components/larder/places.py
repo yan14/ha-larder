@@ -62,7 +62,7 @@ def place_name(hass: HomeAssistant, area_id: str | None, compartment: str | None
     name = " · ".join(p for p in parts if p)
     if name:
         return name
-    return "Ohne Bereich" if (hass.config.language or "en").lower().startswith("de") else "No area"
+    return "Ohne Ort" if (hass.config.language or "en").lower().startswith("de") else "No place"
 
 
 def items_at(hass: HomeAssistant, area_id: str | None, compartment: str | None) -> list[str]:

@@ -19,7 +19,7 @@ Containers and jars you fill again and again: adding, filling, leftovers and bat
 Since 7.48 everything happens in one dialog: add, link the tag or code, fill. Only **what goes in** is needed. Containers are added by administrators, bags by everybody.
 
 1. **Open it:** scan a tag or QR code Larder does not know yet and choose **🥡 New container**. Or **＋** on the **Larder** page **→ Container**. Or **🥡 Store leftovers → New container**.
-2. **Enter:** the content (also by barcode or 📷 photo), amount, best-before date (empty = Larder estimates), area and compartment. The compartments in use in this area are below to tap.
+2. **Enter:** the content (also by barcode or 📷 photo), amount, best-before date (empty = Larder estimates), place and compartment. The compartments in use in this place are below to tap.
 3. **More:** name, **empty weight** (for [weighing](stock.md) later), vacuum, *Moves between places* (flexible storage place), shopping list and the code on the container, e.g. from Zwilling.
 4. **Create.** If the page reloads before that, what you entered is kept.
 
@@ -33,7 +33,7 @@ Since 7.48 everything happens in one dialog: add, link the tag or code, fill. On
 ### From the dashboard (recommended)
 
 - **Create empty** adds a container without content, e.g. when you take in many new ones.
-- Name and area can be changed later (the area right on the card), as can vacuum, shopping list and flexible storage place.
+- Name and place can be changed later (the place right on the card), as can vacuum, shopping list and flexible storage place.
 - Several bags at once: **＋ → Bag** ([bags and packs](stock.md)); the sticker can be linked right there as well.
 
 ### Through the integration
@@ -117,7 +117,7 @@ After saving, a short notice offers **🖨 Label** for exactly the container(s) 
 
 A new container is filled right when you [add it](#new-container-in-one-step). The dialog opens by itself after a scan (📷 in the app, own QR code, NFC tag, Shortcut) when the container is empty; a container that already has contents opens its card.
 
-**Containers that move around:** some containers always stand in the same place, others (for example vacuum boxes) are in the fridge one day and in the 0 °C drawer the next. Switch on **Flexible storage place** on the card of such a container. The fill dialog asks for **area** (administrators) and **compartment**, since 7.48 for every container, so the estimate uses the right place. **Empty container** puts a container with the switch back into the area chosen under **After emptying, back to** (for example the pantry where the empty boxes are kept). Containers without the switch stay where they are. When the container goes back after emptying, the compartment is cleared.
+**Containers that move around:** some containers always stand in the same place, others (for example vacuum boxes) are in the fridge one day and in the 0 °C drawer the next. Switch on **Flexible storage place** on the card of such a container. The fill dialog asks for **place** (administrators) and **compartment**, since 7.48 for every container, so the estimate uses the right place. **Empty container** puts a container with the switch back into the place chosen under **After emptying, back to** (for example the pantry where the empty boxes are kept). Containers without the switch stay where they are. When the container goes back after emptying, the compartment is cleared.
 
 **Several containers at once:** select the empty containers (or scan them one after another) and press **Fill (n)**: the same dialog fills all of them, see [Selecting several containers](dashboard.md#selecting-several-containers).
 
@@ -138,7 +138,7 @@ Larder only takes packs with a known size (*500 g*) and containers counted in gr
 These topics have a page of their own. Old links lead here.
 
 - <a id="bags-and-packs"></a>[Bags and packs](stock.md#bags-and-packs)
-- <a id="stock"></a>[Stock](stock.md#stock)
+- <a id="stock"></a>[Products](stock.md#stock)
 - <a id="opened-packs"></a>[Opened packs](stock.md#opened-packs)
 - <a id="fill-level-and-weights"></a>[Fill level and weights](stock.md#fill-level-and-weights)
 - <a id="put-away-each-product-to-its-place"></a>[Put away: each product to its place](putting-away.md#put-away-each-product-to-its-place)
@@ -151,8 +151,8 @@ These topics have a page of their own. Old links lead here.
 - <a id="changes"></a>[Changes](household.md#changes)
 - <a id="medicines-pharmacy"></a>[Medicines (pharmacy)](household.md#medicines-pharmacy)
 - <a id="vouchers"></a>[Vouchers](household.md#vouchers)
-- <a id="areas-and-labels"></a>[Areas and labels](areas.md#areas-and-labels)
-- <a id="pictures-of-areas-and-compartments"></a>[Pictures of areas and compartments](areas.md#pictures-of-areas-and-compartments)
+- <a id="areas-and-labels"></a>[Places and labels](areas.md#areas-and-labels)
+- <a id="pictures-of-areas-and-compartments"></a>[Pictures of places and compartments](areas.md#pictures-of-areas-and-compartments)
 - <a id="food-household-or-pharmacy"></a>[Food, household or pharmacy](areas.md#food-household-or-pharmacy)
 - <a id="genuss--hobby"></a>[Genuss / Hobby](areas.md#genuss--hobby)
-- <a id="template-for-the-area-label"></a>[Template for the area label](areas.md#template-for-the-area-label)
+- <a id="template-for-the-area-label"></a>[Template for the place label](areas.md#template-for-the-area-label)

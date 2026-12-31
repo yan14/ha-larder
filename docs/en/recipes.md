@@ -56,7 +56,7 @@ Since 7.1 you cook a recipe of the book step by step: **👩‍🍳 Start cookin
 - **Get ready** (since 7.49): the first step shows what you need: devices, pots and tins, a core thermometer.
 - **🔥 Preheat** (since 7.17): When a step names a device and a temperature (*Preheat the oven to 180 °C fan*), it shows **🔥 Preheat 180 °C · fan**. An administrator chooses a script per device under **Recipes → 🔌 Equipment → 🔥 Preheat from the cooking mode**; it gets `temperature` (°C), `mode` (`fan`, `top_bottom`, `grill` or empty), `equipment`, `recipe` and `step`. It goes up to 300 °C, for a grill up to 350 °C, for a pizza oven up to 500 °C (since 7.49). Without a script there is no button, and only your tap starts it. Example below the list.
 - **After cooking** (since 7.17): The blueprint **Larder – after cooking** reminds some time after *Cooked*, e.g. of the dishwasher, or runs an action of your own.
-- **The same everywhere:** the cooking mode and its timers run in Home Assistant, not in the browser. Phone, kitchen tablet and voice assistant show and move the same step; **Hide** keeps it running (*👩‍🍳 Continue cooking* on the start page), **⏹ Stop** ends it with its timers.
+- **The same everywhere:** the cooking mode and its timers run in Home Assistant, not in the browser. Phone, kitchen tablet and voice assistant show and move the same step; **Continue later** keeps it running (*👩‍🍳 Continue cooking* on the start page), **⏹ End cooking** ends it with its timers.
 - **Several dishes at once** (since 7.50, up to six): **＋ Dish** at the top of the cooking mode, or **Start cooking** on a second recipe and then **＋ Cook it too**. At the top you switch between roast, dumplings and red cabbage; all timers stand together with the name of their dish. Every dish has its own servings and its own **✓ Cooked**; **End this dish** lets the others go on. *Start over* replaces what is being cooked.
 - **Tick off** (since 7.50): ingredients and **📋 All steps** have boxes, the same on every device. Tapping a step jumps to it. The ticks are gone when the dish ends.
 - **By voice** (with the blueprint [Larder by voice](voice.md#larder-by-voice)): *Next step*, *Go back a step*, *Read the step again*, *How much flour do I need?* (the amount for your servings), *Cooking timer 10 minutes for pasta*, *How long are the cooking timers?*. With several dishes the answer says which one it means; *next step for the red cabbage* picks one (since 7.50, import the blueprint again for it). Home Assistant's own timers ("timer 10 minutes") are not affected.
@@ -101,7 +101,7 @@ Since 7.8:
 - **Filter by device** (since 7.49): the choice **All devices & tins** above the recipe book shows only recipes for the smoker, the wok …
 - **⏲ Working time** (since 7.50): beside the total time a recipe has a field *of which working time*. The recipe shows *13 h · 45 min work*, and the sorting **Least work** puts first what is little work. Larder takes both from links, photos and the files of other apps when they say so.
 - **Ingredients in the step:** the cooking mode shows below each step the ingredients it names, with the scaled amount (*mix flour and eggs* → *200 g flour*, *2 eggs*).
-- **Fractions:** pieces, spoons and cups as *½*, *¼*, *1½*, grams and millilitres as decimals – also after scaling and in the cooking mode. The button **½ fractions / 0.5 decimals** in the **⚙** line above the recipe book switches (remembered per device).
+- **Amounts: ½ or 0.5:** pieces, spoons and cups as *½*, *¼*, *1½*, grams and millilitres as decimals – also after scaling and in the cooking mode. The button **Amounts: ½ or 0.5** in the **⚙** line above the recipe book switches (remembered per device).
 - **Fill the week and the ideas** take favourites and well-rated recipes first, recipes not cooked for a long time get a bonus, those rated 1–2 stars come last. New rule per weekday: **♥ Favourite** (♥ or 4 stars and more).
 
 **🛒 What is missing?** (since 7.53, in an open recipe) shows the ingredients that are not in stock and puts the ticked ones onto the shopping list. If something in stock can stand in, it is named and not ticked in advance.
@@ -152,7 +152,7 @@ response_variable: ideas
 
 **In the daily notification:** the [blueprint](notifications.md#daily-summary) has the switch **Add recipe ideas**. The recipes are appended to the message; if the AI fails, the normal message is still sent. Re-import the blueprint to get the new switch.
 
-Only the contents, quantity with unit, remaining days and storage place (area name) are sent to the AI service you chose, never container names, IDs or anything else. The suggestions are ideas from a language model, not tested recipes: check that food is safe to eat, especially thawed or older food.
+Only the contents, quantity with unit, remaining days and place (place name) are sent to the AI service you chose, never container names, IDs or anything else. The suggestions are ideas from a language model, not tested recipes: check that food is safe to eat, especially thawed or older food.
 
 **From selected containers:** select containers and press **✨ Recipe ideas**, see [Selecting several containers](dashboard.md#selecting-several-containers). In automations use `containers` with the device IDs.
 

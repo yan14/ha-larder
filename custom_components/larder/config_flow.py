@@ -13,7 +13,7 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.const import CONF_NAME
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.selector import (
@@ -143,6 +143,14 @@ def _option_fields() -> dict:
     }
 
 
+_CONTAINER_NAME = {"de": "Behälter", "fr": "Contenant", "nl": "Doos"}
+
+
+def _default_name(hass: HomeAssistant, code: str) -> str:
+    """The name of a container without one of its own (7.57, #511: in the language of Home Assistant; before always "Dose …")."""
+    return f"{_CONTAINER_NAME.get((hass.config.language or 'en').lower()[:2], 'Container')} {code}"
+
+
 class LarderConfigFlow(ConfigFlow, domain=DOMAIN):
     """One config entry is one container (unique by 'cc')."""
 
@@ -184,7 +192,7 @@ class LarderConfigFlow(ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(parsed.cc)
                 self._abort_if_unique_id_configured()
 
-                name = (user_input.get(CONF_NAME) or "").strip() or f"Dose {parsed.cc}"
+                name = (user_input.get(CONF_NAME) or "").strip() or _default_name(self.hass, parsed.cc)
                 return self.async_create_entry(
                     title=name,
                     data={
@@ -219,7 +227,7 @@ class LarderConfigFlow(ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(code)
             self._abort_if_unique_id_configured()
 
-            name = (user_input.get(CONF_NAME) or "").strip() or f"Dose {code}"
+            name = (user_input.get(CONF_NAME) or "").strip() or _default_name(self.hass, code)
             return self.async_create_entry(
                 title=name,
                 data={
@@ -260,7 +268,7 @@ class LarderConfigFlow(ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(code)
             self._abort_if_unique_id_configured()
             return self.async_create_entry(
-                title=data.get("name") or f"Dose {code}",
+                title=data.get("name") or _default_name(self.hass, code),
                 data={
                     CONF_CC: code,
                     CONF_TC: parsed.tc if parsed else None,

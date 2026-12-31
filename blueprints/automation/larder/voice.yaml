@@ -141,8 +141,8 @@ triggers:
   - trigger: conversation
     id: "container|fr"
     command:
-      - "qu'est-ce qu'il y a dans la (boîte|boite|bac) {container}"
-      - "qu'y a-t-il dans la (boîte|boite|bac) {container}"
+      - "qu'est-ce qu'il y a dans la (boîte|boite|bac|contenant) {container}"
+      - "qu'y a-t-il dans la (boîte|boite|bac|contenant) {container}"
   - trigger: conversation
     id: "container|nl"
     command:
@@ -450,7 +450,7 @@ triggers:
   - trigger: conversation
     id: "fill|fr"
     command:
-      - "remplis la (boîte|boite|bac) {container} avec {content}"
+      - "remplis la (boîte|boite|bac|contenant) {container} avec {content}"
   - trigger: conversation
     id: "fill|nl"
     command:

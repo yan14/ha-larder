@@ -17,7 +17,7 @@ export const TOUR_TEXT = {
     skip: "Tour beenden",
     button: "🧭 Tour",
     steps: [
-      ["Dose befüllen", "Eine leere Dose: Inhalt, Menge und Bereich eintragen – das MHD schlägt Larder selbst vor. Der NFC-Tag am Deckel öffnet genau diese Dose."],
+      ["Behälter befüllen", "Ein leerer Behälter: Inhalt, Menge und Ort eintragen – das MHD schlägt Larder selbst vor. Der NFC-Tag am Deckel öffnet genau diesen Behälter."],
       ["Einräumen", "Nach dem Einkauf: Barcode scannen oder ein Foto vom Einkauf machen. Larder legt die Packungen an und merkt sich den Platz."],
       ["Rezeptidee", "Was kann ich kochen? Rezepte aus dem Vorrat – was bald abläuft zuerst. Mit Wochenplan, Kochmodus und Einkaufsliste."],
       ["Einkaufsmodus", "Im Laden: alles nach Abteilungen sortiert. Abhaken bucht es gleich in den Vorrat."],
@@ -36,7 +36,7 @@ export const TOUR_TEXT = {
     skip: "End the tour",
     button: "🧭 Tour",
     steps: [
-      ["Fill a container", "An empty container: enter the contents, amount and area – Larder suggests the best-before date itself. The NFC tag on the lid opens exactly this container."],
+      ["Fill a container", "An empty container: enter the contents, amount and place – Larder suggests the best-before date itself. The NFC tag on the lid opens exactly this container."],
       ["Put away", "After shopping: scan the barcode or take a photo of the shopping. Larder creates the packs and remembers the place."],
       ["Recipe idea", "What can I cook? Recipes from the stock – what expires soon first. With week plan, cooking mode and shopping list."],
       ["Shopping mode", "In the shop: everything sorted by aisle. Ticking off books it into the stock right away."],
@@ -55,7 +55,7 @@ export const TOUR_TEXT = {
     skip: "Arrêter la visite",
     button: "🧭 Visite",
     steps: [
-      ["Remplir une boîte", "Une boîte vide : saisis le contenu, la quantité et l'espace – Larder propose lui-même la date. Le tag NFC sur le couvercle ouvre exactement cette boîte."],
+      ["Remplir un contenant", "Un contenant vide : saisis le contenu, la quantité et l'espace – Larder propose lui-même la date. Le tag NFC sur le couvercle ouvre exactement ce contenant."],
       ["Ranger", "Après les courses : scanne le code-barres ou prends une photo des courses. Larder crée les emballages et retient l'emplacement."],
       ["Idée de recette", "Que puis-je cuisiner ? Des recettes avec le stock – ce qui périme bientôt d'abord. Avec planning, mode cuisine et liste de courses."],
       ["Mode courses", "Au magasin : tout trié par rayon. Cocher l'ajoute aussitôt au stock."],
@@ -74,7 +74,7 @@ export const TOUR_TEXT = {
     skip: "Rondleiding stoppen",
     button: "🧭 Rondleiding",
     steps: [
-      ["Doos vullen", "Een lege doos: inhoud, hoeveelheid en ruimte invullen – de THT stelt Larder zelf voor. De NFC-tag op het deksel opent precies deze doos."],
+      ["Doos vullen", "Een lege doos: inhoud, hoeveelheid en plek invullen – de THT stelt Larder zelf voor. De NFC-tag op het deksel opent precies deze doos."],
       ["Opruimen", "Na het boodschappen doen: barcode scannen of een foto van de boodschappen maken. Larder maakt de verpakkingen aan en onthoudt de plek."],
       ["Receptidee", "Wat kan ik koken? Recepten uit de voorraad – wat binnenkort verloopt eerst. Met weekplan, kookmodus en boodschappenlijst."],
       ["Boodschappenmodus", "In de winkel: alles op afdeling gesorteerd. Afvinken boekt het meteen in de voorraad."],

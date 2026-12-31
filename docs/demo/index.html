@@ -34,23 +34,23 @@ const areas = de
   ? { kitchen: "Küche", cellar: "Keller", pantry: "Vorratskammer" }
   : { kitchen: "Kitchen", cellar: "Basement", pantry: "Pantry" };
 const doses = de ? [
-  ["Dose HA-K7M2PQ4X", "kitchen", "Tomatensuppe", 2, 20],
-  ["Dose 34OL", "kitchen", "Hähnchen-Curry", 1, 52],
-  ["Dose HA-9TQ3W6ZD", "kitchen", "Linsensuppe", null, 1],
+  ["Behälter HA-K7M2PQ4X", "kitchen", "Tomatensuppe", 2, 20],
+  ["Behälter 34OL", "kitchen", "Hähnchen-Curry", 1, 52],
+  ["Behälter HA-9TQ3W6ZD", "kitchen", "Linsensuppe", null, 1],
   ["Nudeln", "pantry", "Penne", 180, 400],
   ["Reis", "pantry", "Basmati", 300, 700],
   ["Gemüsebrühe", "cellar", "Gemüsebrühe selbst gekocht", -2, 30],
   ["Bolognese", "cellar", "Bolognese-Sauce", 40, 96],
-  ["Dose HA-5ZC8N1RB", "kitchen", "", null, null],
+  ["Behälter HA-5ZC8N1RB", "kitchen", "", null, null],
 ] : [
-  ["Dose HA-K7M2PQ4X", "kitchen", "Tomato soup", 2, 20],
-  ["Dose 34OL", "kitchen", "Chicken curry", 1, 52],
-  ["Dose HA-9TQ3W6ZD", "kitchen", "Lentil soup", null, 1],
+  ["Container HA-K7M2PQ4X", "kitchen", "Tomato soup", 2, 20],
+  ["Container 34OL", "kitchen", "Chicken curry", 1, 52],
+  ["Container HA-9TQ3W6ZD", "kitchen", "Lentil soup", null, 1],
   ["Pasta", "pantry", "Penne", 180, 400],
   ["Rice", "pantry", "Basmati", 300, 700],
   ["Vegetable stock", "cellar", "Homemade vegetable stock", -2, 30],
   ["Bolognese", "cellar", "Bolognese sauce", 40, 96],
-  ["Dose HA-5ZC8N1RB", "kitchen", "", null, null],
+  ["Container HA-5ZC8N1RB", "kitchen", "", null, null],
 ];
 const entities = {}, devices = {}, states = {};
 doses.forEach((d, i) => {

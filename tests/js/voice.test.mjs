@@ -32,7 +32,7 @@ test("the voice dialog: examples, Assist, AI agents and speakers", async () => {
   const form = $(el, "form.dialog");
   assert.equal(form.querySelector("h2").textContent, "🗣 Larder per Sprache");
   assert.ok(form.textContent.includes("„Haben wir noch Milch?“"));
-  assert.ok(form.textContent.includes("„Fülle Dose 3 mit Chili.“"));
+  assert.ok(form.textContent.includes("„Fülle Behälter 3 mit Chili.“"));
   const assist = form.querySelector('[data-role="voice-import-assist"]');
   assert.match(decodeURIComponent(assist.href), /blueprints\/automation\/larder\/voice\.yaml$/);
   const speaker = form.querySelector('[data-role="voice-import-speaker"]');

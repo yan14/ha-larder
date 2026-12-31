@@ -330,7 +330,7 @@ test("Block 53 (#195, #205): words on the Larder buttons, 'Grouped by', the comp
   await flush();
   await go(el, "containers");
   assert.equal($(el, ".groupwrap .grouplabel").textContent, "Gruppiert nach:");
-  assert.deepEqual($$(el, ".groupbar button").map((b) => b.textContent), ["Nichts", "📍 Bereich", "🗄️ Fach", "🏷️ Kategorie"]);
+  assert.deepEqual($$(el, ".groupbar button").map((b) => b.textContent), ["Nichts", "📍 Ort", "🗄️ Fach", "🏷️ Kategorie"]);
   assert.equal($(el, '[data-role="add"]').textContent, "＋ Neu");
   assert.equal($(el, '[data-role="select"]').textContent, "☑ Auswählen");
   el._opts.sort = "place";
@@ -355,7 +355,7 @@ test("Block 53 (#196): the area dialog shows the recognised storage kind and sav
   await el.loadAreaStorage();
   const { TEXTS } = await import("../../custom_components/larder/frontend/larder-dashboard-strings.js");
   assert.equal(el._storageText("cellar", TEXTS.de), "🗄️ Vorrat (ungekühlt)");
-  assert.equal(el._storageText("kitchen", TEXTS.de), "❓ Lagerart nicht erkannt");
+  assert.equal(el._storageText("kitchen", TEXTS.de), "❓ Lagerung nicht erkannt");
   await el.openAreaDialog("kitchen");
   const form = $(el, "form.dialog");
   const storage = form.querySelector('[data-f="storage"]');
@@ -528,7 +528,7 @@ test("6.9 (#224, #227, #230, #231): shopping ⋯ menu, AI box, reason for step 1
   assert.deepEqual([...$(el, "form.dialog").querySelectorAll(".moreitem")].map((b) => b.dataset.role), ["shop-order", "shop-recurring", "shop-templates", "shop-share", "shop-cards", "shop-reload", "shop-settings"]);
   el._closeDialog();
   const { TEXTS } = await import("../../custom_components/larder/frontend/larder-dashboard-strings.js");
-  assert.equal(TEXTS.de.startAreasFound(8), "8 Bereiche gefunden – fertig, ändern geht jederzeit.");
+  assert.equal(TEXTS.de.startAreasFound(8), "8 Orte gefunden – fertig, ändern geht jederzeit.");
   assert.equal(TEXTS.de.aiBoxTitle, "✨ KI-Ideen aus deinen Resten");
 });
 
@@ -923,7 +923,7 @@ test("6.16: journal line and time", () => {
   assert.match(moved.sub, /^Umgeräumt · Keller · Regal → Küche · Yan · /);
   const used = journalLine({ kind: "eaten", item_kind: "household", content: "Klopapier", n: 1, from: { area: null, compartment: "" }, user: null, ts: "x" }, t, "de");
   assert.equal(used.title, "Klopapier −1");
-  assert.equal(used.sub, "Verbraucht · ohne Bereich · Automatik");
+  assert.equal(used.sub, "Verbraucht · ohne Ort · Automatik");
 });
 
 test("6.16: journal dialog – filters and undo for administrators", async () => {

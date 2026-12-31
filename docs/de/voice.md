@@ -30,7 +30,7 @@ Nach einem Update mit neuen Sätzen den Blueprint **Larder per Sprache** neu imp
 |---|---|
 | *Haben wir noch Milch?* | *Ja, Milch: 3 – 2 in Küche, Kühlschrank und 1 in Keller. Das erste läuft in 2 Tagen ab.* |
 | *Wo ist der Ketchup?* | *Ketchup: 2 in Keller, Regal und 1 in Küche, Tür (angebrochen).* |
-| *Was läuft bald ab?* · *Was ist in Dose 3?* | dasselbe wie die tägliche Zusammenfassung · Inhalt und MHD |
+| *Was läuft bald ab?* · *Was ist in Behälter 3?* | dasselbe wie die tägliche Zusammenfassung · Inhalt und MHD |
 | *Was koche ich heute?* | der Wochenplan von heute, sonst ein Rezept, das zum Vorrat passt, sonst was bald weg muss |
 | *Wie viel haben wir diesen Monat gerettet?* / *Was ist unsere Serie?* | Rettungsquote des Monats und wie lange nichts weggeworfen wurde (seit 7.12) |
 | *Wie viele Kalorien hat die Lasagne pro Portion?* | Energie und Eiweiß pro Portion eines Rezepts aus dem Buch (seit 7.12) |
@@ -40,15 +40,15 @@ Nach einem Update mit neuen Sätzen den Blueprint **Larder per Sprache** neu imp
 | *Was geht zur Neige?* · *Was steht auf der Einkaufsliste?* | unter Mindestbestand · die offenen Einträge |
 | *Ich habe den Joghurt gegessen.* · *Der Salat ist schlecht.* | *Okay, Joghurt ist ausgebucht. Noch 2 da.* (verbraucht bzw. weggeworfen) |
 | *Ich habe den Ketchup angebrochen.* | kürzt das MHD wie **Angebrochen** im Dashboard |
-| *Butter auf die Einkaufsliste.* · *Fülle Dose 3 mit Chili.* | auf die passende Liste (mit Marke) · Dose befüllt, MHD geschätzt |
+| *Butter auf die Einkaufsliste.* · *Fülle Behälter 3 mit Chili.* | auf die passende Liste (mit Marke) · Behälter befüllt, MHD geschätzt |
 | *Nächster Schritt* · *Wie viel Mehl brauche ich?* · *Kochtimer 10 Minuten für Nudeln* | im [Kochmodus](recipes.md#kochmodus) (seit 7.1) |
-| *Ich habe 2 Joghurts gegessen* · *200 Gramm Mehl verbraucht* · *die Hälfte vom Chili* | Mengen und Zahlwörter (*zwei*, *Dose drei*); die halbe Dose bleibt, wie sie ist (seit 7.2) |
+| *Ich habe 2 Joghurts gegessen* · *200 Gramm Mehl verbraucht* · *die Hälfte vom Chili* | Mengen und Zahlwörter (*zwei*, *Behälter drei*); der halbe Behälter bleibt, wie er ist (seit 7.2) |
 | *Ich habe Milch gekauft* · *Pack 2 Packungen Nudeln in den Keller* | eingeräumt wie mit **📥 Einräumen** – am üblichen Platz oder dem genannten, hakt die Einkaufsliste ab; Neues steht unter *Zuletzt eingeräumt* (seit 7.2) |
-| *Was haben wir im Kühlschrank?* · *Was liegt im Keller Regal?* | Inhalt eines Bereichs oder Fachs, was zuerst abläuft zuerst (seit 7.2) |
+| *Was haben wir im Kühlschrank?* · *Was liegt im Keller Regal?* | Inhalt eines Orts oder Fachs, was zuerst abläuft zuerst (seit 7.2) |
 | *Ich habe das Chili eingefroren* · *Ich habe das Hackfleisch zum Auftauen rausgenommen* | wie **🧊 Einfrieren** bzw. **Aufgetaut** im Dashboard (seit 7.2) |
 | *Wie lange hält offene Sahne?* · *Wie lange hält Hackfleisch im Kühlschrank?* | aus der Haltbarkeitstabelle, ohne KI (seit 7.2) |
 | *Mach das rückgängig* | nimmt deine letzte Buchung per Sprache der letzten 10 Minuten zurück – nur deine eigene (seit 7.2) |
-| *Was ist hier?* · *Was läuft hier ab?* · *Leg die Butter hierher* | „hier“ ist der Bereich des Lautsprechers (Voice PE oder Satellit mit Bereich); Buchungen nehmen bevorzugt, was in diesem Bereich liegt (seit 7.5) |
+| *Was ist hier?* · *Was läuft hier ab?* · *Leg die Butter hierher* | „hier“ ist der Ort des Lautsprechers (Voice PE oder Satellit mit Ort); Buchungen nehmen bevorzugt, was in diesem Ort liegt (seit 7.5) |
 | *Was gibt es morgen?* · *Was essen wir am Freitag?* · *Was ist diese Woche geplant?* | aus dem [Wochenplan](meal-plan.md#wochenplan) (seit 7.6) |
 | *Plane Lasagne für Freitag* · *Schieb das Curry auf morgen* | ein Rezept aus dem Rezeptbuch (oder einfach der Name) für den Tag; ist der Tag schon belegt, kommt es dazu und der Satellit fragt *Pizza streichen?* (seit 7.6) |
 | *Wir haben gekocht* · *Ich habe die Lasagne gekocht* | wie **✓ Gekocht** am heutigen Gericht (seit 7.6) |

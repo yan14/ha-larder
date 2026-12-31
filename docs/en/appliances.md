@@ -26,7 +26,7 @@ Washing machine, drill, phone: since 7.34 Larder remembers when you bought an ap
 | Warranty | 1, 2, 3, 5 or 10 years from purchase, or until a date. What really applies is in your papers: Larder only calculates. |
 | Remind | 7 to 90 days before or never, per appliance. 30 days unless changed. |
 | Brand, model, serial number, shop, price | handy for a complaint |
-| Room | any area of Home Assistant |
+| Room | any place of Home Assistant |
 | Receipt kept in | e.g. *warranty folder* |
 | Link to the manual | opens with one tap. Larder does not store files. |
 | 🧾 Receipt, 🏷 name plate | one photo each, large enough to read. Receipts fade, the photo does not. |

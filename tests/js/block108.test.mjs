@@ -39,7 +39,7 @@ test("#447/#448: groups with products, dissolve asks because of the minimum, und
   await flush();
   await el.openGroups();
   const card = () => $(el, 'form.dialog .groupcard[data-group="käse"]');
-  assert.match(card().textContent, /3 Produkte · 3 im Bestand · Mindestbestand 2/);
+  assert.match(card().textContent, /3 Produkte · 3 im Vorrat · Mindestbestand 2/);
   assert.equal(card().querySelectorAll('[data-role="group-remove"]').length, 2); // not for the one named like the group
   card().querySelector('[data-role="group-dissolve"]').click();
   assert.equal(sent.length, 1, "asks first");

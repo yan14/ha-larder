@@ -55,7 +55,7 @@ async def test_container_with_everything_in_one_call(hass: HomeAssistant, hass_w
 
 async def test_only_the_content_is_needed_and_empty_is_possible(hass: HomeAssistant, hass_ws_client, freezer_area) -> None:
     made = (await _new(hass, hass_ws_client, kind="container", content="Lasagne", area_id=freezer_area.id))["result"]
-    assert made["name"].startswith("Dose ")
+    assert made["name"].startswith("Container ")
     until = dt_util.parse_date(_value(hass, made["cc"], "date", "best_before"))
     assert until > dt_util.now().date() + timedelta(days=30)  # estimated for the freezer
     empty = (await _new(hass, hass_ws_client, kind="container", name="Leer"))["result"]

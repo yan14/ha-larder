@@ -9,7 +9,7 @@
 - **[🛒 Einkaufen](#-einkaufen)**
 - **[🍳 Kochen und planen](#-kochen-und-planen)**
 - **[🧻 Haushalt, Batterien, Apotheke, Gutscheine](#-haushalt-batterien-apotheke-gutscheine)**
-- **[🥡 Dosen, Beutel und Fächer](#-dosen-beutel-und-fächer)**
+- **[🥡 Behälter, Beutel und Fächer](#-behälter-beutel-und-fächer)**
 - **[🗣 Per Sprache](#-per-sprache)**
 - **[🔔 Benachrichtigungen und Automationen](#-benachrichtigungen-und-automationen)**
 - **[📊 Überblick und Daten](#-überblick-und-daten)**
@@ -44,13 +44,13 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 
 ## 🥫 Vorrat im Blick
 
-- [Bestand](stock.md#bestand) über alle Orte zusammengezählt, mit Mindestbestand, *reicht noch …*, Preisen und Grundpreis
+- [Produkte](stock.md#bestand) über alle Orte zusammengezählt, mit Mindestbestand, *reicht noch …*, Preisen und Grundpreis
 - Gruppen wie *Milch*
 - [eigene Felder](stock.md#eigene-felder) wie *Bio* oder *Herkunft*, auch als Filter
 - [Inventur](stocktake.md#inventur), auch im Wochenrhythmus, und Inhaltsliste zum Ausdrucken
 - lange unberührte Packungen in der Datenpflege
 - Produkte an Open Food Facts melden 🔑
-- [Genuss / Hobby](areas.md#genuss--hobby): ein eigener, ausgeblendeter Bereich für Wein, Tabak oder Spirituosen
+- [Genuss / Hobby](areas.md#genuss--hobby): ein eigener, ausgeblendeter Ort für Wein, Tabak oder Spirituosen
 
 ## 🛒 Einkaufen
 
@@ -71,7 +71,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 - [Kochmodus](recipes.md#kochmodus) Schritt für Schritt mit Timern, auch per Sprache, und [Küchen-Ansicht](recipes.md#küchen-ansicht) fürs Wandtablet
 - Portionen umrechnen, Nährwerte pro Portion, Ernährung und Allergene
 - [Wochenplan](meal-plan.md#wochenplan) mit Einkaufsliste, Kosten, Auftau-Erinnerung und [wann du anfangen musst](meal-plan.md#rechtzeitig-anfangen)
-- *Gekocht* nimmt die Zutaten aus dem Vorrat, Reste kommen in eine Dose
+- *Gekocht* nimmt die Zutaten aus dem Vorrat, Reste kommen in einen Behälter
 
 ## 🧻 Haushalt, Batterien, Apotheke, Gutscheine
 
@@ -83,10 +83,12 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 - [Geräte und Garantien](appliances.md) mit Beleg, Anleitung, Wartung und Erinnerung vor dem Ende; Kassenbon und Typenschild liest die KI; [mit Home Assistant verknüpfbar](appliances.md#mit-home-assistant-verknüpfen); [Reklamationen und Kontakte](appliances.md#wenn-etwas-kaputtgeht)
 - [mehrere Personen](gut-zu-wissen.md#mehrere-personen): wer etwas eingelagert hat, und Erinnerungen nur an die Person, die es betrifft
 
-## 🥡 Dosen, Beutel und Fächer
+<a id="-dosen-beutel-und-fächer"></a>
 
-- [wiederverwendbare Dosen und Beutel](stock.md#beutel-und-packungen), auch Vakuumbeutel vom Metzger
-- [neue Dosen und Beutel mit einem Scan](containers.md#neue-dose-in-einem-schritt) anlegen, befüllen und verbinden
+## 🥡 Behälter, Beutel und Fächer
+
+- [wiederverwendbare Behälter und Beutel](stock.md#beutel-und-packungen), auch Vakuumbeutel vom Metzger
+- [neue Behälter und Beutel mit einem Scan](containers.md#neue-dose-in-einem-schritt) anlegen, befüllen und verbinden
 - [eigene QR-Codes](scanning.md#eigene-qr-codes) und Etiketten, auf Wunsch [gleich nach dem Einlagern gedruckt](scanning.md#etikett-gleich-mitdrucken), [NFC-Tags](scanning.md#nfc-tags), die originalen Zwilling-Codes
 - Fach-Tags für Schubladen
 - alles [mit einem Scan](scanning.md#scannen-in-der-app) wiederfinden
@@ -103,7 +105,7 @@ Mehr: [Larder per Sprache](voice.md#larder-per-sprache)
 ## 🔔 Benachrichtigungen und Automationen
 
 - [Blueprints](notifications.md#benachrichtigungen-welcher-blueprint-wofür) für tägliche Zusammenfassung, Meldungen, Rückblicke, was bald endet, Morgenansage, Kühlschranktür und mehr
-- Schnellzugriff für Widgets und NFC-Tags (Tag am Kühlschrank → Einräumen)
+- Feste Links für Widget, Kurzbefehl und NFC-Tag (Tag am Kühlschrank → Einräumen)
 - [Zu warm oder Stromausfall](notifications.md#zu-warm-und-stromausfall): was bleiben kann, was heute weg muss und was in den Müll gehört
 - eigener Kalender, Sensoren und Karten
 - Aktionen [für eigene Automationen](automations.md#für-automationen)

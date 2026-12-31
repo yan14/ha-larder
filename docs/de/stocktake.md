@@ -2,7 +2,7 @@
 
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/stocktake.md)
 
-Zählen, was wirklich da ist, Bereich für Bereich. Gebucht wird erst am Ende.
+Zählen, was wirklich da ist, Ort für Ort. Gebucht wird erst am Ende.
 
 <!-- toc -->
 - **[So zählst du](#so-zählst-du)**
@@ -15,9 +15,9 @@ Zählen, was wirklich da ist, Bereich für Bereich. Gebucht wird erst am Ende.
 
 ## So zählst du
 
-**Mehr → 📋 Inventur** (für alle im Haushalt) geht einen Bereich oder ein Fach darin durch, **📋 Inventur starten** oben in der [Fach-Ansicht](scanning.md#fächer) genau dieses Fach – am Ende landest du wieder dort. Beide zeigen seit 7.25 dieselbe Zeile, ein Fach lässt sich also auch ohne Inventur in Ordnung bringen:
+**Mehr → 📋 Inventur** (für alle im Haushalt) geht einen Ort oder ein Fach darin durch, **📋 Inventur starten** oben in der [Fach-Ansicht](scanning.md#fächer) genau dieses Fach – am Ende landest du wieder dort. Beide zeigen seit 7.25 dieselbe Zeile, ein Fach lässt sich also auch ohne Inventur in Ordnung bringen:
 
-- **− Zahl ＋** – so viel ist wirklich da; bei Dosen, Packungen in Gramm und angebrochenen Packungen die Restmenge in g oder ml. Gebucht wird erst, wenn du sagst, was war.
+- **− Zahl ＋** – so viel ist wirklich da; bei Behältern, Packungen in Gramm und angebrochenen Packungen die Restmenge in g oder ml. Gebucht wird erst, wenn du sagst, was war.
 - **Weniger da?** **Verbraucht**, **🗑 Weggeworfen** oder **✗ War nie da** (falsch gezählt). Nur die ersten beiden zählen als Verbrauch und in der Statistik. Mit **Was fehlt, ist …** legst du das für die ganze Inventur fest.
 - **Mehr da?** **✓ Gefunden**, oder **📅 Anderes MHD / Preis**: Dann wird daraus eine eigene Packung. Beides zählt als eingeräumt, aber nicht als frisch gekauft, die gelernte Haltbarkeit bleibt also richtig.
 - **✓** (nur Inventur) – stimmt. Ein Tipp auf *✓ stimmt* nimmt den Haken wieder weg.
@@ -27,7 +27,7 @@ Zählen, was wirklich da ist, Bereich für Bereich. Gebucht wird erst am Ende.
 Über der Liste:
 
 - **📷 Scannen** (Home Assistant App) zählt: dreimal scannen sind drei Stück, die Zeile zeigt *2 von 3 gezählt*, und **Nur 2 da** übernimmt das. Der Scanner bleibt offen; was eine Antwort braucht, fragt Larder danach: Liegt das Produkt laut Larder woanders, kannst du es **hierher umbuchen** oder **zusätzlich eintragen**, Unbekanntes legst du gleich an. QR-Codes und NFC-Tags haken ab.
-- **☑ Auswählen** lagert mehrere Einträge auf einmal um, von jedem auch nur einen Teil. Seit 7.56 lagern alle im Haushalt auch Dosen um.
+- **☑ Auswählen** lagert mehrere Einträge auf einmal um, von jedem auch nur einen Teil. Seit 7.56 lagern alle im Haushalt auch Behälter um.
 - **＋ Fehlt hier** trägt ein, was da ist, aber nicht in Larder steht: ein bekanntes Produkt (Marke, Größe, Strichcode und Preis kommen mit) oder ein neues.
 
 Jede Buchung lässt sich in der Meldung mit **↩ Rückgängig** zurücknehmen. **🏷 Fach-Tag** gibt dem Fach einen eigenen [NFC-Tag oder ein QR-Etikett](scanning.md#fächer): Später scannen öffnet das Fach, um etwas zu entnehmen oder die Inventur zu starten.
@@ -56,4 +56,4 @@ Alle Fächer stehen unter **Mehr → 📋 Inventur** mit der Zahl der Einträge 
 
 ## Inhaltsliste drucken
 
-**📄 Liste drucken** im Fach-Dialog oder **Mehr → 📄 Inhaltsliste drucken** (ein Fach, ein ganzer Bereich oder alles) öffnet eine A4-Seite mit Inhalt, Menge und MHD, je Fach eine Tabelle mit ein paar leeren Zeilen und einer ✓-Spalte. Ausgedruckt an der Gefriertruhe trägt man Neues bis zum nächsten Druck von Hand ein. **🖨 Drucken** im Browser druckt oder speichert als PDF.
+**📄 Liste drucken** im Fach-Dialog oder **Mehr → 📄 Inhaltsliste drucken** (ein Fach, ein ganzer Ort oder alles) öffnet eine A4-Seite mit Inhalt, Menge und MHD, je Fach eine Tabelle mit ein paar leeren Zeilen und einer ✓-Spalte. Ausgedruckt an der Gefriertruhe trägt man Neues bis zum nächsten Druck von Hand ein. **🖨 Drucken** im Browser druckt oder speichert als PDF.

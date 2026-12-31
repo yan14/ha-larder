@@ -50,7 +50,7 @@ async def test_area_and_expired_fixes_list_contents_and_links(hass: HomeAssistan
     device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, "AAAA")})
     result = await flows.async_init(DOMAIN, data={"issue_id": ISSUE_NO_AREA})
     assert result["step_id"] == "area"
-    assert f"- **Lachs** – Dose AAAA, ohne Bereich → [öffnen](/larder?open={device.id})" in result["description_placeholders"]["containers"]
+    assert f"- **Lachs** – Dose AAAA, ohne Ort → [öffnen](/larder?open={device.id})" in result["description_placeholders"]["containers"]
     result = await flows.async_init(DOMAIN, data={"issue_id": ISSUE_LONG_EXPIRED})
     assert result["step_id"] == "empty"
     assert "- **Chili** – Dose BBBB, Keller → [öffnen]" in result["description_placeholders"]["containers"]

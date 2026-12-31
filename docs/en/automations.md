@@ -6,7 +6,7 @@ Actions, events and examples for your own automations and other add-ons. All act
 
 <!-- toc -->
 - **[Booking from automations](#booking-from-automations)**
-- **[For every area](#for-every-area)**
+- **[For every place](#for-every-place)**
 - **[Meal plan and calendar](#meal-plan-and-calendar)**
 - **[For add-ons](#for-add-ons)**
 <!-- /toc -->
@@ -17,7 +17,7 @@ Larder books without the dashboard too – from automations, scripts, an NFC tag
 
 | Action | What it does |
 |---|---|
-| `larder.take` | Take out a product (`product`, or `device_id` for a certain entry; `amount`, `outcome`: used up/thrown away) – opened ones first, then the earliest date; a group (*milk*) works too. Since 7.15 gram-exact with `grams` (0.1 steps), since 7.23 in every area and from containers too (out of *Genuss / Hobby* only administrators): from the opened pack first, then the next one is opened |
+| `larder.take` | Take out a product (`product`, or `device_id` for a certain entry; `amount`, `outcome`: used up/thrown away) – opened ones first, then the earliest date; a group (*milk*) works too. Since 7.15 gram-exact with `grams` (0.1 steps), since 7.23 in every place and from containers too (out of *Genuss / Hobby* only administrators): from the opened pack first, then the next one is opened |
 | `larder.set_weight` | Set the empty weight, weight with content, content (two are enough) and what is left of an opened pack (`left`, `fill` in %, `weighed`), see [Fill level and weights](stock.md#fill-level-and-weights) (since 7.15) |
 | `larder.add_stock` | Put away by `product` or `code` (barcode, GS1 brings the date), `packs`, optional `best_before`, `area_id`, `compartment`; without a place at the usual one; the shopping list item is ticked off |
 | `larder.cooked` | A recipe was cooked (`recipe`: name or part of it, `servings`): takes the ingredients like **Cooked** in the dashboard; *only check* and staple ingredients stay. Since 7.23 with an `undo_id` for the whole dish |
@@ -35,13 +35,15 @@ actions:
       product: Milk
 ```
 
-## For every area
+<a id="for-every-area"></a>
+
+## For every place
 
 Since 7.23 the interface covers food and household too. If you ask for nothing special, you get exactly what you got before.
 
 - **`larder.get_barcodes`** (since 7.31, in `features`): `{count, barcodes: [{ean, brand, name, pack_grams, aromas: [], in_stock, packs, list}]}` – also products that are not there right now. `list` is `own` or `imported`.
 - **`scope`** for `larder.get_stock` and `larder.get_history`: `leisure` (default, *Genuss / Hobby*), `food`, `household` or `all` (everything, the medicine cabinet too; never vouchers). The answers have the same fields, plus `scope` per product or take and `kind` per pack. The history names the [reason](dashboard.md#journal) in `why`, and the dish of *Cooked* in `note`. Administrators and automations only.
-- **`empty: true`** for `larder.get_stock` (since 7.40, `features` lists `empty_containers`) adds the list `empty`: the empty containers in the areas of the `scope`, each with `device_id`, `name`, `area_id`, `area` and `compartment` – possible targets for `larder.transfer`. An area for food and household counts for both, containers without an area only come with `all`. `product` does not filter this list.
+- **`empty: true`** for `larder.get_stock` (since 7.40, `features` lists `empty_containers`) adds the list `empty`: the empty containers in the places of the `scope`, each with `device_id`, `name`, `area_id`, `area` and `compartment` – possible targets for `larder.transfer`. A place for food and household counts for both, containers without a place only come with `all`. `product` does not filter this list.
 - **`larder.take` with `grams`** takes from every pack with a known size and every container in grams or ml – the cat food from the feeder, 18 g of coffee beans. If a product is in *Genuss / Hobby* and in the kitchen, it comes from *Genuss / Hobby* as before.
 - **Event `larder_inventory_changed`** reports every change outside *Genuss / Hobby*, with the same fields as `larder_stock_changed` and `scope`. It is off: **Configure → Advanced → Event for every stock change**. For *one* container or pack the [device trigger](reference.md#device-triggers) is easier.
 - **Undo from the push:** `larder.take`, `larder.cooked` and the event `larder_cooked` have a ready-made button in `undo_action`. Put it into `data.actions` of the push, Larder does the rest. The person who booked it or an administrator may take it back; `user_id` in `larder.take` says for whom an automation books. Then `larder_notification_action_done` follows with `what: UNDO`, `undone` and, if it did not work, `reason` (`changed`, `not_allowed`, `already_undone`, `not_found`).
@@ -139,7 +141,7 @@ script:
 
 ## For add-ons
 
-🍷 `larder.get_stock` returns the stock of the *leisure / hobby* areas (e.g. for a shisha mix planner): per product and brand the packs, grams (ml for liquids: packs × size per piece, containers their amount) and under `areas` the amount per area with area name, compartments and device ids. Optional `product` (fuzzy like the search) and `area_id`. Administrators only – automations and other integrations (without a person) may; nothing is booked. Other areas only come with `scope`, see [For every area](#for-every-area).
+🍷 `larder.get_stock` returns the stock of the *leisure / hobby* places (e.g. for a shisha mix planner): per product and brand the packs, grams (ml for liquids: packs × size per piece, containers their amount) and under `areas` the amount per place with place name, compartments and device ids. Optional `product` (fuzzy like the search) and `area_id`. Administrators only – automations and other integrations (without a person) may; nothing is booked. Other places only come with `scope`, see [For every place](#for-every-area).
 
 ```yaml
 actions:
@@ -170,7 +172,7 @@ actions:
 - **`larder.transfer`** (since 7.39.1, `features` lists `transfer`) moves a part into a container: `source` and `target` are device IDs, `amount` is the amount in the unit of the source (g or ml), optionally with `note` and `user_id`. The target is empty or holds the same product in the same unit. Otherwise, or when there is too little, the action fails and nothing changes (`portion_source`, `portion_target`, `not_enough`, `weights_need_net`). Answer: `product`, `amount`, `unit`, `source` (`device_id`, `left`, `emptied`), `target` (`device_id`, `amount`, `new`), `undo_id` and `undo_action`. It does not count as consumption: `larder.get_history` does not have it, and `larder_stock_changed` reports both sides with `reason: moved` and the same `undo_id`.
 - **`larder.undo`** takes the booking back by its `undo_id`, as long as nothing has changed the pack since (up to 30 days).
 - **`larder.get_history`** returns what was taken out of *Genuss / Hobby*, newest first, up to two years back (the first start with 7.16 brings the last 30 days from the journal): `ts`, `product`, `brand`, `outcome`, `packs`, `grams`, `note`, `area`, `undo_id`. Without `product` all of them; with `since` from a day on. Undone bookings are left out.
-- **Since 7.19** Larder keeps the log for every area (two years, at most 20,000 entries) – the base for the forecast and the spending. Without `scope`, `larder.get_history` still only answers with *Genuss / Hobby*.
+- **Since 7.19** Larder keeps the log for every place (two years, at most 20,000 entries) – the base for the forecast and the spending. Without `scope`, `larder.get_history` still only answers with *Genuss / Hobby*.
 - **Event `larder_stock_changed`**: one per pack as soon as something changes there – right away after `larder.take`, otherwise after about two seconds. `reason` is `take`, `put_away`, `opened`, `weighed`, `moved`, `removed`, `undo` or `changed`; with `product`, `brand`, `device_id`, `area_id`, `area`, `packs_before`/`packs_after`, `grams_before`/`grams_after`, `outcome`, `note` and `undo_id`.
 
 ```yaml

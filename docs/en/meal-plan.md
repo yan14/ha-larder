@@ -47,12 +47,12 @@ When planning, **Today · Tomorrow · Wed 9 · Thu 10 …** sit above the date t
 
 ### Thaw reminder
 
-If a container needed for a planned dish stands in the **freezer** (by the area's name or label), Larder reminds you in time to move it to the fridge, by default the day before (setting **Thawing: days ahead**, 0–3):
+If a container needed for a planned dish stands in the **freezer** (by the place's name or label), Larder reminds you in time to move it to the fridge, by default the day before (setting **Thawing: days ahead**, 0–3):
 
 - on the start page under **🧊 Move to the fridge to thaw**, with a button **✓ Thawed**,
 - in the [daily summary](notifications.md#daily-summary) as the first lines ("🧊 Bolognese sauce (Box 4) for Spaghetti Bolognese, tomorrow") and in the voice output; the push gets a button **Thawed**. The summary is sent for this even when nothing expires.
 
-**Thawed** works like the **Thawed** button on the card (shortens the best-before date) and moves [flexible containers](containers.md#filling-containers) to the fridge if there is exactly one fridge area.
+**Thawed** works like the **Thawed** button on the card (shortens the best-before date) and moves [flexible containers](containers.md#filling-containers) to the fridge if there is exactly one fridge place.
 
 ### Start in time
 

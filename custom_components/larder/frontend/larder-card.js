@@ -51,7 +51,7 @@ const TEXT = {
     expired: (n) => (n === -1 ? "seit gestern abgelaufen" : `seit ${-n} Tagen abgelaufen`),
     qualityPast: "Qualität ↓ – bald verbrauchen",
     more: (n) => `und ${n} weitere`,
-    description: "Dosen aus Larder, die bald ablaufen.",
+    description: "Behälter aus Larder, die bald ablaufen.",
   },
   en: {
     title: "Expiring soon",
@@ -73,7 +73,7 @@ const TEXT = {
     expired: (n) => (n === -1 ? "périmé depuis hier" : `périmé depuis ${-n} jours`),
     qualityPast: "qualité ↓ – à consommer bientôt",
     more: (n) => `et ${n} de plus`,
-    description: "Boîtes de Larder qui périment bientôt.",
+    description: "Contenants de Larder qui périment bientôt.",
   },
   nl: {
     title: "Verloopt binnenkort",
@@ -105,10 +105,10 @@ const valid = (st) => !!st && !["unknown", "unavailable", ""].includes(st.state)
 // ----- 6.0 (#164): visual editor for the cards (instead of YAML only) -----
 
 const EDITOR_LABELS = {
-  de: { title: "Überschrift", days: "Nur was in so vielen Tagen abläuft", show_expired: "Abgelaufenes zeigen", limit: "Höchstens so viele Einträge", area: "Bereich", compartment: "Fach (leer = ganzer Bereich)", show_bought: "Eingekauftes zeigen", show_opened: "Angebrochenes zeigen" },
-  en: { title: "Title", days: "Only what expires within so many days", show_expired: "Show expired ones", limit: "At most so many entries", area: "Area", compartment: "Compartment (empty = whole area)", show_bought: "Show bought items", show_opened: "Show opened items" },
-  fr: { title: "Titre", days: "Seulement ce qui périme dans ce nombre de jours", show_expired: "Afficher les périmés", limit: "Au plus ce nombre d'entrées", area: "Pièce", compartment: "Compartiment (vide = toute la pièce)", show_bought: "Afficher les achats", show_opened: "Afficher les entamés" },
-  nl: { title: "Titel", days: "Alleen wat binnen zoveel dagen verloopt", show_expired: "Verlopen tonen", limit: "Hoogstens zoveel items", area: "Ruimte", compartment: "Vak (leeg = hele ruimte)", show_bought: "Gekochte artikelen tonen", show_opened: "Geopende tonen" },
+  de: { title: "Überschrift", days: "Nur was in so vielen Tagen abläuft", show_expired: "Abgelaufenes zeigen", limit: "Höchstens so viele Einträge", area: "Ort", compartment: "Fach (leer = ganzer Ort)", show_bought: "Eingekauftes zeigen", show_opened: "Angebrochenes zeigen" },
+  en: { title: "Title", days: "Only what expires within so many days", show_expired: "Show expired ones", limit: "At most so many entries", area: "Place", compartment: "Compartment (empty = whole place)", show_bought: "Show bought items", show_opened: "Show opened items" },
+  fr: { title: "Titre", days: "Seulement ce qui périme dans ce nombre de jours", show_expired: "Afficher les périmés", limit: "Au plus ce nombre d'entrées", area: "Lieu", compartment: "Compartiment (vide = tout le lieu)", show_bought: "Afficher les achats", show_opened: "Afficher les entamés" },
+  nl: { title: "Titel", days: "Alleen wat binnen zoveel dagen verloopt", show_expired: "Verlopen tonen", limit: "Hoogstens zoveel items", area: "Plek", compartment: "Vak (leeg = hele plek)", show_bought: "Gekochte artikelen tonen", show_opened: "Geopende tonen" },
 };
 
 const EDITOR_SCHEMAS = {
@@ -342,7 +342,7 @@ const STOCK_TEXT = {
     description: "Vorrat aus Larder: was unter Mindestbestand ist, Eingekauftes und angebrochene Packungen.",
   },
   en: {
-    title: "Stock",
+    title: "Products",
     low: "Below minimum stock",
     bought: "Bought, not in stock yet",
     opened: "Opened",
@@ -354,7 +354,7 @@ const STOCK_TEXT = {
     description: "Stock from Larder: below minimum stock, bought items and opened packs.",
   },
   fr: {
-    title: "Stock",
+    title: "Produits",
     low: "Sous le stock minimum",
     bought: "Acheté, pas encore en stock",
     opened: "Entamé",
@@ -533,9 +533,9 @@ const MORE_TEXT = {
     shopDescription: "Offene Einträge der Einkaufslisten von Larder, mit Knopf zum Einkaufsmodus.",
     placeTitle: "Fach",
     placeNone: "Leer.",
-    placeMissing: "Bitte in den Karten-Optionen einen Bereich (area) wählen.",
+    placeMissing: "Bitte in den Karten-Optionen einen Ort (area) wählen.",
     placeTake: "−1",
-    placeDescription: "Was in einem Bereich oder Fach liegt, mit −1 – z. B. für ein Tablet am Kühlschrank.",
+    placeDescription: "Was an einem Ort oder in einem Fach liegt, mit −1 – z. B. für ein Tablet am Kühlschrank.",
     noDate: "ohne MHD",
   },
   en: {
@@ -547,9 +547,9 @@ const MORE_TEXT = {
     shopDescription: "Open items on Larder's shopping lists, with a button to the shopping mode.",
     placeTitle: "Compartment",
     placeNone: "Empty.",
-    placeMissing: "Please choose an area in the card options.",
+    placeMissing: "Please choose a place in the card options.",
     placeTake: "−1",
-    placeDescription: "What is in an area or compartment, with −1 – e.g. for a tablet at the fridge.",
+    placeDescription: "What is in a place or compartment, with −1 – e.g. for a tablet at the fridge.",
     noDate: "no date",
   },
   fr: {
@@ -561,9 +561,9 @@ const MORE_TEXT = {
     shopDescription: "Articles ouverts des listes de courses de Larder, avec un bouton vers le mode courses.",
     placeTitle: "Compartiment",
     placeNone: "Vide.",
-    placeMissing: "Choisissez une pièce dans les options de la carte.",
+    placeMissing: "Choisissez un lieu dans les options de la carte.",
     placeTake: "−1",
-    placeDescription: "Ce qu'il y a dans une pièce ou un compartiment, avec −1 – par ex. pour une tablette près du frigo.",
+    placeDescription: "Ce qu'il y a dans un lieu ou un compartiment, avec −1 – par ex. pour une tablette près du frigo.",
     noDate: "sans date",
   },
   nl: {
@@ -575,9 +575,9 @@ const MORE_TEXT = {
     shopDescription: "Open artikelen op de boodschappenlijsten van Larder, met een knop naar de winkelmodus.",
     placeTitle: "Vak",
     placeNone: "Leeg.",
-    placeMissing: "Kies een ruimte in de kaartopties.",
+    placeMissing: "Kies een plek in de kaartopties.",
     placeTake: "−1",
-    placeDescription: "Wat er in een ruimte of vak ligt, met −1 – bijv. voor een tablet bij de koelkast.",
+    placeDescription: "Wat er op een plek of in een vak ligt, met −1 – bijv. voor een tablet bij de koelkast.",
     noDate: "geen datum",
   },
 };

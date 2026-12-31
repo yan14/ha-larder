@@ -8,9 +8,9 @@ const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).se
 
 const TEXT = {
   de: {
-    title: "In Dose umfüllen", part: "⚖️ Nur eine Teilmenge …", there: (n) => `Da sind ${n}.`, amount: (u) => `Menge (${u})`, into: "In welche Dose?", empty: "leer", holds: (n) => `${n} drin`,
-    hint: "Die Gesamtmenge bleibt gleich, es zählt nicht als Verbrauch. Zur Wahl stehen leere Dosen und Dosen mit demselben Produkt.",
-    none: "Es gibt gerade keine leere Dose und keine mit diesem Produkt.", add: "＋ Neue Dose anlegen", cancel: "Abbrechen", submit: "Umfüllen",
+    title: "In Behälter umfüllen", part: "⚖️ Nur eine Teilmenge …", there: (n) => `Da sind ${n}.`, amount: (u) => `Menge (${u})`, into: "In welchen Behälter?", empty: "leer", holds: (n) => `${n} drin`,
+    hint: "Die Gesamtmenge bleibt gleich, es zählt nicht als Verbrauch. Zur Wahl stehen leere Behälter und Behälter mit demselben Produkt.",
+    none: "Es gibt gerade keinen leeren Behälter und keinen mit diesem Produkt.", add: "＋ Neuen Behälter anlegen", cancel: "Abbrechen", submit: "Umfüllen",
     need: "Bitte eine Menge eingeben.", tooMuch: (n) => `So viel ist nicht da – höchstens ${n}.`, done: (n, name) => `${n} umgefüllt in ${name}.`, failed: "Umfüllen fehlgeschlagen.",
   },
   en: {
@@ -20,9 +20,9 @@ const TEXT = {
     need: "Please enter an amount.", tooMuch: (n) => `There is not that much – at most ${n}.`, done: (n, name) => `${n} moved into ${name}.`, failed: "Moving failed.",
   },
   fr: {
-    title: "Transvaser dans une boîte", part: "⚖️ Seulement une partie …", there: (n) => `Il y a ${n}.`, amount: (u) => `Quantité (${u})`, into: "Dans quelle boîte ?", empty: "vide", holds: (n) => `contient ${n}`,
-    hint: "La quantité totale reste la même, cela ne compte pas comme consommation. Sont proposées les boîtes vides et celles contenant le même produit.",
-    none: "Aucune boîte vide pour le moment, ni avec ce produit.", add: "＋ Nouvelle boîte", cancel: "Annuler", submit: "Transvaser",
+    title: "Transvaser dans un contenant", part: "⚖️ Seulement une partie …", there: (n) => `Il y a ${n}.`, amount: (u) => `Quantité (${u})`, into: "Dans quel contenant ?", empty: "vide", holds: (n) => `contient ${n}`,
+    hint: "La quantité totale reste la même, cela ne compte pas comme consommation. Sont proposés les contenants vides et ceux qui ont le même produit.",
+    none: "Aucun contenant vide pour le moment, ni avec ce produit.", add: "＋ Nouveau contenant", cancel: "Annuler", submit: "Transvaser",
     need: "Veuillez saisir une quantité.", tooMuch: (n) => `Il n'y en a pas autant – au plus ${n}.`, done: (n, name) => `${n} transvasés dans ${name}.`, failed: "Le transvasement a échoué.",
   },
   nl: {

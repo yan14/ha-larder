@@ -24,7 +24,7 @@ const TEXT = {
     done: "Erledigt", doneLabel: (n) => `${n}: erledigt`, careDescription: "Schwache Batterien, Akkus zum Laden und was zu wechseln ist – mit ✓.",
     badgeExpiring: (n) => (n === 1 ? "1 läuft bald ab" : `${n} laufen bald ab`), badgeExpiringNone: "Nichts läuft bald ab", badgeMeal: (n) => `Heute: ${n}`, badgeMealNone: "Heute nichts geplant", badgeCare: (n) => `${n} fällig`,
     badgeExpiringName: "Larder: Läuft bald ab", badgeMealName: "Larder: Gericht heute", badgeCareName: "Larder: Batterien & Wechsel",
-    featureName: "Larder: Bestand", take: "−1", takeLabel: "Eins entnehmen", eaten: "🍳", eatenLabel: "Alles verbraucht", sure: "Wirklich alles?", freeze: "🧊", freezeLabel: "Einfrieren", add: "＋1", addLabel: "Eins mehr", empty: "leer",
+    featureName: "Larder: Vorrat", take: "−1", takeLabel: "Eins entnehmen", eaten: "🍳", eatenLabel: "Alles verbraucht", sure: "Wirklich alles?", freeze: "🧊", freezeLabel: "Einfrieren", add: "＋1", addLabel: "Eins mehr", empty: "leer",
     dashboard: "Larder", dashboardDescription: "Heute, läuft bald ab, Einkaufen, Wochenplan, Batterien & Wechsel und jeder Lagerort – fertig eingerichtet.",
   },
   en: {
@@ -38,7 +38,7 @@ const TEXT = {
     badgeExpiring: (n) => (n === 1 ? "1 expires soon" : `${n} expire soon`), badgeExpiringNone: "Nothing expires soon", badgeMeal: (n) => `Today: ${n}`, badgeMealNone: "Nothing planned today", badgeCare: (n) => `${n} due`,
     badgeExpiringName: "Larder: Expiring soon", badgeMealName: "Larder: Today's dish", badgeCareName: "Larder: Batteries & changes",
     featureName: "Larder: Stock", take: "−1", takeLabel: "Take one out", eaten: "🍳", eatenLabel: "All used up", sure: "Really all?", freeze: "🧊", freezeLabel: "Freeze", add: "＋1", addLabel: "One more", empty: "empty",
-    dashboard: "Larder", dashboardDescription: "Today, expiring soon, shopping, week plan, batteries & changes and every storage place – ready to use.",
+    dashboard: "Larder", dashboardDescription: "Today, expiring soon, shopping, week plan, batteries & changes and every place – ready to use.",
   },
   fr: {
     weekTitle: "Plan de la semaine", weekNone: "Rien de prévu.", free: "–", today: "Aujourd'hui", cooked: "Cuisiné", cookedLabel: (n) => `${n} : cuisiné`,

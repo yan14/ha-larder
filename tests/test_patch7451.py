@@ -35,7 +35,7 @@ async def test_errors_carry_their_key(hass: HomeAssistant, hass_ws_client) -> No
     error = res["error"]
     assert error["code"] == "estimate_error" and error["translation_domain"] == "larder" and error["translation_key"] == "entry_not_found"
     hass.config.language = "de"
-    assert await async_error_text(hass, EstimateError("no_area")) == "Wähle zuerst einen Bereich (Lagerort), damit die Schätzung zum Ort passt."
+    assert await async_error_text(hass, EstimateError("no_area")) == "Wähle zuerst einen Ort, damit die Schätzung passt."
     assert "3" in await async_error_text(hass, EstimateError("days_out_of_range", min="3", max="9"))
-    assert await async_error_text(hass, larder_error("area_gone")) == "Diesen Bereich gibt es nicht mehr."
+    assert await async_error_text(hass, larder_error("area_gone")) == "Diesen Ort gibt es nicht mehr."
     assert await async_error_text(hass, ValueError("x")) == "x"

@@ -180,7 +180,7 @@ test("compartment card: entries of an area and compartment, −1 for packs", asy
   const empty = new LarderPlaceCard();
   empty.setConfig({});
   empty.hass = hass;
-  assert.match(empty.shadowRoot.textContent, /Bereich/);
+  assert.match(empty.shadowRoot.textContent, /Ort/);
 });
 
 test("6.0: every card has a visual editor that reports its changes", async () => {

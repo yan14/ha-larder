@@ -402,7 +402,7 @@ class NfcTags:
                 service,
                 {
                     "title": "Larder",
-                    "message": "Neuer NFC-Tag – antippen, um eine Dose oder einen Beutel damit anzulegen."
+                    "message": "Neuer NFC-Tag – antippen, um einen Behälter oder einen Beutel damit anzulegen."
                     if de
                     else "New NFC tag – tap to create a container or a bag with it.",
                     "data": {"url": url, "clickAction": url, "tag": f"larder-tag-{tag_id}"},
@@ -450,7 +450,7 @@ class NfcTags:
                     label = "MHD " if self.hass.config.language.lower().startswith("de") else "Best before "
                 parts.append(f"{label}{state.state}")
         return " · ".join(parts) or (
-            "Dose öffnen" if self.hass.config.language.lower().startswith("de") else "Open container"
+            "Behälter öffnen" if self.hass.config.language.lower().startswith("de") else "Open container"
         )
 
 

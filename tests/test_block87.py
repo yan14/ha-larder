@@ -59,7 +59,7 @@ async def test_what_is_where(hass: HomeAssistant, hass_ws_client) -> None:
 
 async def test_freeze_and_thaw(hass: HomeAssistant, hass_ws_client) -> None:
     await _home(hass, hass_ws_client)
-    assert (await _say(hass, "freeze", product="Joghurt"))["speech"] == "Es gibt keinen Bereich für den Gefrierschrank."
+    assert (await _say(hass, "freeze", product="Joghurt"))["speech"] == "Es gibt keinen Ort für den Gefrierschrank."
     freezer = ar.async_get(hass).async_create("Gefrierschrank")
     out = await _say(hass, "freeze", product="das Chili con Carne")
     assert out["speech"].startswith("Okay, Chili con Carne ist eingefroren, haltbar bis ")

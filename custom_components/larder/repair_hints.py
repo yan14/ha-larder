@@ -89,7 +89,7 @@ def find_problem_containers(hass: HomeAssistant, today: date | None = None) -> d
 
 
 _WORDS = {
-    "de": {"empty": "ohne Inhalt", "open": "öffnen", "and": "und", "more": "weitere", "no_area": "ohne Bereich"},
+    "de": {"empty": "ohne Inhalt", "open": "öffnen", "and": "und", "more": "weitere", "no_area": "ohne Ort"},
     "en": {"empty": "no contents", "open": "open", "and": "and", "more": "more", "no_area": "no area"},
     "fr": {"empty": "sans contenu", "open": "ouvrir", "and": "et", "more": "de plus", "no_area": "sans pièce"},
     "nl": {"empty": "geen inhoud", "open": "openen", "and": "en", "more": "meer", "no_area": "geen ruimte"},

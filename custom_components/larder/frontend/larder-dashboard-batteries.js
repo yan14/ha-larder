@@ -231,7 +231,7 @@ const TEXT = {
     stateCharged: "chargé",
     stateEmpty: "🪫 vide",
     batteryType: "Type (facultatif)",
-    batteryCount: "Pièces",
+    batteryCount: "Lieux",
     lastLabel: "Dernière charge",
     stateLabel: "État",
     tagged: "🏷 Tag",

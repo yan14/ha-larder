@@ -30,6 +30,7 @@ The frontend lives in `custom_components/larder/frontend/`: `larder-dashboard.js
 ## Online demo and screenshots
 
 The [online demo](https://yan14.github.io/ha-larder/) and the screenshots come from the real code with demo data (published automatically after every release, workflow `pages.yml`). Locally: serve the repository (`python -m http.server`) and open `docs/demo/dashboard.html?lang=en&view=containers` (options in the file, e.g. `&theme=dark`, `ios`, `mushroom`, `material`; `&width=390` or `&bar=0` without the demo bar for screenshots) or, for the dialogs, `docs/demo/index.html?lang=en&dialog=scan`.
+`tests/browser/doc-images.mjs` takes most pictures of the docs again.
 
 ## Releases
 

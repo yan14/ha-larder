@@ -67,7 +67,7 @@ async def test_flow_creates_device_with_entities(hass: HomeAssistant) -> None:
         result["flow_id"], {"qr_code": QR}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Dose 34OL"
+    assert result["title"] == "Container 34OL"
     assert result["data"] == {
         "cc": "34OL",
         "tc": "42ML30",

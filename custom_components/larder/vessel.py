@@ -101,7 +101,7 @@ async def async_create_vessel(hass: HomeAssistant, data: dict[str, Any]) -> dict
         try:
             await what
         except (HomeAssistantError, vol.Invalid) as err:
-            _LOGGER.warning("Neue Dose: ein Schritt nach dem Anlegen ging nicht: %s", err)
+            _LOGGER.warning("Neuer Behälter: ein Schritt nach dem Anlegen ging nicht: %s", err)
             problems.append(await async_error_text(hass, err))
 
     compartment = " ".join((data.get("compartment") or "").split())[:60]

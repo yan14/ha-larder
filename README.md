@@ -52,7 +52,7 @@ Larder does not show up, or you come from "Zwilling Food Storage"? See [Installa
 
 The **Larder** dashboard is in the sidebar right away. **🚀 Get started** on its start page guides you through:
 
-1. **Check the areas** – which one is the fridge, the freezer, the pantry?
+1. **Check the places** – which one is the fridge, the freezer, the pantry?
 2. **Choose the shopping list** if you have one in Home Assistant.
 3. **📥 Put the shopping away** – scan barcodes, the best-before date is suggested.
 4. **🔔 Notifications** – a push every day with what expires soon.
@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.57:** **💬 Clearer words** – *place*, *products* and *How is it stored?*; names you gave stay.
+>
 > **7.56:** **📍 Everyone moves containers**, not only administrators, and large text fits on every page.
 >
 > **7.55:** **🔔 Tell me when it runs low** – a push for single products, and ⚙ settings where you need them.
->
-> **7.54:** **🧹 Clear again** – the list first, 📤 Take out, your own start page, search and favourites under *More*.
 
 All versions: [changelog](CHANGELOG.md).
 
@@ -74,12 +74,12 @@ All versions: [changelog](CHANGELOG.md).
 | Page | What it is about |
 |---|---|
 | [Installation and first steps](docs/en/installation.md) | special cases, switching, setup in detail |
-| [**Good to know**](docs/en/good-to-know.md) | where to find what, quick access, who may do what |
+| [**Good to know**](docs/en/good-to-know.md) | where to find what, widget, shortcut, NFC, who may do what |
 | [All features](docs/en/features.md) | the whole list by topic |
 | [Putting away](docs/en/putting-away.md) | barcode, receipt, photo, by hand |
 | [Stock: bags and packs](docs/en/stock.md) | overview, taking out, opened packs, weights, groups, recalls, emergency supply |
 | [Containers](docs/en/containers.md) | adding, filling, batch cooking, nutrition |
-| [Areas and compartments](docs/en/areas.md) | kind of storage, what an area is for, leisure / hobby |
+| [Places and compartments](docs/en/areas.md) | kind of storage, what a place is for, leisure / hobby |
 | [Stocktake](docs/en/stocktake.md) | counting, pausing, counting together, printing a contents list |
 | [Best-before estimate](docs/en/best-before.md) | where the date comes from, storing safely, throwing away less |
 | [Shopping](docs/en/shopping.md) | shopping list, in the shop, offers, buying again |

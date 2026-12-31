@@ -193,7 +193,7 @@ async def test_flow_create_default_name_and_two_distinct_ids(hass: HomeAssistant
         )
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
         assert result["type"] is FlowResultType.CREATE_ENTRY
-        assert result["title"] == f"Dose {result['data']['cc']}"
+        assert result["title"] == f"Container {result['data']['cc']}"
         codes.append(result["data"]["cc"])
         await hass.async_block_till_done()
     assert codes[0] != codes[1]

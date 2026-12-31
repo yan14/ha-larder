@@ -15,7 +15,7 @@
         "data": {
           "qr_code": "Inhoud van de QR-code of ID",
           "name": "Naam (optioneel)",
-          "area_id": "Ruimte (optioneel)",
+          "area_id": "Plek (optioneel)",
           "vacuum": "Vacuüm",
           "shopping": "Op de boodschappenlijst bij legen",
           "flexible": "Wisselende bewaarplek",
@@ -27,7 +27,7 @@
         "description": "Er wordt een nieuwe unieke ID gemaakt (formaat `HA-XXXXXXXX`) die niet kan botsen met Zwilling-codes. Daarna vind je de bijbehorende QR-code als afbeelding bij het apparaat, klaar om te printen en op te plakken.",
         "data": {
           "name": "Naam (optioneel)",
-          "area_id": "Ruimte (optioneel)",
+          "area_id": "Plek (optioneel)",
           "vacuum": "Vacuüm",
           "shopping": "Op de boodschappenlijst bij legen",
           "flexible": "Wisselende bewaarplek",
@@ -142,7 +142,7 @@
       "message": "Vul eerst de inhoud van de doos in."
     },
     "no_area": {
-      "message": "Kies eerst een ruimte (bewaarplaats), zodat de schatting bij de plek past."
+      "message": "Kies eerst een plek, zodat de schatting bij de plek past."
     },
     "ai_failed": {
       "message": "De schatting door de AI is mislukt: {error}"
@@ -154,7 +154,7 @@
       "message": "De houdbaarheidstabel heeft geen regel voor deze inhoud. Vul de datum zelf in of kies „Tabel, anders AI” in de instellingen."
     },
     "table_unknown_storage": {
-      "message": "De ruimte „{area}” past bij geen bewaarplek. Noem haar bijv. koelkast, 0 °C-vak, vriezer of voorraadkast, of voeg een temperatuursensor aan de ruimte toe."
+      "message": "Larder herkent niet hoe er op de plek „{area}” bewaard wordt. Noem deze bijv. koelkast, 0 °C-vak, vriezer of voorraadkast, of voeg een temperatuursensor aan de plek toe."
     },
     "table_unsuitable": {
       "message": "{food} hoort niet bewaard te worden in „{place}”, daarom wordt geen datum geschat."
@@ -211,13 +211,13 @@
       "message": "Er is geen kassabon met levensmiddelen op de foto herkend."
     },
     "move_invalid": {
-      "message": "Alleen verpakkingen kunnen worden verplaatst, naar een bestaande ruimte."
+      "message": "Alleen verpakkingen kunnen worden verplaatst, naar een bestaande plek."
     },
     "open_invalid": {
       "message": "Alleen een gesloten verpakking kan worden aangebroken."
     },
     "place_unknown_area": {
-      "message": "Deze ruimte bestaat niet."
+      "message": "Deze plek bestaat niet."
     },
     "place_tag_container": {
       "message": "Deze tag hoort al bij een doos, zakje of verpakking."
@@ -319,7 +319,7 @@
       "message": "Het item kon niet worden aangemaakt."
     },
     "area_gone": {
-      "message": "Deze ruimte bestaat niet meer."
+      "message": "Deze plek bestaat niet meer."
     },
     "entry_gone": {
       "message": "Dit item bestaat niet meer."
@@ -352,7 +352,7 @@
               "long_soon_days": "Medicijnen en huishoudartikelen met een datum (bijv. zonnebrand) gelden zoveel dagen vooraf als „verloopt binnenkort” en staan in hun deel van de startpagina. Ze horen niet bij de dagelijkse samenvatting.",
               "vacuum_default": "Nieuwe dozen beginnen met de schakelaar „Vacuüm” aan of uit. Bestaande dozen houden hun waarde. Zet hem uit als de meeste dozen niet vacuüm zijn."
             },
-            "description": "Bepaalt hoe de knop „Houdbaarheid schatten” in het dashboard en de dienst werken. De ingebouwde tabel werkt zonder AI-dienst en zonder internet. AI gebruikt de dienst die je hebt ingesteld onder Instellingen → Apparaten en diensten → „AI Task”; alleen de inhoud, de naam van de ruimte met haar aanwijzingen (temperatuursensor, labelbeschrijving), vacuüm ja/nee en de vuldatum worden verstuurd. Waarden die je zelf hebt gecorrigeerd, winnen altijd."
+            "description": "Bepaalt hoe de knop „Houdbaarheid schatten” in het dashboard en de dienst werken. De ingebouwde tabel werkt zonder AI-dienst en zonder internet. AI gebruikt de dienst die je hebt ingesteld onder Instellingen → Apparaten en diensten → „AI Task”; alleen de inhoud, de naam van de plek met zijn aanwijzingen (temperatuursensor, labelbeschrijving), vacuüm ja/nee en de vuldatum worden verstuurd. Waarden die je zelf hebt gecorrigeerd, winnen altijd."
           },
           "shopping": {
             "name": "Boodschappen",
@@ -373,7 +373,7 @@
               "shopping_details": "Als merk of verpakkingsgrootte van een doos bekend is (bijv. na een barcodescan), komt die bij het legen met de inhoud op de lijst: „Havermout (Kölln, 500 g)”.",
               "stock_lead_days": "Voor de voorgestelde minimumvoorraad: zoveel verpakkingen als in deze tijd op gaan.",
               "reorder_shopping": "Als een product met minimumvoorraad volgens de voorspelling nog maar de „dagen tot de volgende boodschappen” meegaat, toont de startpagina het onder „Bijna op” (gebeurtenis larder_running_low). Aan: het komt ook meteen op de boodschappenlijst (één keer, niet dubbel).",
-              "todo_leisure": "Optioneel: producten uit Genot-/Hobby-ruimtes (wijn, tabak, sterke drank …) komen op deze lijst. Leeg = de lijst zoals voorheen. Een lijst per product gaat voor.",
+              "todo_leisure": "Optioneel: producten uit Genot-/Hobby-plekken (wijn, tabak, sterke drank …) komen op deze lijst. Leeg = de lijst zoals voorheen. Een lijst per product gaat voor.",
               "todo_pets": "Voor voer en strooisel als de functie „Huisdieren” aan is. Leeg = de huishoudlijst."
             }
           },
@@ -422,7 +422,7 @@
             "data_description": {
               "calendar_entity": "Schrijft de datum van elke doos als hele-dag-afspraak in deze agenda (maken, verplaatsen, verwijderen). De agenda moet afspraken kunnen maken en verwijderen, bijv. Google of „Local Calendar” (niet CalDAV, dat niet kan verwijderen). Leeg = uit.",
               "nfc_notify": "Als iemand een gekoppelde tag scant, krijgt zijn telefoon (Companion-app) een melding. Tikken opent de doos in het dashboard.",
-              "repair_hints": "Toont onder Instellingen → Systeem → Reparaties meldingen voor dozen zonder ruimte, gevulde dozen zonder datum en dozen die minstens 7 dagen verlopen zijn.",
+              "repair_hints": "Toont onder Instellingen → Systeem → Reparaties meldingen voor dozen zonder plek, gevulde dozen zonder datum en dozen die minstens 7 dagen verlopen zijn.",
               "temperature_warning": "Waarschuwt (reparatiemelding en gebeurtenis larder_temperature_warning) als een bewaarplek met temperatuursensor te warm blijft: vriezer boven −12 °C gedurende 30 minuten, koelkast boven 8 °C of 0 °C-lade boven 6 °C gedurende 60 minuten.",
               "recall_check": "Vergelijkt elke 6 uur de openbare terugroepacties van het Duitse portaal lebensmittelwarnung.de met merk en inhoud van je dozen, zakjes en verpakkingen. Treffers verschijnen op de startpagina en de kaart; gebeurtenis larder_recall voor meldingen. Alleen de openbare feed wordt opgehaald, er wordt niets verstuurd.",
               "recall_state": "Leeg = waarschuwingen voor alle Duitse deelstaten.",
@@ -528,7 +528,7 @@
   "services": {
     "estimate_best_before": {
       "name": "Houdbaarheid schatten",
-      "description": "Schat de houdbaarheidsdatum uit inhoud, bewaarplek (ruimte), vacuüm en vuldatum – met de ingebouwde tabel en/of AI, afhankelijk van de instellingen. Een bestaande datum wordt nooit overschreven, tenzij „Overschrijven” aan staat.",
+      "description": "Schat de houdbaarheidsdatum uit inhoud, plek, vacuüm en vuldatum – met de ingebouwde tabel en/of AI, afhankelijk van de instellingen. Een bestaande datum wordt nooit overschreven, tenzij „Overschrijven” aan staat.",
       "fields": {
         "apply": {
           "name": "Toepassen",
@@ -602,7 +602,7 @@
         },
         "product": {
           "name": "Product",
-          "description": "In plaats van een doel: de productnaam (zoals larder.take). De nog gesloten verpakking die het eerst verloopt wordt geopend; met een ruimte of apparaat als doel alleen daar."
+          "description": "In plaats van een doel: de productnaam (zoals larder.take). De nog gesloten verpakking die het eerst verloopt wordt geopend; met een plek of apparaat als doel alleen daar."
         }
       }
     },
@@ -767,12 +767,12 @@
           "description": "Datum (leeg = schatting)."
         },
         "area_id": {
-          "name": "Ruimte",
+          "name": "Plek",
           "description": "Waar (leeg = gewone plek)."
         },
         "compartment": {
           "name": "Vak",
-          "description": "Vak in de ruimte."
+          "description": "Vak op de plek."
         }
       }
     },
@@ -846,7 +846,7 @@
         },
         "place": {
           "name": "Plek",
-          "description": "Ruimte of vak (bijv. kelder, koelkastdeur)."
+          "description": "Plek of vak (bijv. kelder, koelkastdeur)."
         },
         "minutes": {
           "name": "Minuten",
@@ -862,11 +862,11 @@
         },
         "satellite": {
           "name": "Satelliet",
-          "description": "De Assist-satelliet die het hoorde: hij stelt vervolgvragen, „hier” is zijn ruimte (sinds 7.5)."
+          "description": "De Assist-satelliet die het hoorde: hij stelt vervolgvragen, „hier” is zijn plek (sinds 7.5)."
         },
         "device_id": {
           "name": "Apparaat",
-          "description": "Het apparaat dat het hoorde: „hier” is zijn ruimte."
+          "description": "Het apparaat dat het hoorde: „hier” is zijn plek."
         },
         "day": {
           "name": "Dag",
@@ -876,19 +876,19 @@
     },
     "get_stock": {
       "name": "Voorraad ophalen",
-      "description": "Geeft de voorraad voor uitbreidingen, tabellen en automatiseringen: per product en merk de verpakkingen, grammen (ml bij vloeistof) en de hoeveelheid per ruimte. Zonder bereik alleen „Genuss / Hobby”. Alleen voor beheerders.",
+      "description": "Geeft de voorraad voor uitbreidingen, tabellen en automatiseringen: per product en merk de verpakkingen, grammen (ml bij vloeistof) en de hoeveelheid per plek. Zonder bereik alleen „Genuss / Hobby”. Alleen voor beheerders.",
       "fields": {
         "product": {
           "name": "Product",
           "description": "Alleen producten zoals dit (vaag, zoals het zoeken)."
         },
         "area_id": {
-          "name": "Ruimte",
-          "description": "Alleen deze ruimte."
+          "name": "Plek",
+          "description": "Alleen deze plek."
         },
         "empty": {
           "name": "Lege dozen",
-          "description": "Voegt een lijst „empty” toe: de lege dozen in de ruimtes van het bereik – mogelijke doelen voor larder.transfer."
+          "description": "Voegt een lijst „empty” toe: de lege dozen in de plekken van het bereik – mogelijke doelen voor larder.transfer."
         },
         "scope": {
           "name": "Bereik",
@@ -972,7 +972,7 @@
         },
         "area_id": {
           "name": "Gebied",
-          "description": "Alleen deze ruimte."
+          "description": "Alleen deze plek."
         },
         "since": {
           "name": "Sinds",
@@ -1183,12 +1183,12 @@
   },
   "issues": {
     "containers_without_area": {
-      "title": "Larder: dozen zonder ruimte",
+      "title": "Larder: dozen zonder plek",
       "fix_flow": {
         "step": {
           "area": {
-            "title": "Ruimtes toewijzen",
-            "description": "Kies de ruimte waarin elke doos staat. Dozen die leeg blijven, blijven zonder ruimte.\n\n{containers}\n\n**openen** springt direct naar de doos in het dashboard."
+            "title": "Plekken toewijzen",
+            "description": "Kies de plek waar elke doos staat. Dozen die leeg blijven, blijven zonder plek.\n\n{containers}\n\n**openen** springt direct naar de doos in het dashboard."
           }
         },
         "abort": {
@@ -1206,7 +1206,7 @@
           },
           "estimate_left": {
             "title": "Nog zonder datum",
-            "description": "Voor deze kent de schatting geen datum (bijv. onbekende inhoud of geen ruimte). **openen** brengt je direct naar de doos in het dashboard:\n\n{containers}"
+            "description": "Voor deze kent de schatting geen datum (bijv. onbekende inhoud of geen plek). **openen** brengt je direct naar de doos in het dashboard:\n\n{containers}"
           }
         },
         "abort": {
@@ -1236,12 +1236,12 @@
       "description": "**{area}** is {temperature} °C, al minstens {minutes} minuten boven {limit} °C. Betrokken dozen:\n\n{containers}\n\nControleer of de deur openstaat of het apparaat kapot is. De melding verdwijnt zodra het weer koud genoeg is."
     },
     "area_scopes": {
-      "title": "Larder 4.0: ruimtes toewijzen aan levensmiddelen en huishouden",
+      "title": "Larder 4.0: plekken toewijzen aan levensmiddelen en huishouden",
       "fix_flow": {
         "step": {
           "scopes": {
-            "title": "Ruimtes toewijzen",
-            "description": "Versie 4.0 voegt huishoudartikelen toe. Een ruimte is voor levensmiddelen, voor huishoudartikelen of voor beide – geregeld met extra labels (`Larder: Food`, `Larder: Household`, sinds 4.4 `Larder: Pharmacy`). Larder kan eenduidige ruimtes automatisch toewijzen:\n\n{areas}\n\nLabels worden alleen toegevoegd; bestaande labels (bijv. `Larder: Freezer` met temperatuur en bewaartijd) blijven zoals ze zijn. Alle andere Larder-ruimtes zijn voor beide en kunnen in het dashboard onder Ruimtes worden gewijzigd."
+            "title": "Plekken toewijzen",
+            "description": "Versie 4.0 voegt huishoudartikelen toe. Een plek is voor levensmiddelen, voor huishoudartikelen of voor beide – geregeld met extra labels (`Larder: Food`, `Larder: Household`, sinds 4.4 `Larder: Pharmacy`). Larder kan eenduidige plekken automatisch toewijzen:\n\n{areas}\n\nLabels worden alleen toegevoegd; bestaande labels (bijv. `Larder: Freezer` met temperatuur en bewaartijd) blijven zoals ze zijn. Alle andere Larder-plekken zijn voor beide en kunnen in het dashboard onder Plekken worden gewijzigd."
           }
         },
         "abort": {

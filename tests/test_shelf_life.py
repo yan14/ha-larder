@@ -683,7 +683,7 @@ async def test_max_storage_from_the_label_caps_ai_values_and_is_in_the_prompt(ha
     calls = _fake_ai(hass, data={"shelf_life_days": 365, "storage_tip": "Gut einfrieren."})
     out = (await _estimate(hass, overwrite=True, apply=False))[_eid(hass, "date")]
     assert out["days"] == 180
-    assert out["tip"] == "Gut einfrieren. Capped at the area's max storage time (6 months)."
+    assert out["tip"] == "Gut einfrieren. Capped at the place's max storage time (6 months)."
     assert "at most 180 days in this place" in calls[0]["instructions"]
 
 

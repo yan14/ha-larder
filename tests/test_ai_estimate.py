@@ -268,7 +268,7 @@ async def test_confirming_estimate_keeps_cache(hass: HomeAssistant) -> None:
     ("setup", "message"),
     [
         ({"content": ""}, "contents|Inhalt"),
-        ({"area": None}, "area|Bereich"),
+        ({"area": None}, "place|Ort"),
     ],
 )
 async def test_estimate_requires_content_and_area(hass: HomeAssistant, setup, message) -> None:

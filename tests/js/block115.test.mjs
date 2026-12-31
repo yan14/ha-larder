@@ -37,7 +37,7 @@ test("Diagnosis: start, earlier starts, requests and data – and the text to co
   assert.match(start, /7\.26\.0 · 12,7 s für 280 Einträge/);
   assert.equal((start.match(/282/g) || []).length, 1); // this start is not listed twice
   assert.match($(el, '[data-role="diagnosis-requests"]').textContent, /statistics.*125 ms/);
-  assert.match($(el, '[data-role="diagnosis-data"]').textContent, /12 Dosen · 200 Packungen/);
+  assert.match($(el, '[data-role="diagnosis-data"]').textContent, /12 Behälter · 200 Packungen/);
   assert.match($(el, '[data-role="diagnosis-data"]').textContent, /2,1 MB/);
   let copied = "";
   Object.defineProperty(globalThis.navigator, "clipboard", { configurable: true, value: { writeText: async (text) => (copied = text) } });

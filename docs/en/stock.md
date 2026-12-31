@@ -2,11 +2,11 @@
 
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/stock.md)
 
-Everything that is not in a container. In short: **＋** on the **Stock** page adds, **−1** takes one pack out, **More → 🗃️ Stock** shows everything by product.
+Everything that is not in a container. In short: **＋** on the **Stock** page adds, **−1** takes one pack out, **More → 🗃️ Products** shows everything by product.
 
 <!-- toc -->
 - **[Bags and packs](#bags-and-packs)**
-- **[Stock](#stock)**
+- **[Products](#products)**
 - **[Comparing prices](#comparing-prices)**
 - **[Taking things out](#taking-things-out)**
 - **[Opened packs](#opened-packs)**
@@ -38,7 +38,7 @@ Not everything lives in a reusable box. **＋** on the **Larder** page asks what
 
 Bags and packs can be added by everyone in the household, containers only by administrators.
 
-**Bags.** Choose the area (e.g. the freezer) and enter one row per content; **×** makes several bags with the same content (4 × minced meat, 500 g each). **Vacuum sealed** is preset, and the best-before date is [estimated](best-before.md#best-before-estimate) unless you enter one. The bags are named "Bag 1", "Bag 2" … Afterwards mark each bag:
+**Bags.** Choose the place (e.g. the freezer) and enter one row per content; **×** makes several bags with the same content (4 × minced meat, 500 g each). **Vacuum sealed** is preset, and the best-before date is [estimated](best-before.md#best-before-estimate) unless you enter one. The bags are named "Bag 1", "Bag 2" … Afterwards mark each bag:
 
 Since 7.48 the first sticker can be linked or written right in the dialog. Otherwise afterwards:
 
@@ -49,10 +49,10 @@ A bag works like a container (scan it, take a portion, **Opened**, **Thawed**, r
 
 **Packs.** One row per product with the **count** and the best-before date printed on the package; **📷 Scan barcode** (Home Assistant app) fills in the name, brand and [nutrition](containers.md#nutrition) from Open Food Facts. Packs have no code and only a few entities (contents, compartment, quantity, unit, best-before date, days left, empty), so even many of them stay light. They show up everywhere containers do: expiring soon, [daily summary](notifications.md#daily-summary), [recipes](recipes.md#recipes), [statistics](dashboard.md#statistics), the filter **Packs** on the containers page (📦 on the tile).
 
-**Compartment suggestions:** wherever you enter a compartment (adding bags and packs, moving, the card, the fill dialog), the compartments already used in the chosen area appear as chips below the field, the most used first; tap one instead of typing. Typing filters the chips, and compartments you entered before are remembered on the device even when nothing is left in them.
+**Compartment suggestions:** wherever you enter a compartment (adding bags and packs, moving, the card, the fill dialog), the compartments already used in the chosen place appear as chips below the field, the most used first; tap one instead of typing. Typing filters the chips, and compartments you entered before are remembered on the device even when nothing is left in them.
 
 - **−1** on the card takes one pack; the last one removes the entry.
-- **Move / split** brings some or all packs of an entry to another area and compartment (e.g. 2 of 5 ketchup to *Pantry · Cupboard*). If the same food with the same best-before date is already there, the packs are merged; otherwise a new entry with the same data is created.
+- **Move / split** brings some or all packs of an entry to another place and compartment (e.g. 2 of 5 ketchup to *Pantry · Cupboard*). If the same food with the same best-before date is already there, the packs are merged; otherwise a new entry with the same data is created.
 - **Minimum stock** on the card (e.g. at least 4 ketchup) applies to the product, i.e. to all packs with this contents in every place, and is kept when the last pack is gone. As soon as there are fewer, the product goes onto the [shopping list](shopping.md#setting-up-the-shopping-list) (with brand and package, not twice).
 - **Move into a container** opens a pack: choose an empty container – or **＋ New container** (administrators), which is created and filled right away –, the contents and nutrition move into it, and the best-before date is estimated again for the opened food (at most the printed date).
 - **⚖️ Only a part** (since 7.39.1, in the same dialog): moves an amount in g or ml, e.g. 20 g of tobacco into the container in the compartment *travel bag* or 300 g of flour into the jar. This also works out of containers and bags counted in g or ml.
@@ -65,14 +65,16 @@ A bag works like a container (scan it, take a portion, **Opened**, **Thawed**, r
 <img src="../images/dashboard-transfer-en.png" width="250" alt="Move into a container">
 </p>
 
-## Stock
+<a id="stock"></a>
+
+## Products
 
 <p align="center">
 <img src="../images/dashboard-stock-en.png" width="250" alt="Stock">
 <img src="../images/dashboard-move-en.png" width="250" alt="Move">
 </p>
 
-**More → 🗃️ Stock** (also **🗃️ Stock** at the top of the *Larder* page, back with **📦 Entries**) lists all packs by product, summed over every place, with brand, package and where they are (tap a place to open the pack). Set the **minimum stock** of every product right there; products below it are marked *too few* or *none left*. Products with a minimum stay in the list even when none are left. **👁 Watch a product** gives a product that is not there at all a minimum (*always at least 2 packs of coffee*) – it goes onto the shopping list right away; on the household side it counts as a household item. **Oldest first:** the places of a product are sorted by best-before date, the earliest one is shown next to the product, and the card of a pack warns when an older pack of the same food lies somewhere else.
+**More → 🗃️ Products** (also **🗃️ Products** at the top of the *Larder* page, back with **📦 Entries**) lists all packs by product, summed over every place, with brand, package and where they are (tap a place to open the pack). Set the **minimum stock** of every product right there; products below it are marked *too few* or *none left*. Products with a minimum stay in the list even when none are left. **👁 Watch a product** gives a product that is not there at all a minimum (*always at least 2 packs of coffee*) – it goes onto the shopping list right away; on the household side it counts as a household item. **Oldest first:** the places of a product are sorted by best-before date, the earliest one is shown next to the product, and the card of a pack warns when an older pack of the same food lies somewhere else.
 
 **How long it lasts.** Every pack you take (−1, emptying, stocktake) is counted; moving or opening a pack is not. From that, the stock view and the card of a pack show **lasts about 6 weeks · from 4 takes in 6 months**. The forecast looks at the last 90 days and widens to 180 or 365 days when there are fewer than 3 takes; recent takes count more. Below the line, **Suggestion: at least 2** sets the minimum stock to what you use during the *Stock: days until the next shopping trip* (setting, 7 days by default) – with a tap, nothing changes by itself.
 
@@ -210,7 +212,7 @@ Since 7.38: your own details about products, e.g. *organic*, *origin* or *for gu
 
 Only the place changes – contents, amount and date stay, an empty container stays empty:
 
-- **Several at once:** **Larder → ☑ Select** (or a long press on a tile), tap the entries, **📍 Move**, choose area and compartment. The compartments already used in the area show as chips below.
+- **Several at once:** **Larder → ☑ Select** (or a long press on a tile), tap the entries, **📍 Move**, choose place and compartment. The compartments already used in the place show as chips below.
 - **One empty container:** tapping it opens the fill dialog; at the bottom is **📍 Only move (stays empty)**.
 - **Splitting packs:** on the card of a pack **Move** can move just a part (e.g. 2 of 6 into the basement).
 - Everyone in the household can move things (containers since 7.56); only administrators move vouchers.

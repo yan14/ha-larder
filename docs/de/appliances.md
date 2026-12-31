@@ -26,7 +26,7 @@ Waschmaschine, Bohrer, Handy: Seit 7.34 merkt sich Larder, wann du ein Gerät ge
 | Garantie | 1, 2, 3, 5 oder 10 Jahre ab Kauf oder bis zu einem Datum. Was wirklich gilt, steht in deinen Unterlagen: Larder rechnet nur. |
 | Erinnern | 7 bis 90 Tage vorher oder nie, je Gerät. Ohne Änderung 30 Tage. |
 | Marke, Modell, Seriennummer, Laden, Preis | praktisch bei einer Reklamation |
-| Raum | jeder Bereich aus Home Assistant |
+| Raum | jeder Ort aus Home Assistant |
 | Beleg liegt in | z. B. *Ordner Garantie* |
 | Link zur Anleitung | öffnet sich mit einem Tipp. Dateien speichert Larder nicht. |
 | 🧾 Kassenbon, 🏷 Typenschild | je ein Foto, groß genug zum Lesen. Kassenbons verblassen, das Foto nicht. |

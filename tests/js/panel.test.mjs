@@ -130,7 +130,7 @@ test("collectDevices: only Zwilling devices, sorted by area, then name; without 
       { id: "d2", name: "Dose A", area: "kitchen" },
       { id: "d3", name: "Dose 10", area: "cellar" },
       { id: "d4", name: "Dose 2", area: "cellar" },
-      { id: "d5", name: "Ohne Bereich" },
+      { id: "d5", name: "Ohne Ort" },
     ],
     { areas: AREAS },
   );
@@ -142,7 +142,7 @@ test("collectDevices: only Zwilling devices, sorted by area, then name; without 
       ["Keller", "Dose 10"], // natural sort order
       ["Küche", "Dose A"],
       ["Küche", "Dose B"],
-      [null, "Ohne Bereich"],
+      [null, "Ohne Ort"],
     ],
   );
   assert.ok(out.every((d) => d.deviceId !== "foreign"));
@@ -189,14 +189,14 @@ test("panel shows area, best-before, content, stored on and empty button per con
   const el = mount(hass);
   assert.deepEqual(areaHeadings(el), ["Küche"]);
   assert.deepEqual(cardNames(el), ["Dose 34OL"]);
-  assert.match($(el, ".arealine").textContent, /Bereich: Küche/);
+  assert.match($(el, ".arealine").textContent, /Ort: Küche/);
   assert.equal($(el, '[data-f="content"]').value, "Gulasch");
   assert.equal($(el, '[data-f="bestBefore"]').value, iso(10));
   assert.equal($(el, '[data-f="filledAt"]').value, "2026-11-09T11:00");
   assert.equal($(el, "button.empty").textContent, "Behälter leeren");
   assert.equal($(el, '[data-l="bestBefore"]').textContent, "MHD");
   assert.equal($(el, '[data-l="filledAt"]').textContent, "Eingelagert am");
-  assert.equal($(el, ".count").textContent, "1 Dose");
+  assert.equal($(el, ".count").textContent, "1 Behälter");
   const qr = $(el, "img.qr");
   assert.equal(qr.src, "http://ha.local:8123/api/image_proxy/image.d1_qr?token=abc");
   assert.ok(qr.classList.contains("visible"));
@@ -242,7 +242,7 @@ test("a new container appears live, a removed one disappears, an area change is 
   );
   assert.deepEqual(areaHeadings(el), ["Keller", "Küche"]);
   assert.deepEqual(cardNames(el), ["Dose 2", "Dose 1"]);
-  assert.equal($(el, ".count").textContent, "2 Dosen");
+  assert.equal($(el, ".count").textContent, "2 Behälter");
   // the existing card was reused (no rebuild, focus stays)
   assert.ok($$(el, ".card").includes(firstCard));
 
@@ -382,8 +382,8 @@ test("open device and side menu", () => {
 test("without containers: hint with a link to the integration", () => {
   const el = mount(makeHass([], { areas: AREAS }));
   assert.equal($$(el, ".card").length, 0);
-  assert.match($(el, ".none h2").textContent, /Noch keine Dosen/);
-  assert.equal($(el, ".count").textContent, "0 Dosen");
+  assert.match($(el, ".none h2").textContent, /Noch keine Behälter/);
+  assert.equal($(el, ".count").textContent, "0 Behälter");
   const events = [];
   window.addEventListener("location-changed", () => events.push(window.location.pathname));
   $(el, ".none a").click();
@@ -396,15 +396,15 @@ test("English interface", () => {
   );
   assert.equal($(el, '[data-l="filledAt"]').textContent, "Filled on");
   assert.equal($(el, "button.empty").textContent, "Empty container");
-  assert.match($(el, ".arealine").textContent, /Area: Küche/);
+  assert.match($(el, ".arealine").textContent, /Place: Küche/);
   assert.equal($(el, ".badge").textContent, "2 days left");
   assert.equal($(el, ".count").textContent, "1 container");
 });
 
 test("a container without area gets 'No area'", () => {
   const el = mount(makeHass([{ id: "d1", name: "Dose 1" }], { areas: AREAS }));
-  assert.deepEqual(areaHeadings(el), ["Kein Bereich"]);
-  assert.match($(el, ".arealine").textContent, /Bereich: Kein Bereich/);
+  assert.deepEqual(areaHeadings(el), ["Kein Ort"]);
+  assert.match($(el, ".arealine").textContent, /Ort: Kein Ort/);
 });
 
 test("German and English panel texts are complete and alike", () => {
@@ -463,7 +463,7 @@ test("administrator sees 'Add container' and the area choice, others do not", ()
   assert.ok($(admin, ".arealine").classList.contains("hidden"));
   assert.deepEqual(
     $$(admin, ".card select[data-f=area] option").map((o) => o.textContent),
-    ["Kein Bereich", "Keller", "Küche"],
+    ["Kein Ort", "Keller", "Küche"],
   );
   assert.equal($(admin, ".card select[data-f=area]").value, "kitchen");
 
@@ -473,7 +473,7 @@ test("administrator sees 'Add container' and the area choice, others do not", ()
   const user = mount(hass);
   assert.ok(!$(user, "button.add").classList.contains("visible"));
   assert.ok(!$(user, ".arearow").classList.contains("visible"));
-  assert.match($(user, ".arealine").textContent, /Bereich: Küche/);
+  assert.match($(user, ".arealine").textContent, /Ort: Küche/);
 });
 
 test("changing the area of a container calls the device registry; 'No area' removes it", async () => {
@@ -502,7 +502,7 @@ test("change area: an error is shown", async () => {
   select.dispatchEvent(new dom.window.Event("change"));
   await flush();
   assert.equal($(el, "#notice").hidden, false);
-  assert.match($(el, "#notice").textContent, /Bereich konnte nicht geändert/);
+  assert.match($(el, "#notice").textContent, /Ort konnte nicht geändert/);
 });
 
 test("add container: new QR code via the config flow, with name and area", async () => {
@@ -566,7 +566,7 @@ test("add container: already existing container and empty code in Zwilling mode"
   $(el, '[data-f="code"]').value = "34OL";
   $(el, "form.dialog").dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
   await flush();
-  assert.equal($(el, ".dialog .error").textContent, "Diese Dose wurde bereits hinzugefügt.");
+  assert.equal($(el, ".dialog .error").textContent, "Dieser Behälter wurde bereits hinzugefügt.");
   assert.ok(hass.apiCalls.every((c) => c.method !== "DELETE")); // an aborted flow needs no DELETE
 });
 
@@ -579,7 +579,7 @@ test("a network error while adding shows a general message", async () => {
   $(el, "button.add").click();
   $(el, "form.dialog").dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
   await flush();
-  assert.equal($(el, ".dialog .error").textContent, "Die Dose konnte nicht hinzugefügt werden.");
+  assert.equal($(el, ".dialog .error").textContent, "Der Behälter konnte nicht hinzugefügt werden.");
   assert.equal($(el, "button.submit").disabled, false);
 });
 
@@ -654,10 +654,10 @@ test("area choice: with label 'Larder' only marked areas (plus the container's c
   const el = mount(labelHass([{ label_id: "lbl1", name: "Larder" }], LABELED_AREAS));
   await flush();
   const cardOptions = [...$(el, '.card [data-f="area"]').options].map((o) => o.textContent);
-  assert.deepEqual(cardOptions, ["Kein Bereich", "Keller", "Küche"]); // cellar: current area of the container, garage missing
+  assert.deepEqual(cardOptions, ["Kein Ort", "Keller", "Küche"]); // cellar: current area of the container, garage missing
   el.openAddDialog();
   await flush();
-  assert.deepEqual([...$(el, "form.dialog select").options].map((o) => o.textContent), ["Kein Bereich", "Küche"]);
+  assert.deepEqual([...$(el, "form.dialog select").options].map((o) => o.textContent), ["Kein Ort", "Küche"]);
 });
 
 test("area choice: the label is found by its name, however it is written", async () => {
@@ -665,11 +665,11 @@ test("area choice: the label is found by its name, however it is written", async
   await flush();
   el.openAddDialog();
   await flush();
-  assert.deepEqual([...$(el, "form.dialog select").options].map((o) => o.textContent), ["Kein Bereich", "Küche"]);
+  assert.deepEqual([...$(el, "form.dialog select").options].map((o) => o.textContent), ["Kein Ort", "Küche"]);
 });
 
 test("area choice: without label, without marked areas or on error all areas appear", async () => {
-  const all = ["Kein Bereich", "Garage", "Keller", "Küche"];
+  const all = ["Kein Ort", "Garage", "Keller", "Küche"];
   for (const labels of [[], [{ label_id: "lbl1", name: "Larder" }], new Error("kein Zugriff")]) {
     document.body.innerHTML = "";
     const areas = Array.isArray(labels) && labels.length
@@ -1131,7 +1131,7 @@ test("take a portion: −1 subtracts, asks about emptying at the last one", asyn
   $(el, ".card button.take").click();
   assert.deepEqual(hass.calls, []);
   assert.equal($(el, ".card .lastrow").hidden, false);
-  assert.equal($(el, ".card .lasttext").textContent, "Letzte entnommen. Dose leeren?");
+  assert.equal($(el, ".card .lasttext").textContent, "Letzte entnommen. Behälter leeren?");
   $(el, ".card button.lastkeep").click();
   assert.deepEqual(hass.calls, [{ domain: "number", service: "set_value", data: { entity_id: "number.d1_portionen", value: 0 } }]);
   assert.equal($(el, ".card .lastrow").hidden, true);
@@ -1391,7 +1391,7 @@ test("card: waiting can be cancelled, an already linked tag is rejected", async 
   hass.emit("tag_scanned", { tag_id: "belegt" });
   await flush();
   assert.equal(hass.wsCalls.length, 0);
-  assert.match($(el, "#notice").textContent, /schon mit einer anderen Dose/);
+  assert.match($(el, "#notice").textContent, /schon mit einem anderen Behälter/);
   assert.equal(row(0).querySelector(".nfcstate").textContent, "Halte das Handy jetzt an den NFC-Tag …"); // keeps waiting
 
   row(0).querySelector("button.nfcbtn").click(); // Abbrechen
@@ -1609,15 +1609,15 @@ test("new container: after creating, the fill dialog opens as soon as its device
   assert.equal($(el, ".overlay").hidden, true);
   assert.equal($(el, ".overlay.fill").hidden, true); // device not there yet
 
-  const next = adminHass([existing, { id: "d2", name: "Neue Dose" }]);
+  const next = adminHass([existing, { id: "d2", name: "Neuer Behälter" }]);
   el.hass = next;
   await flush();
   assert.equal($(el, ".overlay.fill").hidden, false);
-  assert.match($(el, "form.fillform h2").textContent, /Neue Dose/);
+  assert.match($(el, "form.fillform h2").textContent, /Neuer Behälter/);
 
   // only once: after closing, another hass update does not open the dialog again
   $(el, "form.fillform button.cancel").click();
-  el.hass = adminHass([existing, { id: "d2", name: "Neue Dose" }]);
+  el.hass = adminHass([existing, { id: "d2", name: "Neuer Behälter" }]);
   await flush();
   assert.equal($(el, ".overlay.fill").hidden, true);
 });
@@ -1870,7 +1870,7 @@ test(`area choice: labels "Larder: …" also mark an area, one label is enough`,
   await flush();
   el.openAddDialog();
   await flush();
-  assert.deepEqual([...$(el, "form.dialog select").options].map((o) => o.textContent), ["Kein Bereich", "Küche", "Truhe"]);
+  assert.deepEqual([...$(el, "form.dialog select").options].map((o) => o.textContent), ["Kein Ort", "Küche", "Truhe"]);
 });
 
 test("fill several containers at once: same details for all, an estimate for each", async () => {
@@ -1883,7 +1883,7 @@ test("fill several containers at once: same details for all, an estimate for eac
   el.addEventListener("larder-filled", (ev) => (filled = ev.detail.deviceIds));
   assert.equal(el.openFillDialog(["d1", "d2", "gibt-es-nicht"]), true);
   await flush();
-  assert.equal($(el, "form.fillform h2").textContent, "2 Dosen befüllen");
+  assert.equal($(el, "form.fillform h2").textContent, "2 Behälter befüllen");
   $(el, 'form.fillform [data-f="content"]').value = "Bolognese";
   $(el, 'form.fillform [data-f="quantity"]').value = "2";
   $(el, "form.fillform").dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
@@ -2310,7 +2310,7 @@ test("5.1: 📷 reads the best-before date; 'History of …' asks the dashboard 
   embedded.hass = hass;
   const btn = $(embedded, ".card button.producthistory");
   assert.equal(btn.hidden, false);
-  assert.equal(btn.textContent, "📦 Schinken: Bestand & Verlauf");
+  assert.equal(btn.textContent, "📦 Schinken: Vorrat & Verlauf");
   let asked = null;
   embedded.addEventListener("larder-product-history", (ev) => (asked = ev.detail.content));
   btn.click();

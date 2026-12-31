@@ -88,7 +88,7 @@ test("QR labels: dialog from menu and selection, signed link to the PDF", async 
   $(el, '[data-role="menu-labels"]').click();
   const form = $(el, "form.dialog");
   assert.equal($(el, ".overlay").hidden, false);
-  assert.match(form.textContent, /Alle Dosen/);
+  assert.match(form.textContent, /Alle Behälter/);
   assert.equal(form.querySelector('[data-f="layout"]').value, "3x8");
   form.querySelector('[data-f="layout"]').value = "2x4";
   form.querySelector('[data-f="layout"]').dispatchEvent(new Event("change"));
@@ -116,7 +116,7 @@ test("QR labels: dialog from menu and selection, signed link to the PDF", async 
   $(el, 'main .tile[data-id="d3"]').click();
   await flush();
   $(el, '[data-role="labels-selected"]').click();
-  assert.match(form.textContent, /2 ausgewählte Dosen/);
+  assert.match(form.textContent, /2 ausgewählte Behälter/);
   assert.equal(form.querySelector('[data-f="layout"]').value, "2x4");
   form.querySelector("button.submit").click();
   await flush();
@@ -170,13 +170,13 @@ test("stocktaking after the series scan: filled containers not scanned, select a
   const panel = $(el, ".inventory");
   assert.ok(panel);
   assert.match(panel.textContent, /Inventur: 2 gescannt/);
-  assert.match(panel.textContent, /2 gefüllte Dosen wurden nicht gescannt/);
+  assert.match(panel.textContent, /2 gefüllte Behälter wurden nicht gescannt/);
   assert.deepEqual([...panel.querySelectorAll("li")].map((li) => li.textContent), ["Chili (Dose 3)", "Reis (Dose 4)"]);
   $(el, '[data-role="inventory-select"]').click();
   await flush();
   assert.equal($(el, ".selbar .count").textContent, "2 ausgewählt");
   $(el, '[data-role="empty-selected"]').click();
-  assert.equal($(el, "form.dialog h2").textContent, "2 Dosen leeren");
+  assert.equal($(el, "form.dialog h2").textContent, "2 Behälter leeren");
   $(el, '[data-role="empty-thrown"]').click();
   await flush();
   await flush();
@@ -185,7 +185,7 @@ test("stocktaking after the series scan: filled containers not scanned, select a
     { type: `${D}/empty`, device_id: "d4", outcome: "thrown" },
   ]);
   assert.equal($(el, ".overlay").hidden, true);
-  assert.match($(el, ".inventory").textContent, /Alle gefüllten Dosen wurden gescannt/);
+  assert.match($(el, ".inventory").textContent, /Alle gefüllten Behälter wurden gescannt/);
   $(el, '[data-role="inventory-close"]').click();
   await flush();
   assert.equal($(el, ".inventory"), null);
@@ -198,7 +198,7 @@ test("links from the repair hints: ?problem filters the larder", async () => {
   await flush();
   assert.equal($(el, "h1").textContent, "Vorrat");
   assert.deepEqual(names(el), ["Leer"]);
-  assert.equal($(el, ".chip span").textContent, "Ohne Bereich");
+  assert.equal($(el, ".chip span").textContent, "Ohne Ort");
   el.setView("containers", { problem: "longexpired" });
   await flush();
   assert.deepEqual(names(el), ["Alt"]);
@@ -301,7 +301,7 @@ test("series scan: NFC events and the app's QR scanner select containers", async
   assert.equal($(el, ".selbar .count").textContent, "2 ausgewählt");
   assert.deepEqual(
     sent.filter((m) => m.type === "bar_code/notify").map((m) => m.payload.message),
-    ["✓ Dose 2 (2 ausgewählt)", "Diese Dose ist noch nicht angelegt.", "Kein Larder-Code."],
+    ["✓ Dose 2 (2 ausgewählt)", "Dieser Behälter ist noch nicht angelegt.", "Kein Larder-Code."],
   );
 
   $(el, '[data-role="scan"]').click(); // beenden
@@ -709,7 +709,7 @@ test("stock: view from the menu, change minimum stock, a place opens the pack", 
   $(el, '[data-role="menu-stock"]').click();
   await flush();
   await flush();
-  assert.equal($(el, "h1").textContent, "Bestand");
+  assert.equal($(el, "h1").textContent, "Produkte");
   const items = $$(el, ".stockitem");
   assert.deepEqual(items.map((i) => i.querySelector(".name").textContent), ["Ketchup", "Senf"]);
   assert.equal(items[0].querySelector(".count").textContent, "4");
@@ -1051,7 +1051,7 @@ test("open a pack: dialog with place, pack_open, then the opened pack", async ()
   await flush();
   assert.deepEqual(hass.wsCalls.find((m) => m.type === `${D}/pack_open`), { type: `${D}/pack_open`, device_id: "d4", area_id: "kitchen", compartment: "Tür" });
   // 5.5 (#144): transferring into a container is offered right away
-  assert.match(form.textContent, /Angebrochen, MHD jetzt 24\.12\.2026.*In eine Dose umfüllen/);
+  assert.match(form.textContent, /Angebrochen, MHD jetzt 24\.12\.2026.*In einen Behälter umfüllen/);
   let transfer = null;
   el.openTransferDialog = (id) => (transfer = id);
   form.querySelector('[data-role="open-transfer"]').click();

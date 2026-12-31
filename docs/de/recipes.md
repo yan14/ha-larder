@@ -29,8 +29,8 @@ Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter
 
 **Kochen mit dem Vorrat**:
 
-- **🍳 Gekocht** an einem Rezept aus dem Buch zeigt, was Larder aus dem Vorrat nimmt – je Zutat die Dose oder Packung mit dem frühesten MHD (Salz, Pfeffer, Wasser und Öl gelten als immer da). Auswahl ändern oder *nicht aus dem Vorrat* wählen, dann **Aus dem Vorrat nehmen**: eine Packung weniger, eine Portion einer Dose mit mehreren, sonst wird die Dose als gegessen geleert. *Gekocht* im Wochenplan macht dasselbe.
-- Danach bietet **🥡 Reste einlagern?** die leeren Dosen an; ein Tipp öffnet den Füll-Dialog mit dem Gericht als Inhalt und geschätztem MHD. Das geht auch ohne Rezept – **🥡 Reste einlagern** auf der Startseite und unter **Mehr**, wahlweise in eine Dose, einen Beutel oder eine Box ohne Etikett.
+- **🍳 Gekocht** an einem Rezept aus dem Buch zeigt, was Larder aus dem Vorrat nimmt – je Zutat den Behälter oder die Packung mit dem frühesten MHD (Salz, Pfeffer, Wasser und Öl gelten als immer da). Auswahl ändern oder *nicht aus dem Vorrat* wählen, dann **Aus dem Vorrat nehmen**: eine Packung weniger, eine Portion eines Behälters mit mehreren, sonst wird der Behälter als gegessen geleert. *Gekocht* im Wochenplan macht dasselbe.
+- Danach bietet **🥡 Reste einlagern?** die leeren Behälter an; ein Tipp öffnet den Füll-Dialog mit dem Gericht als Inhalt und geschätztem MHD. Das geht auch ohne Rezept – **🥡 Reste einlagern** auf der Startseite und unter **Mehr**, wahlweise in einen Behälter, einen Beutel oder eine Box ohne Etikett.
 - **✅ Passt zum Vorrat** (seit 7.54 ein Knopf über dem Rezeptbuch, auch als Sortierung in der Zeile **⚙**) stellt die Rezepte nach vorne, deren Zutaten da sind – ganz ohne KI – mit *✓ 3/4 da · 1 läuft bald ab · fehlt: Sahne*.
 
 **Portionen und Kosten**: Hat ein Rezept **Portionen** (beim Bearbeiten eintragen; Foto- und Link-Rezepte bringen sie mit), zeigt es **👥 − 4 Personen ＋**. Die Zutaten werden umgerechnet (500 g Hack für 4 → 250 g für 2), *Gekocht* prüft die umgerechneten Mengen (*⚠ nur 500 g da (1000 g gebraucht)*) und nimmt entsprechend viele Packungen (1000 g bei 500-g-Packungen = 2). Dazu steht **💶 ca. 1,40 € pro Portion · 5,60 € gesamt** aus den Preisen im Vorrat: anteilig, wenn Menge und [Inhalt je Stück](stock.md#gruppen-inhalt-und-grundpreis) bekannt sind, sonst stückweise oder eine Packung; *n ohne Preis* zählt, was keinen Preis hat.
@@ -43,7 +43,7 @@ Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter
 
 **Ernährung**: Rezepte bekommen beim Bearbeiten Häkchen für **🌱 vegan, 🥕 vegetarisch, 🌾 glutenfrei, 🥛 laktosefrei, ✡️ koscher, ☪️ halal**; über dem Rezeptbuch filtern Chips danach (vegan zählt auch als vegetarisch und laktosefrei). Mit **Ernährung im Haushalt** in den [Einstellungen](reference.md#einstellungen) halten sich Rezeptideen und Wochenvorschlag der KI daran; Rezepte aus dem Buch werden dann nur vorgeschlagen, wenn sie passend markiert sind.
 
-**Rezept aus einem Link** (🔗, Administratoren): Füge die Adresse einer Rezeptseite ein. Die meisten Rezeptseiten enthalten das Rezept maschinenlesbar (schema.org *Recipe*); Larder liest daraus Titel, Portionen, Gesamt- und Arbeitszeit (seit 7.50), Zutaten und Schritte – ganz ohne KI – und öffnet es zum Prüfen, der Link zur Quelle bleibt erhalten. Zutaten, die du im Bestand hast, bekommen ein ✓. Larder liest auch Rezeptdaten als *Microdata* und fehlerhaft geschriebene Rezeptdaten. Hat eine Seite gar keine Rezeptdaten und ist eine [KI-Aufgabe](best-before.md#ki-optional) eingerichtet, liest die KI das Rezept aus dem sichtbaren Text der Seite (*Von der KI gelesen – bitte prüfen*); ohne KI wird nichts erraten. Manche Seiten lassen keine automatischen Besucher herein (Schutz vor Bots) – das sagt Larder dann so; nimm in dem Fall 📷 mit einem Screenshot.
+**Rezept aus einem Link** (🔗, Administratoren): Füge die Adresse einer Rezeptseite ein. Die meisten Rezeptseiten enthalten das Rezept maschinenlesbar (schema.org *Recipe*); Larder liest daraus Titel, Portionen, Gesamt- und Arbeitszeit (seit 7.50), Zutaten und Schritte – ganz ohne KI – und öffnet es zum Prüfen, der Link zur Quelle bleibt erhalten. Zutaten, die du im Vorrat hast, bekommen ein ✓. Larder liest auch Rezeptdaten als *Microdata* und fehlerhaft geschriebene Rezeptdaten. Hat eine Seite gar keine Rezeptdaten und ist eine [KI-Aufgabe](best-before.md#ki-optional) eingerichtet, liest die KI das Rezept aus dem sichtbaren Text der Seite (*Von der KI gelesen – bitte prüfen*); ohne KI wird nichts erraten. Manche Seiten lassen keine automatischen Besucher herein (Schutz vor Bots) – das sagt Larder dann so; nimm in dem Fall 📷 mit einem Screenshot.
 
 **🌐 Nach … übersetzen** (Administratoren, seit 7.20, mit *AI Task*): Ein Rezept in einer anderen Sprache übersetzt die KI in die **Systemsprache** von Home Assistant – im geöffneten Rezept oder schon im Prüf-Dialog nach dem Import. Ist das Rezept klar in dieser Sprache, fehlt der Knopf. Mengen, Temperaturen und Einheiten wie *cup* oder *°F* bleiben stehen; stimmen die Zahlen einer Zeile danach nicht, behält Larder die Originalzeile und sagt es. Foto, Sterne, Notizen, Tags und Verlauf bleiben. **Original ansehen** zeigt den alten Text, **↩ Original wiederherstellen** holt ihn zurück. Rezepte vom Foto kamen schon bisher in der Systemsprache an.
 
@@ -56,7 +56,7 @@ Seit 7.1 kochst du ein Rezept aus dem Buch Schritt für Schritt: **👩‍🍳 K
 - **Bereitstellen** (seit 7.49): Beim ersten Schritt steht, was du brauchst: Geräte, Töpfe und Formen, ein Kerntemperatur-Thermometer.
 - **🔥 Vorheizen** (seit 7.17): Nennt ein Schritt Gerät und Temperatur (*Backofen auf 180 °C Umluft vorheizen*), zeigt er **🔥 180 °C vorheizen · Umluft**. Dafür wählt ein Administrator unter **Rezepte → 🔌 Küchengeräte → 🔥 Vorheizen aus dem Kochmodus** je Gerät ein Skript; es bekommt `temperature` (°C), `mode` (`fan`, `top_bottom`, `grill` oder leer), `equipment`, `recipe` und `step`. Es geht bis 300 °C, beim Grill bis 350 °C, beim Pizzaofen bis 500 °C (seit 7.49). Ohne Skript kein Knopf, und nur dein Tipp startet es. Beispiel unter der Liste.
 - **Nach dem Kochen** (seit 7.17): Der Blueprint **Larder – after cooking** erinnert einige Zeit nach *Gekocht*, z. B. an die Spülmaschine, oder startet eine eigene Aktion.
-- **Überall derselbe Stand:** Kochmodus und Timer laufen in Home Assistant, nicht im Browser. Handy, Küchentablet und Sprachassistent zeigen und bewegen denselben Schritt; **Ausblenden** lässt ihn weiterlaufen (*👩‍🍳 Weiter kochen* auf der Startseite), **⏹ Beenden** stoppt ihn mit den Timern.
+- **Überall derselbe Stand:** Kochmodus und Timer laufen in Home Assistant, nicht im Browser. Handy, Küchentablet und Sprachassistent zeigen und bewegen denselben Schritt; **Später weiter** lässt ihn weiterlaufen (*👩‍🍳 Weiter kochen* auf der Startseite), **⏹ Kochen beenden** stoppt ihn mit den Timern.
 - **Mehrere Gerichte gleichzeitig** (seit 7.50, bis sechs): **＋ Gericht** oben im Kochmodus oder **Kochen starten** bei einem zweiten Rezept und dann **＋ Dazu kochen**. Oben wechselst du zwischen Braten, Knödeln und Rotkohl; alle Timer stehen mit dem Namen ihres Gerichts zusammen. Jedes Gericht hat eigene Portionen und ein eigenes **✓ Gekocht**; **Gericht beenden** lässt die anderen weiterlaufen. *Neu anfangen* ersetzt, was gerade läuft.
 - **Abhaken** (seit 7.50): Zutaten und **📋 Alle Schritte** haben Kästchen, auf allen Geräten gleich. Ein Tipp auf einen Schritt springt dorthin. Mit dem Ende des Gerichts sind die Haken weg.
 - **Per Sprache** (mit dem Blueprint [Larder per Sprache](voice.md#larder-per-sprache)): *Nächster Schritt*, *Einen Schritt zurück*, *Lies den Schritt noch mal vor*, *Wie viel Mehl brauche ich?* (die Menge für deine Portionen), *Kochtimer 10 Minuten für Nudeln*, *Wie lange laufen die Kochtimer?*. Bei mehreren Gerichten sagt die Antwort dazu, welches gemeint ist; *Nächster Schritt beim Rotkohl* wählt eins aus (seit 7.50, dafür den Blueprint neu importieren). Home Assistants eigene Timer („Timer 10 Minuten“) bleiben davon unberührt.
@@ -101,7 +101,7 @@ Seit 7.8:
 - **Nach Gerät filtern** (seit 7.49): Die Auswahl **Alle Geräte & Formen** über dem Rezeptbuch zeigt nur Rezepte für den Smoker, den Wok …
 - **⏲ Arbeitszeit** (seit 7.50): Neben der Gesamtzeit hat ein Rezept ein Feld *davon Arbeitszeit*. Das Rezept zeigt *13 Std. · 45 Min. Arbeit*, und die Sortierung **Wenig Arbeit** stellt nach vorne, was wenig Arbeit macht. Larder übernimmt beides aus Links, Fotos und den Dateien anderer Apps, wenn es dort steht.
 - **Zutaten im Schritt:** Der Kochmodus zeigt unter jedem Schritt die Zutaten, die er nennt, mit der umgerechneten Menge (*Mehl und Eier verrühren* → *200 g Mehl*, *2 Eier*).
-- **Brüche:** Stück, Löffel und Tassen als *½*, *¼*, *1½*, Gramm und Milliliter als Dezimalzahl – auch nach dem Umrechnen und im Kochmodus. Der Knopf **½ Brüche / 0,5 Dezimal** in der Zeile **⚙** über dem Rezeptbuch schaltet um (merkt sich das Gerät).
+- **Mengen: ½ oder 0,5:** Stück, Löffel und Tassen als *½*, *¼*, *1½*, Gramm und Milliliter als Dezimalzahl – auch nach dem Umrechnen und im Kochmodus. Der Knopf **Mengen: ½ oder 0,5** in der Zeile **⚙** über dem Rezeptbuch schaltet um (merkt sich das Gerät).
 - **Woche füllen und Ideen** nehmen Favoriten und gut bewertete Rezepte zuerst, Rezepte, die lange nicht gekocht wurden, bekommen einen Bonus, mit 1–2 Sternen bewertete kommen zuletzt. Neue Regel pro Wochentag: **♥ Favorit** (♥ oder ab 4 Sternen).
 
 **🛒 Was fehlt?** (seit 7.53, im geöffneten Rezept) zeigt die Zutaten, die nicht im Vorrat sind, und setzt die angehakten auf die Einkaufsliste. Hat etwas im Vorrat das Zeug zum Ersatz, steht es daneben und ist nicht vorgehakt.
@@ -133,28 +133,28 @@ Die Werte sind Richtwerte und keine Garantie. Das BfR empfiehlt für alle Sorten
 
 Die KI schlägt Gerichte vor, die aufbrauchen, was bald abläuft.
 
-**Im Dashboard** (Administratoren, mit [*KI für alle im Haushalt*](best-before.md#wer-die-ki-nutzen-darf) alle): auf der Seite **Rezepte** auf **✨ Aus Resten** tippen. Darüber wählst du den Zeitraum (die Vorgabe kommt aus **Konfigurieren** → *Zeitraum für Rezeptideen*, ab Werk 3 Tage; eine feste Zahl von Tagen; oder **Alle Dosen**, dann zählen auch Dosen ohne MHD) und optional die Zahl der Personen. Du bekommst bis zu drei Rezepte mit den verwendeten Dosen, zusätzlichen Zutaten (nur gängige Vorräte), Dauer und kurzen Schritten und kannst gelungene ins [Rezeptbuch](#rezeptbuch) **speichern**. Abgelaufene Dosen und Dosen ohne Inhalt werden nie verwendet.
+**Im Dashboard** (Administratoren, mit [*KI für alle im Haushalt*](best-before.md#wer-die-ki-nutzen-darf) alle): auf der Seite **Rezepte** auf **✨ Aus Resten** tippen. Darüber wählst du den Zeitraum (die Vorgabe kommt aus **Konfigurieren** → *Zeitraum für Rezeptideen*, ab Werk 3 Tage; eine feste Zahl von Tagen; oder **Alle Behälter**, dann zählen auch Behälter ohne MHD) und optional die Zahl der Personen. Du bekommst bis zu drei Rezepte mit den verwendeten Behältern, zusätzlichen Zutaten (nur gängige Vorräte), Dauer und kurzen Schritten und kannst gelungene ins [Rezeptbuch](#rezeptbuch) **speichern**. Abgelaufene Behälter und Behälter ohne Inhalt werden nie verwendet.
 
 **In Automationen:** Der Service `larder.suggest_recipes` liefert dasselbe.
 
 ```yaml
 action: larder.suggest_recipes
 data:
-  days: 3        # Dosen, die innerhalb von 3 Tagen ablaufen (weglassen = Zeitraum aus den Einstellungen)
-  # all_containers: true   # kein Zeitraum: alle befüllten Dosen
-  # containers: [device_id, …]   # genau diese Dosen
+  days: 3        # Behälter, die innerhalb von 3 Tagen ablaufen (weglassen = Zeitraum aus den Einstellungen)
+  # all_containers: true   # kein Zeitraum: alle befüllten Behälter
+  # containers: [device_id, …]   # genau diese Behälter
   servings: 2    # optional, Standard 2 Personen
   max_recipes: 3 # 1 bis 5
 response_variable: ideas
 # ideas.recipes (title, minutes, uses, extra_ingredients, steps), ideas.summary (Text),
-# ideas.ingredients (die verwendeten Dosen), ideas.count
+# ideas.ingredients (die verwendeten Behälter), ideas.count
 ```
 
 **In der täglichen Benachrichtigung:** Das [Blueprint](notifications.md#tägliche-zusammenfassung) hat den Schalter **Add recipe ideas** („Rezeptideen anhängen“). Die Rezepte werden an die Nachricht angehängt; fällt die KI aus, kommt die normale Nachricht trotzdem. Importiere das Blueprint neu, um den Schalter zu bekommen.
 
-An den gewählten KI-Dienst gehen nur Inhalt, Menge mit Einheit, Resttage und Lagerort (Bereichsname), nie Dosennamen, IDs oder anderes. Die Vorschläge sind Ideen eines Sprachmodells, keine getesteten Rezepte: Prüfe, ob das Essen noch bedenkenlos genießbar ist, besonders bei Aufgetautem oder Älterem.
+An den gewählten KI-Dienst gehen nur Inhalt, Menge mit Einheit, Resttage und Lagerort (Name des Orts), nie Behälternamen, IDs oder anderes. Die Vorschläge sind Ideen eines Sprachmodells, keine getesteten Rezepte: Prüfe, ob das Essen noch bedenkenlos genießbar ist, besonders bei Aufgetautem oder Älterem.
 
-**Aus gewählten Dosen:** Dosen auswählen und **✨ Rezeptideen** drücken, siehe [Mehrere Dosen auswählen](dashboard.md#mehrere-dosen-auswählen). In Automationen dient dazu `containers` mit den Geräte-IDs.
+**Aus gewählten Behältern:** Behälter auswählen und **✨ Rezeptideen** drücken, siehe [Mehrere Behälter auswählen](dashboard.md#mehrere-dosen-auswählen). In Automationen dient dazu `containers` mit den Geräte-IDs.
 
 ## Fotos, Sterne und Ordnung
 

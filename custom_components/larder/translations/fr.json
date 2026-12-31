@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Ajouter une boîte",
-        "description": "Larder est configuré – les boîtes, sachets, paquets et le reste s'ajoutent le plus facilement dans le tableau de bord **Larder** de la barre latérale. Ici, seule une boîte avec un code QR peut être ajoutée :",
+        "title": "Ajouter un contenant",
+        "description": "Larder est configuré – les contenants, sachets, paquets et le reste s'ajoutent le plus facilement dans le tableau de bord **Larder** de la barre latérale. Ici, seul un contenant avec un code QR peut être ajouté :",
         "menu_options": {
           "scan": "Lire un code QR Zwilling",
           "create": "Créer un nouveau code QR"
@@ -11,11 +11,11 @@
       },
       "scan": {
         "title": "Lire un code QR Zwilling",
-        "description": "Scannez le code QR de la boîte (par ex. avec un raccourci) et collez son contenu ici. L'identifiant seul suffit aussi (valeur de `cc`, par ex. `34OL`).",
+        "description": "Scannez le code QR du contenant (par ex. avec un raccourci) et collez son contenu ici. L'identifiant seul suffit aussi (valeur de `cc`, par ex. `34OL`).",
         "data": {
           "qr_code": "Contenu du code QR ou identifiant",
           "name": "Nom (facultatif)",
-          "area_id": "Pièce (facultatif)",
+          "area_id": "Lieu (facultatif)",
           "vacuum": "Sous vide",
           "shopping": "Ajouter à la liste de courses une fois vidée",
           "flexible": "Emplacement variable",
@@ -27,7 +27,7 @@
         "description": "Un nouvel identifiant unique est généré (format `HA-XXXXXXXX`), qui ne peut pas entrer en conflit avec les codes Zwilling. Le code QR correspondant se trouve ensuite comme image sur l'appareil, prêt à imprimer et à coller.",
         "data": {
           "name": "Nom (facultatif)",
-          "area_id": "Pièce (facultatif)",
+          "area_id": "Lieu (facultatif)",
           "vacuum": "Sous vide",
           "shopping": "Ajouter à la liste de courses une fois vidée",
           "flexible": "Emplacement variable",
@@ -35,8 +35,8 @@
         }
       },
       "reconfigure": {
-        "title": "Renommer la boîte",
-        "description": "Identifiant de la boîte : {cc}. L'identifiant reste, les codes QR imprimés et les tags NFC continuent de fonctionner.",
+        "title": "Renommer le contenant",
+        "description": "Identifiant du contenant : {cc}. L'identifiant reste, les codes QR imprimés et les tags NFC continuent de fonctionner.",
         "data": {
           "name": "Nom"
         }
@@ -47,8 +47,8 @@
       "name_required": "Veuillez saisir un nom."
     },
     "abort": {
-      "already_configured": "Cette boîte a déjà été ajoutée.",
-      "reconfigure_successful": "La boîte a été renommée."
+      "already_configured": "Ce contenant a déjà été ajouté.",
+      "reconfigure_successful": "Le contenant a été renommé."
     }
   },
   "entity": {
@@ -133,16 +133,16 @@
   },
   "exceptions": {
     "nothing_to_reset": {
-      "message": "Aucune entité à réinitialiser n'est disponible pour cette boîte (contenu, date et date de remplissage désactivés ?)."
+      "message": "Aucune entité à réinitialiser n'est disponible pour ce contenant (contenu, date et date de remplissage désactivés ?)."
     },
     "ai_unavailable": {
       "message": "L'intégration « AI Task » de Home Assistant n'est pas configurée."
     },
     "no_content": {
-      "message": "Saisissez d'abord le contenu de la boîte."
+      "message": "Saisissez d'abord le contenu du contenant."
     },
     "no_area": {
-      "message": "Choisissez d'abord une pièce (lieu de stockage) pour que l'estimation corresponde au lieu."
+      "message": "Choisissez d'abord un lieu pour que l'estimation corresponde au lieu."
     },
     "ai_failed": {
       "message": "L'estimation par l'IA a échoué : {error}"
@@ -154,7 +154,7 @@
       "message": "Le tableau de conservation n'a pas d'entrée pour ce contenu. Saisissez la date vous-même ou choisissez « Tableau, sinon IA » dans les paramètres."
     },
     "table_unknown_storage": {
-      "message": "La pièce « {area} » ne correspond à aucun lieu de stockage. Nommez-la par ex. réfrigérateur, compartiment 0 °C, congélateur ou garde-manger, ou ajoutez un capteur de température à la pièce."
+      "message": "Larder ne reconnaît pas le mode de conservation du lieu « {area} ». Nommez-le par ex. réfrigérateur, compartiment 0 °C, congélateur ou garde-manger, ou ajoutez un capteur de température au lieu."
     },
     "table_unsuitable": {
       "message": "{food} ne devrait pas être conservé dans « {place} », aucune date n'est donc estimée."
@@ -166,7 +166,7 @@
       "message": "Le nombre de jours doit être compris entre {min} et {max}."
     },
     "nfc_unknown_container": {
-      "message": "Cette boîte n'existe pas."
+      "message": "Ce contenant n'existe pas."
     },
     "nfc_no_tag": {
       "message": "Aucun identifiant de tag n'a été donné."
@@ -193,13 +193,13 @@
       "message": "Aucun aliment n'a été reconnu sur la photo."
     },
     "portion_source": {
-      "message": "On ne peut transvaser que depuis un paquet, un sachet ou une boîte non vide."
+      "message": "On ne peut transvaser que depuis un paquet, un sachet ou un contenant non vide."
     },
     "portion_target": {
-      "message": "La cible doit être une autre boîte : vide, ou contenant déjà « {product} » dans la même unité."
+      "message": "La cible doit être un autre contenant : vide, ou contenant déjà « {product} » dans la même unité."
     },
     "transfer_invalid": {
-      "message": "Le transvasement ne fonctionne que d'un paquet avec contenu vers une boîte ou un sachet vide."
+      "message": "Le transvasement ne fonctionne que d'un paquet avec contenu vers un contenant ou un sachet vide."
     },
     "date_photo_none": {
       "message": "Aucune date lisible n'a été trouvée sur la photo."
@@ -211,16 +211,16 @@
       "message": "Aucun ticket de caisse avec des aliments n'a été reconnu sur la photo."
     },
     "move_invalid": {
-      "message": "Seuls les paquets peuvent être déplacés, vers une pièce existante."
+      "message": "Seuls les paquets peuvent être déplacés, vers un lieu existant."
     },
     "open_invalid": {
       "message": "Seul un paquet fermé peut être entamé."
     },
     "place_unknown_area": {
-      "message": "Cette pièce n'existe pas."
+      "message": "Ce lieu n'existe pas."
     },
     "place_tag_container": {
-      "message": "Ce tag appartient déjà à une boîte, un sachet ou un paquet."
+      "message": "Ce tag appartient déjà à un contenant, un sachet ou un paquet."
     },
     "place_tag_in_use": {
       "message": "Ce tag appartient déjà au compartiment {name}."
@@ -283,7 +283,7 @@
       "message": "Les trois poids ne concordent pas : poids à vide + contenu doit donner le poids avec le contenu."
     },
     "weights_need_tare": {
-      "message": "Pour calculer le reste à partir du poids pesé, saisissez d'abord le poids à vide du paquet ou de la boîte."
+      "message": "Pour calculer le reste à partir du poids pesé, saisissez d'abord le poids à vide du paquet ou du contenant."
     },
     "weights_need_net": {
       "message": "Le contenu d'un paquet plein n'est pas connu – saisissez-le d'abord (ou le poids à vide et le poids plein)."
@@ -307,10 +307,10 @@
       "message": "Ce n'est pas possible avec cette entrée."
     },
     "vessel_code_invalid": {
-      "message": "Ce n'est pas un code de boîte valide."
+      "message": "Ce n'est pas un code de contenant valide."
     },
     "vessel_code_used": {
-      "message": "Cette boîte existe déjà."
+      "message": "Ce contenant existe déjà."
     },
     "vessel_no_content": {
       "message": "Indiquez ce qui y va."
@@ -319,7 +319,7 @@
       "message": "L'entrée n'a pas pu être créée."
     },
     "area_gone": {
-      "message": "Cette pièce n'existe plus."
+      "message": "Ce lieu n'existe plus."
     },
     "entry_gone": {
       "message": "Cette entrée n'existe plus."
@@ -332,7 +332,7 @@
     "step": {
       "init": {
         "title": "Paramètres",
-        "description": "**Webhook de scan**\nSaisissez cette URL **une seule fois** dans le raccourci iOS. Elle est secrète : quiconque la connaît peut consulter les boîtes.\n\n`{webhook_url}`\n\nChemin seul : `{webhook_path}`\n\nLe README du projet explique le raccourci.",
+        "description": "**Webhook de scan**\nSaisissez cette URL **une seule fois** dans le raccourci iOS. Elle est secrète : quiconque la connaît peut consulter les contenants.\n\n`{webhook_url}`\n\nChemin seul : `{webhook_path}`\n\nLe README du projet explique le raccourci.",
         "sections": {
           "shelf_life": {
             "name": "Conservation (DLC)",
@@ -342,17 +342,17 @@
               "thawed_days": "Délai après décongélation (jours)",
               "soon_days": "« Bientôt périmé » à partir de (jours)",
               "long_soon_days": "« Bientôt périmé » pour médicaments, entretien et bons (jours)",
-              "vacuum_default": "Sous vide par défaut pour les nouvelles boîtes"
+              "vacuum_default": "Sous vide par défaut pour les nouveaux contenants"
             },
             "data_description": {
               "estimate_mode": "Affiche le bouton « Estimer la date » dans le tableau de bord, sauf sur Désactivé.",
               "opened_days": "Seulement si ni le tableau (valeurs après ouverture de l'USDA FoodKeeper) ni l'IA ne connaissent le contenu à cet endroit : « Entamé » et « Entamer » raccourcissent la date à au plus autant de jours à partir d'aujourd'hui.",
               "thawed_days": "Le bouton « Décongelé » du tableau de bord raccourcit la date à au plus autant de jours à partir d'aujourd'hui. Ne recongelez pas un aliment décongelé.",
-              "soon_days": "À partir de ce nombre de jours restants, une boîte est « bientôt périmée » (indication dans le tableau de bord, filtre, statut du capteur et valeur par défaut de l'aperçu).",
+              "soon_days": "À partir de ce nombre de jours restants, un contenant est « bientôt périmé » (indication dans le tableau de bord, filtre, statut du capteur et valeur par défaut de l'aperçu).",
               "long_soon_days": "Les médicaments et articles d'entretien avec une date (par ex. crème solaire) sont « bientôt périmés » autant de jours avant et apparaissent dans leur section de la page d'accueil. Ils ne font pas partie du résumé quotidien.",
-              "vacuum_default": "Les nouvelles boîtes commencent avec l'interrupteur « Sous vide » activé ou non. Les boîtes existantes gardent leur valeur. Désactivez-le si la plupart de vos boîtes ne sont pas sous vide."
+              "vacuum_default": "Les nouveaux contenants commencent avec l'interrupteur « Sous vide » activé ou non. Les contenants existants gardent leur valeur. Désactivez-le si la plupart de vos contenants ne sont pas sous vide."
             },
-            "description": "Détermine le fonctionnement du bouton « Estimer la date » du tableau de bord et du service. Le tableau intégré fonctionne sans service d'IA et sans internet. L'IA utilise le service configuré sous Paramètres → Appareils et services → « AI Task » ; seuls le contenu, le nom de la pièce avec ses indications (capteur de température, description d'étiquette), sous vide oui/non et la date de remplissage sont envoyés. Les valeurs que vous avez corrigées vous-même l'emportent toujours."
+            "description": "Détermine le fonctionnement du bouton « Estimer la date » du tableau de bord et du service. Le tableau intégré fonctionne sans service d'IA et sans internet. L'IA utilise le service configuré sous Paramètres → Appareils et services → « AI Task » ; seuls le contenu, le nom du lieu avec ses indications (capteur de température, description d'étiquette), sous vide oui/non et la date de remplissage sont envoyés. Les valeurs que vous avez corrigées vous-même l'emportent toujours."
           },
           "shopping": {
             "name": "Courses",
@@ -367,10 +367,10 @@
               "todo_pets": "Liste de courses animaux"
             },
             "data_description": {
-              "todo_entity": "Une liste de tâches de Home Assistant (par ex. « Liste de courses », Todoist, Bring!). Tout ce que Larder met sur la liste de courses y va : boîtes vidées avec l'interrupteur « Liste de courses », stock minimum, bientôt épuisé, ingrédients du plan de repas (pas en double). Certains produits peuvent avoir une autre liste sur leur carte. Vide = désactivé.",
+              "todo_entity": "Une liste de tâches de Home Assistant (par ex. « Liste de courses », Todoist, Bring!). Tout ce que Larder met sur la liste de courses y va : contenants vidés avec l'interrupteur « Liste de courses », stock minimum, bientôt épuisé, ingrédients du plan de repas (pas en double). Certains produits peuvent avoir une autre liste sur leur carte. Vide = désactivé.",
               "todo_household": "Une liste de tâches propre aux articles d'entretien (par ex. « Droguerie »). Vide = la même liste que pour l'alimentation. Certains produits peuvent avoir une autre liste sur leur carte.",
               "todo_pharmacy": "Une liste de tâches propre aux médicaments (par ex. « Pharmacie »). Vide = la même liste que pour l'alimentation.",
-              "shopping_details": "Si la marque ou le conditionnement d'une boîte est connu (par ex. après un scan de code-barres), il va sur la liste avec le contenu au moment de vider : « Flocons d'avoine (Kölln, 500 g) ».",
+              "shopping_details": "Si la marque ou le conditionnement d'un contenant est connu (par ex. après un scan de code-barres), il va sur la liste avec le contenu au moment de vider : « Flocons d'avoine (Kölln, 500 g) ».",
               "stock_lead_days": "Pour le stock minimum proposé : autant de paquets que ce qui est consommé pendant cette période.",
               "reorder_shopping": "Quand un produit avec stock minimum ne durera plus que les « jours jusqu'aux prochaines courses » selon la prévision, la page d'accueil l'affiche sous « Bientôt épuisé » (événement larder_running_low). Activé, il va aussi tout de suite sur la liste de courses (une fois, pas en double).",
               "todo_leisure": "Facultatif : les produits des espaces Plaisir / Loisirs (vin, tabac, spiritueux …) vont sur cette liste. Vide = la liste comme avant. Une liste par produit a la priorité.",
@@ -392,11 +392,11 @@
               "mealie_plan": "Planning Mealie dans le planning de la semaine"
             },
             "data_description": {
-              "recipe_days": "Les idées de recettes « avec les restes » utilisent les boîtes qui périment dans ce nombre de jours (0 = aujourd'hui seulement). Dans le tableau de bord, vous pouvez changer la période pour une demande ou la désactiver.",
+              "recipe_days": "Les idées de recettes « avec les restes » utilisent les contenants qui périment dans ce nombre de jours (0 = aujourd'hui seulement). Dans le tableau de bord, vous pouvez changer la période pour une demande ou la désactiver.",
               "meal_calendar": "Facultatif : les plats prévus y apparaissent comme événement d'une journée « 🍽 … ». Sans calendrier, ils ne sont que dans le tableau de bord.",
               "plan_source": "D'où viennent les plats de « Proposer la semaine » du plan de repas. L'IA nécessite une tâche IA configurée.",
               "plan_days": "Larder propose des plats pour ce nombre de jours à partir d'aujourd'hui (les jours déjà planifiés sont sautés).",
-              "thaw_days": "Combien de jours avant le jour prévu le résumé rappelle les boîtes au congélateur (0 = le jour même).",
+              "thaw_days": "Combien de jours avant le jour prévu le résumé rappelle les contenants au congélateur (0 = le jour même).",
               "start_reminder": "Les plats prévus qui marinent une nuit, reposent longtemps ou passent de nombreuses heures au fumoir apparaissent à temps sur la page d'accueil et dans le résumé quotidien. Désactivé = pas de rappel.",
               "freezer_first_weeks": "Les produits congelés dont la meilleure qualité se termine dans ce nombre de semaines passent en premier dans la proposition de semaine et les idées de recettes – après ce qui périme bientôt au réfrigérateur. 0 = désactivé.",
               "meals": "Repas d'une journée, séparés par des virgules (p. ex. Petit-déjeuner, Déjeuner, Dîner). Vide = Petit-déjeuner, Déjeuner, Dîner.",
@@ -420,13 +420,13 @@
               "milestones": "Étapes"
             },
             "data_description": {
-              "calendar_entity": "Écrit la date de chaque boîte dans ce calendrier comme événement d'une journée (créer, déplacer, supprimer). Le calendrier doit permettre de créer et de supprimer des événements, par ex. Google ou « Local Calendar » (pas CalDAV, qui ne peut pas supprimer). Vide = désactivé.",
-              "nfc_notify": "Quand quelqu'un scanne un tag lié, son téléphone (application Companion) reçoit une notification. La toucher ouvre la boîte dans le tableau de bord.",
-              "repair_hints": "Affiche sous Paramètres → Système → Réparations des indications pour les boîtes sans pièce, les boîtes remplies sans date et celles périmées depuis au moins 7 jours.",
+              "calendar_entity": "Écrit la date de chaque contenant dans ce calendrier comme événement d'une journée (créer, déplacer, supprimer). Le calendrier doit permettre de créer et de supprimer des événements, par ex. Google ou « Local Calendar » (pas CalDAV, qui ne peut pas supprimer). Vide = désactivé.",
+              "nfc_notify": "Quand quelqu'un scanne un tag lié, son téléphone (application Companion) reçoit une notification. La toucher ouvre le contenant dans le tableau de bord.",
+              "repair_hints": "Affiche sous Paramètres → Système → Réparations des indications pour les contenants sans lieu, les contenants remplis sans date et ceux périmés depuis au moins 7 jours.",
               "temperature_warning": "Avertit (indication de réparation et événement larder_temperature_warning) quand un lieu de stockage avec capteur de température reste trop chaud : congélateur au-dessus de −12 °C pendant 30 minutes, réfrigérateur au-dessus de 8 °C ou tiroir 0 °C au-dessus de 6 °C pendant 60 minutes.",
-              "recall_check": "Toutes les 6 heures, compare les rappels publics du portail allemand lebensmittelwarnung.de avec la marque et le contenu de vos boîtes, sachets et paquets. Les correspondances apparaissent sur la page d'accueil et la carte ; événement larder_recall pour les notifications. Seul le flux public est récupéré, rien n'est envoyé.",
+              "recall_check": "Toutes les 6 heures, compare les rappels publics du portail allemand lebensmittelwarnung.de avec la marque et le contenu de vos contenants, sachets et paquets. Les correspondances apparaissent sur la page d'accueil et la carte ; événement larder_recall pour les notifications. Seul le flux public est récupéré, rien n'est envoyé.",
               "recall_state": "Vide = alertes pour tous les Länder allemands.",
-              "watch_allergens": "Les boîtes dont les allergènes ou le contenu correspondent reçoivent un ⚠ sur la carte et la tuile ; les idées de recettes les laissent de côté et évitent ces ingrédients. Simple indication, sans garantie.",
+              "watch_allergens": "Les contenants dont les allergènes ou le contenu correspondent reçoivent un ⚠ sur la carte et la tuile ; les idées de recettes les laissent de côté et évitent ces ingrédients. Simple indication, sans garantie.",
               "waste_goal": "Objectif pour la part d'aliments jetés par mois (0 = aucun). La page d'accueil, le bilan mensuel et hebdomadaire montrent où en est le mois.",
               "monthly_budget": "Budget par mois pour l'alimentation et la maison (0 = aucun). Il compte la valeur de ce que vous mettez en stock avec un prix connu. La page d'accueil montre où vous en êtes ; à 80 % et 100 %, l'événement larder_budget est émis (blueprint « Larder – budget »).",
               "own_calendar": "calendar.larder avec dates, décongélation et menu – sans configuration. Par défaut : actif tant qu'aucun calendrier n'est choisi ci-dessus.",
@@ -484,7 +484,7 @@
               "feature_meal_plan": "Menu de la semaine",
               "feature_recipes": "Recettes",
               "feature_pictures": "Photos des produits",
-              "feature_containers": "Boîtes réutilisables",
+              "feature_containers": "Contenants réutilisables",
               "feature_reasons": "But et raison",
               "feature_calories": "Calories dans les statistiques",
               "feature_pets": "Animaux",
@@ -497,7 +497,7 @@
               "feature_meal_plan": "Menu, suggestion de la semaine et rappel de décongélation.",
               "feature_recipes": "Livre de recettes et idées de recettes.",
               "feature_pictures": "Une photo du produit (Open Food Facts ou propre photo) dans le stock, la fiche produit et la liste de courses. Désactivé = pas de photos ; les propres photos sont supprimées.",
-              "feature_containers": "Boîtes avec code QR ou tag NFC (p. ex. Zwilling Fresh & Save). Désactivé = seulement des paquets et sachets : pas de boîtes vides, pas de cuisine en avance ni de tailles de boîtes.",
+              "feature_containers": "Contenants avec code QR ou tag NFC (p. ex. Zwilling Fresh & Save). Désactivé = seulement des paquets et sachets : pas de contenants vides, pas de cuisine en avance ni de tailles de contenants.",
               "feature_reasons": "Après avoir pris ou jeté quelque chose, un appui dit pour quoi ou pourquoi – pour les statistiques et le rapport mensuel. Désactivé = pas de question.",
               "feature_calories": "Montre combien de kilocalories ont été mangées et jetées, si les valeurs nutritives sont connues.",
               "feature_pets": "Un côté à part 🐾 pour nourriture, litière etc., avec consommation, prévision et liste de courses propre. Désactivé par défaut.",
@@ -528,11 +528,11 @@
   "services": {
     "estimate_best_before": {
       "name": "Estimer la date",
-      "description": "Estime la date à partir du contenu, du lieu de stockage (pièce), du sous vide et de la date de remplissage – avec le tableau intégré et/ou l'IA selon les paramètres. Une date existante n'est jamais écrasée sauf si « Écraser » est activé.",
+      "description": "Estime la date à partir du contenu, du lieu, du sous vide et de la date de remplissage – avec le tableau intégré et/ou l'IA selon les paramètres. Une date existante n'est jamais écrasée sauf si « Écraser » est activé.",
       "fields": {
         "apply": {
           "name": "Appliquer",
-          "description": "Écrire la date estimée dans la boîte. Désactivé : seulement renvoyer la proposition."
+          "description": "Écrire la date estimée dans le contenant. Désactivé : seulement renvoyer la proposition."
         },
         "overwrite": {
           "name": "Écraser",
@@ -546,11 +546,11 @@
     },
     "clear_best_before": {
       "name": "Effacer la date",
-      "description": "Supprime la date de la boîte."
+      "description": "Supprime la date du contenant."
     },
     "clear_filled_at": {
       "name": "Effacer la date de remplissage",
-      "description": "Supprime la date de remplissage de la boîte."
+      "description": "Supprime la date de remplissage du contenant."
     },
     "get_expiring_medicines": {
       "name": "Médicaments bientôt périmés",
@@ -575,16 +575,16 @@
       }
     },
     "get_expiring": {
-      "name": "Boîtes bientôt périmées",
-      "description": "Renvoie toutes les boîtes dont la date est proche ou dépassée, avec un texte prêt pour les notifications (réponse : count, expired, items, summary).",
+      "name": "Contenants bientôt périmés",
+      "description": "Renvoie tous les contenants dont la date est proche ou dépassée, avec un texte prêt pour les notifications (réponse : count, expired, items, summary).",
       "fields": {
         "days": {
           "name": "Jours",
-          "description": "Boîtes dont la date est dans ce nombre de jours. Sans valeur, le paramètre « Bientôt périmé » s'applique."
+          "description": "Contenants dont la date est dans ce nombre de jours. Sans valeur, le paramètre « Bientôt périmé » s'applique."
         },
         "include_expired": {
           "name": "Inclure les périmées",
-          "description": "Lister aussi les boîtes déjà périmées."
+          "description": "Lister aussi les contenants déjà périmés."
         },
         "targets": {
           "name": "Destinataires",
@@ -602,7 +602,7 @@
         },
         "product": {
           "name": "Produit",
-          "description": "Au lieu d'une cible : le nom du produit (comme larder.take). On ouvre l'emballage encore fermé qui périme le premier ; avec une pièce ou un appareil comme cible, seulement là."
+          "description": "Au lieu d'une cible : le nom du produit (comme larder.take). On ouvre l'emballage encore fermé qui périme le premier ; avec un lieu ou un appareil comme cible, seulement là."
         }
       }
     },
@@ -618,11 +618,11 @@
     },
     "suggest_recipes": {
       "name": "Proposer des recettes",
-      "description": "Demande à l'IA des idées de recettes qui utilisent les boîtes dont la date est proche. Renvoie les recettes et un court résumé. Nécessite l'intégration « AI Task » ; seuls le contenu, la quantité, les jours restants et le lieu de stockage sont envoyés. Les boîtes périmées sont laissées de côté.",
+      "description": "Demande à l'IA des idées de recettes qui utilisent les contenants dont la date est proche. Renvoie les recettes et un court résumé. Nécessite l'intégration « AI Task » ; seuls le contenu, la quantité, les jours restants et le lieu de stockage sont envoyés. Les contenants périmés sont laissés de côté.",
       "fields": {
         "days": {
           "name": "Jours à l'avance",
-          "description": "Utiliser les boîtes qui périment dans ce nombre de jours. Sans valeur, la période des paramètres s'applique."
+          "description": "Utiliser les contenants qui périment dans ce nombre de jours. Sans valeur, la période des paramètres s'applique."
         },
         "servings": {
           "name": "Personnes",
@@ -633,12 +633,12 @@
           "description": "Combien d'idées demander (1–5)."
         },
         "all_containers": {
-          "name": "Toutes les boîtes",
-          "description": "Sans période : utiliser toutes les boîtes remplies, aussi celles sans date (jamais les périmées)."
+          "name": "Tous les contenants",
+          "description": "Sans période : utiliser tous les contenants remplis, aussi ceux sans date (jamais les périmés)."
         },
         "containers": {
-          "name": "Boîtes",
-          "description": "Utiliser exactement ces boîtes (appareils), quelle que soit leur date. Les boîtes périmées et vides ne sont jamais utilisées."
+          "name": "Contenants",
+          "description": "Utiliser exactement ces contenants (appareils), quelle que soit leur date. Les contenants périmés et vides ne sont jamais utilisés."
         }
       }
     },
@@ -730,7 +730,7 @@
         },
         "grams": {
           "name": "Grammes",
-          "description": "Quantité exacte en grammes ou ml (pas de 0,1), des paquets et boîtes dont la quantité est connue : d'abord le paquet entamé, puis le suivant est entamé. De « Genuss / Hobby » uniquement pour les administrateurs."
+          "description": "Quantité exacte en grammes ou ml (pas de 0,1), des paquets et contenants dont la quantité est connue : d'abord le paquet entamé, puis le suivant est entamé. De « Genuss / Hobby » uniquement pour les administrateurs."
         },
         "note": {
           "name": "Note",
@@ -767,12 +767,12 @@
           "description": "Date (vide = estimation)."
         },
         "area_id": {
-          "name": "Pièce",
+          "name": "Lieu",
           "description": "Où (vide = place habituelle)."
         },
         "compartment": {
           "name": "Compartiment",
-          "description": "Compartiment de la pièce."
+          "description": "Compartiment du lieu."
         }
       }
     },
@@ -837,12 +837,12 @@
           "description": "Nom tel que prononcé (p. ex. lait, le ketchup)."
         },
         "container": {
-          "name": "Boîte",
-          "description": "Nom ou numéro d'une boîte (p. ex. boîte 3)."
+          "name": "Contenant",
+          "description": "Nom ou numéro d'un contenant (p. ex. contenant 3)."
         },
         "content": {
           "name": "Contenu",
-          "description": "Ce qui a été mis dans la boîte."
+          "description": "Ce qui a été mis dans le contenant."
         },
         "place": {
           "name": "Endroit",
@@ -862,11 +862,11 @@
         },
         "satellite": {
           "name": "Satellite",
-          "description": "Le satellite Assist qui l'a entendu : il pose les questions de suivi, « ici » est sa pièce (depuis 7.5)."
+          "description": "Le satellite Assist qui l'a entendu : il pose les questions de suivi, « ici » est son lieu (depuis 7.5)."
         },
         "device_id": {
           "name": "Appareil",
-          "description": "L'appareil qui l'a entendu : « ici » est sa pièce."
+          "description": "L'appareil qui l'a entendu : « ici » est son lieu."
         },
         "day": {
           "name": "Jour",
@@ -876,19 +876,19 @@
     },
     "get_stock": {
       "name": "Obtenir le stock",
-      "description": "Renvoie le stock pour les extensions, tableaux et automatisations : par produit et marque les paquets, grammes (ml pour les liquides) et la quantité par pièce. Sans étendue, seulement « Genuss / Hobby ». Administrateurs uniquement.",
+      "description": "Renvoie le stock pour les extensions, tableaux et automatisations : par produit et marque les paquets, grammes (ml pour les liquides) et la quantité par lieu. Sans étendue, seulement « Genuss / Hobby ». Administrateurs uniquement.",
       "fields": {
         "product": {
           "name": "Produit",
           "description": "Seulement les produits comme celui-ci (approximatif)."
         },
         "area_id": {
-          "name": "Pièce",
-          "description": "Seulement cette pièce."
+          "name": "Lieu",
+          "description": "Seulement ce lieu."
         },
         "empty": {
-          "name": "Boîtes vides",
-          "description": "Ajoute une liste « empty » : les boîtes vides dans les pièces concernées – cibles possibles de larder.transfer."
+          "name": "Contenants vides",
+          "description": "Ajoute une liste « empty » : les contenants vides dans les lieux concernés – cibles possibles de larder.transfer."
         },
         "scope": {
           "name": "Étendue",
@@ -922,7 +922,7 @@
     },
     "set_weight": {
       "name": "Définir les poids et le niveau",
-      "description": "Poids à vide (tare), poids avec le contenu (brut) et contenu (net) d'un paquet ou d'une boîte – deux suffisent, le troisième est calculé. Aussi le reste d'un paquet entamé : en quantité, en pourcentage ou en poids pesé (reste = pesé − poids à vide). Le poids à vide est retenu pour le prochain paquet du produit.",
+      "description": "Poids à vide (tare), poids avec le contenu (brut) et contenu (net) d'un paquet ou d'un contenant – deux suffisent, le troisième est calculé. Aussi le reste d'un paquet entamé : en quantité, en pourcentage ou en poids pesé (reste = pesé − poids à vide). Le poids à vide est retenu pour le prochain paquet du produit.",
       "fields": {
         "product": {
           "name": "Produit",
@@ -930,7 +930,7 @@
         },
         "device_id": {
           "name": "Entrée",
-          "description": "Un paquet ou une boîte précis au lieu du produit."
+          "description": "Un paquet ou un contenant précis au lieu du produit."
         },
         "area_id": {
           "name": "Zone",
@@ -938,7 +938,7 @@
         },
         "tare": {
           "name": "Poids à vide",
-          "description": "Poids du paquet ou de la boîte vide en grammes."
+          "description": "Poids du paquet ou du contenant vide en grammes."
         },
         "gross": {
           "name": "Poids avec contenu",
@@ -972,7 +972,7 @@
         },
         "area_id": {
           "name": "Zone",
-          "description": "Seulement cette pièce."
+          "description": "Seulement ce lieu."
         },
         "since": {
           "name": "Depuis",
@@ -990,15 +990,15 @@
     },
     "transfer": {
       "name": "Transvaser une partie",
-      "description": "Déplace une quantité en g ou ml d'un paquet, d'un sachet ou d'une boîte vers une boîte. Ne compte pas comme consommation ; une entrée dans le journal, annulable avec larder.undo. S'il n'y en a pas assez ou si la cible ne convient pas, rien ne change. Avec « Genuss / Hobby », réservé aux administrateurs.",
+      "description": "Déplace une quantité en g ou ml d'un paquet, d'un sachet ou d'un contenant vers un contenant. Ne compte pas comme consommation ; une entrée dans le journal, annulable avec larder.undo. S'il n'y en a pas assez ou si la cible ne convient pas, rien ne change. Avec « Genuss / Hobby », réservé aux administrateurs.",
       "fields": {
         "source": {
           "name": "Source",
-          "description": "Paquet, sachet ou boîte dont la quantité en g ou ml est connue."
+          "description": "Paquet, sachet ou contenant dont la quantité en g ou ml est connue."
         },
         "target": {
           "name": "Cible",
-          "description": "Une boîte : vide, ou contenant déjà le même produit dans la même unité."
+          "description": "Un contenant : vide, ou contenant déjà le même produit dans la même unité."
         },
         "amount": {
           "name": "Quantité",
@@ -1142,7 +1142,7 @@
         "have": "Est-ce qu'on a … ?",
         "where": "Où est … ?",
         "expiring": "Qu'est-ce qui périme bientôt ?",
-        "container": "Qu'y a-t-il dans la boîte … ?",
+        "container": "Qu'y a-t-il dans le contenant … ?",
         "cook_today": "Qu'est-ce que je cuisine aujourd'hui ?",
         "running_low": "Qu'est-ce qui va manquer ?",
         "shopping_list": "Qu'y a-t-il sur la liste de courses ?",
@@ -1150,7 +1150,7 @@
         "thrown_away": "… jeté",
         "opened": "… entamé",
         "add_to_list": "… sur la liste de courses",
-        "fill": "Remplir la boîte … avec …",
+        "fill": "Remplir le contenant … avec …",
         "cook_next": "Mode cuisine : étape suivante",
         "cook_back": "Mode cuisine : étape précédente",
         "cook_repeat": "Mode cuisine : répéter l'étape",
@@ -1183,12 +1183,12 @@
   },
   "issues": {
     "containers_without_area": {
-      "title": "Larder : boîtes sans pièce",
+      "title": "Larder : contenants sans lieu",
       "fix_flow": {
         "step": {
           "area": {
-            "title": "Attribuer des pièces",
-            "description": "Choisissez la pièce où se trouve chaque boîte. Les boîtes laissées vides restent sans pièce.\n\n{containers}\n\n**ouvrir** mène directement à la boîte dans le tableau de bord."
+            "title": "Attribuer des lieux",
+            "description": "Choisissez le lieu où se trouve chaque contenant. Les contenants laissés vides restent sans lieu.\n\n{containers}\n\n**ouvrir** mène directement au contenant dans le tableau de bord."
           }
         },
         "abort": {
@@ -1197,7 +1197,7 @@
       }
     },
     "filled_without_best_before": {
-      "title": "Larder : boîtes remplies sans date",
+      "title": "Larder : contenants remplis sans date",
       "fix_flow": {
         "step": {
           "estimate": {
@@ -1206,7 +1206,7 @@
           },
           "estimate_left": {
             "title": "Encore sans date",
-            "description": "L'estimation ne connaît pas de date pour ceux-ci (contenu inconnu ou sans pièce, par ex.). **ouvrir** mène directement à la boîte dans le tableau de bord :\n\n{containers}"
+            "description": "L'estimation ne connaît pas de date pour ceux-ci (contenu inconnu ou sans lieu, par ex.). **ouvrir** mène directement au contenant dans le tableau de bord :\n\n{containers}"
           }
         },
         "abort": {
@@ -1215,14 +1215,14 @@
       }
     },
     "long_expired": {
-      "title": "Larder : boîtes périmées depuis plus de {days} jours",
+      "title": "Larder : contenants périmés depuis plus de {days} jours",
       "fix_flow": {
         "step": {
           "empty": {
-            "title": "Vider les boîtes périmées",
-            "description": "Les boîtes cochées sont vidées et notées comme jetées dans l'historique.\n\n{containers}\n\n**ouvrir** mène directement à la boîte dans le tableau de bord si tu préfères vérifier là-bas.",
+            "title": "Vider les contenants périmés",
+            "description": "Les contenants cochés sont vidés et notés comme jetés dans l'historique.\n\n{containers}\n\n**ouvrir** mène directement au contenant dans le tableau de bord si tu préfères vérifier là-bas.",
             "data": {
-              "containers": "Boîtes"
+              "containers": "Contenants"
             }
           }
         },
@@ -1233,15 +1233,15 @@
     },
     "temperature_too_high": {
       "title": "Larder : {area} est trop chaud",
-      "description": "**{area}** est à {temperature} °C, au-dessus de {limit} °C depuis au moins {minutes} minutes. Boîtes concernées :\n\n{containers}\n\nVérifiez si la porte est ouverte ou si l'appareil est en panne. L'indication disparaît dès qu'il fait de nouveau assez froid."
+      "description": "**{area}** est à {temperature} °C, au-dessus de {limit} °C depuis au moins {minutes} minutes. Contenants concernés :\n\n{containers}\n\nVérifiez si la porte est ouverte ou si l'appareil est en panne. L'indication disparaît dès qu'il fait de nouveau assez froid."
     },
     "area_scopes": {
-      "title": "Larder 4.0 : attribuer les pièces à l'alimentation et à l'entretien",
+      "title": "Larder 4.0 : attribuer les lieux à l'alimentation et à l'entretien",
       "fix_flow": {
         "step": {
           "scopes": {
-            "title": "Attribuer des pièces",
-            "description": "La version 4.0 ajoute les articles d'entretien. Une pièce sert à l'alimentation, à l'entretien ou aux deux – réglé par des étiquettes supplémentaires (`Larder: Food`, `Larder: Household`, depuis 4.4 `Larder: Pharmacy`). Larder peut attribuer automatiquement les pièces sans ambiguïté :\n\n{areas}\n\nLes étiquettes sont seulement ajoutées ; les étiquettes existantes (par ex. `Larder: Freezer` avec température et durée de stockage) restent telles quelles. Toutes les autres pièces Larder servent aux deux et peuvent être changées dans le tableau de bord sous Pièces."
+            "title": "Attribuer des lieux",
+            "description": "La version 4.0 ajoute les articles d'entretien. Un lieu sert à l'alimentation, à l'entretien ou aux deux – réglé par des étiquettes supplémentaires (`Larder: Food`, `Larder: Household`, depuis 4.4 `Larder: Pharmacy`). Larder peut attribuer automatiquement les lieux sans ambiguïté :\n\n{areas}\n\nLes étiquettes sont seulement ajoutées ; les étiquettes existantes (par ex. `Larder: Freezer` avec température et durée de stockage) restent telles quelles. Toutes les autres lieux Larder servent aux deux et peuvent être changées dans le tableau de bord sous Lieux."
           }
         },
         "abort": {

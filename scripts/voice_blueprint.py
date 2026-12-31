@@ -1,7 +1,7 @@
 """Generates blueprints/automation/larder/voice.yaml (sentences per intent and language): python scripts/voice_blueprint.py blueprints/automation/larder/voice.yaml"""
 import sys
 
-C = {"de": "(dose|box|behälter)", "en": "(box|container)", "fr": "(boîte|boite|bac)", "nl": "(bak|doos)"}
+C = {"de": "(dose|box|behälter)", "en": "(box|container)", "fr": "(boîte|boite|bac|contenant)", "nl": "(bak|doos)"}
 S = {
  "how_much": {
   "de": ["wie viel {product} (ist|sind|haben wir) [noch] [da]", "wie viel ist [noch] von {product} [da|übrig]", "wie viel {product} ist noch übrig"],

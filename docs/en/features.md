@@ -50,7 +50,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 - [stocktake](stocktake.md#stocktake), also in a weekly rhythm, and a printable contents list
 - long untouched packs in data care
 - report products to Open Food Facts 🔑
-- [Genuss / Hobby](areas.md#genuss--hobby): an area of its own, hidden by default, for wine, tobacco or spirits
+- [Genuss / Hobby](areas.md#genuss--hobby): a place of its own, hidden by default, for wine, tobacco or spirits
 
 ## 🛒 Shopping
 
@@ -103,7 +103,7 @@ More: [Larder by voice](voice.md#larder-by-voice)
 ## 🔔 Notifications and automations
 
 - [blueprints](notifications.md#notifications-which-blueprint-for-what) for the daily summary, alerts, reviews, what ends soon, a morning announcement, the fridge door and more
-- quick access for widgets and NFC tags (tag on the fridge → put away)
+- fixed links for widget, shortcut and NFC tag (tag on the fridge → put away)
 - [too warm or a power cut](notifications.md#too-warm-and-power-cut): what can stay, what to use today and what to throw away
 - an own calendar, sensors and cards
 - actions [for your own automations](automations.md#for-automations)
