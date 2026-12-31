@@ -1805,21 +1805,22 @@ export class LarderDashboard extends HTMLElement {
       const filled = chosen.filter((r) => r.content !== "").length;
       button("empty-selected", `🗑 ${t.selectEmpty(filled)}`, () => this.openEmptyDialog([...this._selected]), { disabled: !filled });
     }
-    if (isAdmin(this._hass)) {
-      // 6.9.1 (#240): move several entries – empty or filled – to another area and compartment
-      button("move-selected", `📍 ${t.moveSelected}`, () => this.openMovePlaces([...this._selected]), { disabled: !chosen.length });
-    }
+    // 6.9.1 (#240): move several entries – empty or filled – to another area and compartment; 7.56 (#510): for everyone
+    button("move-selected", `📍 ${t.moveSelected}`, () => this.openMovePlaces([...this._selected]), { disabled: !chosen.some((r) => this._canMove(r)) });
     button("labels-selected", `🖨 ${t.selectLabels}`, () => this.openLabelDialog([...this._selected]), { disabled: !chosen.length });
     button("select-done", t.selectDone, () => this.stopSelecting(), { primary: true });
     return bar;
   }
 
   /** 6.9.1 (#240): area and compartment for several entries at once, without filling or emptying them. */
+  _canMove(row) {
+    return isAdmin(this._hass) || row.kind !== "voucher"; // a voucher has no place that Larder may set for others
+  }
+
   openMovePlaces(ids) {
     const hass = this._hass;
     const t = texts(hass);
-    if (!isAdmin(hass) || !ids.length) return;
-    const rows = this._rows().filter((r) => ids.includes(r.id));
+    const rows = this._rows().filter((r) => ids.includes(r.id) && this._canMove(r));
     if (!rows.length) return;
     const area = el("select");
     area.dataset.f = "move-area";
@@ -1863,6 +1864,13 @@ export class LarderDashboard extends HTMLElement {
       const comp = compartment.value.trim();
       try {
         for (const row of rows) {
+          if (!isAdmin(hass)) {
+            // only administrators may change a device in Home Assistant, so Larder moves it (the whole entry)
+            if ((row.areaId || "") !== area.value || (row.compartment || "") !== comp) {
+              await hass.callWS({ type: `${DOMAIN}/pack_move`, device_id: row.id, count: 9999, area_id: area.value || null, compartment: comp });
+            }
+            continue;
+          }
           if ((row.areaId || "") !== area.value) {
             await hass.callWS({ type: "config/device_registry/update", device_id: row.id, area_id: area.value || null });
           }

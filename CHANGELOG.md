@@ -3,6 +3,14 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.56.0
+
+Block 141: everyone moves containers, and large text fits (#510).
+
+- **📍 Move containers** is now open to everyone in the household, no longer only to administrators: on the card, with *☑ Select → Move*, with *Only move (stays empty)* and when you store leftovers.
+- **Large text:** cards, loyalty cards, the household members, the estimates and the diagnosis no longer stick out at the side; long page titles are shortened instead of pushing the buttons away.
+- **Label printing:** the preview no longer makes the dialog scroll sideways.
+
 ## 7.55.0
 
 Block 140: set it where you need it, and a push for one product (#509).

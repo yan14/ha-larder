@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.56:** **📍 Everyone moves containers**, not only administrators, and large text fits on every page.
+>
 > **7.55:** **🔔 Tell me when it runs low** – a push for single products, and ⚙ settings where you need them.
 >
 > **7.54:** **🧹 Clear again** – the list first, 📤 Take out, your own start page, search and favourites under *More*.
->
-> **7.53:** **🧪 User test** – messages always in view, *What is missing?* in recipes and taking back a tick in the shop.
 
 All versions: [changelog](CHANGELOG.md).
 

@@ -1084,7 +1084,7 @@ export function installRecipes(Dashboard, deps) {
     const chips = el("div", "chips");
     // 7.55 (#509): the container goes somewhere else than where it stood empty
     const place = el("select");
-    if (empties.length && isAdmin(this._hass)) {
+    if (empties.length) {
       place.dataset.f = "leftover-place";
       for (const a of [{ id: "", name: inplaceTexts(this._hass).placeKeep }, ...listAreas(this._hass, this._classic.larderLabel, null, "food")]) {
         const option = el("option", "", a.name);

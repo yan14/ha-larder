@@ -213,7 +213,7 @@ Only the place changes – contents, amount and date stay, an empty container st
 - **Several at once:** **Larder → ☑ Select** (or a long press on a tile), tap the entries, **📍 Move**, choose area and compartment. The compartments already used in the area show as chips below.
 - **One empty container:** tapping it opens the fill dialog; at the bottom is **📍 Only move (stays empty)**.
 - **Splitting packs:** on the card of a pack **Move** can move just a part (e.g. 2 of 6 into the basement).
-- Moving is for administrators, because it changes the area in Home Assistant.
+- Everyone in the household can move things (containers since 7.56); only administrators move vouchers.
 
 ## Product pictures
 

@@ -213,7 +213,7 @@ Nur der Ort ändert sich – Inhalt, Menge und MHD bleiben, eine leere Dose blei
 - **Mehrere auf einmal:** **Vorrat → ☑ Auswählen** (oder lange auf eine Kachel drücken), Einträge antippen, **📍 Umräumen**, Bereich und Fach wählen. Die schon benutzten Fächer des Bereichs stehen als Chips darunter.
 - **Eine leere Dose:** Antippen öffnet den Befüll-Dialog; unten steht **📍 Nur umräumen (bleibt leer)**.
 - **Packungen teilen:** Auf der Karte einer Packung verschiebt **Verschieben** auch nur einen Teil (z. B. 2 von 6 in den Keller).
-- Umräumen dürfen Administratoren, weil es den Bereich in Home Assistant ändert.
+- Umräumen darf jeder im Haushalt (Dosen seit 7.56); Gutscheine räumen nur Administratoren um.
 
 ## Produktbilder
 

@@ -53,7 +53,7 @@ Eine Leiste unten wechselt zwischen fünf Seiten: **Start · Vorrat · Einkaufen
 <img src="../images/dashboard-estimates-de.png" width="250" alt="Gemerkte Schätzungen">
 </p>
 
-Das Dashboard ist für alle Nutzer sichtbar; nur **Administratoren** können Dosen hinzufügen, Bereiche ändern, die Auswahl nutzen und die Schätzungen sehen (dieselbe Einschränkung wie in den Einstellungen). Alle anderen sehen solche Knöpfe gar nicht, statt erst nach dem Tippen zu erfahren, dass sie nicht dürfen (seit 6.38 automatisch geprüft): Sie buchen, kaufen ein, legen Packungen, Beutel und Haushaltsartikel an, kochen nach Rezept und beobachten Produkte; die ✨-Knöpfe bekommen sie mit [*KI für alle im Haushalt*](best-before.md#wer-die-ki-nutzen-darf). Es ist kein klassisches Lovelace-Dashboard und lässt sich nicht mit dem Karten-Editor bearbeiten.
+Das Dashboard ist für alle Nutzer sichtbar; nur **Administratoren** können Dosen hinzufügen, Bereiche ändern und die Schätzungen sehen (dieselbe Einschränkung wie in den Einstellungen). Alle anderen sehen solche Knöpfe gar nicht, statt erst nach dem Tippen zu erfahren, dass sie nicht dürfen (seit 6.38 automatisch geprüft): Sie buchen, kaufen ein, legen Packungen, Beutel und Haushaltsartikel an, kochen nach Rezept und beobachten Produkte; die ✨-Knöpfe bekommen sie mit [*KI für alle im Haushalt*](best-before.md#wer-die-ki-nutzen-darf). Es ist kein klassisches Lovelace-Dashboard und lässt sich nicht mit dem Karten-Editor bearbeiten.
 
 **Links ins Dashboard** (für Scans und Benachrichtigungen, auch für eigene Automationen): `/larder?open=<Geräte-ID>` öffnet eine Dose (eine leere mit dem Befüll-Dialog), `/larder?cc=<ID der Dose>` macht dasselbe über die ID der Dose und zählt als Scan, `/larder?add=<Code>` öffnet den Hinzufügen-Dialog mit dem Code, `/larder?view=recipes` (oder `start`, `containers`, `areas`, `categories`) öffnet eine Seite.
 
@@ -62,7 +62,7 @@ Das Dashboard ist für alle Nutzer sichtbar; nur **Administratoren** können Dos
 **☑ Auswählen** in der Zeile **⚙** auf der Seite **Vorrat** oder der Rezeptseite, oder langes Drücken auf eine Kachel, schaltet in die Auswahl: Dosen antippen wählt sie aus, **Alle** wählt alles Angezeigte. Die Leiste unten bietet dann
 
 - **Befüllen (n)** (Administratoren): befüllt alle gewählten *leeren* Dosen auf einmal mit demselben Inhalt, Vakuum, Befüllt am und MHD, z. B. nach dem Vorkochen oder dem Einkauf. Die Menge gilt pro Dose. Ist die Schätzung aktiv, bekommt jede Dose ihre eigene.
-- **📍 Umräumen** (Administratoren, seit 6.9.1): setzt Bereich und Fach aller gewählten Einträge – leere Dosen bleiben leer, Inhalt und MHD bleiben. Eine einzelne leere Dose geht auch über **📍 Nur umräumen (bleibt leer)** im Befüll-Dialog.
+- **📍 Umräumen** (seit 6.9.1, seit 7.56 für alle im Haushalt): setzt Bereich und Fach aller gewählten Einträge – leere Dosen bleiben leer, Inhalt und MHD bleiben. Eine einzelne leere Dose geht auch über **📍 Nur umräumen (bleibt leer)** im Befüll-Dialog.
 - **✨ Rezeptideen**: fragt die KI nach Rezepten mit genau den gewählten *befüllten* Dosen, egal wann sie ablaufen (abgelaufene bleiben trotzdem draußen).
 - **🗑 Leeren (n)** (Administratoren): leert die gewählten gefüllten Dosen, nachdem es **Gegessen** oder **Weggeworfen** gefragt hat (für den Verlauf).
 - **🖨 Etiketten**: ein [A4-Etikettenbogen](scanning.md#etikettenbogen) mit den QR-Codes der gewählten Dosen.

@@ -136,10 +136,10 @@ async def test_a_container_moves_as_a_whole(hass: HomeAssistant, hass_ws_client,
     res = await _ws(hass, hass_ws_client, type="larder/pack_move", device_id=device.id, count=1, area_id=area.id, compartment="Regal")
     assert res["result"]["moved"] == 1
     assert dr.async_get(hass).async_get(device.id).area_id == area.id
-    client = await hass_ws_client(hass, hass_read_only_access_token)  # as before: only administrators
-    await client.send_json({"id": 1, "type": "larder/pack_move", "device_id": device.id, "count": 1, "area_id": None})
-    assert (await client.receive_json())["error"]["code"] == "unauthorized"
-    assert dr.async_get(hass).async_get(device.id).area_id == area.id
+    client = await hass_ws_client(hass, hass_read_only_access_token)  # since 7.56 (#510) everyone in the household
+    await client.send_json({"id": 1, "type": "larder/pack_move", "device_id": device.id, "count": 9999, "area_id": None})
+    assert (await client.receive_json())["result"]["moved"] == 1
+    assert dr.async_get(hass).async_get(device.id).area_id is None
 
 
 def test_where_the_batteries_are(hass: HomeAssistant) -> None:

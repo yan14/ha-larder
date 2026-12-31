@@ -13,6 +13,14 @@ npm install
 npm test        # tests for the frontend (jsdom)
 ```
 
+`tests/browser/` opens the online demo in WebKit (the engine of Safari and of the iPhone app) at the size of an iPhone and in Chrome: every page and dialog fits, also with large text, scrolling, rotating, date fields, shopping without a connection. It runs with every push; its screenshots of the main pages, light and dark, are attached to the run (*Actions → Validate → screenshots*). Locally:
+
+```
+cd tests/browser
+npm install && npx playwright install webkit chromium
+npm test
+```
+
 `python3 scripts/doc_toc.py` rewrites the tables of contents of the docs, `python3 scripts/check_docs.py` checks their links. Texts and docs exist in German and English; the dashboard also in French and Dutch.
 
 ## Structure

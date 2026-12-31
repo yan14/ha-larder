@@ -217,10 +217,6 @@ test("a container moves as a whole, and leftovers can go somewhere else", async 
   await settle();
   assert.deepEqual([last("pack_move").device_id, last("pack_move").area_id], [empty.id, other]);
   assert.deepEqual(opened, [empty.id]);
-  const anna = mount(kitchen({}, { admin: false }).hass); // only administrators move containers
-  await settle();
-  anna.openLeftovers("Lasagne");
-  assert.equal(f(anna, "leftover-place"), null);
 });
 
 test("export: how to back up everything", async () => {

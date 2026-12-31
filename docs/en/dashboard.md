@@ -53,7 +53,7 @@ A bar at the bottom switches between five pages: **Start · Larder · Shopping �
 <img src="../images/dashboard-estimates-en.png" width="250" alt="Remembered estimates">
 </p>
 
-The dashboard is visible to all users; only **administrators** can add containers, change areas, use the selection and see the estimates (the same restriction as in the settings). Everyone else does not see such buttons at all instead of learning after a tap that they may not (checked automatically since 6.38): they book, shop, add packs, bags and household items, cook from recipes and watch products; they get the ✨ buttons with [*AI for everyone in the household*](best-before.md#who-may-use-the-ai). It is not a classic Lovelace dashboard and cannot be edited with the card editor.
+The dashboard is visible to all users; only **administrators** can add containers, change areas and see the estimates (the same restriction as in the settings). Everyone else does not see such buttons at all instead of learning after a tap that they may not (checked automatically since 6.38): they book, shop, add packs, bags and household items, cook from recipes and watch products; they get the ✨ buttons with [*AI for everyone in the household*](best-before.md#who-may-use-the-ai). It is not a classic Lovelace dashboard and cannot be edited with the card editor.
 
 **Links into the dashboard** (used by scans and notifications, also for your own automations): `/larder?open=<device id>` opens a container (an empty one with the fill dialog), `/larder?cc=<container id>` does the same by container ID and counts as a scan, `/larder?add=<code>` opens the add dialog with the code, `/larder?view=recipes` (or `start`, `containers`, `areas`, `categories`) opens a page.
 
@@ -62,7 +62,7 @@ The dashboard is visible to all users; only **administrators** can add container
 **☑ Select** in the **⚙** line on the **Larder** page or on the recipe page, or a long press on a tile, switches to selection: tap containers to select them, **All** selects everything shown. The bar at the bottom then offers
 
 - **Fill (n)** (administrators): fills all selected *empty* containers at once with the same contents, vacuum, filled-on date and best-before date, for example after cooking a big batch or after shopping. Quantity counts per container. With the estimate switched on, each container gets its own estimate.
-- **📍 Move** (administrators, since 6.9.1): sets area and compartment of all selected entries – empty containers stay empty, contents and date stay. A single empty container also goes through **📍 Only move (stays empty)** in the fill dialog.
+- **📍 Move** (since 6.9.1, since 7.56 for everyone in the household): sets area and compartment of all selected entries – empty containers stay empty, contents and date stay. A single empty container also goes through **📍 Only move (stays empty)** in the fill dialog.
 - **✨ Recipe ideas**: asks the AI for recipes that use exactly the selected *filled* containers, whatever their best-before date (expired ones are still left out).
 - **🗑 Empty (n)** (administrators): empties the selected filled containers after asking **Eaten** or **Thrown away** (for the history).
 - **🖨 Labels**: an [A4 label sheet](scanning.md#label-sheet) with the QR codes of the selected containers.
