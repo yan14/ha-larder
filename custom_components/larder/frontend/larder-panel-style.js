@@ -13,7 +13,7 @@ export const STYLE = `
   h2.area { font-size: 15px; font-weight: 500; margin: 20px 4px 8px; color: var(--secondary-text-color);
     text-transform: uppercase; letter-spacing: .04em; }
   h2.area:first-child { margin-top: 4px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 16px; }
   .card { background: var(--card-background-color, #fff); border-radius: var(--ha-card-border-radius, 12px);
     box-shadow: var(--ha-card-box-shadow, 0 1px 3px rgba(0,0,0,.2)); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .card .head { display: flex; align-items: baseline; gap: 8px; }
@@ -276,7 +276,7 @@ export const STYLE = `
   details.more > summary { cursor: pointer; color: var(--primary-color); font-size: 14px; }
   details.more[open] > summary { margin-bottom: 4px; }
   details.more > * + * { margin-top: 10px; }
-  details.more select.convert { align-self: flex-start; font: inherit; font-size: 15px; min-height: 40px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  details.more select.convert { max-width: 100%; box-sizing: border-box; align-self: flex-start; font: inherit; font-size: 15px; min-height: 40px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
   details.more select.convert[hidden] { display: none; }
   /* 5.1: date from a photo, product history */
   .bbrow button.datephoto { flex: 0 0 auto; font-size: 18px; padding: 4px 8px; border-radius: 8px; cursor: pointer;

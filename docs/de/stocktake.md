@@ -27,7 +27,7 @@ Zählen, was wirklich da ist, Bereich für Bereich. Gebucht wird erst am Ende.
 Über der Liste:
 
 - **📷 Scannen** (Home Assistant App) zählt: dreimal scannen sind drei Stück, die Zeile zeigt *2 von 3 gezählt*, und **Nur 2 da** übernimmt das. Der Scanner bleibt offen; was eine Antwort braucht, fragt Larder danach: Liegt das Produkt laut Larder woanders, kannst du es **hierher umbuchen** oder **zusätzlich eintragen**, Unbekanntes legst du gleich an. QR-Codes und NFC-Tags haken ab.
-- **☑ Auswählen** lagert mehrere Einträge auf einmal um, von jedem auch nur einen Teil. Dosen lagern nur Administratoren um.
+- **☑ Auswählen** lagert mehrere Einträge auf einmal um, von jedem auch nur einen Teil. Seit 7.56 lagern alle im Haushalt auch Dosen um.
 - **＋ Fehlt hier** trägt ein, was da ist, aber nicht in Larder steht: ein bekanntes Produkt (Marke, Größe, Strichcode und Preis kommen mit) oder ein neues.
 
 Jede Buchung lässt sich in der Meldung mit **↩ Rückgängig** zurücknehmen. **🏷 Fach-Tag** gibt dem Fach einen eigenen [NFC-Tag oder ein QR-Etikett](scanning.md#fächer): Später scannen öffnet das Fach, um etwas zu entnehmen oder die Inventur zu starten.

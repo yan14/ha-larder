@@ -240,10 +240,12 @@ export const STYLE = `
   .dialog .labelgroup legend { padding: 0 4px; font-size: 13px; color: var(--secondary-text-color); }
   .dialog .labelgroup label.check { min-height: 40px; margin: 0; }
   .dialog .labelgroup .hint { grid-column: 1 / -1; margin: 4px 0 0; }
-  .dialog img.labelpreview { display: block; max-width: 100%; max-height: 180px; margin: 8px auto; border: 1px solid var(--divider-color); border-radius: 6px; }
-  .dialog .personbox { border: 1px solid var(--divider-color); border-radius: 12px; margin: 8px 0; padding: 4px 12px 10px; }
+  .dialog img.labelpreview { display: block; box-sizing: border-box; max-width: 100%; max-height: 180px; margin: 8px auto; border: 1px solid var(--divider-color); border-radius: 6px; }
+  .dialog .personbox { min-width: 0; border: 1px solid var(--divider-color); border-radius: 12px; margin: 8px 0; padding: 4px 12px 10px; }
   .dialog .personbox label { margin: 6px 0; }
   .dialog .personbox legend { padding: 0 4px; font-weight: 500; }
+  .dialog .personbox select { max-width: 100%; }
+  .dialog .pricetable:has(.peopletable) { overflow-x: auto; }
   .dialog .peopletable caption { text-align: left; font-weight: 500; padding: 4px 0; }
   .dialog .peopletable th:not(:first-child), .dialog .peopletable td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
   .dialog .labellinks a { color: var(--primary-color); min-height: 32px; }
@@ -326,8 +328,8 @@ export const STYLE = `
   .cardnumber { font-family: monospace; font-size: 1.1em; letter-spacing: 0.05em; margin: 4px 0; }
   .voucherredeem { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
   .voucherredeem input { width: 7em; }
-  .cardrow { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--divider-color, #ddd); }
-  .cardrow .name { flex: 1; display: flex; flex-direction: column; }
+  .cardrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--divider-color, #ddd); }
+  .cardrow .name { flex: 1 1 110px; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; }
   .cardsource[hidden] { display: none; }
   /* 7.4 (Block 89): plan rules, seasonal calendar */
   .planrules { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; margin: 8px 0; }
@@ -665,10 +667,10 @@ export const STYLE = `
     background: var(--card-background-color, #fff); color: var(--primary-text-color); border: 1px solid var(--divider-color); }
   .stockgroupbox { display: flex; flex-direction: column; gap: 8px; }
   .groupmembers { display: flex; flex-direction: column; gap: 8px; }
-  .stocklist.columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
+  .stocklist.columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); align-items: start; }
   .stocklist.columns .stockgroupbox { grid-column: 1 / -1; padding: 8px; border-radius: 14px; border: 2px solid var(--primary-color);
     background: color-mix(in srgb, var(--primary-color) 6%, transparent); }
-  .stocklist.columns .groupmembers { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
+  .stocklist.columns .groupmembers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); align-items: start; }
   .stocklist.columns .stockitem.member { margin-left: 0; }
   .dialog > .dialogclose { position: sticky; top: -8px; align-self: flex-end; z-index: 2; margin: -10px -8px -42px 0; width: 32px; height: 32px;
     border-radius: 50%; border: 0; padding: 0; font: inherit; font-size: 16px; line-height: 32px; cursor: pointer; flex: 0 0 auto;

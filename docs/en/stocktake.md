@@ -27,7 +27,7 @@ Count what is really there, area by area. Nothing is booked before the end.
 Above the list:
 
 - **📷 Scan** (Home Assistant app) counts: three scans are three pieces, the row shows *2 of 3 counted*, and **Only 2 here** takes that over. The scanner stays open; what needs an answer is asked afterwards: when the product is somewhere else according to Larder you can **move it here** or **add it here as well**, unknown ones are added right away. QR codes and NFC tags tick off.
-- **☑ Select** moves several entries at once, or only a part of each. Only administrators move containers.
+- **☑ Select** moves several entries at once, or only a part of each. Since 7.56 everyone in the household moves containers too.
 - **＋ Missing here** adds what is there but not in Larder: a known product (brand, size, barcode and price come along) or a new one.
 
 Every booking can be taken back with **↩ Undo** in the message. **🏷 Compartment tag** gives the compartment its own [NFC tag or QR label](scanning.md#compartments): scanning it later opens the compartment to take something or start the stocktake.

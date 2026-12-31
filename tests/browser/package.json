@@ -1,0 +1,8 @@
+{
+  "name": "larder-browser-tests",
+  "private": true,
+  "type": "module",
+  "description": "Opens the online demo in the engines of Safari and Chrome (Playwright). Development only, not part of the integration.",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "1.66.1" }
+}
