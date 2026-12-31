@@ -173,7 +173,7 @@ test("#441: a saved recipe – translate into the system language, original back
   el._update();
   await flush();
   const button = () => $(el, 'main [data-role="recipe-translate"]');
-  assert.equal(button().textContent, "🌐 Nach Deutsch übersetzen");
+  assert.equal(button().textContent, "🌐 Auf Deutsch übersetzen");
   button().click();
   await flush();
   await flush();

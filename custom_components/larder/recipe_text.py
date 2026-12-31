@@ -65,10 +65,21 @@ def _is_ingredient(line: str) -> bool:
     return bool(_AMOUNT.match(text) or (_UNIT_WORD.search(text) and len(words) <= 8)) and len(words) <= 12 and not text.endswith(".")
 
 
+def _unfold(lines: list[str]) -> list[str]:
+    """7.58 (#512): "Pancakes: 250 g flour, 3 eggs, 500 ml milk. Stir and bake." in one line, as in a chat message."""
+    if len(lines) != 1 or not (match := re.match(r"^([^:.\d][^:.]{1,79}):\s+(.+)$", lines[0])):
+        return lines
+    first, *rest = re.split(r"(?<=[^\W\d_]{2})[.;]\s+(?=\S)", match.group(2))
+    items = [part.strip(" .") for part in re.split(r",\s+", first) if part.strip(" .")]
+    if len(items) < 2 or sum(_is_ingredient(part) for part in items) * 2 < len(items):
+        return lines
+    return [match.group(1).strip(), "Ingredients:", *items, *(["Steps:", *rest] if rest else [])]
+
+
 def parse_text(text: str) -> dict[str, Any] | None:
     """Title, servings, minutes, ingredients and steps – None when there is no recipe in it."""
     lines = [_clean(line) for line in str(text or "")[:MAX_TEXT].splitlines()]
-    lines = [line for line in lines if line]
+    lines = _unfold([line for line in lines if line])
     if not lines:
         return None
     title = ""

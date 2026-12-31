@@ -229,7 +229,8 @@ export function installCore(Dashboard, { el, DOMAIN, saveOptions }) {
     target.inputMode = "numeric";
     target.dataset.f = "core-target";
     const propose = (levels) => {
-      const wanted = probe ? probe.target : core ? core.recipe || (levels.length ? levels[levels.length - 1].c : null) : null;
+      const named = (core && core.recipe) || (session.steps || []).map((s) => s.core && s.core.recipe).find(Boolean); // 7.58 (#512): the recipe names it in another step
+      const wanted = probe ? probe.target : named ? named : core ? core.recipe || (levels.length ? levels[levels.length - 1].c : null) : null;
       if (wanted && !target.value) target.value = String(Math.round(toUnit(unit, wanted)));
     };
     propose((core && core.levels) || []);

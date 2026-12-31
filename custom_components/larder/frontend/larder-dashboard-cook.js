@@ -40,6 +40,7 @@ const TEXT = {
     batchNone: "Kein leerer Behälter da.",
     batchVariable: "variabel",
     batchSuggest: "Passende vorschlagen",
+    batchNoFit: "Vorschlagen geht nur mit einer Menge in ml und Behältern mit Größe. Wähle die Behälter selbst.",
     batchSplit: (n, list) => (n ? `${n} ${n === 1 ? "Behälter" : "Behälter"}: ${list}` : "Noch kein Behälter gewählt."),
     batchOver: (rest) => ` – ${rest} ml passen nicht hinein, noch einen Behälter wählen.`,
     batchNext: "Weiter zum Befüllen",
@@ -89,6 +90,7 @@ const TEXT = {
     batchNone: "No empty container.",
     batchVariable: "variable",
     batchSuggest: "Suggest fitting ones",
+    batchNoFit: "Suggesting needs an amount in ml and containers with a size. Choose the containers yourself.",
     batchSplit: (n, list) => (n ? `${n} ${n === 1 ? "container" : "containers"}: ${list}` : "No container chosen yet."),
     batchOver: (rest) => ` – ${rest} ml do not fit, choose another container.`,
     batchNext: "Continue to filling",
@@ -138,6 +140,7 @@ const TEXT = {
     batchNone: "Aucun contenant vide.",
     batchVariable: "variable",
     batchSuggest: "Proposer des contenants adaptés",
+    batchNoFit: "La proposition demande une quantité en ml et des contenants avec une taille. Choisissez les contenants vous-même.",
     batchSplit: (n, list) => (n ? `${n} ${n === 1 ? "contenant" : "contenants"} : ${list}` : "Aucun contenant choisi."),
     batchOver: (rest) => ` – ${rest} ml ne rentrent pas, choisissez un autre contenant.`,
     batchNext: "Continuer vers le remplissage",
@@ -187,6 +190,7 @@ const TEXT = {
     batchNone: "Geen lege doos.",
     batchVariable: "wisselend",
     batchSuggest: "Passende voorstellen",
+    batchNoFit: "Voorstellen kan alleen met een hoeveelheid in ml en dozen met een maat. Kies de dozen zelf.",
     batchSplit: (n, list) => (n ? `${n} ${n === 1 ? "doos" : "dozen"}: ${list}` : "Nog geen doos gekozen."),
     batchOver: (rest) => ` – ${rest} ml past niet, kies nog een doos.`,
     batchNext: "Verder naar vullen",
@@ -458,6 +462,9 @@ export function installCook(Dashboard, { el, isAdmin, DOMAIN }) {
     const suggest = button("", t.batchSuggest, () => {
       const want = parseInt(total.value, 10) || 0;
       const picks = unit.value === "milliliters" && want ? suggestContainers(want, options.filter((o) => o.size)) : [];
+      // 7.58 (#512): without a suggestion say why, and keep what was ticked
+      error.textContent = picks.length ? "" : t.batchNoFit;
+      if (!picks.length) return;
       for (const o of options) o.box.checked = picks.includes(o);
       sync();
     });

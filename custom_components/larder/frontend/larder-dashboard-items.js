@@ -20,7 +20,7 @@ const TEXT = {
     shopListHint: "Hier landet das Produkt, wenn es ausgeht. „Standardliste“ ist die Liste aus den Einstellungen.",
     howTitle: "So funktioniert Larder",
     howIntro: "Alles, was du lagerst, ist ein Eintrag mit Inhalt, Ort und MHD. Larder schätzt das MHD, sortiert nach Ablauf und setzt Leeres auf die Einkaufsliste. Es gibt diese Arten:",
-    howEnd: "Tipp: Einfach anfangen – mit ＋ Hinzufügen oder 📥 Einkauf einräumen. Orte und Einstellungen lassen sich jederzeit ändern.",
+    howEnd: "Tipp: Einfach anfangen – mit ＋ Neu oder 📥 Einkauf einräumen. Orte und Einstellungen lassen sich jederzeit ändern.",
     putAwayName: "Name (Obst, Brot …)",
     putAwayAddName: "Name hinzufügen",
     addTitle: "Was möchtest du anlegen?",
@@ -270,7 +270,7 @@ const TEXT = {
     shopListHint: "This is where the product goes when it runs out. “Default list” is the list from the settings.",
     howTitle: "How Larder works",
     howIntro: "Everything you store is an entry with contents, place and best-before date. Larder estimates the date, sorts by expiry and puts what runs out on the shopping list. There are these kinds:",
-    howEnd: "Tip: just start – with ＋ Add or 📥 Put the shopping away. Places and settings can be changed any time.",
+    howEnd: "Tip: just start – with ＋ New or 📥 Put the shopping away. Places and settings can be changed any time.",
     putAwayName: "Name (fruit, bread …)",
     putAwayAddName: "Add name",
     addTitle: "What do you want to add?",
@@ -792,7 +792,7 @@ const TEXT = {
     kindVoucher: "Tegoedbon",
     kindVoucherHint: "Met waarde en vervaldatum – zodat er geen ongebruikt verloopt",
     kindLeisure: "Genot / hobby",
-    kindLeisureHint: "Gaat naar een genotruimte, bijv. wijn, shishatabak, knutselspullen",
+    kindLeisureHint: "Gaat naar een genotplek, bijv. wijn, shishatabak, knutselspullen",
     leisureArea: (name) => `Kies nog de genotruimte voor "${name}".`,
     kindMedicine: "Medicijn",
     kindMedicineHint: "Met vervaldatum, bijv. ibuprofen, neusspray, pleisters",
@@ -1196,7 +1196,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
         ev.currentTarget.disabled = true;
         await this._takeOne(entry, outcome);
         this._closeDialog();
-        this.showNotice(done(placeName(entry, t)), this.whyActions(res.name, outcome, entry.device_id)); // 7.22 (#434)
+        this.showNotice(done(placeName(entry, t)), [...this.undoAction({ deviceId: entry.device_id, content: res.name }), ...(this.whyActions(res.name, outcome, entry.device_id) || [])]); // 7.22 (#434); 7.58 (#512): undo
         if (this._view === "stock") this.loadStock();
       };
       const used = button(i === 0 ? "primary" : "", hh ? t.codeUsedPiece : t.codeUsed, take("eaten", hh ? t.codeUsedPieceDone : t.codeUsedDone));
@@ -2923,11 +2923,11 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       try {
         const msg = { type: `${DOMAIN}/pack_move`, device_id: deviceId, count: n, compartment: compartment.value.trim() };
         msg.area_id = area.value || null;
-        await hass.callWS(msg);
+        const moved = await hass.callWS(msg);
         rememberCompartment(area.value, msg.compartment);
         const place = [area.value ? area.options[area.selectedIndex].textContent : t.noArea, compartment.value.trim()].filter(Boolean).join(" · ");
         this._closeDialog();
-        this.showNotice(t.moveDone(n, place));
+        this.showNotice(t.moveDone(n, place), row.content ? this.undoAction({ deviceId: (moved && moved.device_id) || deviceId }) : null); // 7.58 (#512)
         if (onDone) onDone();
         if (this._view === "stock") this.loadStock();
       } catch (err) {
@@ -2967,6 +2967,8 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       ["🧻", t.kindHousehold, t.kindHouseholdHint],
       ["💊", t.kindMedicine, t.kindMedicineHint],
       ["🎟️", t.kindVoucher, t.kindVoucherHint],
+      ...(petsOn() ? [["🐾", petTexts(this._hass).add.replace(/^🐾 /, ""), petTexts(this._hass).addHint]] : []), // 7.58 (#512)
+      ...(this.leisureShown && this.leisureShown() ? [["🍷", t.kindLeisure, t.kindLeisureHint]] : []),
     ]) {
       const row = el("div", "choice static");
       row.append(el("span", "ico", icon), el("span", "name", name), el("span", "sub", hint));

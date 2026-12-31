@@ -919,7 +919,7 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
     save.dataset.role = "shop-note-save";
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.close, () => this._closeDialog()), save);
-    this._form.replaceChildren(el("h2", "", baseNameShown(item.summary)), field(t.noteAmount, amountIn), field(t.noteLabel, noteIn), el("p", "hint", t.noteKeep), this.minimumButton(baseNameShown(item.summary)), ...[this.priceCheck(baseNameShown(item.summary))].filter(Boolean), status, buttons); // 7.41 (#495)
+    this._form.replaceChildren(el("h2", "", baseNameShown(item.summary)), field(t.noteAmount, amountIn), field(t.noteLabel, noteIn), el("p", "hint", t.noteKeep), this.sectionPick(item, baseNameShown(item.summary)), this.minimumButton(baseNameShown(item.summary)), ...[this.priceCheck(baseNameShown(item.summary))].filter(Boolean), status, buttons); // 7.41 (#495)
     this._submit = null;
     this._overlay.hidden = false;
     amountIn.focus();

@@ -144,6 +144,11 @@ export function installStart(Dashboard, deps) {
       for (const row of extra.before) box.insertBefore(row, third);
       box.append(...extra.after);
     }
+    // 7.58 (#512): one count over all rows, with the question about containers
+    [...box.querySelectorAll(".boughtrow")].forEach((row, i) => {
+      const head = row.querySelector(".name > span");
+      if (head && !head.textContent.startsWith("✅")) head.textContent = `${i + 1}. ${head.textContent.replace(/^\d+\. /, "")}`;
+    });
     return box;
   }
 
@@ -232,7 +237,7 @@ export function installStart(Dashboard, deps) {
       if (other.bought) parts.push(other.bought);
       if (parts.length === 1) {
         if (other.soon) continue; // it is in the list at the top
-        parts.push(el("p", "lead", { pharmacy: t.pharmacyFine, voucher: t.voucherFine }[other.scope] || t.householdFine));
+        parts.push(el("p", "lead", { pharmacy: t.pharmacyFine, voucher: t.voucherFine, pets: t.petsFine }[other.scope] || t.householdFine));
       }
       // something running low in the household stays open; a quiet section folds
       boxes.push([other.scope, parts, !!(other.low || other.replace)]);
@@ -324,7 +329,7 @@ export function installStart(Dashboard, deps) {
     const label = outcome === "thrown" ? t.tileThrown : usedUp ? t.tileUsedUp : t.tileEaten;
     act(`tile-${outcome}`, `${outcome === "thrown" ? "🗑" : usedUp ? "✅" : "😋"} ${label}`, label, async () => {
       await this._hass.callWS(pack ? { type: `${DOMAIN}/pack_take`, device_id: row.id, outcome } : { type: `${DOMAIN}/empty`, device_id: row.id, outcome });
-      this.showNotice((outcome === "thrown" ? t.tileThrownDone : usedUp ? t.tileUsedUpDone : t.tileEatenDone)(row.content), this.whyActions(row.content, outcome, row.id)); // 7.22 (#434)
+      this.showNotice((outcome === "thrown" ? t.tileThrownDone : usedUp ? t.tileUsedUpDone : t.tileEatenDone)(row.content), [...this.undoAction({ deviceId: row.id, content: row.content }), ...(this.whyActions(row.content, outcome, row.id) || [])]); // 7.22 (#434); 7.58 (#512): undo
     });
     if (this._freezable && this._freezable.has(row.id)) {
       act("tile-freeze", `🧊 ${t.tileFreeze}`, t.tileFreeze, async () => {

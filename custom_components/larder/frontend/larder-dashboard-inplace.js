@@ -5,10 +5,14 @@
 const { button, field, isAdmin } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 const { phoneTargets } = await import(`./larder-dashboard-simple.js${new URL(import.meta.url).search}`);
+const { SECTION_NAMES, ownSections } = await import(`./larder-dashboard-supply.js${new URL(import.meta.url).search}`);
 const { startFor } = await import(`./larder-dashboard-dishes.js${new URL(import.meta.url).search}`);
+
+const sectionNames = (hass) => ({ ...SECTION_NAMES.en, ...(SECTION_NAMES[String((hass && hass.language) || "en").toLowerCase().slice(0, 2)] || {}) });
 
 const TEXT = {
   de: {
+    planned: (title, day) => `Eingeplant: ${title}, ${day}.`, recipeSaved: (title) => `Rezept gespeichert: ${title}.`, section: "Abteilung im Laden", sectionAuto: (name) => (name ? `Vorschlag: ${name}` : "Vorschlag"), addFailed: "Das Produkt konnte nicht hinzugefügt werden.",
     groups: { money: "⚙ Ziel und Budget", shopping: "⚙ Einkaufslisten", dates: "⚙ Ab wann „bald ablaufend“" },
     intro: {
       money: "Gilt für den ganzen Haushalt und sofort. 0 heißt: ausgeschaltet.",
@@ -44,6 +48,7 @@ const TEXT = {
     already: (name) => `${name} steht schon auf der Einkaufsliste.`,
   },
   en: {
+    planned: (title, day) => `Planned: ${title}, ${day}.`, recipeSaved: (title) => `Recipe saved: ${title}.`, section: "Section in the shop", sectionAuto: (name) => (name ? `Suggestion: ${name}` : "Suggestion"), addFailed: "The product could not be added.",
     groups: { money: "⚙ Goal and budget", shopping: "⚙ Shopping lists", dates: "⚙ When something is “expiring soon”" },
     intro: {
       money: "For the whole household, at once. 0 means: switched off.",
@@ -79,6 +84,7 @@ const TEXT = {
     already: (name) => `${name} is already on the shopping list.`,
   },
   fr: {
+    planned: (title, day) => `Planifié : ${title}, ${day}.`, recipeSaved: (title) => `Recette enregistrée : ${title}.`, section: "Rayon au magasin", sectionAuto: (name) => (name ? `Suggestion: ${name}` : "Suggestion"), addFailed: "Le produit n'a pas pu être ajouté.",
     groups: { money: "⚙ Objectif et budget", shopping: "⚙ Listes de courses", dates: "⚙ À partir de quand « bientôt périmé »" },
     intro: {
       money: "Pour tout le foyer, tout de suite. 0 veut dire : désactivé.",
@@ -114,6 +120,7 @@ const TEXT = {
     already: (name) => `${name} est déjà sur la liste de courses.`,
   },
   nl: {
+    planned: (title, day) => `Ingepland: ${title}, ${day}.`, recipeSaved: (title) => `Recept opgeslagen: ${title}.`, section: "Afdeling in de winkel", sectionAuto: (name) => (name ? `Voorstel: ${name}` : "Voorstel"), addFailed: "Het product kon niet worden toegevoegd.",
     groups: { money: "⚙ Doel en budget", shopping: "⚙ Boodschappenlijsten", dates: "⚙ Vanaf wanneer „verloopt binnenkort”" },
     intro: {
       money: "Geldt voor het hele huishouden en meteen. 0 betekent: uit.",
@@ -337,6 +344,30 @@ export function installInplace(Dashboard, { el, DOMAIN, navigate }) {
 
   // ----- minimum stock, from the search and the shopping list -----
 
+  /** 7.58 (#512): the section of the shop, right at the entry of the list. */
+  proto.sectionPick = function sectionPick(item, name) {
+    const hass = this._hass;
+    const t = inplaceTexts(hass);
+    const names = { ...sectionNames(hass), ...Object.fromEntries(Object.entries(ownSections()).map(([k, v]) => [k, `🏷️ ${v}`])) };
+    const select = el("select");
+    select.dataset.f = "shop-section";
+    for (const [value, label] of [["", t.sectionAuto(names[item.section])], ...Object.entries(names)]) {
+      const o = el("option", "", label);
+      o.value = value;
+      select.append(o);
+    }
+    select.addEventListener("change", async () => {
+      try {
+        await hass.callWS({ type: `${DOMAIN}/product_section`, content: name, section: select.value || null });
+        this.showNotice(t.saved);
+        this.loadShopping({ keep: true });
+      } catch {
+        this.showNotice(t.failed);
+      }
+    });
+    return field(t.section, select);
+  };
+
   proto.minimumButton = function minimumButton(name) {
     return button("link", inplaceTexts(this._hass).minimum, () => this.openMinimum(name), "set-minimum");
   };
@@ -370,7 +401,7 @@ export function installInplace(Dashboard, { el, DOMAIN, navigate }) {
       this.showNotice(t.minimumSaved(name, min));
       if (this._view === "stock") this.loadStock();
       if (this._view === "shopping") this.loadShopping({ keep: true });
-    }, el("h2", "", `${name}: ${t.minimum.replace(/^\S+ /, "")}`), el("p", "hint", t.minimumIntro), field(t.minimumLabel, input), error, buttonsRow(this));
+    }, el("h2", "", `${name}: ${t.minimum.replace(/^\S+ /, "")}`), el("p", "hint", t.minimumIntro), field(t.minimumLabel, input), ...(product ? [button("link", t.lowTitle, () => this.openProduct(name), "minimum-tell")] : []), error, buttonsRow(this));
     input.focus();
   };
 
@@ -396,7 +427,7 @@ export function installInplace(Dashboard, { el, DOMAIN, navigate }) {
         return;
       }
       this._closeDialog();
-      this.showNotice(t.moved(long(iso)));
+      this.showNotice(t.moved(long(iso).replace(/\.$/, "")));
       this.loadPlans();
     };
     const chips = el("div", "chips");

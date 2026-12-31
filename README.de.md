@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.58:** **↩ Rückgängig in jeder Meldung**, leichter zu finden: *Bescheid sagen*, die Abteilung im Laden und jede Funktion über Alltagswörter.
+>
 > **7.57:** **💬 Klarere Wörter** – *Behälter*, *Ort* und *Produkte*; eure eigenen Namen bleiben.
 >
 > **7.56:** **📍 Alle räumen Behälter um**, nicht mehr nur Administratoren, und große Schrift passt auf jede Seite.
->
-> **7.55:** **🔔 Bescheid sagen, wenn es knapp wird** – Push für einzelne Produkte, und ⚙ Einstellungen dort, wo man sie braucht.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

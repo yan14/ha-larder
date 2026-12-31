@@ -1,6 +1,7 @@
 /**
  * 7.28 (#481): recipes – ideas of the AI, the own ones, cooking and leftovers – split off from larder-dashboard.js, unchanged.
  */
+const { inplaceTexts } = await import(`./larder-dashboard-inplace.js${new URL(import.meta.url).search}`); // 7.58 (#512)
 const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { vesselTexts } = await import(`./larder-dashboard-vessel.js${new URL(import.meta.url).search}`); // 7.48 (#502)
 
@@ -1111,7 +1112,9 @@ export function installRecipes(Dashboard, deps) {
         }
         this._closeDialog();
         // 6.25 (#191): "leftover from 27 Nov" in the contents and on the label, and the short leftovers shelf life
-        this._classic.openFillDialog(row.id, preset(value));
+        const filled = preset(value);
+        if (this.isFreezerArea && this.isFreezerArea(place.value || row.areaId)) delete filled.bestBefore; // 7.58 (#512): frozen it keeps for months – Larder estimates
+        this._classic.openFillDialog(row.id, filled);
       });
       chips.append(chip);
     }
@@ -1345,6 +1348,7 @@ export function installRecipes(Dashboard, deps) {
     try {
       const saved = await this._saveRecipe(payload);
       this._closeDialog();
+      this.showNotice(inplaceTexts(this._hass).recipeSaved(payload.title)); // 7.58 (#512)
       // 7.7 (#388): the first photo of a photo import becomes the recipe's photo
       this._recipePhotoFile = null;
       if (firstPhoto && saved && saved.id) await this.uploadRecipePhoto(saved.id, firstPhoto, { quiet: true });

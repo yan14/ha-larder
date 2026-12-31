@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.58:** **↩ Undo in every message**, easier to find: *tell me when it runs low*, the shop section, and every function by everyday words.
+>
 > **7.57:** **💬 Clearer words** – *place*, *products* and *How is it stored?*; names you gave stay.
 >
 > **7.56:** **📍 Everyone moves containers**, not only administrators, and large text fits on every page.
->
-> **7.55:** **🔔 Tell me when it runs low** – a push for single products, and ⚙ settings where you need them.
 
 All versions: [changelog](CHANGELOG.md).
 

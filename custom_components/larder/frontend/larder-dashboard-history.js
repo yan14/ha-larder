@@ -10,6 +10,7 @@
 
 
 /** 6.0: texts in the user's language; French and Dutch fall back to English for anything missing. */
+const { inplaceTexts } = await import(`./larder-dashboard-inplace.js${new URL(import.meta.url).search}`); // 7.58 (#512)
 const { button } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
 
@@ -162,6 +163,8 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
     // 6.25 (#250): use-by or best-before date for this product
     const useBy = res.product && this._useByBox ? this._useByBox(res.product, () => this.openProduct(name)) : null;
     if (useBy) parts.push(useBy);
+    const alert = this.lowAlertBox ? this.lowAlertBox(name, res) : null; // 7.55 (#509)
+    if (alert) parts.push(alert); // 7.58 (#512): above the rarely used values
     if (res.product && this._stockItem) {
       const item = this._stockItem(res.product, () => this.openProduct(name), true);
       item.dataset.role = "product-stock";
@@ -174,8 +177,6 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
       box.append(...this._ownValues({ name, kind: "pack", opened_after: own.opened_after, storage_days: own.storage_days }, () => this.openProduct(name)));
       parts.push(box);
     }
-    const alert = this.lowAlertBox ? this.lowAlertBox(name, res) : null; // 7.55 (#509)
-    if (alert) parts.push(alert);
     if (this.fieldInputs) parts.push(...this.fieldInputs(name));
     parts.push(el("h3", "", t.historyHead));
     const s = res.summary || {};
@@ -272,6 +273,7 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
         }
         chip.disabled = false;
         if (res && res.status === "added") this._codeAdded(res);
+        else this.showNotice(inplaceTexts(hass).addFailed); // 7.58 (#512): never silent
       });
       chip.dataset.role = "recent-chip";
       chip.title = [item.area, item.compartment].filter(Boolean).join(" · ");

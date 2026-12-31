@@ -269,6 +269,7 @@ const doses = de ? [
   ["Artikel 7", "utility", "Hunde-Trockenfutter", null, "hh_petdry", "household"],
   ["Packung 3", "hobby", "Rotwein Merlot", null, "drink", "pack"],
   ["Packung 4", "hobby", "Filament PLA schwarz", null, null, "pack"],
+  ["Packung 5", "pantry", "Ketchup", 240, "sauce", "pack"],
 ] : [
   ["Box 1", "kitchen", "Salmon", 1, "fish"],
   ["Box 2", "kitchen", "Chicken curry", 2, "dish"],
@@ -300,6 +301,7 @@ const doses = de ? [
   ["Item 7", "utility", "Dry dog food", null, "hh_petdry", "household"],
   ["Pack 3", "hobby", "Red wine Merlot", null, "drink", "pack"],
   ["Pack 4", "hobby", "PLA filament black", null, null, "pack"],
+  ["Pack 5", "pantry", "Ketchup", 240, "sauce", "pack"],
 ];
 // household demo data: [pieces, pieces per pack, piece name]
 const hhData = { hh_paper: [12, 8, de ? "Rollen" : "rolls"], hh_cleaning: [55, 40, "Tabs"], hh_laundry: [2, 1, ""], hh_batteries: [6, 4, ""], hh_care: [3, 1, ""], hh_pets: [18, 12, de ? "Beutel" : "pouches"], hh_petdry: [1, 1, ""] };
@@ -544,7 +546,7 @@ const hass = {
       const timersOf = (text) => [...text.matchAll(/(\d+)\s*(Minuten|minutes|Stunden|hours)/g)].map((m) => ({ seconds: Number(m[1]) * (/^[SH]/i.test(m[2]) ? 3600 : 60), label: m[0] }));
       const steps = r.steps.map((text) => ({ text: text.replace(/400°F/, "200 °C (400 °F)"), timers: timersOf(text), ...(/92 °C/.test(text) ? { core: { kind: "pork", recipe: 92, levels: WHOLE } } : {}) }));
       const lines = r.ingredients.map((l) => scaleLine(l.replace("1 cup milk", "250 ml milk"), msg.scale || 1));
-      const swaps = Object.fromEntries(lines.flatMap((l) => demoSwaps.filter((s) => l.toLowerCase().includes(s.for.toLowerCase())).map((s) => [l, { use: s.use.join(" / "), note: s.note }])));
+      const swaps = Object.fromEntries(lines.flatMap((l) => demoSwaps.filter((s) => new RegExp(`(^|[^\\p{L}])${s.for.replace(/[^\p{L}\d ]/gu, "")}(?![\\p{L}])`, "iu").test(l)).map((s) => [l, { use: s.use.join(" / "), note: s.note }])));
       const fresh = { id: `d${Date.now()}`, started: Date.now() / 1000, recipe_id: r.id, title: r.title, servings: 2, lines, parts: lines.map((line, i) => ({ line, ...(line !== r.ingredients[i] && !msg.scale ? { original: r.ingredients[i] } : {}) })), steps, step: 0, timers: [], swaps, ...(msg.scale ? { scale: msg.scale, tin: msg.tin } : {}), ...(r.id === "r3" ? { core_kind: "pork" } : {}), ready: [...(r.needs || []), ...(r.needs_cookware || []), ...(r.id === "r3" ? ["thermometer"] : [])].map((key) => ({ key })) };
       if (msg.add && demoCooking) {
         // 7.50 (#504): several dishes – "active" is the one on the screen
@@ -676,9 +678,9 @@ const hass = {
     }
     if (msg.type === "larder/diagnosis") {
       const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
-      const starts = [[0.2, "7.57.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
+      const starts = [[0.2, "7.58.0", 6.8], [2, "7.29.0", 7.2], [6, "7.26.0", 11.5]].map(([d, version, seconds]) => ({ at: at(d), version, seconds, entries: 282, ha_seconds: seconds }));
       return {
-        version: "7.57.0", home_assistant: "2026.12.3", start: starts[0], starts,
+        version: "7.58.0", home_assistant: "2026.12.3", start: starts[0], starts,
         entries: { bag: 61, container: 48, household: 57, medicine: 14, pack: 102 }, records: { history: 1240, journal: 860, log: 12 },
         files: [{ name: "stock", kb: 412.5 }, { name: "journal", kb: 238.1 }, { name: "history", kb: 190.4 }],
         requests: [["recipe_suggest", 3, 8420, 11200], ["stock", 41, 38.2, 96], ["statistics", 6, 21.4, 44], ["shopping", 87, 6.1, 19]]

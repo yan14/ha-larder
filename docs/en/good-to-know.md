@@ -67,7 +67,7 @@ Where do I find what, and who may do what? The details are on the linked pages.
 | offers for what we need | Settings → Configure → **Offers, coupons and receipts** (sensors of a leaflet integration); 🏷 on the shopping list ([Offers](shopping.md#offers)) |
 | use recipes from Mealie | **📖 Recipes → 🥘 Mealie** (with the Mealie integration) ([Mealie](recipes.md#mealie-and-recipes-from-other-apps)) |
 | take one piece with a tag or QR code (toilet paper) | blueprint **Take by tag or QR code** under **More → 🔔 Notifications → More blueprints** ([How](scanning.md#take-one-by-tag)) |
-| undo a booking | **↩ Undo** in the message right after (2 minutes) or **More → 📒 Journal** 🔑 ([Journal](dashboard.md#journal)) |
+| undo a booking | **↩ Undo** in the message right after (2 minutes; since 7.58 after everything you take out and after moving) or **More → 📒 Journal** 🔑 ([Journal](dashboard.md#journal)) |
 | try Larder without installing it | the [online demo](https://yan14.github.io/ha-larder/?tour=1) with a short tour |
 | understand an error message or a log warning, report a bug | [Troubleshooting and reporting a bug](troubleshooting.md#troubleshooting-and-reporting-a-bug) |
 | change places (with their storage kind), store sections (own ones too), sizes, own fields, kitchen equipment, export, settings | **More → Setup** 🔑 |
@@ -104,7 +104,7 @@ Fixed links open Larder right at the step – one tap instead of four. **More �
 | Add bags, packs, household items, medicines, vouchers | ✓ | |
 | Add containers, link a tag to a container | | ✓ |
 | Link compartments with tags, print labels | ✓ | |
-| Selection and serial scan, moving, remembered estimates, export and import, settings | | ✓ |
+| Serial scan, moving vouchers, remembered estimates, export and import, settings | | ✓ |
 | Storage kind of places, own store sections, choosing the shopping list in the first steps | | ✓ |
 | Read the journal / undo a booking | ✓ | ✓ (undo) |
 | AI features (recipe ideas, receipt, shopping photo, date, contents and voucher from a photo) | ✓ with [*AI for everyone in the household*](best-before.md#who-may-use-the-ai) | ✓ (with *AI Task*) |

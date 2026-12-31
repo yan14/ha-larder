@@ -3,6 +3,20 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.58.0
+
+Block 143: four people who had never seen Larder tried it, and what stopped them is fixed (#512).
+
+- **↩ Undo** is now in every message after taking something out: on the start page, with *📤 Take out*, after a barcode scan, and after *Move*.
+- **Messages** no longer stay in the way: after a moment a tap anywhere else closes them. Planning a meal and saving a recipe now say that it worked.
+- **🔔 Tell me when it runs low** stands at the top of a product and is linked from *🎯 Minimum stock*.
+- **🏪 Section in the shop:** choose it right at an entry of the shopping list.
+- **More → Find a function** also knows *undo*, *help*, *hide*, *reminder*, *cat*, *dearer* and other everyday words. New there: *💡 How Larder works* and *⚙ Set up the start page*. An old search is empty the next time.
+- **Leftovers for the freezer** no longer get a date three days away; Larder estimates it as for other frozen food.
+- **Recipe from text** also reads a recipe in one line, such as *Pancakes: 250 g flour, 3 eggs, 500 ml milk. Stir and bake.*
+- **Thermometer:** the target from the recipe is suggested at every step, not only at the one that names it.
+- **Fixed:** a dialog could open scrolled down, *Recently put away → ✏️* stuck out at the side, the recently used products gave no answer when something went wrong, a double full stop after moving a meal, the text for pets on the start page, and in German *weitere Orte* on the start page (now *Abschnitte*).
+
 ## 7.57.0
 
 Block 142: clearer words (#511). Nothing works differently, only the names changed. Names you gave (*Box 5*), entities, services, events and blueprints stay as they are.

@@ -36,7 +36,7 @@ test("More: set up once is together, imports are a group of their own, nothing i
   const el = mount(hass);
   await settle();
   await go(el, "more");
-  assert.deepEqual(roles(el, "setup").slice(0, 4), ["menu-quick", "menu-notify", "menu-voice", "menu-kitchen"]);
+  assert.deepEqual(roles(el, "setup").slice(0, 6), ["menu-how", "menu-start-setup", "menu-quick", "menu-notify", "menu-voice", "menu-kitchen"]);
   assert.ok(roles(el, "setup").includes("menu-equipment"));
   assert.deepEqual(roles(el, "takeover"), ["menu-grocy", "menu-recipe-import"]);
   assert.ok(!roles(el, "everyday").includes("menu-notify"));

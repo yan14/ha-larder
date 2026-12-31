@@ -94,6 +94,7 @@ const TEXT = {
     stepIngredients: "Zutaten in diesem Schritt",
     amounts: "Mengen",
     amountsBoth: "Mengen: ½ oder 0,5",
+    amountsNow: (v) => `Stück, Löffel und Tassen stehen jetzt als ${v}.`,
     amountsFractions: "½",
     amountsDecimals: "0,5",
     save: "Speichern",
@@ -173,6 +174,7 @@ const TEXT = {
     stepIngredients: "Ingredients in this step",
     amounts: "Amounts",
     amountsBoth: "Amounts: ½ or 0.5",
+    amountsNow: (v) => `Pieces, spoons and cups are now shown as ${v}.`,
     amountsFractions: "½",
     amountsDecimals: "0.5",
     save: "Save",
@@ -252,6 +254,7 @@ const TEXT = {
     stepIngredients: "Ingrédients de cette étape",
     amounts: "Quantités",
     amountsBoth: "Quantités : ½ ou 0,5",
+    amountsNow: (v) => `Pièces, cuillères et tasses s'affichent maintenant en ${v}.`,
     amountsFractions: "½",
     amountsDecimals: "0,5",
     save: "Enregistrer",
@@ -331,6 +334,7 @@ const TEXT = {
     stepIngredients: "Ingrediënten in deze stap",
     amounts: "Hoeveelheden",
     amountsBoth: "Hoeveelheden: ½ of 0,5",
+    amountsNow: (v) => `Stuks, lepels en kopjes staan nu als ${v}.`,
     amountsFractions: "½",
     amountsDecimals: "0,5",
     save: "Opslaan",
@@ -448,6 +452,7 @@ export function installCooking2(Dashboard, { el, DOMAIN, isAdmin, shrinkPicture,
       this._opts.amounts = decimals ? "fractions" : "decimals";
       saveOptions(this._opts);
       refresh(this);
+      this.showNotice(t.amountsNow(decimals ? t.amountsFractions : t.amountsDecimals)); // 7.58 (#512)
     }, "amounts-toggle");
     b.title = t.amounts;
     b.setAttribute("aria-label", `${t.amounts}: ${decimals ? t.amountsDecimals : t.amountsFractions}`);

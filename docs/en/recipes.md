@@ -171,7 +171,7 @@ Since 7.7 the recipe book has more order:
 Since 7.9:
 
 - **🔍 Search recipes:** the field above the recipe book filters by title, ingredients, tags and method – tolerant of typos and endings (*Lasange* finds *Lasagne*, *potato* finds *potatoes*) and together with cookbook, diet and sort order. The 🔍 search at the top finds recipes too (under **📖 Recipes**); a tap opens the recipe.
-- **📋 Recipe from text** (administrators): paste text from WhatsApp, a mail or a web page → **Split**. Larder recognises the title (first line), *Ingredients* / *Method*, bullets, numbered steps, *Serves 4* and *30 min*, also without headings; sections like *For the dough:* stay. Then the recipe opens to check. With an AI set up, **✨ Tidy up with AI** sorts out messy text.
+- **📋 Recipe from text** (administrators): paste text from WhatsApp, a mail or a web page → **Split**. Larder recognises the title (first line), *Ingredients* / *Method*, bullets, numbered steps, *Serves 4* and *30 min*, also without headings; sections like *For the dough:* stay. Then the recipe opens to check. With an AI set up, **✨ Tidy up with AI** sorts out messy text. Since 7.58 one line is enough as well: *Pancakes: 250 g flour, 3 eggs, 500 ml milk. Stir and bake.*
 - **📤 Share:** in an open recipe, as it is converted right now.
   - **🔳 QR code and link** (since 7.52): the whole recipe is in the code and in the link: title, ingredients, steps, servings, times and source. Whoever scans it with the phone camera sees the recipe on a simple page, also without Larder. Nothing is uploaded; the part of the link after `#` stays in the browser. Photo, notes, stars and history are not included. Very long recipes come as a link only.
   - **📋 Text:** via the share sheet or to copy.

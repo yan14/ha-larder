@@ -67,7 +67,7 @@ Wo finde ich was, und wer darf was? Die Details stehen auf den verlinkten Seiten
 | Angebote für das, was wir brauchen | Einstellungen → Konfigurieren → **Angebote, Coupons und Kassenbons** (Sensoren einer Prospekt-Integration); 🏷 auf der Einkaufsliste ([Angebote](shopping.md#angebote)) |
 | Rezepte aus Mealie nutzen | **📖 Rezepte → 🥘 Mealie** (mit der Mealie-Integration) ([Mealie](recipes.md#mealie-und-rezepte-aus-anderen-apps)) |
 | mit einem Tag oder QR-Code ein Stück entnehmen (Klopapier) | Blueprint **Per Tag oder QR-Code entnehmen** unter **Mehr → 🔔 Benachrichtigungen → Weitere Blueprints** ([So geht's](scanning.md#ein-stück-per-tag-entnehmen)) |
-| eine Buchung rückgängig machen | **↩ Rückgängig** in der Meldung direkt danach (2 Minuten) oder **Mehr → 📒 Journal** 🔑 ([Journal](dashboard.md#journal)) |
+| eine Buchung rückgängig machen | **↩ Rückgängig** in der Meldung direkt danach (2 Minuten; seit 7.58 nach jeder Entnahme und nach dem Verschieben) oder **Mehr → 📒 Journal** 🔑 ([Journal](dashboard.md#journal)) |
 | Larder ausprobieren, ohne es zu installieren | die [Online-Demo](https://yan14.github.io/ha-larder/?lang=de&tour=1) mit kurzer Einführung |
 | eine Fehlermeldung oder Protokoll-Warnung verstehen, einen Fehler melden | [Probleme lösen und Fehler melden](troubleshooting.md#probleme-lösen-und-fehler-melden) |
 | Orte (mit ihrer Lagerung), Abteilungen (auch eigene), Größen, eigene Felder, Küchengeräte, Export, Einstellungen ändern | **Mehr → Einrichtung** 🔑 |
@@ -104,7 +104,7 @@ Feste Links öffnen Larder direkt im richtigen Schritt – ein Tipp statt vier. 
 | Beutel, Packungen, Haushaltsartikel, Medikamente, Gutscheine anlegen | ✓ | |
 | Behälter anlegen, einer Behälter einen Tag geben | | ✓ |
 | Fächer mit Tags verknüpfen, Etiketten drucken | ✓ | |
-| Auswahl und Serien-Scan, Umräumen, gemerkte Schätzungen, Export und Import, Einstellungen | | ✓ |
+| Serien-Scan, Gutscheine umräumen, gemerkte Schätzungen, Export und Import, Einstellungen | | ✓ |
 | Lagerung der Orte, eigene Abteilungen, Einkaufsliste in den ersten Schritten wählen | | ✓ |
 | Journal lesen / eine Buchung rückgängig machen | ✓ | ✓ (rückgängig) |
 | KI-Funktionen (Rezeptideen, Kassenbon, Einkaufsfoto, MHD, Inhalt und Gutschein vom Foto) | ✓ mit [*KI für alle im Haushalt*](best-before.md#wer-die-ki-nutzen-darf) | ✓ (mit *AI Task*) |

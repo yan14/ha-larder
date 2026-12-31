@@ -381,6 +381,8 @@ export function isScopeLabel(label) {
 }
 
 const NOTICE_MS = 6000; // 7.53 (#507)
+const NOTICE_OLD_MS = 2500; // 7.58 (#512): after that a tap elsewhere closes it, so it never covers a button for long
+const canHover = () => typeof matchMedia === "function" && matchMedia("(hover: hover)").matches; // a finger leaves :hover behind
 const NOTICE_ACTION_MS = 12000; // time enough for "Undo"
 
 export class LarderDashboard extends HTMLElement {
@@ -491,8 +493,18 @@ export class LarderDashboard extends HTMLElement {
       if (this._photoCheck && this._photoCheck.open()) return; // 7.21: a tap beside it does not drop a checked list
       this._closeDialog();
     });
+    this.shadowRoot.addEventListener("click", (ev) => {
+      if (!this._notice || this._notice.hidden || Date.now() - (this._noticeAt || 0) < NOTICE_OLD_MS || ev.composedPath().includes(this._notice)) return;
+      this._notice.hidden = true;
+    }, true);
     // 6.11.2: every dialog gets a ✕ in the top right corner that stays visible while a long dialog scrolls
+    let shown = null;
     const addClose = () => {
+      // 7.58 (#512): another dialog starts at its top, not where the one before was scrolled to
+      const head = this._form.querySelector("h2");
+      const title = head ? head.textContent : null;
+      if (title !== shown) this._form.scrollTop = 0;
+      shown = title;
       if (!this._form.firstElementChild || this._form.querySelector(":scope > .dialogclose")) return;
       const close = document.createElement("button");
       close.type = "button";
@@ -694,11 +706,12 @@ export class LarderDashboard extends HTMLElement {
     clearTimeout(this._noticeTimer);
     const later = (ms) => {
       this._noticeTimer = setTimeout(() => {
-        if (this._notice.matches(":hover") || this._notice.contains(this.shadowRoot.activeElement)) later(3000);
+        if ((canHover() && this._notice.matches(":hover")) || this._notice.contains(this.shadowRoot.activeElement)) later(3000);
         else this._notice.hidden = true;
       }, ms);
       if (this._noticeTimer && this._noticeTimer.unref) this._noticeTimer.unref(); // tests under Node
     };
+    this._noticeAt = Date.now();
     if (text) later(action ? NOTICE_ACTION_MS : NOTICE_MS + String(text).length * 40);
     this._notice.textContent = text || "";
     this._notice.hidden = !text;
@@ -868,6 +881,14 @@ export class LarderDashboard extends HTMLElement {
 
   setView(view, filter = null) {
     if (!ALL_VIEWS.includes(view)) return;
+    if (view !== this._view) {
+      // 7.58 (#512): an old search or filter must not make a page look empty the next time
+      if (this._view === "more") {
+        this._moreQuery = "";
+        if (this._moreInput) this._moreInput.value = "";
+      }
+      if (this._view === "stock") this._stockQuery = "";
+    }
     if (view !== this._view && document.scrollingElement) document.scrollingElement.scrollTop = 0; // a new page starts at the top
     if (view === "estimates" && !isAdmin(this._hass)) return;
     if (view !== "areas") this._areaEdit = false;
@@ -1258,6 +1279,8 @@ export class LarderDashboard extends HTMLElement {
       // 7.49 (#501): what is set up once, together – not between the things of every day
       ["setup", [
         ["menu-label-print", labelPrintTexts(hass).menu, admin && this.labelPrintOn(), () => this.openLabelPrint()], // 7.44 (#268)
+        ["menu-how", `💡 ${itemTexts(hass).howTitle}`, true, () => this.openHowItWorks()], // 7.58 (#512)
+        ["menu-start-setup", viewTexts(hass).startSetup, true, () => this.openStartSetup()], // 7.58 (#512): it stands far down on the start page
         ["menu-quick", togetherTexts(hass).quickMenu, true, () => this.openQuickAccess()], // 6.20 (#303)
         ["menu-notify", simpleTexts(hass).menu, true, () => this.openNotifySetup()], // 6.28 (#321)
         ["menu-voice", voiceTexts(hass).menu, true, () => this.openVoiceSetup()], // 7.0 (#348)

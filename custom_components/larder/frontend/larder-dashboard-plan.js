@@ -1,6 +1,7 @@
 /**
  * 7.28 (#481): the meal plan – split off from larder-dashboard.js, unchanged.
  */
+const { inplaceTexts } = await import(`./larder-dashboard-inplace.js${new URL(import.meta.url).search}`); // 7.58 (#512)
 const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 
 export function installPlan(Dashboard, deps) {
@@ -365,6 +366,7 @@ export function installPlan(Dashboard, deps) {
         return;
       }
       this._closeDialog();
+      this.showNotice(inplaceTexts(this._hass).planned(name, new Date(`${day.value}T12:00:00`).toLocaleDateString(this._lang(), { weekday: "short", day: "numeric", month: "numeric" }).replace(/\.$/, ""))); // 7.58 (#512)
       this.loadPlans();
     };
     this._overlay.hidden = false;

@@ -6,7 +6,10 @@ const words = (text) => String(text || "").toLowerCase().split(/[^a-zäöüßé�
 
 /** Title, ingredients (lines with an amount) and steps of a pasted recipe – much simpler than Larder itself. */
 export function splitRecipe(text) {
-  const lines = String(text || "").split(/\r?\n/).map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
+  // "Pancakes: 250 g flour, 3 eggs. Stir and bake." in one line
+  const one = /^([^:.\d][^:.]{1,79}):\s+(.+?)(?:\.\s+(.+))?$/.exec(String(text || "").trim());
+  const source = one && /,/.test(one[2]) ? [one[1], ...one[2].split(/,\s+/), one[3] || ""].join("\n") : text;
+  const lines = String(source || "").split(/\r?\n/).map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
   if (lines.length < 2) return null;
   const [title, ...rest] = lines;
   const body = rest.filter((l) => !/^(zutaten|zubereitung|ingredients|method|steps)\s*:?$/i.test(l));
@@ -69,6 +72,11 @@ export function moreAnswers(hass, { de, day }) {
     }
     if (what === "product_history") {
       const res = await answer(msg);
+      if (!res.product) {
+        // 7.58 (#512): what is on the page Products is known here as well
+        const { products } = await answer({ type: "larder/stock" });
+        res.product = (products || []).find((p) => p.name.toLowerCase() === String(msg.content || "").toLowerCase());
+      }
       return { ...res, low_alert: low.get((res.product && res.product.name) || msg.content) || [], lead_days: settings.shopping.stock_lead_days };
     }
     if (what === "plan_move") {
@@ -113,6 +121,10 @@ export function moreAnswers(hass, { de, day }) {
       const d = devices.find((x) => x.device_id === msg.device_id) || {};
       return { name: d.name, type: d.type, taken: d.in_stock ? d.count || 1 : 0, missing: d.in_stock ? 0 : d.count || 1 };
     }
+    if (what === "recent_add") return { status: "added", content: msg.content, device_id: "demo12", count: 1, area: de ? "Vorratskammer" : "Pantry", compartment: de ? "Schrank" : "Cupboard" };
+    if (what === "create_items") return { items: (msg.items || []).map((it, i) => ({ device_id: `demo-new-${i}`, name: `${de ? "Packung" : "Pack"} ${6 + i}`, content: it.content })) };
+    if (what === "undo_recent") return { record: null };
+    if (what === "price_check" && !msg.price && /milch|milk/i.test(msg.content || "")) return { known: 4, size: { amount: 1, unit: "l" } };
     if (what === "price_check" && /\b(l|ml|liter)\b/i.test(msg.package || "") && msg.price) {
       const [, n, unit] = /([\d.,]+)\s*(ml|l)/i.exec(msg.package) || [];
       const value = msg.price / (Number(String(n).replace(",", ".")) * (/ml/i.test(unit) ? 0.001 : 1));

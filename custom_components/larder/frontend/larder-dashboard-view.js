@@ -62,8 +62,10 @@ const TEXT = {
       "label-print": "Etiketten auf dem eigenen Drucker", quick: "Scannen per Widget, Kurzbefehl oder NFC", notify: "Täglich, was abläuft", voice: "Was du Assist sagen kannst", kitchen: "Große Ansicht für das Tablet an der Wand",
       places: "Fächer mit NFC oder QR", areas: "Räume, Schränke und was dort liegt", sections: "Reihenfolge im Laden", sizes: "Volumen deiner Behälter", data: "Sichern, übertragen, Tabelle",
       barcodes: "Gemerkte Barcodes ansehen und ändern", swap: "Was bei euch wofür einspringt", equipment: "Ofen, Grill, Töpfe und Formen für Rezepte", fields: "Eigene Angaben zu Produkten", diagnosis: "Wenn etwas langsam ist oder klemmt", settings: "Warnzeit, Budget, KI und mehr",
-      grocy: "Vorrat aus Grocy holen",
+      grocy: "Vorrat aus Grocy holen", how: "Behälter, Beutel, Packung: was ist was", "start-setup": "Was dort steht und in welcher Reihenfolge",
     },
+    // 7.58 (#512): words one looks for that are not on the page
+    words: {"journal": "rückgängig zurück undo buchung verlauf", "how": "hilfe anleitung erklärung unterschied", "start-setup": "ausblenden reihenfolge sortieren", "stats": "teurer billiger preis budget ziel geld kalorien", "pets": "katze hund futter tier", "notify": "bescheid push nachricht erinnerung handy knapp warnung", "sections": "geschäft laden supermarkt abteilung reihenfolge", "equipment": "backofen pizzaofen grill auflaufform", "batteries": "fernbedienung akku", "settings": "einstellung bald ablaufend tage", "quick": "kamera scannen sticker", "data": "backup sicherung csv excel", "people": "person familie partner", "appliances": "staubsauger waschmaschine garantie beleg"},
   },
   en: {
     take: "📤 Take out",
@@ -119,8 +121,10 @@ const TEXT = {
       "label-print": "Labels on your own printer", quick: "Scan by widget, shortcut or NFC", notify: "What expires, every day", voice: "What you can say to Assist", kitchen: "Large view for the tablet on the wall",
       places: "Compartments with NFC or QR", areas: "Rooms, cupboards and what is kept there", sections: "The order in the shop", sizes: "Volume of your containers", data: "Back up, transfer, spreadsheet",
       barcodes: "See and change remembered barcodes", swap: "What stands in for what at home", equipment: "Oven, grill, pots and tins for recipes", fields: "Your own details on products", diagnosis: "When something is slow or stuck", settings: "Warning time, budget, AI and more",
-      grocy: "Take over your stock from Grocy",
+      grocy: "Take over your stock from Grocy", how: "Container, bag, pack: which is which", "start-setup": "What stands there and in which order",
     },
+    // 7.58 (#512): words one looks for that are not on the page
+    words: {"journal": "undo revert booking history", "how": "help guide explain difference", "start-setup": "hide order sort", "stats": "dearer expensive price budget goal money calories", "pets": "cat dog food animal", "notify": "tell push message reminder phone low warning", "sections": "shop store supermarket aisle order", "equipment": "oven pizza oven grill baking dish", "batteries": "remote control rechargeable", "settings": "settings expiring days", "quick": "camera scan sticker", "data": "backup csv excel", "people": "person family partner", "appliances": "vacuum washing machine warranty receipt"},
   },
   fr: {
     take: "📤 Prendre",
@@ -176,8 +180,10 @@ const TEXT = {
       "label-print": "Étiquettes sur votre imprimante", quick: "Scanner par widget, raccourci ou NFC", notify: "Chaque jour, ce qui expire", voice: "Ce que vous pouvez dire à Assist", kitchen: "Grande vue pour la tablette au mur",
       places: "Compartiments avec NFC ou QR", areas: "Lieux, placards et leur contenu", sections: "L’ordre dans le magasin", sizes: "Volume de vos contenants", data: "Sauvegarder, transférer, tableau",
       barcodes: "Voir et modifier les codes-barres connus", swap: "Ce qui remplace quoi chez vous", equipment: "Four, grill, casseroles et moules pour les recettes", fields: "Vos propres informations sur les produits", diagnosis: "Quand c’est lent ou bloqué", settings: "Délai d’alerte, budget, IA et plus",
-      grocy: "Reprendre le stock de Grocy",
+      grocy: "Reprendre le stock de Grocy", how: "Contenant, sachet, paquet : lequel est lequel", "start-setup": "Ce qui s'y trouve et dans quel ordre",
     },
+    // 7.58 (#512): words one looks for that are not on the page
+    words: {"journal": "annuler réservation historique", "how": "aide mode d'emploi différence", "start-setup": "masquer ordre trier", "stats": "cher prix budget objectif argent calories", "pets": "chat chien nourriture animal", "notify": "prévenir push message rappel téléphone alerte", "sections": "magasin supermarché rayon ordre", "equipment": "four pizza gril plat", "batteries": "télécommande accu", "settings": "réglages péremption jours", "quick": "caméra scanner autocollant", "data": "sauvegarde csv excel", "people": "personne famille partenaire", "appliances": "aspirateur lave-linge garantie ticket"},
   },
   nl: {
     take: "📤 Uitnemen",
@@ -233,8 +239,10 @@ const TEXT = {
       "label-print": "Etiketten op je eigen printer", quick: "Scannen met widget, opdracht of NFC", notify: "Elke dag wat verloopt", voice: "Wat je tegen Assist kunt zeggen", kitchen: "Groot beeld voor de tablet aan de muur",
       places: "Vakken met NFC of QR", areas: "Plekken, kasten en wat daar ligt", sections: "De volgorde in de winkel", sizes: "Inhoud van je bakken", data: "Back-up, overzetten, spreadsheet",
       barcodes: "Onthouden barcodes bekijken en wijzigen", swap: "Wat bij jullie waarvoor invalt", equipment: "Oven, grill, pannen en vormen voor recepten", fields: "Eigen gegevens bij producten", diagnosis: "Als iets traag is of hapert", settings: "Waarschuwtijd, budget, AI en meer",
-      grocy: "Voorraad uit Grocy overnemen",
+      grocy: "Voorraad uit Grocy overnemen", how: "Doos, zak, pak: wat is wat", "start-setup": "Wat daar staat en in welke volgorde",
     },
+    // 7.58 (#512): words one looks for that are not on the page
+    words: {"journal": "ongedaan boeking geschiedenis", "how": "hulp uitleg verschil", "start-setup": "verbergen volgorde sorteren", "stats": "duurder prijs budget doel geld calorieën", "pets": "kat hond voer dier", "notify": "melden push bericht herinnering telefoon waarschuwing", "sections": "winkel supermarkt afdeling volgorde", "equipment": "oven pizzaoven grill ovenschaal", "batteries": "afstandsbediening accu", "settings": "instellingen houdbaar dagen", "quick": "camera scannen sticker", "data": "back-up csv excel", "people": "persoon familie partner", "appliances": "stofzuiger wasmachine garantie bon"},
   },
 };
 
@@ -503,7 +511,7 @@ export function installView(Dashboard, { el, DOMAIN, texts, saveOptions, isSoon,
         return;
       }
       this._closeDialog();
-      this.showNotice(outcome === "thrown" ? t.tileThrownDone(row.content) : vt.usedDone(row.content), this.whyActions(row.content, outcome, row.id));
+      this.showNotice(outcome === "thrown" ? t.tileThrownDone(row.content) : vt.usedDone(row.content), [...this.undoAction({ deviceId: row.id, content: row.content }), ...(this.whyActions(row.content, outcome, row.id) || [])]); // 7.58 (#512): undo
     };
     list.append(
       button("moreitem", vt.takeUsed(pack), () => book("eaten"), "take-used"),
@@ -584,7 +592,7 @@ export function installView(Dashboard, { el, DOMAIN, texts, saveOptions, isSoon,
     this._drawMore = () => {
       const q = (this._moreQuery || "").trim().toLocaleLowerCase();
       if (q) {
-        const hits = all.filter(([role, label, , , own]) => `${label} ${own || this.moreSub(role) || ""}`.toLocaleLowerCase().includes(q));
+        const hits = all.filter(([role, label, , , own]) => `${label} ${own || this.moreSub(role) || ""} ${(vt.words || {})[role.replace(/^menu-/, "")] || ""}`.toLocaleLowerCase().includes(q));
         list.replaceChildren(hits.length ? section("hits", vt.moreSearch.replace(/ ?…$/, ""), hits.map((x) => item(x))) : el("p", "note", vt.moreNone(this._moreQuery.trim())));
         return;
       }

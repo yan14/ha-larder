@@ -9,7 +9,7 @@ const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).se
 
 const TEXT = {
   de: {
-    translate: (lang) => `🌐 Nach ${lang} übersetzen`,
+    translate: (lang) => `🌐 Auf ${lang} übersetzen`,
     busy: "🌐 Übersetzt …",
     original: "↩ Original wiederherstellen",
     show: "Original ansehen",

@@ -745,8 +745,8 @@ export const STYLE = `
   .puthead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .rowtools { display: flex; gap: 4px; margin-left: auto; }
   .rowtools button.icon { font: inherit; font-size: 15px; min-width: 40px; min-height: 40px; padding: 4px 8px; border: 1px solid var(--divider-color); border-radius: 10px; background: none; color: var(--primary-text-color); cursor: pointer; }
-  .rowrename { display: flex; gap: 6px; flex: 1 1 100%; }
-  .rowrename input { flex: 1; min-width: 0; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: none; color: inherit; }
+  .rowrename { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; min-width: 0; }
+  .rowrename input { flex: 1 1 140px; min-width: 0; box-sizing: border-box; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: none; color: inherit; }
   .dialog .putedit { flex-direction: column; align-items: stretch; }
   /* 7.46.1: the name of an empty date field stands inside it, like the placeholder of the price; both share one cell, so
      the field is as wide as its name needs. The iPhone gives an empty date field no width of its own. */
@@ -963,6 +963,9 @@ export const STYLE = `
   .stockhead label.stockmin { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary-text-color); }
   .stockhead label.stockmin input { width: 56px; font: inherit; font-size: 15px; padding: 4px 6px; border-radius: 8px;
     border: 1px solid var(--divider-color); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+  /* 7.58 (#512): "use within … days" and the own storage days in one line each */
+  .dialog .stockitem label.openedafter, .dialog .ownstorage label.stockmin { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .dialog .stockitem label.openedafter input[type="number"], .dialog .ownstorage label.stockmin input[type="number"] { width: 72px; flex: none; box-sizing: border-box; }
   .stockitem .sub { font-size: 12px; color: var(--secondary-text-color); margin-top: 2px; }
   .stockitem .places { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .stockitem button.place { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 12px; cursor: pointer;
