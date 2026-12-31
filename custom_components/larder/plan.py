@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 import logging
+from math import ceil
 from typing import Any
 import uuid
 
@@ -36,9 +37,11 @@ from .devices import cc_of_device, device_of
 from .entries import entity_id_of, value_of
 from .errors import larder_error
 from .estimate import storage_context
+from .ingredient_choice import CHOICES, chooser, chosen_index, clean_choices, resolve
 from .journal import journal_user
 from .keys import product_key
 from .plan_shopping import amount_of, async_link_line, async_put, async_unplan
+from .planned_stock import async_planned_rows
 from .request_ids import REQUEST_ID, idempotent
 from .singleton import async_singleton
 from .start_time import STARTED_ACTION, clean_time, long_waits, remind_from, start_at, start_word, total_minutes
@@ -231,6 +234,7 @@ class MealPlan:
         steps: list[str] | None = None,
         extra: dict[str, Any] | None = None,
         time: str | None = None,
+        choices: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         plan = {
             "id": uuid.uuid4().hex[:12],
@@ -250,6 +254,8 @@ class MealPlan:
             plan["recipe_id"] = recipe_id
         if ingredients:
             plan["ingredients"] = [str(i).strip()[:120] for i in ingredients if str(i).strip()][:40]
+        if chosen := await self._async_clean_choices(recipe_id, ingredients, choices):  # 7.59 (#513)
+            plan["choices"] = chosen
         if extra:  # 7.10 (#375): from Mealie (source, mealie_plan_id, url, note)
             plan.update({k: v for k, v in extra.items() if k in ("source", "mealie_plan_id", "url", "note") and v})
         self.plans.append(plan)
@@ -379,18 +385,30 @@ class MealPlan:
         await self._async_calendar_add(plan)
         return plan
 
-    async def async_plan_lines(self, plan: dict[str, Any]) -> list[str]:
+    async def _async_clean_choices(self, recipe_id: str | None, ingredients: list[str] | None, choices: dict[str, str] | None) -> dict[str, str]:
+        """7.59 (#513): of what was chosen only what belongs to the dish (also to a recipe in the recipe)."""
+        if not choices:
+            return {}
+        from .recipe_book import async_get_recipe_book  # noqa: PLC0415 - avoids an import cycle
+
+        lines = list(ingredients or [])
+        if recipe_id:
+            lines += [line for r in (await async_get_recipe_book(self.hass)).as_list() for line in r.get("ingredients") or []]
+        return clean_choices(lines, choices)
+
+    async def async_plan_lines(self, plan: dict[str, Any], items: list[dict[str, Any]] | None = None) -> list[str]:
         """Ingredient lines of a planned dish, scaled to its servings (recipe of the book or the plan's own)."""
+        choose = chooser(self.hass, plan.get("choices"), items)  # 7.59 (#513)
         from .cooking import async_recipe_lines  # noqa: PLC0415 - avoids an import cycle
         from .recipe_book import async_get_recipe_book  # noqa: PLC0415
 
         if plan.get("recipe_id"):
             recipe = next((r for r in (await async_get_recipe_book(self.hass)).as_list() if r.get("id") == plan["recipe_id"]), None)
             if recipe is not None:
-                return await async_recipe_lines(self.hass, recipe, plan.get("servings"))
+                return await async_recipe_lines(self.hass, recipe, plan.get("servings"), choose)
         from .product_units import ingredient_lines  # noqa: PLC0415
 
-        return ingredient_lines(plan.get("ingredients"))  # 7.7 (#393): without headings
+        return [resolve(line, choose) for line in ingredient_lines(plan.get("ingredients"))]  # 7.7 (#393): without headings
 
     async def async_cost(
         self, plan: dict[str, Any], items: list[dict[str, Any]], products: dict[str, dict[str, Any]] | None = None
@@ -399,7 +417,7 @@ class MealPlan:
         from .cooking import recipe_cost  # noqa: PLC0415 - avoids an import cycle
         from .stock_view import pack_entries, stock_overview  # noqa: PLC0415
 
-        lines = await self.async_plan_lines(plan)
+        lines = await self.async_plan_lines(plan, items)
         if lines:
             return recipe_cost(self.hass, lines, items, products)
         if not plan.get("ccs"):
@@ -444,10 +462,13 @@ class MealPlan:
         # 7.33 (#490): the prices once for all dishes, not once per dish
         stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
         products = {p["key"]: p for p in stock_overview(self.hass, stock.minimums, stock)} if listed and stock is not None else None
+        _pool, checked = await async_planned_rows(self.hass, self, items)  # 7.59 (#513): what two dishes need is there once
         for plan in listed:
             public = {**self._public(plan), **self.timing(plan, recipes.get(plan.get("recipe_id")))}  # 7.50 (#504)
             if image := images.get(plan.get("recipe_id")):  # 7.16 (#411): the week-plan card
                 public["image"] = image
+            if taken := [{"line": row["line"], **row["taken"]} for row in checked.get(plan["id"], []) if row.get("taken")]:
+                public["taken"] = taken
             if swaps := self.stand_ins(public["missing"], items, book.substitutes, plan.get("recipe_id")):  # 7.51 (#505)
                 public["stand_ins"] = swaps
             cost = await self.async_cost(plan, items, products)
@@ -478,21 +499,21 @@ class MealPlan:
 
         A line that the stock covers is left out; one with too little puts the rest on the list. The same
         ingredient of several dishes becomes one item ("Sahne" with 400 ml or 2×). Products are never merged:
-        only the same ingredient name counts. Returns [{"name", "plans": {plan id: what it needs}}] (7.18).
+        only the same ingredient name counts. 7.59 (#513): what a dish before takes is not there for the next one.
+        Returns [{"name", "plans": {plan id: what it needs}}] (7.18).
         """
-        from .cooking import match_ingredients, stock_items  # noqa: PLC0415 - avoids an import cycle
+        from .cooking import stock_items  # noqa: PLC0415 - avoids an import cycle
         from .product_units import base_name, line_amount, line_count  # noqa: PLC0415
 
         today = dt_util.now().date()
         start = max(start or today, today)  # 7.6 (#373): from a day on ("What do I need for Friday?")
-        until = (start + timedelta(days=days)).isoformat()
-        items = stock_items(self.hass)
+        until = start + timedelta(days=days)
+        _pool, checked = await async_planned_rows(self.hass, self, stock_items(self.hass), until)
         wanted: dict[str, dict[str, Any]] = {}
         for plan in self.list(start):
-            if plan["date"] >= until:
-                continue
-            for row in match_ingredients(await self.async_plan_lines(plan), items):
-                if row["staple"] or (row["matches"] and not row.get("short")):
+            for row in checked.get(plan["id"], []):
+                taken = row.get("taken")
+                if row["staple"] or (row["matches"] and not row.get("short") and not taken):
                     continue
                 name = base_name(row["line"])
                 key = product_key(name)
@@ -500,7 +521,13 @@ class MealPlan:
                     continue
                 need = wanted.setdefault(key, {"name": name, "plans": {}})["plans"].setdefault(plan["id"], {"amounts": {}, "count": 0.0, "times": 0})
                 need["times"] += 1
-                if row.get("short"):
+                if taken and taken["need"]:  # 7.59 (#513): there, but another dish needs it
+                    rest = taken["need"] - taken["left"]
+                    if taken["unit"] in ("g", "ml"):
+                        need["amounts"][taken["unit"]] = need["amounts"].get(taken["unit"], 0) + rest
+                    else:
+                        need["count"] += ceil(rest)
+                elif row.get("short") and not taken:
                     rest = row["short"]["need"] - row["short"]["have"]
                     need["amounts"][row["short"]["unit"]] = need["amounts"].get(row["short"]["unit"], 0) + rest
                 elif amount := line_amount(row["line"]):
@@ -573,8 +600,18 @@ class MealPlan:
         if stock is not None:  # 6.11 (#254): the group of a chosen product counts too ("Milch" for "Fettarme Milch")
             contents += [g for c in contents if (g := stock.group_of(c))]
         have = " ".join(c.casefold() for c in contents)
+
+        def there(option: dict[str, Any]) -> bool:
+            return any(w in shelf_life.norm(have) for w in shelf_life.norm(option["name"]).split() if len(w) > 2)
+
+        def pick(choice: dict[str, Any]) -> int:
+            """7.59 (#513): the choice made, else what was picked for the dish, else what is in stock."""
+            found = next((n for n, o in enumerate(choice["options"]) if there(o)), None)
+            return choose(choice) if found is None or chosen_index(choice, plan.get("choices")) is not None else found
+
+        choose = chooser(self.hass, plan.get("choices"))
         out = []
-        for item in plan.get("ingredients", []):
+        for item in (resolve(line, pick) for line in plan.get("ingredients", [])):
             words = [w for w in shelf_life.norm(item).split() if len(w) > 2 and not w.isdigit()]
             if words and any(w in shelf_life.norm(have) for w in words):
                 continue
@@ -591,6 +628,11 @@ class MealPlan:
         if not any_list(self.hass):
             raise larder_error("no_shopping_list")
         missing = self.missing_ingredients(plan)
+        from .cooking import stock_items  # noqa: PLC0415 - avoids an import cycle
+
+        # 7.59 (#513): and what is there, but needed by another planned dish
+        _pool, checked = await async_planned_rows(self.hass, self, stock_items(self.hass))
+        missing += [row["line"] for row in checked.get(plan_id, []) if row.get("taken") and row["line"] not in missing]
         added = 0
         for item in missing:
             # an ingredient with a list of its own (e.g. the butcher) goes there, the rest to the food list
@@ -785,6 +827,7 @@ async def ws_plan_list(hass: HomeAssistant, connection: websocket_api.ActiveConn
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
         vol.Optional("steps", default=[]): [str],
         vol.Optional("time"): vol.Any(None, vol.All(str, vol.Length(max=8))),
+        vol.Optional("choices"): CHOICES,  # 7.59 (#513)
     }
 )
 @websocket_api.async_response
@@ -797,7 +840,7 @@ async def ws_plan_add(hass: HomeAssistant, connection: websocket_api.ActiveConne
         return
     ccs = [cc for d in msg["device_ids"] if (cc := cc_of_device(hass, d))]
     plan = await async_get_plan(hass)
-    added = await plan.async_add(day, msg["title"], ccs, msg.get("recipe_id"), msg["ingredients"], msg.get("meal"), msg.get("servings"), msg["steps"], time=msg.get("time"))
+    added = await plan.async_add(day, msg["title"], ccs, msg.get("recipe_id"), msg["ingredients"], msg.get("meal"), msg.get("servings"), msg["steps"], time=msg.get("time"), choices=msg.get("choices"))
     from .mealie import async_plan_in_mealie  # noqa: PLC0415
 
     await async_plan_in_mealie(hass, plan, added)  # 7.10 (#375): into the Mealie meal plan too

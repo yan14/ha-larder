@@ -1,6 +1,7 @@
 /**
  * 7.28 (#481): recipes – ideas of the AI, the own ones, cooking and leftovers – split off from larder-dashboard.js, unchanged.
  */
+const { choicesTexts } = await import(`./larder-dashboard-choices.js${new URL(import.meta.url).search}`); // 7.59 (#513)
 const { inplaceTexts } = await import(`./larder-dashboard-inplace.js${new URL(import.meta.url).search}`); // 7.58 (#512)
 const { addMethods, field } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { vesselTexts } = await import(`./larder-dashboard-vessel.js${new URL(import.meta.url).search}`); // 7.48 (#502)
@@ -373,6 +374,7 @@ export function installRecipes(Dashboard, deps) {
             if (info.for !== info.servings) row.append(el("span", "sub", t.personsBase(info.servings)));
             body.append(row);
           }
+          body.append(...this.recipeChoiceRows(recipe, info)); // 7.59 (#513)
           if (info.nutrition) {
             // 6.15 (#261): per serving, from the nutrition of the products in stock
             const n = info.nutrition;
@@ -887,7 +889,7 @@ export function installRecipes(Dashboard, deps) {
     if (this._recipeInfoBusy.has(key) || !this._hass || !this._hass.callWS) return;
     this._recipeInfoBusy.add(key);
     try {
-      const res = await this._hass.callWS({ type: `${DOMAIN}/recipe_info`, recipe_id: recipeId, ...(scale ? { scale } : persons ? { servings: persons } : {}) });
+      const res = await this._hass.callWS({ type: `${DOMAIN}/recipe_info`, recipe_id: recipeId, ...(scale ? { scale } : persons ? { servings: persons } : {}), ...this.recipeChoices({ id: recipeId }) });
       this._recipeInfo.set(key, res);
     } catch {
       this._recipeInfo.set(key, { lines: null, servings: null, for: null, cost: null, failed: true });
@@ -904,7 +906,7 @@ export function installRecipes(Dashboard, deps) {
     const t = texts(hass);
     let data;
     try {
-      data = await hass.callWS({ type: `${DOMAIN}/cook_check`, recipe_id: recipe.id, ...(scaled || this.recipeScale(recipe)) }); // 7.51 (#505): also for another tin
+      data = await hass.callWS({ type: `${DOMAIN}/cook_check`, recipe_id: recipe.id, ...(scaled || { ...this.recipeScale(recipe), ...this.recipeChoices(recipe) }) }); // 7.51 (#505): also for another tin
     } catch {
       this.showNotice(t.cookFailed);
       return;
@@ -912,6 +914,11 @@ export function installRecipes(Dashboard, deps) {
     const lang = this._lang();
     const selects = [];
     const list = el("div", "cooklist");
+    // 7.59 (#513): chosen here at the latest
+    list.append(...this.choiceRows(data.choices, (key, name) => {
+      const before = scaled ? scaled.choices : this.recipeChoices(recipe).choices;
+      this.openCookDialog(recipe, { ...(scaled || this.recipeScale(recipe)), choices: { ...before, [key]: name } });
+    }));
     for (const ing of data.ingredients || []) {
       const row = el("div", "cookrow");
       row.append(el("span", "line", `${ing.from ? "📖 " : ""}${ing.line}`));
@@ -997,6 +1004,11 @@ export function installRecipes(Dashboard, deps) {
         if (ing.substitutes[0].note) row.append(el("span", "sub", ing.substitutes[0].note));
       } else {
         row.append(el("span", "sub", t.cookNot));
+      }
+      if (ing.planned) {
+        const hint = el("span", "sub warn", this.plannedText(ing.planned)); // 7.59 (#513)
+        hint.dataset.role = "cook-planned";
+        row.append(hint);
       }
       const own = ing.own_substitutes || []; // 7.51 (#505)
       if (own.length && !ing.matches.length && !(ing.substitutes || []).some((s) => s.own)) {
@@ -1295,6 +1307,7 @@ export function installRecipes(Dashboard, deps) {
       field(t.recipeDiets, dietBox),
       field(seasonTexts(this._hass).tagsLabel, tagsInput),
       field(t.recipeIngredients, ingredients),
+      el("p", "hint", choicesTexts(this._hass).editHint), // 7.59 (#513)
       field(t.recipeSteps, steps),
       field(this._equipmentField.label, this._equipmentField.node),
       error,

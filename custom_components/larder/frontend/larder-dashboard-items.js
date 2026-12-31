@@ -2533,7 +2533,16 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
     });
     const minWrap = el("label", "stockmin", t.stockMin);
     minWrap.append(min);
-    head.append(minWrap);
+    const fill = this.fillWrap(g, async (value) => { // 7.59 (#513)
+      try {
+        this._stock = { ...this._stock, ...(await hass.callWS({ type: `${DOMAIN}/group_min`, group: g.name, min: g.min, fill: value })) };
+        this._sig = "";
+        this._update();
+      } catch {
+        this.showNotice(t.stockFailed);
+      }
+    });
+    head.append(minWrap, ...(fill ? [fill] : []));
     item.append(head, el("div", "sub", t.groupMembers(shown)));
     return item;
   };
@@ -2626,7 +2635,14 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
     });
     const minWrap = el("label", "stockmin", t.stockMin);
     minWrap.append(min);
-    head.append(minWrap);
+    const fill = this.fillWrap(p, async (value) => { // 7.59 (#513)
+      try {
+        onChanged(await hass.callWS({ type: `${DOMAIN}/stock_min`, content: p.name, min: p.min, fill: value }));
+      } catch {
+        this.showNotice(t.stockFailed);
+      }
+    });
+    head.append(minWrap, ...(fill ? [fill] : []));
     item.append(head);
     const de = String(hass.language || "").toLowerCase().startsWith("de");
     const comma = /^(de|fr|nl)/.test(String(hass.language || "").toLowerCase());

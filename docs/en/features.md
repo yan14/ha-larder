@@ -44,7 +44,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 
 ## 🥫 Stock at a glance
 
-- [stock](stock.md#stock) added up across all places, with minimum stock, *lasts about …*, prices and unit prices
+- [stock](stock.md#stock) added up across all places, with minimum stock and *fill up to*, *lasts about …*, prices and unit prices
 - groups like *milk*
 - [own fields](stock.md#own-fields) like *organic* or *origin*, also as a filter
 - [stocktake](stocktake.md#stocktake), also in a weekly rhythm, and a printable contents list
@@ -69,6 +69,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 - [share a recipe as a QR code or a link](recipes.md#search-text-share-and-print), also for people without Larder; [export all recipes](recipes.md#mealie-and-recipes-from-other-apps) 🔑
 - recipes from a photo ✨, PDF ✨ or link, ideas from leftovers ✨
 - [cooking mode](recipes.md#cooking-mode) step by step with timers, also by voice, and a [kitchen view](recipes.md#kitchen-view) for a wall tablet
+- [ingredients to choose](recipes.md#recipe-book) like *ham | cheese | salami*
 - scaling portions, nutrition per serving, diets and allergens
 - [meal plan](meal-plan.md#meal-plan) with shopping list, costs, thawing reminder and [when to start cooking](meal-plan.md#start-in-time)
 - *Cooked* takes the ingredients out of stock, leftovers go into a container

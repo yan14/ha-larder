@@ -200,7 +200,7 @@ async def async_shared(hass: HomeAssistant, recipe: dict[str, Any], servings: in
         return recipe
     from .cooking import async_recipe_info  # noqa: PLC0415 - avoids an import cycle
 
-    info = await async_recipe_info(hass, recipe, servings, scale)
+    info = await async_recipe_info(hass, recipe, servings, scale, keep_choices=True)
     return {**recipe, "ingredients": info.get("lines") or recipe.get("ingredients"), "servings": info.get("for") or recipe.get("servings")}
 
 

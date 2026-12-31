@@ -53,6 +53,12 @@ PUT_AWAY_MAX = 300
 BUY_DAYS = 5  # 6.1: purchases per product used for the best-before suggestion
 
 
+def _fill(known: dict[str, Any] | None, minimum: int, fill: int | None) -> dict[str, int]:
+    """7.59 (#513): the target next to a minimum; only one above the minimum means something."""
+    target = (known or {}).get("fill") if fill == -1 else fill
+    return {"fill": min(int(target), MAX_MIN)} if target and int(target) > minimum else {}
+
+
 class Stock:
     """Minimum stocks per product (key → display name and minimum)."""
 
@@ -301,12 +307,14 @@ class Stock:
             return self.groups[key]
         return next((g for g in self.groups.values() if product_key(g) == key), None)
 
-    def set_group_minimum(self, group: str, value: int) -> None:
+    def set_group_minimum(self, group: str, value: int, fill: int | None = -1) -> None:
         key = product_key(group)
         if not key:
             return
         if value > 0:
-            self.group_minimums[key] = {"name": " ".join(group.split()), "min": min(int(value), MAX_MIN)}
+            self.group_minimums[key] = {
+                "name": " ".join(group.split()), "min": min(int(value), MAX_MIN), **_fill(self.group_minimums.get(key), value, fill),
+            }
         else:
             self.group_minimums.pop(key, None)
         self._save()
@@ -954,7 +962,12 @@ class Stock:
     def minimum(self, content: str | None) -> int:
         return int((self.minimums.get(product_key(content)) or {}).get("min") or 0)
 
-    async def async_set_minimum(self, content: str, value: int, kind: str | None = None) -> None:
+    def fill_to(self, content: str | None) -> int | None:
+        """7.59 (#513): *below 2 → fill up to 6* – None without a target of its own."""
+        return (self.minimums.get(product_key(content)) or {}).get("fill")
+
+    async def async_set_minimum(self, content: str, value: int, kind: str | None = None, fill: int | None = -1) -> None:
+        """`fill` (7.59, #513): how many there should be after shopping; None takes it away, -1 leaves it as it is."""
         key = product_key(content)
         if not key:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="no_content")
@@ -966,7 +979,7 @@ class Stock:
                 product = dict((self.minimums.get(key) or {}).get("product") or {})
                 if kind:
                     product["kind"] = kind
-            self.minimums[key] = {"name": " ".join(content.split()), "min": min(int(value), MAX_MIN), "product": product}
+            self.minimums[key] = {"name": " ".join(content.split()), "min": min(int(value), MAX_MIN), "product": product, **_fill(self.minimums.get(key), value, fill)}
         else:
             self.minimums.pop(key, None)
         self.touch(key)

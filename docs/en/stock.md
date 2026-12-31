@@ -82,6 +82,8 @@ A bag works like a container (scan it, take a portion, **Opened**, **Thawed**, r
 
 **Setting a minimum stock:** in the stock view, on the card of a pack and since 7.55 with **🎯 Minimum stock** after searching or scanning and on an item of the shopping list (tap its name).
 
+**Fill up to (since 7.59).** Next to the minimum stock you can enter a target: *at least 2, fill up to 6*. When only one milk is left, *Milk (5×)* goes onto the shopping list. For packs with several pieces Larder counts packs, and groups have a target of their own. Without a target only what is missing up to the minimum is bought, as before.
+
 **Running low.** When a product with a minimum stock will only last the *days until the next shopping trip* according to the forecast, the start page lists it under **⏳ Running low** – before it drops below the minimum. **🛒 Shopping list** adds it to the list, **✕** hides it for a week. With the setting *Running low: add to the shopping list right away* it goes onto the list at once. For a push notification there is **🔔 Tell me** [on a single product](notifications.md#a-single-product) and the blueprint [Running low and recalls](notifications.md#running-low-and-recalls) (event `larder_running_low`).
 
 **Buy again by consumption**. **🔁 Buy again by consumption** next to a product in the stock view puts it onto its shopping list as soon as it will not last until the next shopping trip according to its consumption – even without a minimum stock, and before one is reached. Once per purchase: as long as it is on the list (or was added within the lead time), it is not added again. The event `larder_auto_reorder` fires for your own notifications.

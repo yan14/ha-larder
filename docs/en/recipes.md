@@ -38,6 +38,7 @@ The **Recipes** page is your own recipe book (stored in Home Assistant, `.storag
 **Recipes in recipes, checks, nutrition**:
 
 - **Recipe in a recipe:** when an ingredient line names another recipe of the book (*pizza dough*, *2 pizza dough*), its ingredients count – for the stock check, the missing list, *Cooked*, the cost and the week's shopping list, scaled by the count and the portions. The recipe shows them under **📖 pizza dough**.
+- **Ingredients to choose (since 7.59):** write the possibilities on one line, *100 g ham | cheese | salami*. The amount counts for all of them, or each has its own (*1 can tuna | 150 g mushrooms*). *One of: ham, cheese, salami* works too. You choose with a tap on the recipe, when planning and at *Cooked*; without a choice Larder takes what is there (✓). The stock check, cost, cooking mode and shopping list follow it. The recipe itself stays as it is, also when shared or printed.
 - **🔍 Only check:** in the *Cooked* dialog administrators mark an ingredient as *only check* (oil, spices): it counts for *Fits the stock* and the missing list but is not taken out. The mark stays when the recipe is edited.
 - **🍎 Nutrition per serving:** when the ingredients in stock have nutrition data (Open Food Facts), the recipe shows energy, protein, fat and carbohydrates per serving – from the amount (g/ml) or the count × contents per piece; *(incomplete)* when ingredients without nutrition data or amount are part of it.
 

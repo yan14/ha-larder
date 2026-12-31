@@ -44,7 +44,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 
 ## 🥫 Vorrat im Blick
 
-- [Produkte](stock.md#bestand) über alle Orte zusammengezählt, mit Mindestbestand, *reicht noch …*, Preisen und Grundpreis
+- [Produkte](stock.md#bestand) über alle Orte zusammengezählt, mit Mindestbestand und *auffüllen bis*, *reicht noch …*, Preisen und Grundpreis
 - Gruppen wie *Milch*
 - [eigene Felder](stock.md#eigene-felder) wie *Bio* oder *Herkunft*, auch als Filter
 - [Inventur](stocktake.md#inventur), auch im Wochenrhythmus, und Inhaltsliste zum Ausdrucken
@@ -69,6 +69,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 - [Rezept als QR-Code oder Link teilen](recipes.md#suchen-text-teilen-und-drucken), auch für Leute ohne Larder; [alle Rezepte exportieren](recipes.md#mealie-und-rezepte-aus-anderen-apps) 🔑
 - Rezepte aus Foto ✨, PDF ✨ oder Link, Ideen aus Resten ✨
 - [Kochmodus](recipes.md#kochmodus) Schritt für Schritt mit Timern, auch per Sprache, und [Küchen-Ansicht](recipes.md#küchen-ansicht) fürs Wandtablet
+- [Zutaten zur Wahl](recipes.md#rezeptbuch) wie *Schinken | Käse | Salami*
 - Portionen umrechnen, Nährwerte pro Portion, Ernährung und Allergene
 - [Wochenplan](meal-plan.md#wochenplan) mit Einkaufsliste, Kosten, Auftau-Erinnerung und [wann du anfangen musst](meal-plan.md#rechtzeitig-anfangen)
 - *Gekocht* nimmt die Zutaten aus dem Vorrat, Reste kommen in einen Behälter

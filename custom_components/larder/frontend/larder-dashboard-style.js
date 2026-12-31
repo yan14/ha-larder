@@ -551,6 +551,11 @@ export const STYLE = `
   .placedhead select { flex: 0 1 140px; min-width: 0; }
   .placedplace select, .placedplace input { flex: 1 1 0; min-width: 0; }
   .placedrow .compchips { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+  /* 7.59 (Block 144): ingredients to choose */
+  .choicerow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0; font-size: 14px; }
+  .choicerow button.chip { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font: inherit; font-size: 14px; cursor: pointer; }
+  .choicerow button.chip[aria-pressed="true"] { border: 2px solid var(--primary-color); font-weight: 600; }
+  .stockhead label.stockmin + label.stockmin { margin-left: auto; }
   /* 7.22 (Block 105): reasons and mixes */
   .whychips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
   form.dialog .whychips button.chip { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font: inherit; font-size: 14px; cursor: pointer; }

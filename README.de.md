@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.59:** **🎯 Auffüllen bis** neben dem Mindestbestand, der Vorrat zählt für alle geplanten Gerichte nur einmal, und Zutaten zur Wahl im Rezept.
+>
 > **7.58:** **↩ Rückgängig in jeder Meldung**, leichter zu finden: *Bescheid sagen*, die Abteilung im Laden und jede Funktion über Alltagswörter.
 >
 > **7.57:** **💬 Klarere Wörter** – *Behälter*, *Ort* und *Produkte*; eure eigenen Namen bleiben.
->
-> **7.56:** **📍 Alle räumen Behälter um**, nicht mehr nur Administratoren, und große Schrift passt auf jede Seite.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

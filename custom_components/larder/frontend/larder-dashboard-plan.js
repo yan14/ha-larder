@@ -106,6 +106,7 @@ export function installPlan(Dashboard, deps) {
       li.append(el("span", "day", `${t.planDay(plan.date, lang)}${meals.length > 1 && plan.meal ? ` · ${plan.meal}` : ""}`), titleEl);
       if (plan.source === "mealie") li.append(this.mealieMark()); // 7.10 (#375)
       if (used) li.append(el("span", "used", used));
+      for (const node of [this.planChoiceNode(plan), this.planTakenNode(plan)]) if (node) li.append(node); // 7.59 (#513)
       if (plan.cost && plan.cost.total !== null && plan.cost.total !== undefined) {
         const cost = el("span", "used priceinfo", t.planCost(money(plan.cost.total, comma), plan.cost.unpriced));
         cost.dataset.role = "plan-cost";
@@ -154,11 +155,12 @@ export function installPlan(Dashboard, deps) {
       other.addEventListener("click", () => this.openPlanDay(plan));
       if (withDelete) actions.append(other);
       if (withDelete && timing.act) actions.append(timing.act);
-      if (plan.missing && plan.missing.length) {
-        const shop = el("button", "act", `🛒 ${t.planShopping(plan.missing.length)}`);
+      const lacking = this.planLacking(plan);
+      if (lacking.length) {
+        const shop = el("button", "act", `🛒 ${t.planShopping(lacking.length)}`);
         shop.type = "button";
         shop.dataset.role = "plan-shopping";
-        shop.title = plan.missing.join(", ");
+        shop.title = lacking.join(", ");
         shop.addEventListener("click", async () => {
           try {
             const res = await this._hass.callWS({ type: `${DOMAIN}/plan_shopping`, plan_id: plan.id });
@@ -213,6 +215,7 @@ export function installPlan(Dashboard, deps) {
     const t = texts(this._hass);
     const book = plan.recipe_id && (this._recipes || []).find((r) => r.id === plan.recipe_id);
     if (book) {
+      if (plan.choices) this.setRecipeChoices(book.id, plan.choices); // 7.59 (#513)
       this.openBookRecipe(book.id);
       return;
     }
@@ -330,6 +333,7 @@ export function installPlan(Dashboard, deps) {
       persons.placeholder = "–";
     }
     if (!recipe) title.placeholder = t.planNoteHint;
+    const choice = recipe && recipe.id && !suggestion ? this.planChoices(recipe) : null; // 7.59 (#513)
     form.replaceChildren(
       el("h2", "", recipe ? t.planTitle : t.planEntryTitle),
       field(recipe ? t.planDish : t.planEntryName, title),
@@ -337,6 +341,7 @@ export function installPlan(Dashboard, deps) {
       field(t.planDate, day),
       ...(meals.length > 1 ? [field(t.planMeal, meal)] : []),
       ...(persons ? [field(t.planPersons, persons)] : []),
+      ...(choice ? [choice] : []),
       containersLabel,
       boxes,
       error,
@@ -359,6 +364,7 @@ export function installPlan(Dashboard, deps) {
           ...(recipe && recipe.id && !suggestion ? { recipe_id: recipe.id } : {}),
           ...(meals.length > 1 && meal.value ? { meal: meal.value } : {}),
           ...(persons && parseInt(persons.value, 10) > 0 ? { servings: parseInt(persons.value, 10) } : {}),
+          ...(choice ? choice.choices() : {}),
           ...(recipe && suggestion && (recipe.steps || []).length ? { steps: recipe.steps } : {}), // 6.15.1 (#290)
         });
       } catch {

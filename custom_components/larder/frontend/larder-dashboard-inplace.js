@@ -4,6 +4,7 @@
  */
 const { button, field, isAdmin } = await import(`./larder-tools.js${new URL(import.meta.url).search}`);
 const { pickLang } = await import(`./larder-lang.js${new URL(import.meta.url).search}`);
+const { choicesTexts } = await import(`./larder-dashboard-choices.js${new URL(import.meta.url).search}`); // 7.59 (#513)
 const { phoneTargets } = await import(`./larder-dashboard-simple.js${new URL(import.meta.url).search}`);
 const { SECTION_NAMES, ownSections } = await import(`./larder-dashboard-supply.js${new URL(import.meta.url).search}`);
 const { startFor } = await import(`./larder-dashboard-dishes.js${new URL(import.meta.url).search}`);
@@ -388,20 +389,23 @@ export function installInplace(Dashboard, { el, DOMAIN, navigate }) {
       /* then without the value so far */
     }
     input.value = String((product && product.min) || 1);
+    const fill = this.fillField(product, name); // 7.59 (#513)
     const error = errorLine();
     show(this, async () => {
       const min = Math.max(0, Math.min(999, parseInt(input.value, 10) || 0));
       try {
-        await hass.callWS({ type: `${DOMAIN}/stock_min`, content: name, min });
+        const target = this.fillValue(fill.input);
+        await hass.callWS({ type: `${DOMAIN}/stock_min`, content: name, min, ...(target || (product && product.fill) ? { fill: target } : {}) });
       } catch (err) {
         error.textContent = (err && err.message) || t.failed;
         return;
       }
       this._closeDialog();
-      this.showNotice(t.minimumSaved(name, min));
+      const target = this.fillValue(fill.input);
+      this.showNotice(min && target > min ? choicesTexts(hass).fillSaved(name, min, target) : t.minimumSaved(name, min));
       if (this._view === "stock") this.loadStock();
       if (this._view === "shopping") this.loadShopping({ keep: true });
-    }, el("h2", "", `${name}: ${t.minimum.replace(/^\S+ /, "")}`), el("p", "hint", t.minimumIntro), field(t.minimumLabel, input), ...(product ? [button("link", t.lowTitle, () => this.openProduct(name), "minimum-tell")] : []), error, buttonsRow(this));
+    }, el("h2", "", `${name}: ${t.minimum.replace(/^\S+ /, "")}`), el("p", "hint", t.minimumIntro), field(t.minimumLabel, input), ...fill.parts, ...(product ? [button("link", t.lowTitle, () => this.openProduct(name), "minimum-tell")] : []), error, buttonsRow(this));
     input.focus();
   };
 

@@ -26,7 +26,7 @@ from .leisure_log import SCOPE_ALL, SCOPE_LEISURE, SCOPES, api_info, async_requi
 SERVICE_GET_STOCK = "get_stock"
 # 7.16 (#429): per product, as the stock view knows it
 PRODUCT_INFO = (
-    "ean", "package", "image", "min", "min_amount", "low", "usage", "unit_price", "store_prices", "price_history", "group", "list", "step",
+    "ean", "package", "image", "min", "fill", "min_amount", "low", "usage", "unit_price", "store_prices", "price_history", "group", "list", "step",
     "pack_size", "piece",
 )
 

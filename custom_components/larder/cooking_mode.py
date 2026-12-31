@@ -33,6 +33,7 @@ from .const import DOMAIN
 from .core_temp import MAX_C as CORE_MAX, MIN_C as CORE_MIN, kind_of, step_core, table as core_table
 from .equipment import missing_cookware, needs, needs_cookware, needs_thermometer
 from .errors import send_error
+from .ingredient_choice import CHOICES
 from .journal import journal_user
 from .storage_guard import load_guarded
 
@@ -242,18 +243,19 @@ class CookingMode:
     # ----- session -----
 
     async def async_start(
-        self, recipe: dict[str, Any], servings: int | None, user: str | None, add: bool = False, scale: float | None = None, tin: str | None = None
+        self, recipe: dict[str, Any], servings: int | None, user: str | None, add: bool = False, scale: float | None = None, tin: str | None = None,
+        choices: dict[str, str] | None = None,
     ) -> dict[str, Any] | None:
         """Cook a recipe: in place of what is cooked now, or (`add`) beside it. None = too many dishes."""
         from .cooking import async_recipe_info  # noqa: PLC0415 - avoids an import cycle
         from .preheat import step_heat  # noqa: PLC0415
         from .recipe_book import async_get_recipe_book, notes_for_cooking  # noqa: PLC0415
 
-        info = await async_recipe_info(self.hass, recipe, servings, scale)
+        info = await async_recipe_info(self.hass, recipe, servings, scale, choices)
         book = await async_get_recipe_book(self.hass)
         if not add:
             self.stop(notify=False)
-        elif same := next((d for d in self.dishes if d.get("recipe_id") and d.get("recipe_id") == recipe.get("id") and d.get("servings") == info.get("for") and d.get("scale") == scale), None):
+        elif same := next((d for d in self.dishes if d.get("recipe_id") and d.get("recipe_id") == recipe.get("id") and d.get("servings") == info.get("for") and d.get("scale") == scale and (d.get("choices") or None) == (choices or None)), None):
             return self.switch(same["id"])  # it is being cooked already
         elif len(self.dishes) >= MAX_DISHES:
             return None
@@ -266,6 +268,7 @@ class CookingMode:
             "servings": info.get("for"),
             "lines": info.get("lines") or [],
             "parts": info.get("parts") or [],
+            **({"choices": choices} if choices else {}),  # 7.59 (#513): of the ingredients to choose
             **({"scale": scale, "tin": (tin or "")[:60]} if scale else {}),  # 7.51 (#505): for another baking tin
             **({"core_kind": kind} if (kind := kind_of(str(recipe.get("title") or "")) or kind_of(" · ".join(recipe.get("ingredients") or []))) else {}),
             **({"swaps": swaps} if (swaps := swaps_of(info.get("ingredients") or [])) else {}),
@@ -530,6 +533,7 @@ def get_cooking(hass: HomeAssistant) -> CookingMode:
         vol.Optional("add", default=False): bool,  # 7.50 (#504): beside what is cooked now
         vol.Optional("scale"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0.1, max=10))),  # 7.51 (#505): another baking tin
         vol.Optional("tin"): vol.All(str, vol.Length(max=60)),
+        vol.Optional("choices"): CHOICES,  # 7.59 (#513)
     }
 )
 @websocket_api.async_response
@@ -542,7 +546,7 @@ async def ws_cooking_start(hass: HomeAssistant, connection: websocket_api.Active
         connection.send_error(msg["id"], "not_found", "recipe not found")
         return
     user = connection.user.name if connection.user else None
-    state = await get_cooking(hass).async_start(recipe, msg.get("servings"), user, msg["add"], msg.get("scale"), msg.get("tin"))
+    state = await get_cooking(hass).async_start(recipe, msg.get("servings"), user, msg["add"], msg.get("scale"), msg.get("tin"), msg.get("choices"))
     if state is None:
         connection.send_error(msg["id"], "too_many", "too many dishes at once")
         return

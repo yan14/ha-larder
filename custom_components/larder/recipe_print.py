@@ -133,7 +133,7 @@ async def async_recipe_page(hass: HomeAssistant, recipe_ids: list[str], servings
         if recipe is None:
             continue
         first = first or recipe.get("title")
-        info = await async_recipe_info(hass, recipe, servings, scale)
+        info = await async_recipe_info(hass, recipe, servings, scale, keep_choices=True)
         image = pictures.url(recipe_id) or recipe.get("image_url")
         qr = qr_svg(f"{base}/{PANEL_URL_PATH}?view=recipes&recipe={recipe_id}") if base else None
         code = await hass.async_add_executor_job(share_qr, share_link(await async_shared(hass, recipe, servings, scale))) if with_share else None

@@ -38,6 +38,7 @@ Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter
 **Rezepte zusammensetzen, prüfen, Nährwerte**:
 
 - **Rezept im Rezept:** Nennt eine Zutatenzeile ein anderes Rezept aus dem Buch (*Pizzateig*, *2 Pizzateig*), gelten dessen Zutaten – für Vorratsprüfung, Fehlliste, *Gekocht*, Kosten und die Einkaufsliste der Woche, umgerechnet mit Anzahl und Portionen. Im Rezept stehen sie unter **📖 Pizzateig**.
+- **Zutaten zur Wahl (seit 7.59):** Schreib die Möglichkeiten in eine Zeile, *100 g Schinken | Käse | Salami*. Die Menge gilt für alle, oder jede hat ihre eigene (*1 Dose Thunfisch | 150 g Pilze*). *Eine von: Schinken, Käse, Salami* geht auch. Im Rezept, beim Einplanen und bei *Gekocht* wählst du mit einem Tipp; ohne Wahl nimmt Larder, was da ist (✓). Vorratsprüfung, Kosten, Kochmodus und Einkaufsliste richten sich danach. Das Rezept selbst bleibt, wie es ist, auch beim Teilen und Drucken.
 - **🔍 Nur prüfen:** Im *Gekocht*-Dialog markieren Administratoren eine Zutat als *nur prüfen* (Öl, Gewürze): Sie zählt für *Passt zum Vorrat* und die Fehlliste, wird aber nicht ausgebucht. Die Markierung bleibt beim Bearbeiten des Rezepts.
 - **🍎 Nährwerte pro Portion:** Haben die Zutaten im Vorrat Nährwerte (Open Food Facts), zeigt das Rezept Energie, Eiweiß, Fett und Kohlenhydrate pro Portion – gerechnet aus Menge (g/ml) oder Stückzahl × Inhalt je Stück; *(unvollständig)*, wenn Zutaten ohne Nährwerte oder Menge dabei sind.
 

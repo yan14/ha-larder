@@ -96,7 +96,7 @@ Kein Netz im Laden? Seit 7.32 bleibt die Einkaufsliste sichtbar und du hakst wei
 | Funktion | Wann es etwas auf die Liste setzt | Einrichten |
 |---|---|---|
 | **Beim Leeren auf die Einkaufsliste** | wenn ein Behälter geleert wird | Schalter auf der Karte eines Behälters |
-| **Mindestbestand** | sobald weniger Packungen da sind als der Mindestbestand | Produktübersicht oder Karte einer Packung |
+| **Mindestbestand** | sobald weniger Packungen da sind als der Mindestbestand, auf Wunsch gleich so viele, dass es bis zu deinem Ziel reicht (*auffüllen bis*, seit 7.59) | Produktübersicht oder Karte einer Packung |
 | **⏳ Bald leer** | wenn ein Produkt mit Mindestbestand laut Prognose nur noch bis zum nächsten Einkauf reicht – auf der Startseite, auf Wunsch gleich auf die Liste | Einstellung *Bald leer: gleich auf die Einkaufsliste* |
 | **🔁 Nach Verbrauch nachkaufen** | wenn es laut Verbrauch nicht bis zum nächsten Einkauf reicht – auch ohne Mindestbestand, einmal pro Einkauf | Produktübersicht, je Produkt |
 | **Wiederkehrende Einkäufe** | an festen Wochentagen oder alle n Tage (Brot, Wasser) | **⋯ Mehr → 🔁 Wiederkehrend** im Einkaufsmodus |

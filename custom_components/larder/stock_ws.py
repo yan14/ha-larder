@@ -54,6 +54,9 @@ def _without_areas(products: list[dict[str, Any]], hidden: set[str]) -> list[dic
     return out
 
 
+FILL = vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=0, max=MAX_MIN)))
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/stock", vol.Optional("leisure"): bool})
 @websocket_api.async_response
 @journal_user
@@ -91,6 +94,7 @@ async def ws_stock(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
         vol.Required("min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=MAX_MIN)),
         # 6.28 (#323): watch a product that is not in stock yet (household items go onto their own list)
         vol.Optional("kind"): vol.In((KIND_PACK, KIND_HOUSEHOLD)),
+        vol.Optional("fill"): FILL,  # 7.59 (#513): fill up to; left out = as it is
     }
 )
 @websocket_api.async_response
@@ -98,7 +102,7 @@ async def ws_stock(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
 async def ws_stock_min(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     stock = await async_get_stock(hass)
     try:
-        await stock.async_set_minimum(msg["content"], msg["min"], msg.get("kind"))
+        await stock.async_set_minimum(msg["content"], msg["min"], msg.get("kind"), msg.get("fill", -1))
     except HomeAssistantError as err:
         send_error(connection, msg["id"], "stock_failed", err)
         return
@@ -627,6 +631,7 @@ async def ws_product_group(hass: HomeAssistant, connection: websocket_api.Active
         vol.Required("type"): f"{DOMAIN}/group_min",
         vol.Required("group"): vol.All(str, vol.Length(min=1, max=80)),
         vol.Required("min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=MAX_MIN)),
+        vol.Optional("fill"): FILL,  # 7.59 (#513)
     }
 )
 @websocket_api.async_response
@@ -634,7 +639,7 @@ async def ws_product_group(hass: HomeAssistant, connection: websocket_api.Active
 async def ws_group_min(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """#254: own minimum stock of a group (*at least 2 milk, any*)."""
     stock = await async_get_stock(hass)
-    stock.set_group_minimum(msg["group"], msg["min"])
+    stock.set_group_minimum(msg["group"], msg["min"], msg.get("fill", -1))
     await async_check_group(hass, msg["group"])
     connection.send_result(msg["id"], _stock_result(hass, stock))
 

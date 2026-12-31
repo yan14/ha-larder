@@ -55,24 +55,31 @@ EVENT_RUNNING_LOW = f"{DOMAIN}_running_low"
 EVENT_AUTO_REORDER = f"{DOMAIN}_auto_reorder"
 
 
-def shopping_text(product: dict[str, Any], with_details: bool, packs: int | None = None, language: str = "en") -> str:
-    """Entry for the shopping list; household items with a pack size name the number of packs."""
+def shopping_text(product: dict[str, Any], with_details: bool, packs: int | None = None, language: str = "en", pieces: int | None = None) -> str:
+    """Entry for the shopping list; household items with a pack size name the number of packs, `pieces` how many to buy."""
     parts = [str(product[k]).strip() for k in ("brand", "package") if str(product.get(k) or "").strip()] if with_details else []
     if packs and int(product.get("pack_size") or 1) > 1:
         de = language.lower().startswith("de")
         parts.append(f"{packs} {('Packung' if packs == 1 else 'Packungen') if de else ('pack' if packs == 1 else 'packs')}")
+    elif pieces and pieces > 1:
+        parts.append(f"{pieces}×")  # 7.59 (#513): a list outside of Larder says so too
     return f"{product['name']} ({', '.join(parts)})" if parts else product["name"]
 
 
 def _shopping_entry(hass: HomeAssistant, product: dict[str, Any], minimum: int, count: int, with_details: bool) -> tuple[str, int]:
-    """(text, number to buy): packs for household items with a pack size, otherwise the missing count."""
+    """(text, number to buy): packs for household items with a pack size, otherwise the missing count.
+
+    7.59 (#513): with a target ("fill up to") as many as reach it."""
     from .household import packs_needed  # noqa: PLC0415 - avoids an import cycle
 
     size = int(product.get("pack_size") or 1)
+    fill = int(product.get("fill") or 0)
+    minimum = max(minimum, fill)
     if size > 1:  # 6.11 (#255): also food, e.g. a crate of 6 bottles
         packs = packs_needed(minimum, count, size)
         return shopping_text(product, with_details, packs, hass.config.language or "en"), packs
-    return shopping_text(product, with_details), max(1, minimum - count)
+    buy = max(1, minimum - count)
+    return shopping_text(product, with_details, pieces=buy if fill else None), buy
 
 
 _TRACKED_PRODUCT = ("brand", "package", "pack_size", "piece")
@@ -213,7 +220,7 @@ def groups_overview(stock: Stock, products: list[dict[str, Any]]) -> list[dict[s
     def row(name: str) -> dict[str, Any]:
         key = product_key(name)
         info = stock.group_minimums.get(key) or {}
-        return rows.setdefault(key, {"key": key, "name": name, "count": 0, "members": [], "min": int(info.get("min") or 0)})
+        return rows.setdefault(key, {"key": key, "name": name, "count": 0, "members": [], "min": int(info.get("min") or 0), **({"fill": info["fill"]} if info.get("fill") else {})})
 
     for name in stock.groups.values():
         row(name)
@@ -247,9 +254,12 @@ async def async_check_group(hass: HomeAssistant, content: str | None, exclude: s
     todo = shopping_list_for(hass, group, KIND_PACK)
     if not todo:
         return False
-    added = await async_add_to_shopping_list(hass, todo, group)
+    fill = int(stock.group_minimums[key].get("fill") or 0)  # 7.59 (#513)
+    buy = max(1, max(minimum, fill) - count)
+    text = shopping_text({"name": group}, False, pieces=buy if fill else None)
+    added = await async_add_to_shopping_list(hass, todo, text)
     if added:
-        stock.track(group, {"content": group, "product": {}, "kind": KIND_PACK, "count": max(1, minimum - count), "source": "group_minimum"}, todo)
+        stock.track(text, {"content": group, "product": {}, "kind": KIND_PACK, "count": buy, "source": "group_minimum"}, todo)
     return added
 
 
@@ -288,6 +298,7 @@ async def _async_check_own_minimum(hass: HomeAssistant, content: str | None, exc
     todo = shopping_list_for(hass, product["name"], product.get("kind"))
     if not todo:
         return False
+    product["fill"] = stock.minimums[key].get("fill")
     text, buy = _shopping_entry(hass, product, stock.minimums[key]["min"], count, getattr(estimator, "shopping_details", True))
     added = await async_add_to_shopping_list(hass, todo, text)
     if added:

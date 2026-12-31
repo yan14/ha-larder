@@ -17,6 +17,17 @@ export function splitRecipe(text) {
   return { title, ingredients, steps: body.filter((l) => !ingredients.includes(l)).map((l) => l.replace(/^\d+[.)]\s*/, "")), source: "text" };
 }
 
+/** 7.59 (#513): "100 g ham | cheese" – what is chosen, else the first one in stock, else the first one. */
+const choiceOf = (line, choices, there) => {
+  const parts = line.split("|").map((p) => p.trim());
+  if (parts.length < 2) return null;
+  const amount = (/^[\d.,½]+\s*(?:g|ml|kg|l)?\s+/.exec(parts[0]) || [""])[0];
+  const options = parts.map((p) => ({ name: p.replace(amount, ""), there: there(p.replace(amount, "")) }));
+  const key = options.map((o) => o.name.toLowerCase()).join("|");
+  const chosen = (choices || {})[key] || (options.find((o) => o.there) || options[0]).name;
+  return { key, chosen, auto: !(choices || {})[key], options, line: `${amount}${chosen}`, open: line };
+};
+
 export function moreAnswers(hass, { de, day }) {
   const answer = hass.callWS;
   const moved = {};
@@ -36,11 +47,24 @@ export function moreAnswers(hass, { de, day }) {
     d.setDate(d.getDate() + days);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   };
+  const inStock = (name) => rows().some((r) => words(r.content).some((x) => words(name).includes(x)));
+  const picked = (ingredients, choices) => {
+    const found = [];
+    const lines = ingredients.map((line) => {
+      const c = choiceOf(line, choices, inStock);
+      if (c) found.push(c);
+      return c ? c.line : line;
+    });
+    return { lines, choices: found.map(({ key, chosen, auto, options }) => ({ key, chosen, auto, options })), parts: lines.map((line) => ({ line, ...(found.some((c) => c.line === line) ? { choice: found.find((c) => c.line === line).key, open: found.find((c) => c.line === line).open } : {}) })) };
+  };
   const check = async (msg) => {
     const { recipes } = await answer({ type: "larder/recipes" });
-    const recipe = recipes.find((r) => r.id === msg.recipe_id) || { ingredients: msg.ingredients || [] };
+    const found = recipes.find((r) => r.id === msg.recipe_id) || { ingredients: msg.ingredients || [] };
+    const chosen = picked(found.ingredients, msg.choices);
+    const recipe = { ...found, ingredients: chosen.lines };
     return {
       for: msg.servings || recipe.servings || null,
+      ...(chosen.choices.length ? { choices: chosen.choices } : {}),
       ingredients: recipe.ingredients.map((line) => {
         const w = words(line);
         const matches = rows().filter((r) => words(r.content).some((x) => w.includes(x)))
@@ -90,6 +114,14 @@ export function moreAnswers(hass, { de, day }) {
     if (what === "plan_week_shopping") return { added: de ? ["Linsen", "Karotten", "Zwiebel"] : ["Lentils", "Carrots", "Onion"], already: [] };
     if (what === "shopping_add_many") return { added: msg.items, already: [], failed: [] };
     if (what === "cook_check") return check(msg);
+    if (what === "recipe_info" || what === "cooking_start") {
+      const res = await answer(msg);
+      const recipe = (await answer({ type: "larder/recipes" })).recipes.find((r) => r.id === msg.recipe_id);
+      if (!recipe || !recipe.ingredients.some((l) => l.includes("|"))) return res;
+      const chosen = picked((res && res.lines) || recipe.ingredients, msg.choices);
+      if (what === "cooking_start") return Object.assign(res, { lines: chosen.lines, parts: chosen.parts, ...(msg.choices ? { choices: msg.choices } : {}) });
+      return { servings: null, for: null, steps: recipe.steps, ...(res || {}), ...chosen };
+    }
     if (what === "cook_done") return { emptied: (msg.device_ids || []).length, taken: 0 };
     if (what === "recipe_from_text") {
       const recipe = splitRecipe(msg.text);

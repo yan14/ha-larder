@@ -261,7 +261,8 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
 
   proto.recipeScaleKey = function recipeScaleKey(recipeId) {
     const tin = (this._recipeTins || {})[recipeId];
-    return tin ? `${recipeId}:×${tin.scale}` : `${recipeId}:${(this._recipePersons || {})[recipeId] || ""}`;
+    const { choices } = this.recipeChoices({ id: recipeId }); // 7.59 (#513)
+    return `${tin ? `${recipeId}:×${tin.scale}` : `${recipeId}:${(this._recipePersons || {})[recipeId] || ""}`}${choices ? `:${JSON.stringify(choices)}` : ""}`;
   };
 
   /** The line above the ingredients while a recipe is converted. */
@@ -546,12 +547,12 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
     const t = variantsTexts(this._hass);
     let rows;
     try {
-      rows = (await this._hass.callWS({ type: `${DOMAIN}/cook_check`, recipe_id: recipe.id, ...this.recipeScale(recipe) })).ingredients || [];
+      rows = (await this._hass.callWS({ type: `${DOMAIN}/cook_check`, recipe_id: recipe.id, ...this.recipeScale(recipe), ...this.recipeChoices(recipe) })).ingredients || [];
     } catch {
       this.showNotice(t.failed);
       return;
     }
-    const lines = rows.filter((r) => !r.matches.length && !r.staple && bareName(r.line));
+    const lines = rows.filter((r) => (!r.matches.length || r.planned) && !r.staple && bareName(r.line)); // 7.59 (#513): also what other dishes need
     const list = el("div", "checks");
     list.dataset.role = "missing-list";
     for (const r of lines) {
@@ -562,6 +563,7 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
       box.checked = !(r.substitutes || []).length; // something in stock can stand in
       const text = el("span", "", r.line);
       if ((r.substitutes || []).length) text.append(el("span", "sub", ` ${t.swapThere(r.substitutes[0].content)}`));
+      if (r.planned) text.append(el("span", "sub", ` ${this.plannedText(r.planned)}`));
       wrap.append(box, text);
       list.append(wrap);
     }

@@ -96,7 +96,7 @@ No network in the store? Since 7.32 the shopping list stays visible and you go o
 | Feature | When it puts something on the list | Set up |
 |---|---|---|
 | **Add to shopping list when emptied** | when a container is emptied | switch on the card of a container |
-| **Minimum stock** | as soon as there are fewer packs than the minimum | stock view or the card of a pack |
+| **Minimum stock** | as soon as there are fewer packs than the minimum, if you like as many as reach your target (*fill up to*, since 7.59) | stock view or the card of a pack |
 | **⏳ Running low** | when a product with a minimum stock will only last until the next shopping trip (forecast) – shown on the start page, optionally straight onto the list | setting *Running low: add to the shopping list right away* |
 | **🔁 Buy again by consumption** | when it will not last until the next shopping trip by its consumption – also without a minimum stock, once per purchase | stock view, per product |
 | **Recurring purchases** | on fixed weekdays or every n days (bread, water) | **⋯ More → 🔁 Recurring** in the shopping mode |

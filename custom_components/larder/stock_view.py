@@ -204,6 +204,8 @@ def stock_overview(
         product["piece"] = product.get("piece") or known.get("piece")
         product["packs"] = round(product["count"] / product["pack_size"], 1)
         product["min"] = int((minimums.get(product["key"]) or {}).get("min") or 0)
+        if fill := (minimums.get(product["key"]) or {}).get("fill"):
+            product["fill"] = fill  # 7.59 (#513): "fill up to"
         if stock is not None:
             product["auto"] = product["key"] in stock.auto_reorder
             if (after := stock.opened_after.get(product["key"])) is not None:

@@ -180,7 +180,7 @@ export function installShare(Dashboard, { el, DOMAIN, saveOptions }) {
     };
     // as text, as before
     const info = this._recipeInfo instanceof Map ? this._recipeInfo.get(this.recipeScaleKey(recipe.id)) : null;
-    const text = recipeText(recipe, words, { lines: info && info.parts ? info.parts : null, servings: (info && info.for) || null });
+    const text = recipeText(recipe, words, { lines: info && info.parts ? info.parts.map((p) => (p.open ? { ...p, line: p.open } : p)) : null, servings: (info && info.for) || null });
     const area = el("textarea");
     area.readOnly = true;
     area.rows = 14;

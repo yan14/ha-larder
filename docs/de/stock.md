@@ -82,6 +82,8 @@ Ein Beutel funktioniert wie ein Behälter (scannen, Portion entnehmen, **Geöffn
 
 **Mindestbestand setzen:** in der Produktübersicht, auf der Karte einer Packung und seit 7.55 mit **🎯 Mindestbestand** nach dem Suchen oder Scannen und an einem Eintrag der Einkaufsliste (Namen antippen).
 
+**Auffüllen bis (seit 7.59).** Neben dem Mindestbestand kannst du ein Ziel eintragen: *mindestens 2, auffüllen bis 6*. Ist nur noch eine Milch da, steht *Milch (5×)* auf der Einkaufsliste. Bei Packungen mit mehreren Stück rechnet Larder in Packungen, Gruppen haben ihr eigenes Ziel. Ohne Ziel wird wie bisher nur bis zum Mindestbestand nachgekauft.
+
 **Bald leer.** Reicht ein Produkt mit Mindestbestand laut Prognose nur noch die *Tage bis zum nächsten Einkauf*, steht es auf der Startseite unter **⏳ Bald leer** – bevor der Mindestbestand unterschritten ist. **🛒 Einkaufsliste** setzt es auf die Liste, **✕** blendet es eine Woche aus. Mit der Einstellung *Bald leer: gleich auf die Einkaufsliste* kommt es sofort auf die Liste. Für eine Push-Nachricht gibt es **🔔 Bescheid sagen** [am einzelnen Produkt](notifications.md#ein-einzelnes-produkt) und den Blueprint [Bald leer und Rückrufe](notifications.md#bald-leer-und-rückrufe) (Ereignis `larder_running_low`).
 
 **Nach Verbrauch nachkaufen**. **🔁 Nach Verbrauch nachkaufen** neben einem Produkt in der Produktübersicht setzt es auf seine Einkaufsliste, sobald es laut Verbrauch nicht mehr bis zum nächsten Einkauf reicht – auch ohne Mindestbestand und bevor einer erreicht ist. Einmal pro Einkauf: solange es auf der Liste steht (oder innerhalb der Vorlaufzeit schon eingetragen wurde), kommt es nicht noch einmal dazu. Für eigene Benachrichtigungen gibt es das Ereignis `larder_auto_reorder`.

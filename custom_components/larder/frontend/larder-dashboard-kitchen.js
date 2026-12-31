@@ -311,7 +311,7 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     const beside = add === null ? await this.askAddDish() : add; // 7.50 (#504)
     if (beside === null) return;
     const tin = !persons && (this._recipeTins || {})[recipe.id]; // 7.51 (#505)
-    const session = await this._cookCall({ type: "cooking_start", data: { recipe_id: recipe.id, ...(tin ? { scale: tin.scale, tin: tin.label } : {}), ...(persons ? { servings: persons } : {}), ...(beside ? { add: true } : {}) } });
+    const session = await this._cookCall({ type: "cooking_start", data: { recipe_id: recipe.id, ...(tin ? { scale: tin.scale, tin: tin.label } : {}), ...(persons ? { servings: persons } : {}), ...this.recipeChoices(recipe), ...(beside ? { add: true } : {}) } });
     if (session === undefined) return;
     this._cookRecipe = recipe;
     this._setCooking(session);
@@ -560,7 +560,7 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
       nav.append(button("submit", t.cooked, async () => {
         const recipe = cookRecipe || { id: session.recipe_id, title: session.title };
         await this._cookStop();
-        if (this.openCookDialog) this.openCookDialog(recipe, session.scale ? { scale: session.scale } : null);
+        if (this.openCookDialog) this.openCookDialog(recipe, session.scale || session.choices ? { ...(session.scale ? { scale: session.scale } : this.recipeScale(recipe)), ...(session.choices ? { choices: session.choices } : {}) } : null);
       }, "cook-done"));
     } else {
       nav.append(button("submit", t.next, () => this._cookMove(1), "cook-next"));
@@ -697,11 +697,16 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
         const kpic = recipe && this.recipeImage ? this.recipeImage(recipe, "kpic") : null; // 7.7 (#388)
         if (kpic) line.prepend(kpic);
         if (recipe && role === "kitchen-today") {
-          const go = button("", t.start, () => this.openCooking(recipe, plan.servings || null), "kitchen-cook");
+          const go = button("", t.start, () => {
+            this.setRecipeChoices(recipe.id, plan.choices); // 7.59 (#513)
+            this.openCooking(recipe, plan.servings || null);
+          }, "kitchen-cook");
           go.setAttribute("aria-label", t.startLabel(recipe.title));
           line.append(go);
         }
         if ((plan.missing || []).length) line.append(el("span", "sub warn", t.missing(plan.missing.join(", "))));
+        const taken = this.planTakenNode(plan); // 7.59 (#513)
+        if (taken) line.append(taken);
         box.append(line);
       }
     }

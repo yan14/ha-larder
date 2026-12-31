@@ -3,6 +3,14 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.59.0
+
+Block 144: better shopping and planning (#513). Everything new is optional; without it Larder works as before.
+
+- **Fill up to:** next to *🎯 Minimum stock* there is now a target. *Below 2 → fill up to 6* puts *Milk (5×)* onto the shopping list when one is left. It also works for groups, for packs with several pieces and for *📦 Prepare an order*.
+- **One stock for all planned dishes:** two dishes in the week plan that need the same 200 ml of cream no longer count it twice. The week plan says *⚠ Not enough for all dishes*, the shopping list for the week gets what is really missing, and *🛒 What is missing?* and *🍳 Cooked* name the other dish. Larder counts g, ml, pieces of a pack with a known number, and packs (*2 cans of tomatoes*); where it does not know the amount, nothing changes.
+- **Ingredients to choose:** write *100 g ham | cheese | salami* on one line of a recipe (or *one of: ham, cheese, salami*). You choose with a tap on the recipe, when planning or when cooking; without a choice Larder takes what is in stock. The stock check, cost, cooking mode and shopping list follow the choice.
+
 ## 7.58.0
 
 Block 143: four people who had never seen Larder tried it, and what stopped them is fixed (#512).

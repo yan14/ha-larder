@@ -29,6 +29,7 @@ from .devices import device_of, entry_of
 from .entity import kind_of
 from .entries import entity_id_of
 from .expiry import collect_expiring
+from .ingredient_choice import CHOICES, Choose, choices_public, chooser, in_stock, parse_choice
 from .journal import journal_user
 from .keys import product_key
 from .kitchen import celsius_in, substitutes_for, to_metric
@@ -134,6 +135,7 @@ def match_ingredients(
         take = _take_for(line, pick) if pick is not None else 1
         row = {
             "_items": matches[:6],
+            "_all": matches,  # 7.59 (#513): for what the planned dishes need of them
             "line": line,
             "staple": staple,
             "matches": [_public(m) for m in matches[:6]],
@@ -203,11 +205,14 @@ def expand_recipe(
     recipe: dict[str, Any], book: list[dict[str, Any]], factor: float = 1.0, comma: bool = True, _depth: int = 0, _seen: tuple[str, ...] = (),
     originals: dict[str, str] | None = None,
     sections: dict[int, list[str]] | None = None,
+    choose: Choose | None = None,
+    picked: dict[str, dict[str, Any]] | None = None,
 ) -> list[tuple[str, bool, str | None]]:
     """6.15 (#258/#259): the ingredient lines of a recipe as (line, only check, from recipe).
 
     A line naming another recipe of the book (*Pizzateig*, *2 Pizzateig*) becomes that recipe's ingredients,
     times the count on the line (one batch by default) and the portions factor; up to three levels, no loops.
+    7.59 (#513): of an ingredient to choose the one `choose` says (`picked`: line → its choice); without `choose` all stay.
     """
     by_title = {" ".join(str(r.get("title") or "").casefold().split()): r for r in book}
     checks = set(recipe.get("check_only") or [])
@@ -220,14 +225,23 @@ def expand_recipe(
             if sections is not None and _depth == 0:
                 sections.setdefault(len(out), []).append(heading)
             continue
+        choice = parse_choice(line)
+        text = " | ".join(scale_line(to_metric(o["text"], comma)[0], factor, comma) for o in choice["options"]) if choice else ""
+        if choice and choose is None:
+            out.append((text, line_key(line) in checks, None))
+            continue
+        if choice and choose is not None:
+            line = choice["options"][choose(choice)]["line"]  # noqa: PLW2901
         metric, original = to_metric(line, comma)  # 7.1 (#358): cups, oz, lb → g / ml
         scaled = scale_line(metric, factor, comma)
+        if choice and picked is not None:
+            picked[scaled] = {**choice, "chosen": base_name(line), "open": text}
         if original and originals is not None:
             originals[scaled] = scale_line(original, factor, comma)
         sub = by_title.get(line_key(scaled))
         if sub is not None and sub.get("id") != recipe.get("id") and sub.get("id") not in _seen and _depth < 3:
             times = line_count(scaled) or 1
-            for sub_line, sub_check, _ in expand_recipe(sub, book, times, comma, _depth + 1, (*_seen, str(recipe.get("id"))), originals):
+            for sub_line, sub_check, _ in expand_recipe(sub, book, times, comma, _depth + 1, (*_seen, str(recipe.get("id"))), originals, choose=choose, picked=picked):
                 out.append((sub_line, sub_check, sub["title"]))
             continue
         out.append((scaled, line_key(scaled) in checks, None))
@@ -244,8 +258,12 @@ def rank_recipes(
 ) -> list[dict[str, Any]]:
     """#138: recipes by the share of their ingredients in stock, then by how much of it expires soon."""
     ranked = []
+
+    def choose(choice: dict[str, Any]) -> int:  # 7.59 (#513): one of them is enough
+        return next((n for n, o in enumerate(choice["options"]) if in_stock(o, items)), 0)
+
     for recipe in recipes:
-        expanded = expand_recipe(recipe, recipes)
+        expanded = expand_recipe(recipe, recipes, choose=choose)
         matched = match_ingredients([line for line, _, _ in expanded], items, [check for _, check, _ in expanded], own=own, recipe_id=recipe["id"])
         lines = [m for m in matched if not m["staple"]]
         if not lines:
@@ -426,19 +444,23 @@ def recipe_cost(
     return {"total": round(total, 2) if priced else None, "unpriced": unpriced}
 
 
-async def async_recipe_lines(hass: HomeAssistant, recipe: dict[str, Any], servings: int | None = None) -> list[str]:
+async def async_recipe_lines(hass: HomeAssistant, recipe: dict[str, Any], servings: int | None = None, choose: Choose | None = None) -> list[str]:
     """7.33 (#490): only the lines for `servings` – the week plan needs neither stock check nor cost of `async_recipe_info`."""
     base = servings_of(recipe)
     want = servings or base
     factor = (want / base) if base and want else 1.0
     comma = (hass.config.language or "en")[:2] in ("de", "fr", "nl")
-    return [line for line, _, _ in expand_recipe(recipe, (await async_get_recipe_book(hass)).as_list(), factor, comma)]
+    return [line for line, _, _ in expand_recipe(recipe, (await async_get_recipe_book(hass)).as_list(), factor, comma, choose=choose or chooser(hass))]
 
 
-async def async_recipe_info(hass: HomeAssistant, recipe: dict[str, Any], servings: int | None = None, scale: float | None = None) -> dict[str, Any]:
+async def async_recipe_info(
+    hass: HomeAssistant, recipe: dict[str, Any], servings: int | None = None, scale: float | None = None,
+    choices: dict[str, str] | None = None, keep_choices: bool = False,
+) -> dict[str, Any]:
     """6.14 (#186/#260): the recipe for `servings` persons – scaled lines, stock check and cost.
 
-    7.51 (#505): `scale` – times the whole recipe instead, for another baking tin."""
+    7.51 (#505): `scale` – times the whole recipe instead, for another baking tin.
+    7.59 (#513): `choices` – what was chosen of the ingredients to choose; `keep_choices`: leave them open (print, share)."""
     base = servings_of(recipe)
     want = max(1, round(base * scale)) if base and scale else servings or base
     factor = scale or ((want / base) if base and want else 1.0)
@@ -446,26 +468,33 @@ async def async_recipe_info(hass: HomeAssistant, recipe: dict[str, Any], serving
     originals: dict[str, str] = {}
     sections: dict[int, list[str]] = {}
     book = await async_get_recipe_book(hass)
-    expanded = expand_recipe(recipe, book.as_list(), factor, comma, originals=originals, sections=sections)
+    items = stock_items(hass)
+    picked: dict[str, dict[str, Any]] = {}
+    expanded = expand_recipe(
+        recipe, book.as_list(), factor, comma, originals=originals, sections=sections, choose=None if keep_choices else chooser(hass, choices, items), picked=picked
+    )
     lines = [line for line, _, _ in expanded]
     checks = [check for _, check, _ in expanded]
-    items = stock_items(hass)
     cost = recipe_cost(hass, lines, items)
     per = round(cost["total"] / want, 2) if cost["total"] is not None and want else None
     ingredients = match_ingredients(lines, items, checks, (hass.config.language or "en")[:2], own=book.substitutes, recipe_id=recipe.get("id"))
     for row, (_, _, source) in zip(ingredients, expanded, strict=False):
         if source:
             row["from"] = source  # 6.15 (#259): a line of a recipe in the recipe
+        if row["line"] in picked:
+            row["choice"] = picked[row["line"]]["key"]
     return {
         "servings": base,
         "for": want,
         "factor": round(factor, 3),
         "lines": lines,
+        **({"choices": choices_public(picked, choices, items)} if picked else {}),  # 7.59 (#513)
         "parts": _with_sections(
             [
                 {
                     "line": line,
                     **({"check_only": True} if check else {}),
+                    **({"choice": picked[line]["key"], "open": picked[line]["open"]} if line in picked else {}),
                     **({"from": source} if source else {}),
                     **({"original": originals[line]} if line in originals else {}),  # 7.1 (#358): before converting
                 }
@@ -546,6 +575,7 @@ SCALE = vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0.1, max=10)))
         vol.Required("recipe_id"): str,
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
         vol.Optional("scale"): SCALE,  # 7.51 (#505)
+        vol.Optional("choices"): CHOICES,  # 7.59 (#513)
     }
 )
 @websocket_api.async_response
@@ -555,7 +585,11 @@ async def ws_cook_check(hass: HomeAssistant, connection: websocket_api.ActiveCon
     if recipe is None:
         connection.send_error(msg["id"], "not_found", "recipe not found")
         return
-    info = await async_recipe_info(hass, recipe, msg.get("servings"), msg.get("scale"))
+    info = await async_recipe_info(hass, recipe, msg.get("servings"), msg.get("scale"), msg.get("choices"))
+    from .plan import WEEK_DAYS  # noqa: PLC0415 - avoids an import cycle
+    from .planned_stock import async_mark_planned  # noqa: PLC0415
+
+    await async_mark_planned(hass, recipe, info["ingredients"], stock_items(hass), WEEK_DAYS)  # 7.59 (#513)
     info["ingredients"] = [{k: v for k, v in row.items() if not k.startswith("_")} for row in info["ingredients"]]
     connection.send_result(msg["id"], {"title": recipe["title"], **info})
 
@@ -566,6 +600,7 @@ async def ws_cook_check(hass: HomeAssistant, connection: websocket_api.ActiveCon
         vol.Required("recipe_id"): str,
         vol.Optional("servings"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=1, max=100))),
         vol.Optional("scale"): SCALE,  # 7.51 (#505)
+        vol.Optional("choices"): CHOICES,  # 7.59 (#513)
     }
 )
 @websocket_api.async_response
@@ -576,8 +611,8 @@ async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveCo
     if recipe is None:
         connection.send_error(msg["id"], "not_found", "recipe not found")
         return
-    info = await async_recipe_info(hass, recipe, msg.get("servings"), msg.get("scale"))
-    connection.send_result(msg["id"], {k: info[k] for k in ("servings", "for", "factor", "lines", "parts", "cost", "nutrition", "steps")})
+    info = await async_recipe_info(hass, recipe, msg.get("servings"), msg.get("scale"), msg.get("choices"))
+    connection.send_result(msg["id"], {k: info[k] for k in ("servings", "for", "factor", "lines", "parts", "cost", "nutrition", "steps")} | ({"choices": info["choices"]} if info.get("choices") else {}))
 
 
 @websocket_api.websocket_command(

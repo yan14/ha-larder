@@ -52,7 +52,7 @@ def prepare_order(products: list[dict[str, Any]], delivery: date, today: date, l
         need, reason = 0, None
         minimum = int(p.get("min") or 0)
         if minimum and count < minimum:
-            need, reason = minimum - count, "min"
+            need, reason = max(minimum, int(p.get("fill") or 0)) - count, "min"  # 7.59 (#513)
         usage = p.get("usage")
         if usage and usage.get("per_week") and usage.get("lasts_days") is not None and usage["lasts_days"] <= horizon:
             target = ceil(float(usage["per_week"]) / 7 * horizon)

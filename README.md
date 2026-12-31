@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.59:** **🎯 Fill up to** next to the minimum stock, the stock counts only once for all planned dishes, and ingredients to choose in a recipe.
+>
 > **7.58:** **↩ Undo in every message**, easier to find: *tell me when it runs low*, the shop section, and every function by everyday words.
 >
 > **7.57:** **💬 Clearer words** – *place*, *products* and *How is it stored?*; names you gave stay.
->
-> **7.56:** **📍 Everyone moves containers**, not only administrators, and large text fits on every page.
 
 All versions: [changelog](CHANGELOG.md).
 
