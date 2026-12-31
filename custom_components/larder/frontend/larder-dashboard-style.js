@@ -160,7 +160,7 @@ export const STYLE = `
   header { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 56px; box-sizing: border-box;
     background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff);
     flex: 0 0 auto; z-index: 3; position: sticky; top: env(safe-area-inset-top, 0px); }
-  header h1 { flex: 1; font-size: 20px; font-weight: 400; margin: 0; }
+  header h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 20px; font-weight: 400; margin: 0; }
   header button { background: none; border: 0; color: inherit; font-size: 22px; cursor: pointer; padding: 4px 8px; }
   #menu { display: none; }
   :host([narrow]) #menu { display: inline-block; }
@@ -969,6 +969,7 @@ export const STYLE = `
     border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); }
   p.note.warn { color: color-mix(in srgb, var(--error-color, #c62828) 75%, var(--primary-text-color, #000)); }
   .stat { background: var(--card-background-color, #fff); border: 1px solid var(--divider-color); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .stat:has(> .slowtable) { overflow-x: auto; }
   .slowtable { font-size: 12px; width: 100%; border-collapse: collapse; }
   .slowtable th, .slowtable td { padding: 3px 2px; text-align: right; white-space: nowrap; }
   .slowtable th:first-child, .slowtable td:first-child { text-align: left; white-space: normal; overflow-wrap: anywhere; }
