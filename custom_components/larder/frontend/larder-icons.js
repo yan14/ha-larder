@@ -49,7 +49,7 @@ export const NAME_ICONS = [
   ["~suppe|eintopf|soup", "🍲"],
 ];
 
-const NAME_PATTERNS = NAME_ICONS.map(([words, icon]) => [
+const patternsOf = (list) => list.map(([words, icon]) => [
   new RegExp(
     words
       .split("|")
@@ -59,10 +59,29 @@ const NAME_PATTERNS = NAME_ICONS.map(([words, icon]) => [
   ),
   icon,
 ]);
+const NAME_PATTERNS = patternsOf(NAME_ICONS);
+
+// 7.60.1: "Genuss / Hobby" has names of its own ("040 Hamburg", "ByCandy") – they are not looked up as food
+export const LEISURE_ICONS = [
+  ["sekt|prosecco|champagner|champagne|cava|crémant", "🍾"],
+  ["~wein(?![\\p{L}])|wine|=vin|wijn|merlot|riesling|rosé", "🍷"],
+  ["~bier(?![\\p{L}])|=beer|bière|=ipa|=pils", "🍺"],
+  ["whisk|=rum|=gin|wodka|vodka|likör|liqueur|schnaps|tequila|cognac|brandy|grappa|=spirituosen|=spirits", "🥃"],
+  ["shisha|hookah|tabak|tobacco|tabac|zigarr|zigarett|cigar|=vape|=liquid", "💨"],
+  ["filament|=pla|=petg", "🧵"],
+];
 
 /** The icon for a content: its own name first, then the row of the table, else null (the caller picks the category). */
 export function foodIcon(content, food) {
   const text = String(content || "");
   for (const [pattern, icon] of NAME_PATTERNS) if (pattern.test(text)) return icon;
   return (food && FOOD_ICONS[food]) || null;
+}
+
+const LEISURE_PATTERNS = patternsOf(LEISURE_ICONS);
+
+/** 7.60.1: in "Genuss / Hobby" the name or else the place says what it is ("Shisha Keller"), never the table for food. */
+export function leisureIcon(content, place = "") {
+  for (const text of [content, place]) for (const [pattern, icon] of LEISURE_PATTERNS) if (pattern.test(String(text || ""))) return icon;
+  return "📦";
 }

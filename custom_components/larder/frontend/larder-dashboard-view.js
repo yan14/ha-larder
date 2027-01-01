@@ -277,7 +277,7 @@ export function viewOptions(raw) {
   };
 }
 
-export function installView(Dashboard, { el, DOMAIN, texts, saveOptions, isSoon, sortRows, daysLabel }) {
+export function installView(Dashboard, { el, DOMAIN, countText, texts, saveOptions, isSoon, sortRows, daysLabel }) {
   const proto = Dashboard.prototype;
   const redraw = (self) => {
     self._sig = "";
@@ -445,14 +445,13 @@ export function installView(Dashboard, { el, DOMAIN, texts, saveOptions, isSoon,
     const row = (match) => {
       const first = match.rows[0];
       const pack = PACKS.includes(first.kind);
-      const n = match.rows.reduce((sum, r) => sum + (r.count || 1), 0);
       const place = [...new Set(match.rows.map((r) => [r.areaName, r.compartment].filter(Boolean).join(" · ")).filter(Boolean))];
       const item = button("searchrow", "", () => {
         if (pack && match.rows.length > 1) this.takeByCode("", match.name); // several places or dates: which one?
         else this.openTakeOne(first, input.value);
       }, "take-item");
       const days = match.rows.map((r) => r).filter((r) => r.days !== null).sort((a, b) => a.days - b.days)[0];
-      item.append(el("span", "name", match.name), el("span", "sub", [pack ? `${n}×` : first.name, place.slice(0, 2).join(", "), days ? daysLabel(t, days) : null].filter(Boolean).join(" · ")));
+      item.append(el("span", "name", match.name), el("span", "sub", [pack ? countText(match.rows, this._lang()) : first.name, place.slice(0, 2).join(", "), days ? daysLabel(t, days) : null].filter(Boolean).join(" · ")));
       return item;
     };
     const draw = () => {
@@ -526,7 +525,7 @@ export function installView(Dashboard, { el, DOMAIN, texts, saveOptions, isSoon,
     buttons.append(button("", vt.takeOther, () => this.openTake(back), "take-back"));
     this._form.replaceChildren(
       el("h2", "", row.content),
-      el("p", "hint", [pack ? `${row.count || 1}×` : row.name, row.areaName, row.compartment, row.days !== null ? daysLabel(t, row) : null].filter(Boolean).join(" · ")),
+      el("p", "hint", [pack ? countText([row], this._lang()) : row.name, row.areaName, row.compartment, row.days !== null ? daysLabel(t, row) : null].filter(Boolean).join(" · ")),
       list, status, buttons,
     );
     this._submit = null;

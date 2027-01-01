@@ -248,7 +248,7 @@ ENTRIES: tuple[Entry, ...] = (
        "fisch|lachs|forelle|thunfisch|garnele|shrimp|salmon|fish|cod|kabeljau|meeresfruechte|seafood|scholle|zander|lachsfilet|fischfilet|seelachs|dorsch|tilapia|pangasius|hering|makrele|tuna|prawn|calamari|tintenfisch|muschel|rotbarsch|barsch|dorade|wolfsbarsch|heilbutt|alaska|pollack|seehecht|hecht|karpfen|saibling|wildlachs|sardine",
        1, 2, 60, None, pri=2, perishable=True),
     _e("deli", "Wurst / Aufschnitt / Schinken", "Cold cuts / sausage / ham", "deli",
-       "wurst|aufschnitt|schinken|leberkaese|fleischkaese|salami|ham |cold cuts|fleischwurst|leberwurst|wiener|lunch meat|mortadella|lyoner|bierschinken",
+       "wurst|aufschnitt|schinken|leberkaese|fleischkaese|salami|ham |cold cuts|fleischwurst|leberwurst|wiener|lunch meat|mortadella|lyoner|bierschinken|~hamburger",
        3, 4, 30, None, pri=2, perishable=True),
     _e("sausage_raw", "Bratwurst (roh)", "Raw sausage", "raw_meat",
        "bratwurst|rostbratwurst|nuernberger|salsiccia|grobe bratwurst|weisswurst|raw sausage|sausage",
@@ -740,7 +740,7 @@ KEYWORDS_MORE: dict[str, str] = {
     "ground_meat": "viande hachee|steak hache|hache|gehakt|rundergehakt",
     "poultry": "poulet|dinde|volaille|canard|kip|kipfilet|kippendij|kippenbout|kipgehakt|kalkoen|gevogelte|eend",
     "game": "gibier|chevreuil|sanglier|lapin|wild|hert|ree|konijn|everzwijn",
-    "meat": "viande|boeuf|porc|veau|agneau|cotelette|roti|vlees|rundvlees|varkensvlees|kalfsvlees|lamsvlees|karbonade|biefstuk",
+    "meat": "hamlap|viande|boeuf|porc|veau|agneau|cotelette|roti|vlees|rundvlees|varkensvlees|kalfsvlees|lamsvlees|karbonade|biefstuk",
     "canned_fish": "thon en boite|sardines en boite|tonijn in blik|sardines in blik",
     "fish": "poisson|saumon|cabillaud|crevettes|thon|truite|moules|vis|zalm|kabeljauw|garnalen|tonijn|forel|mosselen|haring",
     "deli": "jambon|charcuterie|saucisson|terrine|pate de campagne|pate en croute|rillettes|ham|vleeswaren|salami|leverworst|boterhamworst",
@@ -844,6 +844,10 @@ def _umlaut_pattern(part: str, text: str) -> re.Pattern[str] | None:
     return _UMLAUT_RES[part]
 
 
+# 7.60.1: starts words that have nothing to do with it (Hamburg, Hammel)
+_WHOLE_WORDS = {"ham"}
+
+
 def _part_match(part: str, text: str) -> tuple[bool, bool]:
     """(matches, at the end of a word). Short parts only at the start of a word or as the base word at its end
     (reis ≠ kreis, but Milch|reis), long ones also in the middle of a word (Tomaten|suppe)."""
@@ -860,7 +864,7 @@ def _part_match(part: str, text: str) -> tuple[bool, bool]:
         word_end = re.compile(rf"(?:(?<![a-z0-9])|(?<=[a-z]{{3}})){re.escape(part)}{_PLURAL}(?![a-z0-9])")
         patterns = _KEYWORD_RES[part] = (word_start, word_end)
     word_start, word_end = patterns
-    if len(part) <= 2:
+    if len(part) <= 2 or part in _WHOLE_WORDS:
         # "ei" only as a word of its own (otherwise it is inside "Reis", "Brei" …)
         return bool(re.search(rf"(?<![a-z0-9]){re.escape(part)}(?![a-z0-9])", text)), True
     at_end = len(part) >= 4 and bool(word_end.search(text))

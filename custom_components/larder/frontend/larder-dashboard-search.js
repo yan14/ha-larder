@@ -23,7 +23,6 @@ const TEXT = {
     hint: "Mindestens zwei Buchstaben eingeben.",
     none: (q) => `Nichts gefunden für „${q}“.`,
     barcode: (code) => `Barcode ${code} suchen`,
-    count: (n) => `${n}×`,
     places: (n) => (n === 1 ? "1 Ort" : `${n} Orte`),
     until: (date) => `MHD ${date}`,
     close: "Schließen",
@@ -43,7 +42,6 @@ const TEXT = {
     hint: "Type at least two letters.",
     none: (q) => `Nothing found for "${q}".`,
     barcode: (code) => `Look up barcode ${code}`,
-    count: (n) => `${n}×`,
     places: (n) => (n === 1 ? "1 place" : `${n} places`),
     until: (date) => `best before ${date}`,
     close: "Close",
@@ -63,7 +61,6 @@ const TEXT = {
     hint: "Tapez au moins deux lettres.",
     none: (q) => `Rien trouvé pour « ${q} ».`,
     barcode: (code) => `Chercher le code-barres ${code}`,
-    count: (n) => `${n}×`,
     places: (n) => (n === 1 ? "1 endroit" : `${n} endroits`),
     until: (date) => `à consommer avant le ${date}`,
     close: "Fermer",
@@ -83,7 +80,6 @@ const TEXT = {
     hint: "Typ minstens twee letters.",
     none: (q) => `Niets gevonden voor „${q}”.`,
     barcode: (code) => `Barcode ${code} opzoeken`,
-    count: (n) => `${n}×`,
     places: (n) => (n === 1 ? "1 plek" : `${n} plekken`),
     until: (date) => `houdbaar tot ${date}`,
     close: "Sluiten",
@@ -105,7 +101,7 @@ const PACK_KINDS = ["pack", "household", "medicine"];
 
 const recipes2Head = (hass) => pickLang({ de: { h: "📖 Rezepte" }, en: { h: "📖 Recipes" }, fr: { h: "📖 Recettes" }, nl: { h: "📖 Recepten" } }, hass).h;
 
-export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
+export function installSearch(Dashboard, { el, countText, DOMAIN = "larder" }) {
   const proto = Dashboard.prototype;
   const fmtDate = (hass, iso) => {
     if (!iso) return "";
@@ -225,12 +221,11 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
         const rows = match.rows;
         const packs = PACK_KINDS.includes(rows[0].kind);
         const states = hass.states || {};
-        const count = packs ? rows.reduce((n, r) => n + (Number((states[r.dev.entities.number] || {}).state) || 1), 0) : null;
         const places = [...new Set(rows.map((r) => [r.areaName, r.compartment].filter(Boolean).join(" · ") || t.noArea))];
         const dates = rows.map((r) => String((states[r.dev.entities.date] || {}).state || "")).filter((d) => /^\d{4}-\d{2}-\d{2}/.test(d)).sort();
         const sub = [
           match.via ? t.related(match.via) : null,
-          packs ? t.count(count) : rows[0].name,
+          packs ? countText(rows, this._lang()) : rows[0].name,
           rows[0].lent ? this.lentAt(rows[0].lent) : places.length > 2 ? t.places(places.length) : places.join(", "),
           dates.length ? t.until(fmtDate(hass, dates[0])) : null,
         ].filter(Boolean).join(" · ");

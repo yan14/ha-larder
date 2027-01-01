@@ -168,7 +168,10 @@ async def async_shopping_view(hass: HomeAssistant, store: str | None = None, lei
                 _LOGGER.debug("Eintrag %s nicht zuordenbar", summary, exc_info=True)
                 known, section = None, "other"
             content = known["content"] if known else _base_name(summary)
-            if not leisure and is_leisure_product(hass, content):
+            hobby = is_leisure_product(hass, content)
+            if hobby and product_key(content) not in stock.sections:
+                section = "other"  # 7.60.1: tobacco is neither meat nor sweets, whatever its name sounds like
+            if not leisure and hobby:
                 info["open"] -= 1  # 7.13 (#425): "Genuss / Hobby" only for those who may see it
                 continue
             stores = [r["store"] for r in stock.prices_by_store(content)]

@@ -3,6 +3,13 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.60.1
+
+- **Fixed:** the repair hints *filled containers without a best-before date* and *containers expired more than 7 days ago* no longer name what is in *Genuss / Hobby* (tobacco, wine, spirits). What is lent out is left out, too.
+- **Fixed:** things in *Genuss / Hobby* are no longer taken for food because of their name. *040 Hamburg* is no ham and *ByCandy* no chocolate. The icon now comes from the name or the place (💨 shisha and tobacco, 🍷 wine, 🍺 beer, 🥃 spirits, 🧵 filament), else it is 📦. On the shopping list they are under *Other* instead of meat or sweets, unless you chose a section.
+- **Fixed:** packs kept in grams or millilitres show *185.6 g* instead of *185.6×* on the tiles and in the search.
+- **Fixed:** *Hamburg* and other words that only begin with *ham* are no ham elsewhere either.
+
 ## 7.60.0
 
 Block 145: lend containers and appliances (#514).

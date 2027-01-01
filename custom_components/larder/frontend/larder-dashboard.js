@@ -116,10 +116,10 @@ const OLD_STORAGE_KEY = `${DOMAIN}.experimental`; // up to 5.9: taken over once,
 const { TEXTS } = await import(`./larder-dashboard-strings.js${VERSION_QUERY}`);
 export { TEXTS };
 
-const { foodIcon } = await import(`./larder-icons.js${VERSION_QUERY}`);
+const { foodIcon, leisureIcon } = await import(`./larder-icons.js${VERSION_QUERY}`);
 /** 6.29.1: the icon of the table row if there is one, else that of the category. */
 export function iconOf(row) {
-  if (row && row.content && row.kind === "household" && isLeisureArea(row.areaId)) return CATEGORY_ICONS.other; // 7.24.2: as its neighbours there
+  if (row && row.content && row.kind !== "voucher" && isLeisureArea(row.areaId)) return leisureIcon(row.content, row.areaName); // 7.60.1
   const food = row && row.content && !["household", "medicine", "voucher"].includes(row.kind) ? foodIcon(row.content, row.food) : null;
   return food || CATEGORY_ICONS[row && row.category] || CATEGORY_ICONS.other;
 }
@@ -209,7 +209,10 @@ export function describeDevices(hass, devices, now = new Date()) {
     const content = isValid(text) ? text.state.trim() : "";
     const lent = (text && text.attributes && text.attributes.lent) || null; // 7.60 (#514): away – no date that matters here
     const days = isValid(date) && !lent ? daysUntil(date.state, now) : null;
-    const category = content ? (text.attributes && text.attributes.category) || "other" : "empty";
+    // 7.60.1: what is in "Genuss / Hobby" is no food – its names must not end up as bacon or chocolate
+    const leisure = isLeisureArea(dev.areaId) && !(text && text.attributes && text.attributes.kind === "voucher");
+    const category = !content ? "empty" : leisure ? "other" : (text.attributes && text.attributes.category) || "other";
+    const unit = { grams: "g", milliliters: "ml" }[(states[dev.entities.select] || {}).state] || null;
     const comp = states[dev.entities.compartment];
     const compartment = isValid(comp) ? comp.state.trim() : "";
     const attrs = (content && text.attributes) || {};
@@ -222,13 +225,20 @@ export function describeDevices(hass, devices, now = new Date()) {
     const filled = states[dev.entities.datetime];
     const filledAt = isValid(filled) ? String(filled.state).slice(0, 10) : null;
     const kcal = attrs.kcal_portion !== undefined ? { value: attrs.kcal_portion, per: "portion" } : attrs.kcal_100g !== undefined ? { value: attrs.kcal_100g, per: "100g" } : null;
-    return { dev, id: dev.deviceId, ...(lent ? { lent } : {}), name: dev.name, content, food: (content && attrs.food) || null, days, count: Number((states[dev.entities.number] || {}).state) || 1, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, openedRest: !attrs.opened && !!attrs.opened_rest, frozen, useBy, pastOk: (date && date.attributes && date.attributes.past_ok) || null, thawed, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
+    return { dev, id: dev.deviceId, ...(lent ? { lent } : {}), name: dev.name, content, food: (content && !leisure && attrs.food) || null, days, unit, count: Number((states[dev.entities.number] || {}).state) || 1, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, openedRest: !attrs.opened && !!attrs.opened_rest, frozen, useBy, pastOk: (date && date.attributes && date.attributes.past_ok) || null, thawed, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
   });
 }
 
 /** The side of the dashboard an entry or product belongs to; 7.24 (#103): pet supplies have their own when switched on. */
 function sideOf(item) {
   return isPet(item) ? "pets" : scopeOfKind(item.kind);
+}
+
+/** "3×" – or, for packs kept in grams or millilitres, "185,6 g"; several entries added up ("2× + 185,6 g"). */
+export function countText(rows, lang = "en") {
+  const comma = /^(de|fr|nl)/.test(lang);
+  const sum = (unit) => rows.filter((r) => (r.unit || null) === unit).reduce((n, r) => n + (r.count || 1), 0);
+  return [rows.some((r) => !r.unit) ? `${sum(null)}×` : null, ...["g", "ml"].map((u) => (rows.some((r) => r.unit === u) ? fmtAmount(sum(u), u, comma) : null))].filter(Boolean).join(" + ");
 }
 
 export function isSoon(row) {
@@ -1060,7 +1070,7 @@ export class LarderDashboard extends HTMLElement {
       this._filter,
       this._opts,
       t.title,
-      rows.map((r) => [r.id, r.name, r.content, r.days, r.category, r.areaId, r.areaName, r.compartment, r.kcal, r.allergens, r.kind, r.opened, r.openedRest, r.count, r.thawed]),
+      rows.map((r) => [r.id, r.name, r.content, r.days, r.category, r.areaId, r.areaName, r.compartment, r.kcal, r.allergens, r.kind, r.opened, r.openedRest, r.count, r.unit, r.thawed]),
       hass.user && hass.user.name,
       isAdmin(hass),
       this._canGenerate(),
@@ -1355,7 +1365,7 @@ export class LarderDashboard extends HTMLElement {
     tile.append(el("span", "name", empty ? t.empty : row.content));
     if (!empty) tile.title = row.content;
     // 6.9 (#231): the size belongs to the container – "Dose 8 (2 l)", not an amount
-    tile.append(el("span", "sub", [(asPack || row.kind === "medicine") && row.count > 1 ? `${row.count}×` : null, row.size ? `${row.name} (${row.size})` : row.name, showArea ? row.areaName : null].filter(Boolean).join(" · ")));
+    tile.append(el("span", "sub", [(asPack || row.kind === "medicine") && (row.unit || row.count > 1) ? countText([row], this._lang()) : null, row.size ? `${row.name} (${row.size})` : row.name, showArea ? row.areaName : null].filter(Boolean).join(" · ")));
     // 6.7 (#204): the compartment marked, so it does not read like a category
     if (row.compartment) tile.append(el("span", "sub place", `📍 ${row.compartment}`));
     if (!empty && row.days !== null) tile.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk)));
@@ -2026,7 +2036,7 @@ export class LarderDashboard extends HTMLElement {
     // from the repair hints (link "Learn more")
     const problem = this._filter.problem;
     if (problem === "noarea") rows = rows.filter((r) => !r.areaId);
-    else if (problem === "nodate") rows = rows.filter((r) => r.content !== "" && r.days === null);
+    else if (problem === "nodate") rows = rows.filter((r) => r.content !== "" && r.days === null && !r.lent);
     else if (problem === "longexpired") rows = rows.filter((r) => r.content !== "" && r.days !== null && r.days <= -7);
     const q = (this._query || "").trim().toLowerCase();
     if (q) rows = rows.filter((r) => [r.name, r.content, r.areaName || "", r.compartment || ""].some((v) => v.toLowerCase().includes(q)) || this.fieldHit(r.content, q));
@@ -2539,7 +2549,7 @@ installItems(LarderDashboard, { viewTexts, sideOf, petsOn, petTexts, isPet, el, 
 installCook(LarderDashboard, { el, isAdmin, DOMAIN });
 installSupply(LarderDashboard, { el, DOMAIN });
 installDataCare(LarderDashboard, { el, DOMAIN, listAreas });
-installSearch(LarderDashboard, { el, DOMAIN });
+installSearch(LarderDashboard, { el, DOMAIN, countText });
 installHistory(LarderDashboard, { el, DOMAIN, money });
 installPutAway(LarderDashboard, { el, DOMAIN, listAreas, isLeisureArea });
 installJournal(LarderDashboard, { el, DOMAIN, isAdmin });
@@ -2577,7 +2587,7 @@ installKitchen(LarderDashboard, { el, DOMAIN, texts, scopeOfKind, daysLabel: (t,
 installDishes(LarderDashboard, { el, DOMAIN }); // 7.50 (#504)
 installCore(LarderDashboard, { el, DOMAIN, saveOptions }); // 7.51 (#505)
 installShare(LarderDashboard, { el, DOMAIN, saveOptions }); // 7.52 (#506)
-installView(LarderDashboard, { el, DOMAIN, texts, saveOptions, isSoon, sortRows, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk) }); // 7.54 (#508)
+installView(LarderDashboard, { el, DOMAIN, countText, texts, saveOptions, isSoon, sortRows, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk) }); // 7.54 (#508)
 installInplace(LarderDashboard, { el, DOMAIN, navigate }); // 7.55 (#509)
 installChoices(LarderDashboard, { el, DOMAIN, fmtAmount }); // 7.59 (#513)
 installLending(LarderDashboard, { el, DOMAIN }); // 7.60 (#514)

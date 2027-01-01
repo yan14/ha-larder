@@ -59,7 +59,14 @@ def find_problems(hass: HomeAssistant, today: date | None = None) -> dict[str, l
 
 
 def find_problem_containers(hass: HomeAssistant, today: date | None = None) -> dict[str, list[tuple[str, str]]]:
-    """(Name, cc) of the affected containers per hint, alphabetically by name."""
+    """(Name, cc) of the affected containers per hint, alphabetically by name.
+
+    7.60.1: "Genuss / Hobby" needs no date (as in the data care, #423), and what is lent out is not at home (#514).
+    """
+    from .household import leisure_area_ids  # noqa: PLC0415 - avoids an import cycle
+    from .lending import is_lent  # noqa: PLC0415
+
+    leisure = leisure_area_ids(hass)
     found: dict[str, list[tuple[str, str]]] = {key: [] for key in ISSUES}
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get("cc")
@@ -71,7 +78,9 @@ def find_problem_containers(hass: HomeAssistant, today: date | None = None) -> d
             found[ISSUE_NO_AREA].append((name, cc))
         content = (value_of(hass, "text", cc, "content") or "").strip()
         best = value_of(hass, "date", cc, "best_before")
-        if not content:
+        if not content or is_lent(hass, cc):
+            continue
+        if leisure and (device := device_of(hass, cc, entry)) is not None and device.area_id in leisure:
             continue
         if best is None:
             if not pack:
