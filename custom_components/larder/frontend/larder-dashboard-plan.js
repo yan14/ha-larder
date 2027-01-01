@@ -106,6 +106,8 @@ export function installPlan(Dashboard, deps) {
       li.append(el("span", "day", `${t.planDay(plan.date, lang)}${meals.length > 1 && plan.meal ? ` · ${plan.meal}` : ""}`), titleEl);
       if (plan.source === "mealie") li.append(this.mealieMark()); // 7.10 (#375)
       if (used) li.append(el("span", "used", used));
+      const past = this.planPastNode(plan); // 7.62 (#516)
+      if (past) li.append(past);
       for (const node of [this.planChoiceNode(plan), this.planTakenNode(plan)]) if (node) li.append(node); // 7.59 (#513)
       if (plan.cost && plan.cost.total !== null && plan.cost.total !== undefined) {
         const cost = el("span", "used priceinfo", t.planCost(money(plan.cost.total, comma), plan.cost.unpriced));
@@ -216,6 +218,7 @@ export function installPlan(Dashboard, deps) {
     const book = plan.recipe_id && (this._recipes || []).find((r) => r.id === plan.recipe_id);
     if (book) {
       if (plan.choices) this.setRecipeChoices(book.id, plan.choices); // 7.59 (#513)
+      this.takePersons(book.id, plan.servings); // 7.62 (#516)
       this.openBookRecipe(book.id);
       return;
     }
@@ -287,6 +290,7 @@ export function installPlan(Dashboard, deps) {
     // 6.27 (newbie test): only food – no batteries, medicines or vouchers in "containers needed"
     const filled = sortRows(this._homeRows().filter((r) => r.content !== "" && scopeOfKind(r.kind) === "food"), "name", this._lang());
     const boxes = el("div", "checks");
+    const marks = [];
     boxes.dataset.role = "plan-containers";
     for (const row of filled) {
       const wrap = el("label", "check");
@@ -297,8 +301,17 @@ export function installPlan(Dashboard, deps) {
       // not preselected when already past its date (still selectable by hand)
       box.checked = !(typeof row.days === "number" && row.days < 0) && words.some((w) => w && (w.includes(content) || content.includes(w)));
       wrap.append(box, el("span", "", `${row.content} (${row.name})`));
+      const mark = el("span", "sub warn");
+      mark.dataset.role = "plan-past";
+      wrap.append(mark);
+      marks.push([mark, row]);
       boxes.append(wrap);
     }
+    // 7.62 (#516): what is past its date, today or on the chosen day
+    const markPast = () => marks.forEach(([mark, row]) => (mark.textContent = this.pastMark(row, day.value)));
+    markPast();
+    day.addEventListener("change", markPast);
+    day.addEventListener("input", markPast);
     if (!filled.length) boxes.append(el("p", "hint", t.planNoContainers));
     const error = el("div", "error");
     error.setAttribute("role", "alert");

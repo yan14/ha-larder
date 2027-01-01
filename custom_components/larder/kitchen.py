@@ -159,6 +159,75 @@ NOTES: dict[tuple[str, str], dict[str, str]] = {
 }
 
 
+# 7.62 (#516): what usually stands in, also when it is not in stock: names → (what, how) per language. Common kitchen
+# rules; amounts per piece or 100 g. Nothing with nuts or honey (allergies, small children).
+IDEAS: tuple[tuple[frozenset[str], dict[str, tuple[tuple[str, str], ...]]], ...] = (
+    (frozenset({"ei", "eier", "egg", "eggs", "œuf", "œufs", "oeuf", "oeufs", "eieren"}), {
+        "de": (("Apfelmus", "zum Backen: 60 g je Ei"), ("reife Banane", "zum Backen: ½ zerdrückte je Ei"), ("geschrotete Leinsamen", "1 EL mit 3 EL Wasser je Ei, 10 Min. quellen")),
+        "en": (("apple sauce", "for baking: 60 g per egg"), ("ripe banana", "for baking: ½ mashed per egg"), ("ground flaxseed", "1 tbsp with 3 tbsp water per egg, soak 10 min")),
+        "fr": (("compote de pommes", "en pâtisserie : 60 g par œuf"), ("banane mûre", "en pâtisserie : ½ écrasée par œuf"), ("graines de lin moulues", "1 c. à s. avec 3 c. à s. d'eau par œuf, laisser gonfler 10 min")),
+        "nl": (("appelmoes", "om te bakken: 60 g per ei"), ("rijpe banaan", "om te bakken: ½ geprakt per ei"), ("gemalen lijnzaad", "1 el met 3 el water per ei, 10 min laten wellen")),
+    }),
+    (frozenset({"buttermilch", "buttermilk", "babeurre", "lait ribot", "karnemelk"}), {
+        "de": (("Milch mit Zitronensaft", "250 ml mit 1 EL, 10 Min. stehen lassen"), ("Naturjoghurt mit Milch", "halb und halb")),
+        "en": (("milk with lemon juice", "250 ml with 1 tbsp, leave for 10 min"), ("plain yoghurt with milk", "half and half")),
+        "fr": (("lait avec du jus de citron", "250 ml avec 1 c. à s., attendre 10 min"), ("yaourt nature avec du lait", "moitié-moitié")),
+        "nl": (("melk met citroensap", "250 ml met 1 el, 10 min laten staan"), ("yoghurt met melk", "half om half")),
+    }),
+    (frozenset({"backpulver", "baking powder", "levure chimique", "bakpoeder"}), {
+        "de": (("Natron mit Zitronensaft", "¼ TL Natron und ½ TL Saft je TL Backpulver"),),
+        "en": (("baking soda with lemon juice", "¼ tsp soda and ½ tsp juice per tsp of baking powder"),),
+        "fr": (("bicarbonate avec du jus de citron", "¼ c. à c. de bicarbonate et ½ c. à c. de jus par c. à c. de levure"),),
+        "nl": (("zuiveringszout met citroensap", "¼ tl zuiveringszout en ½ tl sap per tl bakpoeder"),),
+    }),
+    (frozenset({"sahne", "schlagsahne", "kochsahne", "cream", "double cream", "heavy cream", "crème liquide", "crème fleurette", "slagroom", "kookroom"}), {
+        "de": (("Milch mit Butter", "zum Kochen, nicht zum Schlagen: 180 ml mit 60 g je 250 ml"), ("pflanzliche Kochcreme", "gleiche Menge")),
+        "en": (("milk with butter", "for cooking, not for whipping: 180 ml with 60 g per 250 ml"), ("plant-based cooking cream", "same amount")),
+        "fr": (("lait avec du beurre", "pour cuisiner, pas pour fouetter : 180 ml avec 60 g pour 250 ml"), ("crème végétale", "même quantité")),
+        "nl": (("melk met boter", "om te koken, niet om te kloppen: 180 ml met 60 g per 250 ml"), ("plantaardige kookroom", "zelfde hoeveelheid")),
+    }),
+    (frozenset({"schmand", "saure sahne", "crème fraîche", "creme fraiche", "sour cream", "crème épaisse", "zure room"}), {
+        "de": (("Naturjoghurt", "gleiche Menge, erst am Ende einrühren"),), "en": (("plain yoghurt", "same amount, stir in at the end"),),
+        "fr": (("yaourt nature", "même quantité, à ajouter à la fin"),), "nl": (("yoghurt", "zelfde hoeveelheid, pas op het eind erdoor"),),
+    }),
+    (frozenset({"butter", "beurre", "boter", "roomboter"}), {
+        "de": (("Margarine", "gleiche Menge"), ("neutrales Öl", "für Rührteig und zum Braten: 80 g je 100 g")),
+        "en": (("margarine", "same amount"), ("neutral oil", "for batter and for frying: 80 g per 100 g")),
+        "fr": (("margarine", "même quantité"), ("huile neutre", "pour une pâte à gâteau ou à la poêle : 80 g pour 100 g")),
+        "nl": (("margarine", "zelfde hoeveelheid"), ("neutrale olie", "voor beslag en om te bakken: 80 g per 100 g")),
+    }),
+    (frozenset({"milch", "vollmilch", "milk", "whole milk", "lait", "lait entier", "melk", "volle melk"}), {
+        "de": (("Haferdrink", "gleiche Menge"), ("Sahne mit Wasser", "halb und halb")), "en": (("oat drink", "same amount"), ("cream with water", "half and half")),
+        "fr": (("boisson à l'avoine", "même quantité"), ("crème avec de l'eau", "moitié-moitié")), "nl": (("haverdrank", "zelfde hoeveelheid"), ("room met water", "half om half")),
+    }),
+    (frozenset({"speisestärke", "stärke", "maisstärke", "cornstarch", "cornflour", "starch", "maïzena", "fécule", "maizena", "maïszetmeel"}), {
+        "de": (("Mehl", "zum Binden: doppelte Menge, kurz mitkochen"),), "en": (("flour", "for thickening: twice the amount, let it boil briefly"),),
+        "fr": (("farine", "pour lier : le double, faire bouillir un instant"),), "nl": (("bloem", "om te binden: dubbele hoeveelheid, even laten koken"),),
+    }),
+    (frozenset({"paniermehl", "semmelbrösel", "breadcrumbs", "chapelure", "paneermeel"}), {
+        "de": (("zerbröselter Zwieback", "gleiche Menge"), ("Haferflocken", "gleiche Menge, für Frikadellen")), "en": (("crushed crackers", "same amount"), ("rolled oats", "same amount, for meatballs")),
+        "fr": (("biscottes écrasées", "même quantité"), ("flocons d'avoine", "même quantité, pour des boulettes")), "nl": (("verkruimelde beschuit", "zelfde hoeveelheid"), ("havermout", "zelfde hoeveelheid, voor gehaktballen")),
+    }),
+    (frozenset({"weißwein", "weisswein", "white wine", "vin blanc", "witte wijn"}), {
+        "de": (("Gemüsebrühe mit Zitronensaft", "gleiche Menge, ein Spritzer Saft"),), "en": (("vegetable stock with lemon juice", "same amount, a dash of juice"),),
+        "fr": (("bouillon de légumes avec du citron", "même quantité, un filet de jus"),), "nl": (("groentebouillon met citroensap", "zelfde hoeveelheid, een scheutje sap"),),
+    }),
+)
+# words that do not change what it is ("2 large eggs", "weiche Butter") – with any other word it is something else ("peanut butter")
+_PLAIN = frozenset(
+    "große großen grosse kleine kleines mittelgroße frische frisches weiche kalte zimmerwarme flüssige geschmolzene bio large medium small fresh soft softened cold melted "
+    "unsalted salted organic gros petits frais mou froid fondu bio grote kleine verse zachte koude gesmolten gr m l s xl".split()
+)
+
+
+def substitute_ideas(name: str, lang: str = "de") -> list[dict[str, str]]:
+    """What usually stands in for an ingredient, from the table – whether or not it is in stock."""
+    words = re.sub(r"[^\w\s]+", " ", (name or "").casefold()).split()
+    plain = " ".join(w for w in words if w not in _PLAIN)
+    texts = next((texts for names, texts in IDEAS if plain in names), None)
+    return [{"use": use, "note": note} for use, note in (texts.get(lang) or texts["en"])] if texts else []
+
+
 def _contains(text: str, word: str) -> bool:
     # 7.33.1: nearly always the word is not there at all – that is quick to see
     return word in text and re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text) is not None

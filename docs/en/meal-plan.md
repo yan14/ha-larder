@@ -20,6 +20,7 @@ Plan a dish for a day: **📅 Plan** on a recipe idea or a recipe from the book 
 - The **start page** shows what is planned for the next seven days, the **recipe page** all plans (✕ removes one).
 - With a **calendar for the meal plan** in the [settings](reference.md#settings), every plan also becomes an all-day event "🍽 Spaghetti Bolognese"; removing the plan removes the event.
 - **✓ Cooked** on a plan takes one portion from each of its containers (if they have more than one) or empties them as eaten, and removes the plan from the list.
+- **⚠ Dates in view** (since 7.62): when planning, every entry says whether it is past its date or will be by that day, and so does the meal plan. Frozen food gets no mark.
 - **Missing ingredients:** the dialog also takes the ingredients of the recipe. Those that are in none of your containers are shown on the plan; **🛒 n missing → shopping list** puts them on the [shopping list](shopping.md#setting-up-the-shopping-list) (items already open there are not added twice).
 
 ### Planning for a weekday

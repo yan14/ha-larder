@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.62:** **🍳 Kochen leichter** – Rezepte nennen, was da ist und was fehlt, *bis 30 Minuten*, Ersatz für fehlende Zutaten und die Personen aus dem Wochenplan im Kochmodus.
+>
 > **7.61:** **🛒 Einkaufen und Einräumen** – *Schon im Wagen* ohne Scannen, *2 Butter* eintippen, ein fester Laden je Produkt und beim Einräumen von Hand ein Ort für jede Zeile.
 >
 > **7.60:** **🤝 Verleihen** – Behälter und Geräte, an wen und bis wann, mit Erinnerung, wenn etwas nicht zurückkommt.
->
-> **7.59:** **🎯 Auffüllen bis** neben dem Mindestbestand, der Vorrat zählt für alle geplanten Gerichte nur einmal, und Zutaten zur Wahl im Rezept.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

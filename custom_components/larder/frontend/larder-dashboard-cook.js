@@ -40,9 +40,11 @@ const TEXT = {
     batchNone: "Kein leerer Behälter da.",
     batchVariable: "variabel",
     batchSuggest: "Passende vorschlagen",
-    batchNoFit: "Vorschlagen geht nur mit einer Menge in ml und Behältern mit Größe. Wähle die Behälter selbst.",
+    batchNoFit: "Vorschlagen geht nur mit einer Menge in Portionen, ml oder g und mit Behältern, deren Größe bekannt ist. Wähle die Behälter selbst.",
     batchSplit: (n, list) => (n ? `${n} ${n === 1 ? "Behälter" : "Behälter"}: ${list}` : "Noch kein Behälter gewählt."),
     batchOver: (rest) => ` – ${rest} ml passen nicht hinein, noch einen Behälter wählen.`,
+    batchRoom: (n) => ` – gerechnet mit 400 ml je Portion, Platz für etwa ${n}.`,
+    batchFull: " Noch einen Behälter wählen.",
     batchNext: "Weiter zum Befüllen",
     batchNeed: "Gericht eintragen und mindestens einen Behälter wählen.",
     units: { portions: "Portionen", milliliters: "ml", grams: "g", pieces: "Stück" },
@@ -90,9 +92,11 @@ const TEXT = {
     batchNone: "No empty container.",
     batchVariable: "variable",
     batchSuggest: "Suggest fitting ones",
-    batchNoFit: "Suggesting needs an amount in ml and containers with a size. Choose the containers yourself.",
+    batchNoFit: "Suggesting needs an amount in portions, ml or g and containers with a known size. Choose the containers yourself.",
     batchSplit: (n, list) => (n ? `${n} ${n === 1 ? "container" : "containers"}: ${list}` : "No container chosen yet."),
     batchOver: (rest) => ` – ${rest} ml do not fit, choose another container.`,
+    batchRoom: (n) => ` – counted with 400 ml per portion, room for about ${n}.`,
+    batchFull: " Choose another container.",
     batchNext: "Continue to filling",
     batchNeed: "Enter a dish and choose at least one container.",
     units: { portions: "portions", milliliters: "ml", grams: "g", pieces: "pieces" },
@@ -140,9 +144,11 @@ const TEXT = {
     batchNone: "Aucun contenant vide.",
     batchVariable: "variable",
     batchSuggest: "Proposer des contenants adaptés",
-    batchNoFit: "La proposition demande une quantité en ml et des contenants avec une taille. Choisissez les contenants vous-même.",
+    batchNoFit: "La proposition demande une quantité en portions, ml ou g et des contenants de taille connue. Choisissez les contenants vous-même.",
     batchSplit: (n, list) => (n ? `${n} ${n === 1 ? "contenant" : "contenants"} : ${list}` : "Aucun contenant choisi."),
     batchOver: (rest) => ` – ${rest} ml ne rentrent pas, choisissez un autre contenant.`,
+    batchRoom: (n) => ` – calculé avec 400 ml par portion, de la place pour environ ${n}.`,
+    batchFull: " Choisissez un autre contenant.",
     batchNext: "Continuer vers le remplissage",
     batchNeed: "Saisissez un plat et choisissez au moins un contenant.",
     units: { portions: "portions", milliliters: "ml", grams: "g", pieces: "lieux" },
@@ -190,9 +196,11 @@ const TEXT = {
     batchNone: "Geen lege doos.",
     batchVariable: "wisselend",
     batchSuggest: "Passende voorstellen",
-    batchNoFit: "Voorstellen kan alleen met een hoeveelheid in ml en dozen met een maat. Kies de dozen zelf.",
+    batchNoFit: "Voorstellen kan alleen met een hoeveelheid in porties, ml of g en met dozen waarvan de maat bekend is. Kies de dozen zelf.",
     batchSplit: (n, list) => (n ? `${n} ${n === 1 ? "doos" : "dozen"}: ${list}` : "Nog geen doos gekozen."),
     batchOver: (rest) => ` – ${rest} ml past niet, kies nog een doos.`,
+    batchRoom: (n) => ` – gerekend met 400 ml per portie, plaats voor ongeveer ${n}.`,
+    batchFull: " Kies nog een doos.",
     batchNext: "Verder naar vullen",
     batchNeed: "Vul een gerecht in en kies minstens één doos.",
     units: { portions: "porties", milliliters: "ml", grams: "g", pieces: "stuks" },
@@ -245,10 +253,24 @@ export function splitAmount(total, unit, sizes) {
       return Math.max(0, take);
     });
   }
+  if (["portions", "grams"].includes(unit) && caps.every((c) => c)) {
+    // 7.62 (#516): the larger container gets more – always the one that is the least full
+    const step = unit === "grams" ? Math.max(1, Math.round(total / 100)) : 1;
+    const out = caps.map(() => 0);
+    for (let rest = total; rest > 0; rest -= step) {
+      const at = caps.reduce((best, c, i) => ((out[i] + step) / c < (out[best] + step) / caps[best] - 1e-9 ? i : best), 0);
+      out[at] += Math.min(step, rest);
+    }
+    return out;
+  }
   const base = Math.floor(total / n);
   const extra = total - base * n;
   return sizes.map((_, i) => base + (i < extra ? 1 : 0));
 }
+
+/** How much of a unit a container holds, in litres: a portion counts as 400 ml, a gram as a millilitre; pieces are unknown. */
+export const PORTION = 0.4;
+export const inLitres = (total, unit) => (unit === "portions" ? total * PORTION : ["milliliters", "grams"].includes(unit) ? total / 1000 : 0);
 
 /** For millilitres the smallest selection of containers (largest first) that holds the quantity. */
 export function suggestContainers(total, options) {
@@ -456,12 +478,16 @@ export function installCook(Dashboard, { el, isAdmin, DOMAIN }) {
       const want = parseInt(total.value, 10) || 0;
       const over = picked.length ? want - parts.reduce((a, q) => a + q, 0) : 0;
       preview.textContent = t.batchSplit(picked.length, parts.map((q) => (q ? `${q} ${t.units[unit.value]}` : "–")).join(", ")) + (over > 0 ? t.batchOver(over) : "");
+      if (unit.value === "portions" && picked.length && picked.every((o) => litres(o.size))) {
+        const room = Math.round(picked.reduce((sum, o) => sum + litres(o.size), 0) / PORTION);
+        preview.textContent += t.batchRoom(room) + (room < want ? t.batchFull : "");
+      }
     };
     total.addEventListener("input", sync);
     unit.addEventListener("change", sync);
     const suggest = button("", t.batchSuggest, () => {
       const want = parseInt(total.value, 10) || 0;
-      const picks = unit.value === "milliliters" && want ? suggestContainers(want, options.filter((o) => o.size)) : [];
+      const picks = inLitres(want, unit.value) ? suggestContainers(Math.round(inLitres(want, unit.value) * 1000), options.filter((o) => o.size)) : []; // 7.62 (#516): portions and grams, too
       // 7.58 (#512): without a suggestion say why, and keep what was ticked
       error.textContent = picks.length ? "" : t.batchNoFit;
       if (!picks.length) return;

@@ -65,6 +65,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 ## 🍳 Kochen und planen
 
 - [Rezeptbuch](recipes.md#rezeptbuch) mit *Passt zum Vorrat* und Ersatz aus dem Vorrat
+- [Rezepte bis 30 Minuten](recipes.md#rezeptbuch), und was eine fehlende Zutat ersetzt
 - [Küchengeräte](recipes.md#gekocht-küchengeräte-und-mengen) vom Backofen bis zum Smoker, dazu Töpfe und Formen: Larder zeigt, was ein Rezept braucht
 - [Kerntemperatur mit Thermometer, Backform umrechnen, eigener Ersatz](recipes.md#kerntemperatur-backform-und-eigene-fassungen)
 - [Rezept als QR-Code oder Link teilen](recipes.md#suchen-text-teilen-und-drucken), auch für Leute ohne Larder; [alle Rezepte exportieren](recipes.md#mealie-und-rezepte-aus-anderen-apps) 🔑

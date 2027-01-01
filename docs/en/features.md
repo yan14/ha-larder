@@ -65,6 +65,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 ## 🍳 Cooking and planning
 
 - [recipe book](recipes.md#recipe-book) with *fits the stock* and substitutes from the stock
+- [recipes up to 30 minutes](recipes.md#recipe-book), and what can stand in for a missing ingredient
 - [kitchen equipment](recipes.md#cooked-equipment-and-amounts) from the oven to the smoker, plus pots and tins: Larder shows what a recipe needs
 - [core temperature with a thermometer, converting baking tins, own substitutes](recipes.md#core-temperature-baking-tin-and-own-versions)
 - [share a recipe as a QR code or a link](recipes.md#search-text-share-and-print), also for people without Larder; [export all recipes](recipes.md#mealie-and-recipes-from-other-apps) 🔑

@@ -97,7 +97,7 @@ Es gibt ein MHD pro Behälter: Was darin liegt, wird zusammen verbraucht oder we
 
 <p align="center"><img src="../images/dashboard-batch-de.png" width="250" alt="Vorkochen"></p>
 
-**Mehr → 🍲 Vorkochen** (Administratoren) teilt ein Gericht auf mehrere leere Behälter auf: **Gericht** und **Menge insgesamt** (Portionen, ml, g oder Stück) eintragen und die Behälter anhaken. Bei Millilitern wählt **Passende vorschlagen** nach Größe die wenigsten Behälter, die die Menge fassen; variable Deckel bekommen eine Größe aus den freien losen Behältern. Die Menge wird aufgeteilt (bei Millilitern so viel, wie jeder Behälter fasst, sonst gleichmäßig), dann öffnet sich das gewohnte Befüllen für alle, mit der Menge je Behälter. Danach bietet Larder an, die Etiketten zu drucken.
+**Mehr → 🍲 Vorkochen** (Administratoren) teilt ein Gericht auf mehrere leere Behälter auf: **Gericht** und **Menge insgesamt** (Portionen, ml, g oder Stück) eintragen und die Behälter anhaken. Bei Millilitern wählt **Passende vorschlagen** nach Größe die wenigsten Behälter, die die Menge fassen; variable Deckel bekommen eine Größe aus den freien losen Behältern. Die Menge wird aufgeteilt (bei Millilitern so viel, wie jeder Behälter fasst, sonst gleichmäßig), dann öffnet sich das gewohnte Befüllen für alle, mit der Menge je Behälter. Danach bietet Larder an, die Etiketten zu drucken. Seit 7.62 geht das auch mit **Portionen** (gerechnet mit 400 ml je Portion) und Gramm, und der größere Behälter bekommt mehr.
 
 ### Behältergrößen
 

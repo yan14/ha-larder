@@ -32,6 +32,8 @@ The **Recipes** page is your own recipe book (stored in Home Assistant, `.storag
 - **🍳 Cooked** on a recipe of the book shows what Larder takes from the stock – per ingredient the container or pack with the earliest date (salt, pepper, water and oil count as always there). Change a pick or choose *not from the stock*, then **Take from the stock**: a pack less, a portion of a container with several, else the container is emptied as eaten. *Cooked* in the meal plan does the same.
 - Afterwards **🥡 Store the leftovers?** offers the empty containers; one tap opens the fill dialog with the dish as contents and the date estimated. This works without a recipe too – **🥡 Store leftovers** on the start page and under **More**, into a container, a bag or a box without a label.
 - **✅ Fits the stock** (since 7.54 a button above the recipe book, also a sorting in the **⚙** line) puts the recipes first whose ingredients are there – without AI – with *✓ 3/4 there · 1 expiring soon · missing: cream*.
+  Since 7.62 it says below **what is there** (*There: eggs, milk*) and which of it is only there past its date. Recipes of which nothing is in stock, or for which a device is missing, are folded under **Other recipes**. Boiled eggs do not count as eggs for a cake.
+- **⏱ Filter by time** (since 7.62): the button **up to 30 min** is next to *Fits the stock*, other times (15 to 90 minutes) are in the **⚙** line with *All devices & tins*. The total time counts; recipes without a time are mentioned but not shown.
 
 **Servings and cost**: when a recipe has **servings** (add them when editing; photo and link recipes bring them along) it shows **👥 − 4 persons ＋**. The ingredients are scaled (500 g mince for 4 → 250 g for 2), *Cooked* checks the scaled amounts (*⚠ only 500 g there (1000 g needed)*) and takes as many packs (1000 g with 500 g packs = 2). Next to it **💶 about €1.40 per serving · €5.60 in total** from the prices in the stock: proportional when amount and [contents per piece](stock.md#groups-contents-and-unit-price) are known, else by the piece or one pack; *n without a price* counts what has no price.
 
@@ -62,6 +64,9 @@ Since 7.1 you cook a recipe of the book step by step: **👩‍🍳 Start cookin
 - **Tick off** (since 7.50): ingredients and **📋 All steps** have boxes, the same on every device. Tapping a step jumps to it. The ticks are gone when the dish ends.
 - **By voice** (with the blueprint [Larder by voice](voice.md#larder-by-voice)): *Next step*, *Go back a step*, *Read the step again*, *How much flour do I need?* (the amount for your servings), *Cooking timer 10 minutes for pasta*, *How long are the cooking timers?*. With several dishes the answer says which one it means; *next step for the red cabbage* picks one (since 7.50, import the blueprint again for it). Home Assistant's own timers ("timer 10 minutes") are not affected.
 - **✓ Cooked** on the last step opens the usual *Cooked* dialog.
+  If a timer of this dish is still running, Larder asks first (since 7.62).
+- **Servings from the meal plan** (since 7.62): if the dish is planned for six today, the cooking mode starts with six, and *Cooked* counts with it. What you set at the recipe comes first.
+- **Time left on every page** (since 7.62): *👩‍🍳 Continue cooking: lasagne · ⏱ 12:30* shows the timer that ends next.
 
 ```yaml
 # Example – the action depends on the integration of your oven
@@ -111,10 +116,11 @@ Since 7.8:
 
 Since 7.51:
 
-- **🌡 Core temperature in the cooking mode:** when it is about meat, poultry or fish, the step shows what the recipe says and below it the safe values with their source. If the recipe is below them, Larder warns.
+- **🌡 Core temperature in the cooking mode:** when it is about meat, poultry or fish, the step shows what the recipe says and below it the safe values with their source. If the recipe is below them, Larder warns. Since 7.62 the thermometer can be connected for every dish, also for bread or a casserole.
 - **Connect a thermometer:** choose a temperature sensor of Home Assistant and a target per dish. The top then shows *62 °C → 68 °C · 6 °C to go*; when the target is reached it rings, and the blueprint **cooking timer** says it. If the sensor is silent for more than five minutes, Larder says that too. Larder only reads the sensor and never switches a device.
 - **🍰 Convert the baking tin** (in the recipe under **⋯ More**): from the tin in the recipe to yours, round, square, loaf or tray. It goes by the area; if you know both heights, by the volume. The size in the recipe (*springform tin (26 cm)*, *9 x 13 inch pan*) Larder recognises itself. Ingredients, *Cooked*, cooking mode and print follow. Larder does not convert the baking time, but it does change: test with a skewer. The week plan still goes by servings.
 - **↔ Own substitutes** (administrators; since 7.55 also under **More → ↔ Own substitutes**): *instead of cream we take oat cream, same amount*, for all recipes or only for one. They come before the built-in table and show at *Cooked*, for missing ingredients in the week plan, at *Fits the stock* and in the cooking mode. Still only what you choose is booked.
+- **Suggestions for missing ingredients** (since 7.62): if there is no egg, *Cooked*, *What is missing?* and the cooking mode say *Instead: apple sauce (for baking: 60 g per egg)*. They exist for egg, buttermilk, baking powder, cream, sour cream, butter, milk, starch, breadcrumbs and white wine. These are common kitchen rules; with allergies please check yourself. In **↔ Own substitutes** a tap takes the suggestion over.
 - **⧉ Copy** (administrators): a copy to change, with text, note and photo. Stars and history stay with the original.
 - **🕘 Earlier versions:** Larder keeps the last five versions of a recipe, with date and name. **↩ Take back** swaps the text back; the present version is kept too.
 

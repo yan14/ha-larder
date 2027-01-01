@@ -285,6 +285,7 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     this._cookingSub = null;
     clearInterval(this._cookTick);
     this._cookTick = null;
+    clearInterval(this._resumeTick); // 7.62 (#516)
     clearInterval(this._kitchenTimer);
     this._kitchenTimer = null;
     if (typeof this._questionSub === "function") this._questionSub();
@@ -311,6 +312,10 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     const beside = add === null ? await this.askAddDish() : add; // 7.50 (#504)
     if (beside === null) return;
     const tin = !persons && (this._recipeTins || {})[recipe.id]; // 7.51 (#505)
+    if (!persons && !tin) {
+      persons = this.plannedPersons(recipe.id); // 7.62 (#516): as planned for today
+      if (persons) this.plannedNotice(persons);
+    }
     const session = await this._cookCall({ type: "cooking_start", data: { recipe_id: recipe.id, ...(tin ? { scale: tin.scale, tin: tin.label } : {}), ...(persons ? { servings: persons } : {}), ...this.recipeChoices(recipe), ...(beside ? { add: true } : {}) } });
     if (session === undefined) return;
     this._cookRecipe = recipe;
@@ -475,6 +480,7 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     }, "cook-stop"));
 
     const body = el("div", "cookbody");
+    let quietCore = null;
     // 7.7 (#388): the photo of the recipe, small beside the step
     const cookRecipe = this._cookRecipe && this._cookRecipe.id === session.recipe_id ? this._cookRecipe : (this._recipes || []).find((r) => r.id === session.recipe_id);
     const fresh = cookRecipe && (this._recipes || []).find((r) => r.id === cookRecipe.id);
@@ -517,7 +523,12 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
       }
       if (this.coreNode) {
         const core = this.coreNode(session, step); // 7.51 (#505)
-        if (step.core) body.append(timers, core);
+        // 7.62 (#516): in every recipe; where nothing speaks for it, below the own timer
+        if (!step.core && !session.core_kind && !(session.probes || []).length) {
+          core.classList.add("link");
+          quietCore = core;
+          body.append(timers);
+        } else if (step.core) body.append(timers, core);
         else {
           if (core) timers.append(core);
           body.append(timers);
@@ -548,6 +559,7 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
       if (m > 0) this._cookTimer(Math.round(m * 60), name.value.trim() || session.title);
     }, "cook-timer-own"));
     body.append(own);
+    if (quietCore) body.append(quietCore);
 
     // all steps and the ingredients for the chosen servings, to tick off (7.50, #504)
     body.append(this.cookIngredients(session));
@@ -558,9 +570,10 @@ export function installKitchen(Dashboard, { el, DOMAIN, texts, daysLabel, scopeO
     nav.append(button("", t.back, () => this._cookMove(-1), "cook-back"));
     if (last) {
       nav.append(button("submit", t.cooked, async () => {
+        if (!this.timersDone()) return; // 7.62 (#516)
         const recipe = cookRecipe || { id: session.recipe_id, title: session.title };
         await this._cookStop();
-        if (this.openCookDialog) this.openCookDialog(recipe, session.scale || session.choices ? { ...(session.scale ? { scale: session.scale } : this.recipeScale(recipe)), ...(session.choices ? { choices: session.choices } : {}) } : null);
+        if (this.openCookDialog) this.openCookDialog(recipe, session.scale || session.servings || session.choices ? { ...(session.scale ? { scale: session.scale } : session.servings ? { servings: session.servings } : this.recipeScale(recipe)), ...(session.choices ? { choices: session.choices } : {}) } : null);
       }, "cook-done"));
     } else {
       nav.append(button("submit", t.next, () => this._cookMove(1), "cook-next"));

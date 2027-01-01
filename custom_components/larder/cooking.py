@@ -32,7 +32,7 @@ from .expiry import collect_expiring
 from .ingredient_choice import CHOICES, Choose, choices_public, chooser, in_stock, parse_choice
 from .journal import journal_user
 from .keys import product_key
-from .kitchen import celsius_in, substitutes_for, to_metric
+from .kitchen import celsius_in, substitute_ideas, substitutes_for, to_metric
 from .product_units import (
     base_name,
     container_amount,
@@ -113,7 +113,7 @@ def match_ingredients(
     `stand_ins` (7.36): look for substitutes of what is missing. `own` (7.51, #505): the household's own ones, `recipe_id`
     for those of one recipe.
     """
-    from .week_plan import contents_of  # noqa: PLC0415 - avoids an import cycle
+    from .week_plan import contents_of, same_state  # noqa: PLC0415 - avoids an import cycle
 
     named = contents_of(tuple(i["content"] or "" for i in items))
     groups = contents_of(tuple(i.get("group") or "" for i in items)) if any(i.get("group") for i in items) else None
@@ -129,6 +129,7 @@ def match_ingredients(
         if not staple and not matches and groups is not None:
             # 6.11 (#254): only when no product is named itself, the group counts ("Milch" → every milk)
             matches = [items[n] for n in groups.named_in(line)]
+        matches = [m for m in matches if same_state(line, m.get("content"))]  # 7.62 (#516)
         pick = None if only_check else next((m for m in matches if m["cc"] not in used), None)
         if pick is not None:
             used.add(pick["cc"])
@@ -150,6 +151,8 @@ def match_ingredients(
             if subs:
                 row["substitutes"] = [{**_public(s["item"]), **({"note": s["note"]} if s["note"] else {}), **({"own": True} if s.get("own") else {})} for s in subs]
                 row["_subs"] = [s["item"] for s in subs]
+            if ideas := substitute_ideas(base_name(line), lang):
+                row["ideas"] = ideas  # 7.62 (#516): from the table, also when it is not in stock
         if own and not staple and (rules := rules_for(base_name(line), own, recipe_id)):
             row["own_substitutes"] = [{"use": r["use"], **({"note": r["note"]} if r.get("note") else {})} for r in rules]
         # 7.15 (#405): the amount this line uses from the chosen pack or container, and what stays
@@ -280,6 +283,9 @@ def rank_recipes(
                 "missing": [m["line"] for m in lines if not m["matches"]][:8],
                 **({"stand_ins": swaps} if (swaps := own_stand_ins([m for m in lines if not m["matches"]])) else {}),  # 7.51 (#505)
                 "short": [m["line"] for m in lines if m.get("short")][:8],  # 6.11 (#255): there, but too little
+                "there": [base_name(m["line"]) for m in have][:12],  # 7.62 (#516): what is there, by name
+                # … and what is there only past its date (the best quality of frozen food does not count)
+                "expired": [base_name(m["line"]) for m in have if all((x["days_left"] if x["days_left"] is not None else 0) < 0 and not x.get("frozen") for x in m["matches"])][:8],
             }
         )
     # 7.8 (#398): with the same share in stock the liked ones first, badly rated (1–2 ⭐) last
@@ -488,6 +494,7 @@ async def async_recipe_info(
         "for": want,
         "factor": round(factor, 3),
         "lines": lines,
+        "there": [row["line"] for row in ingredients if row["matches"]],  # 7.62 (#516): what is in stock
         **({"choices": choices_public(picked, choices, items)} if picked else {}),  # 7.59 (#513)
         "parts": _with_sections(
             [
@@ -612,7 +619,7 @@ async def ws_recipe_info(hass: HomeAssistant, connection: websocket_api.ActiveCo
         connection.send_error(msg["id"], "not_found", "recipe not found")
         return
     info = await async_recipe_info(hass, recipe, msg.get("servings"), msg.get("scale"), msg.get("choices"))
-    connection.send_result(msg["id"], {k: info[k] for k in ("servings", "for", "factor", "lines", "parts", "cost", "nutrition", "steps")} | ({"choices": info["choices"]} if info.get("choices") else {}))
+    connection.send_result(msg["id"], {k: info[k] for k in ("servings", "for", "factor", "lines", "parts", "cost", "nutrition", "steps", "there")} | ({"choices": info["choices"]} if info.get("choices") else {}))
 
 
 @websocket_api.websocket_command(

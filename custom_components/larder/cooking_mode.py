@@ -111,6 +111,8 @@ def swaps_of(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
             out[row["line"]] = {"use": there["content"], "there": True, **({"note": there["note"]} if there.get("note") else {})}
         elif own:
             out[row["line"]] = {"use": " / ".join(own["use"]), **({"note": own["note"]} if own.get("note") else {})}
+        elif not row.get("matches") and (idea := next(iter(row.get("ideas") or []), None)):
+            out[row["line"]] = {**idea, "idea": True}  # 7.62 (#516): missing – from the table
     return out
 
 

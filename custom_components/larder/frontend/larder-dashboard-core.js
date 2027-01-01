@@ -162,7 +162,6 @@ export function installCore(Dashboard, { el, DOMAIN, saveOptions }) {
     const t = coreTexts(this._hass);
     const core = (step && step.core) || null;
     const about = core || (session.core_kind ? { kind: session.core_kind } : null);
-    if (!about && !(session.probes || []).length) return null; // a cake needs no such button
     const probe = (session.probes || []).find((p) => p.session === session.id);
     const open = button("", core ? (probe ? t.change : t.connect) : t.title, () => this.openCoreDialog(session, about), "cook-core");
     if (!core) return open;

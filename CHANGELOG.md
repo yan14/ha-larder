@@ -3,6 +3,20 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.62.0
+
+Block 147: cooking made easier (#516).
+
+- **✅ Fits the stock** now names what is there, not only how much, and says when something is only there past its date. Recipes of which nothing is there are folded instead of filling the page.
+- **⏱ Up to 30 minutes:** a button above the recipe book; other times are next to the devices and tins.
+- **↔ A suggestion for what is missing:** no egg? *Apple sauce, 60 g per egg.* For ten common ingredients, at *Cooked*, *What is missing?*, in the cooking mode and for your own substitutes.
+- **🌡 Thermometer for every dish,** not only with meat.
+- **Servings of the meal plan** are used in the cooking mode and at *Cooked*. Before, *Cooked* could take the amounts of the original recipe after cooking for more people.
+- **Timers:** *Cooked* asks before it ends a dish whose timer is still running, and *Continue cooking* shows the time left on every page.
+- **🍲 Batch cooking** suggests containers for portions and grams, too, and the larger container gets more.
+- **⚠ Past its date** is shown when you plan a dish, also when the date runs out by that day.
+- **Fixed:** boiled eggs are no longer taken for raw ones, and *1 Ei* in a German recipe is found in stock. The ✓ at the ingredients of a recipe now says the same as *What is missing?*.
+
 ## 7.61.0
 
 Block 146: shopping and putting away (#515).

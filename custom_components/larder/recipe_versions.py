@@ -227,4 +227,15 @@ async def ws_substitute_save(hass: HomeAssistant, connection: websocket_api.Acti
     connection.send_result(msg["id"], {"substitutes": book.substitutes})
 
 
-COMMANDS = (ws_recipe_copy, ws_recipe_versions, ws_recipe_restore, ws_substitute_save)
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/substitute_ideas", vol.Required("name"): vol.All(str, vol.Length(max=60))})
+@websocket_api.async_response
+@journal_user
+async def ws_substitute_ideas(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """7.62 (#516): what the table suggests for an ingredient."""
+    from .kitchen import substitute_ideas  # noqa: PLC0415
+    from .product_units import base_name  # noqa: PLC0415
+
+    connection.send_result(msg["id"], {"ideas": substitute_ideas(base_name(msg["name"]), (hass.config.language or "en")[:2])})
+
+
+COMMANDS = (ws_recipe_copy, ws_recipe_versions, ws_recipe_restore, ws_substitute_save, ws_substitute_ideas)

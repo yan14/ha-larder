@@ -556,6 +556,9 @@ export const STYLE = `
   .choicerow button.chip { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font: inherit; font-size: 14px; cursor: pointer; }
   .choicerow button.chip[aria-pressed="true"] { border: 2px solid var(--primary-color); font-weight: 600; }
   .stockhead label.stockmin + label.stockmin { margin-left: auto; }
+  /* 7.62 (Block 147): past its date when planning, the quiet thermometer */
+  .dialog .check [data-role="plan-past"] { font-size: 12px; }
+  .cookbody button.link[data-role="cook-core"] { display: block; margin: 4px 0 8px; }
   /* 7.61 (Block 146): a place of its own per row, the shop of a product */
   .dialog .rowplace button.link { padding: 4px 0; min-height: 36px; text-align: left; }
   .dialog .rowplacebox { display: flex; flex-wrap: wrap; gap: 6px; }

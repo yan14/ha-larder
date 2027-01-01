@@ -81,9 +81,9 @@ def chosen_index(choice: dict[str, Any], choices: dict[str, str] | None) -> int 
 
 
 def in_stock(option: dict[str, Any], items: list[dict[str, Any]]) -> bool:
-    from .week_plan import uses_content  # noqa: PLC0415 - avoids an import cycle
+    from .week_plan import same_state, uses_content  # noqa: PLC0415 - avoids an import cycle
 
-    return any(uses_content(option["line"], str(text)) for i in items for text in (i.get("content"), i.get("group")) if text)
+    return any(uses_content(option["line"], str(text)) for i in items if same_state(option["line"], i.get("content")) for text in (i.get("content"), i.get("group")) if text)
 
 
 def chooser(hass: HomeAssistant, choices: dict[str, str] | None = None, items: list[dict[str, Any]] | None = None) -> Choose:

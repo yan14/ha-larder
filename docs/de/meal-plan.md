@@ -20,6 +20,7 @@ Ein Gericht für einen Tag einplanen: **📅 Einplanen** an einer Rezeptidee ode
 - Die **Startseite** zeigt, was in den nächsten sieben Tagen geplant ist, die **Rezeptseite** alle Pläne (✕ nimmt einen heraus).
 - Mit einem **Kalender für den Wochenplan** in den [Einstellungen](reference.md#einstellungen) wird jeder Plan zusätzlich ein ganztägiger Termin „🍽 Spaghetti Bolognese“; wird der Plan gelöscht, verschwindet auch der Termin.
 - **✓ Gekocht** an einem Plan nimmt aus jedem seiner Behälter eine Portion (wenn er mehr als eine hat) oder leert ihn als gegessen und nimmt den Plan aus der Liste.
+- **⚠ MHD im Blick** (seit 7.62): Beim Einplanen steht an jedem Eintrag, ob sein MHD vorbei ist oder bis zu dem Tag abläuft, und auch im Wochenplan. Gefrorenes bekommt kein Zeichen.
 - **Fehlende Zutaten:** Der Dialog übernimmt auch die Zutaten des Rezepts. Was in keinem deiner Behälter steckt, steht am Plan; **🛒 n fehlen → Einkaufsliste** setzt es auf die [Einkaufsliste](shopping.md#einkaufsliste-einrichten) (was dort schon offen ist, kommt nicht doppelt).
 
 ### Für einen Wochentag planen

@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.62:** **🍳 Cooking made easier** – recipes name what is there and what is missing, *up to 30 minutes*, substitutes for missing ingredients and the servings of the meal plan in the cooking mode.
+>
 > **7.61:** **🛒 Shopping and putting away** – *already in the trolley* without scanning, type *2 butter*, a fixed shop for each product and, when adding by hand, a place for each row.
 >
 > **7.60:** **🤝 Lend things** – containers and appliances, to whom and until when, with a reminder when something does not come back.
->
-> **7.59:** **🎯 Fill up to** next to the minimum stock, the stock counts only once for all planned dishes, and ingredients to choose in a recipe.
 
 All versions: [changelog](CHANGELOG.md).
 

@@ -73,10 +73,11 @@ test("core temperature at the step: recipe first, safe values, a warning below t
   assert.match($(el, '[data-role="cook-core-below"]').textContent, /63 °C/);
   assert.match(box.textContent, /keine Garantie/);
   el.hideCooking();
-  // a salad has no such button
+  // a salad has the button, too (7.62, #516), but as a quiet line below the own timer
   el._setCooking(session("r3"));
   el.showCooking();
-  assert.equal($(el, '[data-role="cook-core"]'), null);
+  assert.ok($(el, '[data-role="cook-core"]').classList.contains("link"));
+  assert.ok($(el, ".cookown").compareDocumentPosition($(el, '[data-role="cook-core"]')) & 4);
   el.hideCooking();
 });
 

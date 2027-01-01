@@ -484,7 +484,7 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
       this._update();
     }), add);
     this._editing = null;
-    this._form.replaceChildren(el("h2", "", t.swapTitle), el("p", "hint", t.swapIntro), list, field(t.swapFor, what), options, field(t.swapUse, use), field(t.swapNote, note), ...(recipe ? [only] : []), error, buttons);
+    this._form.replaceChildren(el("h2", "", t.swapTitle), el("p", "hint", t.swapIntro), list, field(t.swapFor, what), options, this.ideaChips(what, use, note), field(t.swapUse, use), field(t.swapNote, note), ...(recipe ? [only] : []), error, buttons);
     this._submit = async () => {
       const uses = use.value.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 5);
       if (!what.value.trim() || !uses.length) {
@@ -564,6 +564,8 @@ export function installVariants(Dashboard, { el, DOMAIN, saveOptions }) {
       const text = el("span", "", r.line);
       if ((r.substitutes || []).length) text.append(el("span", "sub", ` ${t.swapThere(r.substitutes[0].content)}`));
       if (r.planned) text.append(el("span", "sub", ` ${this.plannedText(r.planned)}`));
+      const ideas = (r.substitutes || []).length ? null : this.ideasNode(r.ideas); // 7.62 (#516)
+      if (ideas) text.append(" ", ideas);
       wrap.append(box, text);
       list.append(wrap);
     }

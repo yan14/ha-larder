@@ -32,6 +32,8 @@ Die Seite **Rezepte** ist dein eigenes Rezeptbuch (liegt in Home Assistant unter
 - **🍳 Gekocht** an einem Rezept aus dem Buch zeigt, was Larder aus dem Vorrat nimmt – je Zutat den Behälter oder die Packung mit dem frühesten MHD (Salz, Pfeffer, Wasser und Öl gelten als immer da). Auswahl ändern oder *nicht aus dem Vorrat* wählen, dann **Aus dem Vorrat nehmen**: eine Packung weniger, eine Portion eines Behälters mit mehreren, sonst wird der Behälter als gegessen geleert. *Gekocht* im Wochenplan macht dasselbe.
 - Danach bietet **🥡 Reste einlagern?** die leeren Behälter an; ein Tipp öffnet den Füll-Dialog mit dem Gericht als Inhalt und geschätztem MHD. Das geht auch ohne Rezept – **🥡 Reste einlagern** auf der Startseite und unter **Mehr**, wahlweise in einen Behälter, einen Beutel oder eine Box ohne Etikett.
 - **✅ Passt zum Vorrat** (seit 7.54 ein Knopf über dem Rezeptbuch, auch als Sortierung in der Zeile **⚙**) stellt die Rezepte nach vorne, deren Zutaten da sind – ganz ohne KI – mit *✓ 3/4 da · 1 läuft bald ab · fehlt: Sahne*.
+  Seit 7.62 steht darunter, **was da ist** (*Da: Eier, Milch*), und was davon nur noch mit abgelaufenem MHD da ist. Rezepte, von denen nichts im Vorrat ist oder für die ein Gerät fehlt, sind unter **Andere Rezepte** zugeklappt. Gekochte Eier zählen nicht als Eier für einen Kuchen.
+- **⏱ Nach Zeit filtern** (seit 7.62): Der Knopf **bis 30 Min.** steht neben *Passt zum Vorrat*, andere Zeiten (15 bis 90 Minuten) in der Zeile **⚙** bei *Alle Geräte & Formen*. Es zählt die Gesamtzeit; Rezepte ohne Zeit werden genannt, aber nicht gezeigt.
 
 **Portionen und Kosten**: Hat ein Rezept **Portionen** (beim Bearbeiten eintragen; Foto- und Link-Rezepte bringen sie mit), zeigt es **👥 − 4 Personen ＋**. Die Zutaten werden umgerechnet (500 g Hack für 4 → 250 g für 2), *Gekocht* prüft die umgerechneten Mengen (*⚠ nur 500 g da (1000 g gebraucht)*) und nimmt entsprechend viele Packungen (1000 g bei 500-g-Packungen = 2). Dazu steht **💶 ca. 1,40 € pro Portion · 5,60 € gesamt** aus den Preisen im Vorrat: anteilig, wenn Menge und [Inhalt je Stück](stock.md#gruppen-inhalt-und-grundpreis) bekannt sind, sonst stückweise oder eine Packung; *n ohne Preis* zählt, was keinen Preis hat.
 
@@ -62,6 +64,9 @@ Seit 7.1 kochst du ein Rezept aus dem Buch Schritt für Schritt: **👩‍🍳 K
 - **Abhaken** (seit 7.50): Zutaten und **📋 Alle Schritte** haben Kästchen, auf allen Geräten gleich. Ein Tipp auf einen Schritt springt dorthin. Mit dem Ende des Gerichts sind die Haken weg.
 - **Per Sprache** (mit dem Blueprint [Larder per Sprache](voice.md#larder-per-sprache)): *Nächster Schritt*, *Einen Schritt zurück*, *Lies den Schritt noch mal vor*, *Wie viel Mehl brauche ich?* (die Menge für deine Portionen), *Kochtimer 10 Minuten für Nudeln*, *Wie lange laufen die Kochtimer?*. Bei mehreren Gerichten sagt die Antwort dazu, welches gemeint ist; *Nächster Schritt beim Rotkohl* wählt eins aus (seit 7.50, dafür den Blueprint neu importieren). Home Assistants eigene Timer („Timer 10 Minuten“) bleiben davon unberührt.
 - **✓ Gekocht** am letzten Schritt öffnet den gewohnten *Gekocht*-Dialog.
+  Läuft noch ein Timer dieses Gerichts, fragt Larder vorher nach (seit 7.62).
+- **Personen aus dem Wochenplan** (seit 7.62): Ist das Gericht heute für sechs geplant, startet der Kochmodus mit sechs, und *Gekocht* rechnet damit. Was du am Rezept einstellst, geht vor.
+- **Restzeit auf jeder Seite** (seit 7.62): *👩‍🍳 Weiter kochen: Lasagne · ⏱ 12:30* zeigt den Timer, der als Nächstes abläuft.
 
 ```yaml
 # Beispiel – die Aktion hängt von der Integration deines Backofens ab
@@ -111,10 +116,11 @@ Seit 7.8:
 
 Seit 7.51:
 
-- **🌡 Kerntemperatur im Kochmodus:** Geht es um Fleisch, Geflügel oder Fisch, zeigt der Schritt, was das Rezept nennt, und darunter die sicheren Werte mit Quelle. Liegt das Rezept darunter, warnt Larder.
+- **🌡 Kerntemperatur im Kochmodus:** Geht es um Fleisch, Geflügel oder Fisch, zeigt der Schritt, was das Rezept nennt, und darunter die sicheren Werte mit Quelle. Liegt das Rezept darunter, warnt Larder. Seit 7.62 lässt sich das Thermometer bei jedem Gericht verbinden, auch bei Brot oder Auflauf.
 - **Thermometer verbinden:** Wähle je Gericht einen Temperatur-Sensor aus Home Assistant und ein Ziel. Oben steht dann *62 °C → 68 °C · noch 6 °C*; ist das Ziel erreicht, klingelt es, und der Blueprint **Kochtimer** sagt es an. Meldet sich der Sensor länger als fünf Minuten nicht, sagt Larder das auch. Larder liest den Sensor nur und schaltet nie ein Gerät.
 - **🍰 Backform umrechnen** (im Rezept unter **⋯ Mehr**): von der Form im Rezept auf deine, rund, eckig, Kasten oder Blech. Gerechnet wird nach der Fläche; kennst du beide Höhen, nach dem Volumen. Die Größe im Rezept (*Springform (26 cm)*, *9 x 13 inch pan*) erkennt Larder selbst. Zutaten, *Gekocht*, Kochmodus und Druck folgen. Die Backzeit rechnet Larder nicht um, sie ändert sich aber: Mach die Stäbchenprobe. Der Wochenplan rechnet weiter nach Personen.
 - **↔ Eigener Ersatz** (Administratoren; seit 7.55 auch unter **Mehr → ↔ Eigener Ersatz**): *Statt Sahne nehmen wir Hafersahne, gleiche Menge*, für alle Rezepte oder nur für eines. Er kommt vor der eingebauten Tabelle und erscheint bei *Gekocht*, bei fehlenden Zutaten im Wochenplan, bei *Passt zum Vorrat* und im Kochmodus. Gebucht wird weiter nur, was du auswählst.
+- **Vorschläge für fehlende Zutaten** (seit 7.62): Fehlt ein Ei, steht bei *Gekocht*, *Was fehlt?* und im Kochmodus *Stattdessen: Apfelmus (zum Backen: 60 g je Ei)*. Das gibt es für Ei, Buttermilch, Backpulver, Sahne, Schmand, Butter, Milch, Stärke, Paniermehl und Weißwein. Es sind übliche Küchenregeln; bei Allergien bitte selbst prüfen. In **↔ Eigener Ersatz** übernimmt ein Tipp den Vorschlag.
 - **⧉ Kopieren** (Administratoren): eine Kopie zum Verändern, mit Text, Notiz und Foto. Sterne und Verlauf bleiben beim Original.
 - **🕘 Frühere Fassungen:** Larder behält die letzten fünf Fassungen eines Rezepts, mit Datum und Name. **↩ Zurückholen** tauscht den Text zurück; die jetzige Fassung bleibt dabei erhalten.
 

@@ -47,7 +47,15 @@ export function moreAnswers(hass, { de, day }) {
     d.setDate(d.getDate() + days);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   };
-  const inStock = (name) => rows().some((r) => words(r.content).some((x) => words(name).includes(x)));
+  // 7.62 (#516): boiled eggs are no eggs for a cake
+  const boiled = (text) => /gekochte? ei|boiled egg/i.test(text);
+  const named = (name) => rows().filter((r) => words(r.content).some((x) => words(name).includes(x)) && (!boiled(r.content) || boiled(name)));
+  const inStock = (name) => named(name).length > 0;
+  const bare = (line) => line.replace(/^[\d.,½]+\s*(?:g|kg|ml|l|EL|TL|tbsp|tsp|cups?)?\s+/, "");
+  const ideasFor = (line) => (/^(ei|eier|eggs?)$/i.test(bare(line)) ? (de
+    ? [{ use: "Apfelmus", note: "zum Backen: 60 g je Ei" }, { use: "reife Banane", note: "zum Backen: ½ zerdrückte je Ei" }]
+    : [{ use: "apple sauce", note: "for baking: 60 g per egg" }, { use: "ripe banana", note: "for baking: ½ mashed per egg" }])
+    : /^(sahne|cream)$/i.test(bare(line)) ? [{ use: de ? "Milch mit Butter" : "milk with butter", note: de ? "zum Kochen, nicht zum Schlagen: 180 ml mit 60 g je 250 ml" : "for cooking, not for whipping: 180 ml with 60 g per 250 ml" }] : []);
   const picked = (ingredients, choices) => {
     const found = [];
     const lines = ingredients.map((line) => {
@@ -66,10 +74,9 @@ export function moreAnswers(hass, { de, day }) {
       for: msg.servings || recipe.servings || null,
       ...(chosen.choices.length ? { choices: chosen.choices } : {}),
       ingredients: recipe.ingredients.map((line) => {
-        const w = words(line);
-        const matches = rows().filter((r) => words(r.content).some((x) => w.includes(x)))
+        const matches = named(line)
           .map((r) => ({ device_id: r.id, content: r.content, area: (hass.areas[hass.devices[r.id].area_id] || {}).name, best_before: r.date === "unknown" ? null : r.date }));
-        return { line, matches, pick: matches.length ? matches[0].device_id : null, ...(/^(salz|pfeffer|wasser|öl|salt|pepper|water|oil)\b/i.test(line) ? { staple: true } : {}) };
+        return { line, matches, ...(!matches.length && ideasFor(line).length ? { ideas: ideasFor(line) } : {}), pick: matches.length ? matches[0].device_id : null, ...(/^(salz|pfeffer|wasser|öl|salt|pepper|water|oil)\b/i.test(line) ? { staple: true } : {}) };
       }),
     };
   };
@@ -181,13 +188,30 @@ export function moreAnswers(hass, { de, day }) {
       return place ? { status: "added", matched: false, content: p.name, device_id: place.device_id, added: msg.packs || 1, count: p.count + (msg.packs || 1), area: place.area, compartment: place.compartment, price: (p.price || {}).price } : { status: "unknown", name: msg.name, count: msg.packs || 1 };
     }
     if (what === "cook_check") return check(msg);
+    // 7.62 (#516): what fits the stock
+    if (what === "cook_ranking") {
+      const { recipes } = await answer({ type: "larder/recipes" });
+      const out = recipes.map((r) => {
+        const lines = picked(r.ingredients, null).lines;
+        const there = lines.filter(inStock);
+        const past = (line) => named(line).every((x) => x.date && x.date !== "unknown" && x.date < day(0));
+        return { recipe_id: r.id, title: r.title, have: there.length, total: lines.length, soon: 0, missing: lines.filter((l) => !inStock(l)), short: [], there: there.map(bare), expired: there.filter(past).map(bare) };
+      });
+      return { recipes: out.filter((r) => r.have).sort((a, b) => b.have / b.total - a.have / a.total) };
+    }
+    if (what === "substitute_ideas") return { ideas: ideasFor(msg.name) };
     if (what === "recipe_info" || what === "cooking_start") {
       const res = await answer(msg);
       const recipe = (await answer({ type: "larder/recipes" })).recipes.find((r) => r.id === msg.recipe_id);
+      if (res && what === "cooking_start") {
+        for (const line of res.lines) if (!inStock(line) && !res.swaps[line] && ideasFor(line).length) res.swaps[line] = { ...ideasFor(line)[0], idea: true };
+        if (msg.servings) res.servings = msg.servings;
+      }
+      if (res && what === "recipe_info" && recipe) res.there = (res.lines || recipe.ingredients).filter(inStock);
       if (!recipe || !recipe.ingredients.some((l) => l.includes("|"))) return res;
       const chosen = picked((res && res.lines) || recipe.ingredients, msg.choices);
       if (what === "cooking_start") return Object.assign(res, { lines: chosen.lines, parts: chosen.parts, ...(msg.choices ? { choices: msg.choices } : {}) });
-      return { servings: null, for: null, steps: recipe.steps, ...(res || {}), ...chosen };
+      return { servings: null, for: null, steps: recipe.steps, ...(res || {}), ...chosen, there: chosen.lines.filter(inStock) };
     }
     if (what === "cook_done") return { emptied: (msg.device_ids || []).length, taken: 0 };
     if (what === "recipe_from_text") {

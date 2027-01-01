@@ -643,7 +643,7 @@ export function installView(Dashboard, { el, DOMAIN, countText, texts, saveOptio
 
   proto.cookResume = function cookResume(label) {
     if (!this._cooking) return null;
-    return button("chip resume", `${label}: ${this.cookedTitles().join(" + ")}`, () => this.showCooking(), "cook-resume");
+    return this.tickResume(button("chip resume", "", () => this.showCooking(), "cook-resume"), `${label}: ${this.cookedTitles().join(" + ")}`); // 7.62 (#516): with the timer
   };
 
 }

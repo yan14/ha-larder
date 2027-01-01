@@ -288,6 +288,8 @@ export function installRecipes(Dashboard, deps) {
       const line = el("div", "sub fit", t.fitLine(fit));
       line.dataset.role = "recipe-fit";
       node.append(line);
+      const there = this.fitThere(fit); // 7.62 (#516)
+      if (there) node.append(there);
       const standIn = this.standInNode ? this.standInNode(fit.stand_ins) : null; // 7.51 (#505)
       if (standIn) line.append(" ", standIn);
     }
@@ -396,6 +398,8 @@ export function installRecipes(Dashboard, deps) {
         const ul = el("ul");
         // 6.0 (#165): ✓ for what is in stock (a word of a container's or pack's content in the ingredient)
         const have = this._stockWords();
+        const info = suggestion === null && recipe.id && this._recipeInfo && this._recipeInfo.get(this.recipeScaleKey(recipe.id));
+        const inStock = info && info.there ? new Set(info.there) : null; // 7.62 (#516): the same answer as "Cooked" and "What is missing"
         let from = null;
         for (const part of parts || shown.map((line) => (sectionOf(line) ? { line: sectionOf(line), section: true } : { line }))) {
           const item = part.line;
@@ -416,7 +420,7 @@ export function installRecipes(Dashboard, deps) {
             }
           }
           const words = String(item).toLowerCase().split(/[^a-zäöüßéèàç]+/);
-          const there = suggestion === null && words.some((w) => w.length >= 4 && have.has(w));
+          const there = inStock ? inStock.has(item) : suggestion === null && words.some((w) => w.length >= 4 && have.has(w));
           const text = `${there ? "✓ " : ""}${this.amountText(item)}${part.check_only ? ` · ${t.checkOnlyMark}` : ""}`; // 7.8 (#397): ½
           const li = el("li", `${there ? "have" : ""}${part.from ? " inrecipe" : ""}`.trim(), text);
           if (part.original) {
@@ -610,7 +614,7 @@ export function installRecipes(Dashboard, deps) {
       fit.dataset.role = "recipe-fits";
       fit.setAttribute("aria-pressed", String(fits));
       fit.addEventListener("click", () => setSort(fits ? "newest" : "fit"));
-      viewrow.append(fit);
+      viewrow.append(fit, this.timeChip()); // 7.62 (#516)
     }
     viewrow.append(view);
     const searchrow = el("div", "viewrow searchrow1");
@@ -774,7 +778,9 @@ export function installRecipes(Dashboard, deps) {
       const news = this.equipmentNews(); // 7.49 (#503)
       if (news) frag.append(news);
       const byDevice = this.equipmentFilter(list);
-      if (byDevice.node) (this._recipeDevice ? frag : view).append(byDevice.node);
+      const filters = byDevice.node || el("div", "bar devicefilter");
+      filters.append(this.timeSelect()); // 7.62 (#516): next to devices and tins
+      (this._recipeDevice ? frag : view).append(filters);
       list = byDevice.list;
     }
     list = this.applyCookbook(list);
@@ -798,9 +804,18 @@ export function installRecipes(Dashboard, deps) {
       frag.append(chips);
     }
     if (this._recipeDiet) list = list.filter((r) => dietsOf(r).includes(this._recipeDiet));
+    const byTime = this.timeFilter(list); // 7.62 (#516)
+    if (byTime.node) frag.append(byTime.node);
+    list = byTime.list;
     if (!this._recipes) frag.append(el("p", "note", "…")); // 7.36: still on their way
+    else if (!list.length && byTime.node) { /* it says so already */ }
     else if (!list.length) frag.append(el("p", "note", this._recipeDevice && (this._recipes || []).length ? cooking2Texts(this._hass).filterNone : this._cookbook && (this._recipes || []).length ? recipeBookTexts(this._hass).cookbookEmpty : t.recipesEmpty));
-    for (const recipe of list) frag.append(this._recipeNode(recipe, t));
+    // 7.62 (#516): "Fits the stock" shows what fits, the others are folded
+    const ranking = this._opts.recipeSort === "fit" && this._cookRanking;
+    const draw = (recipe) => this._recipeNode(recipe, t);
+    frag.append(...(ranking ? list.filter((r) => ranking.has(r.id)) : list).map(draw));
+    const rest = ranking ? this.fitRest(list.filter((r) => !ranking.has(r.id)), draw) : null;
+    if (rest) frag.append(rest);
     this._main.replaceChildren(frag);
   }
 
@@ -1006,6 +1021,8 @@ export function installRecipes(Dashboard, deps) {
       } else {
         row.append(el("span", "sub", t.cookNot));
       }
+      const ideas = (ing.substitutes || []).length ? null : this.ideasNode(ing.ideas); // 7.62 (#516)
+      if (ideas) row.append(ideas);
       if (ing.planned) {
         const hint = el("span", "sub warn", this.plannedText(ing.planned)); // 7.59 (#513)
         hint.dataset.role = "cook-planned";

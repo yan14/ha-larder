@@ -40,13 +40,17 @@ DEFAULT_PLAN_SOURCE = "book_ai"
 DEFAULT_PLAN_DAYS = 5
 MAX_PLAN_DAYS = 14
 MAX_ITEMS = 30
+_SHORT = {"ei": "eier"}  # 7.62 (#516): "1 Ei" names the eggs, too short to be compared as it is
+_EGG = re.compile(r"\b(?:\w*eier?|eggs?|œufs?|oeufs?|eieren)\b")
+_EGG_READY = re.compile(r"(?<!un)gekocht|\b(?:oster|sol|spiegel|rühr)eier?\b|\b(?:boiled|cooked|scrambled|fried|gekookte?|cuits?|durs?|brouillés?)\b")
 _STOP = {"und", "mit", "der", "die", "das", "von", "and", "with", "the", "rest", "reste", "portion", "portionen"}
 
 
 @lru_cache(maxsize=8192)
 def word_tuple(text: str) -> tuple[str, ...]:
     """The words of a text, remembered (7.33, #490): the recipe book and the week plan ask for the same ones again and again."""
-    return tuple(w for w in re.sub(r"[^\w]+", " ", (text or "").casefold()).split() if len(w) >= 3 and w not in _STOP)
+    words = (_SHORT.get(w, w) for w in re.sub(r"[^\w]+", " ", (text or "").casefold()).split())
+    return tuple(w for w in words if len(w) >= 3 and w not in _STOP)
 
 
 def _words(text: str) -> list[str]:
@@ -65,6 +69,17 @@ def uses_content(line: str, content: str) -> bool:
     words = word_tuple(content)
     have = word_tuple(line)
     return bool(words) and all(any(_names(w, h) for h in have) for w in words)
+
+
+@lru_cache(maxsize=8192)
+def _ready_egg(text: str) -> bool:
+    text = text.casefold()
+    return bool(_EGG.search(text) and _EGG_READY.search(text))
+
+
+def same_state(line: str, content: str | None) -> bool:
+    """7.62 (#516): boiled eggs are no eggs for a cake – unless the line asks for boiled ones."""
+    return not _ready_egg(content or "") or _ready_egg(line)
 
 
 class Contents:
