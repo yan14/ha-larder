@@ -114,7 +114,7 @@ export function installStart(Dashboard, deps) {
         });
         row.append(pick);
       } else if (lists) {
-        text.append(el("span", "sub", t.startListNone));
+        text.append(el("span", "sub", t.startListNone), this.newListHint()); // 7.61 (#515)
       }
       if ((admin || i === 2) && !(lists && lists.length)) {
         const btn = el("button", done[i] ? "" : "primary", label);

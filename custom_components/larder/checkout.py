@@ -254,17 +254,43 @@ class Checkout:
         kept = self.next_trip.get(product_key(content))
         return kept if kept and kept.get("day") == today.isoformat() else None
 
-    def set_prefer(self, content: str, store: str | None) -> None:
+    def set_prefer(self, content: str, store: str | None, once: bool = False, always: bool = False) -> None:
+        """Get it at this shop. 7.61 (#515): `once` – until it is ticked off; `always` – chosen for the product, stays."""
         key = product_key(content)
-        if store_key(store):
-            self.prefer[key] = {"name": content.strip(), "store": store_key(store)}
-        else:
+        if not store_key(store):
             self.prefer.pop(key, None)
+            return
+        back = self.always_store(content) if once else None
+        self.prefer[key] = {
+            "name": content.strip(), "store": store_key(store), **({"once": True} if once else {}), **({"back": back} if back else {}),
+            **({"always": True} if always else {}),
+        }
+
+    def always_store(self, content: str) -> str | None:
+        """The shop where it is always bought (also while it is got somewhere else once)."""
+        record = self.prefer.get(product_key(content)) or {}
+        return record.get("back") if record.get("once") else record.get("store")
+
+    def _end_once(self, key: str) -> bool:
+        record = self.prefer.get(key) or {}
+        if not record.get("once"):
+            return False
+        if back := record.get("back"):
+            self.prefer[key] = {"name": record.get("name") or "", "store": back, "always": True}
+        else:
+            self.prefer.pop(key)
+        return True
+
+    def bought(self, content: str) -> None:
+        """Ticked off: "this time at …" is over."""
+        if self._end_once(product_key(content)):
+            self._save()
 
     def clear(self, content: str) -> None:
         key = product_key(content)
         self.next_trip.pop(key, None)
-        self.prefer.pop(key, None)
+        if not self._end_once(key) and not (self.prefer.get(key) or {}).get("always"):
+            self.prefer.pop(key, None)
 
     def tidy(self, today: date) -> None:
         """Old next-trip marks go away (a new day is a new trip)."""
@@ -468,6 +494,7 @@ async def ws_checkout(hass: HomeAssistant, connection: websocket_api.ActiveConne
         vol.Required("action"): vol.In(("next", "store", "clear")),
         vol.Optional("store"): vol.Any(None, vol.All(str, vol.Length(max=60))),
         vol.Optional("target"): vol.Any(None, vol.All(str, vol.Length(max=60))),
+        vol.Optional("once", default=False): bool,  # 7.61 (#515): with "store" – only until it is ticked off
     }
 )
 @websocket_api.async_response
@@ -491,11 +518,32 @@ async def ws_shopping_missed(hass: HomeAssistant, connection: websocket_api.Acti
                 connection.send_error(msg["id"], "no_store", "a shop is needed")
                 return
             (await async_get_stock(hass)).learn_store(msg["target"])
-            checkout.set_prefer(content, msg["target"])
+            checkout.set_prefer(content, msg["target"], once=msg["once"])
     checkout._save()
     connection.send_result(msg["id"], {"content": content, "missing": checkout.missing_count(content, msg.get("store"), today)})
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/product_store",
+        vol.Required("content"): vol.All(str, vol.Length(min=1, max=255)),
+        vol.Required("store"): vol.Any(None, vol.All(str, vol.Length(max=60))),
+    }
+)
+@websocket_api.async_response
+@journal_user
+async def ws_product_store(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """7.61 (#515): "I always buy this at …" (None: nowhere in particular)."""
+    from .stock_data import async_get_stock  # noqa: PLC0415
+
+    checkout, stock = await async_get_checkout(hass), await async_get_stock(hass)
+    store = stock.learn_store(msg["store"]) if store_key(msg["store"]) else None
+    checkout.set_prefer(msg["content"], store, always=True)
+    checkout._save()
+    stock.save_now()
+    connection.send_result(msg["id"], {"content": msg["content"], "store": store})
+
+
 def async_setup_checkout_websocket(hass: HomeAssistant) -> None:
-    for command in (ws_loyalty_cards, ws_loyalty_card_save, ws_loyalty_card_delete, ws_checkout, ws_shopping_missed):
+    for command in (ws_loyalty_cards, ws_loyalty_card_save, ws_loyalty_card_delete, ws_checkout, ws_shopping_missed, ws_product_store):
         websocket_api.async_register_command(hass, command)

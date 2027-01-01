@@ -38,6 +38,8 @@ No matter how a product comes in – **📥 Put the shopping away** (scan, recei
 
 **✍️ By hand** (under **📥 Put the shopping away**) first asks what it is: pack, **bag**, household item or medicine. Vacuum-packed meat from the butcher becomes a bag and gets its **NFC tag** right after adding. A food pack already added becomes a bag on its card under **More → Convert to … → Bag** and can then get a tag.
 
+**Several at once, each to its place (since 7.61).** **＋** adds more rows. Each then shows **📍**: *as for all* means the place at the bottom of the dialog; a tap chooses a place and a compartment of its own. If Larder knows the product and it was somewhere else, that place is filled in already (*as last time*).
+
 <p align="center"><img src="../images/dashboard-putaway-en.png" width="250" alt="Put away after shopping"></p>
 
 **From the shopping list back into the stock.** When you tick off an item on your shopping list that Larder put there (minimum stock or an emptied container), the start page asks **🛒 Bought – add to the stock?**. **Add to stock** puts a product that is already in stock straight at its usual place (one tap); only a new product opens the pack dialog with the contents, brand, count and place. **✕** drops the hint.

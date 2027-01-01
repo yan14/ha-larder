@@ -180,6 +180,11 @@ def next_names(hass: HomeAssistant, kind: str, count: int) -> list[str]:
     return names
 
 
+def _place_of(item: dict[str, Any], area_id: str | None, compartment: str | None) -> tuple[str | None, str | None]:
+    """7.61 (#515): an item with an area of its own goes there, the others to the place for all."""
+    return (item["area_id"], item.get("compartment") or "") if item.get("area_id") else (area_id, item.get("compartment") or compartment)
+
+
 async def async_create_items(
     hass: HomeAssistant,
     kind: str,
@@ -197,8 +202,9 @@ async def async_create_items(
     for item, default_name in zip(items, names, strict=True):
         name = (item.get("name") or "").strip() or default_name
         data: dict[str, Any] = {CONF_KIND: kind, "name": name}
-        if area_id:
-            data[CONF_AREA] = area_id
+        item_area, item_compartment = _place_of(item, area_id, compartment)
+        if item_area:
+            data[CONF_AREA] = item_area
         if kind == KIND_BAG:
             data[CONF_INITIAL] = {"vacuum": bool(item.get("vacuum", True))}
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_IMPORT}, data=data)
@@ -236,11 +242,11 @@ async def async_create_items(
                 await ents["best_before"].async_estimate_best_before()
             except HomeAssistantError:
                 _LOGGER.debug("MHD für %s nicht geschätzt", name, exc_info=True)
-        if compartment and compartment.strip():
+        if item_compartment and item_compartment.strip():
             comp_id = entity_id_of(hass, "text", entry.data[CONF_CC], "compartment")
             if comp_id:
                 await hass.services.async_call(
-                    "text", "set_value", {"entity_id": comp_id, "value": compartment.strip()}, blocking=True
+                    "text", "set_value", {"entity_id": comp_id, "value": item_compartment.strip()}, blocking=True
                 )
         if kind in PACK_KINDS:
             learn_pack(hass, entry.data[CONF_CC])  # 7.31 (#477, #483)
@@ -252,7 +258,7 @@ async def async_create_items(
         stock = await async_get_stock(hass)
         for item in reversed(items):  # the first one ends up first
             product = {**(item.get("product") or {}), **({"pack_size": int(item["pack_size"])} if int(item.get("pack_size") or 1) > 1 else {})}
-            stock.remember_recent(str(item["content"]), kind, product or None, area_id, compartment)
+            stock.remember_recent(str(item["content"]), kind, product or None, *_place_of(item, area_id, compartment))
     return created
 
 
@@ -311,6 +317,8 @@ _ITEM = vol.Schema(
         vol.Optional("best_before"): vol.Coerce(date.fromisoformat),
         vol.Optional("best_before_read"): vol.All(str, vol.Match(r"^\d{4}-\d{2}-\d{2}$")),  # 7.19.2: from a photo, not confirmed
         vol.Optional("vacuum"): bool,
+        vol.Optional("area_id"): vol.Any(str, None),  # 7.61 (#515): a place of its own
+        vol.Optional("compartment"): vol.All(str, vol.Length(max=60)),
         vol.Optional("product"): dict,
         # 6.16 (#292): `quantity` counts packs of this many pieces (Kinder bars 5, a crate 6 bottles)
         vol.Optional("pack_size"): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),

@@ -556,6 +556,16 @@ export const STYLE = `
   .choicerow button.chip { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font: inherit; font-size: 14px; cursor: pointer; }
   .choicerow button.chip[aria-pressed="true"] { border: 2px solid var(--primary-color); font-weight: 600; }
   .stockhead label.stockmin + label.stockmin { margin-left: auto; }
+  /* 7.61 (Block 146): a place of its own per row, the shop of a product */
+  .dialog .rowplace button.link { padding: 4px 0; min-height: 36px; text-align: left; }
+  .dialog .rowplacebox { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dialog .rowplacebox[hidden] { display: none; }
+  .dialog .rowplacebox > select, .dialog .rowplacebox > input { flex: 1 1 130px; min-width: 0; }
+  .dialog .rowplacebox > .compchips { flex-basis: 100%; }
+  .dialog .itemrows { flex-shrink: 0; }
+  button.link[data-role="shop-hidden"] { display: block; margin: 0 0 10px; font-size: 14px; text-align: left; }
+  .storepick { display: flex; flex-direction: column; gap: 4px; }
+  .storepick .hint { margin: 0; }
   /* 7.60 (Block 145): lent out */
   .badge.lent { background: var(--secondary-background-color); color: var(--primary-text-color); }
   .lentback { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }

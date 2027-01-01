@@ -55,6 +55,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 ## 🛒 Einkaufen
 
 - eine [Liste](shopping.md#einkaufsliste-einrichten) nach den Abteilungen deines Ladens; Abhaken legt es gleich in den Vorrat
+- *2 Butter* eintippen, 🛒 Schon im Wagen, und [immer in diesem Laden kaufen](shopping.md#einkaufsmodus)
 - [abhaken ohne Netz](shopping.md#ohne-verbindung): wird nachgeholt, sobald die Verbindung wieder da ist
 - mehrere Zeilen auf einmal einfügen, Vorlagen wie *Grillen*, [wiederkehrende Einkäufe](shopping.md#wiederkehrende-einkäufe)
 - Preise je Laden und [Angebote](shopping.md#angebote) aus Prospekt-Integrationen

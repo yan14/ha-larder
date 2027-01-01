@@ -245,6 +245,7 @@ export function installInplace(Dashboard, { el, DOMAIN, navigate }) {
         parts.push(wrap);
       } else parts.push(field(label, input));
     }
+    if (group === "shopping") parts.push(this.newListHint()); // 7.61 (#515)
     const error = errorLine();
     show(this, async () => {
       const values = Object.fromEntries(Object.entries(inputs).map(([key, read]) => [key, read()]));

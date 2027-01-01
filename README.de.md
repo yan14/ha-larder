@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.61:** **🛒 Einkaufen und Einräumen** – *Schon im Wagen* ohne Scannen, *2 Butter* eintippen, ein fester Laden je Produkt und beim Einräumen von Hand ein Ort für jede Zeile.
+>
 > **7.60:** **🤝 Verleihen** – Behälter und Geräte, an wen und bis wann, mit Erinnerung, wenn etwas nicht zurückkommt.
 >
 > **7.59:** **🎯 Auffüllen bis** neben dem Mindestbestand, der Vorrat zählt für alle geplanten Gerichte nur einmal, und Zutaten zur Wahl im Rezept.
->
-> **7.58:** **↩ Rückgängig in jeder Meldung**, leichter zu finden: *Bescheid sagen*, die Abteilung im Laden und jede Funktion über Alltagswörter.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

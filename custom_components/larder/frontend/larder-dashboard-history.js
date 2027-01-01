@@ -177,6 +177,7 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
       box.append(...this._ownValues({ name, kind: "pack", opened_after: own.opened_after, storage_days: own.storage_days }, () => this.openProduct(name)));
       parts.push(box);
     }
+    if (this.productStore && !(res.product && res.product.leisure)) parts.push(await this.productStore(name, res.always_store)); // 7.61 (#515)
     if (this.fieldInputs) parts.push(...this.fieldInputs(name));
     parts.push(el("h3", "", t.historyHead));
     const s = res.summary || {};

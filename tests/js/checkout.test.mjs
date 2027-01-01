@@ -90,7 +90,7 @@ test("shopping mode: total names what has no price, didn't get it, kept for next
   form = $(el, "form.dialog");
   form.querySelector('[data-role="missed-store-chip"]').click();
   await flush();
-  assert.deepEqual(hass.sent.at(-1), { type: `${D}/shopping_missed`, summary: "Senf", action: "store", store: "Aldi", target: "dm" });
+  assert.deepEqual(hass.sent.at(-1), { type: `${D}/shopping_missed`, summary: "Senf", action: "store", store: "Aldi", target: "dm", once: true });
 });
 
 test("share the list: preview, copy, share sheet", async () => {

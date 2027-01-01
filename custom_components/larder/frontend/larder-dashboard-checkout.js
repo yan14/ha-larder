@@ -615,7 +615,7 @@ export function installCheckout(Dashboard, { el, DOMAIN, isAdmin, sectionNames }
     const store = (this._shopping && this._shopping.store) || null;
     const send = async (action, target = null) => {
       const msg = { type: `${DOMAIN}/shopping_missed`, summary: item.summary, action, store };
-      if (target) msg.target = target;
+      if (target) Object.assign(msg, { target, once: true }); // 7.61 (#515): until it is ticked off
       try {
         await hass.callWS(msg);
       } catch {
@@ -644,6 +644,7 @@ export function installCheckout(Dashboard, { el, DOMAIN, isAdmin, sectionNames }
       el("h3", "", `🏬 ${t.missedOther}`),
       chips,
       otherRow,
+      this.onceHint(),
       buttons,
     );
     this._submit = null;

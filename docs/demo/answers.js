@@ -75,6 +75,8 @@ export function moreAnswers(hass, { de, day }) {
   };
   // 7.60 (#514): an empty box has been at grandma's for a while
   const lent = new Map();
+  const always_ = new Map([[de ? "wasserkiste" : "crate of water", "Aldi"]]);
+  const once = new Map();
   const names = [de ? "Oma" : "Grandma"];
   const textOf = (id) => `text.${id}_c`;
   const show = (redraw = true) => {
@@ -138,7 +140,8 @@ export function moreAnswers(hass, { de, day }) {
         const { products } = await answer({ type: "larder/stock" });
         res.product = (products || []).find((p) => p.name.toLowerCase() === String(msg.content || "").toLowerCase());
       }
-      return { ...res, low_alert: low.get((res.product && res.product.name) || msg.content) || [], lead_days: settings.shopping.stock_lead_days };
+      const always_store = always_.get(String((res.product && res.product.name) || msg.content).toLowerCase());
+      return { ...res, ...(always_store ? { always_store } : {}), low_alert: low.get((res.product && res.product.name) || msg.content) || [], lead_days: settings.shopping.stock_lead_days };
     }
     if (what === "plan_move") {
       moved[msg.plan_id] = (moved[msg.plan_id] || 0) + (msg.days || 1);
@@ -150,6 +153,33 @@ export function moreAnswers(hass, { de, day }) {
     }
     if (what === "plan_week_shopping") return { added: de ? ["Linsen", "Karotten", "Zwiebel"] : ["Lentils", "Carrots", "Onion"], already: [] };
     if (what === "shopping_add_many") return { added: msg.items, already: [], failed: [] };
+    // 7.61 (#515): the shop of a product, already in the trolley
+    if (what === "shopping_mode") {
+      const res = await answer(msg);
+      return { ...res, items: res.items.map((i) => {
+        const key = i.summary.split(" (")[0].toLowerCase();
+        const always = always_.get(key);
+        const prefer = once.get(key) || always;
+        return { ...i, ...(always ? { always } : {}), ...(prefer ? { prefer } : {}), ...(msg.store ? { here: prefer ? prefer === msg.store : null } : {}) };
+      }) };
+    }
+    if (what === "product_store") {
+      always_.delete(msg.content.toLowerCase());
+      once.delete(msg.content.toLowerCase());
+      if (msg.store) always_.set(msg.content.toLowerCase(), msg.store);
+      return { content: msg.content, store: msg.store };
+    }
+    if (what === "shopping_missed" && msg.action === "store") {
+      once.set(msg.summary.split(" (")[0].toLowerCase(), msg.target);
+      return { content: msg.summary, missing: 1 };
+    }
+    if (what === "stores") return { stores: [{ name: "Rewe", products: 6 }, { name: "Aldi", products: 3 }] };
+    if (what === "shopping_trolley") {
+      const { products } = await answer({ type: "larder/stock" });
+      const p = (products || []).find((x) => x.name.toLowerCase() === msg.name.toLowerCase());
+      const place = p && p.places[0];
+      return place ? { status: "added", matched: false, content: p.name, device_id: place.device_id, added: msg.packs || 1, count: p.count + (msg.packs || 1), area: place.area, compartment: place.compartment, price: (p.price || {}).price } : { status: "unknown", name: msg.name, count: msg.packs || 1 };
+    }
     if (what === "cook_check") return check(msg);
     if (what === "recipe_info" || what === "cooking_start") {
       const res = await answer(msg);

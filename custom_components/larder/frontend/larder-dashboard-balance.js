@@ -247,7 +247,7 @@ export function installBalance(Dashboard, { el, DOMAIN, money, sectionNames }) {
   proto.budgetLine = function budgetLine(spending = this._spending) {
     const b = spending && spending.budget;
     if (!b || (this.feature && !this.feature("prices"))) return null;
-    const line = el("p", `goalline priceinfo ${b.level === "ok" ? "ok" : "miss"}`, balanceTexts(this._hass).budgetLine(this._euro(b.spent), this._euro(b.amount), b.percent));
+    const line = el("p", `goalline priceinfo ${b.level === "ok" ? "ok" : "miss"}`, balanceTexts(this._hass).budgetLine(this._euro(b.spent), this._euro(b.amount), b.percent) + this.budgetLeftShort(b)); // 7.61 (#515)
     line.dataset.role = "budget-line";
     return line;
   };

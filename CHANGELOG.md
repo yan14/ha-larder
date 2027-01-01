@@ -3,6 +3,18 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.61.0
+
+Block 146: shopping and putting away (#515).
+
+- **📍 A place for each row:** when you add several things by hand, each row can go to a place and compartment of its own. If Larder knows where the product was last time, that is filled in. The place at the bottom stays the one for all others.
+- **🏬 Always buy it at this shop:** choose the shop of a product at its item on the list or on its page. At other shops it is folded away at the end. *Get it at another shop* now only lasts until it is ticked off.
+- **🛒 Already in the trolley:** something that is not on the list goes into stock without scanning, with *Undo*. If it is on the list after all, it is ticked off there.
+- **2 butter** typed onto the list means two packs of butter, and the message says so. This also works when you paste several lines. Sizes like *500 g mince* or *2 l milk* stay as they are.
+- **💶 Left of the budget:** with a monthly budget, the shopping page, the start page and the statistics say how much is left.
+- **Nothing hidden without a word:** with a shop chosen, a line says how many items are not sold there, or that all of them are shown.
+- **New list:** the settings of the shopping lists say where to create one, with a button that goes there.
+
 ## 7.60.1
 
 - **Fixed:** the repair hints *filled containers without a best-before date* and *containers expired more than 7 days ago* no longer name what is in *Genuss / Hobby* (tobacco, wine, spirits). What is lent out is left out, too.

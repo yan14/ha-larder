@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.61:** **🛒 Shopping and putting away** – *already in the trolley* without scanning, type *2 butter*, a fixed shop for each product and, when adding by hand, a place for each row.
+>
 > **7.60:** **🤝 Lend things** – containers and appliances, to whom and until when, with a reminder when something does not come back.
 >
 > **7.59:** **🎯 Fill up to** next to the minimum stock, the stock counts only once for all planned dishes, and ingredients to choose in a recipe.
->
-> **7.58:** **↩ Undo in every message**, easier to find: *tell me when it runs low*, the shop section, and every function by everyday words.
 
 All versions: [changelog](CHANGELOG.md).
 

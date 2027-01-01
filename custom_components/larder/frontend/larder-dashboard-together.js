@@ -283,7 +283,7 @@ export function installTogether(Dashboard, { viewTexts, el, DOMAIN, isAdmin }) {
     const items = ((data && data.items) || []).filter((i) => done[i.uid] && !done[i.uid].busy);
     const count = items.length + (this._shopExtra || []).length;
     if (!count) return null;
-    const total = Math.round(items.reduce((sum, i) => sum + (i.price ? i.price * packsOf(i) : 0), 0) * 100) / 100;
+    const total = Math.round(items.reduce((sum, i) => sum + (i.price ? i.price * packsOf(i) : 0), (this._shopExtra || []).reduce((sum, x) => sum + (x.price || 0) * (x.packs || 1), 0)) * 100) / 100;
     const finish = button("", t.finish, async () => {
       finish.disabled = true;
       try {

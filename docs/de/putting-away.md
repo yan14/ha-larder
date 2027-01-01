@@ -38,6 +38,8 @@ Egal wie ein Produkt hereinkommt – **📥 Einkauf einräumen** (Scannen, Kasse
 
 **✍️ Von Hand** (unter **📥 Einkauf einräumen**) fragt zuerst, was es ist: Packung, **Beutel**, Haushaltsartikel oder Medikament. Einvakuumiertes vom Metzger wird so ein Beutel und bekommt nach dem Anlegen gleich seinen **NFC-Tag**. Eine schon angelegte Lebensmittel-Packung wird auf ihrer Karte unter **Mehr → Umwandeln in … → Beutel** zum Beutel und kann dann einen Tag bekommen.
 
+**Mehrere auf einmal, jedes an seinen Ort (seit 7.61).** Mit **＋** kommen weitere Zeilen dazu. Jede zeigt dann **📍**: *wie alle* heißt, es gilt der Ort unten im Dialog; ein Tipp wählt einen eigenen Ort und ein Fach. Kennt Larder das Produkt von früher und lag es woanders, steht der Ort schon da (*wie zuletzt*).
+
 <p align="center"><img src="../images/dashboard-putaway-de.png" width="250" alt="Einräumen nach dem Einkauf"></p>
 
 **Von der Einkaufsliste zurück in den Vorrat.** Hakst du auf der Einkaufsliste etwas ab, das Larder dort eingetragen hat (Mindestbestand oder geleerter Behälter), fragt die Startseite **🛒 Eingekauft – in den Vorrat?**. **In den Vorrat** legt ein Produkt, das schon im Vorrat ist, gleich an seinen üblichen Ort (ein Tipp); nur ein neues Produkt öffnet den Packungs-Dialog mit Inhalt, Marke, Anzahl und Ort. **✕** verwirft den Hinweis.

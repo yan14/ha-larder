@@ -55,6 +55,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 ## 🛒 Shopping
 
 - one [list](shopping.md#setting-up-the-shopping-list) in the order of your store's sections; ticking off puts it straight into stock
+- type *2 butter*, 🛒 already in the trolley, and [always buy it at this shop](shopping.md#shopping-mode)
 - [ticking off offline](shopping.md#without-a-connection): made up for as soon as the connection is back
 - pasting several lines at once, templates like *barbecue*, [recurring purchases](shopping.md#recurring-purchases)
 - prices per store and [offers](shopping.md#offers) from leaflet integrations

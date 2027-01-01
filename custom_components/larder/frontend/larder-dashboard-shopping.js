@@ -614,6 +614,7 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
       this._shopExtra = [];
     }
     this._shopMarkWaiting();
+    if (!keep && !this._shopping.error) this.loadSpending(); // 7.61 (#515): what is left of the budget
     this._shopSeen = this._shopListSig();
     this._sig = "";
     this._update();
@@ -789,15 +790,7 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
     add.setAttribute("aria-label", t.addLabel);
     add.title = t.addLabel;
     form.append(input, add, datalist);
-    const addOne = async (name) => {
-      try {
-        const res = await this._hass.callWS({ type: `${DOMAIN}/shopping_add`, item: name });
-        this.showNotice(res && res.created === false ? t.addAlready(name) : t.addDone(name));
-        await this.loadShopping({ keep: true });
-      } catch {
-        this.showNotice(t.addFailed);
-      }
-    };
+    const addOne = (name) => this.shopAddOne(name); // 7.61 (#515): "2 butter" are two packs
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const name = input.value.trim();
@@ -823,13 +816,13 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
     lacking.dataset.role = "shop-lacking";
     if (!chips.length) {
       const box = el("div", "chips shopchips");
-      box.append(lacking);
+      box.append(this.trolleyChip(input), lacking); // 7.61 (#515)
       wrap.append(box);
     } else {
       const box = el("div", "chips shopchips");
       box.dataset.role = "shop-chips";
       box.setAttribute("aria-label", t.chipsLabel);
-      box.append(lacking);
+      box.append(this.trolleyChip(input), lacking); // 7.61 (#515)
       for (const name of chips) {
         const chip = button("chip", `＋ ${name}`, async () => {
           chip.disabled = true;
@@ -853,16 +846,19 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
       box.type = "checkbox";
       box.checked = true;
       box.value = line;
-      label.append(box, el("span", "", line));
+      const { name, packs } = this.splitCount(line); // 7.61 (#515)
+      label.append(box, el("span", "", packs > 1 ? `${name} (${packs}×)` : line));
       list.append(label);
     }
     const status = el("p", "hint");
     const save = button("submit", t.pasteAdd, async () => {
-      const items = [...list.querySelectorAll("input:checked")].map((b) => b.value);
+      const chosen = [...list.querySelectorAll("input:checked")].map((b) => this.splitCount(b.value));
+      const items = chosen.map((c) => c.name);
+      const packs = chosen.map((c) => c.packs);
       if (!items.length) return;
       save.disabled = true;
       try {
-        const res = await this._hass.callWS({ type: `${DOMAIN}/shopping_add_many`, items });
+        const res = await this._hass.callWS({ type: `${DOMAIN}/shopping_add_many`, items, ...(packs.some((n) => n > 1) ? { packs } : {}) });
         this._closeDialog();
         this.showNotice(t.pasteDone(res.added.length, res.already.length));
         await this.loadShopping({ keep: true });
@@ -919,7 +915,7 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
     save.dataset.role = "shop-note-save";
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.close, () => this._closeDialog()), save);
-    this._form.replaceChildren(el("h2", "", baseNameShown(item.summary)), field(t.noteAmount, amountIn), field(t.noteLabel, noteIn), el("p", "hint", t.noteKeep), this.sectionPick(item, baseNameShown(item.summary)), this.minimumButton(baseNameShown(item.summary)), ...[this.priceCheck(baseNameShown(item.summary))].filter(Boolean), status, buttons); // 7.41 (#495)
+    this._form.replaceChildren(el("h2", "", baseNameShown(item.summary)), field(t.noteAmount, amountIn), field(t.noteLabel, noteIn), el("p", "hint", t.noteKeep), this.sectionPick(item, baseNameShown(item.summary)), this.storePick(baseNameShown(item.summary), item.always || null, (this._shopping && this._shopping.stores) || [], { once: item.prefer, onSaved: () => this.loadShopping({ keep: true }) }), this.minimumButton(baseNameShown(item.summary)), ...[this.priceCheck(baseNameShown(item.summary))].filter(Boolean), status, buttons); // 7.41 (#495)
     this._submit = null;
     this._overlay.hidden = false;
     amountIn.focus();
@@ -942,6 +938,7 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
       if (done && !done.busy) basket += sum;
       else open += sum;
     }
+    for (const extra of this._shopExtra || []) if (extra.price) basket += extra.price * (extra.packs || 1); // 7.61 (#515)
     if (!open && !basket) return null;
     const fmt = (v) => new Intl.NumberFormat(this._hass.language || "de", { style: "currency", currency: "EUR" }).format(v);
     const text = t.totalLine(fmt(open), basket ? fmt(basket) : null, missing);
@@ -957,7 +954,7 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
   };
 
   proto.shoppingSig = function shoppingSig() {
-    return [this._shopping, this._shopDone, this._shopUnknown, this._shopExtra, this._shopTemplates, this.shopWaitingSig()];
+    return [this._shopping, this._shopDone, this._shopUnknown, this._shopExtra, this._shopTemplates, this.shopWaitingSig(), this._spending && this._spending.budget];
   };
 
   /** 4.11: a barcode scanned in the store – ticks off the matching item, else into stock or collected. */
@@ -1178,6 +1175,8 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
     const kept = (data.items || []).filter((i) => i.kept); // 7.3 (#360): not got today – next time
     const total = data.items ? this._shopTotal(data.store ? all.filter((i) => i.here !== false) : all, t) : null;
     if (total) info.append(total);
+    const left = this.budgetLeft(); // 7.61 (#515)
+    if (left) info.append(left);
     const finish = this.shopFinishButton ? this.shopFinishButton(data, packsOf) : null; // 7.17 (#414)
     if (finish) info.append(finish);
     if (info.childElementCount) frag.append(info);
@@ -1190,6 +1189,8 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
     if (offerBar) info.append(offerBar);
     const items = this._onlyOffers ? here.filter((i) => i.offer) : here;
     const elsewhere = data.store ? all.filter((i) => i.here === false) : [];
+    const hidden = this.hiddenLine(data.store, here.length, elsewhere.length); // 7.61 (#515)
+    if (hidden) frag.append(hidden);
     if (data.error) {
       // 5.3.2: say why instead of an empty page
       const error = el("p", "note warn", t.loadFailed(data.error === true ? "" : data.error));
@@ -1201,6 +1202,7 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
       frag.append(missing);
     } else if (!items.length) {
       frag.append(el("p", "note", data.configured === false || this._listChosen === false ? t.noList : t.empty));
+      if (data.configured === false && isAdmin(hass)) frag.append(this.newListHint()); // 7.61 (#515)
     }
     // which lists were read: open items or why one could not be read
     const status = (data.lists || []).filter((l) => l.error || !items.length);
@@ -1288,7 +1290,7 @@ export function installShopping(Dashboard, { viewTexts, el, DOMAIN, todoLists, s
         const row = el("div", "boughtrow");
         row.dataset.uid = item.uid;
         const text = el("span", "name");
-        text.append(el("span", "", item.summary), el("span", "sub", t.boughtAt(item.stores.join(", "))));
+        text.append(el("span", "", item.summary), el("span", "sub", item.prefer ? ct.prefer(item.prefer) : t.boughtAt(item.stores.join(", "))));
         const waits = this._shopDone[item.uid] && this._shopDone[item.uid].waiting;
         const check = button(waits ? "on waiting" : "", waits ? "⏳" : "○", () => this._shopCheck(item));
         check.dataset.role = "shop-check";

@@ -1111,6 +1111,7 @@ export function buildItems(kind, rows, vacuum = true) {
     const price = parseFloat(String(row.price || "").replace(",", "."));
     if (price > 0) item.product = { ...(item.product || {}), price: Math.round(price * 100) / 100, price_source: row.priceSource || "own" };
     if (kind === "bag") item.vacuum = !!vacuum;
+    if (row.area_id) Object.assign(item, { area_id: row.area_id, ...((row.compartment || "").trim() ? { compartment: row.compartment.trim() } : {}) }); // 7.61 (#515)
     if (row.receipt && kind === "pack") item.receipt = true; // 4.11.1: known products go to their usual place
     if (item.receipt && row.household) item.household = true; // 5.0: new ones become household items
     const copies = kind === "bag" ? Math.max(1, parseInt(row.count, 10) || 1) : 1;
@@ -3097,6 +3098,12 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       hint.dataset.role = "item-remembered";
       row.append(hint);
     };
+    // 7.61 (#515): from two rows on, each can go to a place of its own
+    const forAll = this.placeForAllHint();
+    const refreshPlaces = () => {
+      for (const r of rows.children) r._showPlace();
+      forAll.hidden = rows.children.length < 2;
+    };
     const addRow = (values = {}) => {
       const row = el("div", "itemrow");
       const input = (name, type, placeholder) => {
@@ -3205,7 +3212,10 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       }
       second.append(dateLabel);
       const remove = button("remove", "✕", () => {
-        if (rows.children.length > 1) row.remove();
+        if (rows.children.length > 1) {
+          row.remove();
+          refreshPlaces();
+        }
         else content.value = "";
       });
       remove.setAttribute("aria-label", t.remove);
@@ -3216,6 +3226,8 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       // this way a later scan of the same barcode finds the pack again
       row._product = values.product || null;
       rows.append(row);
+      this.rowPlace(row, { kind, rows, area: { area, compartment }, leisure: !!(preset && preset.leisure) }); // 7.61 (#515)
+      refreshPlaces();
       remember(row, values.remembered);
       if (hh && petsOn()) {
         // 7.42 (#496): what an animal must not have, while the product is entered
@@ -3268,6 +3280,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
           const row = free || addRow();
           row.querySelector('[data-i="content"]').value = res.name;
           row._product = res.product || null;
+          row._suggestPlace(); // 7.61 (#515)
           if (row._markPets) row._markPets(); // 7.42 (#496)
           remember(row, res.remembered);
           this.saveDraft();
@@ -3410,6 +3423,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       ...extras,
       field(t.area, area),
       field(t.compartment, compartment),
+      forAll,
       // 6.9 (#232): what the list is for
       ...(shopList ? [field(t.shopList, shopList), el("p", "hint", t.shopListHint)] : []),
       ...(replaceField ? [replaceField] : []),
@@ -3474,7 +3488,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
         const priceNode = row.querySelector('[data-i="price"]');
         return {
           content: v("content"), quantity: v("quantity"), unit: v("unit"), date: v("date"), count: v("count"), product: row._product,
-          packSize: v("packSize"), piece: v("piece"),
+          packSize: v("packSize"), piece: v("piece"), area_id: v("area"), compartment: v("compartment"),
           price: v("price"), priceSource: priceNode && priceNode.dataset.source, receipt: !!row._receipt, household: !!row._household,
         };
       });
@@ -3491,7 +3505,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       submit.disabled = true;
       try {
         // rows read from a receipt: known products go to their usual place and join a pack there (4.11.1)
-        const fromReceipt = items.filter((i) => i.receipt).map(({ receipt, ...rest }) => rest);
+        const fromReceipt = items.filter((i) => i.receipt).map(({ receipt, area_id, compartment: own, ...rest }) => rest);
         const typed = items.filter((i) => !i.receipt);
         const place = {};
         if (area.value) place.area_id = area.value;
@@ -3499,6 +3513,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
           place.compartment = compartment.value.trim();
           rememberCompartment(area.value, place.compartment);
         }
+        for (const i of typed) if (i.area_id && i.compartment) rememberCompartment(i.area_id, i.compartment);
         let res = { items: [] };
         let joined = 0;
         if (fromReceipt.length) {
@@ -3565,6 +3580,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
           node.value = was.fields[node.dataset.i];
           if (node.tagName === "SELECT") node.dispatchEvent(new Event("change"));
         }
+        row._showPlace();
       }
       for (const [name, node] of outside()) if (before.outside[name] !== undefined) node.value = before.outside[name];
       if (receiptStore && receiptStore.value) receiptStore.hidden = false;
