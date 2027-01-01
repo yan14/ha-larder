@@ -58,6 +58,7 @@ export function installRecipes(Dashboard, deps) {
       this.applyFeatures((res && res.features) || {});
       this.setWarranties(res && res.warranties); // 7.34 (Block 119)
       this.setClaimsDue(res && res.claims_due); // 7.43 (#497)
+      this.setLentDue(res && res.lent_due); // 7.60 (#514)
       if (!this.scopesInUse().includes(this._opts.scope)) this.setScope("food"); // 7.24: pets switched off
       const everyone = !!(res && res.ai_everyone); // 6.38 (#343)
       if (everyone !== !!this._aiEveryone) {
@@ -1070,7 +1071,7 @@ export function installRecipes(Dashboard, deps) {
   openLeftovers(title = null, extra = []) {
     const t = texts(this._hass);
     const free = !title;
-    const empties = this._rows().filter((r) => r.kind === "container" && r.content === "");
+    const empties = this._homeRows().filter((r) => r.kind === "container" && r.content === "");
     const parts = [el("h2", "", free ? t.leftStore : t.leftTitle), ...extra]; // 7.8 (#394): ⭐ and the plate first
     let what = null;
     const error = el("div", "error");
@@ -1179,7 +1180,7 @@ export function installRecipes(Dashboard, deps) {
   /** Words of everything in stock (contents with at least 4 letters), for ✓ next to recipe ingredients. */
   _stockWords() {
     const words = new Set();
-    for (const row of this._rows()) {
+    for (const row of this._homeRows()) {
       for (const w of String(row.content || "").toLowerCase().split(/[^a-zäöüßéèàç]+/)) if (w.length >= 4) words.add(w);
     }
     return words;

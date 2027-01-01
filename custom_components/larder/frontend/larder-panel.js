@@ -701,7 +701,7 @@ class DoseCard {
         <div class="source" hidden></div>
       </details>
       <div class="nfcrow"><span class="nfcstate"></span><button class="nfcbtn" type="button"></button><button class="nfcwrite" type="button" hidden></button></div>
-      <div class="actions"><button class="fill" type="button"></button><button class="transfer" type="button" hidden></button><button class="move" type="button" hidden></button><button class="labelprint" type="button" hidden></button><button class="openpack" type="button" hidden></button><button class="takeamount" type="button" hidden></button><button class="weigh" type="button" hidden></button><select class="convert" hidden></select><button class="empty" type="button"></button><span class="spacer"></span><img class="qr" alt=""></div>
+      <div class="actions"><button class="fill" type="button"></button><button class="transfer" type="button" hidden></button><button class="move" type="button" hidden></button><button class="lend" type="button" hidden></button><button class="labelprint" type="button" hidden></button><button class="openpack" type="button" hidden></button><button class="takeamount" type="button" hidden></button><button class="weigh" type="button" hidden></button><select class="convert" hidden></select><button class="empty" type="button"></button><span class="spacer"></span><img class="qr" alt=""></div>
       <div class="outcomerow" hidden><span class="otext"></span><button class="eaten" type="button"></button><button class="thrown" type="button"></button><button class="ocancel" type="button"></button></div>
       <div class="peopleline" hidden></div>
       <details class="more"><summary></summary></details>
@@ -946,6 +946,9 @@ class DoseCard {
     });
     this.q("button.move").addEventListener("click", () => {
       this._panel.dispatchEvent(new CustomEvent("larder-move", { detail: { deviceId: this.deviceId } }));
+    });
+    this.q("button.lend").addEventListener("click", () => {
+      this._panel.dispatchEvent(new CustomEvent("larder-lend", { detail: { deviceId: this.deviceId } })); // 7.60 (#514)
     });
     // minimum stock of the product (applies to all packs with this content)
     this.q('[data-f="minStock"]').addEventListener("change", (ev) => {
@@ -1398,6 +1401,9 @@ class DoseCard {
     const move = this.q("button.move");
     move.hidden = !((packLike || kind === "bag" || kind === "container") && hasContentNow); // 7.55 (#509): containers too; 7.56 (#510): for everyone
     move.textContent = t.movePack;
+    const lend = this.q("button.lend"); // 7.60 (#514)
+    lend.hidden = !(kind === "container" && hasContentNow && this._panel.hasAttribute && this._panel.hasAttribute("embedded"));
+    lend.textContent = t.lend;
     // oldest first: are the same goods somewhere else with an earlier date?
     const older = this.q(".olderhint");
     older.hidden = true;

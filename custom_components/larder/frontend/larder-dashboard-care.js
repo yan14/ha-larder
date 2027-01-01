@@ -455,7 +455,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
       },
       refresh: () => {
         if (!list.isConnected && list.childNodes.length) return;
-        const rows = rowsAtPlace(this._rows(), areaId, compartment).sort(
+        const rows = rowsAtPlace(this._homeRows(), areaId, compartment).sort(
           (a, b) => (b.opened || b.openedRest ? 1 : 0) - (a.opened || a.openedRest ? 1 : 0) || (a.days === null) - (b.days === null) || (a.days || 0) - (b.days || 0),
         );
         list.replaceChildren(this.shelfTools(rows, ctx), ...(rows.length ? rows.map((row) => this.shelfRow(row, ctx, "coderow")) : [el("p", "hint", t.placeEmpty)]));
@@ -737,7 +737,7 @@ export function installCare(Dashboard, { el, isAdmin, listAreas, scopeOfKind, DO
 
   proto._takeRows = function _takeRows() {
     const take = this._take;
-    return take ? rowsAtPlace(this._rows(), take.areaId, take.compartment) : [];
+    return take ? rowsAtPlace(this._homeRows(), take.areaId, take.compartment) : [];
   };
 
   proto.stocktakeTick = function stocktakeTick(deviceId, status = "ok") {

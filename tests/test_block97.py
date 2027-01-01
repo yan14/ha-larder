@@ -60,7 +60,8 @@ async def test_rescue_overview_sensor_reviews_and_voice(hass: HomeAssistant, has
     stats = (await _ws(hass, hass_ws_client, type="larder/statistics"))["result"]
     rescue = stats["rescue"]
     assert rescue["streak"]["days"] == 3 and rescue["rescued_total"] == 10
-    assert [m["id"] for m in rescue["milestones"]] == ["rescued_10"] and rescue["new_milestones"][0]["label"] == "10 Sachen gerettet"
+    # in the first days of a month these belong to the finished one, which then has its rate, too
+    assert [m["id"] for m in rescue["milestones"]] in (["rescued_10"], ["rescued_10", "rate_90"]) and rescue["new_milestones"][0]["label"] == "10 Sachen gerettet"
     month = rescue["month"]
     if month["month"] == five[:7] == (today - timedelta(days=3)).isoformat()[:7]:
         assert month["rate"] == 91

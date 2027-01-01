@@ -180,7 +180,7 @@ export function installTidy(Dashboard, { el, DOMAIN }) {
     all.value = "";
     select.append(all);
     const places = new Map();
-    for (const row of this._rows ? this._rows() : []) {
+    for (const row of this._homeRows ? this._homeRows() : []) {
       if (!row.content) continue;
       const area = row.areaId || "";
       const areaKey = `${area}|`;

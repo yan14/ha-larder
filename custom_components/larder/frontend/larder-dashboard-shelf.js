@@ -615,7 +615,7 @@ export function installShelf(Dashboard, { el, isAdmin, listAreas, scopeOfKind, i
     const hass = this._hass;
     const t = shelfTexts(hass);
     code = String(code || "").trim();
-    const rows = () => rowsAtPlace(this._rows(), ctx.areaId, ctx.compartment);
+    const rows = () => rowsAtPlace(this._homeRows(), ctx.areaId, ctx.compartment);
     const ask = (question) => {
       ctx.state.questions.push(question);
       if (!ctx.state.scanning) ctx.next();

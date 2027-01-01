@@ -178,6 +178,8 @@ class Appliances:
 
     def public(self, item: dict[str, Any], today: date | None = None) -> dict[str, Any]:
         """An appliance for the dashboard: with the end of the warranty, days left, room and photo addresses."""
+        from .lending import lent_info  # noqa: PLC0415 - avoids an import cycle
+
         today = today or dt_util.now().date()
         until = warranty_end(item)
         left = (until - today).days if until else None
@@ -195,6 +197,7 @@ class Appliances:
             "status": "none" if left is None else "ended" if left < 0 else "soon" if remind and left <= remind else "ok",
             "area": area.name if area else None,
             "photos": photos,
+            **({"lent": lent} if (lent := lent_info(self.hass, f"appliance:{item['id']}")) else {}),  # 7.60 (#514)
             **({"receipt_shared": shared} if shared else {}),  # 7.43 (#497)
             **({"contacts": contacts} if contacts else {}),
             **({"devices": public_devices(self.hass, item)} if item.get("devices") else {}),  # 7.39 (#493)
@@ -345,6 +348,9 @@ async def ws_appliance_remove(hass: HomeAssistant, connection: websocket_api.Act
         return
     await appliances.async_remove(msg["appliance_id"])
     await async_forget_appliance(hass, msg["appliance_id"])
+    from .lending import async_forget  # noqa: PLC0415 - avoids an import cycle
+
+    await async_forget(hass, f"appliance:{msg['appliance_id']}")
     connection.send_result(msg["id"], {"ok": True})
 
 

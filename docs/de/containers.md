@@ -9,6 +9,7 @@ Behälter, die du immer wieder befüllst: anlegen, befüllen, Reste und Vorkoche
 <!-- toc -->
 - **[Behälter anlegen](#behälter-anlegen)**: [Neuer Behälter in einem Schritt](#neuer-behälter-in-einem-schritt) · [Im Dashboard (empfohlen)](#im-dashboard-empfohlen) · [Über die Integration](#über-die-integration) · [Behälter umbenennen](#behälter-umbenennen)
 - **[Behälter befüllen](#behälter-befüllen)**: [Mehrere Inhalte in einem Behälter](#mehrere-inhalte-in-einem-behälter) · [Vorkochen](#vorkochen) · [Behältergrößen](#behältergrößen) · [Nährwerte](#nährwerte) · [Allergene im Haushalt](#allergene-im-haushalt) · [Eigene Mischungen](#eigene-mischungen)
+- **[Verleihen](#verleihen)**
 - **[Umgezogen](#umgezogen)**
 <!-- /toc -->
 
@@ -144,6 +145,31 @@ Seit 7.22: Müsli, Gewürz- oder Backmischungen aus dem Vorrat in einen Behälte
 - **Nochmal mischen:** Ist weniger als ein Fünftel der letzten Menge übrig, erinnert die Startseite daran.
 
 Larder nimmt nur Packungen, deren Größe bekannt ist (*500 g*), und Behälter, die in Gramm oder Milliliter gezählt werden; 1 ml zählt als 1 g. Die Zutaten zählen in der Statistik nicht als gegessen, im Journal stehen sie als *umgefüllt* mit dem Namen der Mischung. Für *Genuss / Hobby* gibt es das nicht.
+
+## Verleihen
+
+<p align="center"><img src="../images/dashboard-lent-de.png" width="250" alt="Verliehener Behälter"></p>
+
+Seit 7.60 merkt sich Larder, was bei anderen ist: *Behälter 5 ist bei Oma.*
+
+- **Verleihen:** **🤝 Verleihen** auf der Karte eines Behälters oder auf der Seite eines [Geräts](appliances.md). Unter **Mehr → 🤝 Verliehen** geht es für alles, auch für leere Behälter. Du trägst ein, an wen und seit wann, auf Wunsch auch *Zurück bis*. Alle im Haushalt dürfen das.
+- **Sehen:** An der Kachel steht *🤝 bei Oma*, die Suche findet auch *Oma*, und **Mehr → 🤝 Verliehen** zeigt alles auf einen Blick.
+- **Zurück:** Antippen und **✓ Wieder da**, oder den Behälter scannen (NFC oder QR-Code). Ein leerer ist damit sofort zurück. War etwas darin, fragt Larder: **✓ Leer zurück** bucht den Inhalt als gegessen, **✓ Zurück mit Inhalt** lässt ihn stehen. Wer einen verliehenen leeren Behälter neu befüllt, holt ihn damit auch zurück.
+- **Kein Vorrat:** Solange etwas weg ist, zählt der Inhalt nicht als Vorrat. Er kommt nicht in Rezeptvorschläge, MHD-Erinnerungen, Übersichten und Inventur. [Rückrufwarnungen](stock.md#rückrufwarnungen) bleiben.
+- **Erinnerung:** Ab dem Tag *Zurück bis* steht es auf der Startseite unter *Zu tun*. `calendar.larder` zeigt den Tag, und einen Tag später kommt einmal das Ereignis [`larder_lent_overdue`](reference.md#dienste-und-ereignisse), zum Beispiel für eine Nachricht aufs Handy:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: larder_lent_overdue
+actions:
+  - action: notify.mobile_app_dein_handy
+    data:
+      title: "{{ trigger.event.data.title }}"
+      message: "{{ trigger.event.data.message }}"
+```
+
+Packungen und Beutel verleiht man nicht: Was du verschenkst, entnimmst du einfach.
 
 ## Umgezogen
 

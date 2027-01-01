@@ -166,6 +166,7 @@ export function installStart(Dashboard, deps) {
       this._main.replaceChildren(frag);
       return;
     }
+    rows = rows.filter((r) => !r.lent); // eslint-disable-line no-param-reassign -- 7.60 (#514): what is at home
     const scopeOf = sideOf;
     const isHh = (item) => scopeOf(item) !== "food";
     // household and pharmacy: expiring soon (with their longer warning), running low, bought
@@ -202,6 +203,7 @@ export function installStart(Dashboard, deps) {
     const todo = this.todoBox(t.todoTitle, [
       this.warrantyLine(), // 7.34 (Block 119)
       this.claimLine(), // 7.43 (#497)
+      this.lentLine(), // 7.60 (#514)
       this.batteryReminder && this.batteryReminder(), // 6.22 (Block 70)
       over ? budget : null,
       this.openTakeLine(), // 7.26 (#462)
@@ -434,7 +436,7 @@ export function installStart(Dashboard, deps) {
       const [y, m, d] = String(iso || "").split("-").map(Number);
       return y ? Math.max(0, Math.round((today - new Date(y, m - 1, d)) / 86400000)) : null;
     };
-    const rows = this._rows()
+    const rows = this._homeRows()
       .filter((r) => r.frozen && r.content)
       .sort((a, b) => (a.filledAt || "9999").localeCompare(b.filledAt || "9999") || (a.days ?? 99999) - (b.days ?? 99999));
     const parts = [el("h2", "", t.freezerTitle), el("p", "hint", t.freezerIntro)];

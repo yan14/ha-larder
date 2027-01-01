@@ -204,10 +204,12 @@ async def _async_fill(
 @callback
 def targets(hass: HomeAssistant, source: dict[str, Any], hidden: set[str]) -> list[dict[str, Any]]:
     """Where it may go: containers with the same product first, then the empty ones."""
+    from .lending import is_lent  # noqa: PLC0415 - avoids an import cycle
+
     areas, out = ar.async_get(hass), []
     for entry in hass.config_entries.async_loaded_entries(DOMAIN):
         cc = entry.data.get(CONF_CC)
-        if not cc or (held := _held(hass, cc, source)) is None or (device := device_of(hass, cc, entry)) is None or device.area_id in hidden:
+        if not cc or is_lent(hass, cc) or (held := _held(hass, cc, source)) is None or (device := device_of(hass, cc, entry)) is None or device.area_id in hidden:
             continue
         area = areas.async_get_area(device.area_id) if device.area_id else None
         state = state_of(hass, "text", cc, "compartment")

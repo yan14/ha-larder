@@ -162,9 +162,11 @@ def _number(value: str | None) -> float:
 def _entries(hass: HomeAssistant) -> list[dict[str, Any]]:
     """Everything with content: name, kind and amount (kg or l, None if unknown)."""
     out: list[dict[str, Any]] = []
+    from .lending import is_lent  # noqa: PLC0415 - avoids an import cycle
+
     for entry in hass.config_entries.async_entries(DOMAIN):
         cc = entry.data.get(CONF_CC)
-        if not cc:
+        if not cc or is_lent(hass, cc):  # 7.60 (#514): what is lent out is not here
             continue
         content = (value_of(hass, "text", cc, "content") or "").strip()
         if not content:

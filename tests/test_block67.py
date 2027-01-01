@@ -126,7 +126,7 @@ async def test_freeze_counts_as_rescued_and_services(hass: HomeAssistant, hass_w
     history.records.append(_rec("Brot", dt_util.now().date().isoformat(), dt_util.now().date().isoformat(), "thrown"))
     stats = (await _ws(hass, hass_ws_client, type="larder/statistics"))["result"]
     assert stats["goal"]["percent"] == 100 and stats["goal"]["reached"] is False
-    year = (await _ws(hass, hass_ws_client, type="larder/year_review"))["result"]
+    year = (await _ws(hass, hass_ws_client, type="larder/year_review", year=dt_util.now().year))["result"]  # in January it shows the last one by itself
     assert year["rescued"] == 1 and year["thrown"] == 1
     res = await hass.services.async_call("larder", "get_year_review", {"year": dt_util.now().year}, blocking=True, return_response=True)
     assert res["year"] == dt_util.now().year and res["rescued"] == 1

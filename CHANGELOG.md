@@ -3,6 +3,16 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.60.0
+
+Block 145: lend containers and appliances (#514).
+
+- **🤝 Lent out:** *Box 5 is at grandma's.* Note to whom, since when and, if you like, back by when. For a container use *🤝 Lend* on its card, for an appliance the button on its page, and for everything, also empty containers, **More → 🤝 Lent out**.
+- **Shown everywhere:** on the tile, in the list, on the appliance and in the search, which finds *grandma*, too.
+- **Back with one tap or a scan:** an empty container is back as soon as you scan it. If something was in it, Larder asks whether it comes back empty. *↩ Undo* takes it back, and filling a container again also means it is back.
+- **No stock meanwhile:** what is lent out is not suggested for recipes, does not remind you of its date and is left out of overviews and stocktakes. Recall warnings stay.
+- **Overdue:** the start page says so from the day it is due. For automations there is the event `larder_lent_overdue`, and `calendar.larder` shows the day.
+
 ## 7.59.0
 
 Block 144: better shopping and planning (#513). Everything new is optional; without it Larder works as before.

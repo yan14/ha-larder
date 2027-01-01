@@ -89,6 +89,8 @@ def _sensor(hass: HomeAssistant, area_id: str) -> str | None:
 def cooled_areas(hass: HomeAssistant) -> dict[str, AreaInfo]:
     """Areas with containers, a temperature sensor and a known kind (freezer, fridge, 0 °C compartment) – also when the
     sensor says nothing right now (`temperature_c` is None)."""
+    from .lending import is_lent  # noqa: PLC0415 - avoids an import cycle
+
     dr.async_get(hass)
     areas: dict[str, AreaInfo] = {}
     for entry in hass.config_entries.async_entries(DOMAIN):
@@ -106,7 +108,7 @@ def cooled_areas(hass: HomeAssistant) -> dict[str, AreaInfo]:
             info = areas[device.area_id] = AreaInfo(device.area_id, context.area_name or "", context.temperature_c, limit, [], storage.key, _sensor(hass, device.area_id))
         content_id = entity_id_of(hass, "text", cc, "content")
         content = hass.states.get(content_id) if content_id else None
-        if content is not None and content.state not in ("", "unknown", "unavailable"):
+        if content is not None and content.state not in ("", "unknown", "unavailable") and not is_lent(hass, cc):  # 7.60 (#514)
             info.containers.append(f"{content.state} ({device.name_by_user or device.name or cc})")
     # only areas with a sensor
     return {k: v for k, v in areas.items() if v.entity_id}

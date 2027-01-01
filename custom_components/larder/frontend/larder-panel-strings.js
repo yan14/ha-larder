@@ -111,6 +111,7 @@ export const STRINGS = {
     nutrition: "Nährwerte",
     transfer: "In Behälter umfüllen",
     movePack: "Verschieben / aufteilen",
+    lend: "🤝 Verleihen",
     usageLine: (days, takes, span) => {
       const d = days < 14 ? `${days} Tage` : days < 60 ? `${Math.round(days / 7)} Wochen` : `${Math.round(days / 30)} Monate`;
       const s = span < 60 ? `${Math.round(span / 7)} Wochen` : `${Math.round(span / 30)} Monaten`;
@@ -360,6 +361,7 @@ export const STRINGS = {
     nutrition: "Nutrition",
     transfer: "Move into a container",
     movePack: "Move / split",
+    lend: "🤝 Lend",
     usageLine: (days, takes, span) => {
       const d = days < 14 ? `${days} days` : days < 60 ? `${Math.round(days / 7)} weeks` : `${Math.round(days / 30)} months`;
       const s = span < 60 ? `${Math.round(span / 7)} weeks` : `${Math.round(span / 30)} months`;
@@ -608,6 +610,7 @@ export const STRINGS = {
     nutrition: "Valeurs nutritives",
     transfer: "Transvaser dans un contenant",
     movePack: "Déplacer / partager",
+    lend: "🤝 Prêter",
     usageLine: (days, takes, span) => {
       const d = days < 14 ? `${days} jours` : days < 60 ? `${Math.round(days / 7)} semaines` : `${Math.round(days / 30)} mois`;
       const s = span < 60 ? `${Math.round(span / 7)} semaines` : `${Math.round(span / 30)} mois`;
@@ -855,6 +858,7 @@ export const STRINGS = {
     nutrition: "Voedingswaarden",
     transfer: "Overdoen in een doos",
     movePack: "Verplaatsen / splitsen",
+    lend: "🤝 Uitlenen",
     usageLine: (days, takes, span) => {
       const d = days < 14 ? `${days} dagen` : days < 60 ? `${Math.round(days / 7)} weken` : `${Math.round(days / 30)} maanden`;
       const s = span < 60 ? `${Math.round(span / 7)} weken` : `${Math.round(span / 30)} maanden`;

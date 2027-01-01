@@ -145,6 +145,8 @@ class LarderContent(TextEntity, LarderResettable):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Category (for categories and icons in the dashboard) and, if present, product data."""
+        from .lending import lent_container  # noqa: PLC0415 - avoids an import cycle
+
         value = self._attr_native_value or ""
         stock = self.hass.data.get(DOMAIN, {}).get(DATA_STOCK)
         # 6.3 (#173/#174): the row chosen for the product (by you or from Open Food Facts) decides the category
@@ -184,6 +186,8 @@ class LarderContent(TextEntity, LarderResettable):
             if group := stock.group_of(value):
                 attrs["group"] = group  # 6.11 (#254): parent product
             attrs.update(self._weights(stock, value))  # 7.15 (#428, #404): tare / gross / net, what is left
+        if self._kind == KIND_CONTAINER and (lent := lent_container(self.hass, self._cc)):
+            attrs["lent"] = lent  # 7.60 (#514): to, since, until
         sizes = self.hass.data.get(DOMAIN, {}).get("sizes")
         if sizes is not None and self._kind == KIND_CONTAINER and (info := sizes.info(self._cc)):
             # container size: fixed at the container or (variable) that of the current filling

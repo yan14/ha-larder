@@ -231,18 +231,19 @@ export function installSearch(Dashboard, { el, DOMAIN = "larder" }) {
         const sub = [
           match.via ? t.related(match.via) : null,
           packs ? t.count(count) : rows[0].name,
-          places.length > 2 ? t.places(places.length) : places.join(", "),
+          rows[0].lent ? this.lentAt(rows[0].lent) : places.length > 2 ? t.places(places.length) : places.join(", "),
           dates.length ? t.until(fmtDate(hass, dates[0])) : null,
         ].filter(Boolean).join(" · ");
         const item = button("searchrow", "", () => {
           if (packs) this.takeByCode("", match.name);
           else this.openContainer(rows[0]);
-          if (!packs) this._closeDialog();
+          if (!packs && !rows[0].lent) this._closeDialog();
         });
         item.dataset.role = "search-item";
         item.append(el("span", "name", match.name), el("span", "sub", sub));
         parts.push(item);
       }
+      if (this.lentSearchRows) parts.push(...this.lentSearchRows(q, matches.flatMap((m) => m.rows.map((r) => r.id)))); // 7.60 (#514)
       // 7.9 (#389): recipes too (title, ingredients, tags – tolerant)
       if (q.length >= 2 && this.recipeSearchRows) {
         if (!Array.isArray(this._recipes) && this.loadRecipes && !this._recipesAsked) {

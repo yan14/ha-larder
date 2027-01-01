@@ -328,7 +328,7 @@ export function installMixes(Dashboard, { el, DOMAIN, isAdmin }) {
     unit.value = (mix && mix.unit) || "percent";
     const names = el("datalist");
     names.id = "larder-mix-products";
-    for (const content of [...new Set(this._rows().filter((r) => r.content && !r.leisure && !["household", "medicine", "voucher"].includes(r.kind)).map((r) => r.content))].sort((a, b) => a.localeCompare(b))) {
+    for (const content of [...new Set(this._homeRows().filter((r) => r.content && !r.leisure && !["household", "medicine", "voucher"].includes(r.kind)).map((r) => r.content))].sort((a, b) => a.localeCompare(b))) {
       const o = el("option");
       o.value = content;
       names.append(o);
@@ -406,7 +406,7 @@ export function installMixes(Dashboard, { el, DOMAIN, isAdmin }) {
     grams.value = String(mix.last_grams || (mix.unit === "grams" ? Math.round(mix.parts.reduce((n, p) => n + p.amount, 0)) : 500));
     grams.dataset.f = "mix-grams";
     const own = (mix.boxes || []).filter((b) => b.device_id);
-    const empty = this._rows().filter((r) => r.content === "" && r.kind === "container");
+    const empty = this._homeRows().filter((r) => r.content === "" && r.kind === "container");
     const target = el("select");
     target.dataset.f = "mix-target";
     const option = (id, label) => {

@@ -285,7 +285,7 @@ export function installPlan(Dashboard, deps) {
     // filled containers; preselected what occurs in the recipe (for suggestions the "uses")
     const words = ((recipe && (suggestion ? recipe.uses : recipe.ingredients)) || []).map((w) => String(w).toLowerCase());
     // 6.27 (newbie test): only food – no batteries, medicines or vouchers in "containers needed"
-    const filled = sortRows(this._rows().filter((r) => r.content !== "" && scopeOfKind(r.kind) === "food"), "name", this._lang());
+    const filled = sortRows(this._homeRows().filter((r) => r.content !== "" && scopeOfKind(r.kind) === "food"), "name", this._lang());
     const boxes = el("div", "checks");
     boxes.dataset.role = "plan-containers";
     for (const row of filled) {

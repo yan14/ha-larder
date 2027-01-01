@@ -7,6 +7,7 @@ Containers and jars you fill again and again: adding, filling, leftovers and bat
 <!-- toc -->
 - **[Adding a container](#adding-a-container)**: [New container in one step](#new-container-in-one-step) · [From the dashboard (recommended)](#from-the-dashboard-recommended) · [Through the integration](#through-the-integration) · [Renaming a container](#renaming-a-container)
 - **[Filling containers](#filling-containers)**: [Several contents in one container](#several-contents-in-one-container) · [Batch cooking](#batch-cooking) · [Container sizes](#container-sizes) · [Nutrition](#nutrition) · [Allergens in the household](#allergens-in-the-household) · [Own mixes](#own-mixes)
+- **[Lending](#lending)**
 - **[Moved](#moved)**
 <!-- /toc -->
 
@@ -132,6 +133,31 @@ Since 7.22: muesli, spice or baking mixes from the stock into one container. Und
 - **Mix again:** when less than a fifth of the last amount is left, the start page reminds you.
 
 Larder only takes packs with a known size (*500 g*) and containers counted in grams or millilitres; 1 ml counts as 1 g. The ingredients do not count as eaten in the statistics; the journal lists them as *transferred* with the name of the mix. *Genuss / Hobby* is left out.
+
+## Lending
+
+<p align="center"><img src="../images/dashboard-lent-en.png" width="250" alt="A container that is lent out"></p>
+
+Since 7.60 Larder remembers what is with others: *Box 5 is at grandma's.*
+
+- **Lend:** **🤝 Lend** on the card of a container or on the page of an [appliance](appliances.md). **More → 🤝 Lent out** does it for everything, also for empty containers. Enter to whom and since when, and *Back by* if you like. Everyone in the household may do this.
+- **See:** the tile says *🤝 with Grandma*, the search finds *grandma*, too, and **More → 🤝 Lent out** shows everything at a glance.
+- **Back:** tap it and **✓ It is back**, or scan the container (NFC or QR code). An empty one is back at once. If something was in it, Larder asks: **✓ Back, empty** books the contents as eaten, **✓ Back with contents** keeps them. Filling a lent empty container again also brings it back.
+- **No stock:** while it is away, its contents do not count as stock. They are left out of recipe suggestions, date reminders, overviews and stocktakes. [Recall warnings](stock.md#recall-warnings) stay.
+- **Reminder:** from the *Back by* day on it is on the start page under *To do*. `calendar.larder` shows the day, and one day later the event [`larder_lent_overdue`](reference.md#services-and-events) comes once, for example for a message on your phone:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: larder_lent_overdue
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: "{{ trigger.event.data.title }}"
+      message: "{{ trigger.event.data.message }}"
+```
+
+Packs and bags are not lent: what you give away you simply take out.
 
 ## Moved
 

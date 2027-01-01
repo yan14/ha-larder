@@ -56,6 +56,7 @@ from .labels import async_setup_labels
 from .learning import async_setup_learning_websocket
 from .leisure_log import async_get_leisure_log, async_setup_leisure_api
 from .leisure_stock import async_setup_get_stock
+from .lending import async_forget, async_setup_lending, async_stop_lending
 from .low_alert import async_setup_low_alerts
 from .mealie import async_setup_mealie
 from .measure import async_get_measure, async_setup_measure
@@ -216,6 +217,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_recipe_link_websocket(hass)
     async_setup_voucher_websocket(hass)
     async_setup_appliances(hass)  # 7.34 (Block 119)
+    await async_setup_lending(hass)  # 7.60 (#514)
     async_setup_appliance_read(hass)  # 7.37 (#492)
     async_setup_checkout_websocket(hass)  # 7.3 (Block 88)
     async_setup_plan_rules_websocket(hass)  # 7.4 (#353)
@@ -326,6 +328,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
         async_stop_batteries(hass)
         async_stop_sensors(hass)
         async_stop_tidy(hass)
+        async_stop_lending(hass)
     return unloaded
 
 
@@ -334,5 +337,6 @@ async def async_remove_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> N
     async_invalidate_entries(hass)
     if cc := entry.data.get(CONF_CC):
         await (await async_get_vouchers(hass)).async_forget(cc)
+        await async_forget(hass, f"cc:{cc}")
         await (await async_get_calendar_sync(hass)).async_remove_dose(cc)
         await (await async_get_nfc(hass)).async_unlink(cc)

@@ -73,6 +73,31 @@ export function moreAnswers(hass, { de, day }) {
       }),
     };
   };
+  // 7.60 (#514): an empty box has been at grandma's for a while
+  const lent = new Map();
+  const names = [de ? "Oma" : "Grandma"];
+  const textOf = (id) => `text.${id}_c`;
+  const show = (redraw = true) => {
+    for (const e of Object.values(hass.entities)) {
+      if (!/_c$/.test(e.entity_id) || !hass.states[e.entity_id]) continue;
+      const { lent: _had, ...attributes } = hass.states[e.entity_id].attributes;
+      if (_had || lent.has(e.device_id)) hass.states[e.entity_id] = { ...hass.states[e.entity_id], attributes: { ...attributes, ...(lent.has(e.device_id) ? { lent: lent.get(e.device_id) } : {}) } };
+    }
+    const el = document.querySelector("larder-dashboard");
+    if (redraw && el) setTimeout(() => { el.hass = { ...hass }; }, 0);
+  };
+  const box = Object.values(hass.devices).find((d) => /^(Behälter|Box) 12$/.test(d.name));
+  if (box) lent.set(box.id, { to: names[0], since: day(-9), until: day(-2) });
+  show(false);
+  const lentList = async () => {
+    const own = (await answer({ type: "larder/appliances" })).appliances || [];
+    const out = [...lent].map(([id, l]) => {
+      const a = own.find((x) => x.id === id);
+      const days = l.until ? Math.round((new Date(`${l.until}T12:00:00`) - new Date(`${day(0)}T12:00:00`)) / 86400000) : null;
+      return { ...(a ? { kind: "appliance", appliance_id: id, name: a.name, content: "" } : { kind: "container", device_id: id, name: hass.devices[id].name, content: hass.states[textOf(id)].state }), ...l, days };
+    }).sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999));
+    return { lent: out, due: out.filter((i) => i.days !== null && i.days <= 0), names };
+  };
   hass.callWS = async (msg) => {
     const what = String(msg.type || "").replace("larder/", "");
     if (what === "plan_list") {
@@ -87,7 +112,19 @@ export function moreAnswers(hass, { de, day }) {
       Object.assign(settings[msg.group], msg.values);
       return { values: { ...settings[msg.group] } };
     }
-    if (what === "settings") return { ...(await answer(msg)), soon_days: settings.dates.soon_days };
+    if (what === "settings") return { ...(await answer(msg)), soon_days: settings.dates.soon_days, lent_due: (await lentList()).due };
+    if (what === "lent") return lentList();
+    if (what === "lend" || what === "lend_back") {
+      const id = msg.device_id || msg.appliance_id;
+      const was = lent.get(id) || null;
+      if (what === "lend") {
+        lent.set(id, { to: msg.to, since: msg.since || day(0), ...(msg.until ? { until: msg.until } : {}) });
+        if (!names.includes(msg.to)) names.unshift(msg.to);
+      } else lent.delete(id);
+      show();
+      return { ...(await lentList()), ...(what === "lend_back" ? { was } : {}) };
+    }
+    if (what === "appliances") return { appliances: (await answer(msg)).appliances.map((a) => (lent.has(a.id) ? { ...a, lent: lent.get(a.id) } : a)) };
     if (what === "low_alerts") return { alerts: alerts() };
     if (what === "low_alert_set") {
       if (msg.phones.length) low.set(msg.content, msg.phones);

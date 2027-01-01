@@ -3728,7 +3728,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       this.openPortionDialog(deviceId);
       return;
     }
-    const empties = this._rows().filter((r) => r.content === "" && r.kind === "container");
+    const empties = this._homeRows().filter((r) => r.content === "" && r.kind === "container");
     const error = el("div", "error");
     error.setAttribute("role", "alert");
     // 5.3.1 (#148): a new container right here (administrators), the pack goes into it once it exists

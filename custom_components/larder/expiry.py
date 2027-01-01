@@ -465,6 +465,7 @@ def collect_expiring(
     """
     from .devices import device_of  # noqa: PLC0415
     from .household import leisure_area_ids  # noqa: PLC0415
+    from .lending import is_lent  # noqa: PLC0415
 
     hidden = set() if leisure else leisure_area_ids(hass)
     soon = soon_days(hass, "medicine" if medicines else None)
@@ -483,6 +484,8 @@ def collect_expiring(
             continue  # 6.16 (#263): switched off – no reminders either
         if hidden and (device := device_of(hass, cc, entry)) is not None and device.area_id in hidden:
             continue
+        if is_lent(hass, cc):
+            continue  # 7.60 (#514): not at home
         date_id = entity_id_of(hass, "date", cc, "best_before")
         state = hass.states.get(date_id) if date_id else None
         best: date | None = None

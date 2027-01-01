@@ -556,6 +556,11 @@ export const STYLE = `
   .choicerow button.chip { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font: inherit; font-size: 14px; cursor: pointer; }
   .choicerow button.chip[aria-pressed="true"] { border: 2px solid var(--primary-color); font-weight: 600; }
   .stockhead label.stockmin + label.stockmin { margin-left: auto; }
+  /* 7.60 (Block 145): lent out */
+  .badge.lent { background: var(--secondary-background-color); color: var(--primary-text-color); }
+  .lentback { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+  .lentback button { flex: 1 1 140px; min-height: 44px; }
+  .lentmore { display: flex; flex-wrap: wrap; gap: 4px 20px; }
   /* 7.22 (Block 105): reasons and mixes */
   .whychips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
   form.dialog .whychips button.chip { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font: inherit; font-size: 14px; cursor: pointer; }

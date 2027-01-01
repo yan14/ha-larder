@@ -17,6 +17,7 @@ export const IMAGES = {
   search: 'el.openSearch(LANG === "de" ? "Lachs" : "Salmon");',
   getstarted: "?empty=1", assign: 'el.openAssignTag("04-A1-B2");', history: 'el.openProductHistory(LANG === "de" ? "Schinken" : "Ham"); setTimeout(() => { const f = [...el.shadowRoot.querySelectorAll("form.dialog")].find((n) => n.offsetParent); const h = [...f.querySelectorAll("h3, summary")].find((n) => /📜/.test(n.textContent)); if (h) f.scrollTo(0, h.offsetTop - 60); }, 350);',
   place: `const r = ${row("pack", "r.compartment")}; el.openPlace(r.areaId, r.compartment);`, stocktake: `const r = ${row("pack", "r.compartment")}; el.startStocktake(r.areaId, null);`,
+  lent: `const r = ${row("container", "/^(Gulasch|Goulash)$/.test(r.content)")}; el.openLentRow({ ...r, lent: { to: LANG === "de" ? "Oma" : "Grandma", since: new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 10), until: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10) } });`,
   putaway: "el.openPutAway({ noScan: true });", putlist: "el.openPutAwayList();",
   transfer: `const r = ${row("pack")}; el.openContainer(r); el.openTransferDialog(r.id);`, move: `const r = ${row("pack")}; el.openContainer(r); el.openMoveDialog(r.id);`, open: `const r = ${row("pack")}; el.openContainer(r); el.openOpenDialog(r.id);`,
 };

@@ -61,6 +61,9 @@ def async_tell(hass: HomeAssistant, parts: list[dict[str, Any]], pending: dict[s
     async_low_alerts_booked(hass, parts)  # 7.55 (#509): also after an undo
     if pending.get("kind") == "undo":
         return
+    from .lending import async_lending_booked  # noqa: PLC0415 - avoids an import cycle
+
+    async_lending_booked(hass, parts)  # 7.60 (#514): filled again – it is back
     from .household import leisure_area_ids  # noqa: PLC0415
     from .journal import _count  # noqa: PLC0415 - avoids an import cycle
     from .label_print import async_label_new  # noqa: PLC0415

@@ -20,7 +20,7 @@ export const PARTS = `
   larder-dashboard-reasons larder-dashboard-recipebook larder-dashboard-recipes larder-dashboard-recipes2 larder-dashboard-rescue
   larder-dashboard-safety larder-dashboard-search larder-dashboard-season larder-dashboard-shelf larder-dashboard-shopping larder-dashboard-simple
   larder-dashboard-start larder-dashboard-stats larder-dashboard-stocktake larder-dashboard-strings larder-dashboard-style larder-dashboard-supply
-  larder-dashboard-temperature larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vessel larder-dashboard-share larder-dashboard-variants larder-dashboard-view larder-dashboard-inplace larder-dashboard-choices larder-dashboard-vouchers
+  larder-dashboard-temperature larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vessel larder-dashboard-share larder-dashboard-variants larder-dashboard-view larder-dashboard-inplace larder-dashboard-choices larder-dashboard-lending larder-dashboard-vouchers
   larder-dashboard-weights larder-icons larder-lang larder-panel larder-panel-strings larder-panel-style larder-requests larder-tools
 `.trim().split(/\s+/);
 await Promise.all(PARTS.map((name) => import(`./${name}.js${VERSION_QUERY}`)));
@@ -98,6 +98,7 @@ const { installDishes, dishesTexts } = await import(`./larder-dashboard-dishes.j
 const { installCore } = await import(`./larder-dashboard-core.js${VERSION_QUERY}`); // 7.51 (Block 136)
 const { installShare, SHARE_PAGE } = await import(`./larder-dashboard-share.js${VERSION_QUERY}`); // 7.52 (Block 137)
 const { installChoices } = await import(`./larder-dashboard-choices.js${VERSION_QUERY}`); // 7.59 (Block 144)
+const { installLending, lendingTexts } = await import(`./larder-dashboard-lending.js${VERSION_QUERY}`); // 7.60 (Block 145)
 const { inplaceTexts, installInplace } = await import(`./larder-dashboard-inplace.js${VERSION_QUERY}`); // 7.55 (Block 140)
 const { installView, viewOptions, viewTexts } = await import(`./larder-dashboard-view.js${VERSION_QUERY}`); // 7.54 (Block 139)
 const { installVariants } = await import(`./larder-dashboard-variants.js${VERSION_QUERY}`); // 7.51 (Block 136)
@@ -206,7 +207,8 @@ export function describeDevices(hass, devices, now = new Date()) {
     const text = states[dev.entities.text];
     const date = states[dev.entities.date];
     const content = isValid(text) ? text.state.trim() : "";
-    const days = isValid(date) ? daysUntil(date.state, now) : null;
+    const lent = (text && text.attributes && text.attributes.lent) || null; // 7.60 (#514): away – no date that matters here
+    const days = isValid(date) && !lent ? daysUntil(date.state, now) : null;
     const category = content ? (text.attributes && text.attributes.category) || "other" : "empty";
     const comp = states[dev.entities.compartment];
     const compartment = isValid(comp) ? comp.state.trim() : "";
@@ -220,7 +222,7 @@ export function describeDevices(hass, devices, now = new Date()) {
     const filled = states[dev.entities.datetime];
     const filledAt = isValid(filled) ? String(filled.state).slice(0, 10) : null;
     const kcal = attrs.kcal_portion !== undefined ? { value: attrs.kcal_portion, per: "portion" } : attrs.kcal_100g !== undefined ? { value: attrs.kcal_100g, per: "100g" } : null;
-    return { dev, id: dev.deviceId, name: dev.name, content, food: (content && attrs.food) || null, days, count: Number((states[dev.entities.number] || {}).state) || 1, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, openedRest: !attrs.opened && !!attrs.opened_rest, frozen, useBy, pastOk: (date && date.attributes && date.attributes.past_ok) || null, thawed, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
+    return { dev, id: dev.deviceId, ...(lent ? { lent } : {}), name: dev.name, content, food: (content && attrs.food) || null, days, count: Number((states[dev.entities.number] || {}).state) || 1, value: kind === "voucher" && attrs.value !== undefined ? Number(attrs.value) : null, soon: soonDaysOf(date), category, areaId: dev.areaId, areaName: dev.areaName, compartment, kcal, nutriScore: attrs.nutri_score || null, allergens: Array.isArray(attrs.allergen_warning) ? attrs.allergen_warning : [], kind, opened: attrs.opened || null, openedRest: !attrs.opened && !!attrs.opened_rest, frozen, useBy, pastOk: (date && date.attributes && date.attributes.past_ok) || null, thawed, filledAt, size: (text && text.attributes && (content ? text.attributes.size : text.attributes.size_fixed)) || null };
   });
 }
 
@@ -478,6 +480,10 @@ export class LarderDashboard extends HTMLElement {
     });
     this._classic.isFreezer = (areaId) => this.isFreezerArea(areaId); // 7.48 (#502)
     this._classic.addEventListener("larder-transfer", (ev) => this.openTransferDialog(ev.detail.deviceId));
+    this._classic.addEventListener("larder-lend", (ev) => {
+      const row = this._rows().find((r) => r.id === ev.detail.deviceId);
+      if (row) this.openLend({ kind: "container", device_id: row.id, name: row.name, content: row.content, ...row.lent }); // 7.60 (#514)
+    });
     this._classic.addEventListener("larder-move", (ev) => this.openMoveDialog(ev.detail.deviceId));
     this._classic.addEventListener("larder-open-pack", (ev) => this.openOpenDialog(ev.detail.deviceId));
     this._classic.addEventListener("larder-take-amount", (ev) => this.openTakeAmount(ev.detail.deviceId)); // 7.25 (#470)
@@ -681,7 +687,7 @@ export class LarderDashboard extends HTMLElement {
     }
     hass.callWS({ type: `${DOMAIN}/report_scan`, cc }).catch(() => {});
     const row = this._rows().find((r) => r.id === deviceId);
-    if (row) this.openContainer(row);
+    if (row && !this.scannedLent(row)) this.openContainer(row);
   }
 
   /** Short notice above the navigation (tapping closes it). */
@@ -750,7 +756,7 @@ export class LarderDashboard extends HTMLElement {
         const row = this._rows().find((r) => r.id === id);
         if (!row) return;
         if (this._view !== "containers") this.setView("containers");
-        this.openContainer(row);
+        if (!this.scannedLent(row)) this.openContainer(row);
       }, `${DOMAIN}_dose_scanned`);
       // NFC tag of a compartment (not reported through the dashboard: source nfc)
       this._placeUnsub = await hass.connection.subscribeEvents((ev) => {
@@ -946,6 +952,7 @@ export class LarderDashboard extends HTMLElement {
       return;
     }
     if (row.kind === "voucher") this.openVoucher(row);
+    else if (row.lent) this.openLentRow(row);
     else if (row.content === "" && isAdmin(this._hass)) this._classic.openFillDialog(row.id);
     else this.openDetail(row.id);
   }
@@ -1262,6 +1269,7 @@ export class LarderDashboard extends HTMLElement {
       ["household", [
         ["menu-batteries", batteryTexts(hass).menu, this.feature("household"), () => this.openBatteries()], // 6.22 (Block 70)
         ["menu-appliances", applianceTexts(hass).menu, this.feature("appliances"), () => this.openAppliances()], // 7.34 (Block 119)
+        ["menu-lent", lendingTexts(hass).menu, true, () => this.openLent()], // 7.60 (#514)
         ["menu-pets", petFoodTexts(hass).menu, petsOn(), () => this.openPets()], // 7.42 (#496)
       ]],
       ["overview", [
@@ -1269,7 +1277,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-stats", `📊 ${t.menuStats}`, true, () => this.setView("stats")],
         ["menu-journal", journalTexts(hass).menu, true, () => this.openJournal()], // 6.16 (#262)
         ["menu-people", peopleTexts(hass).menu, this.peopleOn(), () => this.openPeople()], // 7.45 (#53)
-        ["menu-freezer", t.menuFreezer, this._rows().some((r) => r.frozen && r.content), () => this.openFreezer()],
+        ["menu-freezer", t.menuFreezer, this._homeRows().some((r) => r.frozen && r.content), () => this.openFreezer()],
         ["menu-rescue", t.rescueMenu, true, () => this.openRescue()],
         ["menu-supply", st.menu, this._supplyCheck !== false, () => this.setView("supply")],
         ["menu-datacare", dataCareTexts(hass).menu, true, () => {
@@ -1351,6 +1359,7 @@ export class LarderDashboard extends HTMLElement {
     // 6.7 (#204): the compartment marked, so it does not read like a category
     if (row.compartment) tile.append(el("span", "sub place", `📍 ${row.compartment}`));
     if (!empty && row.days !== null) tile.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk)));
+    if (row.lent) tile.append(el("span", "badge lent", this.lentAt(row.lent)));
     if (!empty && row.kcal) tile.append(el("span", "kcal", t.kcal(row.kcal, this._lang())));
     if (row.value) tile.append(el("span", "kcal", money(row.value, this._lang().startsWith("de"))));
     if (!empty && open) tile.append(el("span", "kcal opened", row.opened ? t.openedSince(fmtShort(row.opened, this._lang())) : t.openedRest));
@@ -1369,7 +1378,7 @@ export class LarderDashboard extends HTMLElement {
     const text = el("span", "text");
     text.append(el("span", "name", empty ? t.empty : row.content));
     if (!empty) btn.title = row.content; // 6.7 (#203)
-    text.append(el("span", "sub", [row.name, row.opened ? t.openedSince(fmtShort(row.opened, this._lang())) : row.openedRest ? t.openedRest : null, row.value ? money(row.value, this._lang().startsWith("de")) : null, row.areaName || row.compartment ? `📍 ${[row.areaName, row.compartment].filter(Boolean).join(" · ")}` : null, row.size, !empty && row.kcal ? t.kcal(row.kcal, this._lang()) : null, !empty && row.allergens.length ? `⚠ ${row.allergens.join(", ")}` : null].filter(Boolean).join(" · ")));
+    text.append(el("span", "sub", [row.lent ? this.lentAt(row.lent) : null, row.name, row.opened ? t.openedSince(fmtShort(row.opened, this._lang())) : row.openedRest ? t.openedRest : null, row.value ? money(row.value, this._lang().startsWith("de")) : null, row.areaName || row.compartment ? `📍 ${[row.areaName, row.compartment].filter(Boolean).join(" · ")}` : null, row.size, !empty && row.kcal ? t.kcal(row.kcal, this._lang()) : null, !empty && row.allergens.length ? `⚠ ${row.allergens.join(", ")}` : null].filter(Boolean).join(" · ")));
     btn.append(el("span", "ico", iconOf(row)), text);
     if (!empty && row.days !== null) btn.append(el("span", `badge ${dayClass(row)}`, daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk)));
     this._markSelected(btn, row);
@@ -1660,7 +1669,7 @@ export class LarderDashboard extends HTMLElement {
     this._scan = null;
     // stocktake: which filled containers were not scanned (already eaten but not emptied?)
     if (inventory && scan.scanned && scan.scanned.size) {
-      const missing = this._rows().filter((r) => r.content !== "" && !scan.scanned.has(r.id));
+      const missing = this._homeRows().filter((r) => r.content !== "" && !scan.scanned.has(r.id));
       this._inventory = { scanned: scan.scanned.size, missing: missing.map((r) => r.id) };
     }
     if (scan.unsub) {
@@ -2571,6 +2580,7 @@ installShare(LarderDashboard, { el, DOMAIN, saveOptions }); // 7.52 (#506)
 installView(LarderDashboard, { el, DOMAIN, texts, saveOptions, isSoon, sortRows, daysLabel: (t, row) => daysLabel(t, row.days, row.frozen, row.useBy, row.pastOk) }); // 7.54 (#508)
 installInplace(LarderDashboard, { el, DOMAIN, navigate }); // 7.55 (#509)
 installChoices(LarderDashboard, { el, DOMAIN, fmtAmount }); // 7.59 (#513)
+installLending(LarderDashboard, { el, DOMAIN }); // 7.60 (#514)
 installVariants(LarderDashboard, { el, DOMAIN, saveOptions }); // 7.51 (#505)
 installOffline(LarderDashboard, { el, DOMAIN });
 installShopping(LarderDashboard, { viewTexts, el, DOMAIN, todoLists, sectionNames, togetherTexts });

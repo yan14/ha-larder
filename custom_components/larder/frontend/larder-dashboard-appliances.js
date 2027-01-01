@@ -182,7 +182,7 @@ export function parsePrice(text) {
 
 /** Name, brand, model, room, serial number, shop and note: every word must be somewhere. */
 export function applianceMatches(a, query) {
-  const text = [a.name, a.brand, a.model, a.area, a.serial, a.shop, a.note, ...(a.devices || []).map((d) => d.name)].filter(Boolean).join(" ").toLowerCase();
+  const text = [a.name, a.brand, a.model, a.area, a.serial, a.shop, a.note, a.lent && a.lent.to, ...(a.devices || []).map((d) => d.name)].filter(Boolean).join(" ").toLowerCase();
   const words = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
   return words.every((w) => text.includes(w));
 }
@@ -262,6 +262,7 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
           row.append(el("span", `sub warranty ${a.status}`, state(hass, t, a)));
           const due = (a.maintenance || []).find((m) => m.days !== null && m.days <= 14); // the due ones come first
           if (due) row.append(el("span", "sub", `🔁 ${due.name} ${t.careDue(due.days)}`));
+          if (a.lent) row.append(el("span", "sub", this.lentText(a.lent))); // 7.60 (#514)
           if (this.claimState(a)) row.append(el("span", "sub", this.claimState(a))); // 7.43 (#497)
           if ((a.devices || []).some((d) => d.missing)) row.append(el("span", "sub", t.haLost)); // 7.39 (#493)
           return row;
@@ -302,7 +303,7 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
       el("h3", "searchhead", t.title),
       ...found.map((a) => {
         const row = button("searchrow", "", () => this.openAppliance(a), "search-appliance");
-        row.append(el("span", "name", a.name), el("span", "sub", [sub(a), state(this._hass, t, a)].filter(Boolean).join(" · ")));
+        row.append(el("span", "name", a.name), el("span", "sub", [a.lent ? this.lentAt(a.lent) : null, sub(a), state(this._hass, t, a)].filter(Boolean).join(" · ")));
         return row;
       }),
     ];
@@ -576,7 +577,7 @@ export function installAppliances(Dashboard, { el, DOMAIN, listAreas }) {
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.back, () => this.openAppliances(), "appliance-back"), button("submit", t.edit, () => this.editAppliance(a), "appliance-edit"));
     this._submit = null;
-    this._form.replaceChildren(el("h2", "", a.name), info, ...deviceBox(this, a), ...(!this.feature || this.feature("household") ? [careBox(this, a, status)] : []), this.claimBox(a), this.contactBox(a), photos, ...((a.photos || {}).receipt ? [] : [el("p", "hint", t.photoNote)]), status, buttons);
+    this._form.replaceChildren(el("h2", "", a.name), info, this.applianceLent(a), ...deviceBox(this, a), ...(!this.feature || this.feature("household") ? [careBox(this, a, status)] : []), this.claimBox(a), this.contactBox(a), photos, ...((a.photos || {}).receipt ? [] : [el("p", "hint", t.photoNote)]), status, buttons);
     this._overlay.hidden = false;
   };
 

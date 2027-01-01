@@ -77,6 +77,7 @@ async def async_events(hass: HomeAssistant, start: date, end: date) -> list[Cale
     from .appliances import async_calendar_days  # noqa: PLC0415
     from .estimate import feature_on  # noqa: PLC0415
     from .expiry import collect_expiring  # noqa: PLC0415
+    from .lending import async_calendar_days as lent_days  # noqa: PLC0415
     from .plan import async_get_plan, meals_of  # noqa: PLC0415
 
     text = pick(TEXT, hass.config.language or "en")
@@ -109,6 +110,8 @@ async def async_events(hass: HomeAssistant, start: date, end: date) -> list[Cale
                 events.append(_day_event(thaw_day, f"{text['thaw']}: {', '.join(frozen)}", entry["title"], f"thaw-{entry['id']}"))
     for day, summary, item_id in await async_calendar_days(hass, start, end):  # 7.34 (Block 119)
         events.append(_day_event(day, summary, None, f"warranty-{item_id}"))
+    for day, summary, ident in await lent_days(hass, start, end):  # 7.60 (#514)
+        events.append(_day_event(day, summary, None, f"lent-{ident}"))
     events.sort(key=lambda e: (e.start, e.summary))
     return events
 

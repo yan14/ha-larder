@@ -440,7 +440,11 @@ class NfcTags:
     def _message(self, cc: str) -> str:
         from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 
+        from .lending import lent_container  # noqa: PLC0415 - avoids an import cycle
+
         parts: list[str] = []
+        if lent := lent_container(self.hass, cc):  # 7.60 (#514)
+            parts.append(f"🤝 {lent['to']}")
         for domain, key in (("text", "content"), ("date", "best_before")):
             entity_id = entity_id_of(self.hass, domain, cc, key)
             state = self.hass.states.get(entity_id) if entity_id else None

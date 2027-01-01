@@ -625,6 +625,7 @@ class Answer:
 def entries(hass: HomeAssistant, include_leisure: bool = False) -> list[dict[str, Any]]:
     """Everything with content (containers, bags, packs, household items, medicines), switched-off kinds left out."""
     from .expiry import _FEATURE_OF  # noqa: PLC0415 - expiry imports a lot
+    from .lending import is_lent  # noqa: PLC0415 - avoids an import cycle
 
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
 
@@ -650,6 +651,8 @@ def entries(hass: HomeAssistant, include_leisure: bool = False) -> list[dict[str
             continue
         content_state = state("text", cc, "content")
         content = (content_state.state if content_state else "").strip()
+        if content and is_lent(hass, cc):
+            continue  # 7.60 (#514): not at home
         count = 1
         unit = None
         if kind in PACK_KINDS:

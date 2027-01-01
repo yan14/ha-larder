@@ -376,7 +376,7 @@ export function installCook(Dashboard, { el, isAdmin, DOMAIN }) {
     if (!this._sizes) await this.loadSizes();
     const states = hass.states || {};
     const looseSizes = ((this._sizes && this._sizes.overview) || []).filter((r) => r.free > 0).map((r) => r.size);
-    const empties = this._rows().filter((r) => r.kind === "container" && r.content === "");
+    const empties = this._homeRows().filter((r) => r.kind === "container" && r.content === "");
     const dish = el("input");
     dish.type = "text";
     dish.maxLength = 255;
