@@ -177,11 +177,12 @@ actions:
           include_expired: true
         response_variable: food
         continue_on_error: true
+  # 7.64 (#518): on holiday (entered in Larder) only the warranties are left
   - variables:
-      open_items: "{{ food['items'] | selectattr('opened_days', 'defined') | list if food is defined and food else [] }}"
+      open_items: "{{ food['items'] | selectattr('opened_days', 'defined') | list if food is defined and food and (manual or not food.away | default(false)) else [] }}"
       parts: >-
         {% set ns = namespace(all=[]) %}
-        {% if dated is defined and dated and dated.count > 0 %}
+        {% if dated is defined and dated and dated.count > 0 and (manual or not dated.away | default(false)) %}
           {% set ns.all = ns.all + [{'text': dated.summary_short | default(dated.summary) if short else dated.summary, 'speech': dated.speech}] %}
         {% endif %}
         {% if appliances is defined and appliances and appliances.count > 0 %}

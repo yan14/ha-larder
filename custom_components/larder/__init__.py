@@ -50,6 +50,7 @@ from .export import async_setup_export
 from .freezing import async_setup_freezing_websocket
 from .grocy import async_setup_grocy_websocket
 from .history import async_get_history, async_setup_history_websocket
+from .holiday import async_setup_holiday
 from .household import async_setup_household_websocket
 from .journal import async_get_journal, async_setup_journal_websocket
 from .label_print import async_setup_label_print
@@ -212,6 +213,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_freezing_websocket(hass)
     async_setup_rescue_service(hass)
     async_setup_low_alerts(hass)  # 7.55 (#509)
+    await async_setup_holiday(hass)  # 7.64 (#518)
     await async_setup_daily_reminder(hass)  # 7.63 (#517)
     async_setup_page_settings(hass)  # 7.55 (#509)
     async_setup_meal_today_service(hass)  # 6.14 (#187)

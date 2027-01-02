@@ -59,6 +59,7 @@ export function installRecipes(Dashboard, deps) {
       this.setWarranties(res && res.warranties); // 7.34 (Block 119)
       this.setClaimsDue(res && res.claims_due); // 7.43 (#497)
       this.setLentDue(res && res.lent_due); // 7.60 (#514)
+      this.setHoliday(res && res.holiday); // 7.64 (#518)
       if (!this.scopesInUse().includes(this._opts.scope)) this.setScope("food"); // 7.24: pets switched off
       const everyone = !!(res && res.ai_everyone); // 6.38 (#343)
       if (everyone !== !!this._aiEveryone) {

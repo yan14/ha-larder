@@ -61,6 +61,7 @@ Mehr: [Einlagern](putting-away.md#einlagern-überall-dieselben-regeln)
 - Preise je Laden und [Angebote](shopping.md#angebote) aus Prospekt-Integrationen
 - Erinnerung, sobald du im Laden bist; [gemeinsam einkaufen](shopping.md#gemeinsam-einkaufen)
 - [Online-Bestellung](shopping.md#online-bestellung) vorbereiten, [Notvorrat](stock.md#notvorrat) prüfen
+- **🧳 [Urlaub](stock.md#urlaub)**: was vorher weg muss, Ruhe währenddessen, Einkauf für die ersten Tage
 
 ## 🍳 Kochen und planen
 

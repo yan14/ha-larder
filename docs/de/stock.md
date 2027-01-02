@@ -18,6 +18,7 @@ Alles, was nicht in einem Behälter steckt. Kurz: **＋** auf der Seite **Vorrat
 - **[Produktbilder](#produktbilder)**
 - **[Rückrufwarnungen](#rückrufwarnungen)**
 - **[Notvorrat](#notvorrat)**
+- **[Urlaub](#urlaub)**
 <!-- /toc -->
 
 ## Beutel und Packungen
@@ -247,3 +248,18 @@ Ein Treffer ist ein Hinweis, keine Gewissheit: Charge und MHD stehen in der Orig
 <img src="../images/dashboard-supply-de.png" width="250" alt="Notvorrat">
 <img src="../images/dashboard-sections-de.png" width="250" alt="Abteilungen im Laden">
 </p>
+
+## Urlaub
+
+<p align="center"><img src="../images/dashboard-holiday-de.png" width="250" alt="Was vor dem Urlaub weg muss"></p>
+
+Seit 7.64 passt sich Larder an, wenn niemand zu Hause ist. Unter **Mehr → 🧳 Urlaub** trägst du **Weg ab** und **Zurück am** ein. Alle im Haushalt dürfen das. Ohne Zeitraum ändert sich nichts.
+
+- **Vorher:** Die Liste zeigt, was abläuft, bevor ihr zurück seid, jeweils mit **😋 Verbraucht**, **🧊 Einfrieren** (wenn es sich eignet) und **🧳 Mitnehmen**. Darunter stehen Rezepte aus deinem Rezeptbuch, die am meisten davon aufbrauchen. Ab sieben Tagen vorher steht es auch auf der Startseite unter *Zu tun*.
+- **Währenddessen** warten: die tägliche Erinnerung, *Wird knapp*, regelmäßige Einkäufe, *automatisch nachkaufen*, *Wechseln* und die Inventur-Erinnerung. [Rückrufwarnungen](#rückrufwarnungen) und [„zu warm“](notifications.md#zu-warm-und-stromausfall) meldet Larder weiter.
+- **Danach:** **Abgelaufen** zeigt, was weg muss. **Für die ersten Tage** nennt, was ihr immer braucht (beim Zeitraum einzutragen, zum Beispiel *Milch, Brot*), was abgelaufen ist und regelmäßig gebraucht wird und was knapp ist. Ein Tipp setzt alles Angehakte auf die Einkaufsliste. Das geht auch schon unterwegs, kurz vor der Rückkehr.
+- **Verbrauch:** Die Tage zählen nicht mit, damit *reicht noch … Tage* danach stimmt. Auch einen vergangenen Urlaub kannst du dafür nachtragen.
+
+Früher zurück? **🏠 Wir sind wieder da** beendet den Urlaub, und was gewartet hat, kommt gleich.
+
+**Mit Blueprint:** Die Blueprints für ablaufende Lebensmittel, Medikamente, Angebrochenes, *Läuft bald aus* und den Morgen-Überblick warten ebenfalls. Importiere sie dafür einmal neu (**Einstellungen → Automationen & Szenen → Blueprints → ⋮ → Blueprint erneut importieren**). In eigenen Automationen hilft das Feld `away` in der Antwort von `larder.get_expiring`: Es ist nur da, solange ihr weg seid.

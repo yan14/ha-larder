@@ -487,6 +487,10 @@ def recurring_due(entry: dict[str, Any], today: date) -> bool:
 
 async def async_check_recurring(hass: HomeAssistant, today: date | None = None) -> list[str]:
     """Put due recurring purchases onto their lists. Returns what was added."""
+    from .holiday import is_away  # noqa: PLC0415 - 7.64 (#518): on holiday it waits
+
+    if is_away(hass):
+        return []
     stock = await async_get_stock(hass)
     today = today or dt_util.now().date()
     added: list[str] = []

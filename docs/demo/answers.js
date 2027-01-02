@@ -108,6 +108,27 @@ export function moreAnswers(hass, { de, day }) {
     }).sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999));
     return { lent: out, due: out.filter((i) => i.days !== null && i.days <= 0), names };
   };
+  // 7.64 (#518): away – the period, what the first days need, recipes that use up what expires
+  let away = null;
+  let basics = de ? ["Milch", "Brot"] : ["Milk", "Bread"];
+  const phaseOf = () => away && { ...away, phase: day(0) < away.start ? "planned" : day(0) < away.back ? "away" : "back" };
+  const trip = async (what, msg) => {
+    if (what === "set") {
+      away = { start: msg.start, back: msg.back };
+      basics = msg.basics || basics;
+    } else if (what === "end" && away) {
+      const { phase } = phaseOf();
+      away = phase === "away" && away.start < day(0) ? { ...away, back: day(0) } : null;
+    }
+    const h = phaseOf();
+    const book = ((await answer({ type: "larder/recipes" })).recipes || []).slice(0, 2);
+    return {
+      holiday: h, basics, automations: [],
+      ...(h && h.phase !== "back" ? { freezable: Object.values(hass.entities).filter((e) => /_c$/.test(e.entity_id) && /lachs|curry|gouda|käse|salmon|cheese/i.test((hass.states[e.entity_id] || {}).state)).map((e) => e.device_id) } : {}),
+      ...(h && h.phase === "planned" ? { recipes: book.map((r, i) => ({ recipe_id: r.id, title: r.title, have: 5 - i, total: 6, soon: 2 - i })) } : {}),
+      ...(h && h.phase !== "planned" ? { needed: [...basics.map((name) => ({ name, why: "basic" })), { name: de ? "Joghurt" : "Yoghurt", why: "expired" }, { name: de ? "Klopapier" : "Toilet paper", why: "low" }] } : {}),
+    };
+  };
   hass.callWS = async (msg) => {
     const what = String(msg.type || "").replace("larder/", "");
     if (what === "plan_list") {
@@ -122,8 +143,9 @@ export function moreAnswers(hass, { de, day }) {
       Object.assign(settings[msg.group], msg.values);
       return { values: { ...settings[msg.group] } };
     }
-    if (what === "settings") return { ...(await answer(msg)), soon_days: settings.dates.soon_days, lent_due: (await lentList()).due };
+    if (what === "settings") return { ...(await answer(msg)), soon_days: settings.dates.soon_days, lent_due: (await lentList()).due, ...(away ? { holiday: phaseOf() } : {}) };
     if (what === "lent") return lentList();
+    if (what === "holiday" || what === "holiday_set" || what === "holiday_end") return trip(what.slice(8), msg);
     if (what === "lend" || what === "lend_back") {
       const id = msg.device_id || msg.appliance_id;
       const was = lent.get(id) || null;

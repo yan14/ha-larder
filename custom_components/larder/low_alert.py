@@ -78,6 +78,10 @@ def _states(hass: HomeAssistant, stock: Stock, keys: set[str]) -> dict[str, dict
 
 async def async_check_low_alerts(hass: HomeAssistant, contents: list[str] | None = None) -> list[str]:
     """Tell those who asked (`contents`: only these products). Returns the names that were reported."""
+    from .holiday import is_away  # noqa: PLC0415 - 7.64 (#518): on holiday it waits
+
+    if is_away(hass):
+        return []
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     if not isinstance(stock, Stock) or not stock.low_alerts:
         return []

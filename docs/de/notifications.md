@@ -87,7 +87,7 @@ Seit 7.63, für alle im Haushalt, auch ohne Administratorrechte:
 
 Sie nennt, was bald abläuft, was abgelaufen ist und was aufgetaut werden muss, mit Knöpfen zu den Rezepten und zum Dashboard. Gibt es nichts zu sagen, kommt nichts. Wie viele Tage im Voraus gilt, steht in den Einstellungen unter *Läuft bald ab*. War Home Assistant zur gewählten Zeit aus, kommt die Nachricht bis zu drei Stunden später nach.
 
-Zum Ausschalten nimmst du den Haken wieder weg. Jedes Handy hat seine eigene Uhrzeit, höchstens zehn.
+Im eingetragenen [Urlaub](stock.md#urlaub) wartet sie. Zum Ausschalten nimmst du den Haken wieder weg. Jedes Handy hat seine eigene Uhrzeit, höchstens zehn.
 
 Habt ihr schon eine Automation aus dem Blueprint unten, nennt Larder sie hier, damit die Nachricht nicht doppelt kommt. Ob sie dein Handy erreicht, kann Larder nicht sehen.
 

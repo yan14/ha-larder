@@ -51,7 +51,15 @@ def _exposure(span: int) -> float:
     return sum(_weight(age) for age in range(span))
 
 
-def forecast(takes: list[dict[str, Any]], count: int, today: date | None = None) -> dict[str, Any] | None:
+@lru_cache(maxsize=1024)
+def _present(span: int, away: tuple[int, ...]) -> float:
+    """7.64 (#518): like `_exposure`, without the days nobody was at home (ages in days); never less than MIN_SPAN days."""
+    if not away:
+        return _exposure(span)
+    return max(_exposure(MIN_SPAN), _exposure(span) - sum(_weight(age) for age in away if age < span))
+
+
+def forecast(takes: list[dict[str, Any]], count: int, today: date | None = None, away: tuple[int, ...] = ()) -> dict[str, Any] | None:
     """Consumption per week and how long `count` packs last; None without enough takes.
 
     `takes`: entries {"day": "YYYY-MM-DD", "n": count} of one product.
@@ -77,7 +85,7 @@ def forecast(takes: list[dict[str, Any]], count: int, today: date | None = None)
     # observed period: not longer than the window and not before the first known take
     span = max(MIN_SPAN, min(window, (today - first).days + 1))
     taken = sum(n * _weight((today - d).days) for d, n in inside)
-    exposure = _exposure(span)
+    exposure = _present(span, away)
     per_day = taken / exposure if exposure else 0
     if per_day <= 0:
         return None
@@ -89,7 +97,7 @@ def forecast(takes: list[dict[str, Any]], count: int, today: date | None = None)
     }
 
 
-def forecast_amount(uses: list[dict[str, Any]], have: float, size: dict[str, Any] | None, today: date | None = None) -> dict[str, Any] | None:
+def forecast_amount(uses: list[dict[str, Any]], have: float, size: dict[str, Any] | None, today: date | None = None, away: tuple[int, ...] = ()) -> dict[str, Any] | None:
     """7.19 (#432): the forecast in g / ml from the consumption log; None when it does not know every amount.
 
     `uses`: entries of the log (`used` = [amount, unit], else `packs` × size). Same window and weights as `forecast`;
@@ -120,7 +128,7 @@ def forecast_amount(uses: list[dict[str, Any]], have: float, size: dict[str, Any
     else:
         return None
     span = max(MIN_SPAN, min(window, (today - min(d for d, _ in days)).days + 1))
-    per_day = sum(n * _weight((today - d).days) for d, n in inside) / _exposure(span)
+    per_day = sum(n * _weight((today - d).days) for d, n in inside) / _present(span, away)
     if per_day <= 0:
         return None
     return {

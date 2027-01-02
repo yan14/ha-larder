@@ -201,6 +201,7 @@ export function installStart(Dashboard, deps) {
     const budget = toStats(this.budgetLine()); // 7.19 (#114)
     const over = !!budget && budget.classList.contains("miss"); // used up: that is something to act on
     const todo = this.todoBox(t.todoTitle, [
+      this.holidayLine(), // 7.64 (#518)
       this.warrantyLine(), // 7.34 (Block 119)
       this.claimLine(), // 7.43 (#497)
       this.lentLine(), // 7.60 (#514)

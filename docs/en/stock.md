@@ -18,6 +18,7 @@ Everything that is not in a container. In short: **＋** on the **Stock** page a
 - **[Product pictures](#product-pictures)**
 - **[Recall warnings](#recall-warnings)**
 - **[Emergency supply](#emergency-supply)**
+- **[Holiday](#holiday)**
 <!-- /toc -->
 
 ## Bags and packs
@@ -247,3 +248,18 @@ A match is a hint, not a certainty: batch and best-before date are in the origin
 <img src="../images/dashboard-supply-en.png" width="250" alt="Emergency supply">
 <img src="../images/dashboard-sections-en.png" width="250" alt="Store sections">
 </p>
+
+## Holiday
+
+<p align="center"><img src="../images/dashboard-holiday-en.png" width="250" alt="What has to go before the holiday"></p>
+
+Since 7.64 Larder adapts when nobody is at home. Under **More → 🧳 Holiday** you enter **Away from** and **Back on**. Everyone in the household can do this. Without a period nothing changes.
+
+- **Before:** the list shows what expires before you are back, each with **😋 Used up**, **🧊 Freeze** (where it suits) and **🧳 Take along**. Below it are recipes of your recipe book that use up most of it. From seven days before, the start page says so, too, under *To do*.
+- **Meanwhile** these wait: the daily reminder, *Running low*, recurring purchases, *buy again automatically*, *Replace* and the stocktake reminder. Larder still reports [recall warnings](#recall-warnings) and [“too warm”](notifications.md#too-warm-and-power-cut).
+- **Afterwards:** **Expired** shows what has to go. **For the first days** names what you always need (entered with the dates, for example *milk, bread*), what has expired and is used regularly, and what runs low. One tap puts everything ticked onto the shopping list. This also works on the way, shortly before you are back.
+- **Consumption:** the days do not count, so that *lasts … more days* is right afterwards. You can also enter a past holiday for this.
+
+Back earlier? **🏠 We are back** ends the holiday, and what has waited comes right away.
+
+**With a blueprint:** the blueprints for expiring food, medicines, opened items, *ending soon* and the morning briefing wait, too. Import them once again for this (**Settings → Automations & scenes → Blueprints → ⋮ → Re-import blueprint**). In your own automations the field `away` in the answer of `larder.get_expiring` helps: it is only there while you are away.

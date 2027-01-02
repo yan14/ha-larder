@@ -146,7 +146,7 @@ Seit 6.21 außerdem: `todo.larder_meal_plan` (der Wochenplan als To-do-Liste, ab
 | `larder.estimate_best_before` | MHD eines Behälters schätzen, siehe [Benutzen](best-before.md#benutzen) |
 | `larder.clear_best_before` / `larder.clear_filled_at` | Ein einzelnes Datum leeren |
 | `larder.mark_opened` / `larder.mark_thawed` | MHD nach dem Öffnen oder Auftauen kürzen (`days` optional). `mark_opened` seit 7.13 auch mit `product` statt Ziel (optional Ort oder Gerät): öffnet die geschlossene Packung, die zuerst abläuft, und antwortet mit Produkt, Ort, Gerät, MHD-Entität und neuem MHD (`already_open`, wenn schon eine offen ist) |
-| `larder.get_expiring` | Liste, was bald abläuft, mit fertigem Text, siehe [Tägliche Zusammenfassung](notifications.md#tägliche-zusammenfassung) |
+| `larder.get_expiring` | Liste, was bald abläuft, mit fertigem Text, siehe [Tägliche Zusammenfassung](notifications.md#tägliche-zusammenfassung). Während eines [Urlaubs](stock.md#urlaub) zusätzlich `away` mit `start` und `back` (seit 7.64) |
 | `larder.get_expiring_medicines` | Dasselbe für Medikamente, Haushaltsartikel mit Datum und Gutscheine, siehe [Ablaufende Medikamente](notifications.md#ablaufende-medikamente) |
 | `larder.suggest_recipes` | [Rezeptideen](recipes.md#rezeptideen) aus dem, was bald abläuft, aus allen oder aus gewählten Behältern |
 | `larder.get_statistics` | Gegessen / weggeworfen, häufigste Inhalte, Lagerdauer und aktueller Vorrat, siehe [Statistik](dashboard.md#statistik) |

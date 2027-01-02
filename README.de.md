@@ -61,11 +61,11 @@ Ausführlich: [Erste Schritte](docs/de/installation.md#erste-schritte).
 
 ## Was ist neu?
 
+> **7.64:** **🧳 Urlaub** – Larder zeigt vorher, was weg muss, hält Erinnerungen zurück, solange ihr weg seid, und weiß danach, was die ersten Tage fehlt.
+>
 > **7.63:** **⏰ Einfacher einrichten** – tägliche Erinnerung ohne Blueprint: Handy und Uhrzeit wählen, fertig. Selten gebrauchte Werte sind zusammengeklappt.
 >
 > **7.62:** **🍳 Kochen leichter** – Rezepte nennen, was da ist und was fehlt, *bis 30 Minuten*, Ersatz für fehlende Zutaten und die Personen aus dem Wochenplan im Kochmodus.
->
-> **7.61:** **🛒 Einkaufen und Einräumen** – *Schon im Wagen* ohne Scannen, *2 Butter* eintippen, ein fester Laden je Produkt und beim Einräumen von Hand ein Ort für jede Zeile.
 
 Alle Versionen: [Changelog](CHANGELOG.md) (englisch).
 

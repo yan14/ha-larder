@@ -636,10 +636,13 @@ class Stock:
 
     def usage_of(self, key: str, takes: list[dict[str, Any]], count: int, amount: float | None, size: dict[str, Any] | None) -> dict[str, Any] | None:
         """7.19 (#432): by amount from the consumption log when it knows enough, else counted in packs as before."""
+        from .holiday import away_ages  # noqa: PLC0415 - 7.64 (#518): days away do not count
+
+        away = away_ages(self.hass)
         log = self.hass.data.get(DOMAIN, {}).get("leisure_log")
-        if size and amount is not None and hasattr(log, "uses") and (by_amount := forecast_amount(log.uses(key), amount, size)):
+        if size and amount is not None and hasattr(log, "uses") and (by_amount := forecast_amount(log.uses(key), amount, size, away=away)):
             return by_amount
-        return forecast(takes, count)
+        return forecast(takes, count, away=away)
 
     def remember_price(
         self, content: str, price: float, source: str = "own", store: str | None = None, package: str | None = None, pieces: int | None = None
@@ -797,8 +800,10 @@ class Stock:
 
         Recurring purchases (4.10) are put onto their lists at the same time.
         """
+        from .holiday import async_resume  # noqa: PLC0415 - 7.64 (#518): back from holiday
         from .shopping_mode import async_check_recurring  # noqa: PLC0415 - avoids an import cycle
 
+        self.hass.async_create_task(async_resume(self.hass), f"{DOMAIN}_holiday")
         self.hass.async_create_task(async_check_recurring(self.hass), f"{DOMAIN}_recurring")
         if self.low_alerts:
             from .low_alert import async_check_low_alerts  # noqa: PLC0415 - 7.55 (#509): the forecast moves without a booking
@@ -813,6 +818,10 @@ class Stock:
     @callback
     def fire_replace_due(self) -> None:
         """`larder_replace_due` once per due date – or once per change when a sensor (6.31, #319) decides."""
+        from .holiday import is_away  # noqa: PLC0415 - 7.64 (#518): on holiday it waits
+
+        if is_away(self.hass):
+            return
         de = (self.hass.config.language or "en").lower().startswith("de")
         changed = False
         for item in self.replace_due(0):

@@ -20,7 +20,7 @@ export const PARTS = `
   larder-dashboard-reasons larder-dashboard-recipebook larder-dashboard-recipes larder-dashboard-recipes2 larder-dashboard-rescue
   larder-dashboard-safety larder-dashboard-search larder-dashboard-season larder-dashboard-shelf larder-dashboard-shopping larder-dashboard-simple
   larder-dashboard-start larder-dashboard-stats larder-dashboard-stocktake larder-dashboard-strings larder-dashboard-style larder-dashboard-supply
-  larder-dashboard-temperature larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vessel larder-dashboard-share larder-dashboard-variants larder-dashboard-view larder-dashboard-inplace larder-dashboard-choices larder-dashboard-lending larder-dashboard-trolley larder-dashboard-cookhelp larder-dashboard-daily larder-dashboard-vouchers
+  larder-dashboard-temperature larder-dashboard-tidy larder-dashboard-together larder-dashboard-translate larder-dashboard-voice larder-dashboard-vessel larder-dashboard-share larder-dashboard-variants larder-dashboard-view larder-dashboard-inplace larder-dashboard-choices larder-dashboard-lending larder-dashboard-trolley larder-dashboard-cookhelp larder-dashboard-daily larder-dashboard-holiday larder-dashboard-vouchers
   larder-dashboard-weights larder-icons larder-lang larder-panel larder-panel-strings larder-panel-style larder-requests larder-tools
 `.trim().split(/\s+/);
 await Promise.all(PARTS.map((name) => import(`./${name}.js${VERSION_QUERY}`)));
@@ -97,6 +97,7 @@ const { installCooking2, cooking2Texts } = await import(`./larder-dashboard-cook
 const { installDishes, dishesTexts } = await import(`./larder-dashboard-dishes.js${VERSION_QUERY}`); // 7.50 (Block 135)
 const { installCore } = await import(`./larder-dashboard-core.js${VERSION_QUERY}`); // 7.51 (Block 136)
 const { installShare, SHARE_PAGE } = await import(`./larder-dashboard-share.js${VERSION_QUERY}`); // 7.52 (Block 137)
+const { holidayTexts, installHoliday } = await import(`./larder-dashboard-holiday.js${VERSION_QUERY}`); // 7.64 (Block 149)
 const { installDaily } = await import(`./larder-dashboard-daily.js${VERSION_QUERY}`); // 7.63 (Block 148)
 const { installCookhelp } = await import(`./larder-dashboard-cookhelp.js${VERSION_QUERY}`); // 7.62 (Block 147)
 const { installTrolley } = await import(`./larder-dashboard-trolley.js${VERSION_QUERY}`); // 7.61 (Block 146)
@@ -1283,6 +1284,7 @@ export class LarderDashboard extends HTMLElement {
         ["menu-batteries", batteryTexts(hass).menu, this.feature("household"), () => this.openBatteries()], // 6.22 (Block 70)
         ["menu-appliances", applianceTexts(hass).menu, this.feature("appliances"), () => this.openAppliances()], // 7.34 (Block 119)
         ["menu-lent", lendingTexts(hass).menu, true, () => this.openLent()], // 7.60 (#514)
+        ["menu-holiday", holidayTexts(hass).menu, true, () => this.openHoliday()], // 7.64 (#518)
         ["menu-pets", petFoodTexts(hass).menu, petsOn(), () => this.openPets()], // 7.42 (#496)
       ]],
       ["overview", [
@@ -2596,6 +2598,7 @@ installChoices(LarderDashboard, { el, DOMAIN, fmtAmount }); // 7.59 (#513)
 installTrolley(LarderDashboard, { el, DOMAIN, navigate, listAreas, isLeisureArea, scopeOfKind, attachCompartmentChips, knownCompartments }); // 7.61 (#515)
 installLending(LarderDashboard, { el, DOMAIN }); // 7.60 (#514)
 installDaily(LarderDashboard, { el, DOMAIN }); // 7.63 (#517)
+installHoliday(LarderDashboard, { el, DOMAIN }); // 7.64 (#518)
 installCookhelp(LarderDashboard, { el, DOMAIN }); // 7.62 (#516)
 installVariants(LarderDashboard, { el, DOMAIN, saveOptions }); // 7.51 (#505)
 installOffline(LarderDashboard, { el, DOMAIN });

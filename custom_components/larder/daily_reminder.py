@@ -22,6 +22,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SERVICE_GET_EXPIRING, pick
+from .holiday import is_away
 from .journal import journal_user
 from .low_alert import MAX_PHONES, PHONE
 from .singleton import async_singleton
@@ -104,6 +105,8 @@ class DailyReminder:
 
     async def async_send_due(self) -> int:
         """Send to the phones whose time has come today (at most `LATE` ago), once a day."""
+        if is_away(self.hass):
+            return 0  # 7.64 (#518): nobody is at home
         now, today = dt_util.now(), _today()
         due = [
             phone

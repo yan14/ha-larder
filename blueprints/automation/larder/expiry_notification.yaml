@@ -208,6 +208,9 @@ actions:
     # "targets" only when it is wanted: an older Larder does not know it
     data: "{{ dict({'days': days | int, 'include_expired': include_expired}, **({'targets': push_targets} if personal else {})) }}"
     response_variable: result
+  # 7.64 (#518): on holiday (entered in Larder) the reminder waits
+  - condition: template
+    value_template: "{{ not result.away | default(false) }}"
   - condition: template
     value_template: "{{ result.count > 0 or result.thaw | default([]) | length > 0 or result.start | default([]) | length > 0 }}"
   - if:

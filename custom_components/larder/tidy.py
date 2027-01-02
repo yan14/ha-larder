@@ -373,9 +373,12 @@ async def async_mark_checked(hass: HomeAssistant, area_id: str | None, compartme
 
 async def async_check_due(hass: HomeAssistant, now: datetime | None = None, force: bool = False) -> dict[str, Any] | None:
     """Saturday morning: fire `larder_stocktake_due` for the due compartment – once per ISO week."""
+    from .holiday import is_away  # noqa: PLC0415
     from .stock_data import async_get_stock  # noqa: PLC0415
 
     now = dt_util.as_local(now or dt_util.now())
+    if not force and is_away(hass):
+        return None  # 7.64 (#518)
     if not force and now.weekday() != DUE_WEEKDAY:
         return None
     stock = await async_get_stock(hass)

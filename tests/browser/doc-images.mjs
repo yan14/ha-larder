@@ -11,6 +11,7 @@ export const IMAGES = {
   areas: 'el.setView("areas");', "area-scope": 'el.setView("areas"); EDITAREA',
   "household-areas": 'el._opts.scope = "household"; el.setView("areas");', "household-add": 'el.setView("containers"); el.openItemsDialog("household");',
   batch: more("menu-batch"), sizes: more("menu-sizes"), quick: more("menu-quick"), places: more("menu-places"), journal: more("menu-journal"), datacare: more("menu-datacare"),
+  holiday: `(async () => { const d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }; await el._hass.callWS({ type: 'larder/holiday_set', start: d(2), back: d(14) }); await el.openHoliday(); })()`,
   notify: `el.openNotifySetup(); setTimeout(() => el._form.querySelector('[data-f="daily-on"]').click(), 200);`,
   estimates: 'el.setView("estimates");', labels: 'el.setView("containers"); el.openLabelDialog();',
   select: `el.setView("containers"); el.startSelecting(el._rows().filter((r) => r.kind === "container").slice(0, 4).map((r) => r.id));`,

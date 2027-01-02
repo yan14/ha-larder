@@ -126,6 +126,9 @@ actions:
     data: >-
       {{ {'include_expired': include_expired, 'include_vouchers': include_vouchers} | combine({'days': days | int} if days | int > 0 else {}) }}
     response_variable: result
+  # 7.64 (#518): on holiday (entered in Larder) the reminder waits
+  - condition: template
+    value_template: "{{ manual or not result.away | default(false) }}"
   - condition: template
     value_template: "{{ manual or result.count > 0 }}"
   - repeat:

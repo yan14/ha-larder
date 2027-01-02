@@ -61,6 +61,7 @@ More: [Putting things into stock](putting-away.md#putting-things-into-stock-the-
 - prices per store and [offers](shopping.md#offers) from leaflet integrations
 - a reminder as soon as you are at the store; [shopping together](shopping.md#shopping-together)
 - preparing an [online order](shopping.md#online-order), checking the [emergency supply](stock.md#emergency-supply)
+- **🧳 [holiday](stock.md#holiday)**: what has to go before, quiet meanwhile, shopping for the first days
 
 ## 🍳 Cooking and planning
 

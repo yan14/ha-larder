@@ -146,7 +146,7 @@ Since 6.21 also: `todo.larder_meal_plan` (the meal plan as a to-do list, ticking
 | `larder.estimate_best_before` | Estimate the best-before date of a container, see [Using it](best-before.md#using-it) |
 | `larder.clear_best_before` / `larder.clear_filled_at` | Clear a single date |
 | `larder.mark_opened` / `larder.mark_thawed` | Shorten the best-before date after opening or thawing (`days` optional). Since 7.13 `mark_opened` also takes `product` instead of a target (optionally a place or device): it opens the closed pack that runs out first and answers with product, place, device, date entity and new best-before date (`already_open` when one is open already) |
-| `larder.get_expiring` | List what expires soon, with a ready-made text, see [Daily summary](notifications.md#daily-summary) |
+| `larder.get_expiring` | List what expires soon, with a ready-made text, see [Daily summary](notifications.md#daily-summary). During a [holiday](stock.md#holiday) also `away` with `start` and `back` (since 7.64) |
 | `larder.get_expiring_medicines` | The same for medicines, household items with a date and vouchers, see [Medicines expiring](notifications.md#medicines-expiring) |
 | `larder.suggest_recipes` | [Recipe ideas](recipes.md#recipe-ideas) from what expires soon, from all or from selected containers |
 | `larder.get_statistics` | Eaten / thrown away, most frequent contents, storage time and current stock, see [Statistics](dashboard.md#statistics) |

@@ -21,6 +21,7 @@ from .entity import kind_of
 from .entries import entity_id_of
 from .errors import send_error
 from .estimate import MAX_DAYS, MIN_DAYS, async_get_estimator, features
+from .holiday import holiday_status
 from .household import hidden_areas
 from .journal import journal_user
 from .lending import async_lent_due
@@ -260,6 +261,7 @@ async def ws_settings(
             # 7.34 (Block 119): for the start page, without a request of its own
             "warranties": await async_ending(hass),
             **({"lent_due": lent} if (lent := await async_lent_due(hass, hidden_areas(hass, connection.user))) else {}),  # 7.60 (#514)
+            **({"holiday": away} if (away := holiday_status(hass)) else {}),  # 7.64 (#518)
             **({"claims_due": due} if (due := await async_claims_due(hass)) else {}),  # 7.43 (#497)
         },
     )

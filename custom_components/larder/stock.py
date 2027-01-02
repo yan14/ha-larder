@@ -122,6 +122,10 @@ def running_low(hass: HomeAssistant, stock: Stock, include_snoozed: bool = False
 async def async_check_running_low(hass: HomeAssistant, content: str | None = None) -> list[dict[str, Any]]:
     """Report products newly "running low" (event `larder_running_low`, once per product) and, if set,
     put them on the shopping list right away. Products that last again are reset."""
+    from .holiday import is_away  # noqa: PLC0415 - 7.64 (#518): on holiday it waits
+
+    if is_away(hass):
+        return []
     stock = hass.data.get(DOMAIN, {}).get(DATA_STOCK)
     if stock is None:
         return []
@@ -185,6 +189,10 @@ async def async_shop_product(hass: HomeAssistant, content: str) -> tuple[bool, s
 async def async_check_auto_reorder(hass: HomeAssistant) -> list[str]:
     """Buy again by consumption (5.2, #128): products switched on that run out within the lead time (forecast)
     go onto their shopping list before the minimum stock is reached – once until they were bought."""
+    from .holiday import is_away  # noqa: PLC0415 - 7.64 (#518): on holiday it waits
+
+    if is_away(hass):
+        return []
     stock = await async_get_stock(hass)
     lead = int(getattr(hass.data.get(DOMAIN, {}).get("estimator"), "stock_lead_days", 7) or 7)
     today = dt_util.now().date()

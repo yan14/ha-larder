@@ -144,6 +144,18 @@ export const STYLE = `
   .dialog .voicetry { display: flex; gap: 8px; }
   .dialog .voicetry input { flex: 1 1 auto; min-width: 0; }
   .dialog .voiceanswer { min-height: 1.4em; font-weight: 500; }
+  /* 7.64 (#518): holiday */
+  .holidaylist { margin: 0; }
+  .holidaylist > h3, .holidayneeded > h3 { margin: 0 0 6px; }
+  .holidayrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 0; border-top: 1px solid var(--divider-color); }
+  .holidayrow .text { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+  .holidayrow .sub, .holidayneeded .sub { color: var(--secondary-text-color); font-size: 13px; }
+  .holidayrow .tileacts { display: flex; flex-flow: row wrap; gap: 6px; }
+  .holidayrow .tileacts button { flex: none; width: auto; padding: 6px 10px; }
+  .holidayrow.done .name { text-decoration: line-through; color: var(--secondary-text-color); }
+  .holidayrow.done .tileacts { display: none; }
+  .holidayneeded { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .holidayneeded > p { margin: 0; }
   /* 7.63 (#517): the daily reminder, folds for what is rarely needed or reserved */
   .dialog .daily { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
   .dialog .daily > p { margin: 0; }

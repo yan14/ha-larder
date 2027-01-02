@@ -104,6 +104,9 @@ actions:
       days: "{{ days | int }}"
       include_expired: false
     response_variable: food
+  # 7.64 (#518): on holiday (entered in Larder) the reminder waits
+  - condition: template
+    value_template: "{{ manual or not food.away | default(false) }}"
   - if:
       - condition: template
         value_template: "{{ dish }}"

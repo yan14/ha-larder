@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.64.0
+
+Block 149: holiday (#518).
+
+- **🧳 Holiday:** under *More → Holiday* enter from when you are away and when you are back. Everyone in the household can do this. Nothing changes for anyone who enters no period.
+- **Before:** everything that expires until you are back, with *Used up*, *Freeze* and *Take along*, and recipes of your recipe book that use it up.
+- **Meanwhile:** reminders about dates, *Running low*, recurring purchases, buying again automatically, replacing and stocktakes wait. Recall warnings and “too warm” are still reported.
+- **Afterwards:** what has expired, and what the first days need, with one tap onto the shopping list. Enter once what you always need, such as milk and bread.
+- **Right consumption:** days away do not count, so that *lasts … more days* is right afterwards. A past holiday can be entered, too.
+- **Blueprints:** to keep quiet on holiday as well, import *expiring food*, *medicines*, *opened items*, *ending soon* and *morning briefing* once again. `larder.get_expiring` and `larder.get_expiring_medicines` additionally answer with `away` while you are away.
+
 ## 7.63.1
 
 - **🗄 Compartment suggestions in *Just put away*:** below the field are the compartments of the chosen place, the one where this product is or was last time first. Nothing is filled in until you tap it. When you choose another place, a compartment that is not used there is cleared.

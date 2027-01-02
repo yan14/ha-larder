@@ -56,7 +56,7 @@ const TEXT = {
       putaway: "Scannen, Bon, Foto oder von Hand", "putaway-list": "Was zuletzt dazukam, prüfen und ergänzen", "photo-check": "Was die KI auf Fotos schon kennt",
       leftovers: "In Behälter, Beutel oder Box, mit Datum", stocktake: "Prüfen, ob alles noch da ist", batch: "Ein Gericht auf mehrere Behälter verteilen", cards: "Barcodes für die Kasse", season: "Was gerade reif ist",
       labels: "QR-Etiketten auf Bögen", "contents-print": "Liste, was in Truhe oder Schrank liegt", "week-print": "Essensplan auf Papier",
-      batteries: "Akkus und Batterien in deinen Geräten", lent: "Behälter und Geräte, die bei anderen sind: an wen, seit wann, zurück bis", appliances: "Garantie, Rechnung, Anleitung", pets: "Wie lange das Futter reicht",
+      batteries: "Akkus und Batterien in deinen Geräten", holiday: "Wann niemand da ist: was vorher weg muss, Ruhe währenddessen, Einkauf danach", lent: "Behälter und Geräte, die bei anderen sind: an wen, seit wann, zurück bis", appliances: "Garantie, Rechnung, Anleitung", pets: "Wie lange das Futter reicht",
       stock: "Alle Produkte mit Menge, Mindestbestand und Preis", stats: "Verbraucht, weggeworfen, ausgegeben", journal: "Wer hat was wann entnommen", people: "Wem etwas gehört", freezer: "Was wie lange eingefroren ist",
       rescue: "Was diese Woche weg muss, einplanen oder einfrieren", supply: "Reicht der Vorrat für den Notfall?", datacare: "Fehlende Angaben nachtragen",
       "label-print": "Etiketten auf dem eigenen Drucker", quick: "Scannen per Widget, Kurzbefehl oder NFC", notify: "Täglich, was abläuft", voice: "Was du Assist sagen kannst", kitchen: "Große Ansicht für das Tablet an der Wand",
@@ -65,7 +65,7 @@ const TEXT = {
       grocy: "Vorrat aus Grocy holen", how: "Behälter, Beutel, Packung: was ist was", "start-setup": "Was dort steht und in welcher Reihenfolge",
     },
     // 7.58 (#512): words one looks for that are not on the page
-    words: {"lent": "ausgeliehen leihen borgen nachbar oma zurück", "journal": "rückgängig zurück undo buchung verlauf", "how": "hilfe anleitung erklärung unterschied", "start-setup": "ausblenden reihenfolge sortieren", "stats": "teurer billiger preis budget ziel geld kalorien", "pets": "katze hund futter tier", "notify": "bescheid push nachricht erinnerung handy knapp warnung", "sections": "geschäft laden supermarkt abteilung reihenfolge", "equipment": "backofen pizzaofen grill auflaufform", "batteries": "fernbedienung akku", "settings": "einstellung bald ablaufend tage", "quick": "kamera scannen sticker", "data": "backup sicherung csv excel", "people": "person familie partner", "appliances": "staubsauger waschmaschine garantie beleg"},
+    words: {"holiday": "urlaub reise verreisen ferien abwesend pause weg", "lent": "ausgeliehen leihen borgen nachbar oma zurück", "journal": "rückgängig zurück undo buchung verlauf", "how": "hilfe anleitung erklärung unterschied", "start-setup": "ausblenden reihenfolge sortieren", "stats": "teurer billiger preis budget ziel geld kalorien", "pets": "katze hund futter tier", "notify": "bescheid push nachricht erinnerung handy knapp warnung", "sections": "geschäft laden supermarkt abteilung reihenfolge", "equipment": "backofen pizzaofen grill auflaufform", "batteries": "fernbedienung akku", "settings": "einstellung bald ablaufend tage", "quick": "kamera scannen sticker", "data": "backup sicherung csv excel", "people": "person familie partner", "appliances": "staubsauger waschmaschine garantie beleg"},
   },
   en: {
     take: "📤 Take out",
@@ -115,7 +115,7 @@ const TEXT = {
       putaway: "Scan, receipt, photo or by hand", "putaway-list": "Check and complete what came in last", "photo-check": "What the AI already knows from photos",
       leftovers: "Into a container, bag or box, with a date", stocktake: "Check that everything is still there", batch: "Split one dish over several containers", cards: "Barcodes for the checkout", season: "What is ripe right now",
       labels: "QR labels on sheets", "contents-print": "List of what is in the freezer or cupboard", "week-print": "Meal plan on paper",
-      batteries: "Batteries in your devices", lent: "Containers and appliances that are with others: to whom, since when, back by", appliances: "Warranty, invoice, manual", pets: "How long the food lasts",
+      batteries: "Batteries in your devices", holiday: "When nobody is at home: what has to go before, quiet meanwhile, shopping afterwards", lent: "Containers and appliances that are with others: to whom, since when, back by", appliances: "Warranty, invoice, manual", pets: "How long the food lasts",
       stock: "All products with amount, minimum and price", stats: "Used up, thrown away, spent", journal: "Who took what and when", people: "What belongs to whom", freezer: "What has been frozen for how long",
       rescue: "Plan or freeze what has to go this week", supply: "Is the stock enough for an emergency?", datacare: "Fill in what is missing",
       "label-print": "Labels on your own printer", quick: "Scan by widget, shortcut or NFC", notify: "What expires, every day", voice: "What you can say to Assist", kitchen: "Large view for the tablet on the wall",
@@ -124,7 +124,7 @@ const TEXT = {
       grocy: "Take over your stock from Grocy", how: "Container, bag, pack: which is which", "start-setup": "What stands there and in which order",
     },
     // 7.58 (#512): words one looks for that are not on the page
-    words: {"lent": "borrow lend loan neighbour grandma return", "journal": "undo revert booking history", "how": "help guide explain difference", "start-setup": "hide order sort", "stats": "dearer expensive price budget goal money calories", "pets": "cat dog food animal", "notify": "tell push message reminder phone low warning", "sections": "shop store supermarket aisle order", "equipment": "oven pizza oven grill baking dish", "batteries": "remote control rechargeable", "settings": "settings expiring days", "quick": "camera scan sticker", "data": "backup csv excel", "people": "person family partner", "appliances": "vacuum washing machine warranty receipt"},
+    words: {"holiday": "vacation trip travel away absent pause", "lent": "borrow lend loan neighbour grandma return", "journal": "undo revert booking history", "how": "help guide explain difference", "start-setup": "hide order sort", "stats": "dearer expensive price budget goal money calories", "pets": "cat dog food animal", "notify": "tell push message reminder phone low warning", "sections": "shop store supermarket aisle order", "equipment": "oven pizza oven grill baking dish", "batteries": "remote control rechargeable", "settings": "settings expiring days", "quick": "camera scan sticker", "data": "backup csv excel", "people": "person family partner", "appliances": "vacuum washing machine warranty receipt"},
   },
   fr: {
     take: "📤 Prendre",
@@ -174,7 +174,7 @@ const TEXT = {
       putaway: "Scanner, ticket, photo ou à la main", "putaway-list": "Vérifier et compléter les derniers ajouts", "photo-check": "Ce que l’IA reconnaît déjà sur les photos",
       leftovers: "En contenant, sachet ou bac, avec une date", stocktake: "Vérifier que tout est encore là", batch: "Répartir un plat dans plusieurs contenants", cards: "Codes-barres pour la caisse", season: "Ce qui est mûr en ce moment",
       labels: "Étiquettes QR sur planches", "contents-print": "Liste du contenu du congélateur ou du placard", "week-print": "Le menu sur papier",
-      batteries: "Les piles de vos appareils", lent: "Contenants et appareils qui sont chez d'autres : à qui, depuis quand, retour", appliances: "Garantie, facture, notice", pets: "Combien de temps dure la nourriture",
+      batteries: "Les piles de vos appareils", holiday: "Quand personne n'est là : ce qui doit partir avant, le calme pendant, les courses après", lent: "Contenants et appareils qui sont chez d'autres : à qui, depuis quand, retour", appliances: "Garantie, facture, notice", pets: "Combien de temps dure la nourriture",
       stock: "Tous les produits avec quantité, minimum et prix", stats: "Consommé, jeté, dépensé", journal: "Qui a pris quoi et quand", people: "Ce qui appartient à qui", freezer: "Ce qui est congelé et depuis quand",
       rescue: "Prévoir ou congeler ce qui doit partir cette semaine", supply: "Le stock suffit-il en cas d’urgence ?", datacare: "Compléter ce qui manque",
       "label-print": "Étiquettes sur votre imprimante", quick: "Scanner par widget, raccourci ou NFC", notify: "Chaque jour, ce qui expire", voice: "Ce que vous pouvez dire à Assist", kitchen: "Grande vue pour la tablette au mur",
@@ -183,7 +183,7 @@ const TEXT = {
       grocy: "Reprendre le stock de Grocy", how: "Contenant, sachet, paquet : lequel est lequel", "start-setup": "Ce qui s'y trouve et dans quel ordre",
     },
     // 7.58 (#512): words one looks for that are not on the page
-    words: {"lent": "prêter emprunter voisin mamie retour", "journal": "annuler réservation historique", "how": "aide mode d'emploi différence", "start-setup": "masquer ordre trier", "stats": "cher prix budget objectif argent calories", "pets": "chat chien nourriture animal", "notify": "prévenir push message rappel téléphone alerte", "sections": "magasin supermarché rayon ordre", "equipment": "four pizza gril plat", "batteries": "télécommande accu", "settings": "réglages péremption jours", "quick": "caméra scanner autocollant", "data": "sauvegarde csv excel", "people": "personne famille partenaire", "appliances": "aspirateur lave-linge garantie ticket"},
+    words: {"holiday": "voyage absence partir pause congés", "lent": "prêter emprunter voisin mamie retour", "journal": "annuler réservation historique", "how": "aide mode d'emploi différence", "start-setup": "masquer ordre trier", "stats": "cher prix budget objectif argent calories", "pets": "chat chien nourriture animal", "notify": "prévenir push message rappel téléphone alerte", "sections": "magasin supermarché rayon ordre", "equipment": "four pizza gril plat", "batteries": "télécommande accu", "settings": "réglages péremption jours", "quick": "caméra scanner autocollant", "data": "sauvegarde csv excel", "people": "personne famille partenaire", "appliances": "aspirateur lave-linge garantie ticket"},
   },
   nl: {
     take: "📤 Uitnemen",
@@ -233,7 +233,7 @@ const TEXT = {
       putaway: "Scannen, bon, foto of met de hand", "putaway-list": "Controleren en aanvullen wat er laatst bij kwam", "photo-check": "Wat de AI al van foto's kent",
       leftovers: "In een bak, zak of doos, met datum", stocktake: "Kijken of alles er nog is", batch: "Een gerecht over meer bakken verdelen", cards: "Barcodes voor de kassa", season: "Wat nu rijp is",
       labels: "QR-etiketten op vellen", "contents-print": "Lijst van wat in de vriezer of kast ligt", "week-print": "Weekmenu op papier",
-      batteries: "Batterijen in je apparaten", lent: "Dozen en apparaten die bij anderen zijn: aan wie, sinds wanneer, terug vóór", appliances: "Garantie, factuur, handleiding", pets: "Hoe lang het voer meegaat",
+      batteries: "Batterijen in je apparaten", holiday: "Wanneer er niemand thuis is: wat vooraf op moet, rust ondertussen, boodschappen erna", lent: "Dozen en apparaten die bij anderen zijn: aan wie, sinds wanneer, terug vóór", appliances: "Garantie, factuur, handleiding", pets: "Hoe lang het voer meegaat",
       stock: "Alle producten met aantal, minimum en prijs", stats: "Opgebruikt, weggegooid, uitgegeven", journal: "Wie wat wanneer heeft gepakt", people: "Wat van wie is", freezer: "Wat hoe lang is ingevroren",
       rescue: "Wat deze week weg moet, plannen of invriezen", supply: "Is de voorraad genoeg voor nood?", datacare: "Aanvullen wat ontbreekt",
       "label-print": "Etiketten op je eigen printer", quick: "Scannen met widget, opdracht of NFC", notify: "Elke dag wat verloopt", voice: "Wat je tegen Assist kunt zeggen", kitchen: "Groot beeld voor de tablet aan de muur",
@@ -242,7 +242,7 @@ const TEXT = {
       grocy: "Voorraad uit Grocy overnemen", how: "Doos, zak, pak: wat is wat", "start-setup": "Wat daar staat en in welke volgorde",
     },
     // 7.58 (#512): words one looks for that are not on the page
-    words: {"lent": "lenen geleend buren oma terug", "journal": "ongedaan boeking geschiedenis", "how": "hulp uitleg verschil", "start-setup": "verbergen volgorde sorteren", "stats": "duurder prijs budget doel geld calorieën", "pets": "kat hond voer dier", "notify": "melden push bericht herinnering telefoon waarschuwing", "sections": "winkel supermarkt afdeling volgorde", "equipment": "oven pizzaoven grill ovenschaal", "batteries": "afstandsbediening accu", "settings": "instellingen houdbaar dagen", "quick": "camera scannen sticker", "data": "back-up csv excel", "people": "persoon familie partner", "appliances": "stofzuiger wasmachine garantie bon"},
+    words: {"holiday": "reis afwezig weg pauze", "lent": "lenen geleend buren oma terug", "journal": "ongedaan boeking geschiedenis", "how": "hulp uitleg verschil", "start-setup": "verbergen volgorde sorteren", "stats": "duurder prijs budget doel geld calorieën", "pets": "kat hond voer dier", "notify": "melden push bericht herinnering telefoon waarschuwing", "sections": "winkel supermarkt afdeling volgorde", "equipment": "oven pizzaoven grill ovenschaal", "batteries": "afstandsbediening accu", "settings": "instellingen houdbaar dagen", "quick": "camera scannen sticker", "data": "back-up csv excel", "people": "persoon familie partner", "appliances": "stofzuiger wasmachine garantie bon"},
   },
 };
 

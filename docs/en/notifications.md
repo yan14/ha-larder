@@ -87,7 +87,7 @@ Since 7.63, for everyone in the household, also without administrator rights:
 
 It names what expires soon, what has expired and what has to thaw, with buttons to the recipes and the dashboard. With nothing to say, there is no message. How many days ahead count is in the settings under *Expiring soon*. Was Home Assistant off at the chosen time, the message follows up to three hours later.
 
-Untick it to switch it off. Each phone has a time of its own, ten phones at most.
+During an entered [holiday](stock.md#holiday) it waits. Untick it to switch it off. Each phone has a time of its own, ten phones at most.
 
 If you already have an automation made from the blueprint below, Larder names it here, so that the message does not come twice. Larder cannot see whether it reaches your phone.
 

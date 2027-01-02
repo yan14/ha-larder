@@ -554,6 +554,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     domain_data = hass.data.setdefault(DOMAIN, {})
     if domain_data.get(DATA_SERVICE_REGISTERED):
         return
+    from .holiday import away_info  # noqa: PLC0415 - avoids an import cycle
 
     async def handle(call: ServiceCall) -> dict[str, Any]:
         from .notify_actions import item_actions  # noqa: PLC0415
@@ -620,6 +621,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             "speech": speech,
             "labels": {**pick(LABELS, language), "thawed": thaw_button, "started": start_button},
             "language": lang_code(language),  # 7.47 (#500): for texts of a blueprint
+            **away_info(hass),  # 7.64 (#518)
         }
 
     async def handle_medicines(call: ServiceCall) -> dict[str, Any]:
@@ -638,6 +640,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             "summary_short": build_summary(items, language, medicines=True, short=True),
             "speech": build_speech(items, language, medicines=True),
             "days": call.data.get("days") or soon_days(hass, "medicine"),
+            **away_info(hass),  # 7.64 (#518)
         }
 
     hass.services.async_register(

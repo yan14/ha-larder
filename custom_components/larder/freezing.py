@@ -60,11 +60,11 @@ def _row(hass: HomeAssistant, cc: str, content: str) -> shelf_life.Entry | None:
     return shelf_life.entry_by_id(row) or shelf_life.find_entry(content)
 
 
-def freezable(hass: HomeAssistant, item: dict[str, Any]) -> bool:
-    """In the fridge (or 0 °C), expiring within FREEZE_DAYS days, and the table has a freezer value."""
+def freezable(hass: HomeAssistant, item: dict[str, Any], days: int = FREEZE_DAYS) -> bool:
+    """In the fridge (or 0 °C), expiring within `days` days, and the table has a freezer value."""
     left = item.get("days_left")
     content = (item.get("content") or "").strip()
-    if not content or left is None or not 0 <= left <= FREEZE_DAYS or item.get("frozen") or not item.get("cc"):
+    if not content or left is None or not 0 <= left <= days or item.get("frozen") or not item.get("cc"):
         return False
     context = storage_context(hass, item["cc"])
     storage = shelf_life.classify_storage(context.area_name, None, context.label_texts, context.storage_hint)
