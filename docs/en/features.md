@@ -106,6 +106,7 @@ More: [Larder by voice](voice.md#larder-by-voice)
 
 ## 🔔 Notifications and automations
 
+- **⏰ [daily reminder without a blueprint](notifications.md#without-a-blueprint)**: choose a phone and a time, done
 - [blueprints](notifications.md#notifications-which-blueprint-for-what) for the daily summary, alerts, reviews, what ends soon, a morning announcement, the fridge door and more
 - fixed links for widget, shortcut and NFC tag (tag on the fridge → put away)
 - [too warm or a power cut](notifications.md#too-warm-and-power-cut): what can stay, what to use today and what to throw away

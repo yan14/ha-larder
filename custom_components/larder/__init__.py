@@ -38,6 +38,7 @@ from .const import (
 from .content_photo import async_setup_content_photo
 from .cooking import async_setup_cooking_websocket
 from .cooking_mode import async_setup_cooking_mode, get_cooking
+from .daily_reminder import async_setup_daily_reminder, async_stop_daily_reminder
 from .datacare import async_setup_datacare_websocket
 from .date_photo import async_setup_date_photo
 from .devices import async_invalidate_entries, async_note_entry, device_of
@@ -211,6 +212,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
     async_setup_freezing_websocket(hass)
     async_setup_rescue_service(hass)
     async_setup_low_alerts(hass)  # 7.55 (#509)
+    await async_setup_daily_reminder(hass)  # 7.63 (#517)
     async_setup_page_settings(hass)  # 7.55 (#509)
     async_setup_meal_today_service(hass)  # 6.14 (#187)
     async_setup_order(hass)
@@ -329,6 +331,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: LarderConfigEntry) -> b
         async_stop_sensors(hass)
         async_stop_tidy(hass)
         async_stop_lending(hass)
+        async_stop_daily_reminder(hass)
     return unloaded
 
 

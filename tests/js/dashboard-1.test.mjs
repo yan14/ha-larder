@@ -903,7 +903,7 @@ test("export and import: signed downloads and importing the estimates", async ()
   pickFile("kein json");
   await flush();
   await flush();
-  assert.equal(form.querySelector(".error").textContent, "Das ist keine Datei mit Larder-Schätzungen.");
+  assert.equal(form.querySelector(".error").textContent, "Das ist keine Datei mit Haltbarkeiten aus Larder.");
 });
 
 test("statistics: via the menu, change the period, empty history", async () => {

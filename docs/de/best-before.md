@@ -6,7 +6,7 @@
 - **[Die Tabelle](#die-tabelle)**: [Das MHD ist kein Wegwerfdatum](#das-mhd-ist-kein-wegwerfdatum) · [Welche Zeile zählt](#welche-zeile-zählt)
 - **[KI (optional)](#ki-optional)**: [Wer die KI nutzen darf](#wer-die-ki-nutzen-darf)
 - **[Benutzen](#benutzen)**
-- **[Gemerkte Schätzungen verwalten](#gemerkte-schätzungen-verwalten)**
+- **[Gemerkte Haltbarkeiten verwalten](#gemerkte-haltbarkeiten-verwalten)**
 - **[MHD kurz erklärt](#mhd-kurz-erklärt)**
 - **[Weniger wegwerfen](#weniger-wegwerfen)**
 - **[Sicher lagern: Verbrauchsdatum, aufgetaut, nicht wieder einfrieren](#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)**
@@ -39,7 +39,7 @@ So wird ein Behälter zugeordnet:
 
 **Eigene Lagerdauer (seit 5.8).** Für Selbstgemachtes oder Eingemachtes (Omas Marmelade) hat die Produktansicht **📦 Eigene Lagerdauer (Tage)** für Kühlschrank, Gefrierschrank und Vorrat – auch für Dinge, die nur in Behältern liegen. Sie gilt für **genau dieses Produkt** an dieser Art von Ort (das 0-Grad-Fach nimmt den Kühlschrank-Wert), vor der Tabelle; der Tipp sagt *Eigene Lagerdauer*.
 
-**Quellen (seit 5.6).** Jede Zeile nennt, woher ihre Werte kommen; Tipp und [gemerkte Schätzungen](#gemerkte-schätzungen-verwalten) zeigen es an: die **USDA-FSIS Cold Food Storage Chart** (Gerichte und Reste, Suppen, fertige Salate, Fleisch, Geflügel, Fisch, Aufschnitt, rohe Bratwurst, Speck, Eier), der **USDA FoodKeeper** (Milch, Joghurt, Sahne, Butter, Käse, Saft, Salat, Pilze, Soßen und Marmelade) und **Lagertabellen der US-Extension-Dienste auf USDA-Basis** (Beeren, Zitrusfrüchte, Äpfel, Kartoffeln und Zwiebeln, getrocknete Hülsenfrüchte, Wild). Seit 5.7 auch deutsche Verbraucherinfos: gekochter Reis 1 Tag im Kühlschrank (Verbraucherzentrale / DGE, wegen *Bacillus cereus*), Eier nach FSIS und Verbraucherzentrale (MHD 28 Tage nach dem Legen, einmal gekühlt gekühlt lassen). Bei einer Spanne gilt der untere Wert, z. B. Steak 3 Tage im Kühlschrank (FSIS: 3 bis 5) und 4 Monate eingefroren (4 bis 12). Zeilen ohne bestätigte Quelle (z. B. Brot, Kuchen, Nudeln, Kaffee, Gewürze) sagen das: *ohne bestätigte Quelle – vorsichtige Schätzung von Larder*. Das 0-Grad-Fach hat keine eigene Quelle und bekommt etwas mehr als der Kühlschrank.
+**Quellen (seit 5.6).** Jede Zeile nennt, woher ihre Werte kommen; Tipp und [gemerkte Haltbarkeiten](#gemerkte-haltbarkeiten-verwalten) zeigen es an: die **USDA-FSIS Cold Food Storage Chart** (Gerichte und Reste, Suppen, fertige Salate, Fleisch, Geflügel, Fisch, Aufschnitt, rohe Bratwurst, Speck, Eier), der **USDA FoodKeeper** (Milch, Joghurt, Sahne, Butter, Käse, Saft, Salat, Pilze, Soßen und Marmelade) und **Lagertabellen der US-Extension-Dienste auf USDA-Basis** (Beeren, Zitrusfrüchte, Äpfel, Kartoffeln und Zwiebeln, getrocknete Hülsenfrüchte, Wild). Seit 5.7 auch deutsche Verbraucherinfos: gekochter Reis 1 Tag im Kühlschrank (Verbraucherzentrale / DGE, wegen *Bacillus cereus*), Eier nach FSIS und Verbraucherzentrale (MHD 28 Tage nach dem Legen, einmal gekühlt gekühlt lassen). Bei einer Spanne gilt der untere Wert, z. B. Steak 3 Tage im Kühlschrank (FSIS: 3 bis 5) und 4 Monate eingefroren (4 bis 12). Zeilen ohne bestätigte Quelle (z. B. Brot, Kuchen, Nudeln, Kaffee, Gewürze) sagen das: *ohne bestätigte Quelle – vorsichtige Schätzung von Larder*. Das 0-Grad-Fach hat keine eigene Quelle und bekommt etwas mehr als der Kühlschrank.
 
 **Dosen, Gläser, H-Milch und Trockenes (seit 7.29).** *Gehackte Tomaten*, *Kidneybohnen*, *Mais (Dose)*, *Apfelmus*, *H-Milch*, *Pilze getrocknet*, *Tütensuppe* und *Knäckebrot* haben eigene Zeilen. Larder erkennt sie am Namen (auch an *Dose*, *im Glas*, *H-*, *haltbar*, *getrocknet*) oder an der Kategorie aus Open Food Facts. Geschlossen im Vorrat: Gemüse, Fleisch und Suppen 2 Jahre, Tomaten und Obst 1 Jahr, H-Milch 90 Tage. Geöffnet im Kühlschrank: 3 bis 5 Tage. Umgefüllt in einen Behälter oder angebrochen schätzt Larder dafür im Vorratsschrank kein Datum – das hält nur in der geschlossenen Packung. Das aufgedruckte MHD geht immer vor; gesetzte Daten, eigene Werte und von Hand gewählte Zeilen bleiben.
 
@@ -119,7 +119,9 @@ Das Ergebnis enthält `best_before`, `days`, `tip` (ein kurzer Lagertipp), `sour
 
 **Grenzen für KI-Werte.** Eine reine KI-Schätzung wird je Lagerort begrenzt (Kühlschrank 60 Tage, 0-°C-Fach 90 Tage, Gefrierschrank 18 Monate, Vorrat 3 Jahre, unbekannter Ort 1 Jahr); der Tipp nennt die Begrenzung. KI-Schätzungen, die du nie korrigiert hast, werden nach 12 Monaten neu abgefragt (ist die KI nicht erreichbar, gilt der alte Wert weiter). Tabellenwerte und deine eigenen Korrekturen werden durch diese Vorgaben nie begrenzt oder erneuert. Eine eigene Grenze pro Ort setzt du im [Orts-Label](areas.md#vorlage-für-das-bereichs-label) (`Max storage: 3 years`); sie gilt für Tabellen- und KI-Werte.
 
-## Gemerkte Schätzungen verwalten
+<a id="gemerkte-schätzungen-verwalten"></a>
+
+## Gemerkte Haltbarkeiten verwalten
 
 Administratoren öffnen die Liste im Dashboard über **Mehr → 🧠 Haltbarkeiten (gelernt)**. Sie listet alles, was für eine Kombination aus Inhalt, Ort und Vakuum gemerkt ist, samt Quelle (Tabelle, KI oder von dir korrigiert mit ursprünglicher Quelle). Dort kannst du
 
@@ -127,7 +129,7 @@ Administratoren öffnen die Liste im Dashboard über **Mehr → 🧠 Haltbarkeit
 - einen Eintrag **löschen**; die nächste Schätzung für diese Kombination wird dann neu berechnet (Tabelle oder KI),
 - einen **eigenen Eintrag** für eine Kombination aus Inhalt, Ort und Vakuum hinzufügen.
 
-**Vorschläge aus dem Verlauf.** Larder vergleicht die gemerkten Schätzungen mit dem, was wirklich passiert ist (letzte 12 Monate, aus dem [Verlauf](dashboard.md#export-und-import)):
+**Vorschläge aus dem Verlauf.** Larder vergleicht die gemerkten Haltbarkeiten mit dem, was wirklich passiert ist (letzte 12 Monate, aus dem [Verlauf](dashboard.md#export-und-import)):
 
 - mindestens zweimal **vor** dem MHD weggeworfen (und nie spät noch gegessen) → Vorschlag **kürzer**, so lange es wirklich gehalten hat (Median, abgerundet),
 - mindestens zweimal **deutlich nach** dem MHD (2 Tage oder mehr) noch gegessen und nie vorher weggeworfen → Vorschlag **länger**, die kürzeste dieser Lagerzeiten, höchstens das Doppelte des bisherigen Werts.

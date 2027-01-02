@@ -2,12 +2,12 @@
 
 [← Übersicht](../../README.de.md) · [🇬🇧 English](../en/notifications.md)
 
-Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Handys, schickt eine Testnachricht und richtet jede Nachricht mit wenigen Tipps ein. Für ein einzelnes Produkt braucht es nicht einmal das: [Bescheid sagen, wenn es knapp wird](#ein-einzelnes-produkt).
+Am schnellsten: **Mehr → 🔔 Benachrichtigungen**, Handy wählen, **⏰ Tägliche Erinnerung** einschalten, fertig ([mehr dazu](#ohne-blueprint)). Alle anderen Nachrichten richtest du dort mit wenigen Tipps ein. Auch ein einzelnes Produkt geht ohne Blueprint: [Bescheid sagen, wenn es knapp wird](#ein-einzelnes-produkt).
 
 <!-- toc -->
 - **[Benachrichtigungen: welcher Blueprint wofür?](#benachrichtigungen-welcher-blueprint-wofür)**
 - **[Drei für fast alles](#drei-für-fast-alles)**
-- **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Nur an die Person, die es betrifft](#nur-an-die-person-die-es-betrifft)
+- **[Tägliche Zusammenfassung](#tägliche-zusammenfassung)**: [Ohne Blueprint](#ohne-blueprint) · [Mit Blueprint](#mit-blueprint) · [Nur an die Person, die es betrifft](#nur-an-die-person-die-es-betrifft)
 - **[Bald leer und Rückrufe](#bald-leer-und-rückrufe)**: [Ein einzelnes Produkt](#ein-einzelnes-produkt)
 - **[Angebrochenes](#angebrochenes)**
 - **[Retten-Liste der Woche](#retten-liste-der-woche)**
@@ -27,7 +27,7 @@ Am schnellsten: **Mehr → 🔔 Benachrichtigungen** zeigt den Namen deines Hand
 
 | Blueprint | Schickt |
 |---|---|
-| [Tägliche Zusammenfassung](#tägliche-zusammenfassung) | was bald abläuft, auf Wunsch eine Push je Eintrag mit den Knöpfen **Verbraucht · Weggeworfen · MHD +2 Tage · Auf die Liste** (und **🧊 Einfrieren** für Einfrierbares), Rezeptideen, Sprachausgabe |
+| [Tägliche Zusammenfassung](#tägliche-zusammenfassung) (einfache Form seit 7.63 [ohne Blueprint](#ohne-blueprint)) | was bald abläuft, auf Wunsch eine Push je Eintrag mit den Knöpfen **Verbraucht · Weggeworfen · MHD +2 Tage · Auf die Liste** (und **🧊 Einfrieren** für Einfrierbares), Rezeptideen, Sprachausgabe |
 | **[Meldungen](#drei-für-fast-alles)** | alles, was Larder von selbst meldet: bald leer, Rückrufe, Batterien, Akkus, Wechsel, Budget, Inventur, zu warm; ein Schalter je Thema (seit 7.47) |
 | **[Was bald endet](#drei-für-fast-alles)** | Medikamente, Gutscheine, Garantien und auf Wunsch Angebrochenes in einer Nachricht (seit 7.47) |
 | **[Rückblicke](#drei-für-fast-alles)** | Woche, Monat und Jahr (seit 7.47) |
@@ -77,7 +77,23 @@ Seit 7.47 brauchst du für die meisten Benachrichtigungen nur noch vier Automati
 
 ## Tägliche Zusammenfassung
 
-Das mitgelieferte Blueprint schickt eine **tägliche Zusammenfassung** dessen, was bald abläuft. Läuft nichts ab, kommt nichts. Abgelaufene Behälter werden mit ihrem Namen und dem Hinweis **sollte geleert werden** genannt, damit du weißt, welche du ausräumen musst. Geschlossene Konserven und Trockenes heißen dagegen *oft noch gut – prüfen* ([warum](best-before.md#das-mhd-ist-kein-wegwerfdatum)). Behälter, die für ein [geplantes Gericht](meal-plan.md#wochenplan) aufgetaut werden müssen, kommen zuerst, mit dem Knopf **Aufgetaut**. Für diesen Knopf das Blueprint neu importieren.
+### Ohne Blueprint
+
+Seit 7.63, für alle im Haushalt, auch ohne Administratorrechte:
+
+1. **Mehr → 🔔 Benachrichtigungen** öffnen und dein Handy wählen.
+2. Bei **⏰ Tägliche Erinnerung** den Haken setzen und die Uhrzeit wählen. Sie ist sofort gespeichert.
+3. **🧪 Jetzt probieren** schickt die Nachricht gleich.
+
+Sie nennt, was bald abläuft, was abgelaufen ist und was aufgetaut werden muss, mit Knöpfen zu den Rezepten und zum Dashboard. Gibt es nichts zu sagen, kommt nichts. Wie viele Tage im Voraus gilt, steht in den Einstellungen unter *Läuft bald ab*. War Home Assistant zur gewählten Zeit aus, kommt die Nachricht bis zu drei Stunden später nach.
+
+Zum Ausschalten nimmst du den Haken wieder weg. Jedes Handy hat seine eigene Uhrzeit, höchstens zehn.
+
+Habt ihr schon eine Automation aus dem Blueprint unten, nennt Larder sie hier, damit die Nachricht nicht doppelt kommt. Ob sie dein Handy erreicht, kann Larder nicht sehen.
+
+### Mit Blueprint
+
+Der Blueprint kann mehr: Lautsprecher, Bewegungsmelder, Rezeptideen, eine Push je Eintrag mit Knöpfen oder nur an die Person, die es betrifft. Das mitgelieferte Blueprint schickt eine **tägliche Zusammenfassung** dessen, was bald abläuft. Läuft nichts ab, kommt nichts. Abgelaufene Behälter werden mit ihrem Namen und dem Hinweis **sollte geleert werden** genannt, damit du weißt, welche du ausräumen musst. Geschlossene Konserven und Trockenes heißen dagegen *oft noch gut – prüfen* ([warum](best-before.md#das-mhd-ist-kein-wegwerfdatum)). Behälter, die für ein [geplantes Gericht](meal-plan.md#wochenplan) aufgetaut werden müssen, kommen zuerst, mit dem Knopf **Aufgetaut**. Für diesen Knopf das Blueprint neu importieren.
 
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fexpiry_notification.yaml)
 
@@ -92,9 +108,9 @@ Das mitgelieferte Blueprint schickt eine **tägliche Zusammenfassung** dessen, w
 | **Time** und **Motion sensors** | Ohne Bewegungsmelder kommt die Zusammenfassung zur Uhrzeit. Mit Bewegungsmeldern (z. B. Küche) kommt sie bei der **ersten Bewegung nach dieser Uhrzeit**, einmal am Tag, und spätestens zur **Latest time**, falls niemand vorbeikam. |
 | **Days ahead**, **Include expired**, **Add recipe ideas** | Wie viele Tage im Voraus, ob schon Abgelaufenes mitkommt, und ob die KI Rezeptideen dazuschreibt. Rezeptideen brauchen die Integration *AI Task*; fällt die KI aus, kommt die Nachricht trotzdem. |
 
-**Am einfachsten:** **Mehr → 🔔 Benachrichtigungen** im Dashboard zeigt den Namen deines Handys zum Eintragen (`notify.mobile_app_…`), schickt eine Testnachricht und importiert jeden Blueprint mit einem Tipp. Blueprints importieren dürfen nur Administratoren; alle anderen sehen oben, was sie selbst tun können (Testnachricht, 👁 Produkt beobachten), und neben jedem Blueprint **📨 Admin fragen** – das schickt (Teilen-Menü des Handys) oder kopiert eine fertige Nachricht mit Import-Link und dem eigenen Handy. Die Namen der Optionen sind englisch (mit deutschem Zusatz bei den wichtigsten), die Nachrichten kommen in der Sprache von Home Assistant.
+**Einrichten:** **Mehr → 🔔 Benachrichtigungen** im Dashboard zeigt unter **Weitere Nachrichten** den Namen deines Handys zum Eintragen (`notify.mobile_app_…`), schickt eine Testnachricht und importiert jeden Blueprint mit einem Tipp. Blueprints importieren dürfen nur Administratoren; alle anderen sehen oben, was sie selbst tun können (tägliche Erinnerung, Testnachricht, 👁 Produkt beobachten), und neben jedem Blueprint **📨 Admin fragen** – das schickt (Teilen-Menü des Handys) oder kopiert eine fertige Nachricht mit Import-Link und dem eigenen Handy. Die Namen der Optionen sind englisch (mit deutschem Zusatz bei den wichtigsten), die Nachrichten kommen in der Sprache von Home Assistant.
 
-**Ohne Blueprint:** Der Service `larder.get_expiring` liefert dieselben Daten für eigene Automationen:
+**Eigene Automation:** Der Service `larder.get_expiring` liefert dieselben Daten für eigene Automationen:
 
 ```yaml
 action: larder.get_expiring

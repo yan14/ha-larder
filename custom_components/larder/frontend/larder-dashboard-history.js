@@ -174,7 +174,8 @@ export function installHistory(Dashboard, { el, DOMAIN, money }) {
       const own = res.own || {};
       const box = el("section", "stockitem");
       box.dataset.role = "product-own";
-      box.append(...this._ownValues({ name, kind: "pack", opened_after: own.opened_after, storage_days: own.storage_days }, () => this.openProduct(name)));
+      const values = { name, kind: "pack", opened_after: own.opened_after, storage_days: own.storage_days };
+      box.append(this.rareFold(values, this._ownValues(values, () => this.openProduct(name)))); // 7.63 (#517)
       parts.push(box);
     }
     if (this.productStore && !(res.product && res.product.leisure)) parts.push(await this.productStore(name, res.always_store)); // 7.61 (#515)

@@ -42,7 +42,7 @@ Wo finde ich was, und wer darf was? Die Details stehen auf den verlinkten Seiten
 | sehen, was angebrochen ist und wie lange es noch hält | **Start → 🔓 Angebrochen** (*seit … angebrochen*), die Karte zeigt *nach dem Öffnen … haltbar* ([Angebrochene Packungen](stock.md#angebrochene-packungen)); wöchentlich per [Angebrochenes](notifications.md#angebrochenes) |
 | eintragen, wie viel noch drin ist, oder eine Packung wiegen (Leergewicht, Waage, Mindestmenge in Gramm) | **⚖ Gewicht** auf der Karte ([Füllstand und Gewichte](stock.md#füllstand-und-gewichte)) |
 | das MHD fotografieren statt tippen | beim Einräumen **Preis/MHD → 📷** ✨ |
-| eine eigene Haltbarkeit für ein Produkt festlegen | **Mehr → 🧠 Haltbarkeiten (gelernt)** 🔑 oder in der Produktansicht; alle Wege: [Gemerkte Schätzungen](best-before.md#gemerkte-schätzungen-verwalten) |
+| eine eigene Haltbarkeit für ein Produkt festlegen | **Mehr → 🧠 Haltbarkeiten (gelernt)** 🔑 oder in der Produktansicht; alle Wege: [Gemerkte Haltbarkeiten](best-before.md#gemerkte-haltbarkeiten-verwalten) |
 | wissen, was aufgetaut ist und nicht wieder eingefroren werden darf | Karte und Startseite zeigen **aufgetaut** ([Sicher lagern](best-before.md#sicher-lagern-verbrauchsdatum-aufgetaut-nicht-wieder-einfrieren)) |
 | Reste einlagern (auch ohne Rezept) | **Start → 🥡 Reste einlagern** oder **Mehr → 🥡 Reste einlagern**: eintragen, was übrig ist, dann einen leeren Behälter, **🥡 Neuer Behälter**, **🛍 In einen Beutel** oder **📦 In eine Box (ohne Etikett)** – Inhalt *Gulasch (Rest vom …)* und das kurze Reste-MHD sind vorbelegt; nach **🍳 Gekocht** fragt Larder von selbst |
 | mehrere Sachen auf einmal auf die Liste setzen | eine Liste (eine Zeile pro Produkt) ins Feld **Auf die Liste …** einfügen ([kurz erklärt](shopping.md#einkaufsliste-kurz-erklärt)) |
@@ -104,12 +104,12 @@ Feste Links öffnen Larder direkt im richtigen Schritt – ein Tipp statt vier. 
 | Beutel, Packungen, Haushaltsartikel, Medikamente, Gutscheine anlegen | ✓ | |
 | Behälter anlegen, einer Behälter einen Tag geben | | ✓ |
 | Fächer mit Tags verknüpfen, Etiketten drucken | ✓ | |
-| Serien-Scan, Gutscheine umräumen, gemerkte Schätzungen, Export und Import, Einstellungen | | ✓ |
+| Serien-Scan, Gutscheine umräumen, gemerkte Haltbarkeiten, Export und Import, Einstellungen | | ✓ |
 | Lagerung der Orte, eigene Abteilungen, Einkaufsliste in den ersten Schritten wählen | | ✓ |
 | Journal lesen / eine Buchung rückgängig machen | ✓ | ✓ (rückgängig) |
 | KI-Funktionen (Rezeptideen, Kassenbon, Einkaufsfoto, MHD, Inhalt und Gutschein vom Foto) | ✓ mit [*KI für alle im Haushalt*](best-before.md#wer-die-ki-nutzen-darf) | ✓ (mit *AI Task*) |
 | Rezepte ins Rezeptbuch (auch aus Foto, PDF oder Link), gelernte Haltbarkeiten | | ✓ |
-| Benachrichtigungen: Testnachricht, Produkt beobachten / Blueprints importieren | ✓ (📨 *Admin fragen* für den Rest) | ✓ |
+| Benachrichtigungen: tägliche Erinnerung, Testnachricht, Produkt beobachten / Blueprints importieren | ✓ (📨 *Admin fragen* für den Rest) | ✓ |
 | Gutschein-Codes | | ✓ |
 
 ## Funktionen ausblenden

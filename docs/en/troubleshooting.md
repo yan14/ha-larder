@@ -17,7 +17,7 @@ When something does not work, how to report a bug and where your data is.
 
 **Warnings in the Home Assistant log.** *Updating state for date.… (…LarderBestBefore) took 2.4 seconds. Please create a bug report* means: Home Assistant measured updating an entity as slow. Your data is not affected, Home Assistant only paused for a moment. If it happens once (e.g. right after a restart while the system is busy), you can ignore it; if it happens often, open an issue. Since 7.14 Larder also writes a line of its own for a slow best-before entity (*Attributes of date.… took … s (now: storage … ms, use_by … ms)*) – please include it.
 
-**Download diagnostics.** ⋮ on the entry of a container or pack under Settings → Devices & services → Larder → **Download diagnostics** collects the settings, the entry and its entities (without the secret webhook ID and without remembered estimates).
+**Download diagnostics.** ⋮ on the entry of a container or pack under Settings → Devices & services → Larder → **Download diagnostics** collects the settings, the entry and its entities (without the secret webhook ID and without remembered shelf lives).
 
 **Reporting a bug.** On [GitHub → Issues](https://github.com/yan14/ha-larder/issues): the Larder version, what you did, what happened, the lines from the log and – for a single entry – the diagnostics.
 
@@ -31,7 +31,7 @@ When something does not work, how to report a bug and where your data is.
 
 ## Your data
 
-Everything is stored locally in Home Assistant (`.storage/larder.*` and the entities). Larder only goes online for: barcodes (Open Food Facts and its sister databases), price estimates ([Open Prices](https://prices.openfoodfacts.org)) and recall warnings (lebensmittelwarnung.de); only what you give [back to the community](#back-to-the-community) yourself is sent. The **AI** is optional and goes through Home Assistant's *AI Task* integration with the provider you chose: recipe ideas get contents, quantities, days left and places; photos (recipe, receipt, date, voucher) are sent once and deleted right away. **More → 📦 Export and import** exports the inventory and the history as CSV and backs up the remembered estimates.
+Everything is stored locally in Home Assistant (`.storage/larder.*` and the entities). Larder only goes online for: barcodes (Open Food Facts and its sister databases), price estimates ([Open Prices](https://prices.openfoodfacts.org)) and recall warnings (lebensmittelwarnung.de); only what you give [back to the community](#back-to-the-community) yourself is sent. The **AI** is optional and goes through Home Assistant's *AI Task* integration with the provider you chose: recipe ideas get contents, quantities, days left and places; photos (recipe, receipt, date, voucher) are sent once and deleted right away. **More → 📦 Export and import** exports the inventory and the history as CSV and backs up the remembered shelf lives.
 
 ## Back to the community
 

@@ -591,8 +591,14 @@ export function installView(Dashboard, { el, DOMAIN, countText, texts, saveOptio
     this._drawMore = () => {
       const q = (this._moreQuery || "").trim().toLocaleLowerCase();
       if (q) {
-        const hits = all.filter(([role, label, , , own]) => `${label} ${own || this.moreSub(role) || ""} ${(vt.words || {})[role.replace(/^menu-/, "")] || ""}`.toLocaleLowerCase().includes(q));
-        list.replaceChildren(hits.length ? section("hits", vt.moreSearch.replace(/ ?…$/, ""), hits.map((x) => item(x))) : el("p", "note", vt.moreNone(this._moreQuery.trim())));
+        const matches = ([role, label, , , own]) => `${label} ${own || this.moreSub(role) || ""} ${(vt.words || {})[role.replace(/^menu-/, "")] || ""}`.toLocaleLowerCase().includes(q);
+        const hits = all.filter(matches);
+        const reserved = this.reservedItems(matches); // 7.63 (#517): there, but not for this person
+        if (reserved && !hits.length) {
+          list.replaceChildren(reserved);
+          return;
+        }
+        list.replaceChildren(hits.length ? section("hits", vt.moreSearch.replace(/ ?…$/, ""), hits.map((x) => item(x))) : el("p", "note", vt.moreNone(this._moreQuery.trim())), ...(reserved ? [reserved] : []));
         return;
       }
       const chosen = favs.map((role) => all.find(([r]) => r === role)).filter(Boolean);
@@ -600,6 +606,7 @@ export function installView(Dashboard, { el, DOMAIN, countText, texts, saveOptio
         chosen.length ? section("favourites", `★ ${vt.favourites}`, chosen.map((x) => item(x, true))) : el("p", "hint favhint", vt.favHint),
         ...sections.map(([key, items]) => section(key, t.moreSections[key], items.map((x) => item(x)))),
         ...(hint ? [hint] : []),
+        ...[this.reservedItems()].filter(Boolean),
       );
     };
     this._drawMore();

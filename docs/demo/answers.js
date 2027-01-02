@@ -38,6 +38,7 @@ export function moreAnswers(hass, { de, day }) {
     dates: { soon_days: 3, long_soon_days: 60, opened_days: 3, thawed_days: 2 },
   };
   const low = new Map([[de ? "Haselnusscreme" : "Hazelnut spread", ["notify.mobile_app_yan"]]]);
+  const daily = new Map(); // 7.63 (#517): phone → time
   const alerts = () => [...low].map(([name, phones]) => ({ name, phones }));
   const rows = () => Object.values(hass.entities).filter((e) => /_c$/.test(e.entity_id) && hass.states[e.entity_id].state)
     .map((e) => ({ id: e.device_id, content: hass.states[e.entity_id].state, kind: hass.states[e.entity_id].attributes.kind, date: (hass.states[`date.${e.device_id}_b`] || {}).state }))
@@ -134,6 +135,14 @@ export function moreAnswers(hass, { de, day }) {
       return { ...(await lentList()), ...(what === "lend_back" ? { was } : {}) };
     }
     if (what === "appliances") return { appliances: (await answer(msg)).appliances.map((a) => (lent.has(a.id) ? { ...a, lent: lent.get(a.id) } : a)) };
+    if (what === "daily_reminder" || what === "daily_reminder_set") {
+      if (what === "daily_reminder_set") {
+        if (msg.time) daily.set(msg.phone, msg.time);
+        else daily.delete(msg.phone);
+      }
+      return { reminders: [...daily].map(([phone, time]) => ({ phone, time })), automations: [] };
+    }
+    if (what === "daily_reminder_test") return { sent: true, nothing: false };
     if (what === "low_alerts") return { alerts: alerts() };
     if (what === "low_alert_set") {
       if (msg.phones.length) low.set(msg.content, msg.phones);

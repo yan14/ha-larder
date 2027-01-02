@@ -265,8 +265,9 @@ export function installSearch(Dashboard, { el, countText, DOMAIN = "larder" }) {
         }
         parts.push(...this.applianceSearchRows(q, owned));
       }
-      if (!parts.length) {
-        parts.push(el("p", "hint", q.length < 2 ? t.hint : t.none(q)));
+      const onlyRecipes = !matches.length && q.length >= 2 && parts.length > 0 && !parts.some((n) => ["search-lent", "search-appliance"].includes(n.dataset.role)) && !/^\d{8,14}$/.test(digits);
+      if (!parts.length || onlyRecipes) {
+        parts.push(onlyRecipes ? this.notInStock() : el("p", "hint", q.length < 2 ? t.hint : t.none(q))); // 7.63 (#517): a recipe is no stock
         if (q.length >= 2 && !/^\d{8,14}$/.test(digits)) {
           // 6.29 (#329): no dead end – put it away or onto the shopping list
           const add = button("", t.addIt(q), () => {
@@ -281,7 +282,7 @@ export function installSearch(Dashboard, { el, countText, DOMAIN = "larder" }) {
           });
           list.dataset.role = "search-list";
           const row = el("div", "buttons searchnone");
-          row.append(add, list);
+          row.append(add, list, this.alwaysButton(q)); // 7.63 (#517)
           parts.push(row);
         }
         // 7.53 (#507): hidden on purpose – but whoever may see the area should know that it was not searched
@@ -290,6 +291,9 @@ export function installSearch(Dashboard, { el, countText, DOMAIN = "larder" }) {
             this._closeDialog();
             this.setView("containers");
             this.setScope("leisure");
+            this._query = q; // 7.63 (#517): the word goes along
+            this._sig = "";
+            this._update();
           });
           look.dataset.role = "search-leisure";
           parts.push(look);

@@ -653,6 +653,10 @@ export function installRecipes(Dashboard, deps) {
       ways.append(add);
       adding.append(ways);
       searchrow.append(adding);
+    } else {
+      const adding = this.foldNode("recipe-add", vt.addRecipe, "addfold"); // 7.63 (#517): said, not hidden
+      adding.append(this.adminNote("Recipes"));
+      searchrow.append(adding);
     }
     frag.append(searchrow, viewrow);
     const planned = this.feature("meal_plan") ? this._plannedBox(t, false) : null;

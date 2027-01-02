@@ -61,11 +61,11 @@ In detail: [Getting started](docs/en/installation.md#getting-started).
 
 ## What's new?
 
+> **7.63:** **⏰ Easier to set up** – a daily reminder without a blueprint: choose a phone and a time, done. Values you rarely need are folded.
+>
 > **7.62:** **🍳 Cooking made easier** – recipes name what is there and what is missing, *up to 30 minutes*, substitutes for missing ingredients and the servings of the meal plan in the cooking mode.
 >
 > **7.61:** **🛒 Shopping and putting away** – *already in the trolley* without scanning, type *2 butter*, a fixed shop for each product and, when adding by hand, a place for each row.
->
-> **7.60:** **🤝 Lend things** – containers and appliances, to whom and until when, with a reminder when something does not come back.
 
 All versions: [changelog](CHANGELOG.md).
 

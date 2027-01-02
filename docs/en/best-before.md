@@ -6,7 +6,7 @@
 - **[The table](#the-table)**: [Best before is no throw-away date](#best-before-is-no-throw-away-date) · [Which row counts](#which-row-counts)
 - **[AI (optional)](#ai-optional)**: [Who may use the AI](#who-may-use-the-ai)
 - **[Using it](#using-it)**
-- **[Managing remembered estimates](#managing-remembered-estimates)**
+- **[Managing remembered shelf lives](#managing-remembered-shelf-lives)**
 - **[Best before in short](#best-before-in-short)**
 - **[Throwing away less](#throwing-away-less)**
 - **[Storing safely: use-by date, thawed, do not refreeze](#storing-safely-use-by-date-thawed-do-not-refreeze)**
@@ -39,7 +39,7 @@ How a container is matched:
 
 **Own storage time (since 5.8).** For things you make or keep your own way (homemade jam, preserves), the product view has **📦 Own storage time (days)** for fridge, freezer and pantry – also for things that are only in containers. It applies to **exactly this product** at that kind of place (the 0 °C compartment uses the fridge value), before the table; the tip says *own storage time*.
 
-**Sources (since 5.6).** Every row names where its values come from, and the tip and the [remembered estimates](#managing-remembered-estimates) show it: the **USDA-FSIS Cold Food Storage Chart** (dishes and leftovers, soups, prepared salads, meat, poultry, fish, cold cuts, raw sausage, bacon, eggs), the **USDA FoodKeeper** (milk, yogurt, cream, butter, cheese, juice, lettuce, mushrooms, condiments and jam) and **USDA-based extension charts** (berries, citrus, apples, potatoes and onions, dried pulses, game). Since 5.7 also German consumer advice: cooked rice 1 day in the fridge (Verbraucherzentrale / DGE, because of *Bacillus cereus*), eggs as FSIS and Verbraucherzentrale (best before 28 days after laying, keep them cold once they were). For a range the lower value is used, e.g. steaks 3 days in the fridge (FSIS: 3 to 5) and 4 months in the freezer (4 to 12). Rows without a confirmed source (e.g. bread, cake, pasta, coffee, spices) say so: *no confirmed source – Larder's cautious estimate*. The 0 °C compartment has no source of its own and gets a little more than the fridge.
+**Sources (since 5.6).** Every row names where its values come from, and the tip and the [remembered shelf lives](#managing-remembered-shelf-lives) show it: the **USDA-FSIS Cold Food Storage Chart** (dishes and leftovers, soups, prepared salads, meat, poultry, fish, cold cuts, raw sausage, bacon, eggs), the **USDA FoodKeeper** (milk, yogurt, cream, butter, cheese, juice, lettuce, mushrooms, condiments and jam) and **USDA-based extension charts** (berries, citrus, apples, potatoes and onions, dried pulses, game). Since 5.7 also German consumer advice: cooked rice 1 day in the fridge (Verbraucherzentrale / DGE, because of *Bacillus cereus*), eggs as FSIS and Verbraucherzentrale (best before 28 days after laying, keep them cold once they were). For a range the lower value is used, e.g. steaks 3 days in the fridge (FSIS: 3 to 5) and 4 months in the freezer (4 to 12). Rows without a confirmed source (e.g. bread, cake, pasta, coffee, spices) say so: *no confirmed source – Larder's cautious estimate*. The 0 °C compartment has no source of its own and gets a little more than the fridge.
 
 **Cans, jars, UHT milk and dried food (since 7.29).** *Chopped tomatoes*, *kidney beans*, *canned corn*, *apple sauce*, *UHT milk*, *dried mushrooms*, *instant soup* and *crispbread* have rows of their own. Larder recognises them by the name (also by *canned*, *tinned*, *UHT*, *dried*) or by the category from Open Food Facts. Closed in the pantry: vegetables, meat and soups 2 years, tomatoes and fruit 1 year, UHT milk 90 days. Opened in the fridge: 3 to 5 days. Refilled into a container or opened, Larder gives them no date in the pantry – they only keep there in the closed pack. The printed date always comes first; dates already set, your own values and rows chosen by hand stay.
 
@@ -119,7 +119,9 @@ The result contains `best_before`, `days`, `tip` (a short storage tip), `source`
 
 **Limits for AI values.** A pure AI estimate is capped per place (fridge 60 days, 0 °C drawer 90 days, freezer 18 months, pantry 3 years, unknown place 1 year); the tip says when a value was capped. AI estimates you never corrected are asked again after 12 months (if the AI cannot be reached, the old value stays). Table values and your own corrections are never capped or refreshed by these defaults. Your own limit per place comes from the [place label](areas.md#template-for-the-area-label) (`Max storage: 3 years`) and applies to table and AI values.
 
-## Managing remembered estimates
+<a id="managing-remembered-estimates"></a>
+
+## Managing remembered shelf lives
 
 Administrators open the list with **More → 🧠 Shelf lives (learned)** in the dashboard. It lists everything that is remembered for a combination of contents, place and vacuum, with its source (table, AI, or corrected by you with the original source). There you can
 
@@ -127,7 +129,7 @@ Administrators open the list with **More → 🧠 Shelf lives (learned)** in the
 - **delete** an entry; the next estimate for that combination is calculated anew (table or AI),
 - **add** your own entry for a combination of contents, place and vacuum.
 
-**Suggestions from the history.** Larder compares the remembered estimates with what really happened (last 12 months, from the [history](dashboard.md#export-and-import)):
+**Suggestions from the history.** Larder compares the remembered shelf lives with what really happened (last 12 months, from the [history](dashboard.md#export-and-import)):
 
 - thrown away **before** the best-before date at least twice (and never eaten late) → it suggests a **shorter** value, how long it really kept (median, rounded down),
 - eaten **well after** the best-before date (2 days or more) at least twice and never thrown away early → it suggests a **longer** value, the shortest of those storage times, at most twice the current value.

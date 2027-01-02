@@ -108,6 +108,7 @@ Mehr: [Larder per Sprache](voice.md#larder-per-sprache)
 
 ## 🔔 Benachrichtigungen und Automationen
 
+- **⏰ [Tägliche Erinnerung ohne Blueprint](notifications.md#ohne-blueprint)**: Handy und Uhrzeit wählen, fertig
 - [Blueprints](notifications.md#benachrichtigungen-welcher-blueprint-wofür) für tägliche Zusammenfassung, Meldungen, Rückblicke, was bald endet, Morgenansage, Kühlschranktür und mehr
 - Feste Links für Widget, Kurzbefehl und NFC-Tag (Tag am Kühlschrank → Einräumen)
 - [Zu warm oder Stromausfall](notifications.md#zu-warm-und-stromausfall): was bleiben kann, was heute weg muss und was in den Müll gehört

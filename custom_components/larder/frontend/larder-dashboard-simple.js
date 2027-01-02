@@ -47,7 +47,7 @@ const TEXT = {
     reminderLater: "Später",
     menu: "🔔 Benachrichtigungen",
     title: "🔔 Benachrichtigungen",
-    intro: "Such dir unten aus, was du wissen willst. Home Assistant öffnet sich, du trägst dein Handy ein und speicherst – fertig.",
+    intro: "Die tägliche Erinnerung schaltest du gleich hier ein. Für alles andere gibt es weiter unten fertige Vorlagen.",
     phone: "Dein Handy",
     noPhone: "Kein Handy gefunden – in der Home Assistant App anmelden, dann erscheint es hier.",
     copyHint: "Beim Einrichten bei „Push notification“ eintragen:",
@@ -61,7 +61,7 @@ const TEXT = {
     import: "Einrichten",
     adminOnly: "Diese Nachrichten richtet ein Administrator ein. Mit „📨 Admin fragen“ schickst du einem eine fertige Nachricht.",
     selfTitle: "Das kannst du selbst",
-    selfHint: "Eine Testnachricht schicken und Produkte beobachten geht ohne Administrator. Die Erinnerungen richtet ein Administrator einmal ein.",
+    selfHint: "Eine Testnachricht schicken und Produkte beobachten geht ohne Administrator, genau wie die tägliche Erinnerung oben.",
     askAdmin: "📨 Admin fragen",
     askLabel: "einen Administrator bitten",
     askCopied: "Nachricht kopiert – schick sie einem Administrator.",
@@ -139,7 +139,7 @@ const TEXT = {
     reminderLater: "Later",
     menu: "🔔 Notifications",
     title: "🔔 Notifications",
-    intro: "Choose below what you want to know. Home Assistant opens, you enter your phone and save – done.",
+    intro: "Switch on the daily reminder right here. For everything else there are ready-made templates further down.",
     phone: "Your phone",
     noPhone: "No phone found – sign in with the Home Assistant app, then it shows up here.",
     copyHint: "When setting it up, enter at “Push notification”:",
@@ -153,7 +153,7 @@ const TEXT = {
     import: "Set up",
     adminOnly: "An administrator sets up these messages. “📨 Ask an admin” sends one a ready-made message.",
     selfTitle: "What you can do yourself",
-    selfHint: "Sending a test message and watching products works without an administrator. An administrator sets up the reminders once.",
+    selfHint: "Sending a test message and watching products works without an administrator, just like the daily reminder above.",
     askAdmin: "📨 Ask an admin",
     askLabel: "ask an administrator",
     askCopied: "Message copied – send it to an administrator.",
@@ -228,7 +228,7 @@ const TEXT = {
     reminderLater: "Plus tard",
     menu: "🔔 Notifications",
     title: "🔔 Notifications",
-    intro: "Choisis ci-dessous ce que tu veux savoir. Home Assistant s’ouvre, tu indiques ton téléphone et tu enregistres – c’est tout.",
+    intro: "Active le rappel quotidien ici même. Pour tout le reste, il y a des modèles prêts plus bas.",
     phone: "Ton téléphone",
     noPhone: "Aucun téléphone trouvé – connecte-toi avec l'app Home Assistant.",
     copyHint: "À la configuration, saisir dans « Push notification » :",
@@ -241,7 +241,7 @@ const TEXT = {
     import: "Configurer",
     adminOnly: "Un administrateur configure ces messages. « 📨 Demander à un admin » lui envoie un message tout prêt.",
     selfTitle: "Ce que tu peux faire toi-même",
-    selfHint: "Envoyer un message de test et surveiller des produits fonctionne sans administrateur. Un administrateur configure les rappels une fois.",
+    selfHint: "Envoyer un message de test et surveiller des produits fonctionne sans administrateur, comme le rappel quotidien ci-dessus.",
     askAdmin: "📨 Demander à un admin",
     askLabel: "demander à un administrateur",
     askCopied: "Message copié – envoie-le à un administrateur.",
@@ -330,7 +330,7 @@ const TEXT = {
     watchMin: "Altijd minstens",
     watchSave: "Volgen",
     containersSaved: (on) => (on ? "Dozen staan aan." : "Alleen verpakkingen – dozen zijn verborgen (Instellingen → Functies)."),
-    intro: "Kies hieronder wat je wilt weten. Home Assistant gaat open, je vult je telefoon in en slaat op – klaar.",
+    intro: "Zet de dagelijkse herinnering hier meteen aan. Voor al het andere staan verderop kant-en-klare sjablonen.",
     noPhone: "Geen telefoon gevonden – meld je aan met de Home Assistant-app, dan verschijnt hij hier.",
     copyHint: "Vul bij het importeren in bij „Push notification”:",
     testTitle: "Larder",
@@ -339,7 +339,7 @@ const TEXT = {
     testFailed: "Het testbericht kon niet worden verstuurd.",
     adminOnly: "Een beheerder stelt deze meldingen in. Met „📨 Beheerder vragen” stuur je er een kant-en-klaar bericht.",
     selfTitle: "Dit kun je zelf",
-    selfHint: "Een testbericht sturen en producten volgen lukt zonder beheerder. Een beheerder stelt de herinneringen één keer in.",
+    selfHint: "Een testbericht sturen en producten volgen lukt zonder beheerder, net als de dagelijkse herinnering hierboven.",
     askAdmin: "📨 Beheerder vragen",
     askLabel: "een beheerder vragen",
     askCopied: "Bericht gekopieerd – stuur het naar een beheerder.",
@@ -415,6 +415,9 @@ export function isoDay(d) {
 
 const DONE_KEY = "larder-notify-done";
 const PHONE_KEY = "larder-notify-phone";
+
+/** The reminder is set up: the start page does not ask any more (on this device). */
+export const setNotifyDone = () => store(DONE_KEY, "1");
 
 function stored(key) {
   try {
@@ -562,7 +565,7 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
   /** Start page line until a blueprint was imported (administrators; "Later" hides it for 30 days). */
   proto.notifyReminder = function notifyReminder() {
     const hass = this._hass;
-    if (!isAdmin(hass) || stored(DONE_KEY) === "1") return null;
+    if (stored(DONE_KEY) === "1" || !phoneTargets(hass).length) return null; // 7.63 (#517): everyone can set it up
     const later = Number(stored(`${DONE_KEY}-later`) || 0);
     if (later && Date.now() < later) return null;
     const t = simpleTexts(hass);
@@ -586,9 +589,12 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
     const t = simpleTexts(hass);
     const admin = isAdmin(hass);
     const phones = phoneTargets(hass);
+    let daily = null; // 7.63 (#517)
+    const setUp = []; // at the blueprint: Larder does it already
     const status = el("p", "hint");
     status.dataset.role = "notify-status";
     const parts = [el("h2", "", t.title), el("p", "hint", t.intro)];
+    let copyRow = [];
     let current = phones.find((p) => p.action === stored(PHONE_KEY)) || phones[0] || null;
     const action = el("code", "notifyaction", current ? current.action : "");
     action.dataset.role = "notify-action";
@@ -605,6 +611,7 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
         current = phones.find((p) => p.action === pick.value) || null;
         action.textContent = current ? current.action : "";
         store(PHONE_KEY, pick.value);
+        if (daily && current) daily._phone(current.action);
       });
       const label = el("label", "", t.phone);
       label.append(pick);
@@ -629,7 +636,11 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
       test.dataset.role = "notify-test";
       const row = el("div", "notifyrow");
       row.append(action, copy, test);
-      parts.push(label, el("p", "hint", t.copyHint), row, status);
+      daily = this.dailyBox(current.action, (data) => {
+        for (const line of setUp) line.hidden = !data.reminders.length;
+      });
+      parts.push(label, daily);
+      copyRow = [el("p", "hint", t.copyHint), row, status]; // belongs to the blueprints
     } else {
       parts.push(el("p", "hint warn", t.noPhone), status);
     }
@@ -655,6 +666,13 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
       row.dataset.blueprint = name;
       const text = el("span", "name");
       text.append(el("span", "", title), el("span", "sub", sub));
+      if (name === "expiry_notification" && daily) {
+        const line = el("span", "sub", this.dailyTexts().blueprintDone);
+        line.dataset.role = "daily-blueprint";
+        line.hidden = true;
+        setUp.push(line);
+        text.append(line);
+      }
       row.append(text);
       if (!admin) {
         // 6.38 (#344): household members ask an administrator – with a ready-made message
@@ -675,7 +693,7 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
       (SINGLE_BLUEPRINTS.includes(name) ? single : MORE_BLUEPRINTS.includes(name) ? more : list).append(row);
     }
     list.append(more, single);
-    parts.push(el("p", "hint", admin ? t.steps : t.adminOnly), list);
+    parts.push(el("h3", "", this.dailyTexts().moreTitle), el("p", "hint", admin ? t.steps : t.adminOnly), ...copyRow, list);
     const buttons = el("div", "buttons");
     buttons.append(button("cancel", t.close, () => this._closeDialog()));
     parts.push(buttons);
@@ -709,7 +727,7 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
   };
 
   /** #323: minimum stock for a product that is not in stock (yet). */
-  proto.openWatchProduct = function openWatchProduct(onDone = null) {
+  proto.openWatchProduct = function openWatchProduct(onDone = null, preset = "") {
     const hass = this._hass;
     const t = simpleTexts(hass);
     const name = el("input");
@@ -717,6 +735,7 @@ export function installSimple(Dashboard, { el, DOMAIN, isAdmin }) {
     name.maxLength = 120;
     name.placeholder = t.watchNamePlaceholder;
     name.dataset.f = "watch-name";
+    name.value = preset; // 7.63 (#517): from the search
     const min = el("input");
     min.type = "number";
     min.min = "1";

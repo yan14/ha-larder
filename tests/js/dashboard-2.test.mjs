@@ -421,7 +421,7 @@ test("More (5.0, was ⋮): sections, remembered estimates (administrators only) 
   $(el, '[data-role="menu-estimates"]').click();
   await flush();
   await flush();
-  assert.equal($(el, "h1").textContent, "Schätzungen");
+  assert.equal($(el, "h1").textContent, "Haltbarkeiten");
   // pages reached through More highlight "More" in the bar
   assert.equal($(el, 'nav button[data-view="more"]').classList.contains("active"), true);
   assert.equal(el._classic.getAttribute("show"), "estimates");

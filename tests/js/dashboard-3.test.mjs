@@ -768,7 +768,7 @@ test("Bereiche bearbeiten: use (scope) per area and automatic assignment", async
   await flush();
   const form = $(el, "form.dialog");
   // scope labels are not offered as a storage kind
-  assert.deepEqual([...form.querySelector('[data-f="kind"]').options].map((o) => o.textContent).slice(0, 2), ["kein Larder-Label", "Larder"]);
+  assert.deepEqual([...form.querySelector('[data-f="kind"]').options].map((o) => o.textContent).slice(0, 2), ["noch keine Art gewählt", "Larder"]);
   const scope = form.querySelector('[data-f="scope"]');
   assert.equal(scope.value, "both");
   scope.value = "food";

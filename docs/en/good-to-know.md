@@ -42,7 +42,7 @@ Where do I find what, and who may do what? The details are on the linked pages.
 | see what is opened and how long it still keeps | **Start → 🔓 Opened** (*opened … days ago*), the card shows *keeps … after opening* ([Opened packs](stock.md#opened-packs)); weekly with [Opened items](notifications.md#opened-items) |
 | enter how much is left, or weigh a pack (empty weight, scale, minimum amount in grams) | **⚖ Weight** on the card ([Fill level and weights](stock.md#fill-level-and-weights)) |
 | photograph the best-before date instead of typing it | when putting away **Price/date → 📷** ✨ |
-| set my own shelf life for a product | **More → 🧠 Shelf lives (learned)** 🔑 or in the product view; all ways: [Remembered estimates](best-before.md#managing-remembered-estimates) |
+| set my own shelf life for a product | **More → 🧠 Shelf lives (learned)** 🔑 or in the product view; all ways: [Remembered shelf lives](best-before.md#managing-remembered-shelf-lives) |
 | know what is thawed and must not be refrozen | card and start page show **thawed** ([Storing safely](best-before.md#storing-safely-use-by-date-thawed-do-not-refreeze)) |
 | store leftovers (also without a recipe) | **Start → 🥡 Store leftovers** or **More → 🥡 Store leftovers**: type what is left, then an empty container, **🥡 New container**, **🛍 Into a bag** or **📦 Into a box (no label)** – contents *goulash (leftover from …)* and the short leftovers date are filled in; after **🍳 Cooked** Larder asks by itself |
 | put several things on the list at once | paste a list (one line per product) into **Onto the list …** ([in short](shopping.md#shopping-list-in-short)) |
@@ -104,12 +104,12 @@ Fixed links open Larder right at the step – one tap instead of four. **More �
 | Add bags, packs, household items, medicines, vouchers | ✓ | |
 | Add containers, link a tag to a container | | ✓ |
 | Link compartments with tags, print labels | ✓ | |
-| Serial scan, moving vouchers, remembered estimates, export and import, settings | | ✓ |
+| Serial scan, moving vouchers, remembered shelf lives, export and import, settings | | ✓ |
 | Storage kind of places, own store sections, choosing the shopping list in the first steps | | ✓ |
 | Read the journal / undo a booking | ✓ | ✓ (undo) |
 | AI features (recipe ideas, receipt, shopping photo, date, contents and voucher from a photo) | ✓ with [*AI for everyone in the household*](best-before.md#who-may-use-the-ai) | ✓ (with *AI Task*) |
 | Recipes into the recipe book (also from a photo, PDF or link), learned shelf lives | | ✓ |
-| Notifications: test message, watch a product / import blueprints | ✓ (📨 *Ask an admin* for the rest) | ✓ |
+| Notifications: daily reminder, test message, watch a product / import blueprints | ✓ (📨 *Ask an admin* for the rest) | ✓ |
 | Voucher codes | | ✓ |
 
 ## Hiding features

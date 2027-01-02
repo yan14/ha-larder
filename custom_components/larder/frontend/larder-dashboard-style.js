@@ -144,6 +144,15 @@ export const STYLE = `
   .dialog .voicetry { display: flex; gap: 8px; }
   .dialog .voicetry input { flex: 1 1 auto; min-width: 0; }
   .dialog .voiceanswer { min-height: 1.4em; font-weight: 500; }
+  /* 7.63 (#517): the daily reminder, folds for what is rarely needed or reserved */
+  .dialog .daily { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .dialog .daily > p { margin: 0; }
+  .dialog .daily p:empty { display: none; }
+  .hint.warn { color: color-mix(in srgb, var(--warning-color, #b26a00) 55%, var(--primary-text-color, #000)); }
+  .rarefold, .reserved { margin-top: 12px; }
+  .rarefold > summary, .reserved > summary { cursor: pointer; padding: 10px 0; color: var(--primary-color); font-weight: 500; }
+  .reserved > .hint, .adminnote { margin: 0 0 8px; font-size: 13px; color: var(--secondary-text-color); }
+  .reserved .name { color: var(--secondary-text-color); }
   .dialog .notifylist .moreblueprints summary { cursor: pointer; padding: 10px 0; color: var(--primary-color); font-weight: 500; }
   .stat.todo > .putreminder, .stat.todo > div, .stat.todo > p, .stat.todo > button { margin: 4px 0; }
   .putreminder > button.link + button.link { margin-left: 12px; color: var(--secondary-text-color); }

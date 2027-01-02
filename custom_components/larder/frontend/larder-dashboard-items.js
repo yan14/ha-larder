@@ -242,10 +242,10 @@ const TEXT = {
     perUnit: { kg: "kg", l: "l", piece: "Stück" },
     openedAfter: "🔓 Nach dem Öffnen verbrauchen innerhalb von",
     openedAfterUnit: "Tagen",
-    openedAfterHint: "Steht auf der Packung (📷 liest es). Gilt nur für genau dieses Produkt und vor der Tabelle.",
+    openedAfterHint: "Steht auf der Packung (📷 liest es). Larder nimmt das statt seines eigenen Wertes, nur für dieses Produkt.",
     storageDays: "📦 Eigene Lagerdauer (Tage)",
     storagePlaces: { fridge: "Kühlschrank", freezer: "Gefrierschrank", pantry: "Vorrat" },
-    storageDaysHint: "Z. B. für selbstgemachte Marmelade. Gilt nur für genau dieses Produkt, vor der Tabelle; das 0-Grad-Fach nimmt den Kühlschrank-Wert.",
+    storageDaysHint: "Z. B. für selbstgemachte Marmelade. Larder nimmt das statt seines eigenen Wertes, nur für dieses Produkt; das 0-Grad-Fach nimmt den Kühlschrank-Wert.",
     stockLow: "zu wenig",
     stockNone: "keine mehr da",
     stockFailed: "Speichern fehlgeschlagen.",
@@ -492,10 +492,10 @@ const TEXT = {
     perUnit: { kg: "kg", l: "l", piece: "piece" },
     openedAfter: "🔓 Once opened, use within",
     openedAfterUnit: "days",
-    openedAfterHint: "Printed on the pack (📷 reads it). Applies to exactly this product only, before the table.",
+    openedAfterHint: "Printed on the pack (📷 reads it). Larder uses it instead of its own value, only for this product.",
     storageDays: "📦 Own storage time (days)",
     storagePlaces: { fridge: "Fridge", freezer: "Freezer", pantry: "Pantry" },
-    storageDaysHint: "E.g. for homemade jam. Applies to exactly this product only, before the table; the 0 °C compartment uses the fridge value.",
+    storageDaysHint: "E.g. for homemade jam. Larder uses it instead of its own value, only for this product; the 0 °C compartment uses the fridge value.",
     stockLow: "too few",
     stockNone: "none left",
     stockFailed: "Saving failed.",
@@ -742,10 +742,10 @@ const TEXT = {
     perUnit: { kg: "kg", l: "l", piece: "lieu" },
     openedAfter: "🔓 Une fois entamé, à consommer dans les",
     openedAfterUnit: "jours",
-    openedAfterHint: "Imprimé sur l'emballage (📷 le lit). Vaut uniquement pour ce produit précis, avant le tableau.",
+    openedAfterHint: "Imprimé sur l'emballage (📷 le lit). Larder l'utilise à la place de sa propre valeur, pour ce produit seulement.",
     storageDays: "📦 Durée de conservation propre (jours)",
     storagePlaces: { fridge: "Réfrigérateur", freezer: "Congélateur", pantry: "Garde-manger" },
-    storageDaysHint: "Par ex. pour une confiture maison. Vaut uniquement pour ce produit précis, avant le tableau ; le compartiment 0 °C utilise la valeur du réfrigérateur.",
+    storageDaysHint: "Par ex. pour une confiture maison. Larder l'utilise à la place de sa propre valeur, pour ce produit seulement ; le compartiment 0 °C utilise la valeur du réfrigérateur.",
     stockLow: "trop peu",
     stockNone: "plus rien",
     stockFailed: "L'enregistrement a échoué.",
@@ -992,10 +992,10 @@ const TEXT = {
     perUnit: { kg: "kg", l: "l", piece: "stuk" },
     openedAfter: "🔓 Na openen opmaken binnen",
     openedAfterUnit: "dagen",
-    openedAfterHint: "Staat op de verpakking (📷 leest het). Geldt alleen voor precies dit product, vóór de tabel.",
+    openedAfterHint: "Staat op de verpakking (📷 leest het). Larder gebruikt dit in plaats van de eigen waarde, alleen voor dit product.",
     storageDays: "📦 Eigen bewaartijd (dagen)",
     storagePlaces: { fridge: "Koelkast", freezer: "Vriezer", pantry: "Voorraadkast" },
-    storageDaysHint: "Bijv. voor zelfgemaakte jam. Geldt alleen voor precies dit product, vóór de tabel; het 0 °C-vak gebruikt de koelkastwaarde.",
+    storageDaysHint: "Bijv. voor zelfgemaakte jam. Larder gebruikt dit in plaats van de eigen waarde, alleen voor dit product; het 0 °C-vak gebruikt de koelkastwaarde.",
     stockLow: "te weinig",
     stockNone: "niets meer",
     stockFailed: "Opslaan mislukt.",
@@ -2712,9 +2712,10 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       item.append(line);
     }
     if (inProduct && this._priceEditor) item.append(this._priceEditor(p, onChanged)); // 6.1 (#170): price editable here
-    if (inProduct && this._tableRowButton && scopeOfKind(p.kind) === "food") item.append(this._tableRowButton(p.name, () => onChanged({}))); // 6.3 (#174)
-    if (inProduct && scopeOfKind(p.kind) === "food") item.append(...this._ownValues(p, onChanged));
-    if (inProduct) item.append(...this._unitSettings(p, onChanged)); // 6.11 (Block 60)
+    const rare = []; // 7.63 (#517): folded, at the end
+    if (inProduct && this._tableRowButton && scopeOfKind(p.kind) === "food") rare.push(this._tableRowButton(p.name, () => onChanged({}))); // 6.3 (#174)
+    if (inProduct && scopeOfKind(p.kind) === "food") rare.push(...this._ownValues(p, onChanged));
+    if (inProduct) rare.push(...this._unitSettings(p, onChanged)); // 6.11 (Block 60)
     const pet = inProduct && this.petToggle ? this.petToggle(p) : null; // 7.24 (#103)
     if (pet) item.append(pet);
     const petFood = inProduct && this.petFoodSection ? this.petFoodSection(p) : null; // 7.42 (#496)
@@ -2750,6 +2751,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       } else places.append(chip);
     }
     if (p.places.length) item.append(places);
+    if (rare.length) item.append(this.rareFold(p, rare.filter(Boolean)));
     return item;
   };
 
@@ -3008,6 +3010,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
       return b;
     };
     const choices = el("div", "choices");
+    let note = null;
     // 6.27 (newbie test): the most common way in – scan, receipt or photo – right at the top
     if (this.openPutAwayChoice) choices.append(choice("add-putaway", "📥", t.addPutAway, t.addPutAwayHint, () => this.openPutAwayChoice()));
     if (isAdmin(this._hass) && (!this.feature || this.feature("containers"))) {
@@ -3015,6 +3018,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
         choice("add-container", "🥡", t.kindContainer, t.kindContainerHint, () => this.openVessel()), // 7.48 (#502)
       );
     }
+    if (!this.feature || this.feature("containers")) note = this.adminNote("Container"); // 7.63 (#517)
     choices.append(
       choice("add-bag", "🛍", t.kindBag, t.kindBagHint, () => this.openItemsDialog("bag")),
       choice("add-pack", "📦", t.kindPack, t.kindPackHint, () => this.openItemsDialog("pack")),
@@ -3029,7 +3033,7 @@ export function installItems(Dashboard, { viewTexts, sideOf = (p) => scopeOfKind
     // 5.1 (#125): recently used products, one tap adds one pack at its usual place
     const recent = el("div", "recent");
     recent.dataset.role = "recent";
-    this._form.replaceChildren(el("h2", "", t.addTitle), recent, choices, buttonsRow(button("cancel", t.cancel, () => this._closeDialog())));
+    this._form.replaceChildren(el("h2", "", t.addTitle), recent, choices, ...(note ? [note] : []), buttonsRow(button("cancel", t.cancel, () => this._closeDialog())));
     this._submit = null;
     this._overlay.hidden = false;
     return this._recentChips(recent);

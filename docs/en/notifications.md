@@ -2,12 +2,12 @@
 
 [← Overview](../../README.md) · [🇩🇪 Deutsch](../de/notifications.md)
 
-The quickest way: **More → 🔔 Notifications** shows the name of your phone, sends a test message and sets up every message with a few taps. A single product does not even need that: [tell me when it runs low](#a-single-product).
+The quickest way: **More → 🔔 Notifications**, choose your phone, switch on **⏰ Daily reminder**, done ([more about it](#without-a-blueprint)). All other messages are set up there with a few taps. A single product needs no blueprint either: [tell me when it runs low](#a-single-product).
 
 <!-- toc -->
 - **[Notifications: which blueprint for what?](#notifications-which-blueprint-for-what)**
 - **[Three for almost everything](#three-for-almost-everything)**
-- **[Daily summary](#daily-summary)**: [Only to the person it concerns](#only-to-the-person-it-concerns)
+- **[Daily summary](#daily-summary)**: [Without a blueprint](#without-a-blueprint) · [With the blueprint](#with-the-blueprint) · [Only to the person it concerns](#only-to-the-person-it-concerns)
 - **[Running low and recalls](#running-low-and-recalls)**: [A single product](#a-single-product)
 - **[Opened items](#opened-items)**
 - **[Rescue list of the week](#rescue-list-of-the-week)**
@@ -27,7 +27,7 @@ The quickest way: **More → 🔔 Notifications** shows the name of your phone, 
 
 | Blueprint | Sends |
 |---|---|
-| [Daily summary](#daily-summary) | what expires soon, optionally one push per entry with the buttons **Used up · Thrown away · Best-before +2 days · On the list** (and **🧊 Freeze** for what keeps in the freezer), recipe ideas, voice output |
+| [Daily summary](#daily-summary) (simple form since 7.63 [without a blueprint](#without-a-blueprint)) | what expires soon, optionally one push per entry with the buttons **Used up · Thrown away · Best-before +2 days · On the list** (and **🧊 Freeze** for what keeps in the freezer), recipe ideas, voice output |
 | **[Alerts](#three-for-almost-everything)** | everything Larder reports by itself: running low, recalls, batteries, rechargeables, changes, budget, stocktake, too warm; a switch for each (since 7.47) |
 | **[What ends soon](#three-for-almost-everything)** | medicines, vouchers, warranties and, if you like, opened food in one message (since 7.47) |
 | **[Reviews](#three-for-almost-everything)** | week, month and year (since 7.47) |
@@ -77,7 +77,23 @@ Since 7.47 four automations are enough for most notifications: the daily summary
 
 ## Daily summary
 
-The included blueprint sends a **daily summary** of what expires soon. Nothing is sent when nothing expires. Expired containers are named with their container and the note **should be emptied**, so you know which one to clear out. Closed cans, jars and dry goods say *often still good – check it* instead ([why](best-before.md#best-before-is-no-throw-away-date)). Containers to [thaw for a planned dish](meal-plan.md#meal-plan) come first, with a **Thawed** button. Re-import the blueprint to get that button.
+### Without a blueprint
+
+Since 7.63, for everyone in the household, also without administrator rights:
+
+1. Open **More → 🔔 Notifications** and choose your phone.
+2. Tick **⏰ Daily reminder** and choose the time. It is saved right away.
+3. **🧪 Try it now** sends the message at once.
+
+It names what expires soon, what has expired and what has to thaw, with buttons to the recipes and the dashboard. With nothing to say, there is no message. How many days ahead count is in the settings under *Expiring soon*. Was Home Assistant off at the chosen time, the message follows up to three hours later.
+
+Untick it to switch it off. Each phone has a time of its own, ten phones at most.
+
+If you already have an automation made from the blueprint below, Larder names it here, so that the message does not come twice. Larder cannot see whether it reaches your phone.
+
+### With the blueprint
+
+The blueprint can do more: speakers, motion sensors, recipe ideas, a push per entry with buttons, or only to the person it concerns. The included blueprint sends a **daily summary** of what expires soon. Nothing is sent when nothing expires. Expired containers are named with their container and the note **should be emptied**, so you know which one to clear out. Closed cans, jars and dry goods say *often still good – check it* instead ([why](best-before.md#best-before-is-no-throw-away-date)). Containers to [thaw for a planned dish](meal-plan.md#meal-plan) come first, with a **Thawed** button. Re-import the blueprint to get that button.
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fyan14%2Fha-larder%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flarder%2Fexpiry_notification.yaml)
 
@@ -92,9 +108,9 @@ The included blueprint sends a **daily summary** of what expires soon. Nothing i
 | **Time** and **motion sensors** | Without motion sensors the summary is sent at the time. With motion sensors (for example the kitchen) it is sent at the **first motion after that time**, once per day, and at the **latest time** at the latest if nobody came by. |
 | **Days ahead**, **include expired**, **add recipe ideas** | How many days ahead, whether expired items are included, and whether the AI adds recipe ideas. Recipe ideas need the *AI Task* integration; if the AI fails, the message is still sent. |
 
-**Easiest:** **More → 🔔 Notifications** in the dashboard shows the name of your phone to enter (`notify.mobile_app_…`), sends a test message and imports every blueprint with one tap. Only administrators can import blueprints; everyone else sees at the top what they can do themselves (test message, 👁 watch a product) and **📨 Ask an admin** next to each blueprint – it shares (the phone's share menu) or copies a ready-made message with the import link and their own phone.
+**Setting it up:** **More → 🔔 Notifications** in the dashboard shows under **More messages** the name of your phone to enter (`notify.mobile_app_…`), sends a test message and imports every blueprint with one tap. Only administrators can import blueprints; everyone else sees at the top what they can do themselves (daily reminder, test message, 👁 watch a product) and **📨 Ask an admin** next to each blueprint – it shares (the phone's share menu) or copies a ready-made message with the import link and their own phone.
 
-**Without the blueprint:** the service `larder.get_expiring` returns the same data for your own automations:
+**Your own automation:** the service `larder.get_expiring` returns the same data for your own automations:
 
 ```yaml
 action: larder.get_expiring

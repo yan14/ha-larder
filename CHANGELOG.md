@@ -3,6 +3,17 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.63.0
+
+Block 148: easier to set up (#517).
+
+- **⏰ Daily reminder without a blueprint:** under *More → Notifications* choose your phone and a time, done. Every day you get what expires soon or has to thaw; with nothing to say, there is no message. Everyone in the household can do this, with a test message and off again with one tap. The blueprint stays for speakers, motion sensors and recipe ideas, and Larder names an automation that already sends the same.
+- **Product page:** days after opening, own storage time, group and contents per piece are folded under *Rarely used*. What is set stands in that line.
+- **🔒 For administrators only:** without administrator rights, *More*, its search, *＋* and *＋ Recipe* now say what is reserved instead of finding nothing.
+- **🏠 Always have it at home:** when the search finds nothing, one tap sets a minimum for the product, and it goes on the shopping list. The same buttons appear when only a recipe matches.
+- **The search word goes along** when you look under *Leisure*.
+- **Clearer words:** *Larder label* is now *Kind of place*, and the remembered *estimates* are called *shelf lives*.
+
 ## 7.62.0
 
 Block 147: cooking made easier (#516).

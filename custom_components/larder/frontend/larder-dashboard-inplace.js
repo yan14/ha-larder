@@ -192,7 +192,7 @@ export function installInplace(Dashboard, { el, DOMAIN, navigate }) {
 
   /** The ⚙ line of a group; only for administrators, like the dialog of the integration. */
   proto.settingsLink = function settingsLink(group) {
-    if (!isAdmin(this._hass)) return null;
+    if (!isAdmin(this._hass)) return group === "dates" ? this.adminNote("Settings") : null; // 7.63 (#517): said in the fold, no line on every page
     return button("link settingslink", inplaceTexts(this._hass).groups[group], () => this.openPageSettings(group), `settings-${group}`);
   };
 
