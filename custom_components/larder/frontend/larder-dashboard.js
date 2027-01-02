@@ -2554,7 +2554,7 @@ installSupply(LarderDashboard, { el, DOMAIN });
 installDataCare(LarderDashboard, { el, DOMAIN, listAreas });
 installSearch(LarderDashboard, { el, DOMAIN, countText });
 installHistory(LarderDashboard, { el, DOMAIN, money });
-installPutAway(LarderDashboard, { el, DOMAIN, listAreas, isLeisureArea });
+installPutAway(LarderDashboard, { el, DOMAIN, listAreas, isLeisureArea, attachCompartmentChips, knownCompartments });
 installJournal(LarderDashboard, { el, DOMAIN, isAdmin });
 installBalance(LarderDashboard, { el, DOMAIN, money, sectionNames });
 installCommunity(LarderDashboard, { el, DOMAIN, isAdmin });

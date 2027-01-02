@@ -1084,7 +1084,7 @@ test("6.1: put-away list – only incomplete ones, suggestion prefilled, one sav
   form.querySelector('[data-role="putaway-save"]').click();
   await flush();
   await flush();
-  assert.deepEqual(hass.wsCalls.at(-1).rows, [
+  assert.deepEqual(hass.wsCalls.filter((m) => m.type === `${D}/put_away_save`).pop().rows, [
     { device_id: "p1", added: 2, price: 1.19, best_before: "2026-12-04", guessed: true },
     { device_id: "h1", added: 8, area_id: "kitchen", compartment: "Regal" },
   ]);

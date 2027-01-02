@@ -812,6 +812,7 @@ export const STYLE = `
   .putfields input, .putfields select, .priceedit input { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: none; color: inherit; min-width: 0; }
   .putfields input[data-f="pa-price"] { width: 80px; }
   .putfields input[data-f="pa-compartment"] { width: 110px; }
+  .putfields .compchips { flex-basis: 100%; }
   input.suggested { border-style: dashed; border-color: var(--primary-color); color: var(--primary-color); }
   .putedit .suggest { font-size: 12px; color: var(--primary-color); }
   .putfilters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }

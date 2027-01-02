@@ -3,6 +3,10 @@
 Release notes for every version, newest first. They are also used as the text of the GitHub releases
 (the workflow `release.yml` takes the section of the version in `manifest.json`).
 
+## 7.63.1
+
+- **🗄 Compartment suggestions in *Just put away*:** below the field are the compartments of the chosen place, the one where this product is or was last time first. Nothing is filled in until you tap it. When you choose another place, a compartment that is not used there is cleared.
+
 ## 7.63.0
 
 Block 148: easier to set up (#517).

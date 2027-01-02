@@ -318,7 +318,7 @@ export function changedRow(row, values) {
   return Object.keys(out).length > 2 ? out : null;
 }
 
-export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea = () => false }) {
+export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea = () => false, attachCompartmentChips = null, knownCompartments = null }) {
   const proto = Dashboard.prototype;
   const input = (type, value, label, f) => {
     const i = el("input");
@@ -616,6 +616,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
       const compartment = input("text", r.compartment || "", t.compartment, "pa-compartment");
       compartment.maxLength = 60;
       fields.append(area, compartment);
+      this.putCompartments(r, area, compartment); // 7.63.1
       // 7.45.1: another place – say so, and take back an estimate that was made for the old one
       area.addEventListener("change", () => {
         const next = area.selectedOptions[0] ? area.selectedOptions[0].textContent : "";
@@ -777,6 +778,7 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
         if (!node || node.value === undefined || node.value === value || (node.options && ![...node.options].some((o) => o.value === value))) continue;
         node.value = value;
         if (node.options) node.dispatchEvent(new Event("change"));
+        if (node._refreshChips) node._refreshChips();
       }
     }
     this.keepDraft("putlist", list, () => {
@@ -786,6 +788,49 @@ export function installPutAway(Dashboard, { el, DOMAIN, listAreas, isLeisureArea
       return { count: open.length, data: { devices: state.devices ? [...state.devices] : null, newIds: [...fresh], values: Object.fromEntries(open.map(([id, i]) => [id, typed(i)])) } };
     });
     this.saveDraft();
+  };
+
+  /**
+   * 7.63.1: the compartments of the chosen place as chips, the one this product is or was in first. Only offered, never
+   * filled in. A row that has its compartment stays small until the field is used or the place changes.
+   */
+  proto.putCompartments = function putCompartments(row, area, compartment) {
+    if (!attachCompartmentChips || !knownCompartments) return;
+    const hass = this._hass;
+    const best = new Map(row.area_id && row.compartment ? [[row.area_id, row.compartment]] : []); // place → compartment of this product
+    const list = () => {
+      if (!area.value) return [];
+      const all = knownCompartments(hass, this._classic._devices, area.value);
+      const first = best.get(area.value);
+      if (!first) return all;
+      const out = [first, ...all.filter((c) => c.toLowerCase() !== first.toLowerCase())];
+      out.areaId = all.areaId;
+      return out;
+    };
+    const refresh = attachCompartmentChips(compartment, list, () => {});
+    const box = compartment.nextElementSibling;
+    const show = async () => {
+      refresh(); // shows the chips, too
+      const place = area.value;
+      if (!place || best.has(place) || !hass.callWS) return;
+      best.set(place, "");
+      try {
+        const res = await hass.callWS({ type: `${DOMAIN}/place_suggest`, content: row.content, area_id: place });
+        const s = res && res.suggestion;
+        if (!s || !s.compartment || (s.area_id && s.area_id !== place)) return;
+        best.set(place, s.compartment);
+        refresh();
+      } catch {
+        /* the chips are enough */
+      }
+    };
+    area.addEventListener("change", (ev) => {
+      refresh(ev);
+      show();
+    });
+    compartment.addEventListener("focus", show);
+    box.hidden = true;
+    if (!compartment.value && area.value) show();
   };
 
   /** 6.18 (#298): what was put away in the last days without a best-before date (food), for the start page. */
